@@ -5,8 +5,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { ThemaIcon } from "@/icons";
 import { cn } from "@/lib/utils";
+import { goToDocSection } from "../dos/docSection";
 import { Marked } from "./Marked";
-import { MOMENTS, reviewText } from "./voiceData";
+import { MOMENTS, RULE_GUIDE, reviewText } from "./voiceData";
 import "../dos/dos.css";
 
 const ANY = "cualquiera";
@@ -18,7 +19,8 @@ const scoreOf = (findings: ReturnType<typeof reviewText>) => Math.max(0, 100 - f
 
 /**
  * Se escribe un texto, se dice dónde va y se ve qué reglas rompe, subrayado en el propio texto. Es
- * la misma revisión que hace `revisar_texto` en el MCP y `palabra-vetada` en `npm run check`.
+ * la misma revisión que hace `revisar_texto` en el MCP y las reglas `voz/*` de `npm run check`. Cada
+ * hallazgo lleva a la sección de la página que explica su regla.
  */
 export function VoiceTester() {
   const [moment, setMoment] = React.useState("error");
@@ -94,7 +96,8 @@ export function VoiceTester() {
                 className={cn("dos-rise flex items-start gap-2.5 rounded-2xl px-4 py-3 transition-colors", hovered === index ? "bg-primary/10" : "bg-surface-subtle")}
               >
                 <ThemaIcon name={finding.level === "error" ? "error" : "warning"} size="sm" tone={finding.level === "error" ? "negative" : "warning"} className="mt-0.5 shrink-0" />
-                <span className="min-w-0 text-sm leading-relaxed text-text-primary">{finding.message}</span>
+                <span className="min-w-0 flex-1 text-sm leading-relaxed text-text-primary">{finding.message}</span>
+                <RuleLink rule={finding.rule} />
               </li>
             ))}
           </ul>
@@ -107,5 +110,21 @@ export function VoiceTester() {
         )}
       </div>
     </div>
+  );
+}
+
+/** Lleva a la sección de esta página que explica la regla. */
+function RuleLink({ rule }: { rule: string }) {
+  const guide = RULE_GUIDE[rule];
+  if (!guide) return null;
+  return (
+    <button
+      type="button"
+      title={guide.label}
+      onClick={() => goToDocSection(guide.section)}
+      className="shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold text-primary underline-offset-2 transition-colors hover:bg-primary/10 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      Ver la regla
+    </button>
   );
 }

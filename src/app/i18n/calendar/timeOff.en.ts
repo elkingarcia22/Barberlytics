@@ -7,7 +7,7 @@ export const calendarTimeOffEn: Record<keyof typeof calendarTimeOffEs, string> =
   "calendar.timeOff.editingEyebrow": "Editing",
   "calendar.timeOff.headPending": "{count} to approve",
   "calendar.timeOff.headNone": "Nothing to approve",
-  "calendar.timeOff.headLead": "{absences} absence(s) and {blocks} block(s) from today on",
+  "calendar.timeOff.headLead": "Absences: {absences} · Blocks: {blocks}, from today on",
   "calendar.timeOff.show": "What do you want to see?",
   "calendar.timeOff.listTitle": "In the list ({count})",
   "calendar.timeOff.leadAbsence": "Who and which days; it shows on the schedule as you set it up.",

@@ -16,6 +16,7 @@ import { useLogoEditor } from "./useLogoEditor";
 import { logoQualityWarning } from "./logoFile";
 import { useBrandingQuery, useSaveBranding } from "./queries";
 import { BRAND_NAME_MAX, LOGO_ACCEPT, LOGO_MAX_MB, type Branding } from "./types";
+import { useAppT } from "@/app/i18n";
 
 interface Draft {
   name: string;
@@ -46,6 +47,7 @@ export function LogoUpload({
   name: string;
   onChange: (dataUrl: string | null) => void;
 }) {
+  const t = useAppT();
   const [error, setError] = React.useState<string | null>(null);
   const [warning, setWarning] = React.useState<string | null>(null);
   const editor = useLogoEditor({
@@ -63,7 +65,7 @@ export function LogoUpload({
       setError(null);
       await editor.edit(file);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "No se pudo leer el archivo.");
+      setError(reason instanceof Error ? reason.message : t("branding.upload.readError"));
     }
   };
 
@@ -77,10 +79,10 @@ export function LogoUpload({
             </span>
             <Button type="button" size="sm" variant="outline" className="shrink-0" onClick={() => editor.editExisting(value)}>
               <ThemaIcon name="crop" size="sm" />
-              Recortar
+              {t("branding.upload.crop")}
             </Button>
             <Button type="button" size="sm" variant="ghost" className="shrink-0" onClick={() => onChange(null)}>
-              Quitar
+              {t("branding.upload.remove")}
             </Button>
           </div>
         </Field>
@@ -92,8 +94,8 @@ export function LogoUpload({
           onChange={(files) => void handleFiles(files)}
           accept={LOGO_ACCEPT}
           maxSizeMB={LOGO_MAX_MB * 10}
-          idleText="Arrastra tu logo aquí o haz clic para elegirlo"
-          activeText="Suelta el logo aquí"
+          idleText={t("branding.upload.idle")}
+          activeText={t("branding.upload.active")}
           error={error ?? undefined}
         />
       )}
@@ -108,6 +110,7 @@ export function LogoUpload({
 }
 
 function BrandIdentityForm({ branding }: { branding: Branding }) {
+  const t = useAppT();
   const initial = React.useMemo(() => toDraft(branding), [branding]);
   const [draft, setDraft] = React.useState(initial);
   const [shape, setShape] = React.useState<ReturnType<typeof logoShape> | null>(null);
@@ -138,21 +141,21 @@ function BrandIdentityForm({ branding }: { branding: Branding }) {
   return (
     <form onSubmit={submit} className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
       <FormSection
-        title="Tu marca en el menú"
-        description="Tu isologo y tu nombre, arriba del menú lateral de todo el equipo. Sin isologo propio se muestra la flecha de Barberlytics."
+        title={t("branding.form.title")}
+        description={t("branding.form.description")}
       >
-        <Field label="Nombre de la barbería" description="Va al lado del isologo, con «Barbería» debajo. También es lo que leen los lectores de pantalla.">
+        <Field label={t("branding.form.name")} description={t("branding.form.nameHint")}>
           <Input
             value={draft.name}
             maxLength={BRAND_NAME_MAX}
-            placeholder="Barbería La Esquina"
+            placeholder={t("branding.form.namePlaceholder")}
             onChange={(event) => setDraft((current) => ({ ...current, name: event.target.value }))}
           />
         </Field>
 
         <LogoUpload
-          label="Isologo"
-          description="El símbolo de tu marca, con fondo transparente. PNG, SVG, JPG o WebP: al elegirlo lo recortas en cuadrado, lo acercas o lo giras. Es el que se ve sobre fondos claros."
+          label={t("branding.form.logo")}
+          description={t("branding.form.logoHint")}
           value={draft.logo}
           name={name}
           onChange={setLogo("logo")}
@@ -160,17 +163,14 @@ function BrandIdentityForm({ branding }: { branding: Branding }) {
 
         {draft.logo && shape === "wide" && (
           <Alert variant="warning">
-            <AlertDescription>
-              Esto parece un logotipo horizontal. En el menú va un isologo cuadrado de 32 px: con esta imagen se verá tu inicial. Sube el símbolo o la versión
-              cuadrada de tu marca.
-            </AlertDescription>
+            <AlertDescription>{t("branding.form.wideWarning")}</AlertDescription>
           </Alert>
         )}
 
         {draft.logo && (
           <LogoUpload
-            label="Isologo para fondos oscuros (opcional)"
-            description="Tu isologo en blanco o en colores claros. Sin él, en modo oscuro se muestra sobre una placa blanca."
+            label={t("branding.form.logoDark")}
+            description={t("branding.form.logoDarkHint")}
             value={draft.logoDark}
             name={name}
             onChange={setLogo("logoDark")}
@@ -180,17 +180,17 @@ function BrandIdentityForm({ branding }: { branding: Branding }) {
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-4">
           {branding.logo ? (
             <Button type="button" variant="ghost" size="sm" onClick={() => setDraft((current) => ({ ...current, logo: null, logoDark: null }))}>
-              Quitar mi isologo
+              {t("branding.form.removeLogo")}
             </Button>
           ) : (
             <span />
           )}
           <div className="flex gap-2">
             <Button type="button" variant="outline" size="sm" disabled={!dirty || save.isPending} onClick={() => setDraft(initial)}>
-              Descartar
+              {t("branding.form.discard")}
             </Button>
             <Button type="submit" size="sm" disabled={!dirty || save.isPending}>
-              {save.isPending ? "Guardando…" : "Guardar"}
+              {save.isPending ? t("branding.form.saving") : t("branding.form.save")}
             </Button>
           </div>
         </div>
@@ -198,13 +198,13 @@ function BrandIdentityForm({ branding }: { branding: Branding }) {
 
       <Card className="space-y-4 p-card lg:sticky lg:top-4">
         <div>
-          <Heading level={5}>Vista previa</Heading>
-          <Text tone="secondary">A la izquierda, el menú plegado; a la derecha, la fila del menú abierto.</Text>
+          <Heading level={5}>{t("branding.preview.title")}</Heading>
+          <Text tone="secondary">{t("branding.preview.lead")}</Text>
         </div>
         <BrandMenuPreview mode="light" logo={previewLogo} name={name} />
         <BrandMenuPreview mode="dark" logo={previewLogo} name={name} />
         <Text size="xs" tone="muted">
-          Consejo: recorta el aire sobrante alrededor del símbolo y deja el fondo transparente; a 32 px cada píxel de margen cuenta.
+          {t("branding.preview.tip")}
         </Text>
       </Card>
     </form>
@@ -216,11 +216,12 @@ function BrandIdentityForm({ branding }: { branding: Branding }) {
  * la vista previa con sus dos menús (claro y oscuro).
  */
 function BrandIdentitySkeleton() {
+  const t = useAppT();
   return (
-    <LoadingRegion label="Cargando la identidad de marca…" className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
+    <LoadingRegion label={t("branding.loading")} className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
       <FormSection
-        title="Tu marca en el menú"
-        description="Tu isologo y tu nombre, arriba del menú lateral de todo el equipo. Sin isologo propio se muestra la flecha de Barberlytics."
+        title={t("branding.form.title")}
+        description={t("branding.form.description")}
       >
         <SkeletonForm fields={1} />
         <div className="flex flex-col gap-2">
@@ -236,8 +237,8 @@ function BrandIdentitySkeleton() {
       </FormSection>
       <Card className="space-y-4 p-card">
         <div>
-          <Heading level={5}>Vista previa</Heading>
-          <Text tone="secondary">A la izquierda, el menú plegado; a la derecha, la fila del menú abierto.</Text>
+          <Heading level={5}>{t("branding.preview.title")}</Heading>
+          <Text tone="secondary">{t("branding.preview.lead")}</Text>
         </div>
         <Skeleton className="h-16 w-full rounded-xl" />
         <Skeleton className="h-16 w-full rounded-xl" />

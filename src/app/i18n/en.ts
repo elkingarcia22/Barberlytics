@@ -1,3 +1,4 @@
+import { brandPagesEn } from "./shell/brandPages.en";
 import { calendarHoursEn } from "./calendar/hours.en";
 import { calendarPanelEn } from "./calendar/panel.en";
 import { calendarCheckoutEn } from "./calendar/checkout.en";
@@ -1450,7 +1451,8 @@ export const appEn: AppMessageCatalog = {
   "calendar.checkout.listPrice": "List {price}",
   "calendar.checkout.editPrice": "Change the price of {name} ({price})",
   "calendar.checkout.priceFor": "Price of {name}",
-  "calendar.checkout.openTitle": "{barber} has {count} unpaid appointment(s)",
+  "calendar.checkout.openTitle": "{barber} has {count} unpaid appointment",
+  "calendar.checkout.openTitle_plural": "{barber} has {count} unpaid appointments",
   "calendar.checkout.openHint": "{list} was seated and not charged yet. Just a heads-up: you can go on with this one.",
   "calendar.checkout.openContinue": "Go on with this one",
   "calendar.checkout.openFirst": "Charge {name}'s first",
@@ -1528,8 +1530,10 @@ export const appEn: AppMessageCatalog = {
   "calendar.collections.allPaid": "All collected",
   "calendar.collections.headAmount": "{amount} to collect",
   "calendar.collections.headCount": "{count} to collect",
-  "calendar.collections.leadTotals": "{count} appointment(s) waiting · {paid} collected for {amount}",
-  "calendar.collections.leadCount": "{count} appointment(s) waiting · {paid} collected",
+  "calendar.collections.leadTotals": "{count} appointment waiting · {paid} collected for {amount}",
+  "calendar.collections.leadTotals_plural": "{count} appointments waiting · {paid} collected for {amount}",
+  "calendar.collections.leadCount": "{count} appointment waiting · {paid} collected",
+  "calendar.collections.leadCount_plural": "{count} appointments waiting · {paid} collected",
   "calendar.collections.which": "Which day?",
   "calendar.collections.emptyToCollect": "Nothing left to collect this day.",
   "calendar.collections.emptyPaid": "Nothing collected yet this day.",
@@ -1568,8 +1572,10 @@ export const appEn: AppMessageCatalog = {
   "calendar.walkInSale.walkInClient": "Walk-in client",
   "calendar.productSale.noItems": "No products yet",
   "calendar.productSale.lead": "Pick what they take, who sells it and how they pay.",
-  "calendar.productSale.summary": "{count} product(s) · {method}",
-  "calendar.productSale.count": "{count} product(s)",
+  "calendar.productSale.summary": "{count} product · {method}",
+  "calendar.productSale.summary_plural": "{count} products · {method}",
+  "calendar.productSale.count": "{count} product",
+  "calendar.productSale.count_plural": "{count} products",
   "calendar.productSale.what": "What are they taking?",
   "calendar.productSale.who": "Who is selling?",
   "calendar.productSale.how": "How do they pay?",
@@ -1682,7 +1688,8 @@ export const appEn: AppMessageCatalog = {
   "calendar.gaps.byTime": "By time",
   "calendar.gaps.which": "Which gaps to show?",
   "calendar.gaps.whoWaits": "Who is waiting for a slot?",
-  "calendar.gaps.waitlistCount": "{count} person(s) waiting",
+  "calendar.gaps.waitlistCount": "{count} person waiting",
+  "calendar.gaps.waitlistCount_plural": "{count} people waiting",
   "calendar.gaps.waitlistEmpty": "No one on the waitlist",
   "calendar.gaps.waitlistHint": "Open it to add or remove someone",
   "calendar.gaps.bookNext": "Book the next one · {time} with {name}",
@@ -5199,4 +5206,5 @@ export const appEn: AppMessageCatalog = {
   ...bookEn,
   ...satisfactionEn,
   ...loyaltyEn,
+  ...brandPagesEn,
 };

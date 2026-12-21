@@ -402,7 +402,7 @@ Router, providers, layout, navegación y páginas de error.
 - **ClientsEntryRedirect.tsx** — Dónde vive cada pestaña de Clientes que abre la entrada del menú. · `CLIENTS_FOLLOW_UPS_PATH`, `CLIENTS_LIST_PATH`, `ClientsEntryRedirect`
 - **FormerClients2Redirect.tsx** — «Clientes 2» fue la dirección del módulo de clientes mientras convivió con el anterior. · `FormerClients2Redirect`
 - **PageLoader.tsx** — La espera de página completa (rutas perezosas, resolución de sesión): la silueta de la pantalla que se está a… · `PageLoader`
-- **RouteError.tsx** — Límite de error de las rutas: atrapa lo que reviente al renderizar una página (o al cargarla en diferido) y l… · `RouteError` · piezas: Button · usa: @/lib/api, @/lib/query
+- **RouteError.tsx** — Límite de error de las rutas: atrapa lo que reviente al renderizar una página (o al cargarla en diferido) y l… · `RouteError` · piezas: Button · usa: @/app/i18n, @/lib/api, @/lib/query
 - **RouteSkeleton.tsx** · `RouteSkeleton` · piezas: AgendaGridSkeleton, Card, LoadingRegion, Skeleton, SkeletonCards, SkeletonChart, SkeletonDetail, SkeletonList, SkeletonMetricRow, SkeletonTable · usa: @/lib/utils
 - **bootSnapshot.ts** — La foto del skeleton de arranque. · `BOOT_SNAPSHOT_PREFIX`, `BootRect`, `BootSnapshot`, `bootSnapshotKey`, `saveBootSnapshot`
 - **routeWidth.ts** — Las pantallas que ocupan todo el ancho del marco en vez de centrarse a 1140 px (ver `AppLayout`). · `isFullWidthRoute`
@@ -456,6 +456,11 @@ Router, providers, layout, navegación y páginas de error.
 - **legal.en.ts** · `legalEn`
 - **legal.es.ts** — Los documentos legales (`/legal`), la aceptación del acuerdo de encargo y los enlaces del registro. · `legalEs`
 
+### i18n/shell
+
+- **brandPages.en.ts** — Brand identity, the error and permission pages, and the session check. · `brandPagesEn`
+- **brandPages.es.ts** — Identidad de marca (Personalización y Ajustes), las páginas de error y de permiso, y la carga de la sesión. · `brandPagesEs`
+
 ### layouts
 
 - **AgentButton.tsx** — El agente de IA en la cabecera de todas las pantallas: un botón del mismo tamaño que las demás acciones, con… · `AgentButton` · piezas: AiSparkGlyph, Button, useRailVisible · usa: @/app/i18n
@@ -469,8 +474,8 @@ Router, providers, layout, navegación y páginas de error.
 
 ### pages
 
-- **ForbiddenPage.tsx** · `ForbiddenPage` · piezas: Button, EmptyState
-- **NotFoundPage.tsx** · `NotFoundPage` · piezas: Button, EmptyState
+- **ForbiddenPage.tsx** · `ForbiddenPage` · piezas: Button, EmptyState · usa: @/app/i18n
+- **NotFoundPage.tsx** · `NotFoundPage` · piezas: Button, EmptyState · usa: @/app/i18n
 
 ## Dominios · `src/features`
 
@@ -491,7 +496,7 @@ Una carpeta por dominio: pantalla, tipos, api, queries.
 - **LoginHeroImage.tsx** — La foto de portada del login, servida desde `public/`. · `LOGIN_HERO_IMAGE`, `LoginHeroImage`
 - **LoginPage.tsx** — Entrada a la aplicación en dos mitades. · `LoginPage` · piezas: BarberlyticsLogo, Enter, Foil, Grain, HairCanvas, Halo, Heading, Text, Vignette · usa: @/app/i18n, @/i18n, @/lib/utils, @/themes
 - **RecoveryPanel.tsx** — Olvidé mi número: se escribe el correo registrado y el celular llega allí. · `RecoveryPanelProps`, `RecoveryPanel` · piezas: Alert, AlertDescription, AlertTitle, Button, Heading, Input, Label, Separator, Text · usa: @/app/i18n, @/icons, @/icons/glyphs, @/lib/api
-- **RequireAuth.tsx** — Guarda de ruta. · `RequireAuthProps`, `RequireAuth` · usa: @/app/components
+- **RequireAuth.tsx** — Guarda de ruta. · `RequireAuthProps`, `RequireAuth` · usa: @/app/components, @/app/i18n
 - **SignupPanel.tsx** · `SignupPanelProps`, `SignupPanel` · piezas: Button, Checkbox, Heading, Input, NumberField, PHONE_COUNTRIES, PhoneInput, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Text · usa: @/app/i18n, @/features/branches, @/features/legal, @/features/settings, @/icons, @/icons/glyphs, @/lib/api
 - **StepUpHost.tsx** — El diálogo que pide el código cuando el servidor responde `step_up_required`. · `StepUpHost` · piezas: Alert, AlertDescription, Button, Field, Input, ModalShell · usa: @/app/i18n, @/lib/api
 - **SupportTicketPanel.tsx** — De dónde viene la persona: prellena lo que ya se sabe. · `TicketContext`, `SupportTicketPanelProps`, `SupportTicketPanel` · piezas: Button, Heading, Input, PhoneInput, Text, Textarea · usa: @/app/i18n, @/icons, @/icons/glyphs, @/lib/api
@@ -712,14 +717,14 @@ Una carpeta por dominio: pantalla, tipos, api, queries.
 
 ### branding
 
-- **BrandIdentitySettings.tsx** — Ajuste «Identidad de marca»: la empresa sube su logo y su nombre, y el menú lateral los encaja con `BrandSlot… · `LogoUpload`, `BrandIdentitySettings` · piezas: Alert, AlertDescription, Button, Card, Field, FormSection, Heading, Input, LoadingRegion, Skeleton, SkeletonForm, Text, UploadZone, logoShape · usa: @/icons, @/lib/query
-- **BrandLogoSection.tsx** — «Logo» dentro de Personalización: el isologo actual, la puerta para cambiarlo y, si la barbería subió uno, vo… · `BrandLogoSectionProps`, `BrandLogoSection` · piezas: BrandSlot, Button, Text · usa: @/icons
+- **BrandIdentitySettings.tsx** — Ajuste «Identidad de marca»: la empresa sube su logo y su nombre, y el menú lateral los encaja con `BrandSlot… · `LogoUpload`, `BrandIdentitySettings` · piezas: Alert, AlertDescription, Button, Card, Field, FormSection, Heading, Input, LoadingRegion, Skeleton, SkeletonForm, Text, UploadZone, logoShape · usa: @/app/i18n, @/icons, @/lib/query
+- **BrandLogoSection.tsx** — «Logo» dentro de Personalización: el isologo actual, la puerta para cambiarlo y, si la barbería subió uno, vo… · `BrandLogoSectionProps`, `BrandLogoSection` · piezas: BrandSlot, Button, Text · usa: @/app/i18n, @/icons
 - **BrandMenuPreview.tsx** — El menú lateral en miniatura, con los tokens del modo pedido: cuadro del rail y fila del panel. · `BrandMenuPreview` · piezas: BrandSlot, Text · usa: @/themes
 - **api.ts** — Contrato de identidad de la empresa; ver docs/API_CONTRACT.md. · `brandingApi` · llama: GET /company/branding, PUT /company/branding · usa: @/lib/api
 - **logoFile.ts** — Alto mínimo de un PNG/JPG/WebP para que se vea nítido a 32px en pantallas retina. · `MIN_RASTER_HEIGHT`, `LogoFile`, `readLogoFile`, `logoQualityWarning`
 - **queries.ts** · `brandingKeys`, `useBrandingQuery`, `useSaveBranding` · usa: @/features/booking, @/lib/api
 - **types.ts** — Identidad de la empresa; ver docs/API_CONTRACT.md → `/company/branding`. · `brandingSchema`, `Branding`, `BrandingInput`, `LOGO_ACCEPT`, `LOGO_MAX_MB`, `BRAND_NAME_MAX`
-- **useLogoEditor.tsx** — Elegir un logo pasa siempre por el recortador: cuadrado, con zoom y giro, y la vista previa del menú real en… · `AppliedLogo`, `UseLogoEditorOptions`, `LogoEditor`, `useLogoEditor` · piezas: ImageCropDialog
+- **useLogoEditor.tsx** — Elegir un logo pasa siempre por el recortador: cuadrado, con zoom y giro, y la vista previa del menú real en… · `AppliedLogo`, `UseLogoEditorOptions`, `LogoEditor`, `useLogoEditor` · piezas: ImageCropDialog · usa: @/app/i18n
 
 ### calendar
 

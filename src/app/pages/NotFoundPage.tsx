@@ -1,13 +1,15 @@
 import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/feedback";
+import { useAppT } from "@/app/i18n";
 
 export function NotFoundPage() {
+  const t = useAppT();
   return (
     <div className="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center gap-4 p-6">
-      <EmptyState title="Esta página no existe" description="Revisa la dirección o vuelve al inicio." />
+      <EmptyState title={t("pages.notFound.title")} description={t("pages.notFound.body")} />
       <Button asChild>
-        <Link to="/">Ir al inicio</Link>
+        <Link to="/">{t("pages.goHome")}</Link>
       </Button>
     </div>
   );

@@ -265,11 +265,10 @@ En `main` desde el 2026-12-21 (ramas `claude/gracious-gauss-a83bf7` y `claude/vo
 
 ### Pendiente
 
-1. **«Solicitud» en Privacidad** (12 avisos de `palabra-vetada` en `customers.privacy.*`): ahí es el
-   término de la Ley 1581 (habeas data), no la palabra de máquina. Decidir si se admite en esa sección
-   (una excepción en `voice.mjs`) o se reescribe («pedido de datos»).
+1. ~~«Solicitud» en Privacidad~~: resuelto como excepción con nombre (`VOICE_EXCEPTIONS`). Lo que sigue
+   para hacer la voz más robusta está en `docs/VOZ_Y_TONO_ROBUSTEZ.md`.
 2. **Otras fichas de IA con ejemplos de recursos humanos:** `ai-panel.tsx`, `chip.tsx` y
    `ai-insight-card.tsx` en `src/docs/registry/ai/` (rotación, «Ventas», participación).
 3. **El inglés** no se tocó: sus textos no siguen aún la voz.
-4. **Frases largas:** la regla de 25 palabras no corre en el check (solo en el probador y el MCP);
-   613 cadenas pasan de 60 caracteres.
+4. ~~Frases largas~~: desde el 2026-12-21 el check corre todas las reglas con el momento de la clave
+   (`docs/VOZ_Y_TONO_ROBUSTEZ.md` §6).

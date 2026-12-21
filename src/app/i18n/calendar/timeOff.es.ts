@@ -6,7 +6,7 @@ export const calendarTimeOffEs = {
   "calendar.timeOff.editingEyebrow": "Editando",
   "calendar.timeOff.headPending": "{count} por aprobar",
   "calendar.timeOff.headNone": "Nada por aprobar",
-  "calendar.timeOff.headLead": "{absences} ausencia(s) y {blocks} bloqueo(s) de hoy en adelante",
+  "calendar.timeOff.headLead": "Ausencias: {absences} · Bloqueos: {blocks}, de hoy en adelante",
   "calendar.timeOff.show": "¿Qué quieres ver?",
   "calendar.timeOff.listTitle": "En la lista ({count})",
   "calendar.timeOff.leadAbsence": "De quién y qué días; se marca en la agenda mientras la armas.",

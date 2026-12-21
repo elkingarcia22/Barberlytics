@@ -98,6 +98,10 @@ test("el servidor MCP arranca y contesta sus cinco herramientas", async () => {
     expect((await ask("ver_cambios", { desde: "ayer" })).isError).toBe(true);
     expect((await ask("revisar_texto", { texto: "Eliminar cita", momento: "boton" })).text).toContain("«Borrar»");
     expect((await ask("revisar_texto", {})).text).toContain("<instructions>");
+    // Con la clave, el momento sale de ella: `*.action.*` es un botón y «Aceptar» no dice qué hace.
+    expect((await ask("revisar_texto", { texto: "Aceptar", clave: "calendar.action.ok" })).text).toContain("[boton-generico]");
+    // Y respeta las excepciones con nombre: en Privacidad «solicitud» es el término de la ley.
+    expect((await ask("revisar_texto", { texto: "Solicitud anotada", clave: "customers.privacy.logged" })).text).toContain("Sin hallazgos");
   } finally {
     await client.close();
   }

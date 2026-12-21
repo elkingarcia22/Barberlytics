@@ -1,17 +1,22 @@
 /**
  * La voz se lee de su única fuente, `scripts/lib/voice.mjs`: la misma que escribe `ai-tools/VOZ.md`,
- * alimenta `palabra-vetada` en `npm run check` y responde `revisar_texto` en el MCP. La página no
+ * alimenta las reglas `voz/*` de `npm run check` y responde `revisar_texto` en el MCP. La página no
  * guarda reglas propias.
  */
 export {
   BANNED,
+  BLOCKING_RULES,
   BUTTON_MAX,
   GRAMMAR,
   MOMENTS,
+  RULE_GUIDE,
   TRAITS,
   VOCABULARY,
   VOICE_SUMMARY,
+  VOICE_EXCEPTIONS,
   VOICE_TEST,
+  momentForKey,
+  reviewEntry,
   reviewText,
   voicePrompt,
   type VoiceFinding,

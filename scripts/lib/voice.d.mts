@@ -63,3 +63,23 @@ export const BUTTON_MAX: number;
 export function reviewText(text: string, options?: { moment?: string }): VoiceFinding[];
 export function voicePrompt(): string;
 export function voiceMarkdown(): string;
+
+export interface VoiceException {
+  /** Expresión (como texto) de las claves donde vale la excepción. */
+  keys: string;
+  allow: string[];
+  reason: string;
+}
+
+export interface VoiceEntryFinding extends VoiceFinding {
+  /** El momento que se dedujo de la clave, si lo dice. */
+  moment?: string;
+  /** Dónde explica la doc esta regla. */
+  guide?: { section: string; label: string };
+}
+
+export const BLOCKING_RULES: readonly string[];
+export const RULE_GUIDE: Readonly<Record<string, { section: string; label: string }>>;
+export const VOICE_EXCEPTIONS: readonly VoiceException[];
+export function momentForKey(key: string, file?: string): string | undefined;
+export function reviewEntry(key: string, text: string, options?: { file?: string }): VoiceEntryFinding[];

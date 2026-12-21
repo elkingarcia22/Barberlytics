@@ -241,6 +241,74 @@ const INCLUSIVE_MARKS = /\p{L}+(?:@(?![\p{L}\p{N}])|\/as?(?![\p{L}])|\((?:a|as)\
 const EMOJI = /\p{Extended_Pictographic}/u;
 /** «Por favor» se admite solo con el cliente que reserva; por eso no está en `BANNED`, que revisa todos los catálogos. */
 const PLEASE = /(?<![\p{L}])por\s+favor(?![\p{L}])/giu;
+/** «cita(s)», «producto(s)», «sucursal(es)»: el plural va en la variante `_plural` de la clave. */
+const HAND_PLURAL = /\p{L}+\((?:s|es)\)/giu;
+
+/**
+ * Qué reglas bloquean (error) y cuáles solo avisan. Bloquea lo que no tiene discusión: el «usted», un
+ * botón que no dice qué hace o que no cabe y los emojis. Lo demás pide criterio y se queda en aviso.
+ */
+export const BLOCKING_RULES = ["usted", "boton-generico", "boton-largo", "emoji"];
+
+/** Dónde explica la doc cada regla: la sección de `/docs#/foundations/voice`. */
+export const RULE_GUIDE = {
+  vocabulario: { section: "palabras", label: "Vocabulario › Una palabra para cada cosa" },
+  "palabra-vetada": { section: "prohibidas", label: "Vocabulario › Lo que no se escribe" },
+  usted: { section: "reglas", label: "Gramática › Tú, siempre" },
+  genero: { section: "reglas", label: "Gramática › Género" },
+  emoji: { section: "reglas", label: "Gramática › Emojis" },
+  exclamacion: { section: "reglas", label: "Gramática › Exclamaciones" },
+  "frase-larga": { section: "reglas", label: "Gramática › Longitud" },
+  "plural-a-mano": { section: "reglas", label: "Gramática › Cifras y dinero" },
+  "boton-largo": { section: "reglas", label: "Gramática › Botones" },
+  "boton-generico": { section: "reglas", label: "Gramática › Botones" },
+  "boton-verbo": { section: "reglas", label: "Gramática › Botones" },
+  puntuacion: { section: "reglas", label: "Gramática › Botones" },
+  borrar: { section: "momentos", label: "Tono por momento › Borrar" },
+};
+
+/**
+ * Excepciones con nombre: una palabra que la voz no usa, admitida solo en unas claves y por una razón.
+ * El check y la doc las leen; nunca se apaga una regla entera.
+ */
+export const VOICE_EXCEPTIONS = [
+  { keys: "^customers\\.(privacy\\.|action\\.privacyRequests$)", allow: ["solicitud", "solicitudes"], reason: "En Privacidad «solicitud» es el término de la Ley 1581 (habeas data): así lo nombra la ley y así lo busca el cliente." },
+];
+const EXCEPTION_RES = VOICE_EXCEPTIONS.map((exception) => ({ exception, keys: new RegExp(exception.keys), allow: new Set(exception.allow.map((word) => word.toLowerCase())) }));
+
+/** El último tramo de la clave dice que el texto acompaña a algo, no que sea un botón. */
+const NOT_A_LABEL = /^(title|hint|description|body|aria|lead|note|caption|help|tooltip|summary|kicker)$|(Blocked|Reason|Hint|Title|Description|Aria)$/;
+
+/**
+ * El momento de un texto según su clave de catálogo y el archivo donde vive, para que el check revise
+ * cada texto como lo que es. Devuelve `undefined` cuando la clave no lo dice.
+ */
+export function momentForKey(key, file = "") {
+  const parts = String(key).replace(/_plural$/, "").split(".");
+  const last = parts.at(-1) ?? "";
+  if (file.includes("/i18n/booking/")) return "reserva";
+  if (parts[0] === "clipper") return "ia";
+  if (/(error|failed)/i.test(last)) return "error";
+  if (/^empty/i.test(last)) return "vacio";
+  if (/^(remove|delete)(Title|Hint|Body|Confirm|Description)$/.test(last) || /^confirm(Delete|Remove)/.test(last)) return "borrar";
+  if (/^(saved|created|removed|deleted|sent|copied|updated)$/.test(last)) return "exito";
+  if (/^loading/i.test(last)) return "espera";
+  if (parts.slice(0, -1).some((part) => /^(action|actions|cta|button|buttons)$/.test(part)) && !NOT_A_LABEL.test(last)) return "boton";
+  return undefined;
+}
+
+/**
+ * Revisa un texto de catálogo: deduce el momento de la clave, quita lo que una excepción admite y le
+ * pone a cada hallazgo su nivel (`BLOCKING_RULES`) y la sección de la doc que lo explica.
+ */
+export function reviewEntry(key, text, { file = "" } = {}) {
+  const moment = momentForKey(key, file);
+  const allowed = EXCEPTION_RES.filter((item) => item.keys.test(key));
+  const value = String(text ?? "");
+  return reviewText(value, { moment })
+    .filter((finding) => !allowed.some((item) => item.allow.has(value.slice(finding.at, finding.at + finding.length).toLowerCase())))
+    .map((finding) => ({ ...finding, moment, level: BLOCKING_RULES.includes(finding.rule) ? "error" : "aviso", guide: RULE_GUIDE[finding.rule] }));
+}
 
 /**
  * Revisa un texto contra la voz. `moment` (un id de `MOMENTS`) afina las reglas que dependen del
@@ -256,10 +324,14 @@ export function reviewText(text, { moment } = {}) {
   for (const { entry, re } of VOCABULARY_RES)
     for (const match of prose.matchAll(re)) add("vocabulario", `«${match[0]}» → «${entry.use}».${entry.note ? ` ${entry.note}` : ""}`, match.index, "aviso", match[0].length);
   for (const { group, word, re } of BANNED_RES)
-    for (const match of prose.matchAll(re)) add("palabra-vetada", `«${match[0]}» (${group.group.toLowerCase()}): ${group.reason}`, match.index, group.group === "Usted" ? "error" : "aviso", match[0].length);
+    for (const match of prose.matchAll(re)) {
+      if (group.group === "Usted") add("usted", `«${match[0]}»: ${group.reason} («Escribe tu celular», no «Ingrese su celular»).`, match.index, "error", match[0].length);
+      else add("palabra-vetada", `«${match[0]}» (${group.group.toLowerCase()}): ${group.reason}`, match.index, "aviso", match[0].length);
+    }
   for (const match of prose.matchAll(GENDERED_THIRD)) add("genero", `«${match[0]}» supone el género: nombra a la persona o reformula («Hola, {name}», «Llama a {client}»).`, match.index, "aviso", match[0].length);
   for (const match of prose.matchAll(INCLUSIVE_MARKS)) add("genero", `«${match[0]}»: sin @, x ni barras. Reformula con un genérico («la clientela», «quien atiende»).`, match.index, "aviso", match[0].length);
-  if (EMOJI.test(value)) add("emoji", "Sin emojis en la interfaz.", value.search(EMOJI));
+  if (EMOJI.test(value)) add("emoji", "Sin emojis en la interfaz.", value.search(EMOJI), "error");
+  for (const match of prose.matchAll(HAND_PLURAL)) add("plural-a-mano", `«${match[0]}»: el plural va en la variante \`_plural\` de la clave («1 cita», «3 citas»), no entre paréntesis.`, match.index, "aviso", match[0].length);
   if (moment !== "reserva")
     for (const match of prose.matchAll(PLEASE)) add("palabra-vetada", `«${match[0]}» (muletillas): en la plataforma se pide sin rodeos; «por favor» queda para el cliente que reserva.`, match.index, "aviso", match[0].length);
 
@@ -268,7 +340,7 @@ export function reviewText(text, { moment } = {}) {
   if (exclamations > 1) add("exclamacion", `${exclamations} exclamaciones: una por mensaje como mucho.`, value.indexOf("¡"));
   else if (exclamations === 1 && momentInfo && !momentInfo.exclaim) add("exclamacion", `En «${momentInfo.name}» no va «¡!»: solo en logros y en la reserva.`, value.indexOf("¡"));
 
-  for (const sentence of value.split(/(?<=[.?!])\s+/)) {
+  for (const sentence of value.split(/(?<=[.?!…])\s+/)) {
     const count = sentence.split(/\s+/).filter(Boolean).length;
     if (count > SENTENCE_MAX) add("frase-larga", `Una frase de ${count} palabras: 25 como máximo. Pártela.`, value.indexOf(sentence));
   }
@@ -352,6 +424,16 @@ export function voiceMarkdown() {
     "## Prohibido",
     "",
     ...BANNED.map((b) => `- **${b.group}** — ${b.reason} ${b.words.map((w) => `«${w}»`).join(", ")}.`),
+    "",
+    "## Cómo se revisa",
+    "",
+    "`npm run check` lee cada texto de los catálogos en español con estas reglas (`voz/*`). El momento sale de la clave: `*.action.*` es un botón, `*.error` un error, `*.empty*` un estado vacío, `*.saved` un éxito, `clipper.*` la IA y lo de `i18n/booking/` la reserva. El MCP hace lo mismo con `revisar_texto` si le das la `clave`.",
+    "",
+    `Bloquean el commit: ${BLOCKING_RULES.map((rule) => `\`${rule}\``).join(", ")}. Lo demás avisa. En el JSX de producto no se escribe texto suelto (\`texto-suelto\`): todo va por \`t()\`.`,
+    "",
+    "Excepciones con nombre:",
+    "",
+    ...VOICE_EXCEPTIONS.map((exception) => `- ${exception.allow.map((word) => `«${word}»`).join(", ")} en \`${exception.keys}\`: ${exception.reason}`),
     "",
     "## Prompt de sistema",
     "",

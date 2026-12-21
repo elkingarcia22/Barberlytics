@@ -3,6 +3,7 @@ import { BrandSlot, type ShellBrandLogo } from "@/components/app-shell";
 import { Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
 import { ThemaIcon } from "@/icons";
+import { useAppT } from "@/app/i18n";
 
 export interface BrandLogoSectionProps {
   logo: ShellBrandLogo | null;
@@ -21,13 +22,14 @@ export interface BrandLogoSectionProps {
  * que se confirma ahí mismo antes de hacerlo.
  */
 export function BrandLogoSection({ logo, name, onChange, onReset, isResetting = false }: BrandLogoSectionProps) {
+  const t = useAppT();
   const titleId = React.useId();
   const [confirming, setConfirming] = React.useState(false);
 
   return (
     <section aria-labelledby={titleId} className="space-y-2.5" data-testid="personalization-logo">
       <Text id={titleId} size="xs" weight="semibold" tone="muted" className="uppercase tracking-widest">
-        Logo
+        {t("branding.logo.kicker")}
       </Text>
       <div className="flex items-center gap-3">
         <BrandSlot variant="icon" logo={logo} name={name} />
@@ -36,23 +38,23 @@ export function BrandLogoSection({ logo, name, onChange, onReset, isResetting = 
         </Text>
         <Button type="button" variant="outline" size="sm" className="shrink-0" onClick={onChange} data-testid="personalization-logo-change">
           <ThemaIcon name="image" size="sm" />
-          Cambiar
+          {t("branding.logo.change")}
         </Button>
       </div>
       {logo && onReset && !confirming && (
         <Button type="button" variant="ghost" size="sm" onClick={() => setConfirming(true)} data-testid="personalization-logo-reset">
           <ThemaIcon name="refresh" size="sm" />
-          Restablecer logo
+          {t("branding.logo.reset")}
         </Button>
       )}
       {logo && onReset && confirming && (
-        <div role="group" aria-label="Confirmar restablecer el logo" className="space-y-2 rounded-lg border border-border/70 bg-surface-subtle p-3">
+        <div role="group" aria-label={t("branding.logo.resetGroup")} className="space-y-2 rounded-lg border border-border/70 bg-surface-subtle p-3">
           <Text size="xs" tone="secondary">
-            Se quita tu logo y el menú vuelve a mostrar el de Barberlytics. Para usar el tuyo otra vez tendrás que subirlo de nuevo.
+            {t("branding.logo.resetBody")}
           </Text>
           <div className="flex justify-end gap-2">
             <Button type="button" variant="ghost" size="sm" onClick={() => setConfirming(false)}>
-              Cancelar
+              {t("common.cancel")}
             </Button>
             <Button
               type="button"
@@ -64,7 +66,7 @@ export function BrandLogoSection({ logo, name, onChange, onReset, isResetting = 
               }}
               data-testid="personalization-logo-reset-confirm"
             >
-              Restablecer
+              {t("branding.logo.resetConfirm")}
             </Button>
           </div>
         </div>

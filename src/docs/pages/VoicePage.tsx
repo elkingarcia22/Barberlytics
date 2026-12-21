@@ -1,5 +1,6 @@
 import { ThemaIcon } from "@/icons";
 import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "./dos/DosDocLayout";
+import { ReviewRules } from "./voice/ReviewRules";
 import { ToneByMoment } from "./voice/ToneByMoment";
 import { TraitBoard } from "./voice/TraitBoard";
 import { BannedWords, GrammarList, VocabularyGame, VocabularyList } from "./voice/VoiceRules";
@@ -30,9 +31,14 @@ const GROUPS: DosGroup[] = [
     label: "Vocabulario",
     sections: [
       { id: "arregla", title: "Arregla la frase", lead: "La forma más rápida de aprender el vocabulario: usarlo.", content: <VocabularyGame /> },
-      { id: "palabras", title: "Una palabra para cada cosa", lead: "La de la izquierda. Si un catálogo usa otra, el check del sistema avisa con «palabra-vetada».", content: <VocabularyList /> },
+      { id: "palabras", title: "Una palabra para cada cosa", lead: "La de la izquierda. Si un catálogo usa otra, el check del sistema avisa con «voz/vocabulario».", content: <VocabularyList /> },
       { id: "prohibidas", title: "Lo que no se escribe", lead: "Agrupado por motivo: decir por qué ayuda a encontrar la palabra que sí va.", content: <BannedWords /> },
     ],
+  },
+  {
+    id: "revision",
+    label: "En el código",
+    sections: [{ id: "como-se-revisa", title: "Cómo se revisa", lead: "El check del sistema lee cada texto de los catálogos en español con estas mismas reglas, y el MCP hace lo mismo con «revisar_texto».", content: <ReviewRules /> }],
   },
 ];
 

@@ -299,7 +299,7 @@ export function DashboardPage() {
         <TableShell
           title={
             <>
-              Sin asignar
+              {t("dashboard.unassigned")}
               <Badge variant="neutral">6</Badge>
             </>
           }

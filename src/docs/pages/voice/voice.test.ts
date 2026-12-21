@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { splitByFindings } from "./markPieces";
-import { GRAMMAR, MOMENTS, TRAITS, reviewText, voicePrompt } from "./voiceData";
+import { BLOCKING_RULES, GRAMMAR, MOMENTS, RULE_GUIDE, TRAITS, VOICE_EXCEPTIONS, momentForKey, reviewEntry, reviewText, voicePrompt } from "./voiceData";
 
 const rules = (text: string, moment?: string) => reviewText(text, { moment }).map((finding) => finding.rule);
 
@@ -27,7 +27,7 @@ describe("reviewText", () => {
   });
 
   test("el usted es un error, no un aviso", () => {
-    expect(reviewText("Ingrese su celular")[0]).toMatchObject({ rule: "palabra-vetada", level: "error" });
+    expect(reviewText("Ingrese su celular")[0]).toMatchObject({ rule: "usted", level: "error" });
   });
 
   test("«por favor» solo se admite con el cliente que reserva", () => {
@@ -56,3 +56,41 @@ test("el prompt lleva las instrucciones y un ejemplo por momento", () => {
   expect(prompt).toContain("<instructions>");
   expect(prompt.match(/<example /g)).toHaveLength(MOMENTS.length);
 });
+
+describe("reviewEntry: un texto de catálogo, revisado como lo que es", () => {
+  test("el momento sale de la clave", () => {
+    expect(momentForKey("calendar.action.book")).toBe("boton");
+    expect(momentForKey("calendar.action.bookTitle")).toBeUndefined();
+    expect(momentForKey("customers.action.bookBlocked")).toBeUndefined();
+    expect(momentForKey("calendar.notes.saveError")).toBe("error");
+    expect(momentForKey("customers.list.emptyHint")).toBe("vacio");
+    expect(momentForKey("calendar.notes.deleteTitle")).toBe("borrar");
+    expect(momentForKey("calendar.notes.saved")).toBe("exito");
+    expect(momentForKey("clipper.greeting")).toBe("ia");
+    expect(momentForKey("booking.step.title", "src/app/i18n/booking/es.ts")).toBe("reserva");
+    expect(momentForKey("customers.title")).toBeUndefined();
+  });
+
+  test("un botón de catálogo se revisa como botón y bloquea lo que no tiene discusión", () => {
+    const [finding] = reviewEntry("calendar.action.ok", "Aceptar");
+    expect(finding).toMatchObject({ rule: "boton-generico", level: "error", moment: "boton" });
+    expect(reviewEntry("calendar.notes.saved", "Nota guardada.").map((item) => item.level)).not.toContain("error");
+  });
+
+  test("una excepción con nombre admite su palabra solo en sus claves", () => {
+    expect(VOICE_EXCEPTIONS.every((exception) => exception.reason.length > 20)).toBe(true);
+    expect(reviewEntry("customers.privacy.logged", "Solicitud anotada")).toEqual([]);
+    expect(reviewEntry("calendar.notes.logged", "Solicitud anotada").map((item) => item.rule)).toEqual(["palabra-vetada"]);
+  });
+
+  test("el plural va en `_plural`, no entre paréntesis", () => {
+    expect(rules("{count} cita(s) sin cobrar")).toEqual(["plural-a-mano"]);
+    expect(rules("{count} citas sin cobrar")).toEqual([]);
+  });
+
+  test("cada regla que bloquea o avisa dice dónde la explica la doc", () => {
+    const seen = ["vocabulario", "palabra-vetada", "usted", "genero", "emoji", "exclamacion", "frase-larga", "plural-a-mano", "boton-largo", "boton-generico", "boton-verbo", "puntuacion", "borrar"];
+    for (const rule of [...seen, ...BLOCKING_RULES]) expect({ rule, guide: RULE_GUIDE[rule]?.section }).toEqual({ rule, guide: expect.any(String) });
+  });
+});
+

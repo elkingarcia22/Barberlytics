@@ -17,8 +17,9 @@
  *  10. un botón de eliminar (con la papelera) no va con `variant="destructive"`;
  *  11. hay una clase que no pinta nada: Tailwind la ignora sin avisar (sintaxis de la v4, un
  *      token que no existe, un modificador sin declarar). Error en todo `src/`.
+ *  13. texto suelto en el JSX de producto (`texto-suelto`, `lib/ui-literals.mjs`): va por `t()`.
  *  12. (aviso) un texto del catálogo en español rompe la voz: vocabulario, palabra vetada, usted o
- *      género supuesto (`palabra-vetada`, reglas en `lib/voice.mjs`).
+ *      género supuesto, botones y plurales a mano (`voz/*`, reglas en `lib/voice.mjs`).
  *
  * Reporta todos los hallazgos de cada archivo, no solo el primero. Salida 1 si hay errores.
  *
@@ -32,7 +33,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { catalogSourceHash } from "./catalog-source.mjs";
 import { FOREIGN_UI, RAW_COLOR, RAW_FONT_SIZE, RAW_PALETTE, RAW_SVG, RAW_Z, RULE_MESSAGES } from "./lib/design-rules.mjs";
-import { reviewText } from "./lib/voice.mjs";
+import { reviewEntry } from "./lib/voice.mjs";
 
 const ROOT = process.cwd();
 const args = new Set(process.argv.slice(2));
@@ -331,11 +332,13 @@ for (const file of changed.files) {
 
 /*
  * --- Voz de los textos. --- Cada cadena en español de los catálogos (`src/app/i18n`, `src/i18n/messages`)
- * se repasa con la misma revisión que usa la doc y `revisar_texto` (`lib/voice.mjs`): vocabulario,
- * palabras vetadas, tuteo y género. Siempre es aviso: la plataforma se reescribe por tandas y el aviso
- * dice qué palabra toca usar. No pasa por `add`, que subiría a error en producto.
+ * se repasa con `reviewEntry` de `lib/voice.mjs`, la misma revisión de la doc y de `revisar_texto`: el
+ * momento sale de la clave (`*.action.*` es un botón, `*.error` un error) y las excepciones con nombre
+ * (`VOICE_EXCEPTIONS`) se respetan. Bloquea solo `BLOCKING_RULES` («usted», botón genérico o largo,
+ * emojis); lo demás avisa y dice dónde lo explica la doc. «Botón sin verbo» no corre aquí: las claves
+ * `action.*` también nombran entradas de menú («Lista de espera»), que con razón son sustantivos.
  */
-const VOICE_RULES = new Set(["vocabulario", "palabra-vetada", "genero"]);
+const VOICE_SKIP = new Set(["boton-verbo"]);
 const VOICE_FILE = /^src\/(app\/i18n\/(?:.*[./])?es\.ts|i18n\/messages\/es\.ts)$/;
 for (const full of targets) {
   const file = rel(full);
@@ -343,9 +346,11 @@ for (const full of targets) {
   const text = readFileSync(full, "utf8");
   for (const m of text.matchAll(/^\s*"([\w.-]+)":\s*"((?:[^"\\]|\\.)*)"/gm)) {
     const line = text.slice(0, m.index).split("\n").length + 1;
-    // En la reserva habla la barbería con su cliente: ahí sí cabe «por favor».
-    for (const finding of reviewText(m[2], { moment: file.includes("/i18n/booking/") ? "reserva" : undefined })) {
-      if (VOICE_RULES.has(finding.rule)) findings.push({ file, line, rule: "palabra-vetada", message: `${m[1]}: ${finding.message}`, level: "warn" });
+    for (const finding of reviewEntry(m[1], m[2], { file })) {
+      if (VOICE_SKIP.has(finding.rule)) continue;
+      const where = finding.guide ? ` (Voz y tono › ${finding.guide.label})` : "";
+      const level = finding.level === "error" && !WARN_ONLY ? "error" : "warn";
+      findings.push({ file, line, rule: `voz/${finding.rule}`, message: `${m[1]}: ${finding.message}${where}`, level });
     }
   }
 }
@@ -409,6 +414,23 @@ if (deadClasses) {
         // No pasa por `add`: en el sistema también es error, una clase así nunca hace lo que dice.
         findings.push({ file, line: literal.line, rule: "clase-sin-efecto", message: `«${name}» no genera ningún estilo en Tailwind 3. Corrígela o quítala.`, level: WARN_ONLY ? "warn" : "error" });
       }
+    }
+  }
+}
+
+/*
+ * --- Texto suelto. --- Lo que lee la gente en `src/features`, `src/app` y `src/help` va por `t()`: fuera
+ * del catálogo no lo revisa la voz ni se traduce. Error en producto (`add`); siglas, formatos y teclas
+ * pasan (`lib/ui-literals.mjs`).
+ */
+const LITERAL_SCOPE = /^src\/(features|app|help)\/.*\.tsx$/;
+if (deadClasses) {
+  const { uiLiterals } = await import("./lib/ui-literals.mjs");
+  for (const full of targets) {
+    const file = rel(full);
+    if (!LITERAL_SCOPE.test(file) || file.endsWith(".test.tsx")) continue;
+    for (const literal of uiLiterals(deadClasses.ts, file, readFileSync(full, "utf8"))) {
+      add(file, literal.line, "texto-suelto", `«${literal.text}»${literal.prop ? ` en ${literal.prop}` : ""} está escrito en el JSX. Pásalo al catálogo y léelo con t(): así lo revisa la voz y se traduce.`);
     }
   }
 }

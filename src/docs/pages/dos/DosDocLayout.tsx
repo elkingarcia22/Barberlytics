@@ -1,4 +1,5 @@
 import * as React from "react";
+import { DOC_SECTION_EVENT } from "./docSection";
 import { ThemaIcon } from "@/icons";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -75,6 +76,27 @@ export function DosDocLayout({ title, lead, chips, actions, groups }: DosDocLayo
     setGroupId(id);
     top.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
   };
+  // Otra pieza pide una sección (`goToDocSection`): se abre su grupo y, ya montada, se baja hasta ella.
+  const [pending, setPending] = React.useState<string | null>(null);
+  React.useEffect(() => {
+    const onSection = (event: Event) => {
+      const id = (event as CustomEvent<string>).detail;
+      const owner = groups.find((item) => item.sections.some((section) => section.id === id));
+      if (!owner) return;
+      setGroupId(owner.id);
+      setPending(id);
+    };
+    window.addEventListener(DOC_SECTION_EVENT, onSection);
+    return () => window.removeEventListener(DOC_SECTION_EVENT, onSection);
+  }, [groups]);
+  React.useEffect(() => {
+    if (!pending) return;
+    const frame = requestAnimationFrame(() => {
+      document.getElementById(pending)?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+      setPending(null);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [pending, groupId, reduced]);
   const index = groups.findIndex((item) => item.id === group.id);
   const next = groups[index + 1];
 

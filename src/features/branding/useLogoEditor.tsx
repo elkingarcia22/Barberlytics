@@ -3,6 +3,7 @@ import { ImageCropDialog } from "@/components/upload";
 import { BrandMenuPreview } from "./BrandMenuPreview";
 import { readLogoFile } from "./logoFile";
 import { LOGO_MAX_MB } from "./types";
+import { useAppT } from "@/app/i18n";
 
 const LOGO_OUTPUT = { maxSize: 512, maxBytes: LOGO_MAX_MB * 1024 * 1024, type: "image/png" } as const;
 
@@ -39,7 +40,9 @@ export interface LogoEditor {
  * la vista previa del menú real en claro y oscuro. Un SVG puede usarse sin
  * recortar para no perder la nitidez del vector.
  */
-export function useLogoEditor({ name, onApply, title = "Ajusta tu isologo" }: UseLogoEditorOptions): LogoEditor {
+export function useLogoEditor({ name, onApply, title: titleProp }: UseLogoEditorOptions): LogoEditor {
+  const t = useAppT();
+  const title = titleProp ?? t("branding.crop.title");
   const [source, setSource] = React.useState<Source | null>(null);
   const [open, setOpen] = React.useState(false);
 
@@ -65,12 +68,12 @@ export function useLogoEditor({ name, onApply, title = "Ajusta tu isologo" }: Us
       image={source.dataUrl}
       aspect={1}
       title={title}
-      description="Deja el símbolo centrado y con poco aire alrededor: en el menú mide 32 px."
-      applyLabel="Usar este recorte"
+      description={t("branding.crop.description")}
+      applyLabel={t("branding.crop.apply")}
       output={LOGO_OUTPUT}
       onApply={(result) => onApply({ dataUrl: result.dataUrl, height: result.height, isVector: false })}
       onSkip={source.isVector ? () => onApply({ dataUrl: source.dataUrl, height: source.height, isVector: true }) : undefined}
-      skipLabel="Usar el SVG sin recortar"
+      skipLabel={t("branding.crop.skip")}
       renderPreview={(src) => (
         <div className="space-y-4">
           <BrandMenuPreview mode="light" logo={src ? { src } : null} name={name} />

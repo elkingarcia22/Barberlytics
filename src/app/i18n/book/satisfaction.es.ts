@@ -16,7 +16,7 @@ export const satisfactionEs = {
   "book.sat.card.csatAria": "Satisfacción: {csat} %",
   "book.sat.card.nps": "Recomendación (NPS)",
   "book.sat.card.npsCaption": "{promoters} recomiendan · {passives} neutrales · {detractors} no",
-  "book.sat.card.npsHint": "«¿Qué tan probable es que nos recomiendes?», de 0 a 10. Los de 9 y 10 recomiendan, los de 0 a 6 no: el NPS es el % de los primeros menos el % de los segundos, de -100 a 100. Por encima de 50 es excelente.",
+  "book.sat.card.npsHint": "«¿Qué tan probable es que nos recomiendes?», de 0 a 10. Los de 9 y 10 recomiendan; los de 0 a 6, no. El NPS es el % de los primeros menos el % de los segundos, de -100 a 100. Por encima de 50 es excelente.",
   "book.sat.card.npsBarAria": "{promoters} recomiendan, {passives} neutrales y {detractors} no recomiendan",
   "book.sat.card.response": "Respondieron",
   "book.sat.card.responseCaption": "{count} de {sent} encuestas",

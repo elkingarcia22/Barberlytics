@@ -76,6 +76,16 @@ Calidez, energía y detalle, de 1 a 3.
 - **Usted** — Se tutea siempre. «usted», «ingrese», «seleccione», «haga clic».
 - **Clipper** — Clipper no se disculpa por ser una IA ni sobreactúa. «como modelo de lenguaje», «soy solo una ia», «claro que sí».
 
+## Cómo se revisa
+
+`npm run check` lee cada texto de los catálogos en español con estas reglas (`voz/*`). El momento sale de la clave: `*.action.*` es un botón, `*.error` un error, `*.empty*` un estado vacío, `*.saved` un éxito, `clipper.*` la IA y lo de `i18n/booking/` la reserva. El MCP hace lo mismo con `revisar_texto` si le das la `clave`.
+
+Bloquean el commit: `usted`, `boton-generico`, `boton-largo`, `emoji`. Lo demás avisa. En el JSX de producto no se escribe texto suelto (`texto-suelto`): todo va por `t()`.
+
+Excepciones con nombre:
+
+- «solicitud», «solicitudes» en `^customers\.(privacy\.|action\.privacyRequests$)`: En Privacidad «solicitud» es el término de la Ley 1581 (habeas data): así lo nombra la ley y así lo busca el cliente.
+
 ## Prompt de sistema
 
 Pégalo antes de pedir que se escriba o reescriba un texto de la plataforma.

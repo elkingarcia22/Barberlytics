@@ -1,8 +1,10 @@
 # Voz y tono: cómo hacerla más robusta
 
 Investigación del 2026-12-21. Sigue a `docs/VOZ_Y_TONO.md` (la voz aprobada y lo construido). Aquí se
-mide lo que tenemos contra cómo lo resuelven otros sistemas y se proponen fases. Nada de esto está
-hecho todavía.
+mide lo que tenemos contra cómo lo resuelven otros sistemas y se proponen fases.
+
+**Estado (2026-12-21):** fase 1 entera y fase 2.1–2.2 hechas y aplicadas a toda la app (ver §6). Quedan la
+2.3, la 3 (necesita el juego de oro etiquetado a mano), la 4 (personas) y la 5.
 
 ## 1. Lo que tenemos hoy
 
@@ -144,3 +146,25 @@ Las expresiones no ven culpa, falta de salida ni frialdad. Para eso:
 Fase 1 entera (un día de trabajo, sin dependencias, cierra el pendiente de «solicitud» y hace que el
 check vea lo mismo que el probador), luego Fase 2.1–2.2. La Fase 3 solo después de tener el juego de oro;
 sin él, un juez de IA solo suma opiniones. La Fase 4 puede ir en paralelo cuando haya usuarios a mano.
+
+## 6. Lo que se hizo (2026-12-21)
+
+- **`voice.mjs`**: `momentForKey(clave, archivo)`, `reviewEntry(clave, texto)`, `BLOCKING_RULES`
+  («usted», `boton-generico`, `boton-largo`, `emoji`), `RULE_GUIDE` (la sección de la doc de cada regla),
+  `VOICE_EXCEPTIONS` y la regla `plural-a-mano`. El «usted» es ahora su propia regla (`usted`). Las frases
+  también se cortan en «…».
+- **`npm run check`**: las reglas `voz/*` leen todos los catálogos `es` con el momento de la clave y las
+  excepciones; las de `BLOCKING_RULES` son error. `boton-verbo` no corre ahí: las claves `action.*` también
+  nombran entradas de menú. Nueva regla `texto-suelto` (`scripts/lib/ui-literals.mjs`): texto escrito en el
+  JSX de `src/features`, `src/app` y `src/help`; deja pasar siglas, formatos y teclas de `<Kbd>`.
+- **Aplicado a la app**: 0 hallazgos de voz y 0 textos sueltos. 4 botones largos reescritos («Orden de los
+  sin cita», «Activar en esta sucursal», «Cerrar otras sesiones»; el motivo de bloqueo de reservar ya no se
+  lee como botón), 11 frases partidas, 15 plurales pasados a `_plural` en español e inglés, uno
+  con dos cifras reformulado sin plural y una clave sin uso borrada, y Identidad de marca, el logo, las páginas 403/404, el error de ruta, la
+  carga de sesión y «Sin asignar» del tablero pasados al catálogo (`src/app/i18n/shell/brandPages.*.ts`).
+- **«Solicitud» en Privacidad**: excepción con nombre (término de la Ley 1581). Cierra el pendiente.
+- **Doc**: grupo «En el código › Cómo se revisa» (qué bloquea, qué avisa, el momento por la clave y las
+  excepciones); en el probador cada hallazgo lleva a su regla («Ver la regla», cambia de grupo con
+  `goToDocSection`). `ai-tools/VOZ.md` suma «Cómo se revisa».
+- **MCP**: `revisar_texto` acepta `clave`.
+

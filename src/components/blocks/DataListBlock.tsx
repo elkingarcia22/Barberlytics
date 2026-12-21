@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useCompactViewport } from "@/lib/viewport";
 import { matchesSearchText } from "@/lib/search/personSearch";
 import { useElementWidth } from "@/lib/useElementWidth";
 import { useT } from "@/i18n";
@@ -350,8 +351,11 @@ export function DataListBlock<T>({
   const frameRef = React.useRef<HTMLDivElement>(null);
   const frameWidth = useElementWidth(frameRef);
   const isNarrow = fit && frameWidth > 0 && frameWidth < fitMinWidth;
+  // Y en pantalla chica (tableta y teléfono, por debajo de 1024 px) toda lista que sabe pintarse como
+  // lista lo hace: la misma decisión que la app de iOS y Android (docs/movil/olas/ola-d.md).
+  const compact = useCompactViewport();
   const asList =
-    (config.view === "list" || isNarrow) && Boolean(renderListItem);
+    (config.view === "list" || isNarrow || compact) && Boolean(renderListItem);
   // Exactamente las columnas que se pintan: las de `config.columns` más la de
   // la casilla. Las fijas ya están dentro de `columns`, así que sumarlas aparte
   // creaba una columna fantasma que desalineaba la última con la cabecera.

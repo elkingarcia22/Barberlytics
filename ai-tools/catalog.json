@@ -1,5 +1,5 @@
 {
-  "sourceHash": "460c4d33ea83d8ed",
+  "sourceHash": "11cde61240104968",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -29603,6 +29603,17 @@
             {
               "id": "ai-loader",
               "name": "AILoader"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Lista en pantalla chica",
+          "body": "Por debajo de 1024 px, toda lista con `renderListItem` se lee como lista, sin `fit`: la misma decisión que la app de iOS y Android.",
+          "pieces": [
+            {
+              "id": "data-list-block",
+              "name": "DataListBlock"
             }
           ]
         }

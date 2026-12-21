@@ -1,6 +1,6 @@
 # Tag
 
-Una etiqueta compacta para metadatos, filtros activos o categorías ligeras, con cinco tonos y una X opcional. A diferencia de un StatusBadge no representa el estado de una entidad, sino información que la acompaña o un filtro que el usuario puede quitar.
+Una etiqueta compacta para metadatos, filtros activos o categorías ligeras, con cinco tonos y una X opcional. A diferencia de un StatusBadge no representa el estado de una entidad, sino información que la acompaña o un filtro que la persona puede quitar.
 
 Familia: Utilidades · Doc: `/docs#/components/tag` · Fuente: `src/components/utility/Tag.tsx`
 

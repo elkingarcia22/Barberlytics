@@ -204,7 +204,7 @@ export const galleryEntry = defineEntry({
   ],
   guidelines: {
     do: [
-      "Coloca la acción principal (subir, crear) en `actions`, y repítela en el `emptyState` para no dejar al usuario sin salida.",
+      "Coloca la acción principal (subir, crear) en `actions`, y repítela en el `emptyState` para no dejar a la persona sin salida.",
       "Usa `title` siempre que la galería sea una sección de página; sin él usa ImageGrid directamente.",
     ],
     dont: [

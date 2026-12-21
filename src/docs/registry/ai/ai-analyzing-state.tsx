@@ -108,7 +108,7 @@ export const aiAnalyzingStateEntry = defineEntry({
     {
       id: "sequence",
       title: "Secuencia de pasos",
-      description: "El titular cambia según el avance y cada cambio entra con un fundido: así el trabajo se lee como pasos y no como una barra que sube sola.",
+      description: "El titular cambia según el avance y cada cambio entra con un fundido. Así el trabajo se lee como pasos y no como una barra que sube sola.",
       layout: "stretch",
       code: `const STEPS = ["Leyendo el archivo", "Detectando columnas", "Validando correos", "Preparando la importación"];
 const [progress, setProgress] = React.useState(0);

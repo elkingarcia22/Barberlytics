@@ -24,7 +24,7 @@ export const borderBeamMolde: Molde = {
     render: () => (
       <div className="relative w-[240px] rounded-2xl border border-border/60 bg-surface p-4 shadow-card">
         <p className="text-sm font-semibold text-text-primary">Plan Pro</p>
-        <p className="mt-1 text-xs text-text-secondary">El que más eligen las barberías de 2 sedes.</p>
+        <p className="mt-1 text-xs text-text-secondary">El que más eligen las barberías de 2 sucursales.</p>
         <BorderBeam duration={10} colorFrom={BRAND_FROM} colorTo={BRAND_TO} className="motion-reduce:hidden" />
         <AnatomyPin n={1} className="-left-2 -top-2" />
         <AnatomyPin n={2} className="-right-2 top-1/2 -translate-y-1/2" />

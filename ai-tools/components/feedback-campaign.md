@@ -2,7 +2,7 @@
 
 El circuito completo para pedir feedback masivo sobre algo recién lanzado: recorrido guiado la primera vez, botón flotante en todas las páginas y panel de comentarios. Recuerda por campaña —en el navegador— si ya se vio el recorrido y si ya se abrió el panel; una campaña con otro `id` empieza de cero. En la app lo monta `FeedbackHost` (src/features/feedback), que añade página, campaña y persona y lo envía a `POST /feedback`, donde una función de Vercel lo guarda en la hoja de Google de la campaña y un cron semanal lo resume con Claude (docs/FEEDBACK_LOOP.md).
 
-Familia: Feedback de usuarios · Doc: `/docs#/components/feedback-campaign` · Fuente: `src/components/feedback-loop/FeedbackCampaign.tsx`
+Familia: Comentarios del equipo · Doc: `/docs#/components/feedback-campaign` · Fuente: `src/components/feedback-loop/FeedbackCampaign.tsx`
 
 ```ts
 import { FeedbackCampaign, type FeedbackCampaignConfig } from "@/components/feedback-loop"

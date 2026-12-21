@@ -74,7 +74,7 @@ export const searchableSelectEntry = defineEntry({
   name: "SearchableSelect",
   group: "forms",
   description:
-    "Un select de una sola opción con búsqueda integrada en el popover, filtrada por cmdk. Úsalo cuando la lista supera las diez opciones o el usuario sabe lo que busca y prefiere escribir a desplazarse.",
+    "Un select de una sola opción con búsqueda integrada en el popover, filtrada por cmdk. Úsalo cuando la lista supera las diez opciones o quien la usa sabe lo que busca y prefiere escribir a desplazarse.",
   importPath: 'import { SearchableSelect } from "@/components/forms"',
   sourcePath: "src/components/forms/SearchableSelect.tsx",
   status: "stable",
@@ -157,7 +157,7 @@ export const searchableSelectEntry = defineEntry({
     {
       id: "leading",
       title: "Con avatar o miniatura",
-      description: "`leading` pinta la cara del cliente (o la miniatura de un servicio, con `IconTile src`) en cada opción y en el botón con la opción elegida. La búsqueda mira el label y la descripción, no el id.",
+      description: "`leading` pinta la cara del cliente (o la miniatura de un servicio, con `IconTile src`). Sale en cada opción y en el botón con la opción elegida. La búsqueda mira el label y la descripción, no el id.",
       layout: "start",
       frameClassName: "min-h-[320px]",
       code: `<SearchableSelect
@@ -194,7 +194,7 @@ export const searchableSelectEntry = defineEntry({
     },
   ],
   props: [
-    { name: "options", type: "SearchableSelectOption[]", description: "Opciones con value, label, description, keywords, leading (avatar o miniatura) y disabled, todos opcionales salvo los dos primeros. Se filtra por label, description y keywords con la regla de todos los buscadores (`matchesSearchText`): todas las palabras, sin tildes, y un celular escrito como sea." },
+    { name: "options", type: "SearchableSelectOption[]", description: "Opciones con value, label, description, keywords, leading (avatar o miniatura) y disabled. Todas son opcionales salvo las dos primeras. Se filtra por label, description y keywords con la regla de todos los buscadores (`matchesSearchText`). Mira todas las palabras, sin tildes, y un celular escrito como sea." },
     { name: "value", type: "string", description: "Valor seleccionado (controlado)." },
     { name: "onValueChange", type: "(value: string) => void", description: "Se llama al elegir; el popover se cierra solo." },
     { name: "placeholder", type: "string", default: '"Selecciona una opción"', description: "Texto del trigger sin selección." },

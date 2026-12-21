@@ -26,7 +26,7 @@ export const emptyStateActionButtonEntry = defineEntry({
   name: "EmptyStateActionButton",
   group: "feedback",
   description:
-    "La acción secundaria dentro de un estado vacío: una píldora de contorno que invita a crear el primer elemento sin competir con la acción primaria de la página. Comparte el hover de borde y tinte con su alternativa de IA para que ambas se lean como un par.",
+    "La acción secundaria dentro de un estado vacío. Es una píldora de contorno que invita a crear el primero sin competir con la acción primaria de la página. Comparte el hover de borde y tinte con su alternativa de IA para que ambas se lean como un par.",
   importPath: 'import { EmptyStateActionButton } from "@/components/feedback/EmptyStateActionButton"',
   sourcePath: "src/components/feedback/EmptyStateActionButton.tsx",
   status: "stable",

@@ -29,8 +29,8 @@ import { EventCalendar } from "@/components/date"
 
 ## Guías
 
-- Sí: Usa el tono para decir qué es cada cosa: `primary` para sesiones, `positive` para lo confirmado, `warning` y `negative` para cierres que se acercan o vencen.
-- Sí: Pasa `onSlotClick` cuando el usuario pueda crear algo: el hueco vacío es el sitio natural para empezar.
+- Sí: Usa el tono para decir qué es cada cosa. `primary` para sesiones, `positive` para lo confirmado, `warning` y `negative` para cierres que se acercan o vencen.
+- Sí: Pasa `onSlotClick` cuando se pueda crear algo: el hueco vacío es el sitio natural para empezar.
 - Sí: Recorta la franja con `dayStart` y `dayEnd` a la jornada real; catorce horas vacías no informan de nada.
 - Sí: Fija `now` y las fechas de ejemplo en pruebas y documentación para que el resultado no dependa del día.
 - No: No metas más de una línea de texto en `title`: el chip trunca y la etiqueta accesible ya lleva la hora completa.
@@ -61,7 +61,7 @@ const [date, setDate] = React.useState(new Date(2026, 8, 15));
 
 ### Semana de entrevistas de una vacante
 
-Con `dayStart` y `dayEnd` la franja se recorta a la jornada real. Dos entrevistas a la misma hora se reparten el ancho de la columna, y la línea roja marca «ahora» si hoy cae dentro de la semana.
+Con `dayStart` y `dayEnd` la franja se recorta a la jornada real. Dos entrevistas a la misma hora se reparten el ancho de la columna. La línea roja marca «ahora» si hoy cae dentro de la semana.
 
 ```tsx
 <EventCalendar
@@ -89,7 +89,7 @@ La misma franja horaria a una sola columna: al haber sitio, cada bloque suma ubi
 
 ### Periodo sin nada agendado
 
-Cuando el periodo visible no tiene eventos, el calendario cede el sitio al `EmptyState` del sistema y deja la cabecera para cambiar de mes o de vista.
+Cuando el periodo visible no tiene eventos, el calendario cede el sitio al `EmptyState` del sistema. La cabecera se queda para cambiar de mes o de vista.
 
 ```tsx
 <EventCalendar events={[]} defaultDate={new Date(2026, 8, 15)} />

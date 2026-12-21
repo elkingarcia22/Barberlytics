@@ -100,7 +100,7 @@ Cada `variant` fija una combinación habitual. Un eje explícito (`tone`, `size`
 
 ### Párrafo con truncado
 
-`truncate` corta en una línea con elipsis. Para varias líneas usa `line-clamp-N` por `className`. En los dos casos, si el texto no cabe, pasar el ratón o llegar con el teclado muestra el texto completo en un tooltip (`TruncationTooltip`, global).
+`truncate` corta en una línea con elipsis. Para varias líneas usa `line-clamp-N` por `className`. Si el texto no cabe, se ve completo en un tooltip al pasar el ratón o llegar con el teclado (`TruncationTooltip`, global).
 
 ```tsx
 <Text truncate className="w-64">

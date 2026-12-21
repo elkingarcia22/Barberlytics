@@ -1,6 +1,6 @@
 # TemplateTile
 
-La ficha de una plantilla: fondo degradado en su tono, una miniatura que dibuja las líneas que trae con sus barras de peso, la insignia clavada en una esquina, y debajo el nombre y la medida. La miniatura se dibuja con divs y tokens, así que hereda el tema y el modo claro/oscuro sin existir en dos versiones.
+La ficha de una plantilla: fondo degradado en su tono y una miniatura que dibuja sus líneas con barras de peso. Lleva la insignia clavada en una esquina, y debajo el nombre y la medida. La miniatura se dibuja con divs y tokens, así que hereda el tema y el modo claro/oscuro sin existir en dos versiones.
 
 Familia: Selección · Doc: `/docs#/components/template-tile` · Fuente: `src/components/templates/TemplateTile.tsx`
 
@@ -57,7 +57,7 @@ La variante compacta: una fila de atajos con una ficha punteada al final que abr
 
 ### Galería con portada
 
-La variante card lleva el degradado en la portada de la miniatura y deja la ficha en superficie limpia, para que la portada destaque contra ella.
+La variante card lleva el degradado en la portada de la miniatura y deja la ficha en superficie limpia. Así la portada destaca contra ella.
 
 ```tsx
 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -69,7 +69,7 @@ La variante card lleva el degradado en la portada de la miniatura y deja la fich
 
 ### Filas a todo lo ancho
 
-La variante row cambia la luz del degradado por un barrido de izquierda a derecha: una luz de esquina se apaga al tercio del camino en una fila larga.
+La variante row cambia la luz del degradado por un barrido de izquierda a derecha. En una fila larga, una luz de esquina se apaga al tercio del camino.
 
 ```tsx
 <div className="flex flex-col gap-2">
@@ -81,7 +81,7 @@ La variante row cambia la luz del degradado por un barrido de izquierda a derech
 
 ### El peso se ve antes de leerse
 
-Las barras se dibujan en proporción a la línea que más pesa, no sobre un total fijo: un reparto plano y uno desigual se distinguen de un vistazo.
+Las barras se dibujan en proporción a la línea que más pesa, no sobre un total fijo. Así un reparto plano y uno desigual se distinguen de un vistazo.
 
 ```tsx
 const desigual = { ...plantilla, items: [

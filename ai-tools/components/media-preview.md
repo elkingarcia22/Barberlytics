@@ -55,7 +55,7 @@ Sin `src` se muestra el icono grande según `kind` y el texto de sin vista previ
 <MediaPreview
   item={{ id: "doc", title: "Documento", kind: "document", metadata: "PDF · 2.1 MB" }}
   title="Política de teletrabajo 2026"
-  description="Versión aprobada por el comité. Aplica a todas las sedes."
+  description="Versión aprobada por el comité. Aplica a todas las sucursales."
 />
 ```
 

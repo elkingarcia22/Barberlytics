@@ -28,7 +28,7 @@ export const searchFieldEntry = defineEntry({
   name: "SearchField",
   group: "navigation",
   description:
-    "El buscador de un trozo de pantalla —la lista de un cajón, los servicios de una ficha, el cliente al crear una cita—: lupa a la izquierda, lo escrito y, cuando hay algo, el botón que lo borra. Escape también lo borra antes de cerrar lo que lo contiene.",
+    "El buscador de un trozo de pantalla: la lista de un cajón, los servicios de una ficha, el cliente al crear una cita. Lleva lupa a la izquierda, lo escrito y, cuando hay algo, el botón que lo borra. Escape también lo borra antes de cerrar lo que lo contiene.",
   importPath: 'import { SearchField } from "@/components/search"',
   sourcePath: "src/components/search/SearchField.tsx",
   status: "beta",

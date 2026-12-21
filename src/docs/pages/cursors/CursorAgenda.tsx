@@ -21,7 +21,7 @@ const START: readonly ScheduleEvent[] = [
 /** La agenda de verdad, pequeña: cada zona enseña su puntero y abajo se dice qué pasó. */
 export function CursorAgenda() {
   const [events, setEvents] = React.useState(START);
-  const [last, setLast] = React.useState("Pasa por un espacio libre, por una cita y por su borde de abajo.");
+  const [last, setLast] = React.useState("Pasa por un hueco, por una cita y por su borde de abajo.");
   const place = (event: ScheduleEvent, drop: ScheduleDrop, message: string) => {
     setEvents((current) => current.map((item) => (item.id === event.id ? { ...item, ...drop } : item)));
     setLast(message);

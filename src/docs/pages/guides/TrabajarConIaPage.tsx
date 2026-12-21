@@ -35,8 +35,8 @@ const CASES: readonly DosCase[] = [
       note: "Por piezas y colores: la IA obedece y dibuja a mano lo que el sistema ya tiene. Sale un modal donde tocaba un drawer y colores fuera del tema.",
     },
     good: {
-      node: <PromptBubble tone="good" text="Que el recepcionista pueda cambiar el horario de Santiago Pérez sin salir de la agenda" />,
-      note: "Por la tarea y lo que se ve: la IA busca en el catálogo y elige la pieza que lo resuelve, con su color y su comportamiento.",
+      node: <PromptBubble tone="good" text="Que recepción pueda cambiar el horario de Santiago Pérez sin salir de la agenda" />,
+      note: "Por la tarea y lo que se ve. La IA busca en el catálogo y elige la pieza que lo resuelve, con su color y su comportamiento.",
     },
   },
   {
@@ -47,7 +47,7 @@ const CASES: readonly DosCase[] = [
     },
     good: {
       node: <PromptBubble tone="good" text="En Clientes, que Carlos Rojas se vea arriba si lleva más de 45 días sin venir, y deja el resto igual" />,
-      note: "Qué cambia, para quién y qué no se toca. Así el cambio es pequeño y se revisa fácil.",
+      note: "Qué cambia, para quién y qué no se toca. Así el cambio es pequeño y se revisa en un momento.",
     },
   },
 ];

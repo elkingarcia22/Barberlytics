@@ -34,7 +34,7 @@ Relacionados: ai-loader, ai-spark-glyph, empty-state
 
 ### Secuencia de pasos
 
-El titular cambia según el avance y cada cambio entra con un fundido: así el trabajo se lee como pasos y no como una barra que sube sola.
+El titular cambia según el avance y cada cambio entra con un fundido. Así el trabajo se lee como pasos y no como una barra que sube sola.
 
 ```tsx
 const STEPS = ["Leyendo el archivo", "Detectando columnas", "Validando correos", "Preparando la importación"];

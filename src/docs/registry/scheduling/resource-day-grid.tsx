@@ -159,7 +159,7 @@ export const resourceDayGridEntry = defineEntry({
   name: "ResourceDayGrid",
   group: "scheduling",
   description:
-    "El día de una barbería: una columna por barbero, las horas hacia abajo y cada cita como tarjeta en la columna de quien la atiende. Sombrea las horas en que alguien no trabaja, dibuja la línea de «ahora», ofrece cada hueco libre como botón para agendar y deja mover y estirar las tarjetas arrastrándolas. Es su propia región de scroll, así la fila de barberos y la columna de horas se quedan fijas.",
+    "El día de una barbería: una columna por barbero, las horas hacia abajo y cada cita como tarjeta en la columna de quien la atiende. Sombrea las horas en que alguien no trabaja y dibuja la línea de «ahora». Ofrece cada hueco libre como botón para agendar y deja mover y estirar las tarjetas arrastrándolas. Es su propia región de scroll, así la fila de barberos y la columna de horas se quedan fijas.",
   importPath: 'import { ResourceDayGrid } from "@/components/scheduling"',
   sourcePath: "src/components/scheduling/ResourceDayGrid.tsx",
   status: "beta",
@@ -211,7 +211,7 @@ export const resourceDayGridEntry = defineEntry({
       id: "week",
       title: "La semana de una persona",
       description:
-        "Con `date` en cada recurso, cada columna es un día: la cabecera enseña el día de la semana y el número (hoy resaltado), y las citas, los huecos y la línea de «ahora» son los de ese día. Arrastrar una tarjeta a otra columna la lleva a ese día: `onEventMove` y `validateDrop` reciben la fecha de la columna destino. Es la vista Semana del calendario cuando se mira a un solo barbero. En pantalla angosta los días se recorren a lo ancho y la rejilla abre en hoy.",
+        "Con `date` en cada recurso, cada columna es un día: la cabecera enseña el día de la semana y el número (hoy resaltado). Las citas, los huecos y la línea de «ahora» son los de ese día. Arrastrar una tarjeta a otra columna la lleva a ese día: `onEventMove` y `validateDrop` reciben la fecha de la columna destino. Es la vista Semana del calendario cuando se mira a un solo barbero. En pantalla angosta los días se recorren a lo ancho y la rejilla abre en hoy.",
       layout: "stretch",
       frameClassName: FRAME,
       code: `<ResourceDayGrid
@@ -313,7 +313,7 @@ export const resourceDayGridEntry = defineEntry({
       id: "validate",
       title: "Validar al arrastrar y densidad compacta",
       description:
-        "Con `validateDrop` la rejilla pregunta antes de soltar: si devuelve un motivo, la sombra se pone roja con el texto y al soltar no se mueve nada (avisa por `onDropRejected`). `slotHeight` cambia la densidad: `SCHEDULE_DENSITIES` trae compacta (40 px), normal (56 px) y amplia (72 px) por media hora. Lo que ya pasó hoy se atenúa.",
+        "Con `validateDrop` la rejilla pregunta antes de soltar: si devuelve un motivo, la sombra se pone roja con el texto. Al soltar no se mueve nada y avisa por `onDropRejected`. `slotHeight` cambia la densidad: `SCHEDULE_DENSITIES` trae compacta (40 px), normal (56 px) y amplia (72 px) por media hora. Lo que ya pasó hoy se atenúa.",
       layout: "stretch",
       frameClassName: FRAME,
       code: `<ResourceDayGrid
@@ -350,7 +350,7 @@ export const resourceDayGridEntry = defineEntry({
     { name: "onColumnResize", type: "(resourceId, width: number | null) => void", description: "Con él, cada cabecera lleva un asa en su borde derecho, como en una tabla: se arrastra para ensanchar o estrechar la columna, se mueve con las flechas (Mayús, de 64 en 64) y con doble clic avisa `null`: volver al ancho de siempre. Durante el arrastre la rejilla pinta en vivo y solo avisa al soltar; guardar es de quien la monta. En una columna estrecha las tarjetas sueltan primero los iconos y luego la etiqueta, y el texto termina en «…»." },
     { name: "resourceActions", type: "(resource) => ScheduleResourceAction[]", description: "El menú al tocar el nombre de un recurso (ver perfil, bloquear…)." },
     { name: "height", type: "string", default: '"max(28rem, calc(100dvh - 17rem))"', description: "Alto de la región con scroll." },
-    { name: "fill", type: "boolean", default: "false", description: "Ocupa el alto que le deje su contenedor flex en vez de medir la ventana: la rejilla es lo único que se desplaza y la página no suma una segunda barra." },
+    { name: "fill", type: "boolean", default: "false", description: "Ocupa el alto que le deje su contenedor flex en vez de medir la ventana. La rejilla es lo único que se desplaza y la página no suma una segunda barra." },
   ],
   guidelines: {
     do: [

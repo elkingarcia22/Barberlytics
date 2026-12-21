@@ -47,7 +47,7 @@ export const accordionEntry = defineEntry({
   name: "Accordion",
   group: "ui",
   description:
-    "Lista de secciones plegables con un encabezado que muestra u oculta su contenido. Úsalo para preguntas frecuentes, ajustes agrupados o cualquier contenido largo que el usuario no necesita ver de golpe.",
+    "Lista de secciones plegables con un encabezado que muestra u oculta su contenido. Úsalo para preguntas frecuentes, ajustes agrupados o cualquier contenido largo que no hace falta ver de golpe.",
   importPath: 'import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion"',
   sourcePath: "src/components/ui/accordion.tsx",
   status: "stable",
@@ -145,7 +145,7 @@ export const accordionEntry = defineEntry({
   props: [
     { name: "type", type: '"single" | "multiple"', description: "Si solo una sección puede estar abierta o varias a la vez." },
     { name: "collapsible", type: "boolean", default: "false", description: "En modo single, permite cerrar la sección abierta haciendo clic de nuevo." },
-    { name: "value / defaultValue", type: "string | string[]", description: "Sección(es) abierta(s). Usa `value` + `onValueChange` para controlarlo." },
+    { name: "value / defaultValue", type: "string | string[]", description: "La sección abierta, o las abiertas con `multiple`. Usa `value` + `onValueChange` para controlarlo." },
     { name: "onValueChange", type: "(value) => void", description: "Se dispara cuando cambia la sección abierta." },
     { name: "disabled", type: "boolean", default: "false", description: "Desactiva todos los triggers." },
     { name: "AccordionItem.value", type: "string", description: "Identificador único de la sección (obligatorio)." },
@@ -159,7 +159,7 @@ export const accordionEntry = defineEntry({
     ],
   },
   guidelines: {
-    do: ["Redacta los encabezados como preguntas o títulos cortos que anticipen el contenido.", "Abre por defecto la sección más relevante si el usuario la necesita de inmediato.", "Usa `multiple` cuando el usuario compara información entre secciones."],
+    do: ["Redacta los encabezados como preguntas o títulos cortos que anticipen el contenido.", "Abre por defecto la sección más relevante si quien entra la necesita de inmediato.", "Usa `multiple` cuando la persona compara información entre secciones."],
     dont: ["No escondas en un acordeón contenido crítico o acciones primarias.", "No anides acordeones dentro de acordeones."],
   },
   related: ["tabs", "card"],

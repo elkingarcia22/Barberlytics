@@ -21,7 +21,7 @@ import { SaveIndicator } from "@/components/ai-interaction"
 ## Guías
 
 - Sí: Colócalo cerca de lo que se guarda: en la cabecera del formulario o del editor.
-- Sí: Pasa `timestamp` ya formateado en el idioma del usuario.
+- Sí: Pasa `timestamp` ya formateado en el idioma de quien lo lee.
 - Sí: Mantén el estado `saved` visible; no lo escondas al segundo.
 - No: No lo uses como confirmación de acciones explícitas (para eso está el toast).
 - No: No muestres `error` sin ofrecer una vía de reintento cerca.

@@ -23,7 +23,7 @@ export const panelCardEntry = defineEntry({
   id: "panel-card",
   name: "PanelCard",
   group: "layout",
-  description: "La tarjeta teñida del panel —la de «Crear cita», las ventas y la ficha del cliente—: arriba PanelCardHead (rótulo, lo importante en grande, una línea de contexto y algo a la derecha) y debajo sus preguntas (PanelQuestion) con sus campos (PanelField).",
+  description: "La tarjeta teñida del panel: la de «Crear cita», las ventas y la ficha del cliente. Arriba va PanelCardHead: rótulo, lo importante en grande, una línea de contexto y algo a la derecha. Debajo, sus preguntas (PanelQuestion) con sus campos (PanelField).",
   importPath: 'import { PanelCard, PanelCardHead } from "@/components/panel"',
   sourcePath: "src/components/panel/PanelCard.tsx",
   status: "beta",

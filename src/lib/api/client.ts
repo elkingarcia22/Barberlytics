@@ -149,7 +149,7 @@ export function createApiClient({ baseUrl, auth, fetchImpl, recoverTransport }: 
     } catch (error) {
       window.clearTimeout(timeout);
       if (error instanceof Error && error.name === "AbortError") {
-        throw new ApiError({ status: 0, code: "timeout", message: "La solicitud tardó demasiado." });
+        throw new ApiError({ status: 0, code: "timeout", message: "El servidor tardó demasiado en responder. Inténtalo de nuevo." });
       }
       const retried = await retryAfterRecovery();
       if (retried !== undefined) return retried;

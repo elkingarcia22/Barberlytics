@@ -139,7 +139,7 @@ export const accountMenuEntry = defineEntry({
       id: "default",
       title: "La cuenta y su contexto",
       description:
-        "Ábrelo: arriba la persona con su correo, después la sucursal activa con su submenú de cambio, los roles como grupo de opciones y, al final, cerrar sesión. Todo lo que se puede cambiar sobre «quién y dónde» está en esta lista y en ninguna otra.",
+        "Ábrelo: arriba la persona con su correo y después la sucursal activa con su submenú de cambio. Siguen los roles como grupo de opciones y, al final, cerrar sesión. Todo lo que se puede cambiar sobre «quién y dónde» está en esta lista y en ninguna otra.",
       layout: "stretch",
       code: `<AccountMenu
   user={user}
@@ -159,7 +159,7 @@ export const accountMenuEntry = defineEntry({
       id: "sin-rol",
       title: "Sin rol que asumir",
       description:
-        "Con un solo rol —o con `chrome.role: false` en el shell— la segunda línea se queda en la sucursal y el menú no muestra la lista: no hay nada que elegir.",
+        "Con un solo rol —o con `chrome.role: false` en el shell— la segunda línea se queda en la sucursal. El menú no muestra la lista: no hay nada que elegir.",
       layout: "stretch",
       code: `<AccountMenu user={user} onLogout={logout} companies={BRANCHES} activeCompany={activeBranch} onSelectCompany={setBranchId} />`,
       render: () => <AccountMenuDemo withRoles={false} />,
@@ -177,7 +177,7 @@ export const accountMenuEntry = defineEntry({
       id: "empresas",
       title: "Empresas con consumo",
       description:
-        "El mismo componente en un SaaS multiempresa: `labels` se lee «Empresa», `links` trae los atajos de administración y `showUsage` enseña licencias y créditos como anillos de proporción.",
+        "El mismo componente en un SaaS multiempresa: `labels` se lee «Empresa» y `enlaces` trae los atajos de administración. `showUsage` enseña licencias y créditos como anillos de proporción.",
       layout: "stretch",
       code: `<AccountMenu
   user={user}
@@ -205,7 +205,7 @@ export const accountMenuEntry = defineEntry({
     { name: "activeRole", type: "UserRoleOption", description: "El rol activo: la píldora bajo el nombre del espacio y la opción marcada de la lista." },
     { name: "onSelectRole", type: "(id: string) => void", description: "Al asumir otro rol. No es cambiar de cuenta: la sesión sigue siendo la misma." },
     { name: "links", type: "readonly string[]", default: "[]", description: "Enlaces de administración del espacio, entre su identidad y el cambio." },
-    { name: "linkIcons", type: "readonly React.ComponentType<{ className?: string }>[]", description: "Iconos opcionales para `links`, en el mismo orden." },
+    { name: "linkIcons", type: "readonly React.ComponentType<{ className?: string }>[]", description: "Iconos opcionales para `enlaces`, en el mismo orden." },
     { name: "labels", type: "ShellWorkspaceLabels", default: "Empresa", description: "Cómo se lee el espacio: `entity`, `change` y `list`." },
     { name: "showUsage", type: "boolean", default: "true", description: "Los anillos de licencias y créditos. Apagado, el menú es identidad y cambios." },
   ],

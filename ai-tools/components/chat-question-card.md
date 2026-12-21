@@ -1,6 +1,6 @@
 # ChatQuestionCard (beta)
 
-Una pregunta del agente con opciones numeradas: se contesta tocando, con la tecla del número o escribiendo en «Otro». Con título es una tarjeta completa: la pregunta y su ayuda arriba con la flecha para plegarla, buscador para listas largas, cada opción con descripción y bandera o foto, y varias a la vez con un botón para confirmar. Respondida, se pliega y deja lo elegido.
+Una pregunta del agente con opciones numeradas: se contesta tocando, con la tecla del número o escribiendo en «Otro». Con título es una tarjeta completa. Arriba van la pregunta y su ayuda, con la flecha para plegarla, y hay buscador para listas largas. Cada opción lleva descripción y bandera o foto, y se pueden marcar varias con un botón para confirmar. Respondida, se pliega y deja lo elegido.
 
 Familia: IA · Doc: `/docs#/components/chat-question-card` · Fuente: `src/components/chat/ChatQuestionCard.tsx`
 

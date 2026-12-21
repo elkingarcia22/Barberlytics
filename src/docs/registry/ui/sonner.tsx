@@ -83,7 +83,7 @@ export const sonnerEntry = defineEntry({
   name: "Toaster / toast()",
   group: "ui",
   description:
-    "El Toaster de Sonner afinado con los tokens Vaho: iconos por tipo, bordes tintados y un botón de cierre de 28px que sí se puede pulsar. Se monta una sola vez (la app ya lo hace vía ThemaToaster) y desde cualquier pantalla se dispara con `toast()`.",
+    "El Toaster de Sonner afinado con los tokens Vaho: iconos por tipo y bordes tintados. Trae un botón de cierre de 28px que sí se puede pulsar. Se monta una sola vez (la app ya lo hace vía ThemaToaster) y desde cualquier pantalla se dispara con `toast()`.",
   importPath: 'import { toast } from "sonner"',
   sourcePath: "src/components/ui/sonner.tsx",
   status: "stable",
@@ -92,7 +92,7 @@ export const sonnerEntry = defineEntry({
     controls: {
       kind: { type: "select", label: "Tipo", options: KINDS, default: "success" },
       title: { type: "text", label: "Título", default: "Cambios guardados" },
-      description: { type: "text", label: "Descripción", default: "El objetivo se actualizó correctamente." },
+      description: { type: "text", label: "Descripción", default: "El objetivo del mes quedó en $4.500.000." },
       duration: { type: "number", label: "Duración (ms)", default: DEFAULT_DURATION_MS, min: 1000, max: 10000, step: 500 },
     },
     render: ({ kind, title, description, duration }) => (

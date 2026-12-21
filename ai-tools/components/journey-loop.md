@@ -1,6 +1,6 @@
 # JourneyLoop (beta)
 
-Un recorrido con vuelta en un solo dibujo: arriba el camino de etapas (con qué parte pasa a la siguiente) y abajo el ciclo de quien se sale y regresa —se aleja, se pierde, vuelve—. Para el camino del cliente en Retención, la ficha o la vista del barbero. En pantallas angostas cuenta lo mismo en dos listas.
+Un recorrido con vuelta en un solo dibujo. Arriba va el camino de etapas (con qué parte pasa a la siguiente). Abajo, el ciclo de quien se sale y regresa —se aleja, se pierde, vuelve—. Para el camino del cliente en Retención, la ficha o la vista del barbero. En pantallas angostas cuenta lo mismo en dos listas.
 
 Familia: Datos · Doc: `/docs#/components/journey-loop` · Fuente: `src/components/data-display/JourneyLoop.tsx`
 

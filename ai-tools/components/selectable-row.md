@@ -1,6 +1,6 @@
 # SelectableRow
 
-Una fila de lista para elegir, con foto, texto y la marca de elegir a la derecha (SelectMark). El fondo —puntero y elegido— es de la fila entera, también cuando lleva un enlace o algo más debajo. Es la fila de las hojas de sede, servicios y barbero de la reserva en línea.
+Una fila de lista para elegir, con foto, texto y la marca de elegir a la derecha (SelectMark). El fondo —puntero y elegido— es de la fila entera, también cuando lleva un enlace o algo más debajo. Es la fila de las hojas de sucursal, servicios y barbero de la reserva en línea.
 
 Familia: Selección · Doc: `/docs#/components/selectable-row` · Fuente: `src/components/selection/SelectableRow.tsx`
 
@@ -26,7 +26,7 @@ import { SelectableRow } from "@/components/selection"
 
 ## Cuándo usarlo
 
-- Se elige de una lista con foto y texto: sedes, servicios, barberos.
+- Se elige de una lista con foto y texto: sucursales, servicios, barberos.
 
 Es otra pieza si:
 
@@ -44,7 +44,7 @@ Relacionados: select-mark, option-tile, list-item, selectable-card
 
 ## Ejemplos
 
-### Elegir una: sedes
+### Elegir una: sucursales
 
 Con role="radio" la marca es un círculo; el contenedor pone role="radiogroup". «Ver detalle» es otro botón al lado de la fila, no dentro.
 

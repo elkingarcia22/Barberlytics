@@ -97,7 +97,7 @@ const GROUP_SUBCATEGORIES: Readonly<Record<string, ReadonlyArray<{ label: Locali
       entryIds: ["input", "input-group", "textarea", "label", "checkbox", "radio-group", "select", "switch", "slider", "calendar"],
     },
     {
-      label: { es: "Feedback y estado", en: "Feedback and status" },
+      label: { es: "Avisos y estado", en: "Feedback and status" },
       description: { es: "Avisos, progreso y los estados de carga o vacío.", en: "Alerts, progress and loading or empty states." },
       entryIds: ["alert", "badge", "progress", "skeleton", "sonner", "activity-dropdown"],
     },

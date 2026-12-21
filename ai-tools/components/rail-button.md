@@ -1,6 +1,6 @@
 # RailButton
 
-Las piezas con las que una pantalla llena su barra flotante: el botón de icono (RailButton), la única acción rellena que admite la barra (RailPrimaryAction), la fila de un popover de creación (RailCreateOption) y el envoltorio que hace entrar cada acción escalonada (AnimatedActionItem). Todas leen la orientación del shell para saber si se ponen de pie y hacia dónde abrir su tooltip.
+Las piezas con las que una pantalla llena su barra flotante. RailButton es el botón de icono y RailPrimaryAction, la única acción rellena que admite la barra. RailCreateOption es la fila de un popover de creación. AnimatedActionItem es el envoltorio que hace entrar cada acción escalonada. Todas leen la orientación del shell para saber si se ponen de pie y hacia dónde abrir su tooltip.
 
 Familia: Action rail · Doc: `/docs#/components/rail-button` · Fuente: `src/components/action-rail/RailButton.tsx`
 

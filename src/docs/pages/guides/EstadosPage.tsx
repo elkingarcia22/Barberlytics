@@ -103,7 +103,7 @@ const GROUPS: DosGroup[] = [
 export function EstadosPage() {
   return (
     <DosDocLayout
-      title="Estados y feedback"
+      title="Estados y avisos"
       lead="Qué mostrar cuando no hay nada, cuando algo carga, cuando hay que avisar y cuando algo falla."
       chips={
         <>

@@ -50,7 +50,7 @@ const DAY_EVENTS: readonly CalendarEvent[] = [
   { id: "d0", title: "Cierra la convocatoria interna", start: at(15), allDay: true, tone: "warning" },
   { id: "d1", title: "Inducción operativa", start: at(15, 8), end: at(15, 9, 30), tone: "primary", location: "Sala Bogotá", meta: "12 asistentes" },
   { id: "d2", title: "Sincronización con RR. HH.", start: at(15, 9, 30), end: at(15, 10), tone: "neutral", location: "Meet" },
-  { id: "d3", title: "Taller de feedback", start: at(15, 10, 30), end: at(15, 12, 30), tone: "info", location: "Auditorio" },
+  { id: "d3", title: "Taller de conversaciones", start: at(15, 10, 30), end: at(15, 12, 30), tone: "info", location: "Auditorio" },
   { id: "d4", title: "Entrevista · Sara Muñoz", start: at(15, 13), end: at(15, 14), tone: "primary", location: "Sala Medellín" },
   { id: "d5", title: "Calibración de evaluadores", start: at(15, 14), end: at(15, 15, 30), tone: "positive", location: "Sala Cali" },
   { id: "d6", title: "Cierre de encuesta de clima", start: at(15, 17), end: at(15, 18), tone: "negative", location: "Automático" },
@@ -186,7 +186,7 @@ const [date, setDate] = React.useState(new Date(2026, 8, 15));
       id: "week-interviews",
       title: "Semana de entrevistas de una vacante",
       description:
-        "Con `dayStart` y `dayEnd` la franja se recorta a la jornada real. Dos entrevistas a la misma hora se reparten el ancho de la columna, y la línea roja marca «ahora» si hoy cae dentro de la semana.",
+        "Con `dayStart` y `dayEnd` la franja se recorta a la jornada real. Dos entrevistas a la misma hora se reparten el ancho de la columna. La línea roja marca «ahora» si hoy cae dentro de la semana.",
       layout: "stretch",
       frameClassName: TIME_FRAME,
       code: `<EventCalendar
@@ -218,7 +218,7 @@ const [date, setDate] = React.useState(new Date(2026, 8, 15));
       id: "empty",
       title: "Periodo sin nada agendado",
       description:
-        "Cuando el periodo visible no tiene eventos, el calendario cede el sitio al `EmptyState` del sistema y deja la cabecera para cambiar de mes o de vista.",
+        "Cuando el periodo visible no tiene eventos, el calendario cede el sitio al `EmptyState` del sistema. La cabecera se queda para cambiar de mes o de vista.",
       layout: "stretch",
       frameClassName: "min-h-[360px] items-start",
       code: `<EventCalendar events={[]} defaultDate={new Date(2026, 8, 15)} />`,
@@ -243,8 +243,8 @@ const [date, setDate] = React.useState(new Date(2026, 8, 15));
   ],
   guidelines: {
     do: [
-      "Usa el tono para decir qué es cada cosa: `primary` para sesiones, `positive` para lo confirmado, `warning` y `negative` para cierres que se acercan o vencen.",
-      "Pasa `onSlotClick` cuando el usuario pueda crear algo: el hueco vacío es el sitio natural para empezar.",
+      "Usa el tono para decir qué es cada cosa. `primary` para sesiones, `positive` para lo confirmado, `warning` y `negative` para cierres que se acercan o vencen.",
+      "Pasa `onSlotClick` cuando se pueda crear algo: el hueco vacío es el sitio natural para empezar.",
       "Recorta la franja con `dayStart` y `dayEnd` a la jornada real; catorce horas vacías no informan de nada.",
       "Fija `now` y las fechas de ejemplo en pruebas y documentación para que el resultado no dependa del día.",
     ],

@@ -1,6 +1,6 @@
 # SearchableSelect
 
-Un select de una sola opción con búsqueda integrada en el popover, filtrada por cmdk. Úsalo cuando la lista supera las diez opciones o el usuario sabe lo que busca y prefiere escribir a desplazarse.
+Un select de una sola opción con búsqueda integrada en el popover, filtrada por cmdk. Úsalo cuando la lista supera las diez opciones o quien la usa sabe lo que busca y prefiere escribir a desplazarse.
 
 Familia: Formularios · Doc: `/docs#/components/searchable-select` · Fuente: `src/components/forms/SearchableSelect.tsx`
 
@@ -12,7 +12,7 @@ import { SearchableSelect } from "@/components/forms"
 
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
-| `options` | `SearchableSelectOption[]` |  | Opciones con value, label, description, keywords, leading (avatar o miniatura) y disabled, todos opcionales salvo los dos primeros. Se filtra por label, description y keywords con la regla de todos los buscadores (`matchesSearchText`): todas las palabras, sin tildes, y un celular escrito como sea. |
+| `options` | `SearchableSelectOption[]` |  | Opciones con value, label, description, keywords, leading (avatar o miniatura) y disabled. Todas son opcionales salvo las dos primeras. Se filtra por label, description y keywords con la regla de todos los buscadores (`matchesSearchText`). Mira todas las palabras, sin tildes, y un celular escrito como sea. |
 | `value` | `string` |  | Valor seleccionado (controlado). |
 | `onValueChange` | `(value: string) => void` |  | Se llama al elegir; el popover se cierra solo. |
 | `placeholder` | `string` | `"Selecciona una opción"` | Texto del trigger sin selección. |
@@ -91,7 +91,7 @@ El error desaparece al elegir un responsable.
 
 ### Con avatar o miniatura
 
-`leading` pinta la cara del cliente (o la miniatura de un servicio, con `IconTile src`) en cada opción y en el botón con la opción elegida. La búsqueda mira el label y la descripción, no el id.
+`leading` pinta la cara del cliente (o la miniatura de un servicio, con `IconTile src`). Sale en cada opción y en el botón con la opción elegida. La búsqueda mira el label y la descripción, no el id.
 
 ```tsx
 <SearchableSelect

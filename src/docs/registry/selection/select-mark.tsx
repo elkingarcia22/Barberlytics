@@ -36,7 +36,7 @@ export const selectMarkEntry = defineEntry({
   name: "SelectMark",
   group: "selection",
   description:
-    "La marca de elegir de las opciones que no son un control nativo —tarjetas y filas con foto, texto y acciones—: un círculo si se elige una opción y una casilla si se pueden varias, vacía mientras no se elige y rellena con su check al elegirla. Es lo que hace que sedes, servicios y barberos se lean como la misma familia, sean tarjetas o filas de una lista.",
+    "La marca de elegir de las opciones que no son un control nativo: tarjetas y filas con foto, texto y acciones. Es un círculo si se elige una opción y una casilla si se pueden varias. Va vacía mientras no se elige y rellena con su check al elegirla. Es lo que hace que sucursales, servicios y barberos se lean como la misma familia, sean tarjetas o filas de una lista.",
   importPath: 'import { SelectMark } from "@/components/selection"',
   sourcePath: "src/components/selection/SelectMark.tsx",
   status: "stable",
@@ -54,7 +54,7 @@ export const selectMarkEntry = defineEntry({
     {
       id: "states",
       title: "Formas y estados",
-      description: "Círculo para una sola opción (sede, barbero) y casilla para varias (servicios).",
+      description: "Círculo para una sola opción (sucursal, barbero) y casilla para varias (servicios).",
       layout: "start",
       code: `<SelectMark kind="radio" />
 <SelectMark kind="radio" checked />

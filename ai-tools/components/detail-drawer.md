@@ -1,6 +1,6 @@
 # DetailDrawer (beta)
 
-El cajón que se abre al tocar una cifra o una gráfica: arriba el mismo número y lo que lo explica, después las personas o los casos en pestañas con su conteo y al pie un solo botón a la pantalla donde se trabaja. Lo que se abre desde una fila es otra página del mismo cajón.
+El cajón que se abre al tocar una cifra o una gráfica. Arriba va el mismo número y lo que lo explica. Después, las personas o los casos en pestañas con su conteo. Al pie, un solo botón a la pantalla donde se trabaja. Lo que se abre desde una fila es otra página del mismo cajón.
 
 Familia: Bloques · Doc: `/docs#/components/detail-drawer` · Fuente: `src/components/blocks/DetailDrawer.tsx`
 
@@ -24,7 +24,7 @@ import { DetailDrawer, DetailHero, DetailTabs } from "@/components/blocks"
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `title` | `string` |  | Lo mismo que decía la tarjeta que se tocó. |
-| `description` | `string` |  | De dónde sale: periodo, sede o campaña. |
+| `description` | `string` |  | De dónde sale: periodo, sucursal o campaña. |
 | `leading` | `React.ReactNode` |  | Avatar o icono a la izquierda del título. |
 | `hero` | `DetailHeroProps` |  | La cifra, su tendencia y hasta cuatro números que la explican. El que está mal lleva tone negative. |
 

@@ -66,7 +66,7 @@ export const chartCardEntry = defineEntry({
   playground: definePlayground({
     controls: {
       title: { type: "text", default: "Colaboradores activos por área" },
-      description: { type: "text", default: "Usuarios con al menos una sesión en el periodo" },
+      description: { type: "text", default: "Clientes con al menos una visita en el periodo" },
       meta: { type: "text", label: "meta (eyebrow)", default: "Adopción" },
       withActions: { type: "boolean", label: "Con acciones", default: true },
       withFilters: { type: "boolean", label: "Con filtros", default: false },
@@ -111,7 +111,7 @@ export const chartCardEntry = defineEntry({
       code: `<ChartCard
   meta="Adopción"
   title="Colaboradores activos por área"
-  description="Usuarios con al menos una sesión en el periodo"
+  description="Clientes con al menos una visita en el periodo"
   option={option}
   height={240}
   actions={
@@ -130,7 +130,7 @@ export const chartCardEntry = defineEntry({
           <ChartCard
             meta="Adopción"
             title="Colaboradores activos por área"
-            description="Usuarios con al menos una sesión en el periodo"
+            description="Clientes con al menos una visita en el periodo"
             option={activosOption}
             height={240}
             actions={

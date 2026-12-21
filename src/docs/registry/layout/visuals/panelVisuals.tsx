@@ -483,7 +483,7 @@ export const coverHeroVisual: DocVisual = {
       { id: "loaded", label: "Con la foto", note: "La foto entra con un fundido suave (motion-safe).", render: () => <Miniature width={440} height={380} scale={0.6}><Cover /></Miniature> },
     ],
   },
-  inAction: { lead: "La reserva en línea en el celular: la portada abre cada paso de elegir y el título cambia con el paso.", hint: "Elige una sede y suma servicios", render: () => <BookingCoverScene /> },
+  inAction: { lead: "La reserva en línea en el celular: la portada abre cada paso de elegir y el título cambia con el paso.", hint: "Elige una sucursal y suma servicios", render: () => <BookingCoverScene /> },
   rules: [
     {
       title: "El título va en vidrio",

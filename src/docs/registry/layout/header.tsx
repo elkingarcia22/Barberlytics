@@ -82,10 +82,10 @@ export const headerEntry = defineEntry({
       title: "Con migas",
       description: "`breadcrumbs` es un array de textos; el último se marca como actual por Breadcrumbs.",
       layout: "stretch",
-      code: `<Header title="Usuarios" description="Administración de usuarios y roles" breadcrumbs={["Administración", "Usuarios"]} />`,
+      code: `<Header title="Equipo" description="Barberos, recepción y sus permisos" breadcrumbs={["Administración", "Equipo"]} />`,
       render: () => (
         <HeaderFrame>
-          <Header title="Usuarios" description="Administración de usuarios y roles" breadcrumbs={["Administración", "Usuarios"]} />
+          <Header title="Equipo" description="Barberos, recepción y sus permisos" breadcrumbs={["Administración", "Equipo"]} />
         </HeaderFrame>
       ),
     },

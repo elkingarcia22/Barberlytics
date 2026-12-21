@@ -340,7 +340,7 @@ export const templateTileEntry = defineEntry({
   name: "TemplateTile",
   group: "selection",
   description:
-    "La ficha de una plantilla: fondo degradado en su tono, una miniatura que dibuja las líneas que trae con sus barras de peso, la insignia clavada en una esquina, y debajo el nombre y la medida. La miniatura se dibuja con divs y tokens, así que hereda el tema y el modo claro/oscuro sin existir en dos versiones.",
+    "La ficha de una plantilla: fondo degradado en su tono y una miniatura que dibuja sus líneas con barras de peso. Lleva la insignia clavada en una esquina, y debajo el nombre y la medida. La miniatura se dibuja con divs y tokens, así que hereda el tema y el modo claro/oscuro sin existir en dos versiones.",
   importPath: 'import { TemplateTile } from "@/components/templates"',
   sourcePath: "src/components/templates/TemplateTile.tsx",
   status: "stable",
@@ -400,7 +400,7 @@ export const templateTileEntry = defineEntry({
       id: "gallery",
       title: "Galería con portada",
       description:
-        "La variante card lleva el degradado en la portada de la miniatura y deja la ficha en superficie limpia, para que la portada destaque contra ella.",
+        "La variante card lleva el degradado en la portada de la miniatura y deja la ficha en superficie limpia. Así la portada destaca contra ella.",
       layout: "stretch",
       code: `<div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
   {plantillas.map((plantilla) => (
@@ -413,7 +413,7 @@ export const templateTileEntry = defineEntry({
       id: "rows",
       title: "Filas a todo lo ancho",
       description:
-        "La variante row cambia la luz del degradado por un barrido de izquierda a derecha: una luz de esquina se apaga al tercio del camino en una fila larga.",
+        "La variante row cambia la luz del degradado por un barrido de izquierda a derecha. En una fila larga, una luz de esquina se apaga al tercio del camino.",
       layout: "stretch",
       code: `<div className="flex flex-col gap-2">
   {plantillas.map((plantilla) => (
@@ -426,7 +426,7 @@ export const templateTileEntry = defineEntry({
       id: "weights",
       title: "El peso se ve antes de leerse",
       description:
-        "Las barras se dibujan en proporción a la línea que más pesa, no sobre un total fijo: un reparto plano y uno desigual se distinguen de un vistazo.",
+        "Las barras se dibujan en proporción a la línea que más pesa, no sobre un total fijo. Así un reparto plano y uno desigual se distinguen de un vistazo.",
       layout: "stretch",
       code: `const desigual = { ...plantilla, items: [
   { label: "La que manda", weight: 80 },

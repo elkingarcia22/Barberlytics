@@ -135,7 +135,7 @@ export const kpiCardVisual: DocVisual = {
     lead: "El delta toma el color de trend: sube, baja o se queda. Toca una.",
     items: [
       { id: "positive", label: "Positivo", note: "trend=\"positive\": el delta en verde.", code: '<KpiCard title="Ingresos del mes" value="$24,5 M" delta="+7,5 %" trend="positive" />', render: () => <Frame><KpiCard title="Ingresos del mes" value="$24,5 M" delta="+7,5 %" trend="positive" /></Frame> },
-      { id: "negative", label: "Negativo", note: "trend=\"negative\": el delta en rojo. Ojo: que baje el no-show es bueno; elige trend por lo que significa.", code: '<KpiCard title="Ticket promedio" value="$41.200" delta="-3,1 %" trend="negative" />', render: () => <Frame><KpiCard title="Ticket promedio" value="$41.200" delta="-3,1 %" trend="negative" /></Frame> },
+      { id: "negative", label: "Negativo", note: "trend=\"negative\": el delta en rojo. Ojo: que bajen las inasistencias es bueno; elige trend por lo que significa.", code: '<KpiCard title="Ticket promedio" value="$41.200" delta="-3,1 %" trend="negative" />', render: () => <Frame><KpiCard title="Ticket promedio" value="$41.200" delta="-3,1 %" trend="negative" /></Frame> },
       { id: "neutral", label: "Neutro", note: "trend=\"neutral\" (por defecto): sin juicio.", code: '<KpiCard title="Sillas abiertas" value="5" delta="igual" />', render: () => <Frame><KpiCard title="Sillas abiertas" value="5" delta="igual" /></Frame> },
     ],
   },
@@ -172,18 +172,18 @@ export const kpiCardVisual: DocVisual = {
     lead: "Lo que se arma con la tarjeta.",
     items: [
       { id: "spark", label: "Con sparkline", note: "La forma del semestre bajo el número.", code: '<KpiCard title="Ingresos del mes" value="$24,5 M" sparklineData={ingresosPorMes} trend="positive" />', render: () => <ThemedChart><Frame><KpiCard title="Ingresos del mes" value="$24,5 M" delta="+7,5 %" trend="positive" sparklineData={INGRESOS_POR_MES} /></Frame></ThemedChart> },
-      { id: "footer", label: "Con pie", note: "footer con la fuente del dato.", code: '<KpiCard … footer="Fuente: caja de la sede Centro" />', render: () => <Frame><KpiCard title="Citas hoy" value="34" description="De 41 sillas-hora" footer="Fuente: agenda de la sede Centro" /></Frame> },
-      { id: "actions", label: "Con acciones", note: "Un menú junto al título.", code: "<KpiCard … actions={<Button size=\"icon-sm\" aria-label=\"Más opciones\">…</Button>} />", render: () => <Frame><KpiCard title="No-show del mes" value="4" delta="-2" trend="positive" actions={MORE} /></Frame> },
+      { id: "footer", label: "Con pie", note: "footer con la fuente del dato.", code: '<KpiCard … footer="Fuente: caja de la sucursal Centro" />', render: () => <Frame><KpiCard title="Citas hoy" value="34" description="De 41 sillas-hora" footer="Fuente: agenda de la sucursal Centro" /></Frame> },
+      { id: "actions", label: "Con acciones", note: "Un menú junto al título.", code: "<KpiCard … actions={<Button size=\"icon-sm\" aria-label=\"Más opciones\">…</Button>} />", render: () => <Frame><KpiCard title="Inasistencias del mes" value="4" delta="-2" trend="positive" actions={MORE} /></Frame> },
     ],
   },
   inAction: {
-    lead: "La fila de arriba del tablero de la sede: tres indicadores con el mismo alto.",
+    lead: "La fila de arriba del tablero de la sucursal: tres indicadores con el mismo alto.",
     render: () => (
       <ThemedChart>
         <div className="grid w-full max-w-3xl gap-3 sm:grid-cols-3">
           <KpiCard title="Ingresos del mes" value="$24,5 M" delta="+7,5 %" trend="positive" sparklineData={INGRESOS_POR_MES} />
           <KpiCard title="Citas de la semana" value="166" delta="+12" trend="positive" sparklineData={CITAS_POR_DIA} />
-          <KpiCard title="No-show del mes" value="4" delta="-2" trend="positive" sparklineData={NO_SHOWS_POR_MES} />
+          <KpiCard title="Inasistencias del mes" value="4" delta="-2" trend="positive" sparklineData={NO_SHOWS_POR_MES} />
         </div>
       </ThemedChart>
     ),
@@ -191,8 +191,8 @@ export const kpiCardVisual: DocVisual = {
   rules: [
     {
       title: "El color del delta, por significado",
-      bad: { note: "Bajó el no-show y sale en rojo: la buena noticia parece alarma.", render: () => <Frame className="w-[260px]"><KpiCard title="No-show del mes" value="4" delta="-2" trend="negative" description="Frente a noviembre" /></Frame> },
-      good: { note: "trend=\"positive\": bajar el no-show es bueno, y se ve verde.", render: () => <Frame className="w-[260px]"><KpiCard title="No-show del mes" value="4" delta="-2" trend="positive" description="Frente a noviembre" /></Frame> },
+      bad: { note: "Bajaron las inasistencias y sale en rojo: la buena noticia parece alarma.", render: () => <Frame className="w-[260px]"><KpiCard title="Inasistencias del mes" value="4" delta="-2" trend="negative" description="Frente a noviembre" /></Frame> },
+      good: { note: "trend=\"positive\": bajar las inasistencias es bueno, y se ve verde.", render: () => <Frame className="w-[260px]"><KpiCard title="Inasistencias del mes" value="4" delta="-2" trend="positive" description="Frente a noviembre" /></Frame> },
     },
     {
       title: "El valor, formateado y con unidad",
@@ -211,7 +211,7 @@ export const kpiCardVisual: DocVisual = {
   ],
   checks: [
     { id: "text", title: "El valor siempre en texto", detail: "Ya formateado y con su unidad: «$24,5 M», no 24500000.", code: 'value="$24,5 M"' },
-    { id: "trend", title: "trend por significado", detail: "Que baje el no-show es bueno: trend=\"positive\" aunque el delta sea negativo.", code: 'delta="-2" trend="positive"' },
+    { id: "trend", title: "trend por significado", detail: "Que bajen las inasistencias es bueno: trend=\"positive\" aunque el delta sea negativo.", code: 'delta="-2" trend="positive"' },
     { id: "compare", title: "Contra qué compara", detail: "description dice el periodo de referencia del delta.", code: 'description="Frente a noviembre"' },
     { id: "metric", title: "En filas nuevas, MetricCard", detail: "KpiCard es la tarjeta clásica; las filas de Barberlytics usan MetricCard.", code: "<MetricCard label=\"…\" />" },
     { id: "contrast", title: "Contraste del delta", detail: "El verde y el rojo del delta llegan a 4,5:1 sobre la tarjeta: mídelo abajo.", code: "AA · texto normal" },
@@ -228,7 +228,7 @@ function LoadingThenData() {
       <div className="grid gap-3 sm:grid-cols-3">
         <MetricCard label="Ingresos del mes" value="$24,5 M" delta={7.5} deltaLabel="+7,5 %" caption="Frente a noviembre" icon="wallet" loading={loading} chartPlacement="bottom" chart={<ThemedChart><SparklineChart data={INGRESOS_POR_MES} height={44} ariaLabel="Ingresos del semestre" /></ThemedChart>} />
         <MetricCard label="Ocupación" value="82 %" delta={4} deltaLabel="+4 pp" caption="Sillas-hora vendidas" icon="barberChair" tone="positive" loading={loading} chart={<ThemedChart><MetricRing value={82} label="82%" ariaLabel="Ocupación de 82 %" /></ThemedChart>} />
-        <MetricCard label="No-show" value="4" delta={-2} deltaLabel="-2" deltaTone="positive" caption="Citas perdidas este mes" icon="appointment" tone="negative" hint="Citas confirmadas a las que el cliente no llegó ni avisó." loading={loading} />
+        <MetricCard label="Inasistencias" value="4" delta={-2} deltaLabel="-2" deltaTone="positive" caption="Citas perdidas este mes" icon="appointment" tone="negative" hint="Citas confirmadas a las que el cliente no llegó ni avisó." loading={loading} />
       </div>
       <Button variant="outline" size="sm" className="self-start" onClick={() => setLoading((value) => !value)}>
         <ThemaIcon name="refresh" />
@@ -276,7 +276,7 @@ export const metricCardVisual: DocVisual = {
     items: [
       { id: "data", label: "Con datos", render: () => <Frame><MetricCard label="Citas de la semana" value={166} delta={12} deltaLabel="+12" caption="Frente a la semana pasada" icon="appointment" /></Frame> },
       { id: "loading", label: "Cargando", note: "loading: el título y el icono se quedan; el número y el pie son skeleton.", render: () => <Frame><MetricCard label="Citas de la semana" value={166} icon="appointment" loading /></Frame> },
-      { id: "good-down", label: "Baja y es bueno", note: "deltaTone=\"positive\" cuando el signo miente: menos no-show es buena noticia.", render: () => <Frame><MetricCard label="No-show" value="4" delta={-2} deltaLabel="-2" deltaTone="positive" caption="Citas perdidas este mes" icon="appointment" tone="negative" /></Frame> },
+      { id: "good-down", label: "Baja y es bueno", note: "deltaTone=\"positive\" cuando el signo miente: menos inasistencias es buena noticia.", render: () => <Frame><MetricCard label="Inasistencias" value="4" delta={-2} deltaLabel="-2" deltaTone="positive" caption="Citas perdidas este mes" icon="appointment" tone="negative" /></Frame> },
       { id: "flat", label: "Sin cambio", note: "Con menos de medio punto la píldora queda plana y neutra.", render: () => <Frame><MetricCard label="Ticket promedio" value="$41.200" delta={0.2} deltaLabel="+0,2 %" caption="Frente a noviembre" icon="cashRegister" /></Frame> },
     ],
   },
@@ -284,13 +284,13 @@ export const metricCardVisual: DocVisual = {
   rules: [
     {
       title: "deltaTone cuando el signo miente",
-      bad: { note: "El no-show bajó y la píldora sale roja: castiga lo que salió bien.", render: () => <Frame className="w-[260px]"><MetricCard label="No-show" value="4" delta={-2} deltaLabel="-2" caption="Citas perdidas este mes" icon="appointment" /></Frame> },
-      good: { note: "deltaTone=\"positive\": menos no-show, en verde.", render: () => <Frame className="w-[260px]"><MetricCard label="No-show" value="4" delta={-2} deltaLabel="-2" deltaTone="positive" caption="Citas perdidas este mes" icon="appointment" /></Frame> },
+      bad: { note: "Las inasistencias bajaron y la píldora sale roja: castiga lo que salió bien.", render: () => <Frame className="w-[260px]"><MetricCard label="Inasistencias" value="4" delta={-2} deltaLabel="-2" caption="Citas perdidas este mes" icon="appointment" /></Frame> },
+      good: { note: "deltaTone=\"positive\": menos inasistencias, en verde.", render: () => <Frame className="w-[260px]"><MetricCard label="Inasistencias" value="4" delta={-2} deltaLabel="-2" deltaTone="positive" caption="Citas perdidas este mes" icon="appointment" /></Frame> },
     },
     {
       title: "Título corto, el pie explica",
       bad: { note: "Una frase entera de título: se parte en tres líneas y empuja el número.", render: () => <Frame className="w-[260px]"><MetricCard label="Citas confirmadas a las que el cliente no llegó este mes" value="4" icon="appointment" /></Frame> },
-      good: { note: "«No-show» arriba; lo demás, en caption.", render: () => <Frame className="w-[260px]"><MetricCard label="No-show" value="4" caption="Citas perdidas este mes" icon="appointment" /></Frame> },
+      good: { note: "«Inasistencias» arriba; lo demás, en caption.", render: () => <Frame className="w-[260px]"><MetricCard label="Inasistencias" value="4" caption="Citas perdidas este mes" icon="appointment" /></Frame> },
     },
     {
       title: "Un tono que signifique",
@@ -303,7 +303,7 @@ export const metricCardVisual: DocVisual = {
     { key: "Escape", does: "cierra el tooltip del hint" },
   ],
   checks: [
-    { id: "label", title: "Título corto", detail: "Dos o tres palabras: el pie explica el resto.", code: 'label="No-show"' },
+    { id: "label", title: "Título corto", detail: "Dos o tres palabras: el pie explica el resto.", code: 'label="Inasistencias"' },
     { id: "delta-tone", title: "El tono del delta por significado", detail: "deltaTone cuando subir es malo o bajar es bueno.", code: 'delta={-2} deltaTone="positive"' },
     { id: "delta-label", title: "La unidad del delta", detail: "deltaLabel con su unidad: «+4 pp» no es «+4 %».", code: 'deltaLabel="+4 pp"' },
     { id: "chart-label", title: "El gráfico se nombra", detail: "MetricRing y MetricDial piden ariaLabel; el número ya está en texto.", code: 'ariaLabel="Ocupación de 82 %"' },

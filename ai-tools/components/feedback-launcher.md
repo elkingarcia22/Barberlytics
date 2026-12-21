@@ -2,7 +2,7 @@
 
 El botón flotante que abre el panel de feedback, fijo en la esquina inferior derecha (`z-rail`). Empieza como pastilla con texto y, una vez usado, se contrae a un círculo; `highlight` añade un pulso para una campaña que aún no tiene tu opinión. En móvil sube para no pisar el `ActionFab`.
 
-Familia: Feedback de usuarios · Doc: `/docs#/components/feedback-launcher` · Fuente: `src/components/feedback-loop/FeedbackLauncher.tsx`
+Familia: Comentarios del equipo · Doc: `/docs#/components/feedback-launcher` · Fuente: `src/components/feedback-loop/FeedbackLauncher.tsx`
 
 ```ts
 import { FeedbackLauncher } from "@/components/feedback-loop"
@@ -15,7 +15,7 @@ import { FeedbackLauncher } from "@/components/feedback-loop"
 | `collapsed` | `boolean` | `false` | Solo el icono, con `aria-label` y `title`. |
 | `highlight` | `boolean` | `false` | Pulso suave alrededor; se apaga con `prefers-reduced-motion`. |
 | `expanded` | `boolean` |  | El panel que abre está abierto (`aria-expanded`). |
-| `label` | `string` | `"Feedback"` | Texto visible y nombre accesible. |
+| `label` | `string` | `"Comentarios"` | Texto visible y nombre accesible. |
 | `...props` | `React.ComponentProps<"button">` |  | Atributos del botón: `onClick`, `data-tour` para que el recorrido lo señale. |
 
 ## Guías

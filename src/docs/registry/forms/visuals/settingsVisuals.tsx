@@ -89,7 +89,7 @@ export const settingsVisual: DocVisual = {
   sizes: {
     lead: "La distribución de una fila (layout): la hereda del bloque o se fija en la fila.",
     items: [
-      { id: "columns", label: "columns", note: "Nombre en columna fija. La de `plain`.", render: () => <div className="w-[min(27rem,70vw)] text-left"><SettingsRow layout="columns" label="Nombre de la sede" hint="Como lo ve el cliente."><Input defaultValue="Sede Centro" aria-label="Nombre de la sede" /></SettingsRow></div> },
+      { id: "columns", label: "columns", note: "Nombre en columna fija. La de `plain`.", render: () => <div className="w-[min(27rem,70vw)] text-left"><SettingsRow layout="columns" label="Nombre de la sucursal" hint="Como lo ve el cliente."><Input defaultValue="Sucursal Centro" aria-label="Nombre de la sucursal" /></SettingsRow></div> },
       { id: "inline", label: "inline", note: "Todo en una línea. La de `card`; no pinta la ayuda.", render: () => <div className="w-[300px] max-w-full rounded-xl border border-border/70 bg-surface"><SettingsSwitch layout="inline" label="Avisar un día antes" checked onCheckedChange={noop} /></div> },
       { id: "stacked", label: "stacked", note: "El control debajo, para textos largos.", render: () => <div className="w-[300px] max-w-full rounded-xl border border-border/70 bg-surface"><SettingsRow layout="stacked" label="Mensaje" hint="Hasta 160 letras."><Input defaultValue="Te esperamos mañana" aria-label="Mensaje" /></SettingsRow></div> },
     ],
@@ -99,7 +99,7 @@ export const settingsVisual: DocVisual = {
     items: [
       { id: "icon", label: "Con icono", note: "Para distinguir ajustes de un vistazo en una lista larga.", code: '<SettingsSwitch icon={Bell} label="Avisar un día antes" … />', render: () => <Miniature {...SMALL}><Reminders variant="card" icons /></Miniature> },
       { id: "select", label: "Con una lista", note: "SingleSelect ocupa la columna del control.", code: '<SettingsRow label="Por dónde" htmlFor="channel">\n  <SingleSelect id="channel" options={CHANNELS} … />\n</SettingsRow>', render: () => <div className="w-full max-w-md"><SettingsRow label="Por dónde" hint="Un solo canal." htmlFor="case-channel"><SingleSelect id="case-channel" options={CHANNELS} value="sms" onValueChange={noop} /></SettingsRow></div> },
-      { id: "button", label: "Con un botón", note: "Cuando el ajuste se edita en otro sitio.", code: '<SettingsRow label="Horario de la sede"><Button size="sm" variant="outline">Editar</Button></SettingsRow>', render: () => <div className="w-full max-w-md"><SettingsRow label="Horario de la sede" hint="Lun a sáb, 9 a 7."><Button size="sm" variant="outline">Editar</Button></SettingsRow></div> },
+      { id: "button", label: "Con un botón", note: "Cuando el ajuste se edita en otro sitio.", code: '<SettingsRow label="Horario de la sucursal"><Button size="sm" variant="outline">Editar</Button></SettingsRow>', render: () => <div className="w-full max-w-md"><SettingsRow label="Horario de la sucursal" hint="Lun a sáb, 9 a 7."><Button size="sm" variant="outline">Editar</Button></SettingsRow></div> },
     ],
   },
   states: {

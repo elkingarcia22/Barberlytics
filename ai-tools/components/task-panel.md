@@ -1,6 +1,6 @@
 # TaskPanel (beta)
 
-Hacer una cosa al lado de la página: una tarjeta que va diciendo cómo queda, unas preguntas y un solo botón fijo al pie que dice lo que va a pasar. TaskCard es lo mismo sin el panel.
+Hacer una cosa al lado de la página. Una tarjeta que va diciendo cómo queda, unas preguntas y un solo botón fijo al pie. Ese botón dice lo que va a pasar. TaskCard es lo mismo sin el panel.
 
 Familia: Bloques · Doc: `/docs#/components/task-panel` · Fuente: `src/components/blocks/TaskPanel.tsx`
 

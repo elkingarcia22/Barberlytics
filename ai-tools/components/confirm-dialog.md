@@ -1,6 +1,6 @@
 # ConfirmDialog
 
-El diálogo de confirmación del sistema sobre `AlertDialog`: título, aviso, cancelar y confirmar, con variante destructiva, estado de carga, un tercer botón opcional y una confirmación escrita para acciones irreversibles. En modo controlado no se cierra solo: el consumidor pone `open` en false cuando la operación termina.
+El diálogo de confirmación del sistema sobre `AlertDialog`: título, aviso, cancelar y confirmar, con variante destructiva y estado de carga. Suma un tercer botón opcional y una confirmación escrita para acciones irreversibles. En modo controlado no se cierra solo: la pantalla que lo usa pone `open` en false cuando la operación termina.
 
 Familia: Overlays · Doc: `/docs#/components/confirm-dialog` · Fuente: `src/components/overlays/ConfirmDialog.tsx`
 
@@ -41,7 +41,7 @@ Trampas:
 
 ## Guías
 
-- Sí: Nombra la acción en el botón («Eliminar», «Archivar»), nunca «Aceptar».
+- Sí: Nombra la acción en el botón («Borrar», «Archivar»), nunca «Aceptar».
 - Sí: Usa `confirmationText` solo para borrados irreversibles con nombre propio.
 
 Relacionados: alert-dialog, modal-shell, drawer-shell, button
@@ -113,9 +113,9 @@ El tercer botón va entre cancelar y confirmar; aquí una salida destructiva jun
 
 ## Con datos reales
 
-### Eliminar y esperar la respuesta
+### Borrar y esperar la respuesta
 
-El diálogo se queda mientras se elimina. Si falla, sigue abierto para reintentar.
+El diálogo se queda mientras se borra. Si falla, sigue abierto para intentarlo de nuevo.
 
 - `loading` bloquea los botones; `onOpenChange` tampoco deja cerrar con Escape a mitad.
 - Se cierra en `onSuccess`, no al pulsar: confirmar no es lo mismo que haberlo hecho.
@@ -137,9 +137,9 @@ const remove = useMutation({
   open={open}
   onOpenChange={(next) => !remove.isPending && setOpen(next)}
   variant="destructive"
-  title="¿Eliminar el cupón BARBA20?"
+  title="¿Borrar el cupón BARBA20?"
   description="Quien lo tenga guardado ya no podrá usarlo. No se puede deshacer."
-  confirmLabel="Eliminar"
+  confirmLabel="Borrar"
   loading={remove.isPending}
   onConfirm={() => remove.mutate(coupon.id)}
 />

@@ -33,7 +33,7 @@ function FrequencyPicker() {
 const AUDIENCES = [
   { value: "all", title: "Toda la empresa", hint: "1.240 personas" },
   { value: "team", title: "Mi equipo", hint: "18 personas" },
-  { value: "custom", title: "Segmento", hint: "Filtra por área o sede" },
+  { value: "custom", title: "Segmento", hint: "Filtra por área o sucursal" },
 ];
 
 function AudienceCards() {

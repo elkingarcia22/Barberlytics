@@ -9,7 +9,7 @@ export const barberPoleEntry = defineEntry({
   name: "BarberPole",
   group: "atmosphere",
   description:
-    "El poste de barbería: un tubo de vidrio con las franjas subiendo, entre dos remates de metal con el gradiente de marca y un resplandor en el pie. Todo sale del tema, en claro y en oscuro. Decorativo: el alto lo pone el contenedor.",
+    "El poste de barbería: un tubo de vidrio con las franjas subiendo, entre dos remates de metal. Lleva el gradiente de marca y un resplandor en el pie. Todo sale del tema, en claro y en oscuro. Decorativo: el alto lo pone el contenedor.",
   importPath: 'import { BarberPole } from "@/components/atmosphere"',
   sourcePath: "src/components/atmosphere/BarberPole.tsx",
   status: "stable",

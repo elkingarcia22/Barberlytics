@@ -37,7 +37,7 @@ Trampas:
 ## Guías
 
 - Sí: Guarda siempre el E.164 que emite `onValueChange`; no reconstruyas el número a mano concatenando el prefijo.
-- Sí: Deja `defaultCountry` en el país donde opera la mayoría de tus usuarios para no obligarlos a cambiarlo.
+- Sí: Deja `defaultCountry` en el país donde opera la mayoría de tus clientes para no obligarlos a cambiarlo.
 - Sí: Valida sobre el número nacional (longitud según el país), no sobre el string completo con el prefijo.
 - No: No fuerces `type="tel"` ni un patrón propio por encima del componente; ya normaliza dígitos y formato.
 - No: No amplíes `countries` con un catálogo mundial completo si el producto solo opera en un puñado de países: la lista corta agiliza el selector.

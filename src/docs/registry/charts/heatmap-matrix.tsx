@@ -37,7 +37,7 @@ const OBJETIVOS: readonly HeatmapRow[] = [
     children: [
       {
         id: "retener-churn",
-        label: "Bajar el churn a un dígito",
+        label: "Que menos de 1 de cada 10 clientes se pierda",
         values: { ventas: 48, marketing: 22, producto: 70, operaciones: 81, soporte: 97 },
       },
       {

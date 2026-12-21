@@ -61,6 +61,7 @@ const CASES: readonly DosCase[] = [
       node: (
         <Alert variant="destructive" className="max-w-md">
           <AlertTitle>Error 400</AlertTitle>
+          {/* voz-ignora: ejemplo de lo que no va */}
           <AlertDescription>Solicitud inválida del usuario.</AlertDescription>
         </Alert>
       ),
@@ -82,6 +83,7 @@ const CASES: readonly DosCase[] = [
         <div className="w-full max-w-xs rounded-2xl border border-border/60 bg-surface p-6 text-center shadow-premium">
           <ThemaIcon name="success" className="mx-auto size-8 text-success" />
           <p className="mt-3 font-semibold text-text-primary">¡Éxito!</p>
+          {/* voz-ignora: ejemplo de lo que no va */}
           <p className="mt-1 text-sm text-text-secondary">La cita se guardó correctamente.</p>
           <Button className="mt-4 w-full">Aceptar</Button>
         </div>

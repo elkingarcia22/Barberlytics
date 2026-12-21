@@ -26,7 +26,7 @@ import { DrawerShell } from "@/components/overlays"
 |---|---|---|---|
 | `title / description` | `string` |  | Cabecera con borde inferior; si ambos faltan, no se pinta. |
 | `leading` | `React.ReactNode` |  | Avatar o icono a la izquierda del título: quién o qué se abrió (el cliente de una cita, por ejemplo). |
-| `headerActions` | `React.ReactNode` |  | Botones de icono en la cabecera, antes del cierre: solo navegación o vistas del propio panel (anterior / siguiente, la actividad de una cita), terciarios (`ghost`, `icon-sm`) y con su tooltip. Las acciones sobre lo abierto van en el pie. |
+| `headerActions` | `React.ReactNode` |  | Botones de icono en la cabecera, antes del cierre: solo navegación o vistas del propio panel (anterior / siguiente, la actividad de una cita). Son terciarios (`ghost`, `icon-sm`) y llevan su tooltip. Las acciones sobre lo abierto van en el pie. |
 | `children` | `React.ReactNode` |  | Cuerpo con scroll propio y `scrollbar-gutter: stable`. |
 | `actions` | `React.ReactNode` |  | Botones del pie, en un `SheetFooter` con borde superior. |
 | `footer` | `React.ReactNode` |  | Pie completamente personalizado; reemplaza a `actions`. |
@@ -63,7 +63,7 @@ Trampas:
 ## Guías
 
 - Sí: Compón el cuerpo con `DrawerSection` para que todos los paneles se lean igual.
-- Sí: Las acciones van en el pie, en una fila alineada a la derecha: el «⋮» con lo demás, las secundarias como `outline` y la primaria al final.
+- Sí: Las acciones van en el pie, en una fila alineada a la derecha. Primero el «⋮» con lo demás, luego las secundarias como `outline` y la primaria al final.
 - Sí: El cierre es un botón secundario (`secondary`, `icon-sm`) y lo pone el drawer: no lo cambies.
 - Sí: Usa `lg` o más solo para vistas de detalle con varias columnas.
 - No: No apagues `modal` salvo para convivir con un panel fuera del portal.

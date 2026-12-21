@@ -79,7 +79,7 @@ const ALERTS = [
     variant: "info",
     name: "Info",
     title: "Se importaron 234 de 300 clientes",
-    body: "Los 66 restantes tienen un celular inválido. Descarga el detalle para corregirlos.",
+    body: "Los 66 restantes tienen el celular mal escrito. Descarga el detalle para corregirlos.",
   },
   {
     variant: "success",

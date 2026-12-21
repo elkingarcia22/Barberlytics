@@ -477,9 +477,9 @@ function AppointmentMenu() {
               Copiar enlace de pago
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem variant="destructive" onSelect={() => setLast("Marcada como «No asistió»")}>
+            <DropdownMenuItem variant="destructive" onSelect={() => setLast("Marcada como «No vino»")}>
               <ThemaIcon name="close" />
-              No asistió
+              No vino
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -501,7 +501,7 @@ export const dropdownMenuVisual: DocVisual = {
   rules: [
     {
       title: "Lo que destruye va al final, aparte",
-      bad: { note: "«Eliminar» entre las acciones normales se toca sin querer.", render: () => <MiniMenu><MiniItem icon="send" label="Enviar recordatorio" /><MiniItem icon="close" label="Eliminar cita" tone="destructive" /><MiniItem icon="calendarAdd" label="Reagendar" /><MiniItem icon="copy" label="Copiar enlace" /></MiniMenu> },
+      bad: { note: "«Borrar» entre las acciones normales se toca sin querer.", render: () => <MiniMenu><MiniItem icon="send" label="Enviar recordatorio" /><MiniItem icon="close" label="Borrar cita" tone="destructive" /><MiniItem icon="calendarAdd" label="Reagendar" /><MiniItem icon="copy" label="Copiar enlace" /></MiniMenu> },
       good: { note: "Separado por una línea, en rojo y el último.", render: () => <MiniMenu><MiniItem icon="send" label="Enviar recordatorio" /><MiniItem icon="calendarAdd" label="Reagendar" /><MiniItem icon="copy" label="Copiar enlace" /><MiniSeparator /><MiniItem icon="close" label="Eliminar cita" tone="destructive" /></MiniMenu> },
     },
     {

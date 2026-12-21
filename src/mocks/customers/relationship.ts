@@ -248,7 +248,7 @@ export const relationshipHandlers = [
     if (!purpose || body.length < 2 || body.length > MAX_BODY) return HttpResponse.json({ code: "validation", message: "Escribe el mensaje.", fields: { body: ["Escribe el mensaje."] } }, { status: 422 });
     if (PROMOTIONAL.has(purpose) && profileOf(client).marketingConsent?.accepted !== true) return error(409, "no_consent", "Este cliente no aceptó recibir promociones. Pregúntale antes de escribirle.");
     if (PROMOTIONAL.has(purpose) && promoNear(client.id)) return error(409, "promo_cap", `Ya recibió una promoción en los últimos ${PROMO_CAP_DAYS} días: es el tope por cliente.`);
-    if (PROMOTIONAL.has(purpose) && !promoWindowOf(profileOf(client).branchId).allowed) return error(409, "outside_window", "Fuera del horario legal para promociones en su sede. Escríbele cuando abra la franja.");
+    if (PROMOTIONAL.has(purpose) && !promoWindowOf(profileOf(client).branchId).allowed) return error(409, "outside_window", "Fuera del horario legal para promociones en su sucursal. Escríbele cuando abra la franja.");
     const now = new Date().toISOString();
     const message = { id: `msg_${Date.now().toString(36)}`, appointmentId: "", clientId: client.id, to: client.phone, channel: "whatsapp" as const, kind: "manual" as const, sendAt: now, sentAt: now, status: "sent" as const, body, purpose, by: account.user.name };
     db.booking.outbox = [message, ...(db.booking.outbox ?? [])];

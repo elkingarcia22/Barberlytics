@@ -360,7 +360,7 @@ export function SidebarIconRail({
 
       <div className="mt-auto flex w-full flex-col items-center gap-1 pt-2">
         <RailDivider />
-        <RailButton label="Feedback" onClick={onOpenFeedback}>
+        <RailButton label="Comentarios" onClick={onOpenFeedback}>
           <MessageSquare className="size-4" strokeWidth={2} />
         </RailButton>
       </div>

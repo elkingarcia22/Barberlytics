@@ -89,7 +89,7 @@ export const timePickerEntry = defineEntry({
     { name: "id / aria-label / aria-invalid / aria-describedby", type: "string", description: "Los pone `Field`. Sin él, pasa al menos `aria-label`." },
   ],
   choose: {
-    when: ["Poner una hora cualquiera: cuándo abre la sede, cuándo entra alguien, cuándo empieza un bloqueo."],
+    when: ["Poner una hora cualquiera: cuándo abre la sucursal, cuándo entra alguien, cuándo empieza un bloqueo."],
     instead: [
       { need: "Elegir entre las horas libres para agendar una cita", use: "time-slot-picker" },
       { need: "Elegir un día", use: "date-picker" },

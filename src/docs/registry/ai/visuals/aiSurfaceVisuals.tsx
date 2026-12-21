@@ -70,7 +70,7 @@ export const aiInsightCardVisual: DocVisual = {
   rules: [
     {
       title: "Un hallazgo por tarjeta",
-      bad: { note: "Cuatro hallazgos en un párrafo: no se sabe cuál atender.", render: () => <InsightThumb type="insight" title="Resumen de la semana" description="18 frecuentes se pasaron de su fecha, los sábados se llenan antes de las 11, 12 clientes compran cera y Camilo tiene 6 huecos el viernes." /> },
+      bad: { note: "Cuatro hallazgos en un párrafo: no se sabe cuál atender.", render: () => <InsightThumb type="insight" title="Resumen de la semana" description="18 frecuentes se pasaron de su fecha. Los sábados se llenan antes de las 11, 12 clientes compran cera y Camilo tiene 6 huecos el viernes." /> },
       good: { note: "Uno solo, con su tipo y su explicación.", render: () => <InsightThumb type="risk" title={RISK.title} description={RISK.description} /> },
     },
     {
@@ -163,7 +163,7 @@ export const aiPanelVisual: DocVisual = {
       { id: "custom-empty", label: "Vacío propio", note: "emptyState cuenta por qué no hay nada.", render: () => <AIPanel className="w-full max-w-sm" title="Lo que ve Clipper" empty emptyState={<p className="py-8 text-center text-sm text-text-secondary">Con menos de 2 semanas de citas, Clipper todavía no ve patrones.</p>}>{TWO_INSIGHTS}</AIPanel> },
     ],
   },
-  inAction: { lead: "El panel del resumen de la sede: actualizar recarga y el pie cambia a sin hallazgos.", hint: "Pulsa «Actualizar»", render: () => <PanelScene /> },
+  inAction: { lead: "El panel del resumen de la sucursal: actualizar recarga y el pie cambia a sin hallazgos.", hint: "Pulsa «Actualizar»", render: () => <PanelScene /> },
   rules: [
     {
       title: "Pocos hallazgos",

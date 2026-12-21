@@ -179,7 +179,7 @@ const [range, setRange] = React.useState<DateRange | undefined>({ from: today, t
     { name: "...props", type: "DayPickerProps", description: "Cualquier otra prop de react-day-picker (defaultMonth, fromDate, toDate, etc.)." },
   ],
   guidelines: {
-    do: ["Pasa siempre `locale={es}` en interfaces en español.", "Deshabilita explícitamente las fechas no válidas en lugar de validar después.", "Usa dos meses cuando el usuario elige rangos de más de una semana."],
+    do: ["Pasa siempre `locale={es}` en interfaces en español.", "Deshabilita explícitamente las fechas no válidas en lugar de validar después.", "Usa dos meses cuando se eligen rangos de más de una semana."],
     dont: ["No lo muestres en línea en formularios densos; envuélvelo en un Popover.", "No cambies `--cell-size` por componente; ajústalo con `className` solo si es imprescindible.", "No uses `dropdown` sin acotar el rango de años con `fromYear`/`toYear`."],
   },
   related: ["popover", "date-picker", "date-range-picker"],

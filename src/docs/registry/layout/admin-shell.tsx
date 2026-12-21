@@ -93,7 +93,7 @@ export const adminShellEntry = defineEntry({
   name: "AdminShell",
   group: "layout",
   description:
-    "El cascarón del panel de administración: AppSidebar plegable (se recoge solo a los dos segundos), AppHeader, pie legal y un diálogo de feedback, todo en un `h-dvh` con margen de 8px. Expone tres anclas por portal —ShellHeaderSlot, ShellRailSlot y ShellAgentPanelSlot— para que una pantalla ponga su identidad, su barra flotante y su panel lateral sin levantar estado al router.",
+    "El cascarón del panel de administración: AppSidebar plegable (se recoge solo a los dos segundos), AppHeader, pie legal y un diálogo de comentarios. Todo va en un `h-dvh` con margen de 8px. Expone tres anclas por portal: ShellHeaderSlot, ShellRailSlot y ShellAgentPanelSlot. Con ellas una pantalla pone su identidad, su barra flotante y su panel lateral sin levantar estado al router.",
   importPath: 'import { AdminShell, ShellHeaderSlot, ShellRailSlot, ShellAgentPanelSlot } from "@/components/app-shell"',
   sourcePath: "src/components/app-shell/AdminShell.tsx",
   status: "stable",

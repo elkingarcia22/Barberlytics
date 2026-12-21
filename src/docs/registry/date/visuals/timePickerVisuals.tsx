@@ -20,7 +20,7 @@ function OpeningHours() {
   const total = DAYS.reduce((sum, day) => sum + Math.max(0, (timeToMinutes(hours[day].close) ?? 0) - (timeToMinutes(hours[day].open) ?? 0)), 0) / 60;
   return (
     <div className={CARD}>
-      <p className="text-sm font-semibold text-text-primary">Horario de la sede Chapinero</p>
+      <p className="text-sm font-semibold text-text-primary">Horario de la sucursal Chapinero</p>
       <ul className="mt-4 space-y-3">
         {DAYS.map((day) => (
           <li key={day} className="grid grid-cols-[4.5rem_1fr_1fr] items-center gap-2 text-sm text-text-primary">
@@ -71,7 +71,7 @@ export const timePickerVisual: DocVisual = {
       { id: "disabled", label: "Deshabilitado", render: () => <Picker disabled /> },
     ],
   },
-  inAction: { lead: "El horario de una sede: dos horas por día y el total que se recalcula.", hint: "Escribe «1830» en cualquiera", render: () => <OpeningHours /> },
+  inAction: { lead: "El horario de una sucursal: dos horas por día y el total que se recalcula.", hint: "Escribe «1830» en cualquiera", render: () => <OpeningHours /> },
   rules: [
     {
       title: "La hora del sistema, no la del navegador",
@@ -96,5 +96,5 @@ export const timePickerVisual: DocVisual = {
     { id: "order", title: "El final va después", detail: "El campo no compara dos horas: la pantalla valida y lo dice.", code: 'error="Tiene que cerrar después de abrir."' },
     { id: "server", title: "El servidor acepta cualquier minuto", detail: "La lista va de 30 en 30, pero se puede escribir 9:10.", code: '"09:10"' },
   ],
-  history: [{ date: "18 dic 2026", title: "Nace TimePicker", body: "Sustituye las listas de medias horas y los campos de hora del navegador en sedes, negocio, turnos, cierres y calendario." }],
+  history: [{ date: "18 dic 2026", title: "Nace TimePicker", body: "Sustituye las listas de medias horas y los campos de hora del navegador en sucursales, negocio, turnos, cierres y calendario." }],
 };

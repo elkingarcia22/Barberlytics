@@ -134,7 +134,7 @@ const send = async () => {
     pitfalls: ["Cada instancia monta animación: en una tabla larga se nota."],
   },
   guidelines: {
-    do: ["Úsalo donde el estado cambia delante del usuario: envíos, sincronizaciones, procesos.", "Pasa `labels` con el vocabulario del dominio (Enviada, Rechazada…)."],
+    do: ["Úsalo donde el estado cambia a la vista: envíos, sincronizaciones, procesos.", "Pasa `labels` con el vocabulario del dominio (Enviada, Rechazada…)."],
     dont: ["No cambies el estado en cada render; la animación se dispara con cada cambio de `state`."],
   },
   related: ["status-badge", "badge"],

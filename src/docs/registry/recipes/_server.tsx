@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 /** Lo que tarda en contestar: lo justo para ver el estado de «guardando». */
 const ANSWER_MS = 900;
 
-const SERVER_ERROR = new ApiError({ status: 500, code: "server", message: "No se guardó. Inténtalo otra vez." });
+const SERVER_ERROR = new ApiError({ status: 500, code: "server", message: "No se guardó. Inténtalo de nuevo." });
 
 /** Un servidor de mentira: contesta con lo que se le manda, o falla como falla la API. */
 export async function answer<T>(value: T, failure: ApiError | null = null): Promise<T> {

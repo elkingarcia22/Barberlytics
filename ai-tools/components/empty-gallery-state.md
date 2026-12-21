@@ -20,7 +20,7 @@ import { EmptyGalleryState } from "@/components/media"
 ## Guías
 
 - Sí: Adapta título y descripción al contexto (curso, actividad, filtros) en lugar de dejar el genérico.
-- Sí: Ofrece siempre una acción cuando el usuario puede resolver el vacío.
+- Sí: Ofrece siempre una acción cuando la persona puede resolver el vacío.
 - No: No lo uses fuera de colecciones multimedia: EmptyState es el genérico.
 - No: No lo apiles con otro mensaje de aviso; ya explica por qué no hay nada.
 

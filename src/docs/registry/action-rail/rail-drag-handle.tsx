@@ -70,7 +70,7 @@ export const railDragHandleEntry = defineEntry({
   name: "RailDragHandle",
   group: "action-rail",
   description:
-    "El asa con la que se recoloca la barra flotante, y el hook useDraggableRail que hace el trabajo: sigue al puntero, guarda el punto de soltado en un store compartido (useRailPosition) y limita la barra al viewport si la ventana se encoge. Doble clic en el asa devuelve la barra a su dock.",
+    "El asa con la que se recoloca la barra flotante, y el hook useDraggableRail que hace el trabajo. Sigue al puntero y guarda el punto de soltado en un store compartido (useRailPosition). Si la ventana se encoge, limita la barra al viewport. Doble clic en el asa devuelve la barra a su dock.",
   importPath: 'import { RailDragHandle, useDraggableRail, useRailPosition } from "@/components/action-rail"',
   sourcePath: "src/components/action-rail/RailDragHandle.tsx",
   status: "stable",
@@ -117,7 +117,7 @@ const isFloating = position != null;
     {
       id: "shared-position",
       title: "useRailPosition: un solo sitio para todas las barras",
-      description: "La posición vive fuera de React para que la barra de una pantalla y la del drawer sean, para la persona, la misma barra dejada en el mismo sitio.",
+      description: "La posición vive fuera de React. Así, para quien la usa, la barra de una pantalla y la del drawer son la misma barra dejada en el mismo sitio.",
       code: `const [position, setPosition] = useRailPosition();
 // position: { x, y } | null — x es el centro horizontal de la barra
 setPosition(null); // de vuelta al dock`,

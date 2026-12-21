@@ -1,6 +1,6 @@
 # ChatThread (beta)
 
-El hilo: las preguntas a la derecha (copiar, editar y reenviar desde ahí) y las respuestas con el destello del agente, que se escriben solas y se pueden detener. Una respuesta trae fuentes, una tarjeta con datos, una pregunta con opciones numeradas, un enlace y las acciones: copiar, útil o no, regenerar, leer en voz alta.
+El hilo: las preguntas a la derecha (copiar, editar y reenviar desde ahí) y las respuestas con el destello del agente. Se escriben solas y se pueden detener. Una respuesta trae fuentes, una tarjeta con datos, una pregunta con opciones numeradas y un enlace. También trae las acciones: copiar, útil o no, regenerar, leer en voz alta.
 
 Familia: IA · Doc: `/docs#/components/chat-thread` · Fuente: `src/components/chat/ChatThread.tsx`
 

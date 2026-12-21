@@ -61,7 +61,7 @@ export const dayStripEntry = defineEntry({
   name: "DayStrip",
   group: "scheduling",
   description:
-    "La tira de días de la reserva: el día de la semana arriba y el número grande, en fila y deslizable con el dedo, arrastrando con el ratón o con la rueda. Elegir uno cambia lo de debajo —las horas libres de ese día—. El de hoy se llama «Hoy» y un punto señala los días con algo ya apartado.",
+    "La tira de días de la reserva: el día de la semana arriba y el número grande, en fila. Se desliza con el dedo, arrastrando con el ratón o con la rueda. Elegir uno cambia lo de debajo —las horas libres de ese día—. El de hoy se llama «Hoy» y un punto señala los días con algo ya apartado.",
   importPath: 'import { DayStrip } from "@/components/scheduling"',
   sourcePath: "src/components/scheduling/DayStrip.tsx",
   status: "stable",

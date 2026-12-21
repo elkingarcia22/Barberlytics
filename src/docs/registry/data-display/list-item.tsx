@@ -121,7 +121,7 @@ export const listItemEntry = defineEntry({
     {
       id: "actions",
       title: "Con acciones y estado",
-      description: "Los botones de `actions` se renderizan fuera del enlace estirado, así la fila navega y los iconos actúan sin conflicto. `meta` admite cualquier nodo, aquí un StatusBadge.",
+      description: "Los botones de `actions` se renderizan fuera del enlace estirado: la fila navega y los iconos actúan cada uno por su lado. `meta` admite cualquier nodo, aquí un StatusBadge.",
       layout: "stretch",
       code: `<ListItem
   href="#/candidatos/ana-morales"
@@ -204,7 +204,7 @@ export const listItemEntry = defineEntry({
       id: "inside-shell",
       title: "Como cuerpo de un marco",
       description:
-        "En la vista de lista de una tabla las filas ocupan todo el ancho y el marco se descarga: sin fondo ni borde bajo la cabecera. Cada fila conserva su borde —es lo que la separa de la siguiente— y el grupo no pone padding lateral, así las tarjetas llegan de lado a lado.",
+        "En la vista de lista de una tabla las filas ocupan todo el ancho. El marco se descarga: sin fondo ni borde bajo la cabecera. Cada fila conserva su borde, que la separa de la siguiente. El grupo no pone padding lateral, así las tarjetas llegan de lado a lado.",
       layout: "stretch",
       code: `<TableShell title="Lista de procesos" surface="header">
   <ListItemGroup className="py-2">

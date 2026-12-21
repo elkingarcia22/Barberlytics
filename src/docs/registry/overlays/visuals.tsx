@@ -165,7 +165,7 @@ export const confirmDialogVisual: DocVisual = {
     items: [
       { id: "default", label: "default", note: "Confirmar algo normal que conviene repasar.", code: '<ConfirmDialog title="¿Enviar el recordatorio?" confirmLabel="Enviar" />', render: () => <ConfirmMini title="¿Enviar el recordatorio a 14 clientes?" description="Les llega un SMS con la hora de mañana." confirm="Enviar" /> },
       { id: "destructive", label: "destructive", note: "Borra o cancela: título y botón en rojo.", code: '<ConfirmDialog variant="destructive" title="¿Cancelar la cita?" confirmLabel="Cancelar la cita" />', render: () => <ConfirmMini variant="destructive" title="¿Cancelar la cita de Andrés?" description="Le llega un SMS y el hueco queda libre." confirm="Cancelar la cita" /> },
-      { id: "typed", label: "Escribir para confirmar", note: "confirmationText: el botón espera el nombre exacto.", code: '<ConfirmDialog variant="destructive" confirmationText="Sede Norte" />', render: () => <ConfirmMini variant="destructive" title="¿Borrar la Sede Norte?" description="Se borran su horario y sus 3 sillas." confirm="Borrar sede" typed="Sede Norte" /> },
+      { id: "typed", label: "Escribir para confirmar", note: "confirmationText: el botón espera el nombre exacto.", code: '<ConfirmDialog variant="destructive" confirmationText="Sucursal Norte" />', render: () => <ConfirmMini variant="destructive" title="¿Borrar la Sucursal Norte?" description="Se borran su horario y sus 3 sillas." confirm="Borrar sucursal" typed="Sucursal Norte" /> },
       { id: "three", label: "Tres salidas", note: "secondaryLabel: guardar, salir sin guardar o seguir editando.", code: '<ConfirmDialog secondaryLabel="Salir sin guardar" secondaryVariant="destructive" confirmLabel="Guardar y salir" />', render: () => <ConfirmMini title="Tienes cambios sin guardar" description="El precio nuevo del corte no se ha guardado." confirm="Guardar y salir" secondary="Salir sin guardar" /> },
     ],
   },
@@ -182,7 +182,7 @@ export const confirmDialogVisual: DocVisual = {
   states: {
     items: [
       { id: "ready", label: "Listo", render: () => <ConfirmMini variant="destructive" title="¿Cancelar la cita?" description="El hueco queda libre." confirm="Cancelar la cita" /> },
-      { id: "typed", label: "Esperando el texto", note: "El botón sigue apagado hasta escribir el nombre exacto.", render: () => <ConfirmMini variant="destructive" title="¿Borrar la Sede Norte?" description="Se borran su horario y sus sillas." confirm="Borrar sede" typed="Sede Norte" /> },
+      { id: "typed", label: "Esperando el texto", note: "El botón sigue apagado hasta escribir el nombre exacto.", render: () => <ConfirmMini variant="destructive" title="¿Borrar la Sucursal Norte?" description="Se borran su horario y sus sillas." confirm="Borrar sucursal" typed="Sucursal Norte" /> },
       { id: "loading", label: "Trabajando", note: "loading: los botones se apagan y la acción gira.", render: () => <ConfirmMini variant="destructive" title="¿Cancelar la cita?" description="El hueco queda libre." confirm="Cancelando…" loading /> },
     ],
   },
@@ -201,7 +201,7 @@ export const confirmDialogVisual: DocVisual = {
     {
       title: "Escribir solo para lo irreversible",
       bad: { note: "Pedir que escriba el nombre para cancelar una cita: fricción de más.", render: () => <ConfirmMini variant="destructive" title="¿Cancelar la cita de Andrés?" description="El hueco queda libre." confirm="Cancelar la cita" typed="Andrés Gómez" /> },
-      good: { note: "confirmationText para borrar una sede entera, que no vuelve.", render: () => <ConfirmMini variant="destructive" title="¿Borrar la Sede Norte?" description="Se borran su horario y sus 3 sillas." confirm="Borrar sede" typed="Sede Norte" /> },
+      good: { note: "confirmationText para borrar una sucursal entera, que no vuelve.", render: () => <ConfirmMini variant="destructive" title="¿Borrar la Sucursal Norte?" description="Se borran su horario y sus 3 sillas." confirm="Borrar sucursal" typed="Sucursal Norte" /> },
     },
   ],
   keyboard: [
@@ -214,7 +214,7 @@ export const confirmDialogVisual: DocVisual = {
     { id: "question", title: "El título pregunta con el objeto", detail: "«¿Cancelar la cita de Andrés?», no «¿Estás seguro?».", code: 'title="¿Cancelar la cita de Andrés?"' },
     { id: "verb", title: "El botón repite el verbo", detail: "«Cancelar la cita», no «Aceptar» ni «Sí».", code: 'confirmLabel="Cancelar la cita"' },
     { id: "close", title: "Ciérralo al terminar", detail: "Con onConfirm asíncrono no se cierra solo: pon open en false al acabar.", code: "setOpen(false)" },
-    { id: "typed", title: "Escribir solo para lo irreversible", detail: "confirmationText para borrar una sede, no para cancelar una cita.", code: 'confirmationText="Sede Norte"' },
+    { id: "typed", title: "Escribir solo para lo irreversible", detail: "confirmationText para borrar una sucursal, no para cancelar una cita.", code: 'confirmationText="Sucursal Norte"' },
     { id: "undo", title: "Si se puede deshacer, no preguntes", detail: "Para lo reversible, hazlo y ofrece Deshacer en un toast.", code: 'toast("Cita cancelada", { action: "Deshacer" })' },
   ],
   history: [HISTORY_MOLD],
@@ -356,7 +356,7 @@ function SectionScene() {
           ))}
         </ul>
       </DrawerSection>
-      <DrawerSection icon={SECTION_ICONS.clock} tone="neutral" title="Horario fijo de la sede" hint="De referencia: se abre si hace falta." collapsible>
+      <DrawerSection icon={SECTION_ICONS.clock} tone="neutral" title="Horario fijo de la sucursal" hint="De referencia: se abre si hace falta." collapsible>
         <p className="text-sm text-text-secondary">Martes a sábado, 9:00 a 19:00.</p>
       </DrawerSection>
     </div>
@@ -381,8 +381,8 @@ export const drawerSectionVisual: DocVisual = {
     lead: "La tarjeta con la que se parte el cuerpo de un panel. Toca una.",
     items: [
       { id: "action", label: "Con acción", note: "La acción del contenido a la derecha del título, con su recuento.", code: '<DrawerSection icon={Icon} tone="brand" title="Servicios" hint="…" badge="2" action={<Button size="xs">Agregar</Button>}>', render: () => <ServicesSection /> },
-      { id: "plain", label: "Solo lectura", note: "Sin acción: el título y la pista bastan.", code: '<DrawerSection icon={Icon} tone="neutral" title="Equipo" hint="…">', render: () => <DrawerSection icon={SECTION_ICONS.team} tone="neutral" title="Quién atiende" hint="Barberos de la Sede Centro hoy." className="w-full max-w-sm"><p className="text-sm text-text-secondary">Mateo, Daniela y Camilo.</p></DrawerSection> },
-      { id: "collapsible", label: "Plegable", note: "La cabecera abre y cierra lo que no hace falta ver siempre.", code: "<DrawerSection collapsible defaultOpen={false} …>", render: () => <DrawerSection icon={SECTION_ICONS.clock} tone="neutral" title="Horario fijo de la sede" hint="De referencia." collapsible className="w-full max-w-sm"><p className="text-sm text-text-secondary">Martes a sábado, 9:00 a 19:00.</p></DrawerSection> },
+      { id: "plain", label: "Solo lectura", note: "Sin acción: el título y la pista bastan.", code: '<DrawerSection icon={Icon} tone="neutral" title="Equipo" hint="…">', render: () => <DrawerSection icon={SECTION_ICONS.team} tone="neutral" title="Quién atiende" hint="Barberos de la Sucursal Centro hoy." className="w-full max-w-sm"><p className="text-sm text-text-secondary">Mateo, Daniela y Camilo.</p></DrawerSection> },
+      { id: "collapsible", label: "Plegable", note: "La cabecera abre y cierra lo que no hace falta ver siempre.", code: "<DrawerSection collapsible defaultOpen={false} …>", render: () => <DrawerSection icon={SECTION_ICONS.clock} tone="neutral" title="Horario fijo de la sucursal" hint="De referencia." collapsible className="w-full max-w-sm"><p className="text-sm text-text-secondary">Martes a sábado, 9:00 a 19:00.</p></DrawerSection> },
       { id: "ai", label: "tone ai", note: "Lo que propone Clipper, con el tono de IA.", code: '<DrawerSection tone="ai" …>', render: () => <DrawerSection icon={SECTION_ICONS.ai} tone="ai" title="Sugerencia de Clipper" hint="Según sus últimas visitas." className="w-full max-w-sm"><p className="text-sm text-text-secondary">Ofrecerle el perfilado de barba: lo pidió 5 de 7 veces.</p></DrawerSection> },
     ],
   },
@@ -401,7 +401,7 @@ export const drawerSectionVisual: DocVisual = {
   states: {
     items: [
       { id: "open", label: "Abierta", render: () => <ServicesSection collapsible /> },
-      { id: "closed", label: "Plegada", note: "Solo la cabecera y el chevrón.", render: () => <DrawerSection icon={SECTION_ICONS.clock} tone="neutral" title="Horario fijo de la sede" hint="De referencia." collapsible className="w-full max-w-sm"><p className="text-sm">—</p></DrawerSection> },
+      { id: "closed", label: "Plegada", note: "Solo la cabecera y el chevrón.", render: () => <DrawerSection icon={SECTION_ICONS.clock} tone="neutral" title="Horario fijo de la sucursal" hint="De referencia." collapsible className="w-full max-w-sm"><p className="text-sm">—</p></DrawerSection> },
       { id: "sticky", label: "Cabecera fija", note: "stickyHeader: la acción sigue a mano en una tarjeta larga.", render: () => <ServicesSection sticky /> },
     ],
   },
@@ -419,8 +419,8 @@ export const drawerSectionVisual: DocVisual = {
     },
     {
       title: "Plegado, solo lo de referencia",
-      bad: { note: "Los servicios de la cita, plegados: hay que abrirlos para trabajar.", render: () => <div className="flex w-[280px] flex-col gap-2"><DrawerSection icon={SECTION_ICONS.services} tone="brand" title="Servicios de la cita" hint="Lo que se le hace hoy." badge="2" collapsible><ServicesList /></DrawerSection><DrawerSection icon={SECTION_ICONS.clock} tone="neutral" title="Horario de la sede" hint="De referencia." collapsible defaultOpen><p className="text-sm text-text-secondary">Martes a sábado, 9:00 a 19:00.</p></DrawerSection></div> },
-      good: { note: "Lo de la tarea, abierto; el horario espera plegado.", render: () => <div className="flex w-[280px] flex-col gap-2"><DrawerSection icon={SECTION_ICONS.services} tone="brand" title="Servicios de la cita" hint="Lo que se le hace hoy." badge="2"><ServicesList /></DrawerSection><DrawerSection icon={SECTION_ICONS.clock} tone="neutral" title="Horario de la sede" hint="De referencia." collapsible><p className="text-sm text-text-secondary">Martes a sábado, 9:00 a 19:00.</p></DrawerSection></div> },
+      bad: { note: "Los servicios de la cita, plegados: hay que abrirlos para trabajar.", render: () => <div className="flex w-[280px] flex-col gap-2"><DrawerSection icon={SECTION_ICONS.services} tone="brand" title="Servicios de la cita" hint="Lo que se le hace hoy." badge="2" collapsible><ServicesList /></DrawerSection><DrawerSection icon={SECTION_ICONS.clock} tone="neutral" title="Horario de la sucursal" hint="De referencia." collapsible defaultOpen><p className="text-sm text-text-secondary">Martes a sábado, 9:00 a 19:00.</p></DrawerSection></div> },
+      good: { note: "Lo de la tarea, abierto; el horario espera plegado.", render: () => <div className="flex w-[280px] flex-col gap-2"><DrawerSection icon={SECTION_ICONS.services} tone="brand" title="Servicios de la cita" hint="Lo que se le hace hoy." badge="2"><ServicesList /></DrawerSection><DrawerSection icon={SECTION_ICONS.clock} tone="neutral" title="Horario de la sucursal" hint="De referencia." collapsible><p className="text-sm text-text-secondary">Martes a sábado, 9:00 a 19:00.</p></DrawerSection></div> },
     },
   ],
   keyboard: [
@@ -507,7 +507,7 @@ export const modalShellVisual: DocVisual = {
     },
     {
       title: "Borrar no es un modal",
-      bad: { note: "Un ModalShell con «Eliminar»: se cierra tocando fuera y no avisa qué se pierde.", render: () => <MiniPanel title="Eliminar servicio" actions={<><Button size="sm" variant="outline">Cancelar</Button><Button size="sm">Eliminar</Button></>}><p className="text-xs text-text-secondary">Fade bajo</p></MiniPanel> },
+      bad: { note: "Un ModalShell con «Borrar»: se cierra tocando fuera y no avisa qué se pierde.", render: () => <MiniPanel title="Borrar servicio" actions={<><Button size="sm" variant="outline">Cancelar</Button><Button size="sm">Borrar</Button></>}><p className="text-xs text-text-secondary">Fade bajo</p></MiniPanel> },
       good: { note: "ConfirmDialog destructivo: pregunta con el objeto y solo se cierra eligiendo.", render: () => <ConfirmMini variant="destructive" title="¿Borrar el Fade bajo?" description="Deja de salir en la reserva; las citas pasadas se quedan." confirm="Borrar servicio" /> },
     },
   ],
@@ -613,13 +613,13 @@ export const recordModalVisual: DocVisual = {
   rules: [
     {
       title: "Las flechas siguen la lista que se ve",
-      bad: { note: "La lista es de la Sede Centro, pero las flechas pasan por todos.", render: () => <ListAndRecord records={RECORDS} index={1} /> },
+      bad: { note: "La lista es de la Sucursal Centro, pero las flechas pasan por todos.", render: () => <ListAndRecord records={RECORDS} index={1} /> },
       good: { note: "ids con el mismo filtro y orden: «2 de 3» y nadie que no estuviera.", render: () => <ListAndRecord records={CENTRO_RECORDS} index={1} /> },
     },
     {
       title: "Título mientras carga",
       bad: { note: "Cabecera vacía: el lector anuncia un diálogo sin nombre.", render: () => <MiniPanel title="" className="w-[300px]"><SkeletonPanel className="w-full" /></MiniPanel> },
-      good: { note: "«Cargando…» hasta que llegue el nombre.", render: () => <MiniPanel title="Cargando…" description="Cliente de la Sede Centro" className="w-[300px]"><SkeletonPanel className="w-full" /></MiniPanel> },
+      good: { note: "«Cargando…» hasta que llegue el nombre.", render: () => <MiniPanel title="Cargando…" description="Cliente de la Sucursal Centro" className="w-[300px]"><SkeletonPanel className="w-full" /></MiniPanel> },
     },
   ],
   keyboard: [
@@ -837,7 +837,7 @@ function CutText({ width, lines }: { width: number; lines?: boolean }) {
   return (
     <div className="flex flex-col gap-1" style={{ width }}>
       {lines ? (
-        <p className="line-clamp-2 text-sm text-text-primary">Prefiere que no le pasen la máquina por la nuca y pide que se le avise por SMS si el barbero se retrasa más de diez minutos.</p>
+        <p className="line-clamp-2 text-sm text-text-primary">Prefiere que no le pasen la máquina por la nuca. Pide que se le avise por SMS si el barbero se retrasa más de diez minutos.</p>
       ) : (
         <Text weight="medium" truncate>{LONG_SERVICE}</Text>
       )}
@@ -885,7 +885,7 @@ function PersonRow({ shrink }: { shrink: boolean }) {
       <Face name="Santiago Pérez" />
       <div className={cn("flex flex-col", shrink && "min-w-0")}>
         <p className="truncate whitespace-nowrap text-sm font-medium text-text-primary">Santiago Pérez Gómez de la Torre</p>
-        <p className="truncate whitespace-nowrap text-xs text-text-muted">Fade bajo · con Mateo · Sede Centro</p>
+        <p className="truncate whitespace-nowrap text-xs text-text-muted">Fade bajo · con Mateo · Sucursal Centro</p>
       </div>
     </div>
   );

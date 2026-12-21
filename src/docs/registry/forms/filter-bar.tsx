@@ -239,7 +239,7 @@ const activeFilters: ActiveFilter[] = [
     { name: "actions", type: "React.ReactNode", description: "Botones alineados al final de la tarjeta (exportar, crear…)." },
     { name: "activeFilters", type: "ActiveFilter[]", default: "[]", description: "Chips de filtros activos: `{ id, label, value?, onRemove? }`. Cada uno pinta «label: value» con su botón de quitar." },
     { name: "onClearFilters", type: "() => void", description: "Muestra «Limpiar filtros» al final de los chips cuando hay alguno activo." },
-    { name: "variant", type: '"card" | "inset" | "plain"', default: '"card"', description: "`card` es la tarjeta propia, encima de una tabla. `inset` quita la tarjeta para ponerla dentro de un panel que ya lo es (los filtros de una lista en su cabecera): búsqueda a lo ancho y controles debajo. `plain` son solo los controles, sobre el fondo de la página." },
+    { name: "variant", type: '"card" | "inset" | "plain"', default: '"card"', description: "`card` es la tarjeta propia, encima de una tabla. `inset` quita la tarjeta para ponerla dentro de un panel que ya lo es, como los filtros de una lista en su cabecera. Ahí la búsqueda va a lo ancho y los controles debajo. `plain` son solo los controles, sobre el fondo de la página." },
     { name: "title", type: "string", description: "El nombre de la barra, a la izquierda; los controles pasan a la derecha. Para el alcance de un tablero." },
     { name: "summary", type: "React.ReactNode", description: "De cuánto salen las cifras con lo elegido; va debajo, junto a «Limpiar»." },
     { name: "clearLabel", type: "string", default: '"Limpiar filtros"', description: "El texto del botón que quita todo." },

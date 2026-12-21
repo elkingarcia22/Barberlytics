@@ -77,9 +77,9 @@ const TYPES: readonly { value: FeedbackType; icon: IconName }[] = [
 ]
 
 const DEFAULT_LABELS: FeedbackDialogLabels = {
-  title: "Enviar feedback",
+  title: "Enviar comentario",
   description: "Cuéntanos qué funciona bien y qué podemos mejorar.",
-  type: "Tipo de feedback",
+  type: "Tipo de comentario",
   types: { improvement: "Mejora", bug: "Error", idea: "Idea" },
   placeholders: {
     improvement: "¿Qué te costó o qué harías distinto? Cuéntanos qué intentabas hacer.",
@@ -99,13 +99,13 @@ const DEFAULT_LABELS: FeedbackDialogLabels = {
   stop: "Detener",
   video: "Video",
   includePage: "Incluir la página donde estás:",
-  canContact: "Pueden contactarme sobre este feedback",
+  canContact: "Pueden contactarme sobre este comentario",
   footnote: "Lo lee el equipo de producto.",
   cancel: "Cancelar",
-  submit: "Enviar feedback",
+  submit: "Enviar comentario",
   sending: "Enviando…",
   done: "Cerrar",
-  successTitle: "¡Gracias por tu feedback!",
+  successTitle: "¡Gracias por tu comentario!",
   successDescription: "Lo leemos junto con el de todo el equipo y lo convertimos en mejoras.",
   another: "Dejar otro comentario",
   tooShort: (min) => `Escribe al menos ${min} caracteres.`,

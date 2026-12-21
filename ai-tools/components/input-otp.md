@@ -37,7 +37,7 @@ Es otra pieza si:
 
 - Sí: Verifica en `onComplete`: quien escribe un código no espera tener que pulsar «Continuar».
 - Sí: Di en la descripción a dónde se envió el código y ofrece reenviarlo.
-- Sí: Usa `groups` a partir de 6 celdas: leer 482 915 es más fácil que 482915.
+- Sí: Usa `groups` a partir de 6 celdas: leer 482 915 cuesta menos que 482915.
 - No: No borres el código al fallar la verificación sin decirlo; deja el foco en la primera celda y explica el error.
 - No: No pongas `mask` en un código de un solo uso que caduca en minutos: estorba más de lo que protege.
 

@@ -30,7 +30,7 @@ export function FeedbackLauncher({
   collapsed = false,
   highlight = false,
   expanded,
-  label = "Feedback",
+  label = "Comentarios",
   className,
   ...props
 }: FeedbackLauncherProps) {

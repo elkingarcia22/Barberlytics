@@ -827,7 +827,7 @@ function autoBody(item: QueueItem, play: FollowUpPlay, signer: string): string {
   const asks = play.action === "askWhy";
   const day = item.offer && !asks ? ` Tengo libre el ${new Date(item.offer.start).toLocaleString("es", OFFER_DAY)}.` : "";
   const extra = extraLineOf(play);
-  const context = play.askContext && !asks ? " Si por ahora no te queda bien —andas de viaje, te estás dejando el pelo o cualquier otra cosa—, cuéntame y no te escribo más por un tiempo." : "";
+  const context = play.askContext && !asks ? " Si por ahora no te queda bien, cuéntame: andas de viaje, te estás dejando el pelo o lo que sea. Así no te escribo más por un tiempo." : "";
   return `Hola ${name}, soy ${signer}. Hace rato que no te vemos por aquí.${day}${extra}${context}`;
 }
 

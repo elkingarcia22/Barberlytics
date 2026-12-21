@@ -31,7 +31,7 @@ import { CompositionDonut } from "@/components/charts"
 - Sí: Úsalo para un reparto de dos a cinco partes; a partir de seis, la leyenda deja de caber al lado y el anillo deja de leerse.
 - Sí: Da tono a las porciones que son estados (positivo, aviso, negativo) y déjalo vacío cuando solo son «otra parte».
 - Sí: Pasa `center` cuando el total tiene otra unidad o nombre que la suma: 303 clientes sobre 369 citas.
-- Sí: Formatea el valor con la misma función que el resto del tablero, para que «US$ 14.641» se escriba igual en la tarjeta y en la leyenda.
+- Sí: Formatea el valor con la misma función que el resto del tablero. Así «US$ 14.641» se escribe igual en la tarjeta y en la leyenda.
 - No: No lo uses para analizar una distribución con etiquetas sobre las porciones: para eso está `DonutChart`.
 - No: No pintes un 0 como un anillo lleno de gris con una leyenda de ceros; deja que muestre su vacío.
 - No: No lo metas dentro de otra `Card`: ya trae la suya.

@@ -130,7 +130,7 @@ export const emptyGalleryStateEntry = defineEntry({
   guidelines: {
     do: [
       "Adapta título y descripción al contexto (curso, actividad, filtros) en lugar de dejar el genérico.",
-      "Ofrece siempre una acción cuando el usuario puede resolver el vacío.",
+      "Ofrece siempre una acción cuando la persona puede resolver el vacío.",
     ],
     dont: [
       "No lo uses fuera de colecciones multimedia: EmptyState es el genérico.",

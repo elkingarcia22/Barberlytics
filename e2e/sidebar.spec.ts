@@ -71,7 +71,7 @@ test.describe("Menú lateral", () => {
     // Y el conmutador de modo y el feedback siguen alcanzables.
     await expect(rail.getByLabel("Workspace")).toBeVisible();
     await expect(rail.getByLabel("Agente IA")).toBeVisible();
-    await expect(rail.getByLabel("Feedback")).toBeVisible();
+    await expect(rail.getByLabel("Comentarios")).toBeVisible();
   });
 });
 

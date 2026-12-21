@@ -67,7 +67,7 @@ En paneles laterales o resúmenes, la orientación vertical deja sitio a una lí
 
 ### Paso con error
 
-Una importación de usuarios donde el mapeo de columnas falló: `status: "error"` pinta el círculo y la etiqueta en destructivo sin mover el paso actual.
+Una importación de clientes donde el mapeo de columnas falló: `status: "error"` pinta el círculo y la etiqueta en destructivo sin mover el paso actual.
 
 ```tsx
 <Stepper

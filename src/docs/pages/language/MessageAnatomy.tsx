@@ -15,7 +15,7 @@ type Part = "what" | "which" | "next";
 const PARTS: { id: Part; name: string; hint: string }[] = [
   { id: "what", name: "Qué pasó", hint: "En palabras de quien atiende, no del servidor." },
   { id: "which", name: "Con qué", hint: "La cita, el cliente o el cobro con su nombre." },
-  { id: "next", name: "Qué hacer", hint: "Una salida: reintentar, revisar, esperar." },
+  { id: "next", name: "Qué hacer", hint: "Una salida: intentar de nuevo, revisar, esperar." },
 ];
 
 type Kind = "error" | "empty" | "done";

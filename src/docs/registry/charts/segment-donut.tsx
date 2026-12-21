@@ -43,7 +43,7 @@ export const segmentDonutEntry = defineEntry({
   name: "SegmentDonut",
   group: "charts",
   description:
-    "Un anillo partido en porciones con el color que diga quien lo usa, en SVG: sigue al tema y admite `color-mix` y la escala dorada (`goldCss`), que el canvas de CompositionDonut no entiende. Es la parte visual de un reparto cuya leyenda pone la pantalla: comparten la porción destacada (`focusId`) y el centro lleva lo que se le pase.",
+    "Un anillo en SVG partido en porciones, con el color que diga quien lo usa. Sigue al tema y admite `color-mix` y la escala dorada (`goldCss`), que el canvas de CompositionDonut no entiende. Es la parte visual de un reparto cuya leyenda pone la pantalla. Comparten la porción destacada (`focusId`) y el centro lleva lo que se le pase.",
   importPath: 'import { SegmentDonut } from "@/components/charts"',
   sourcePath: "src/components/charts/SegmentDonut.tsx",
   status: "beta",

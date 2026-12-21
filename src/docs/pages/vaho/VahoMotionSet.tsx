@@ -39,7 +39,7 @@ export function VahoMotionGrid() {
       durationMs={3400}
       beats={GRID_BEATS}
       scene={GridScene}
-      note="Solo el isotipo. Para presentar el sistema a quien diseña o programa: enseña que la marca está construida con sus propias reglas, y que la regla desaparece cuando ya hizo su trabajo."
+      note="Solo el isotipo. Para presentar el sistema a quien diseña o programa. Enseña que la marca está construida con sus propias reglas, y que la regla desaparece cuando ya hizo su trabajo."
     />
   );
 }

@@ -16,14 +16,14 @@ export const feedbackLauncherEntry = defineEntry({
     controls: {
       collapsed: { type: "boolean", label: "Contraído", default: false },
       highlight: { type: "boolean", label: "Pulso", default: true },
-      label: { type: "text", label: "Texto", default: "Feedback" },
+      label: { type: "text", label: "Texto", default: "Comentarios" },
     },
     // En la doc se saca del flujo fijo (`static`) para verlo dentro del marco.
     render: ({ collapsed, highlight, label }) => (
       <FeedbackLauncher className="static" collapsed={collapsed} highlight={highlight} label={label} />
     ),
     code: ({ collapsed, highlight, label }) => {
-      const attrs = [collapsed ? "collapsed" : "", highlight ? "highlight" : "", label !== "Feedback" ? `label="${label}"` : ""].filter(Boolean);
+      const attrs = [collapsed ? "collapsed" : "", highlight ? "highlight" : "", label !== "Comentarios" ? `label="${label}"` : ""].filter(Boolean);
       return `<FeedbackLauncher ${[...attrs, "onClick={abrirPanel}"].join(" ")} />`;
     },
   }),
@@ -46,7 +46,7 @@ export const feedbackLauncherEntry = defineEntry({
     { name: "collapsed", type: "boolean", default: "false", description: "Solo el icono, con `aria-label` y `title`." },
     { name: "highlight", type: "boolean", default: "false", description: "Pulso suave alrededor; se apaga con `prefers-reduced-motion`." },
     { name: "expanded", type: "boolean", description: "El panel que abre está abierto (`aria-expanded`)." },
-    { name: "label", type: "string", default: '"Feedback"', description: "Texto visible y nombre accesible." },
+    { name: "label", type: "string", default: '"Comentarios"', description: "Texto visible y nombre accesible." },
     { name: "...props", type: 'React.ComponentProps<"button">', description: "Atributos del botón: `onClick`, `data-tour` para que el recorrido lo señale." },
   ],
   guidelines: {

@@ -9,7 +9,7 @@ export const barberSceneEntry = defineEntry({
   name: "BarberScene",
   group: "atmosphere",
   description:
-    "Seis acciones de la app contadas con una herramienta del oficio: el poste barre y cambia de pantalla, la tijera pasa al siguiente paso, la navaja borra, la máquina carga, el sello guarda y el peine ordena. Es una ilustración en bucle de 220 × 130, no la transición de una pantalla real.",
+    "Seis acciones de la app contadas con una herramienta del oficio. El poste barre y cambia de pantalla, la tijera pasa al siguiente paso y la navaja borra. La máquina carga, el sello guarda y el peine ordena. Es una ilustración en bucle de 220 × 130, no la transición de una pantalla real.",
   importPath: 'import { BarberScene } from "@/components/atmosphere"',
   sourcePath: "src/components/atmosphere/scenes/BarberScene.tsx",
   status: "stable",

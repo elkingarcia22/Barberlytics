@@ -18,8 +18,8 @@ function ImportButton() {
   };
   return (
     <Button onClick={start} disabled={isImporting}>
-      {isImporting ? <Spinner size="sm" tone="inverse" label="Importando usuarios" /> : <Upload />}
-      {isImporting ? "Importando…" : "Importar usuarios"}
+      {isImporting ? <Spinner size="sm" tone="inverse" label="Importando clientes" /> : <Upload />}
+      {isImporting ? "Importando…" : "Importar clientes"}
     </Button>
   );
 }
@@ -73,10 +73,10 @@ export const spinnerEntry = defineEntry({
     {
       id: "in-button",
       title: "Dentro de un botón",
-      description: "Al lanzar la importación de usuarios el icono se sustituye por el spinner en tono `inverse` y el botón se deshabilita. La etiqueta describe la acción, no «Cargando».",
+      description: "Al lanzar la importación de clientes el icono se sustituye por el spinner en tono `inverse` y el botón se deshabilita. La etiqueta describe la acción, no «Cargando».",
       code: `<Button onClick={start} disabled={isImporting}>
-  {isImporting ? <Spinner size="sm" tone="inverse" label="Importando usuarios" /> : <Upload />}
-  {isImporting ? "Importando…" : "Importar usuarios"}
+  {isImporting ? <Spinner size="sm" tone="inverse" label="Importando clientes" /> : <Upload />}
+  {isImporting ? "Importando…" : "Importar clientes"}
 </Button>`,
       render: () => <ImportButton />,
     },
@@ -127,7 +127,7 @@ export const spinnerEntry = defineEntry({
     ],
   },
   guidelines: {
-    do: ["Describe qué se carga en `label` («Importando usuarios»), no solo «Cargando».", "Reserva el espacio del contenido mientras carga para no provocar saltos.", "Muéstralo solo si la espera supera ~300ms; para menos, no hace falta feedback."],
+    do: ["Describe qué se carga en `label` («Importando clientes»), no solo «Cargando».", "Reserva el espacio del contenido mientras carga para no provocar saltos.", "Muéstralo solo si la espera supera ~300ms; para menos, no hace falta aviso."],
     dont: ["No uses varios spinners a la vez en la misma vista: uno por zona que carga.", "No lo pongas sobre texto que siga interactivo sin deshabilitarlo."],
   },
   related: ["progress", "skeleton", "button", "empty-state"],

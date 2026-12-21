@@ -1,6 +1,6 @@
 # RailDragHandle
 
-El asa con la que se recoloca la barra flotante, y el hook useDraggableRail que hace el trabajo: sigue al puntero, guarda el punto de soltado en un store compartido (useRailPosition) y limita la barra al viewport si la ventana se encoge. Doble clic en el asa devuelve la barra a su dock.
+El asa con la que se recoloca la barra flotante, y el hook useDraggableRail que hace el trabajo. Sigue al puntero y guarda el punto de soltado en un store compartido (useRailPosition). Si la ventana se encoge, limita la barra al viewport. Doble clic en el asa devuelve la barra a su dock.
 
 Familia: Action rail · Doc: `/docs#/components/rail-drag-handle` · Fuente: `src/components/action-rail/RailDragHandle.tsx`
 
@@ -54,7 +54,7 @@ const isFloating = position != null;
 
 ### useRailPosition: un solo sitio para todas las barras
 
-La posición vive fuera de React para que la barra de una pantalla y la del drawer sean, para la persona, la misma barra dejada en el mismo sitio.
+La posición vive fuera de React. Así, para quien la usa, la barra de una pantalla y la del drawer son la misma barra dejada en el mismo sitio.
 
 ```tsx
 const [position, setPosition] = useRailPosition();

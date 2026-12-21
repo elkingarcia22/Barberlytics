@@ -9,7 +9,7 @@ import { breadcrumbsVisual } from "./visuals";
 const TREE: Record<string, string[]> = {
   Aprendizaje: ["Catálogo", "Mis cursos", "Certificados"],
   Catálogo: ["Liderazgo", "Datos", "Ventas"],
-  Liderazgo: ["Feedback efectivo", "Delegación"],
+  Liderazgo: ["Conversaciones claras", "Delegación"],
 };
 
 function DrillDownDemo() {
@@ -55,7 +55,7 @@ export const breadcrumbsEntry = defineEntry({
   playground: definePlayground({
     controls: {
       depth: { type: "number", label: "Niveles", default: 3, min: 1, max: 5, step: 1 },
-      last: { type: "text", label: "Página actual", default: "Feedback efectivo" },
+      last: { type: "text", label: "Página actual", default: "Conversaciones claras" },
     },
     render: ({ depth, last }) => {
       const base = ["Inicio", "Aprendizaje", "Catálogo", "Liderazgo"];

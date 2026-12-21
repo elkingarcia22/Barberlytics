@@ -1,6 +1,6 @@
 # SelectMark
 
-La marca de elegir de las opciones que no son un control nativo —tarjetas y filas con foto, texto y acciones—: un círculo si se elige una opción y una casilla si se pueden varias, vacía mientras no se elige y rellena con su check al elegirla. Es lo que hace que sedes, servicios y barberos se lean como la misma familia, sean tarjetas o filas de una lista.
+La marca de elegir de las opciones que no son un control nativo: tarjetas y filas con foto, texto y acciones. Es un círculo si se elige una opción y una casilla si se pueden varias. Va vacía mientras no se elige y rellena con su check al elegirla. Es lo que hace que sucursales, servicios y barberos se lean como la misma familia, sean tarjetas o filas de una lista.
 
 Familia: Selección · Doc: `/docs#/components/select-mark` · Fuente: `src/components/selection/SelectMark.tsx`
 
@@ -42,7 +42,7 @@ Relacionados: selectable-row, checkbox, radio-group, selectable-card
 
 ### Formas y estados
 
-Círculo para una sola opción (sede, barbero) y casilla para varias (servicios).
+Círculo para una sola opción (sucursal, barbero) y casilla para varias (servicios).
 
 ```tsx
 <SelectMark kind="radio" />

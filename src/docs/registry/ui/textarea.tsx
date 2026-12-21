@@ -113,7 +113,7 @@ const [value, setValue] = React.useState("");
     {
       id: "validation",
       title: "Validación al salir del campo",
-      description: "Se marca inválido solo después del primer `blur`, con `aria-invalid` y el mensaje enlazado por `aria-describedby`.",
+      description: "Se marca con error solo después del primer `blur`, con `aria-invalid` y el mensaje enlazado por `aria-describedby`.",
       code: `<Textarea
   value={value}
   onChange={(e) => setValue(e.target.value)}

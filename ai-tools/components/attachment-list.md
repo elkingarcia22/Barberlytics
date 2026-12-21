@@ -81,7 +81,7 @@ Sin archivos muestra un EmptyState por defecto; puedes sustituirlo con `emptySta
     <EmptyState
       icon="file"
       title="Aún no hay soportes"
-      description="Adjunta al menos un documento para enviar la solicitud."
+      description="Adjunta al menos un documento para poder enviarlo."
       action={<Button size="sm">Adjuntar</Button>}
     />
   }

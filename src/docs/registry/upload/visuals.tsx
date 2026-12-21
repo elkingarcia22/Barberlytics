@@ -429,8 +429,8 @@ function ImportRun() {
 
 const UPLOAD_PROGRESS_RULES: DocRuleCase[] = [
   {
-    title: "El error del servidor",
-    bad: { note: "«Error»: no se sabe si reintentar o corregir el archivo.", render: () => <UploadProgress className="w-72" status="error" value={60} label={STATUS_LABEL.error} error="Error" /> },
+    title: "El mensaje real del fallo",
+    bad: { note: "«Error»: no se sabe si intentar de nuevo o corregir el archivo.", render: () => <UploadProgress className="w-72" status="error" value={60} label={STATUS_LABEL.error} error="Error" /> },
     good: { note: "El mensaje real dice qué corregir.", render: () => <UploadProgress className="w-72" status="error" value={60} label={STATUS_LABEL.error} error="La fila 18 no tiene celular." /> },
   },
   {
@@ -474,12 +474,12 @@ export const uploadProgressVisual: DocVisual = {
       render: () => <UploadProgress className="w-80" status={status} value={status === "idle" ? 0 : status === "uploading" ? 55 : 100} label={STATUS_LABEL[status]} description="clientes-sede-centro.csv" error={status === "error" ? "La fila 18 no tiene celular." : undefined} />,
     })),
   },
-  inAction: { lead: "Importar la base de clientes: subida, revisión y listo, o el error del servidor para corregir.", hint: "Importa o simula un fallo", render: () => <ImportRun /> },
+  inAction: { lead: "Importar la base de clientes: subida, revisión y listo, o el mensaje del fallo para corregir.", hint: "Importa o simula un fallo", render: () => <ImportRun /> },
   rules: UPLOAD_PROGRESS_RULES,
   checks: [
     { id: "real", title: "El progreso es real", detail: "Si no conoces el avance, no es esta pieza: usa Skeleton o un Spinner.", code: "value={bytesSubidos / total * 100}" },
     { id: "success", title: "Listo cuando el servidor lo dice", detail: "No pases a success antes de la confirmación.", code: 'onSuccess={() => setStatus("success")}' },
-    { id: "error", title: "El error del servidor", detail: "Pasa el mensaje real para saber si reintentar.", code: "error={err.message}" },
+    { id: "error", title: "El mensaje real del fallo", detail: "Pasa el mensaje real para saber si intentarlo de nuevo.", code: "error={err.message}" },
     { id: "label", title: "label siempre", detail: "Es también el nombre de la barra para el lector.", code: 'label="Subiendo clientes…"' },
   ],
   history: [MOLD_HISTORY, { date: "20 sep 2026", title: "Nace UploadProgress", body: "Cinco estados de una carga con barra y porcentaje." }],
@@ -551,7 +551,7 @@ function ImportClients() {
         <>
           {!file && (
             <Button variant="outline" onClick={() => setFile(csvFile())}>
-              Usar el archivo de ejemplo
+              Usar el de ejemplo
             </Button>
           )}
           <Button disabled={!file || busy || status === "success"} onClick={() => setStatus("uploading")}>
@@ -625,7 +625,7 @@ export const importCsvPanelVisual: DocVisual = {
       { id: "error", label: "Error", note: "El archivo se puede quitar y la vista previa sigue para corregir.", render: () => <StaticPanel status="error" error="La fila 3 tiene un celular de 9 dígitos." /> },
     ],
   },
-  inAction: { lead: "Traer la base de clientes de otra sede: elegir, revisar las primeras filas e importar.", hint: "Usa el archivo de ejemplo e importa", render: () => <ImportClients /> },
+  inAction: { lead: "Traer la base de clientes de otra sucursal: elegir, revisar las primeras filas e importar.", hint: "Usa el archivo de ejemplo e importa", render: () => <ImportClients /> },
   keyboard: [
     { key: "Tab", does: "pasa por quitar el archivo y los botones del pie" },
     { key: "Enter / Espacio", does: "activa el botón enfocado" },

@@ -10,7 +10,7 @@ interface Lesson {
 }
 
 const LESSONS: Lesson[] = [
-  { id: "feedback", label: "Feedback efectivo" },
+  { id: "feedback", label: "Conversaciones claras" },
   { id: "delegacion", label: "Delegación" },
   { id: "1-1", label: "1:1 que funcionan" },
   { id: "comunicacion", label: "Comunicación asertiva" },
@@ -97,7 +97,7 @@ function OnboardingSteps() {
 
 function LessonsCompound() {
   const [items, setItems] = React.useState([
-    { id: "feedback", label: "Feedback efectivo", duration: "45 min" },
+    { id: "feedback", label: "Conversaciones claras", duration: "45 min" },
     { id: "delegacion", label: "Delegación", duration: "30 min" },
     { id: "1-1", label: "1:1 que funcionan", duration: "1 h" },
   ]);
@@ -121,7 +121,7 @@ export const sortableEntry = defineEntry({
   name: "Sortable",
   group: "data-display",
   description:
-    "Lista que se reordena arrastrando: las lecciones de un plan de formación, las preguntas de una encuesta, los pasos de un proceso. El arrastre con ratón y el teclado (Espacio levanta, flechas mueve, Espacio suelta, Escape cancela) comparten el mismo motor, y cada cambio se anuncia en una región `aria-live`.",
+    "Lista que se reordena arrastrando: las lecciones de un plan de formación, las preguntas de una encuesta, los pasos de un proceso. El ratón y el teclado (Espacio levanta, flechas mueve, Espacio suelta, Escape cancela) comparten el mismo motor. Cada cambio se anuncia en una región `aria-live`.",
   importPath: 'import { Sortable, SortableItem } from "@/components/data-display/Sortable"',
   sourcePath: "src/components/data-display/Sortable.tsx",
   status: "stable",
@@ -187,7 +187,7 @@ export const sortableEntry = defineEntry({
     {
       id: "compound",
       title: "Composición con SortableItem",
-      description: "Alternativa a `renderItem`: compón los hijos tú mismo con `SortableItem`, en el mismo orden que `items`, cuando el contenido de cada fila varía demasiado para una sola función.",
+      description: "Alternativa a `renderItem`: compón los hijos tú mismo con `SortableItem`, en el mismo orden que `items`. Sirve cuando el contenido de cada fila varía demasiado para una sola función.",
       layout: "start",
       frameClassName: "min-h-[240px] items-start",
       code: `<Sortable items={items} getId={(item) => item.id} onReorder={setItems}>

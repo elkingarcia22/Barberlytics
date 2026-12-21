@@ -1,6 +1,6 @@
 # PanelBox (beta)
 
-La caja neutra de un panel: lo que va junto dentro de una página o una pregunta —el contacto, las visitas, el descuento de una venta, la cuenta—. Comparte borde y radio con PanelField, y con `divided` es una lista de filas. PanelBoxHead es su primera línea: icono, título, detalle y la acción a la derecha.
+La caja neutra de un panel: lo que va junto dentro de una página o una pregunta. Por ejemplo, el contacto, las visitas, el descuento de una venta o la cuenta. Comparte borde y radio con PanelField, y con `divided` es una lista de filas. PanelBoxHead es su primera línea: icono, título, detalle y la acción a la derecha.
 
 Familia: Layout y shell · Doc: `/docs#/components/panel-box` · Fuente: `src/components/panel/PanelBox.tsx`
 

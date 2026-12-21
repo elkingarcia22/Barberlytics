@@ -142,7 +142,7 @@ export const scrollspyEntry = defineEntry({
       id: "config-panel",
       title: "Cuatro secciones de una pantalla de configuración",
       description:
-        "El caso típico: `scrollContainer` apunta al panel con scroll propio (no al viewport), y `updateHash` va en `false` porque la doc ya usa el hash como ruta.",
+        "El caso típico: `scrollContainer` apunta al panel con scroll propio, no al viewport. `updateHash` va en `false` porque la doc ya usa el hash como ruta.",
       layout: "stretch",
       frameClassName: "min-h-[320px]",
       code: `const scrollContainer = React.useRef<HTMLDivElement>(null);

@@ -131,13 +131,13 @@ export const mediaPreviewEntry = defineEntry({
       code: `<MediaPreview
   item={{ id: "doc", title: "Documento", kind: "document", metadata: "PDF · 2.1 MB" }}
   title="Política de teletrabajo 2026"
-  description="Versión aprobada por el comité. Aplica a todas las sedes."
+  description="Versión aprobada por el comité. Aplica a todas las sucursales."
 />`,
       render: () => (
         <MediaPreview
           item={{ ...ICON_ITEMS[2], metadata: "PDF · 2.1 MB" }}
           title="Política de teletrabajo 2026"
-          description="Versión aprobada por el comité. Aplica a todas las sedes."
+          description="Versión aprobada por el comité. Aplica a todas las sucursales."
           actions={<PreviewActions />}
           className="w-full"
         />

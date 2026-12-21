@@ -19,7 +19,7 @@ const FINDINGS: Record<string, string> = {
   iconos: "▲ L9  [svg-pegado] Un <svg> suelto: pide el icono con ThemaIcon.",
   color: "▲ L21 [color-a-mano] text-blue-500 no es del tema: usa text-primary.",
   piezas: "▲ L27 [className-pinta] className cambia color y esquinas del Button.",
-  validacion: "✖ Se entregó sin correr npm run check ni npm run verify.",
+  validacion: "✕ Se entregó sin correr npm run check ni npm run verify.",
   ia: "▲ L33 [fuera-del-catalogo] La IA dibujó un div en vez de una pieza.",
 };
 
@@ -104,7 +104,7 @@ function CheckOutput({ broken }: { broken: ReadonlySet<string> }) {
       </div>
       <ul className="min-h-[7.5rem] space-y-1.5 p-3">
         {lines.length === 0 ? (
-          <li className="dos-rise text-success-text">✔ Sin problemas. Lista para main.</li>
+          <li className="dos-rise text-success-text">✓ Sin problemas. Lista para main.</li>
         ) : (
           lines.map((line) => (
             <li key={line} className="dos-rise break-words text-destructive-text">

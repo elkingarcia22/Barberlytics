@@ -108,7 +108,7 @@ const DECISION: readonly DecisionItem[] = [
     when: "el contenido existe pero no es para esta persona",
     use: "EmptyState sin acción: explica a quién pedirlo",
     href: "#/components/empty-state",
-    preview: <EmptyState className="w-full max-w-md p-8" icon="lock" iconTone="amber" title="No tienes acceso a la nómina" description="Pídele al dueño de la barbería que te habilite el módulo de Nómina." />,
+    preview: <EmptyState className="w-full max-w-md p-8" icon="lock" iconTone="amber" title="No tienes acceso a la nómina" description="Pide a quien administra la barbería que te habilite el módulo de Nómina." />,
   },
   {
     id: "loading",
@@ -201,13 +201,13 @@ const EMPTIES = [
     id: "fail",
     label: "No cargó",
     exit: "Reintentar",
-    node: <EmptyState className="p-8" icon="refresh" iconTone="rose" title="No pudimos cargar la lista" description="Se perdió la conexión con el servidor. Vuelve a intentarlo en unos segundos." action={<Button size="sm" variant="outline">Reintentar</Button>} />,
+    node: <EmptyState className="p-8" icon="refresh" iconTone="rose" title="No pudimos cargar la lista" description="Se perdió la conexión con el servidor. Inténtalo de nuevo en unos segundos." action={<Button size="sm" variant="outline">Intentar de nuevo</Button>} />,
   },
   {
     id: "access",
     label: "Sin acceso",
     exit: "Decir a quién pedirlo",
-    node: <EmptyState className="p-8" icon="lock" iconTone="amber" title="No tienes acceso a este reporte" description="Pídele al dueño de la barbería que te habilite el módulo de Métricas." />,
+    node: <EmptyState className="p-8" icon="lock" iconTone="amber" title="No tienes acceso a este reporte" description="Pide a quien administra la barbería que te habilite el módulo de Métricas." />,
   },
 ] as const;
 
@@ -301,7 +301,7 @@ export function QueryLifecycle() {
             {phase === "data" && <AgendaRows />}
           </div>
         </AgendaCard>
-        <span className="absolute bottom-4 left-5 font-mono text-[11px] text-text-muted">{playing ? "Recorriendo los estados…" : "Elige un estado o toca «Reintentar»"}</span>
+        <span className="absolute bottom-4 left-5 font-mono text-[11px] text-text-muted">{playing ? "Recorriendo los estados…" : "Elige un estado o toca «Intentar de nuevo»"}</span>
       </VisualStage>
       <div className="flex flex-col gap-3">
         <div role="radiogroup" aria-label="Estado de la consulta" className="flex flex-col gap-1.5">

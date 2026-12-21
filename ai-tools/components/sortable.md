@@ -1,6 +1,6 @@
 # Sortable
 
-Lista que se reordena arrastrando: las lecciones de un plan de formación, las preguntas de una encuesta, los pasos de un proceso. El arrastre con ratón y el teclado (Espacio levanta, flechas mueve, Espacio suelta, Escape cancela) comparten el mismo motor, y cada cambio se anuncia en una región `aria-live`.
+Lista que se reordena arrastrando: las lecciones de un plan de formación, las preguntas de una encuesta, los pasos de un proceso. El ratón y el teclado (Espacio levanta, flechas mueve, Espacio suelta, Escape cancela) comparten el mismo motor. Cada cambio se anuncia en una región `aria-live`.
 
 Familia: Datos · Doc: `/docs#/components/sortable` · Fuente: `src/components/data-display/Sortable.tsx`
 
@@ -90,7 +90,7 @@ Con `handle={false}` la fila entera es el control de arrastre: útil cuando no h
 
 ### Composición con SortableItem
 
-Alternativa a `renderItem`: compón los hijos tú mismo con `SortableItem`, en el mismo orden que `items`, cuando el contenido de cada fila varía demasiado para una sola función.
+Alternativa a `renderItem`: compón los hijos tú mismo con `SortableItem`, en el mismo orden que `items`. Sirve cuando el contenido de cada fila varía demasiado para una sola función.
 
 ```tsx
 <Sortable items={items} getId={(item) => item.id} onReorder={setItems}>

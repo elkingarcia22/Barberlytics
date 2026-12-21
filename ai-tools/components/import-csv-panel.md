@@ -98,7 +98,7 @@ En `error` el archivo vuelve a ser removible y la barra muestra el mensaje; la p
   previewRows={rows}
   status="error"
   progress={100}
-  error="La columna «correo» tiene 2 valores inválidos."
+  error="La columna «correo» tiene 2 correos sin @. Corrígelos y vuelve a subir el archivo."
   actions={<Button variant="outline">Descargar reporte de errores</Button>}
 />
 ```

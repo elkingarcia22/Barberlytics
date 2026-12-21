@@ -99,7 +99,7 @@ const anatomyActions = (
 const anatomyFooter = (
   <span className="flex items-center gap-2">
     <InlinePin n={4} />
-    Corte: hoy 6:00 p. m. · sede Centro
+    Corte: hoy 6:00 p. m. · sucursal Centro
   </span>
 );
 
@@ -150,7 +150,7 @@ function BarsByPeriod() {
               <ToggleGroupItem value="barber">Por barbero</ToggleGroupItem>
             </ToggleGroup>
           }
-          footer="Solo citas atendidas; los no-show no cuentan."
+          footer="Solo citas atendidas; las inasistencias no cuentan."
         />
       </div>
     </ThemedChart>
@@ -177,7 +177,7 @@ export const barChartVisual: DocVisual = {
     marks: PRESET_MARKS,
   },
   states: presetStates((state) => <BarChart title="Citas por día" data={CITAS_POR_DIA} seriesName="Citas" height={150} {...state} />),
-  inAction: { lead: "Métricas de la sede: la misma tarjeta cambia de corte con el filtro de la cabecera y gira a horizontal para el ranking.", hint: "Cambia «Ver por»", render: () => <BarsByPeriod /> },
+  inAction: { lead: "Métricas de la sucursal: la misma tarjeta cambia de corte con el filtro de la cabecera y gira a horizontal para el ranking.", hint: "Cambia «Ver por»", render: () => <BarsByPeriod /> },
   rules: [
     {
       title: "Horizontal para nombres largos",
@@ -212,16 +212,16 @@ function LineByMetric() {
     <ThemedChart>
       <div className="w-full max-w-lg">
         <LineChart
-          title={income ? "Ingresos por mes" : "No-show por mes"}
+          title={income ? "Ingresos por mes" : "Inasistencias por mes"}
           description={income ? "En millones de pesos · último semestre" : "Citas perdidas · último semestre"}
           data={income ? INGRESOS_POR_MES : NO_SHOWS_POR_MES}
-          seriesName={income ? "Ingresos (M)" : "No-show"}
+          seriesName={income ? "Ingresos (M)" : "Inasistencias"}
           height={220}
           summary={seriesSummary(income ? INGRESOS_POR_MES : NO_SHOWS_POR_MES)}
           filters={
             <ToggleGroup type="single" variant="segmented" size="sm" value={metric} onValueChange={(value) => value && setMetric(value)} aria-label="Métrica">
               <ToggleGroupItem value="income">Ingresos</ToggleGroupItem>
-              <ToggleGroupItem value="noshow">No-show</ToggleGroupItem>
+              <ToggleGroupItem value="noshow">Inasistencias</ToggleGroupItem>
             </ToggleGroup>
           }
         />
@@ -237,7 +237,7 @@ export const lineChartVisual: DocVisual = {
     items: [
       { id: "smooth", label: "Suave", note: "smooth por defecto: una tendencia que se lee de un vistazo.", code: "<LineChart data={ingresosPorMes} />", render: () => <ThemedChart><Stage><LineChart title="Ingresos por mes" data={INGRESOS_POR_MES} seriesName="Ingresos (M)" height={300} /></Stage></ThemedChart> },
       { id: "straight", label: "Recta", note: "smooth={false} cuando cada punto es un corte exacto (cierre de mes) y la curva inventaría valores.", code: "<LineChart smooth={false} data={ingresosPorMes} />", render: () => <ThemedChart><Stage><LineChart title="Ingresos por mes" data={INGRESOS_POR_MES} seriesName="Ingresos (M)" smooth={false} height={300} /></Stage></ThemedChart> },
-      { id: "falling", label: "Bajando", note: "Una serie que cae (no-show) usa el mismo color: lo bueno o lo malo lo dice el título, no el tono.", code: "<LineChart title=\"No-show por mes\" data={noShows} />", render: () => <ThemedChart><Stage><LineChart title="No-show por mes" data={NO_SHOWS_POR_MES} seriesName="No-show" height={300} /></Stage></ThemedChart> },
+      { id: "falling", label: "Bajando", note: "Una serie que cae (inasistencias) usa el mismo color: lo bueno o lo malo lo dice el título, no el tono.", code: "<LineChart title=\"Inasistencias por mes\" data={noShows} />", render: () => <ThemedChart><Stage><LineChart title="Inasistencias por mes" data={NO_SHOWS_POR_MES} seriesName="Inasistencias" height={300} /></Stage></ThemedChart> },
     ],
   },
   anatomy: {
@@ -250,7 +250,7 @@ export const lineChartVisual: DocVisual = {
     marks: PRESET_MARKS,
   },
   states: presetStates((state) => <LineChart title="Ingresos por mes" data={INGRESOS_POR_MES} seriesName="Ingresos (M)" height={150} {...state} />),
-  inAction: { lead: "El semestre de la sede: el filtro cambia de métrica y el título cambia con ella.", hint: "Cambia la métrica", render: () => <LineByMetric /> },
+  inAction: { lead: "El semestre de la sucursal: el filtro cambia de métrica y el título cambia con ella.", hint: "Cambia la métrica", render: () => <LineByMetric /> },
   rules: [
     {
       title: "Solo para el tiempo",
@@ -317,8 +317,8 @@ export const areaChartVisual: DocVisual = {
     },
     {
       title: "Área para volumen; tendencia, línea",
-      bad: { note: "Cuatro no-show con un relleno enorme: pesa más de lo que cuenta.", render: () => <RuleCard><AreaChart title="No-show por mes" data={NO_SHOWS_POR_MES} seriesName="No-show" height={130} /></RuleCard> },
-      good: { note: "Una línea basta para ver que baja.", render: () => <RuleCard><LineChart title="No-show por mes" data={NO_SHOWS_POR_MES} seriesName="No-show" height={130} /></RuleCard> },
+      bad: { note: "Cuatro inasistencias con un relleno enorme: pesa más de lo que cuenta.", render: () => <RuleCard><AreaChart title="Inasistencias por mes" data={NO_SHOWS_POR_MES} seriesName="Inasistencias" height={130} /></RuleCard> },
+      good: { note: "Una línea basta para ver que baja.", render: () => <RuleCard><LineChart title="Inasistencias por mes" data={NO_SHOWS_POR_MES} seriesName="Inasistencias" height={130} /></RuleCard> },
     },
   ],
   keyboard: CANVAS_KEYBOARD,

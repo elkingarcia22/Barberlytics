@@ -1,8 +1,8 @@
 # EmptyStateActionButton
 
-La acción secundaria dentro de un estado vacío: una píldora de contorno que invita a crear el primer elemento sin competir con la acción primaria de la página. Comparte el hover de borde y tinte con su alternativa de IA para que ambas se lean como un par.
+La acción secundaria dentro de un estado vacío. Es una píldora de contorno que invita a crear el primero sin competir con la acción primaria de la página. Comparte el hover de borde y tinte con su alternativa de IA para que ambas se lean como un par.
 
-Familia: Feedback · Doc: `/docs#/components/empty-state-action-button` · Fuente: `src/components/feedback/EmptyStateActionButton.tsx`
+Familia: Avisos · Doc: `/docs#/components/empty-state-action-button` · Fuente: `src/components/feedback/EmptyStateActionButton.tsx`
 
 ```ts
 import { EmptyStateActionButton } from "@/components/feedback/EmptyStateActionButton"

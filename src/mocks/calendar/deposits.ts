@@ -70,7 +70,7 @@ export const depositHandlers = [
     if (isBarber(session) && appointment.barberId !== session.memberId) return forbidden("Solo pides anticipo en tus citas.");
     if (appointment.status !== "scheduled") return error(409, "conflict", "El anticipo se pide antes de que llegue el cliente.");
     if (appointment.depositRequest?.status === "paid") return error(409, "conflict", "Ese anticipo ya está pagado.");
-    if (!hasGateway(appointment.branchId)) return error(409, "no_gateway", "Esta sede no tiene una pasarela conectada: conéctala en Configuración › Pagos para cobrar en línea.");
+    if (!hasGateway(appointment.branchId)) return error(409, "no_gateway", "Esta sucursal no tiene una pasarela conectada: conéctala en Configuración › Pagos para cobrar en línea.");
     const input = asRecord(await request.json().catch(() => ({})));
     const amount = round2(Number(input.amount));
     const due = appointmentAccount(appointment).due;

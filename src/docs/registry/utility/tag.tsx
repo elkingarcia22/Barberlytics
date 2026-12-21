@@ -34,7 +34,7 @@ export const tagEntry = defineEntry({
   name: "Tag",
   group: "utility",
   description:
-    "Una etiqueta compacta para metadatos, filtros activos o categorías ligeras, con cinco tonos y una X opcional. A diferencia de un StatusBadge no representa el estado de una entidad, sino información que la acompaña o un filtro que el usuario puede quitar.",
+    "Una etiqueta compacta para metadatos, filtros activos o categorías ligeras, con cinco tonos y una X opcional. A diferencia de un StatusBadge no representa el estado de una entidad, sino información que la acompaña o un filtro que la persona puede quitar.",
   importPath: 'import { Tag } from "@/components/utility"',
   sourcePath: "src/components/utility/Tag.tsx",
   status: "stable",

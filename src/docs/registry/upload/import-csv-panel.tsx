@@ -121,7 +121,7 @@ export const importCsvPanelEntry = defineEntry({
         previewRows={withPreview ? SAMPLE_PREVIEW.rows : undefined}
         status={status as UploadProgressStatus}
         progress={progress}
-        error="La columna «correo» tiene 2 valores inválidos."
+        error="La columna «correo» tiene 2 correos sin @. Corrígelos y vuelve a subir el archivo."
         disabled={disabled}
         className="w-full"
         actions={<Button disabled={disabled}>Importar</Button>}
@@ -132,7 +132,7 @@ export const importCsvPanelEntry = defineEntry({
   file={file}
   onFileChange={handleFileChange}${withPreview ? "\n  previewColumns={columns}\n  previewRows={rows}" : ""}
   status="${status}"
-  progress={${progress}}${status === "error" ? '\n  error="La columna «correo» tiene 2 valores inválidos."' : ""}${disabled ? "\n  disabled" : ""}
+  progress={${progress}}${status === "error" ? '\n  error="La columna «correo» tiene 2 correos sin @. Corrígelos y vuelve a subir el archivo."' : ""}${disabled ? "\n  disabled" : ""}
   actions={<Button>Importar</Button>}
 />`,
   }),
@@ -212,7 +212,7 @@ const loadFile = async (files: File[]) => {
   previewRows={rows}
   status="error"
   progress={100}
-  error="La columna «correo» tiene 2 valores inválidos."
+  error="La columna «correo» tiene 2 correos sin @. Corrígelos y vuelve a subir el archivo."
   actions={<Button variant="outline">Descargar reporte de errores</Button>}
 />`,
       render: () => (
@@ -222,7 +222,7 @@ const loadFile = async (files: File[]) => {
           previewRows={SAMPLE_PREVIEW.rows}
           status="error"
           progress={100}
-          error="La columna «correo» tiene 2 valores inválidos."
+          error="La columna «correo» tiene 2 correos sin @. Corrígelos y vuelve a subir el archivo."
           className="w-full"
           actions={<Button variant="outline">Descargar reporte de errores</Button>}
         />

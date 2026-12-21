@@ -128,7 +128,7 @@ const some = selected.length > 0 && !all;
     },
     {
       id: "states",
-      title: "Deshabilitado e inválido",
+      title: "Deshabilitado y con error",
       code: `<Checkbox disabled />
 <Checkbox disabled checked />
 <Checkbox aria-invalid />`,

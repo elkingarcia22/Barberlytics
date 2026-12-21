@@ -45,7 +45,7 @@ export const emptyStateEntry = defineEntry({
   name: "EmptyState",
   group: "feedback",
   description:
-    "La tarjeta punteada que ocupa el lugar de una lista vacía: una ilustración Glass, un título, una explicación breve y, si aplica, la acción que la llena. Reutiliza `Card` con borde discontinuo y fondo sutil.",
+    "La tarjeta punteada que ocupa el lugar de una lista vacía. Lleva una ilustración Glass, un título, una explicación breve y, si aplica, la acción que la llena. Reutiliza `Card` con borde discontinuo y fondo sutil.",
   importPath: 'import { EmptyState } from "@/components/feedback/EmptyState"',
   sourcePath: "src/components/feedback/EmptyState.tsx",
   status: "stable",
@@ -112,7 +112,7 @@ export const emptyStateEntry = defineEntry({
     {
       id: "basic",
       title: "Sin acción",
-      description: "Cuando no hay nada que el usuario pueda hacer aquí, basta con explicar por qué está vacío.",
+      description: "Cuando no hay nada que hacer aquí, basta con explicar por qué está vacío.",
       layout: "stretch",
       code: `<EmptyState icon="file" title="Sin evaluaciones recibidas" description="Cuando tu líder envíe la evaluación aparecerá aquí." />`,
       render: () => <EmptyState icon="file" title="Sin evaluaciones recibidas" description="Cuando tu líder envíe la evaluación aparecerá aquí." />,
@@ -197,7 +197,7 @@ const matches = items.filter((item) => item.toLowerCase().includes(query.toLower
     pitfalls: ["Una tabla filtrada sin resultados no es una lista vacía: usa `variant=\"filtered\"`."],
   },
   guidelines: {
-    do: ["Di qué está vacío y qué lo llenaría, en una o dos frases.", "Ofrece la acción que resuelve el vacío cuando el usuario puede hacerla desde aquí.", "Quita el marco con `className` si el contenedor ya dibuja uno."],
+    do: ["Di qué está vacío y qué lo llenaría, en una o dos frases.", "Ofrece la acción que resuelve el vacío cuando se puede hacer desde aquí.", "Quita el marco con `className` si el contenedor ya dibuja uno."],
     dont: ["No metas más de dos acciones; el estado vacío no es un menú."],
   },
   related: ["empty-state-action-button", "table-shell", "card", "button"],

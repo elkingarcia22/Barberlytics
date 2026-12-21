@@ -81,7 +81,7 @@ function MatrixWithDetail() {
         rows={SATISFACCION}
         rowHeaderLabel="Servicio"
         formatValue={percent}
-        caption="Satisfacción por servicio y sede"
+        caption="Satisfacción por servicio y sucursal"
         onCellClick={(row, column, value) => setPicked(`${row.label} en ${column.label}: ${value} %`)}
       />
       <p className="text-sm text-text-secondary" aria-live="polite">
@@ -96,7 +96,7 @@ export const heatmapMatrixVisual: DocVisual = {
     layout: "showcase",
     lead: "La misma matriz plana, con filas que se abren o con su columna de total. Toca una.",
     items: [
-      { id: "flat", label: "Plana", note: "Filas sin hijos: servicios por sede.", code: "<HeatmapMatrix columns={sedes} rows={servicios} />", render: () => <Stage><HeatmapMatrix columns={SEDES} rows={FLAT} formatValue={percent} /></Stage> },
+      { id: "flat", label: "Plana", note: "Filas sin hijos: servicios por sucursal.", code: "<HeatmapMatrix columns={sucursales} rows={servicios} />", render: () => <Stage><HeatmapMatrix columns={SEDES} rows={FLAT} formatValue={percent} /></Stage> },
       { id: "tree", label: "Con filas que se abren", note: "children en la fila: el servicio y, dentro, sus barberos.", code: "rows={[{ id, label, values, children: [...] }]}", render: () => <Stage><HeatmapMatrix columns={SEDES} rows={SATISFACCION} formatValue={percent} /></Stage> },
       { id: "total", label: "Con total", note: "totalColumn: una columna fija con el tamaño de cada fila.", code: '<HeatmapMatrix totalColumn={{ label: "Nuevos", tone: "plain" }} />', render: () => <Stage><HeatmapMatrix columns={PLAZOS} rows={COHORTES} formatValue={percent} totalColumn={{ label: "Nuevos", tone: "plain", formatValue: String }} /></Stage> },
     ],
@@ -128,7 +128,7 @@ export const heatmapMatrixVisual: DocVisual = {
       { id: "highlight", label: "Una banda resaltada", note: "highlightBands: las celdas fuera de la banda se apagan, el número se queda.", render: () => <Frame className="w-[360px]"><HeatmapMatrix columns={SEDES} rows={FLAT} formatValue={percent} legend={false} highlightBands={new Set(["critical", "low"])} /></Frame> },
     ],
   },
-  inAction: { lead: "Satisfacción por sede: abrir un servicio muestra sus barberos y tocar una celda lleva a sus reseñas.", hint: "Abre una fila o toca una celda", render: () => <MatrixWithDetail /> },
+  inAction: { lead: "Satisfacción por sucursal: abrir un servicio muestra sus barberos y tocar una celda lleva a sus reseñas.", hint: "Abre una fila o toca una celda", render: () => <MatrixWithDetail /> },
   rules: [
     {
       title: "Sin dato no es cero",

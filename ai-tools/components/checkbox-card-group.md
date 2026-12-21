@@ -35,7 +35,7 @@ Es otra pieza si:
 ## Guías
 
 - Sí: Úsalo para 2 a 8 opciones con descripción.
-- Sí: Valida mínimos y máximos en el consumidor y comunícalos con `error`.
+- Sí: Valida mínimos y máximos en la pantalla que lo usa y comunícalos con `error`.
 - No: No superes cuatro columnas: las tarjetas pierden legibilidad.
 
 Relacionados: card-selection, radio-card-group, selectable-card, checkbox, multi-select

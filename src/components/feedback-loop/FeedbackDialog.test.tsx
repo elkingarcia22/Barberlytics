@@ -21,12 +21,12 @@ function dialog(props: Partial<React.ComponentProps<typeof FeedbackDialog>> = {}
   return { onSubmit, onOpenChange }
 }
 
-const send = (user: ReturnType<typeof userEvent.setup>) => user.click(screen.getByRole("button", { name: "Enviar feedback" }))
+const send = (user: ReturnType<typeof userEvent.setup>) => user.click(screen.getByRole("button", { name: "Enviar comentario" }))
 
 describe("FeedbackDialog", () => {
   test("dice con qué página se guardará el comentario", () => {
     dialog()
-    expect(screen.getByRole("dialog", { name: "Enviar feedback" })).toBeInTheDocument()
+    expect(screen.getByRole("dialog", { name: "Enviar comentario" })).toBeInTheDocument()
     expect(screen.getByRole("checkbox", { name: /Incluir la página donde estás: Métricas/ })).toBeChecked()
   })
 
@@ -44,10 +44,10 @@ describe("FeedbackDialog", () => {
     const { onSubmit } = dialog()
     await user.click(screen.getByRole("radio", { name: "Error" }))
     await user.type(screen.getByLabelText("Comentario"), "  El botón no guarda  ")
-    await user.click(screen.getByRole("checkbox", { name: "Pueden contactarme sobre este feedback" }))
+    await user.click(screen.getByRole("checkbox", { name: "Pueden contactarme sobre este comentario" }))
     await send(user)
     expect(onSubmit).toHaveBeenCalledWith({ type: "bug", section: "general", comment: "El botón no guarda", attachments: [], includePage: true, canContact: true })
-    expect(await screen.findByText("¡Gracias por tu feedback!")).toBeInTheDocument()
+    expect(await screen.findByText("¡Gracias por tu comentario!")).toBeInTheDocument()
   })
 
   test("las imágenes subidas viajan como archivos y se pueden quitar", async () => {

@@ -1,6 +1,6 @@
 # Avatar
 
-Imagen circular que representa a una persona o equipo, con iniciales de respaldo mientras carga o si la imagen falla. Úsalo en listas de usuarios, comentarios, asignaciones y cabeceras de perfil.
+Imagen circular que representa a una persona o equipo, con iniciales de respaldo mientras carga o si la imagen falla. Úsalo en listas de clientes o del equipo, comentarios, asignaciones y cabeceras de perfil.
 
 Familia: Primitivos · Doc: `/docs#/components/avatar` · Fuente: `src/components/ui/avatar.tsx`
 
@@ -23,7 +23,7 @@ import { Avatar, AvatarImage, AvatarFallback, AvatarBadge, AvatarGroup, AvatarGr
 
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
-| `src / alt` | `string` |  | Imagen del usuario. Mientras carga o si falla, se muestra el fallback. |
+| `src / alt` | `string` |  | Foto de la persona. Mientras carga o si falla, se muestra el fallback. |
 
 ### `AvatarFallback`
 

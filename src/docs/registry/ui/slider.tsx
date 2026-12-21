@@ -49,7 +49,7 @@ function SteppedSlider() {
   const [value, setValue] = React.useState([2]);
   return (
     <div className="flex w-full max-w-sm flex-col gap-3">
-      <span className="text-sm font-medium text-text-primary">¿Con qué frecuencia recibes feedback?</span>
+      <span className="text-sm font-medium text-text-primary">¿Cada cuánto quieres recibir comentarios?</span>
       <Slider value={value} onValueChange={setValue} min={0} max={STEP_LABELS.length - 1} step={1} />
       <div className="flex justify-between text-[11px] text-text-muted">
         {STEP_LABELS.map((label, index) => (

@@ -1,8 +1,8 @@
 # FeedbackDialog (beta)
 
-El único diálogo donde se deja feedback, lo abra el menú lateral o el botón de una campaña: tipo (mejora, error o idea), comentario y, si ayuda, lo que se ve —un recorte de la pantalla, un video de hasta un minuto o imágenes subidas—. Mientras se captura o se graba se aparta para dejar ver la página y vuelve con el adjunto puesto. Conserva todo si el envío falla y, al acertar, agradece y deja escribir otro.
+El único diálogo donde se dejan comentarios, lo abra el menú lateral o el botón de una campaña. Pide tipo (mejora, error o idea) y comentario. Si ayuda, suma lo que se ve: un recorte de la pantalla, un video de hasta un minuto o imágenes subidas. Mientras se captura o se graba se aparta para dejar ver la página y vuelve con el adjunto puesto. Conserva todo si el envío falla y, al acertar, agradece y deja escribir otro.
 
-Familia: Feedback de usuarios · Doc: `/docs#/components/feedback-dialog` · Fuente: `src/components/feedback-loop/FeedbackDialog.tsx`
+Familia: Comentarios del equipo · Doc: `/docs#/components/feedback-dialog` · Fuente: `src/components/feedback-loop/FeedbackDialog.tsx`
 
 ```ts
 import { FeedbackDialog } from "@/components/feedback-loop"

@@ -29,7 +29,7 @@ export const globalSearchEntry = defineEntry({
   name: "GlobalSearch",
   group: "navigation",
   description:
-    "La búsqueda general del producto: un solo campo para abrir un registro, ir a una pantalla o preguntar al agente. Quien la monta le pasa el índice —sus registros y su árbol de navegación— y el componente se encarga del filtrado sin tildes, de las pestañas de alcance, del recuento y de los atajos. En el shell ya viene puesta en la cabecera y se abre con ⌘K.",
+    "La búsqueda general del producto: un solo campo para abrir un registro, ir a una pantalla o preguntar al agente. Quien la monta le pasa el índice: sus registros y su árbol de navegación. El componente se encarga del filtrado sin tildes, de las pestañas de alcance, del recuento y de los atajos. En el shell ya viene puesta en la cabecera y se abre con ⌘K.",
   importPath: 'import { GlobalSearch } from "@/components/search"',
   sourcePath: "src/components/search/GlobalSearch.tsx",
   status: "stable",
@@ -70,7 +70,7 @@ export const globalSearchEntry = defineEntry({
       id: "sin-agente",
       title: "Sin agente",
       description:
-        "Sin `onAsk` desaparecen la pestaña y el grupo de preguntas, y la marca del campo pasa del gradiente de IA al de marca: la búsqueda no promete algo que no puede hacer. Es como la monta la documentación.",
+        "Sin `onAsk` desaparecen la pestaña y el grupo de preguntas. La marca del campo pasa del gradiente de IA al de marca: la búsqueda no promete algo que no puede hacer. Es como la monta la documentación.",
       code: `<GlobalSearch
   objects={componentes}
   navigate={fundamentos}

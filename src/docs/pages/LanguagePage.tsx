@@ -94,6 +94,7 @@ const RULES: DosCase[] = [
   },
   {
     title: "Etiquetas cortas",
+    // voz-ignora: ejemplo de lo que no va
     bad: { node: <Button>Enviar recordatorio por SMS al cliente</Button>, note: "38 caracteres: no cabe en la barra ni en el celular." },
     good: { node: <Button>Enviar recordatorio</Button>, note: "24 caracteres como máximo; el canal (SMS o correo) lo dice la pantalla." },
   },

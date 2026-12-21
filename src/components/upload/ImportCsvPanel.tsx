@@ -159,7 +159,7 @@ export function ImportCsvPanel({
                 <Info className="h-8 w-8 text-muted-foreground" />
                 <div className="space-y-1">
                   <p className="text-sm font-medium">No hay vista previa disponible</p>
-                  <p className="text-xs text-muted-foreground">Los datos han sido procesados correctamente.</p>
+                  <p className="text-xs text-muted-foreground">Los datos ya están listos.</p>
                 </div>
               </div>
             ) : (

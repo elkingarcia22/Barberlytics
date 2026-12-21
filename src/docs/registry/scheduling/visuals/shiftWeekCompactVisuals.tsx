@@ -116,7 +116,7 @@ export const shiftWeekCompactVisual: DocVisual = {
   checks: [
     { id: "label", title: "El cuadro se anuncia entero", detail: "Persona, día y horas: el número solo no dice nada.", code: 'cellLabel={() => "Mateo, lunes: 10 horas"}' },
     { id: "off", title: "El día libre también se toca", detail: "Devuelve `null` y el cuadro pinta la raya, sin dejar de ser un botón.", code: "cellValue={() => null}" },
-    { id: "seven", title: "Siempre siete días", detail: "La rejilla está hecha para la semana completa, empezando donde empiece la sede.", code: "days={semana}" },
+    { id: "seven", title: "Siempre siete días", detail: "La rejilla está hecha para la semana completa, empezando donde empiece la sucursal.", code: "days={semana}" },
     { id: "note", title: "El cierre no es solo color", detail: "`dayNote` lleva su nombre; dilo también en el texto del cajón.", code: '{ name: "Festivo", closed: true }' },
     { id: "phone", title: "Cabe en 375 px", detail: "El nombre se corta antes que los cuadros.", code: 'title="Mateo Ruiz"' },
   ],

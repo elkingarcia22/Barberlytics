@@ -320,12 +320,13 @@ export const pageHeaderVisual: DocVisual = {
     },
     {
       title: "La descripción cabe en una línea",
+      // voz-ignora: ejemplo de lo que no va
       bad: { note: "Un párrafo de descripción: se corta y lo importante queda en el tooltip.", render: () => <div className="w-[340px]"><PageHeader extras={null} title="Nómina" description="Calculada sobre las citas cobradas de la semana, con la comisión de cada barbero, la renta de silla y los ajustes manuales que haya hecho el administrador" /></div> },
       good: { note: "Una línea; el detalle va en la pantalla.", render: () => <div className="w-[340px]"><PageHeader extras={null} title="Nómina" description="Semana 51 · sobre citas cobradas" /></div> },
     },
     {
       title: "Acciones de la pantalla, no de la fila",
-      bad: { note: "«Eliminar seleccionados» arriba: opera filas y no hay ninguna marcada.", render: () => <div className="w-[340px]"><PageHeader extras={null} title="Clientes" description="412 clientes" actions={<Button size="sm" variant="destructive">Eliminar seleccionados</Button>} /></div> },
+      bad: { note: "«Borrar seleccionados» arriba: opera filas y no hay ninguna marcada.", render: () => <div className="w-[340px]"><PageHeader extras={null} title="Clientes" description="412 clientes" actions={<Button size="sm" variant="destructive">Borrar seleccionados</Button>} /></div> },
       good: { note: "Arriba lo de la pantalla; lo de las filas, en la barra flotante.", render: () => <div className="w-[340px]"><PageHeader extras={null} title="Clientes" description="412 clientes" actions={<Button size="sm"><ThemaIcon name="userAdd" />Agregar cliente</Button>} /></div> },
     },
   ],
@@ -386,6 +387,7 @@ export const sectionHeaderVisual: DocVisual = {
     },
     {
       title: "Una línea de descripción",
+      // voz-ignora: ejemplo de lo que no va
       bad: { note: "Un párrafo bajo el título: la sección empieza por leer.", render: () => <div className="w-[300px]"><SectionHeader title="Servicios que hace" description="Aquí se eligen los servicios que Camilo puede atender en la reserva en línea, en el kiosco y en la agenda, con su duración y su precio propios si los tiene." /></div> },
       good: { note: "Una frase que dice qué hay debajo.", render: () => <div className="w-[300px]"><SectionHeader title="Servicios que hace" description="Lo que Camilo atiende en la reserva." /></div> },
     },
@@ -432,7 +434,7 @@ export const tagVisual: DocVisual = {
   anatomy: {
     lead: "Texto en un rectángulo de radio pequeño y, si se puede quitar, su botón.",
     render: () => <Tag data-anatomy-part="1" label="Barba siempre" removable />,
-    marks: ["El tono: fondo al 10 % y borde al 20 %.", "label: dos o tres palabras.", "El botón de quitar (removable), con aria-label «Eliminar …»."],
+    marks: ["El tono: fondo al 10 % y borde al 20 %.", "label: dos o tres palabras.", "El botón de quitar (removable), con aria-label «Borrar …»."],
     parts: [null, "div > span:first-child", 'button[aria-label^="Eliminar"]'],
   },
   states: {

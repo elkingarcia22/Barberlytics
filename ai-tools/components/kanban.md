@@ -1,6 +1,6 @@
 # Kanban
 
-Tablero de columnas con tarjetas que cambian de etapa arrastrando: el pipeline de una vacante (Nuevos → En revisión → Entrevista → Oferta), o cualquier flujo por estados. Es controlado —`onItemMove` decide el nuevo orden— y comparte el motor de arrastre con `Sortable`, incluido el movimiento por teclado entre columnas.
+Tablero de columnas con tarjetas que cambian de etapa arrastrando. Sirve para el pipeline de una vacante (Nuevos → En revisión → Entrevista → Oferta) o cualquier flujo por estados. Es controlado —`onItemMove` decide el nuevo orden— y comparte el motor de arrastre con `Sortable`, incluido el movimiento por teclado entre columnas.
 
 Familia: Datos · Doc: `/docs#/components/kanban` · Fuente: `src/components/data-display/Kanban.tsx`
 

@@ -28,7 +28,7 @@ import { TimePicker } from "@/components/date"
 
 ## Cuándo usarlo
 
-- Poner una hora cualquiera: cuándo abre la sede, cuándo entra alguien, cuándo empieza un bloqueo.
+- Poner una hora cualquiera: cuándo abre la sucursal, cuándo entra alguien, cuándo empieza un bloqueo.
 
 Es otra pieza si:
 

@@ -20,7 +20,7 @@ import { SidebarIconRail } from "@/components/app-shell/SidebarIconRail"
 | `mode` | `"workspace" \| "agent"` |  | Qué botón del conmutador apilado está pulsado. |
 | `onModeChange` | `(mode: ShellMode) => void` |  | Al pulsar Workspace o Agente IA. |
 | `onExpand` | `() => void` |  | Al pulsar «Expandir menú», el botón superior. |
-| `onOpenFeedback` | `() => void` |  | Al pulsar «Feedback» en el pie. |
+| `onOpenFeedback` | `() => void` |  | Al pulsar «Comentarios» en el pie. |
 | `brandMark` | `React.ReactNode` |  | La marca; AppSidebar pasa `<BrandSlot variant="icon" />`: el isologo de la barbería o, sin él, la flecha de Barberlytics. El espacio activo (empresa, sucursal) se cambia desde la cabecera, no desde aquí. |
 | `brandLabel` | `string` |  | Nombre del producto, para el tooltip y el `aria-label` de la marca. |
 | `className` | `string` |  | Clases extra del `<nav>`. |
@@ -40,7 +40,7 @@ Relacionados: app-sidebar, company-menu, admin-shell, tooltip, dropdown-menu
 
 ### Raíces, secciones y grupos
 
-«Inicio», «Diagnóstico», «Tareas» y «Avisos» navegan al pulsar. «Selección», «Aprendizaje» y «Desempeño» tienen hijos: su icono abre el árbol al pasar el puntero (también con clic y teclado) y «Aprendizaje» muestra submenús para LMS Creator, Planes y Certificados. Los dos grupos de NAV_TREE son los separadores.
+«Inicio», «Diagnóstico», «Tareas» y «Avisos» navegan al pulsar. «Selección», «Aprendizaje» y «Desempeño» tienen hijos: su icono abre el árbol al pasar el puntero (también con clic y teclado). «Aprendizaje» muestra submenús para LMS Creator, Planes y Certificados. Los dos grupos de NAV_TREE son los separadores.
 
 ```tsx
 function holdsCurrent(item: NavRoot, currentNodeId: string) {

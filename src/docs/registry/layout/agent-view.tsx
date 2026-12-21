@@ -49,7 +49,7 @@ export const agentViewEntry = defineEntry({
   name: "AgentView",
   group: "layout",
   description:
-    "La pantalla inicial del Agente IA que AdminShell muestra en modo «agent»: saludo con el nombre de la persona, la tarjeta de prompt con el borde animado de IA y cuatro sugerencias que rellenan el campo. No tiene props: lee `user`, `agentSuggestions` y `onAgentPrompt` de ShellConfig, y de momento es solo la portada, sin hilo de conversación.",
+    "La pantalla inicial del Agente IA que AdminShell muestra en modo «agent». Trae un saludo con el nombre de la persona y la tarjeta de prompt con el borde animado de IA. Debajo, cuatro sugerencias que rellenan el campo. No tiene props: lee `user`, `agentSuggestions` y `onAgentPrompt` de ShellConfig, y de momento es solo la portada, sin hilo de conversación.",
   importPath: 'import { AgentView } from "@/components/app-shell/AgentView"',
   sourcePath: "src/components/app-shell/AgentView.tsx",
   status: "beta",

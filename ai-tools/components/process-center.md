@@ -1,6 +1,6 @@
 # ProcessCenter (beta)
 
-El Centro de procesos de la cabecera: lo que sigue trabajando aunque la persona cambie de pantalla —importaciones, subidas, exportaciones— con su avance, y lo que ya terminó o falló. No lanza nada: cada pantalla publica lo suyo con `publishProcess` y el panel lo enseña. El botón lleva un punto mientras algo corre, y vacío explica qué aparecerá ahí.
+El Centro de procesos de la cabecera: lo que sigue trabajando aunque la persona cambie de pantalla, con su avance. Son importaciones, subidas o exportaciones, y también lo que ya terminó o falló. No lanza nada: cada pantalla publica lo suyo con `publishProcess` y el panel lo enseña. El botón lleva un punto mientras algo corre, y vacío explica qué aparecerá ahí.
 
 Familia: Layout y shell · Doc: `/docs#/components/process-center` · Fuente: `src/components/app-shell/ProcessCenter.tsx`
 
@@ -24,7 +24,7 @@ import { ProcessCenter, publishProcess, updateProcess, removeProcess } from "@/c
 - Sí: Publica aquí lo que tarda y no necesita a la persona mirando: importar, subir archivos, exportar.
 - Sí: Escribe en `meta` algo que se pueda leer de un vistazo: «120 de 480», «Faltan dos columnas».
 - Sí: Deja el proceso como `done` o `failed` en vez de quitarlo: es lo que confirma que acabó.
-- Sí: Da una acción cuando haya algo que hacer con el resultado: «Ver», «Reintentar», «Descargar».
+- Sí: Da una acción cuando haya algo que hacer con el resultado: «Ver», «Intentar de nuevo», «Descargar».
 - No: No lo uses para lo que termina en un segundo: para eso está el toast.
 - No: No publiques desde un efecto sin `id` estable: cada pintado añadiría una fila nueva.
 - No: No metas aquí avisos ni novedades: eso es de Notificaciones y de Novedades.

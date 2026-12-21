@@ -157,7 +157,7 @@ export function SourcesHub() {
 const MOMENTS: readonly { icon: IconName; when: string; what: string; how: string }[] = [
   { icon: "login", when: "Al abrir la sesión", what: "Avisa si otras copias tienen trabajo que main no tiene.", how: "scripts/estado.mjs" },
   { icon: "chat", when: "En cada pedido", what: "AGENTS.md y CLAUDE.md le recuerdan que toda la interfaz sale del sistema y que los colores son tokens del tema.", how: "AGENTS.md · CLAUDE.md" },
-  { icon: "securityLock", when: "Antes de escribir un archivo", what: "Bloquea la escritura si aparece otra librería de interfaz o de iconos, la paleta cruda de Tailwind, un hex o un tamaño de letra fijado en una pantalla.", how: "scripts/guard-write.mjs" },
+  { icon: "securityLock", when: "Antes de escribir un archivo", what: "Bloquea la escritura si aparece otra librería de interfaz o de iconos. También si ve la paleta cruda de Tailwind, un hex o un tamaño de letra fijado en una pantalla.", how: "scripts/guard-write.mjs" },
   { icon: "check", when: "Al terminar", what: "npm run check repasa lo cambiado y avisa lo que quedó fuera de las reglas; y no deja cerrar con cambios sin commit sin decirlo.", how: "check-design-system.mjs --changed · estado.mjs" },
 ];
 

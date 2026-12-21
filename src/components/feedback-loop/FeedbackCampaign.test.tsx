@@ -30,17 +30,17 @@ describe("FeedbackCampaign", () => {
   test("el botón abre el diálogo y, usado una vez, se contrae a icono", async () => {
     const user = userEvent.setup()
     render(<FeedbackCampaign campaign={CAMPAIGN} onSubmit={vi.fn()} autoStartTour={false} />)
-    const launcher = screen.getByRole("button", { name: "Feedback" })
-    expect(launcher).toHaveTextContent("Feedback")
+    const launcher = screen.getByRole("button", { name: "Comentarios" })
+    expect(launcher).toHaveTextContent("Comentarios")
     await user.click(launcher)
-    expect(screen.getByRole("dialog", { name: "Enviar feedback" })).toBeInTheDocument()
+    expect(screen.getByRole("dialog", { name: "Enviar comentario" })).toBeInTheDocument()
     expect(launcher).toHaveAttribute("aria-expanded", "true")
-    expect(launcher).toHaveAttribute("aria-label", "Feedback")
+    expect(launcher).toHaveAttribute("aria-label", "Comentarios")
     expect(window.localStorage.getItem(campaignKey("prueba", "opened"))).toBe("1")
   })
 
   test("controlado desde fuera, otra puerta abre el mismo diálogo", () => {
     render(<FeedbackCampaign campaign={CAMPAIGN} onSubmit={vi.fn()} autoStartTour={false} dialogOpen onDialogOpenChange={vi.fn()} />)
-    expect(screen.getByRole("dialog", { name: "Enviar feedback" })).toBeInTheDocument()
+    expect(screen.getByRole("dialog", { name: "Enviar comentario" })).toBeInTheDocument()
   })
 })

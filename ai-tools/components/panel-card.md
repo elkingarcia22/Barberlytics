@@ -1,6 +1,6 @@
 # PanelCard (beta)
 
-La tarjeta teñida del panel —la de «Crear cita», las ventas y la ficha del cliente—: arriba PanelCardHead (rótulo, lo importante en grande, una línea de contexto y algo a la derecha) y debajo sus preguntas (PanelQuestion) con sus campos (PanelField).
+La tarjeta teñida del panel: la de «Crear cita», las ventas y la ficha del cliente. Arriba va PanelCardHead: rótulo, lo importante en grande, una línea de contexto y algo a la derecha. Debajo, sus preguntas (PanelQuestion) con sus campos (PanelField).
 
 Familia: Layout y shell · Doc: `/docs#/components/panel-card` · Fuente: `src/components/panel/PanelCard.tsx`
 

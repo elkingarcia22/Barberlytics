@@ -1,6 +1,6 @@
 # Accordion
 
-Lista de secciones plegables con un encabezado que muestra u oculta su contenido. Úsalo para preguntas frecuentes, ajustes agrupados o cualquier contenido largo que el usuario no necesita ver de golpe.
+Lista de secciones plegables con un encabezado que muestra u oculta su contenido. Úsalo para preguntas frecuentes, ajustes agrupados o cualquier contenido largo que no hace falta ver de golpe.
 
 Familia: Primitivos · Doc: `/docs#/components/accordion` · Fuente: `src/components/ui/accordion.tsx`
 
@@ -16,7 +16,7 @@ import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/
 |---|---|---|---|
 | `type` | `"single" \| "multiple"` |  | Si solo una sección puede estar abierta o varias a la vez. |
 | `collapsible` | `boolean` | `false` | En modo single, permite cerrar la sección abierta haciendo clic de nuevo. |
-| `value / defaultValue` | `string \| string[]` |  | Sección(es) abierta(s). Usa `value` + `onValueChange` para controlarlo. |
+| `value / defaultValue` | `string \| string[]` |  | La sección abierta, o las abiertas con `multiple`. Usa `value` + `onValueChange` para controlarlo. |
 | `onValueChange` | `(value) => void` |  | Se dispara cuando cambia la sección abierta. |
 | `disabled` | `boolean` | `false` | Desactiva todos los triggers. |
 
@@ -39,8 +39,8 @@ Es otra pieza si:
 ## Guías
 
 - Sí: Redacta los encabezados como preguntas o títulos cortos que anticipen el contenido.
-- Sí: Abre por defecto la sección más relevante si el usuario la necesita de inmediato.
-- Sí: Usa `multiple` cuando el usuario compara información entre secciones.
+- Sí: Abre por defecto la sección más relevante si quien entra la necesita de inmediato.
+- Sí: Usa `multiple` cuando la persona compara información entre secciones.
 - No: No escondas en un acordeón contenido crítico o acciones primarias.
 - No: No anides acordeones dentro de acordeones.
 

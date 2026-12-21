@@ -26,7 +26,7 @@ const PERSONAS: readonly TemplateDefinition[] = [
     tone: "brand",
     featured: true,
     pitch:
-      "Corta y concreta: cuatro líneas que casi cualquier compañía reconoce como suyas, y la forma más rápida de ver cómo funciona una plantilla de punta a punta.",
+      "Corta y concreta: cuatro líneas que casi cualquier compañía reconoce como suyas. Es la forma más rápida de ver cómo funciona una plantilla de punta a punta.",
     items: [
       { label: "Completar la ruta de inducción", weight: 40, hint: "Cursos obligatorios del cargo." },
       { label: "Cerrar la primera conversación con el jefe", weight: 30, hint: "Hito: se cumple cuando queda registrada." },
@@ -224,7 +224,7 @@ export const templateCatalogDrawerEntry = defineEntry({
   name: "TemplateCatalogDrawer",
   group: "overlays",
   description:
-    "El catálogo de plantillas en un panel: galería por estantes con buscador y dos vistas, una plantilla destacada arriba, y un paso más adentro la ficha con las líneas que trae, su peso dibujado y una fila de alternativas. Usa las mismas TemplateTile que van en la página, así que la plantilla que alguien reconoció fuera es la que reconoce dentro.",
+    "El catálogo de plantillas en un panel: galería por estantes con buscador y dos vistas, y una plantilla destacada arriba. Un paso más adentro está la ficha con las líneas que trae, su peso dibujado y una fila de alternativas. Usa las mismas TemplateTile que van en la página, así que la plantilla que alguien reconoció fuera es la que reconoce dentro.",
   importPath: 'import { TemplateCatalogDrawer } from "@/components/templates"',
   sourcePath: "src/components/templates/TemplateCatalogDrawer.tsx",
   status: "stable",

@@ -168,7 +168,7 @@ export interface ShellConfig {
    */
   onOpenHelp?: () => void;
   /**
-   * Qué hace «Enviar feedback» en el menú lateral. La app abre con él su
+   * Qué hace «Enviar comentario» en el menú lateral. La app abre con él su
    * diálogo de feedback, que sabe a dónde enviar; sin esto el shell abre el
    * mismo diálogo por su cuenta, pero sin destino.
    */

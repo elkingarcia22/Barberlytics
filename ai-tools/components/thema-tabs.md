@@ -1,6 +1,6 @@
 # ThemaTabs
 
-Las dos únicas tiras de pestañas de la app, sobre el primitivo `ui/tabs`: `view` cambia un panel dentro de la página con un track hundido, `page` cambia la pantalla entera con la píldora rellena. Cada pestaña admite icono y un contador con tono.
+Las dos únicas tiras de pestañas de la app, sobre el primitivo `ui/tabs`. `view` cambia un panel dentro de la página con un track hundido. `page` cambia la pantalla entera con la píldora rellena. Cada pestaña admite icono y un contador con tono.
 
 Familia: Navegación · Doc: `/docs#/components/thema-tabs` · Fuente: `src/components/navigation/ThemaTabs.tsx`
 

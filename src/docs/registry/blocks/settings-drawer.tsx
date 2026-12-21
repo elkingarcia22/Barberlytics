@@ -8,7 +8,7 @@ export const settingsDrawerEntry = defineEntry({
   id: "settings-drawer",
   name: "SettingsDrawer",
   group: "blocks",
-  description: "Configurar una pantalla sin salir de ella: un borrador repartido en pestañas, cada regla en su página y un solo guardado al pie que dice si falta guardar. SettingsIndex es la lista de reglas con lo que dice cada una hoy.",
+  description: "Configurar una pantalla sin salir de ella. Un borrador repartido en pestañas, cada regla en su página y un solo guardado al pie, que dice si falta guardar. SettingsIndex es la lista de reglas con lo que dice cada una hoy.",
   importPath: 'import { SettingsDrawer, SettingsIndex } from "@/components/blocks"',
   sourcePath: "src/components/blocks/SettingsDrawer.tsx",
   status: "beta",

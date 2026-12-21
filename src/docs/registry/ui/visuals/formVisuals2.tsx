@@ -47,7 +47,7 @@ export const inputMolde: Molde = {
   ],
   checks: [
     { id: "label", title: "Etiqueta fuera del campo", detail: "Label con htmlFor; el placeholder solo da un ejemplo.", code: '<Label htmlFor="phone">Celular</Label><Input id="phone" />' },
-    { id: "mode", title: "El teclado que toca", detail: "inputMode y type según el dato: tel, email, decimal.", code: 'inputMode="tel" autoComplete="tel"' },
+    { id: "mode", title: "El teclado que toca", detail: "inputMode y type según el dato: tel, correo, decimal.", code: 'inputMode="tel" autoComplete="tel"' },
     { id: "error", title: "El error dice qué arreglar", detail: "aria-invalid y una frase concreta debajo, enlazada.", code: '<Input aria-invalid aria-describedby="phone-error" />' },
     { id: "disabled", title: "Deshabilitado explica por qué", detail: "Una ayuda debajo dice quién lo cambia o qué falta.", code: '<Input disabled aria-describedby="mail-hint" />' },
     { id: "contrast", title: "Placeholder legible", detail: "muted-foreground sobre surface llega a 4,5:1; mídelo arriba.", code: "placeholder:text-muted-foreground" },
@@ -120,8 +120,8 @@ export const selectMolde: Molde = {
     title: "Tipos",
     lead: "Una opción entre muchas, escondida hasta abrir. Toca uno y ábrelo.",
     items: [
-      { id: "simple", label: "Simple", note: "La lista plana: barbero, sede, duración larga.", code: '<Select>\n  <SelectTrigger><SelectValue placeholder="Elige un barbero" /></SelectTrigger>\n  <SelectContent><SelectItem value="mateo">Mateo Ruiz</SelectItem>…</SelectContent>\n</Select>', render: () => <Select defaultValue="Mateo Ruiz"><SelectTrigger className="w-[200px]" aria-label="Barbero"><SelectValue /></SelectTrigger><SelectContent>{BARBERS.map((name) => <SelectItem key={name} value={name}>{name}</SelectItem>)}</SelectContent></Select> },
-      { id: "groups", label: "Con grupos", note: "SelectGroup y SelectLabel ordenan una lista larga por sede.", code: '<SelectGroup>\n  <SelectLabel>Sede Norte</SelectLabel>\n  <SelectItem value="…">…</SelectItem>\n</SelectGroup>\n<SelectSeparator />', render: () => <Select defaultValue="Daniela Osorio"><SelectTrigger className="w-[200px]" aria-label="Barbero"><SelectValue /></SelectTrigger><SelectContent><SelectGroup><SelectLabel>Sede Norte</SelectLabel><SelectItem value="Daniela Osorio">Daniela Osorio</SelectItem><SelectItem value="Camilo Vargas">Camilo Vargas</SelectItem></SelectGroup><SelectSeparator /><SelectGroup><SelectLabel>Sede Centro</SelectLabel><SelectItem value="Mateo Ruiz">Mateo Ruiz</SelectItem></SelectGroup></SelectContent></Select> },
+      { id: "simple", label: "Simple", note: "La lista plana: barbero, sucursal, duración larga.", code: '<Select>\n  <SelectTrigger><SelectValue placeholder="Elige un barbero" /></SelectTrigger>\n  <SelectContent><SelectItem value="mateo">Mateo Ruiz</SelectItem>…</SelectContent>\n</Select>', render: () => <Select defaultValue="Mateo Ruiz"><SelectTrigger className="w-[200px]" aria-label="Barbero"><SelectValue /></SelectTrigger><SelectContent>{BARBERS.map((name) => <SelectItem key={name} value={name}>{name}</SelectItem>)}</SelectContent></Select> },
+      { id: "groups", label: "Con grupos", note: "SelectGroup y SelectLabel ordenan una lista larga por sucursal.", code: '<SelectGroup>\n  <SelectLabel>Sucursal Norte</SelectLabel>\n  <SelectItem value="…">…</SelectItem>\n</SelectGroup>\n<SelectSeparator />', render: () => <Select defaultValue="Daniela Osorio"><SelectTrigger className="w-[200px]" aria-label="Barbero"><SelectValue /></SelectTrigger><SelectContent><SelectGroup><SelectLabel>Sucursal Norte</SelectLabel><SelectItem value="Daniela Osorio">Daniela Osorio</SelectItem><SelectItem value="Camilo Vargas">Camilo Vargas</SelectItem></SelectGroup><SelectSeparator /><SelectGroup><SelectLabel>Sucursal Centro</SelectLabel><SelectItem value="Mateo Ruiz">Mateo Ruiz</SelectItem></SelectGroup></SelectContent></Select> },
       { id: "placeholder", label: "Sin elegir", note: "El placeholder invita; no hay opción elegida por defecto.", code: '<SelectValue placeholder="Elige un servicio" />', render: () => <Select><SelectTrigger className="w-[200px]" aria-label="Servicio"><SelectValue placeholder="Elige un servicio" /></SelectTrigger><SelectContent>{["Corte clásico", "Arreglo de barba", "Corte + barba"].map((name) => <SelectItem key={name} value={name}>{name}</SelectItem>)}</SelectContent></Select> },
     ],
   },
@@ -163,7 +163,7 @@ export const selectMolde: Molde = {
   checks: [
     { id: "name", title: "El trigger tiene nombre", detail: "Un Label o aria-label: «Barbero», no «Elige».", code: '<SelectTrigger aria-label="Barbero">' },
     { id: "count", title: "De seis opciones en adelante", detail: "Con menos, RadioGroup o SegmentedControl: se ven sin abrir.", code: "<SegmentedControl> si son 2–4" },
-    { id: "placeholder", title: "Sin elegida a la fuerza", detail: "Si el usuario tiene que decidir, placeholder y sin defaultValue.", code: '<SelectValue placeholder="Elige un barbero" />' },
+    { id: "placeholder", title: "Sin elegida a la fuerza", detail: "Si la persona tiene que decidir, placeholder y sin defaultValue.", code: '<SelectValue placeholder="Elige un barbero" />' },
     { id: "error", title: "El error en el trigger", detail: "aria-invalid y la frase debajo.", code: "<SelectTrigger aria-invalid />" },
     { id: "long", title: "Listas largas, con buscador", detail: "Pasadas unas 15 opciones, SearchableSelect con búsqueda.", code: "<SearchableSelect> para 15+" },
   ],

@@ -1,5 +1,5 @@
 {
-  "sourceHash": "710c3974d31bbd70",
+  "sourceHash": "39c50da25f1a3ce7",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -35,12 +35,12 @@
     },
     {
       "id": "feedback",
-      "label": "Feedback",
+      "label": "Avisos",
       "description": "Estados vacíos, avisos y toasts."
     },
     {
       "id": "feedback-loop",
-      "label": "Feedback de usuarios",
+      "label": "Comentarios del equipo",
       "description": "Pedir opinión masiva sobre algo recién lanzado: recorrido guiado, botón flotante y panel de comentarios."
     },
     {
@@ -119,7 +119,7 @@
       "id": "action-fab",
       "name": "ActionFab",
       "group": "action-rail",
-      "description": "La barra de acciones cuando no hay sitio para una barra: un solo botón en la esquina que, al tocarlo, despliega hacia arriba todo lo que se puede hacer, con la acción principal la primera y destacada. Cerrado enseña el icono de esa acción principal —o el recuento, si hay algo marcado—, y abierto se convierte en la ✕ que lo cierra. No hace falta montarlo a mano: DataListActionRail lo pone solo por debajo de 1024px.",
+      "description": "La barra de acciones cuando no hay sitio para una barra: un solo botón en la esquina. Al tocarlo despliega hacia arriba todo lo que se puede hacer, con la acción principal primero y destacada. Cerrado enseña el icono de esa acción principal —o el recuento, si hay algo marcado—, y abierto se convierte en la ✕ que lo cierra. No hace falta montarlo a mano: DataListActionRail lo pone solo por debajo de 1024px.",
       "import": "import { ActionFab } from \"@/components/action-rail\"",
       "source": "src/components/action-rail/ActionFab.tsx",
       "status": "stable",
@@ -193,7 +193,7 @@
       "id": "action-rail-shell",
       "name": "ActionRailShell",
       "group": "action-rail",
-      "description": "La barra de acciones flotante que comparten todas las pantallas: una sola pastilla que se abre, se recoge, se arrastra y recuerda su orientación. Recibe dos slots —acciones contextuales de la selección y acciones persistentes de la pantalla— y pone por su cuenta el asa, el menú de ajustes y las divisorias.",
+      "description": "La barra de acciones flotante que comparten todas las pantallas. Es una sola pastilla que se abre, se recoge, se arrastra y recuerda su orientación. Recibe dos slots: las acciones de la selección y las fijas de la pantalla. El asa, el menú de ajustes y las divisorias los pone por su cuenta.",
       "import": "import { ActionRailShell, RailDivider, RailGroupShimmer, useContextChangeKey } from \"@/components/action-rail\"",
       "source": "src/components/action-rail/ActionRailShell.tsx",
       "status": "stable",
@@ -252,7 +252,7 @@
           "Monta un solo shell por pantalla y cambia solo su contenido; para el lector es la misma barra en todas partes.",
           "Pasa `keepOpen` mientras haya selección: una acción que necesita filas marcadas no puede desaparecer al mover el cursor.",
           "Deriva `contextual` a `null` cuando no hay nada marcado; no dejes botones apagados colgando.",
-          "Cuenta con el hueco del final: con la barra en pantalla, el scroll del marco termina con `--rail-clearance` libre y la última tarjeta queda por encima de la barra. No añadas un `pb-` propio en la pantalla para eso."
+          "Cuenta con el hueco del final. Con la barra en pantalla, el scroll del marco termina con `--rail-clearance` libre y la última tarjeta queda por encima. No añadas un `pb-` propio en la pantalla para eso."
         ],
         "dont": [
           "No pongas ajustes de la barra (orientación, auto-ocultar) entre las acciones: ya viven en RailSettingsMenu.",
@@ -301,7 +301,7 @@
       "id": "confirm-action-popover",
       "name": "ConfirmActionPopover",
       "group": "action-rail",
-      "description": "El sí/no de una acción de la barra, anclado al botón que lo pide en vez de un diálogo centrado con velo. RailConfirmButton lo empaqueta con un botón de la barra que lleva tooltip y popover sobre el mismo elemento, y railButtonClass da las clases de un botón con rótulo para disparadores propios.",
+      "description": "El sí/no de una acción de la barra, anclado al botón que lo pide en vez de un diálogo centrado con velo. RailConfirmButton lo empaqueta con un botón de la barra que lleva tooltip y popover sobre el mismo elemento. railButtonClass da las clases de un botón con rótulo para disparadores propios.",
       "import": "import { ConfirmActionPopover, RailConfirmButton, railButtonClass } from \"@/components/action-rail\"",
       "source": "src/components/action-rail/ConfirmActionPopover.tsx",
       "status": "stable",
@@ -376,7 +376,7 @@
       "guidelines": {
         "do": [
           "Pregunta solo cuando la acción es irreversible o afecta a varias filas; para el resto, actúa y ofrece deshacer.",
-          "Pon el número de filas en el título: «¿Eliminar 3 encuestas?» dice más que «¿Estás seguro?».",
+          "Pon el número de filas en el título: «¿Borrar 3 encuestas?» dice más que «¿Estás seguro?».",
           "Cierra el popover en `onConfirm`; el componente no lo cierra por ti."
         ],
         "dont": [
@@ -433,7 +433,7 @@
           "name": "—",
           "type": "responsive",
           "default": null,
-          "description": "No hay nada que configurar: por debajo de 1024px —el mismo corte que vuelve el sidebar un cajón— la barra se sustituye sola por `ActionFab`, el botón flotante. Se puede montar `ActionFab` a mano donde no haya barra."
+          "description": "No hay nada que configurar. Por debajo de 1024px, el mismo corte que vuelve el sidebar un cajón, la barra se sustituye sola por `ActionFab`, el botón flotante. Se puede montar `ActionFab` a mano donde no haya barra."
         },
         {
           "name": "actions",
@@ -457,7 +457,7 @@
           "name": "RailActionSpec.overflow",
           "type": "boolean",
           "default": null,
-          "description": "La pliega en el menú «más acciones» en vez de darle sitio en la barra. Es para lo que se configura una vez —un alta de catálogo, una regla—: sigue estando, pero no compite con lo que se hace a diario. El plegado por `inlineLimit` es otra cosa: aquel es por sitio, este es por peso."
+          "description": "La pliega en el menú «más acciones» en vez de darle sitio en la barra. Es para lo que se configura una vez, como un alta de catálogo o una regla. Sigue estando, pero no compite con lo que se hace a diario. El plegado por `inlineLimit` es otra cosa: aquel es por sitio, este es por peso."
         },
         {
           "name": "RailActionSpec.filter / active",
@@ -539,9 +539,9 @@
           "Marca como `single` lo que de verdad solo vale para un registro: abrirlo, renombrarlo, ver su detalle.",
           "Usa `countInLabel` en lo que actúa sobre todo lo marcado, para que se lea a cuántos va a afectar antes de pulsar.",
           "Si la barra manda, deja la cabecera de la pantalla sin botones: tenerlos en los dos sitios es tenerlos duplicados.",
-          "Marca con `overflow` lo que se configura una vez y se olvida: así la barra enseña de un vistazo lo que de verdad se hace a diario.",
+          "Marca con `overflow` lo que se configura una vez y se olvida. Así la barra enseña de un vistazo lo que de verdad se hace a diario.",
           "Declara como `filter` los filtros que alguien querría tener a un toque: así se pueden elegir en «Editar acciones» sin ocupar sitio de serie.",
-          "Prueba la pantalla estrecha: ahí las acciones pasan al botón flotante y las etiquetas se leen enteras, así que una etiqueta larga se nota antes que en la barra."
+          "Prueba la pantalla estrecha. Ahí las acciones pasan al botón flotante y las etiquetas se leen enteras: una etiqueta larga se nota antes que en la barra."
         ],
         "dont": [
           "No pongas más de una acción `primary`: la fila se cierra con una sola y dos compiten.",
@@ -561,13 +561,13 @@
         {
           "id": "modes",
           "title": "Los tres modos",
-          "description": "Marca una fila y luego otra. Al cambiar de contexto la barra vuelve a animar sus acciones: sin ese redisparo el cambio se lee como un intercambio silencioso de iconos y pasa desapercibido.",
+          "description": "Marca una fila y luego otra. Al cambiar de contexto la barra vuelve a animar sus acciones. Sin ese redisparo, el cambio se lee como un cambio mudo de iconos y nadie lo nota.",
           "code": "<DataListActionRail\n  actions={ACCIONES}\n  selectedCount={selected.size}\n  onClearSelection={clear}\n/>"
         },
         {
           "id": "tiers",
           "title": "Los tres pesos de una pantalla",
-          "description": "Sin nada marcado las acciones no valen lo mismo, y la fila va de menor a mayor peso: abre el «⋮» con lo que se configura una vez —aquí «Reglas del ciclo», con `overflow`—, siguen las de a diario y la principal la cierra. Con la lista plana, crear y configurar compiten por la misma mirada.",
+          "description": "Sin nada marcado las acciones no valen lo mismo, y la fila va de menor a mayor peso. Abre el «⋮» con lo que se configura una vez (aquí «Reglas del ciclo», con `overflow`). Siguen las de a diario y la principal la cierra. Con la lista plana, crear y configurar compiten por la misma mirada.",
           "code": "<DataListActionRail\n  actions={[\n    { id: \"compare\", label: \"Comparar\", icon: <GitCompare />, scope: [\"screen\"] },\n    { id: \"rules\", label: \"Reglas del ciclo\", icon: <Settings2 />, scope: [\"screen\"], overflow: true },\n    { id: \"create\", label: \"Crear proceso\", icon: <Plus />, scope: [\"screen\"], primary: true },\n  ]}\n  …\n/>"
         },
         {
@@ -585,7 +585,7 @@
       "id": "drawer-action-rail",
       "name": "DrawerActionRail",
       "group": "action-rail",
-      "description": "La barra flotante de un drawer de pasos: el pie que crecía con cada herramienta se convierte en el mismo dock que usa la pantalla de fondo, con pista del paso, herramientas puntuales y las acciones que lo cierran. Comparte asa, ajustes y preferencia de auto-ocultar con ActionRailShell, y DrawerRailButton es su botón con rótulo.",
+      "description": "La barra flotante de un drawer de pasos. El pie que crecía con cada herramienta se vuelve el mismo dock que usa la pantalla de fondo. Lleva la pista del paso, herramientas puntuales y las acciones que lo cierran. Comparte asa, ajustes y preferencia de auto-ocultar con ActionRailShell, y DrawerRailButton es su botón con rótulo.",
       "import": "import { DrawerActionRail, DrawerRailButton } from \"@/components/action-rail\"",
       "source": "src/components/action-rail/DrawerActionRail.tsx",
       "status": "stable",
@@ -611,7 +611,7 @@
           "name": "tools",
           "type": "React.ReactNode",
           "default": null,
-          "description": "Acciones puntuales del paso: cuadrar pesos, resolver un conflicto."
+          "description": "Acciones puntuales del paso: cuadrar pesos, resolver un choque de horario."
         },
         {
           "name": "keepOpen",
@@ -691,7 +691,7 @@
         {
           "id": "selection",
           "title": "actions null hasta que haya selección",
-          "description": "Igual que el `contextual` del shell: con `null` el grupo y su divisoria se caen del todo, y `keepOpen` se enciende solo mientras haya algo marcado.",
+          "description": "Igual que el `contextual` del shell: con `null` el grupo y su divisoria se caen del todo. `keepOpen` se enciende solo mientras haya algo marcado.",
           "code": "<DrawerActionRail\n  hint={count === 0 ? \"Marca filas para actuar sobre ellas\" : `${count} marcadas`}\n  keepOpen={count > 0}\n  actions={count > 0 ? <DrawerRailButton icon={Trash2} label=\"Quitar de la lista\" variant=\"danger\" onClick={remove} /> : null}\n/>"
         },
         {
@@ -709,7 +709,7 @@
       "id": "rail-button",
       "name": "RailButton",
       "group": "action-rail",
-      "description": "Las piezas con las que una pantalla llena su barra flotante: el botón de icono (RailButton), la única acción rellena que admite la barra (RailPrimaryAction), la fila de un popover de creación (RailCreateOption) y el envoltorio que hace entrar cada acción escalonada (AnimatedActionItem). Todas leen la orientación del shell para saber si se ponen de pie y hacia dónde abrir su tooltip.",
+      "description": "Las piezas con las que una pantalla llena su barra flotante. RailButton es el botón de icono y RailPrimaryAction, la única acción rellena que admite la barra. RailCreateOption es la fila de un popover de creación. AnimatedActionItem es el envoltorio que hace entrar cada acción escalonada. Todas leen la orientación del shell para saber si se ponen de pie y hacia dónde abrir su tooltip.",
       "import": "import { RailButton, RailPrimaryAction, RailCreateOption, AnimatedActionItem } from \"@/components/action-rail\"",
       "source": "src/components/action-rail/RailButton.tsx",
       "status": "stable",
@@ -826,7 +826,7 @@
       "id": "rail-drag-handle",
       "name": "RailDragHandle",
       "group": "action-rail",
-      "description": "El asa con la que se recoloca la barra flotante, y el hook useDraggableRail que hace el trabajo: sigue al puntero, guarda el punto de soltado en un store compartido (useRailPosition) y limita la barra al viewport si la ventana se encoge. Doble clic en el asa devuelve la barra a su dock.",
+      "description": "El asa con la que se recoloca la barra flotante, y el hook useDraggableRail que hace el trabajo. Sigue al puntero y guarda el punto de soltado en un store compartido (useRailPosition). Si la ventana se encoge, limita la barra al viewport. Doble clic en el asa devuelve la barra a su dock.",
       "import": "import { RailDragHandle, useDraggableRail, useRailPosition } from \"@/components/action-rail\"",
       "source": "src/components/action-rail/RailDragHandle.tsx",
       "status": "stable",
@@ -895,7 +895,7 @@
         {
           "id": "shared-position",
           "title": "useRailPosition: un solo sitio para todas las barras",
-          "description": "La posición vive fuera de React para que la barra de una pantalla y la del drawer sean, para la persona, la misma barra dejada en el mismo sitio.",
+          "description": "La posición vive fuera de React. Así, para quien la usa, la barra de una pantalla y la del drawer son la misma barra dejada en el mismo sitio.",
           "code": "const [position, setPosition] = useRailPosition();\n// position: { x, y } | null — x es el centro horizontal de la barra\nsetPosition(null); // de vuelta al dock"
         }
       ],
@@ -1097,7 +1097,7 @@
       "id": "rail-settings-menu",
       "name": "RailSettingsMenu",
       "group": "action-rail",
-      "description": "Los ajustes propios de la barra —en qué eje se tiende y si se oculta sola— detrás de un solo botón, para no gastar dos huecos de icono en cosas que no tocan el contenido. En una barra de pantalla (`DataListActionRail`) suma «Editar acciones»: la persona elige la acción principal y hasta tres a la vista, de entre todas las acciones de la pantalla y sus filtros rápidos, y la elección se guarda por pantalla. Escribe en las preferencias compartidas que exponen useRailOrientation y useRailAutoHide, persistidas en localStorage para que la barra sea la misma en todas las pantallas.",
+      "description": "Los ajustes propios de la barra (en qué eje se tiende y si se oculta sola) detrás de un solo botón. Así no gasta dos huecos de icono en cosas que no tocan el contenido. En una barra de pantalla (`DataListActionRail`) suma «Editar acciones». Ahí la persona elige la acción principal y hasta tres a la vista, entre las acciones de la pantalla y sus filtros rápidos. La elección se guarda por pantalla. Escribe en las preferencias compartidas que exponen useRailOrientation y useRailAutoHide. Se guardan en localStorage para que la barra sea la misma en todas las pantallas.",
       "import": "import { RailSettingsMenu, useRailOrientation, useRailAutoHide, useRailPosition } from \"@/components/action-rail\"",
       "source": "src/components/action-rail/RailSettingsMenu.tsx",
       "status": "stable",
@@ -1349,7 +1349,7 @@
         {
           "id": "sequence",
           "title": "Secuencia de pasos",
-          "description": "El titular cambia según el avance y cada cambio entra con un fundido: así el trabajo se lee como pasos y no como una barra que sube sola.",
+          "description": "El titular cambia según el avance y cada cambio entra con un fundido. Así el trabajo se lee como pasos y no como una barra que sube sola.",
           "code": "const STEPS = [\"Leyendo el archivo\", \"Detectando columnas\", \"Validando correos\", \"Preparando la importación\"];\nconst [progress, setProgress] = React.useState(0);\nconst step = STEPS[Math.min(STEPS.length - 1, Math.floor((progress / 100) * STEPS.length))];\n\n<AiAnalyzingState\n  title={progress >= 100 ? \"Importación lista\" : step}\n  detail=\"participantes.xlsx\"\n  progress={progress}\n  caption=\"La IA revisa el archivo antes de crear los participantes.\"\n/>"
         },
         {
@@ -1373,7 +1373,7 @@
       "id": "ai-button",
       "name": "AIButton",
       "group": "ai",
-      "description": "El botón que dispara una acción de IA. Envuelve a Button con forma de píldora, la chispa como icono por defecto, el degradado de IA en la variante primaria y un estado de carga con texto propio.",
+      "description": "El botón que dispara una acción de IA. Envuelve a Button con forma de píldora y la chispa como icono por defecto. Lleva el degradado de IA en la variante primaria y un estado de carga con texto propio.",
       "import": "import { AIButton } from \"@/components/ai-interaction\"",
       "source": "src/components/ai-interaction/AIButton.tsx",
       "status": "stable",
@@ -1459,7 +1459,7 @@
       "guidelines": {
         "do": [
           "Úsalo solo para acciones que invocan a la IA: generar, resumir, sugerir.",
-          "Añade `helperText` cuando el usuario necesite saber qué datos usará la IA.",
+          "Añade `helperText` cuando haga falta saber qué datos usará la IA.",
           "Refleja el proceso con `loading` en vez de deshabilitar sin explicación."
         ],
         "dont": [
@@ -1528,7 +1528,7 @@
       "guidelines": {
         "do": [
           "Colócala junto al rótulo de la pieza, no junto al título.",
-          "Úsala en todo contenido que redactó la IA y el usuario aún puede revisar.",
+          "Úsala en todo contenido que redactó la IA y que aún se puede revisar.",
           "Deja que el tooltip diga la palabra: la chispa sola ya es la marca."
         ],
         "dont": [
@@ -1564,7 +1564,7 @@
       "id": "ai-insight-card",
       "name": "AIInsightCard",
       "group": "ai",
-      "description": "Tarjeta para un hallazgo de la IA: tipo (insight, riesgo, recomendación u oportunidad), nivel de confianza, evidencia e impacto en dos columnas y una acción opcional al pie. Es la unidad que AIPanel agrupa.",
+      "description": "Tarjeta para un hallazgo de la IA: tipo (insight, riesgo, recomendación u oportunidad), nivel de confianza. Debajo, evidencia e impacto en dos columnas y una acción opcional al pie. Es la unidad que AIPanel agrupa.",
       "import": "import { AIInsightCard } from \"@/components/ai\"",
       "source": "src/components/ai/AIInsightCard.tsx",
       "status": "stable",
@@ -1632,7 +1632,7 @@
       "choose": null,
       "guidelines": {
         "do": [
-          "Muestra siempre la confianza: el usuario decide cuánto fiarse.",
+          "Muestra siempre la confianza: quien lee decide cuánto fiarse.",
           "Rellena evidencia e impacto cuando existan; es lo que hace accionable el hallazgo.",
           "Usa `risk` solo para lo que requiere atención, no para cualquier dato negativo."
         ],
@@ -1760,7 +1760,7 @@
       "id": "ai-panel",
       "name": "AIPanel",
       "group": "ai",
-      "description": "Contenedor de insights de IA: una Card con la chispa en el título, acciones en la cabecera, pie opcional y estados de carga y vacío ya resueltos. Sus hijos suelen ser AIInsightCard apilados en una columna.",
+      "description": "Contenedor de insights de IA: una Card con la chispa en el título, acciones en la cabecera y pie opcional. Trae resueltos los estados de carga y vacío. Sus hijos suelen ser AIInsightCard apilados en una columna.",
       "import": "import { AIPanel } from \"@/components/ai\"",
       "source": "src/components/ai/AIPanel.tsx",
       "status": "stable",
@@ -1829,7 +1829,7 @@
       "guidelines": {
         "do": [
           "Agrupa aquí todo lo que generó la IA en la vista, en vez de dispersar tarjetas.",
-          "Ofrece una acción de regenerar cuando el usuario pueda cambiar la entrada.",
+          "Ofrece una acción de regenerar cuando se pueda cambiar la entrada.",
           "Deja el aviso de verificación en el `footer`."
         ],
         "dont": [
@@ -1949,7 +1949,7 @@
           "name": "onApply",
           "type": "() => void",
           "default": null,
-          "description": "Aplicar (o reintentar si falló). Sin esto, la tarjeta solo muestra la propuesta."
+          "description": "Aplicar (o intentar de nuevo si falló). Sin esto, la tarjeta solo muestra la propuesta."
         },
         {
           "name": "onUndo",
@@ -2075,7 +2075,7 @@
           "name": "attachKind",
           "type": "\"files\" | \"photos\"",
           "default": "\"files\"",
-          "description": "Qué se adjunta: el menú «+» con conectores y documentos, o un botón de imagen que abre la galería o la cámara y deja las fotos en miniatura (la nota para el barbero en la reserva)."
+          "description": "Qué se adjunta: el menú «+» con conectores y documentos, o un botón de imagen. Ese botón abre la galería o la cámara y deja las fotos en miniatura (la nota para el barbero en la reserva)."
         },
         {
           "name": "placeholder",
@@ -2201,7 +2201,7 @@
       "id": "chat-question-card",
       "name": "ChatQuestionCard",
       "group": "ai",
-      "description": "Una pregunta del agente con opciones numeradas: se contesta tocando, con la tecla del número o escribiendo en «Otro». Con título es una tarjeta completa: la pregunta y su ayuda arriba con la flecha para plegarla, buscador para listas largas, cada opción con descripción y bandera o foto, y varias a la vez con un botón para confirmar. Respondida, se pliega y deja lo elegido.",
+      "description": "Una pregunta del agente con opciones numeradas: se contesta tocando, con la tecla del número o escribiendo en «Otro». Con título es una tarjeta completa. Arriba van la pregunta y su ayuda, con la flecha para plegarla, y hay buscador para listas largas. Cada opción lleva descripción y bandera o foto, y se pueden marcar varias con un botón para confirmar. Respondida, se pliega y deja lo elegido.",
       "import": "import { ChatQuestionCard } from \"@/components/chat\"",
       "source": "src/components/chat/ChatQuestionCard.tsx",
       "status": "beta",
@@ -2338,7 +2338,7 @@
       "id": "chat-thread",
       "name": "ChatThread",
       "group": "ai",
-      "description": "El hilo: las preguntas a la derecha (copiar, editar y reenviar desde ahí) y las respuestas con el destello del agente, que se escriben solas y se pueden detener. Una respuesta trae fuentes, una tarjeta con datos, una pregunta con opciones numeradas, un enlace y las acciones: copiar, útil o no, regenerar, leer en voz alta.",
+      "description": "El hilo: las preguntas a la derecha (copiar, editar y reenviar desde ahí) y las respuestas con el destello del agente. Se escriben solas y se pueden detener. Una respuesta trae fuentes, una tarjeta con datos, una pregunta con opciones numeradas y un enlace. También trae las acciones: copiar, útil o no, regenerar, leer en voz alta.",
       "import": "import { ChatThread, ChatProvider } from \"@/components/chat\"",
       "source": "src/components/chat/ChatThread.tsx",
       "status": "beta",
@@ -2741,7 +2741,7 @@
       "guidelines": {
         "do": [
           "Colócalo cerca de lo que se guarda: en la cabecera del formulario o del editor.",
-          "Pasa `timestamp` ya formateado en el idioma del usuario.",
+          "Pasa `timestamp` ya formateado en el idioma de quien lo lee.",
           "Mantén el estado `saved` visible; no lo escondas al segundo."
         ],
         "dont": [
@@ -2925,7 +2925,7 @@
       "id": "barber-pole",
       "name": "BarberPole",
       "group": "atmosphere",
-      "description": "El poste de barbería: un tubo de vidrio con las franjas subiendo, entre dos remates de metal con el gradiente de marca y un resplandor en el pie. Todo sale del tema, en claro y en oscuro. Decorativo: el alto lo pone el contenedor.",
+      "description": "El poste de barbería: un tubo de vidrio con las franjas subiendo, entre dos remates de metal. Lleva el gradiente de marca y un resplandor en el pie. Todo sale del tema, en claro y en oscuro. Decorativo: el alto lo pone el contenedor.",
       "import": "import { BarberPole } from \"@/components/atmosphere\"",
       "source": "src/components/atmosphere/BarberPole.tsx",
       "status": "stable",
@@ -2976,7 +2976,7 @@
       "id": "barber-scene",
       "name": "BarberScene",
       "group": "atmosphere",
-      "description": "Seis acciones de la app contadas con una herramienta del oficio: el poste barre y cambia de pantalla, la tijera pasa al siguiente paso, la navaja borra, la máquina carga, el sello guarda y el peine ordena. Es una ilustración en bucle de 220 × 130, no la transición de una pantalla real.",
+      "description": "Seis acciones de la app contadas con una herramienta del oficio. El poste barre y cambia de pantalla, la tijera pasa al siguiente paso y la navaja borra. La máquina carga, el sello guarda y el peine ordena. Es una ilustración en bucle de 220 × 130, no la transición de una pantalla real.",
       "import": "import { BarberScene } from \"@/components/atmosphere\"",
       "source": "src/components/atmosphere/scenes/BarberScene.tsx",
       "status": "stable",
@@ -3089,7 +3089,7 @@
       "id": "enter",
       "name": "Enter",
       "group": "atmosphere",
-      "description": "Entrada de los bloques de portada. A diferencia de Reveal, no espera a un IntersectionObserver: la animación es de CSS, arranca sola y termina en su estado visible, así que el contenido sobre el pliegue se pinta aunque el JavaScript llegue tarde o no llegue.",
+      "description": "Entrada de los bloques de portada. A diferencia de Reveal, no espera a un IntersectionObserver: la animación es de CSS, arranca sola y termina en su estado visible. Así el contenido sobre el pliegue se pinta aunque el JavaScript llegue tarde o no llegue.",
       "import": "import { Enter } from \"@/components/atmosphere\"",
       "source": "src/components/atmosphere/Enter.tsx",
       "status": "stable",
@@ -3279,7 +3279,7 @@
           "name": "cutY",
           "type": "number",
           "default": null,
-          "description": "Con `scissors`, la línea que cortan, en px desde arriba del contenedor (en la reserva, el borde de abajo del header): cruzan rectas sobre ella y el pelo sale de ahí. Sin ella van por arriba ondulando."
+          "description": "Con `scissors`, la línea que cortan, en px desde arriba del contenedor (en la reserva, el borde de abajo del header). Cruzan rectas sobre ella y el pelo sale de ahí. Sin ella van por arriba ondulando."
         },
         {
           "name": "onDone",
@@ -3315,7 +3315,7 @@
         {
           "id": "reserved",
           "title": "Cita creada",
-          "description": "Así sale en la reserva en línea al confirmar la cita: las tijeras cortan la línea del header con sonido, encima de todo (`z-toast`), sin interceptar el puntero, y se desmonta en `onDone`.",
+          "description": "Así sale en la reserva en línea al confirmar la cita: las tijeras cortan la línea del header con sonido, encima de todo (`z-toast`). No intercepta el puntero y se desmonta en `onDone`.",
           "code": "<HairBurst key={reservation.id} scissors sound cutY={headerBottom} className=\"z-toast\" onDone={() => setBurstId(null)} />"
         },
         {
@@ -3333,7 +3333,7 @@
       "id": "hair-canvas",
       "name": "HairCanvas",
       "group": "atmosphere",
-      "description": "Cabello cayendo sobre una portada: hebras finas y curvas que bajan, se mecen y giran, la mitad en el color de marca y la otra mitad en el del texto. Es un canvas 2D que se detiene fuera de pantalla y con la pestaña oculta, relee la paleta al cambiar el tema y con prefers-reduced-motion no se monta.",
+      "description": "Cabello cayendo sobre una portada: hebras finas y curvas que bajan, se mecen y giran. La mitad en el color de marca y la otra en el del texto. Es un canvas 2D que se detiene fuera de pantalla y con la pestaña oculta. Relee la paleta al cambiar el tema y con prefers-reduced-motion no se monta.",
       "import": "import { HairCanvas } from \"@/components/atmosphere\"",
       "source": "src/components/atmosphere/HairCanvas.tsx",
       "status": "stable",
@@ -3626,7 +3626,7 @@
       "id": "marquee",
       "name": "Marquee",
       "group": "atmosphere",
-      "description": "Ticker de vocabulario en bucle: los extremos se funden con el fondo, cada palabra lleva su rombo del primario y se pausa al pasar el puntero. Es decorativo (aria-hidden): lo que diga tiene que estar también en el contenido. Con prefers-reduced-motion se vuelve una lista fija que envuelve.",
+      "description": "Ticker de vocabulario en bucle: los extremos se funden con el fondo y cada palabra lleva su rombo del primario. Se pausa al pasar el puntero. Es decorativo (aria-hidden): lo que diga tiene que estar también en el contenido. Con prefers-reduced-motion se vuelve una lista fija que envuelve.",
       "import": "import { Marquee } from \"@/components/atmosphere\"",
       "source": "src/components/atmosphere/Marquee.tsx",
       "status": "stable",
@@ -3808,7 +3808,7 @@
       "id": "rotating-seal",
       "name": "RotatingSeal",
       "group": "atmosphere",
-      "description": "El sello: el texto gira despacio por fuera (28 s por vuelta), una corona de marcas gira al revés (44 s) y la pieza del centro late, por defecto la flecha del logo. Es el detalle que abre una portada o marca una invitación. Decorativo: el texto tiene que estar también como contenido real.",
+      "description": "El sello: el texto gira despacio por fuera (28 s por vuelta), una corona de marcas gira al revés (44 s). La pieza del centro late; por defecto es la flecha del logo. Es el detalle que abre una portada o marca una invitación. Decorativo: el texto tiene que estar también como contenido real.",
       "import": "import { RotatingSeal } from \"@/components/atmosphere\"",
       "source": "src/components/atmosphere/RotatingSeal.tsx",
       "status": "stable",
@@ -4088,7 +4088,7 @@
       "id": "action-footer",
       "name": "ActionFooter",
       "group": "blocks",
-      "description": "El pie de un caso con varias salidas: la recomendada es el botón principal, caben una o dos más y lo demás va en «⋮», con lo que no se deshace al final y en rojo. ActionMenu es solo el «⋮».",
+      "description": "El pie de un caso con varias salidas. La recomendada es el botón principal, caben una o dos más y lo demás va en «⋮». Lo que no se deshace va al final y en rojo. ActionMenu es solo el «⋮».",
       "import": "import { ActionFooter, ActionMenu } from \"@/components/blocks\"",
       "source": "src/components/blocks/ActionFooter.tsx",
       "status": "beta",
@@ -4223,7 +4223,7 @@
       "id": "dashboard-section",
       "name": "DashboardSection",
       "group": "blocks",
-      "description": "Un grupo de gráficas que responden la misma pregunta: su título liviano, su control si lo tiene y la rejilla de doce columnas (DashboardGrid) que en el celular es una.",
+      "description": "Un grupo de gráficas que responden la misma pregunta. Lleva su título liviano, su control si lo tiene y la rejilla de doce columnas (DashboardGrid), que en el celular es una.",
       "import": "import { DashboardGrid, DashboardSection } from \"@/components/blocks\"",
       "source": "src/components/blocks/DashboardSection.tsx",
       "status": "beta",
@@ -4342,7 +4342,7 @@
       "id": "data-list-block",
       "name": "DataListBlock",
       "group": "blocks",
-      "description": "Una lista de datos con todo lo que se le pide a una: buscador, configuración de columnas (orden, visibilidad y fijado), vista de tabla o de lista, filas por página o carga al bajar, selección múltiple y estado vacío. Quien lo usa declara qué se lista —filas, columnas y celdas— y no cómo se opera. Las preferencias se recuerdan por `tableId` entre sesiones.",
+      "description": "Una lista de datos con todo lo que se le pide a una. Trae buscador y configuración de columnas (orden, visibilidad y fijado). También vista de tabla o de lista, filas por página o carga al bajar, selección múltiple y estado vacío. Quien lo usa declara qué se lista —filas, columnas y celdas— y no cómo se opera. Las preferencias se recuerdan por `tableId` entre sesiones.",
       "import": "import { DataListBlock } from \"@/components/blocks\"",
       "source": "src/components/blocks/DataListBlock.tsx",
       "status": "stable",
@@ -4495,7 +4495,7 @@
           "name": "recordActions",
           "type": "RailActionSpec[]",
           "default": null,
-          "description": "Lo que se puede hacer con los registros, con el mismo modelo declarativo que la barra flotante: cada acción dice su `scope` (`single`, `bulk`) y se pintan las que apliquen. Dónde se pintan lo decide quien mira desde el panel."
+          "description": "Lo que se puede hacer con los registros, con el mismo modelo declarativo que la barra flotante. Cada acción dice su `scope` (`single`, `bulk`) y se pintan las que apliquen. Dónde se pintan lo decide quien mira desde el panel."
         },
         {
           "name": "onActionsPlacementChange",
@@ -4543,7 +4543,7 @@
           "name": "fit",
           "type": "boolean",
           "default": "false",
-          "description": "La tabla cabe en su marco y nunca pide scroll horizontal: las columnas con ancho en `headClassName` lo guardan, la que no lo declara se queda con el resto, y el texto que no cabe se corta con elipsis (el tooltip global lo enseña entero). Si el marco es más angosto que `fitMinWidth` y hay `renderListItem`, se lee como lista."
+          "description": "La tabla cabe en su marco y nunca pide scroll horizontal. Las columnas con ancho en `headClassName` lo guardan y la que no lo declara se queda con el resto. El texto que no cabe se corta con elipsis (el tooltip global lo enseña entero). Si el marco es más angosto que `fitMinWidth` y hay `renderListItem`, se lee como lista."
         },
         {
           "name": "fitMinWidth",
@@ -4603,15 +4603,15 @@
       "guidelines": {
         "do": [
           "La cabecera es igual en todas las listas: a la izquierda el título y, si hace falta, una descripción debajo (el total, un resumen); a la derecha, en la misma línea y en este orden, el buscador, las vistas (`views`), los filtros, las acciones y «Columnas». Todo de 32 px de alto.",
-          "Las pestañas que cambian lo que lista la tabla («Todos · Fijos · Variables», «Por hacer · Resultados») van en `views`, nunca encima de la tabla. Si cambian entre dos tablas distintas, las dos las llevan en su cabecera.",
+          "Las pestañas que cambian lo que lista la tabla van en `views`, nunca encima de la tabla. Por ejemplo, «Todos · Fijos · Variables» o «Por hacer · Resultados». Si cambian entre dos tablas distintas, las dos las llevan en su cabecera.",
           "Con filas marcadas la cabecera no se sustituye: conserva título y descripción, suma las acciones de lo marcado como iconos (el nombre, al pasar por encima; lo que no cabe tras «⋮») y «Ver seleccionados (N)», que ya dice cuántos hay, filtra la lista a lo marcado y se lee «Ver todos» puesto. Se apartan las vistas y las acciones propias de la lista.",
           "Con varios marcados solo salen las acciones que comparten todos (`sharedBy`): una que vale para unos y no para otros no se ofrece. Si no queda ninguna, la cabecera dice «Sin acciones en común».",
-          "Toda tabla con acciones de registro lleva su columna «Acciones», fija a la derecha: el «⋮» si son varias, la acción misma si es una sola.",
+          "Toda tabla con acciones de registro lleva su columna «Acciones», fija a la derecha. Lleva el «⋮» si son varias y la acción misma si es una sola.",
           "Dale un `tableId` estable y único por pantalla: es la llave de las preferencias de quien la usa.",
           "Declara `recordActions` una sola vez y pásaselas también a la barra: son la misma lista, y así los dos sitios se comportan igual.",
           "Escucha `onActionsPlacementChange`: si la pantalla monta la barra sin hacerlo, las acciones se ven dos veces.",
-          "Con `fit`, da ancho en `rem` a las columnas cortas (mide lo que pide su título con orden y filtro), deja sin ancho la principal y pon `truncate` en sus textos: así se reduce la más grande y nada empuja la tabla.",
-          "En la barra flotante, que la selección *sustituya* las acciones de la pantalla en vez de sumarse, y que las que solo valen para un registro se caigan en cuanto haya más de uno marcado.",
+          "Con `fit`, da ancho en `rem` a las columnas cortas: mide lo que pide su título con orden y filtro. Deja sin ancho la principal y pon `truncate` en sus textos. Así se reduce la más grande y nada empuja la tabla.",
+          "En la barra flotante, que la selección *sustituya* las acciones de la pantalla en vez de sumarse. Las que solo valen para un registro se caen en cuanto haya más de uno marcado.",
           "Pon `foot` solo donde sumar tenga sentido: un importe semanal y uno anual no se suman tal cual.",
           "Usa `renderDetail` para lo que compone la fila y cabe en unas líneas; para editar o ver mucho, un cajón.",
           "Filtra fuera lo que sea una decisión de la pantalla —una alerta, un periodo— y deja que el bloque se ocupe de la búsqueda.",
@@ -4681,7 +4681,7 @@
       "id": "detail-drawer",
       "name": "DetailDrawer",
       "group": "blocks",
-      "description": "El cajón que se abre al tocar una cifra o una gráfica: arriba el mismo número y lo que lo explica, después las personas o los casos en pestañas con su conteo y al pie un solo botón a la pantalla donde se trabaja. Lo que se abre desde una fila es otra página del mismo cajón.",
+      "description": "El cajón que se abre al tocar una cifra o una gráfica. Arriba va el mismo número y lo que lo explica. Después, las personas o los casos en pestañas con su conteo. Al pie, un solo botón a la pantalla donde se trabaja. Lo que se abre desde una fila es otra página del mismo cajón.",
       "import": "import { DetailDrawer, DetailHero, DetailTabs } from \"@/components/blocks\"",
       "source": "src/components/blocks/DetailDrawer.tsx",
       "status": "beta",
@@ -4714,7 +4714,7 @@
           "name": "description",
           "type": "string",
           "default": null,
-          "description": "De dónde sale: periodo, sede o campaña."
+          "description": "De dónde sale: periodo, sucursal o campaña."
         },
         {
           "name": "hero",
@@ -5286,7 +5286,7 @@
       "id": "module-shell",
       "name": "ModuleShell",
       "group": "blocks",
-      "description": "El marco de las pantallas de un módulo: las migas en la cabecera de la aplicación, el título con su línea, las acciones, una pestaña por pantalla y el aviso de quien no tiene permiso.",
+      "description": "El marco de las pantallas de un módulo. Pone las migas en la cabecera de la aplicación, el título con su línea y las acciones. Suma una pestaña por pantalla y el aviso de quien no tiene permiso.",
       "import": "import { ModuleShell } from \"@/components/blocks\"",
       "source": "src/components/blocks/ModuleShell.tsx",
       "status": "beta",
@@ -5596,7 +5596,7 @@
       "id": "settings-drawer",
       "name": "SettingsDrawer",
       "group": "blocks",
-      "description": "Configurar una pantalla sin salir de ella: un borrador repartido en pestañas, cada regla en su página y un solo guardado al pie que dice si falta guardar. SettingsIndex es la lista de reglas con lo que dice cada una hoy.",
+      "description": "Configurar una pantalla sin salir de ella. Un borrador repartido en pestañas, cada regla en su página y un solo guardado al pie, que dice si falta guardar. SettingsIndex es la lista de reglas con lo que dice cada una hoy.",
       "import": "import { SettingsDrawer, SettingsIndex } from \"@/components/blocks\"",
       "source": "src/components/blocks/SettingsDrawer.tsx",
       "status": "beta",
@@ -5787,7 +5787,7 @@
       "id": "task-panel",
       "name": "TaskPanel",
       "group": "blocks",
-      "description": "Hacer una cosa al lado de la página: una tarjeta que va diciendo cómo queda, unas preguntas y un solo botón fijo al pie que dice lo que va a pasar. TaskCard es lo mismo sin el panel.",
+      "description": "Hacer una cosa al lado de la página. Una tarjeta que va diciendo cómo queda, unas preguntas y un solo botón fijo al pie. Ese botón dice lo que va a pasar. TaskCard es lo mismo sin el panel.",
       "import": "import { TaskCard, TaskPanel } from \"@/components/blocks\"",
       "source": "src/components/blocks/TaskPanel.tsx",
       "status": "beta",
@@ -6510,7 +6510,7 @@
           "id": "full-header",
           "title": "Encabezado completo",
           "description": "Eyebrow, título, descripción, acciones, filtros y footer. El title también es el ariaLabel del gráfico.",
-          "code": "<ChartCard\n  meta=\"Adopción\"\n  title=\"Colaboradores activos por área\"\n  description=\"Usuarios con al menos una sesión en el periodo\"\n  option={option}\n  height={240}\n  actions={\n    <>\n      <Button variant=\"ghost\" size=\"icon-sm\" aria-label=\"Descargar\"><Download /></Button>\n      <Button variant=\"ghost\" size=\"icon-sm\" aria-label=\"Más opciones\"><EllipsisVertical /></Button>\n    </>\n  }\n  filters={\n    <Select defaultValue=\"q3\">\n      <SelectTrigger size=\"sm\" className=\"w-[160px]\"><SelectValue /></SelectTrigger>\n      <SelectContent>\n        <SelectItem value=\"q2\">Q2 2026</SelectItem>\n        <SelectItem value=\"q3\">Q3 2026</SelectItem>\n        <SelectItem value=\"ytd\">Año en curso</SelectItem>\n      </SelectContent>\n    </Select>\n  }\n  footer=\"Fuente: analítica de plataforma · actualizado hace 2 horas\"\n/>"
+          "code": "<ChartCard\n  meta=\"Adopción\"\n  title=\"Colaboradores activos por área\"\n  description=\"Clientes con al menos una visita en el periodo\"\n  option={option}\n  height={240}\n  actions={\n    <>\n      <Button variant=\"ghost\" size=\"icon-sm\" aria-label=\"Descargar\"><Download /></Button>\n      <Button variant=\"ghost\" size=\"icon-sm\" aria-label=\"Más opciones\"><EllipsisVertical /></Button>\n    </>\n  }\n  filters={\n    <Select defaultValue=\"q3\">\n      <SelectTrigger size=\"sm\" className=\"w-[160px]\"><SelectValue /></SelectTrigger>\n      <SelectContent>\n        <SelectItem value=\"q2\">Q2 2026</SelectItem>\n        <SelectItem value=\"q3\">Q3 2026</SelectItem>\n        <SelectItem value=\"ytd\">Año en curso</SelectItem>\n      </SelectContent>\n    </Select>\n  }\n  footer=\"Fuente: analítica de plataforma · actualizado hace 2 horas\"\n/>"
         },
         {
           "id": "states",
@@ -6883,7 +6883,7 @@
           "Úsalo para un reparto de dos a cinco partes; a partir de seis, la leyenda deja de caber al lado y el anillo deja de leerse.",
           "Da tono a las porciones que son estados (positivo, aviso, negativo) y déjalo vacío cuando solo son «otra parte».",
           "Pasa `center` cuando el total tiene otra unidad o nombre que la suma: 303 clientes sobre 369 citas.",
-          "Formatea el valor con la misma función que el resto del tablero, para que «US$ 14.641» se escriba igual en la tarjeta y en la leyenda."
+          "Formatea el valor con la misma función que el resto del tablero. Así «US$ 14.641» se escribe igual en la tarjeta y en la leyenda."
         ],
         "dont": [
           "No lo uses para analizar una distribución con etiquetas sobre las porciones: para eso está `DonutChart`.",
@@ -7292,7 +7292,7 @@
       "id": "heatmap-chart",
       "name": "HeatmapChart",
       "group": "charts",
-      "description": "Preset de mapa de calor sobre ChartCard para cruzar dos dimensiones: día por franja horaria, equipo por competencia. La escala de cinco niveles va de --color-positive a --color-negative y se resuelve de los tokens al construir la option, por lo que en esta docs se remonta al cambiar de tema.",
+      "description": "Preset de mapa de calor sobre ChartCard para cruzar dos dimensiones. Por ejemplo, día por franja horaria o equipo por competencia. La escala de cinco niveles va de --color-positive a --color-negative. Se resuelve de los tokens al construir la option, así que en esta doc se remonta al cambiar de tema.",
       "import": "import { HeatmapChart } from \"@/components/charts\"",
       "source": "src/components/charts/HeatmapChart.tsx",
       "status": "stable",
@@ -8025,7 +8025,7 @@
           "id": "with-summary",
           "title": "Con resumen accesible y footer",
           "description": "El summary describe la tendencia en una frase; el footer indica la fuente y la fecha de corte.",
-          "code": "<LineChart\n  title=\"Usuarios activos mensuales\"\n  data={usuariosActivos}\n  seriesName=\"Usuarios activos\"\n  height={240}\n  summary=\"Los usuarios activos crecieron de 1.180 en enero a 1.920 en diciembre, un 63 % más.\"\n  footer=\"Fuente: analítica de plataforma · actualizado cada 24 horas\"\n/>"
+          "code": "<LineChart\n  title=\"Usuarios activos mensuales\"\n  data={usuariosActivos}\n  seriesName=\"Usuarios activos\"\n  height={240}\n  summary=\"Los clientes activos crecieron de 1.180 en enero a 1.920 en diciembre, un 63 % más.\"\n  footer=\"Fuente: analítica de plataforma · actualizado cada 24 horas\"\n/>"
         },
         {
           "id": "error",
@@ -8042,7 +8042,7 @@
       "id": "metric-card",
       "name": "MetricCard",
       "group": "charts",
-      "description": "La tarjeta de la que se hace una fila de indicadores: acento vertical del tono junto al título, icono en chip, número grande y neutro, píldora de variación al lado, pie de contexto y un gráfico pequeño —junto al número o a sangre por el borde inferior—. El color se gasta solo donde significa algo, así que cuatro tarjetas seguidas se leen tranquilas. Exporta también DeltaPill, que calcula sola su flecha y su tono con un umbral de medio punto.",
+      "description": "La tarjeta con la que se arma una fila de indicadores. Lleva acento vertical del tono junto al título, icono en chip, número grande y neutro y píldora de variación al lado. Abajo van un pie de contexto y un gráfico pequeño, junto al número o a sangre por el borde inferior. El color se gasta solo donde significa algo, así que cuatro tarjetas seguidas se leen tranquilas. Exporta también DeltaPill, que calcula sola su flecha y su tono con un umbral de medio punto.",
       "import": "import { MetricCard, DeltaPill } from \"@/components/charts\"",
       "source": "src/components/charts/MetricCard.tsx",
       "status": "stable",
@@ -8154,7 +8154,7 @@
         "do": [
           "Formatea el valor antes de pasarlo: «72 %», «5,1 h», «1.740». La tarjeta solo formatea si le llega un número pelado.",
           "Elige el tono por lo que significa el dato hoy, no por lo que mide: la misma métrica pasa de positive a warning cuando baja.",
-          "Da a cada escala su gráfico: anillo para un reparto sobre el total, línea a sangre para una serie en el tiempo, medidor para un 0–100 por zonas.",
+          "Da a cada escala su gráfico. Anillo para un reparto sobre el total, línea a sangre para una serie en el tiempo y medidor para un 0–100 por zonas.",
           "Usa `deltaTone` en las métricas invertidas (rotación, incidencias, bajas) para que el verde no premie una mala noticia.",
           "Mantén el mismo `chartPlacement` en toda una fila; mezclar `side` y `bottom` descuadra las alturas."
         ],
@@ -8176,7 +8176,7 @@
         {
           "id": "pulso",
           "title": "Pulso de tres lecturas",
-          "description": "Cada escala pide su gráfico: un reparto sobre el total va en anillo, algo que se sigue de un ciclo al siguiente va en línea a sangre por el borde inferior, y un 0–100 por zonas va en medidor. La misma tarjeta las tres veces, así que la fila se lee como un solo objeto.",
+          "description": "Cada escala pide su gráfico. Un reparto sobre el total va en anillo y un 0–100 por zonas, en medidor. Lo que se sigue de un ciclo al siguiente va en línea a sangre por el borde inferior. La misma tarjeta las tres veces, así que la fila se lee como un solo objeto.",
           "code": "const cumplimientoPorCiclo = [\n  { label: \"2024-T1\", value: 64 },\n  { label: \"2024-T2\", value: 66 },\n  { label: \"2024-T3\", value: 63 },\n  { label: \"2024-T4\", value: 69 },\n  { label: \"2025-T1\", value: 70 },\n  { label: \"2025-T2\", value: 72 },\n];\n\n// El anillo y el medidor son opciones de EChart (`type: \"pie\"` y\n// `type: \"gauge\"`), no presets: la tarjeta solo pide un nodo.\n<div className=\"grid gap-4 sm:grid-cols-3\">\n  <MetricCard\n    label=\"Avance promedio\"\n    value=\"72 %\"\n    delta={3.2}\n    deltaLabel=\"+3,2 pp\"\n    caption=\"Sobre 8 ciclos iniciados\"\n    hint=\"Promedio del avance de las personas de cada ciclo ya iniciado.\"\n    tone=\"positive\"\n    icon=\"analytics\"\n    chart={<MetricRing value={72} label=\"72%\" />}\n  />\n  <MetricCard\n    label=\"Objetivos cumplidos\"\n    value=\"72 %\"\n    delta={2}\n    deltaLabel=\"+2 pp\"\n    caption=\"Últimos 6 ciclos por fecha de cierre\"\n    tone=\"brand\"\n    icon=\"award\"\n    chartPlacement=\"bottom\"\n    chart={<SparklineChart data={cumplimientoPorCiclo} height={44} />}\n  />\n  <MetricCard\n    label=\"Personas reportando\"\n    value=\"63 %\"\n    delta={-4.1}\n    deltaLabel=\"-4,1 pp\"\n    caption=\"De 1.740 personas del ciclo\"\n    hint=\"El dial va de 0 a 100 %: riesgo bajo 50, en camino de 50 a 79 y en meta desde 80.\"\n    tone=\"warning\"\n    icon=\"users\"\n    chart={<MetricDial value={63} />}\n  />\n</div>"
         },
         {
@@ -8188,13 +8188,13 @@
         {
           "id": "metrica-invertida",
           "title": "Métricas invertidas y sin dato",
-          "description": "En una rotación que sube, el signo miente: `deltaTone` separa «hacia dónde se movió» de «si eso es bueno». Y cuando todavía no hay nada que medir, la tarjeta baja a neutro con una raya en lugar del número, sin píldora y sin gráfico — nunca un cero que se lee como un dato real.",
+          "description": "En una rotación que sube, el signo miente: `deltaTone` separa «hacia dónde se movió» de «si eso es bueno». Cuando todavía no hay nada que medir, la tarjeta baja a neutro con una raya en lugar del número. No lleva píldora ni gráfico: nunca un cero que se lee como un dato real.",
           "code": "<div className=\"grid gap-4 sm:grid-cols-2\">\n  <MetricCard label=\"Rotación voluntaria\" value=\"4,8 %\" delta={1.7} deltaLabel=\"+1,7 pp\" deltaTone=\"negative\" caption=\"Acumulado del trimestre\" tone=\"negative\" icon=\"users\" />\n  <MetricCard label=\"Satisfacción del ciclo\" value={<span className=\"text-text-muted\">—</span>} caption=\"Sin ciclos cerrados todavía\" tone=\"neutral\" icon=\"survey\" />\n</div>"
         },
         {
           "id": "delta-pill",
           "title": "DeltaPill por su cuenta",
-          "description": "La píldora vale en una tabla o en una cabecera, no solo dentro de la tarjeta. Resuelve sola la flecha y el tono, y cualquier variación de menos de medio punto sale plana y en gris: un +0,2 pp de ruido no merece pintarse de verde.",
+          "description": "La píldora vale en una tabla o en una cabecera, no solo dentro de la tarjeta. Resuelve sola la flecha y el tono. Una variación de menos de medio punto sale plana y en gris: un +0,2 pp de ruido no merece pintarse de verde.",
           "code": "<div className=\"flex flex-wrap items-center gap-3\">\n  <DeltaPill value={3.2} label=\"+3,2 pp\" />\n  <DeltaPill value={-2.4} label=\"-2,4 pp\" />\n  <DeltaPill value={0.2} label=\"Sin variación relevante\" />\n  <DeltaPill value={1.7} tone=\"negative\" label=\"+1,7 pp\" />\n  <DeltaPill value={8.5} size=\"md\" label=\"+8,5 %\" />\n  <DeltaPill value={8.5} size=\"xs\" showIcon={false} label=\"+8,5 %\" />\n</div>"
         }
       ],
@@ -8206,7 +8206,7 @@
       "id": "segment-donut",
       "name": "SegmentDonut",
       "group": "charts",
-      "description": "Un anillo partido en porciones con el color que diga quien lo usa, en SVG: sigue al tema y admite `color-mix` y la escala dorada (`goldCss`), que el canvas de CompositionDonut no entiende. Es la parte visual de un reparto cuya leyenda pone la pantalla: comparten la porción destacada (`focusId`) y el centro lleva lo que se le pase.",
+      "description": "Un anillo en SVG partido en porciones, con el color que diga quien lo usa. Sigue al tema y admite `color-mix` y la escala dorada (`goldCss`), que el canvas de CompositionDonut no entiende. Es la parte visual de un reparto cuya leyenda pone la pantalla. Comparten la porción destacada (`focusId`) y el centro lleva lo que se le pase.",
       "import": "import { SegmentDonut } from \"@/components/charts\"",
       "source": "src/components/charts/SegmentDonut.tsx",
       "status": "beta",
@@ -8299,7 +8299,7 @@
       "id": "sparkline-chart",
       "name": "SparklineChart",
       "group": "charts",
-      "description": "Línea ultracompacta sin ejes, leyenda ni cuadrícula, pensada para acompañar un número: dentro de un KpiCard, en una celda de tabla o al lado de un texto. Nunca es la única fuente de información y, en esta docs, se remonta al cambiar de tema para tomar el color de --color-brand.",
+      "description": "Línea ultracompacta sin ejes, leyenda ni cuadrícula, pensada para acompañar un número. Va dentro de un KpiCard, en una celda de tabla o al lado de un texto. Nunca es la única fuente de información y, en esta docs, se remonta al cambiar de tema para tomar el color de --color-brand.",
       "import": "import { SparklineChart } from \"@/components/charts\"",
       "source": "src/components/charts/SparklineChart.tsx",
       "status": "stable",
@@ -8530,7 +8530,7 @@
       "guidelines": {
         "do": [
           "Envuelve el contenedor principal de la vista o marco de trabajo que se desea revisar.",
-          "Asegúrate de que el contenedor tenga dimensiones definidas relativas para calcular correctamente los porcentajes."
+          "Da al contenedor un tamaño definido: los porcentajes se calculan sobre él."
         ],
         "dont": [
           "No bloquees eventos de puntero esenciales si la persona está en modo navegar ('browse')."
@@ -8664,7 +8664,7 @@
       "id": "journey-loop",
       "name": "JourneyLoop",
       "group": "data-display",
-      "description": "Un recorrido con vuelta en un solo dibujo: arriba el camino de etapas (con qué parte pasa a la siguiente) y abajo el ciclo de quien se sale y regresa —se aleja, se pierde, vuelve—. Para el camino del cliente en Retención, la ficha o la vista del barbero. En pantallas angostas cuenta lo mismo en dos listas.",
+      "description": "Un recorrido con vuelta en un solo dibujo. Arriba va el camino de etapas (con qué parte pasa a la siguiente). Abajo, el ciclo de quien se sale y regresa —se aleja, se pierde, vuelve—. Para el camino del cliente en Retención, la ficha o la vista del barbero. En pantallas angostas cuenta lo mismo en dos listas.",
       "import": "import { JourneyLoop } from \"@/components/data-display/JourneyLoop\"",
       "source": "src/components/data-display/JourneyLoop.tsx",
       "status": "beta",
@@ -8775,7 +8775,7 @@
       "id": "kanban",
       "name": "Kanban",
       "group": "data-display",
-      "description": "Tablero de columnas con tarjetas que cambian de etapa arrastrando: el pipeline de una vacante (Nuevos → En revisión → Entrevista → Oferta), o cualquier flujo por estados. Es controlado —`onItemMove` decide el nuevo orden— y comparte el motor de arrastre con `Sortable`, incluido el movimiento por teclado entre columnas.",
+      "description": "Tablero de columnas con tarjetas que cambian de etapa arrastrando. Sirve para el pipeline de una vacante (Nuevos → En revisión → Entrevista → Oferta) o cualquier flujo por estados. Es controlado —`onItemMove` decide el nuevo orden— y comparte el motor de arrastre con `Sortable`, incluido el movimiento por teclado entre columnas.",
       "import": "import { Kanban } from \"@/components/data-display/Kanban\"",
       "source": "src/components/data-display/Kanban.tsx",
       "status": "stable",
@@ -9095,7 +9095,7 @@
         {
           "id": "actions",
           "title": "Con acciones y estado",
-          "description": "Los botones de `actions` se renderizan fuera del enlace estirado, así la fila navega y los iconos actúan sin conflicto. `meta` admite cualquier nodo, aquí un StatusBadge.",
+          "description": "Los botones de `actions` se renderizan fuera del enlace estirado: la fila navega y los iconos actúan cada uno por su lado. `meta` admite cualquier nodo, aquí un StatusBadge.",
           "code": "<ListItem\n  href=\"#/candidatos/ana-morales\"\n  leading={<Avatar><AvatarFallback>AM</AvatarFallback></Avatar>}\n  title=\"Ana Morales\"\n  description=\"Diseñadora de producto\"\n  meta={<StatusBadge status=\"active\" label=\"En proceso\" />}\n  actions={\n    <>\n      <Button variant=\"ghost\" size=\"icon-xs\" aria-label=\"Editar\"><Pencil /></Button>\n      <Button variant=\"ghost\" size=\"icon-xs\" aria-label=\"Más opciones\"><EllipsisVertical /></Button>\n    </>\n  }\n/>"
         },
         {
@@ -9113,7 +9113,7 @@
         {
           "id": "inside-shell",
           "title": "Como cuerpo de un marco",
-          "description": "En la vista de lista de una tabla las filas ocupan todo el ancho y el marco se descarga: sin fondo ni borde bajo la cabecera. Cada fila conserva su borde —es lo que la separa de la siguiente— y el grupo no pone padding lateral, así las tarjetas llegan de lado a lado.",
+          "description": "En la vista de lista de una tabla las filas ocupan todo el ancho. El marco se descarga: sin fondo ni borde bajo la cabecera. Cada fila conserva su borde, que la separa de la siguiente. El grupo no pone padding lateral, así las tarjetas llegan de lado a lado.",
           "code": "<TableShell title=\"Lista de procesos\" surface=\"header\">\n  <ListItemGroup className=\"py-2\">\n    <ListItem title=\"Plan trimestral 2026\" description=\"Trimestre · 3 elementos\" meta=\"7%\" onClick={…} />\n    <ListItem title=\"Seguimiento mensual 2026\" description=\"Año · 10 elementos\" meta=\"30%\" onClick={…} />\n  </ListItemGroup>\n</TableShell>"
         }
       ],
@@ -9201,7 +9201,7 @@
         "do": [
           "Úsalo para totales pequeños y contables (hasta ~20): visitas, sesiones, pasos.",
           "Pon el conteo en el centro y di en el `aria-label` qué avanza.",
-          "Usa `pending` para enseñar lo que aporta la acción que el usuario está por confirmar."
+          "Usa `pending` para enseñar lo que aporta la acción que falta confirmar."
         ],
         "dont": [
           "No lo pongas sin texto al lado ni `aria-label`: un anillo solo no dice de qué es."
@@ -9239,7 +9239,7 @@
       "id": "row-actions-menu",
       "name": "RowActionsMenu",
       "group": "data-display",
-      "description": "El botón de acciones de una fila: lo que se puede hacer con ese registro sin pasar por marcarlo. Va en la columna «Acciones» de toda tabla de DataListBlock con acciones de registro, con casillas o sin ellas: el «⋮» si hay varias acciones, la acción misma si es una sola.",
+      "description": "El botón de acciones de una fila: lo que se puede hacer con ese registro sin pasar por marcarlo. Va en la columna «Acciones» de toda tabla de DataListBlock con acciones de registro, con casillas o sin ellas. Es el «⋮» si hay varias acciones, o la acción misma si es una sola.",
       "import": "import { RowActionsMenu } from \"@/components/data-display\"",
       "source": "src/components/data-display/RowActionsMenu.tsx",
       "status": "stable",
@@ -9319,14 +9319,14 @@
         {
           "id": "basic",
           "title": "Una fila, sus acciones",
-          "description": "El botón nombra la fila que opera —«Acciones de Plan trimestral 2026»— en vez de ser un «⋮» anónimo repetido en cada línea, que con un lector de pantalla no dice nada.",
+          "description": "El botón nombra la fila que opera: «Acciones de Plan trimestral 2026». Un «⋮» anónimo repetido en cada línea no le dice nada a un lector de pantalla.",
           "code": "<RowActionsMenu rowLabel={row.name} actions={acciones} />"
         },
         {
           "id": "blocked",
           "title": "Lo que no se puede ahora",
           "description": "Con `blockedReason` la acción se queda a la vista y apagada, con el motivo en el título. Esconderla deja preguntándose si existe; explicarla contesta.",
-          "code": "{ id: \"delete\", label: \"Eliminar\", tone: \"danger\",\n  blockedReason: \"Un proceso en curso no se puede eliminar.\" }"
+          "code": "{ id: \"delete\", label: \"Eliminar\", tone: \"danger\",\n  blockedReason: \"Un proceso en curso no se puede borrar.\" }"
         },
         {
           "id": "single",
@@ -9343,7 +9343,7 @@
       "id": "row-context-menu",
       "name": "RowContextMenu",
       "group": "data-display",
-      "description": "El clic derecho sobre un registro —una fila de tabla, una tarjeta de la agenda—: el mismo menú de acciones que el botón «⋮», sin tener que apuntarle. Lo destructivo va al final y separado, y lo bloqueado sale apagado con su motivo. Es un atajo: lo que ofrece tiene que existir también a la vista.",
+      "description": "El clic derecho sobre un registro, sea una fila de tabla o una tarjeta de la agenda. Abre el mismo menú de acciones que el botón «⋮», sin tener que apuntarle. Lo destructivo va al final y separado, y lo bloqueado sale apagado con su motivo. Es un atajo: lo que ofrece tiene que existir también a la vista.",
       "import": "import { RowContextMenu } from \"@/components/data-display\"",
       "source": "src/components/data-display/RowContextMenu.tsx",
       "status": "stable",
@@ -9414,7 +9414,7 @@
         {
           "id": "basic",
           "title": "Clic derecho en una fila",
-          "description": "Haz clic derecho en cualquier fila: sale el nombre de la fila arriba y sus acciones, con «Eliminar» separado al final. El botón «⋮» sigue ahí para táctil y teclado.",
+          "description": "Haz clic derecho en cualquier fila: sale el nombre de la fila arriba y sus acciones, con «Borrar» separado al final. El botón «⋮» sigue ahí para táctil y teclado.",
           "code": "<RowContextMenu rowLabel={row.name} actions={acciones}>\n  <TableRow>…</TableRow>\n</RowContextMenu>"
         },
         {
@@ -9432,7 +9432,7 @@
       "id": "sortable",
       "name": "Sortable",
       "group": "data-display",
-      "description": "Lista que se reordena arrastrando: las lecciones de un plan de formación, las preguntas de una encuesta, los pasos de un proceso. El arrastre con ratón y el teclado (Espacio levanta, flechas mueve, Espacio suelta, Escape cancela) comparten el mismo motor, y cada cambio se anuncia en una región `aria-live`.",
+      "description": "Lista que se reordena arrastrando: las lecciones de un plan de formación, las preguntas de una encuesta, los pasos de un proceso. El ratón y el teclado (Espacio levanta, flechas mueve, Espacio suelta, Escape cancela) comparten el mismo motor. Cada cambio se anuncia en una región `aria-live`.",
       "import": "import { Sortable, SortableItem } from \"@/components/data-display/Sortable\"",
       "source": "src/components/data-display/Sortable.tsx",
       "status": "stable",
@@ -9571,7 +9571,7 @@
         {
           "id": "compound",
           "title": "Composición con SortableItem",
-          "description": "Alternativa a `renderItem`: compón los hijos tú mismo con `SortableItem`, en el mismo orden que `items`, cuando el contenido de cada fila varía demasiado para una sola función.",
+          "description": "Alternativa a `renderItem`: compón los hijos tú mismo con `SortableItem`, en el mismo orden que `items`. Sirve cuando el contenido de cada fila varía demasiado para una sola función.",
           "code": "<Sortable items={items} getId={(item) => item.id} onReorder={setItems}>\n  {items.map((item) => (\n    <SortableItem key={item.id} id={item.id}>\n      <span>{item.label}</span>\n      <span>{item.duration}</span>\n    </SortableItem>\n  ))}\n</Sortable>"
         }
       ],
@@ -9760,7 +9760,7 @@
       },
       "guidelines": {
         "do": [
-          "Úsalo donde el estado cambia delante del usuario: envíos, sincronizaciones, procesos.",
+          "Úsalo donde el estado cambia a la vista: envíos, sincronizaciones, procesos.",
           "Pasa `labels` con el vocabulario del dominio (Enviada, Rechazada…)."
         ],
         "dont": [
@@ -9799,7 +9799,7 @@
       "id": "table-config",
       "name": "Tabla configurable",
       "group": "data-display",
-      "description": "El kit para que una tabla recuerde cómo quiere verla cada persona: qué columnas, en qué orden, cuáles quedan fijadas al desplazar de lado y si las filas llegan por scroll o por páginas. Las columnas se declaran una sola vez (`TableColumnSpec[]`) y de esa lista salen el encabezado, las celdas y el panel de «Configurar». La preferencia vive en `localStorage` por tabla, no en la URL.",
+      "description": "El kit para que una tabla recuerde cómo quiere verla cada persona. Guarda qué columnas, en qué orden, cuáles quedan fijadas al desplazar de lado y si las filas llegan por scroll o por páginas. Las columnas se declaran una sola vez (`TableColumnSpec[]`) y de esa lista salen el encabezado, las celdas y el panel de «Configurar». La preferencia vive en `localStorage` por tabla, no en la URL.",
       "import": "import { useTableConfig, TableConfigButton, ConfigurableHeaderCells, ConfigurableRowCells, useColumnDrag, useLazyRows, LazyRowsSentinel, LazyRowsSummary, TableBleedBox } from \"@/components/data-display/table-config\"",
       "source": "src/components/data-display/table-config/",
       "status": "stable",
@@ -9874,7 +9874,7 @@
           "name": "config.actions",
           "type": "\"rail\" | \"inline\"",
           "default": "\"rail\"",
-          "description": "Dónde vive lo que se puede hacer. `rail` lo concentra todo en la barra flotante —las de la pantalla sin selección, las de los registros en cuanto se marca algo, sustituyéndolas— y deja la cabecera de la pantalla sin botones. `inline` las devuelve al layout: arriba las de la pantalla, y en la cabecera de la lista las de lo marcado."
+          "description": "Dónde vive lo que se puede hacer. `rail` lo concentra todo en la barra flotante y deja la cabecera de la pantalla sin botones. Sin selección muestra las de la pantalla; en cuanto se marca algo, las de los registros las sustituyen. `inline` las devuelve al layout: arriba las de la pantalla, y en la cabecera de la lista las de lo marcado."
         },
         {
           "name": "config.setActions",
@@ -9886,7 +9886,7 @@
           "name": "config.rowControl",
           "type": "\"checkbox\" | \"menu\"",
           "default": "\"checkbox\"",
-          "description": "Cómo se actúa sobre un registro. `checkbox` es el modelo de lote: se marcan filas —con su casilla o picando en la fila— y las acciones operan sobre lo marcado. `menu` quita las casillas y le da a cada fila su botón de acciones: se actúa sobre una sola, sin pasar por seleccionar, y no hay acciones en lote."
+          "description": "Cómo se actúa sobre un registro. `checkbox` es el modelo de lote: se marcan filas, con su casilla o picando en la fila. Las acciones operan sobre lo marcado. `menu` quita las casillas y le da a cada fila su botón de acciones. Se actúa sobre una sola, sin pasar por seleccionar, y no hay acciones en lote."
         },
         {
           "name": "config.setRowControl",
@@ -10005,7 +10005,7 @@
       "id": "table-header-controls",
       "name": "TableHeaderControls",
       "group": "data-display",
-      "description": "Los controles que viven en los encabezados de toda tabla seleccionable: el menú de selección masiva, el encabezado que ordena y filtra por valores, y el que solo ordena. Una sola copia para que la lista de encuestas y la de participación se comporten igual.",
+      "description": "Los controles que viven en los encabezados de toda tabla seleccionable. Son el menú de selección masiva, el encabezado que ordena y filtra por valores, y el que solo ordena. Una sola copia para que la lista de encuestas y la de participación se comporten igual.",
       "import": "import { SelectionHeaderMenu, FilterSortHeader, SortOnlyHeader } from \"@/components/data-display/TableHeaderControls\"",
       "source": "src/components/data-display/TableHeaderControls.tsx",
       "status": "stable",
@@ -10247,7 +10247,7 @@
           "name": "surface",
           "type": "\"card\" | \"header\"",
           "default": "\"card\"",
-          "description": "Dónde pinta superficie el marco. `header` la deja solo en la barra de título y descarga el cuerpo, para cuando las filas ya se sostienen solas —una lista a sangre— y una segunda superficie sería una caja dentro de otra."
+          "description": "Dónde pinta superficie el marco. `header` la deja solo en la barra de título y descarga el cuerpo. Sirve cuando las filas ya se sostienen solas —una lista a sangre— y una segunda superficie sería una caja dentro de otra."
         },
         {
           "name": "footer",
@@ -10307,7 +10307,7 @@
           "Calcula `empty` desde los datos ya filtrados, no desde la carga inicial.",
           "Pon en `actions` solo lo que actúa sobre toda la tabla: exportar, crear, buscar.",
           "Manda la paginación a `footer`: pertenece a la lista, así que va dentro de su marco.",
-          "Deja que la tabla vaya a sangre: el marco ya pone el borde y el texto de la primera columna se alinea solo con el título.",
+          "Deja que la tabla vaya a sangre. El marco ya pone el borde y el texto de la primera columna se alinea solo con el título.",
           "Escribe la `description` corta: va siempre en una línea y lo que no cabe se corta con «…» (entera en el `title`)."
         ],
         "dont": [
@@ -10435,7 +10435,7 @@
       "id": "timeline",
       "name": "Timeline",
       "group": "data-display",
-      "description": "Línea de tiempo de eventos: un punto o icono de 24px sobre una línea vertical continua, con título, hora y una descripción o cuerpo opcional. Úsala para historiales (de un candidato, de una solicitud) y registros de actividad.",
+      "description": "Línea de tiempo de eventos: un punto o icono de 24px sobre una línea vertical continua, con título, hora y una descripción o cuerpo opcional. Úsala para historiales (de un candidato, de un trámite) y registros de actividad.",
       "import": "import { Timeline, TimelineItem } from \"@/components/data-display/Timeline\"",
       "source": "src/components/data-display/Timeline.tsx",
       "status": "stable",
@@ -10548,7 +10548,7 @@
           "id": "with-body",
           "title": "Con cuerpo enriquecido",
           "description": "El `children` va bajo la descripción: badges, adjuntos o un resumen del cambio.",
-          "code": "<TimelineItem icon={<FileText />} title=\"Plan de formación actualizado\" time=\"hace 2 h\" description=\"Se añadieron 3 cursos al itinerario de liderazgo.\">\n  <div className=\"flex flex-wrap gap-1.5\">\n    <Badge variant=\"secondary\">Feedback efectivo</Badge>\n    <Badge variant=\"secondary\">Delegación</Badge>\n    <Badge variant=\"secondary\">1:1 que funcionan</Badge>\n  </div>\n</TimelineItem>"
+          "code": "<TimelineItem icon={<FileText />} title=\"Plan de formación actualizado\" time=\"hace 2 h\" description=\"Se añadieron 3 cursos al itinerario de liderazgo.\">\n  <div className=\"flex flex-wrap gap-1.5\">\n    <Badge variant=\"secondary\">Conversaciones claras</Badge>\n    <Badge variant=\"secondary\">Delegación</Badge>\n    <Badge variant=\"secondary\">1:1 que funcionan</Badge>\n  </div>\n</TimelineItem>"
         }
       ],
       "recipes": [],
@@ -10852,7 +10852,7 @@
           "name": "value",
           "type": "Date | null",
           "default": null,
-          "description": "Fecha seleccionada. Las fechas inválidas o fuera de rango se muestran como vacías."
+          "description": "Fecha seleccionada. Una fecha que no existe o fuera de rango se muestra vacía."
         },
         {
           "name": "onChange",
@@ -11078,7 +11078,7 @@
       "guidelines": {
         "do": [
           "Úsalo en filtros donde el rango cabe en un solo campo compacto.",
-          "Pon los atajos del periodo dentro, con `presets`: un solo filtro para lo rápido y lo personalizado, en vez de una tira de botones al lado.",
+          "Pon los atajos del periodo dentro, con `presets`. Un solo filtro sirve para lo rápido y lo personalizado, en vez de una tira de botones al lado.",
           "Muestra el rango resultante en la cabecera del informe con `formatDateRange`."
         ],
         "dont": [
@@ -11097,7 +11097,7 @@
         {
           "id": "presets",
           "title": "Atajos dentro del mismo filtro",
-          "description": "Lo rápido (el último mes, el trimestre…) y las fechas a mano en un solo control: los atajos van a la izquierda del calendario y el botón dice el que está puesto.",
+          "description": "Lo rápido (el último mes, el trimestre…) y las fechas a mano en un solo control. Los atajos van a la izquierda del calendario y el botón dice el que está puesto.",
           "code": "<DateRangePicker\n  value={range}\n  onChange={(next) => { setRange(next); setPreset(null) }}\n  presets={[{ id: \"1\", label: \"1 mes\" }, { id: \"3\", label: \"Trimestre\" }, { id: \"12\", label: \"12 meses\" }]}\n  preset={preset}\n  onPresetChange={(id) => { setPreset(id); setRange(undefined) }}\n  presetsLabel=\"Periodo\"\n/>"
         },
         {
@@ -11397,8 +11397,8 @@
       "choose": null,
       "guidelines": {
         "do": [
-          "Usa el tono para decir qué es cada cosa: `primary` para sesiones, `positive` para lo confirmado, `warning` y `negative` para cierres que se acercan o vencen.",
-          "Pasa `onSlotClick` cuando el usuario pueda crear algo: el hueco vacío es el sitio natural para empezar.",
+          "Usa el tono para decir qué es cada cosa. `primary` para sesiones, `positive` para lo confirmado, `warning` y `negative` para cierres que se acercan o vencen.",
+          "Pasa `onSlotClick` cuando se pueda crear algo: el hueco vacío es el sitio natural para empezar.",
           "Recorta la franja con `dayStart` y `dayEnd` a la jornada real; catorce horas vacías no informan de nada.",
           "Fija `now` y las fechas de ejemplo en pruebas y documentación para que el resultado no dependa del día."
         ],
@@ -11425,7 +11425,7 @@
         {
           "id": "week-interviews",
           "title": "Semana de entrevistas de una vacante",
-          "description": "Con `dayStart` y `dayEnd` la franja se recorta a la jornada real. Dos entrevistas a la misma hora se reparten el ancho de la columna, y la línea roja marca «ahora» si hoy cae dentro de la semana.",
+          "description": "Con `dayStart` y `dayEnd` la franja se recorta a la jornada real. Dos entrevistas a la misma hora se reparten el ancho de la columna. La línea roja marca «ahora» si hoy cae dentro de la semana.",
           "code": "<EventCalendar\n  events={entrevistas}\n  defaultView=\"week\"\n  defaultDate={new Date(2026, 8, 15)}\n  dayStart={8}\n  dayEnd={18}\n/>"
         },
         {
@@ -11437,7 +11437,7 @@
         {
           "id": "empty",
           "title": "Periodo sin nada agendado",
-          "description": "Cuando el periodo visible no tiene eventos, el calendario cede el sitio al `EmptyState` del sistema y deja la cabecera para cambiar de mes o de vista.",
+          "description": "Cuando el periodo visible no tiene eventos, el calendario cede el sitio al `EmptyState` del sistema. La cabecera se queda para cambiar de mes o de vista.",
           "code": "<EventCalendar events={[]} defaultDate={new Date(2026, 8, 15)} />"
         }
       ],
@@ -11564,7 +11564,7 @@
       "id": "period-navigator",
       "name": "PeriodNavigator",
       "group": "date",
-      "description": "La barra de tiempo de un tablero: el grano (día, semana, mes), el periodo que se está mirando y las flechas para moverlo. Cambiar de grano conserva la fecha ancla, el rótulo sale de Intl con el idioma que se le pase y el salto adelante se frena en hoy. Trae en periodRange las utilidades que calculan el rango y el periodo anterior, para que la consulta y la barra digan lo mismo.",
+      "description": "La barra de tiempo de un tablero: el grano (día, semana, mes), el periodo que se está mirando y las flechas para moverlo. Cambiar de grano conserva la fecha ancla. El rótulo sale de Intl con el idioma que se le pase y el salto adelante se frena en hoy. Trae en periodRange las utilidades que calculan el rango y el periodo anterior, para que la consulta y la barra digan lo mismo.",
       "import": "import { PeriodNavigator, periodRange, previousPeriodRange } from \"@/components/date\"",
       "source": "src/components/date/PeriodNavigator.tsx",
       "status": "stable",
@@ -11640,7 +11640,7 @@
         {
           "id": "consulta",
           "title": "De la barra a la consulta",
-          "description": "`periodRange(date, granularity)` devuelve el rango que la barra está enseñando y `previousPeriodRange` el de comparar. La pantalla guarda solo la fecha ancla y el grano (en la URL) y deriva el resto: así el backend, la píldora de variación y el rótulo hablan del mismo periodo.",
+          "description": "`periodRange(date, granularity)` devuelve el rango que la barra está enseñando y `previousPeriodRange` el de comparar. La pantalla guarda solo la fecha ancla y el grano (en la URL) y deriva el resto. Así el backend, la píldora de variación y el rótulo hablan del mismo periodo.",
           "code": "const { from, to } = periodRange(date, granularity);\nconst previous = previousPeriodRange(date, granularity);\n// GET /metrics/business?granularity=week&date=2026-09-28\n\n<PeriodNavigator granularity={granularity} onGranularityChange={setGranularity} date={date} onDateChange={setDate} labels={labels} />"
         },
         {
@@ -12230,7 +12230,7 @@
       ],
       "choose": {
         "when": [
-          "Poner una hora cualquiera: cuándo abre la sede, cuándo entra alguien, cuándo empieza un bloqueo."
+          "Poner una hora cualquiera: cuándo abre la sucursal, cuándo entra alguien, cuándo empieza un bloqueo."
         ],
         "instead": [
           {
@@ -12534,7 +12534,7 @@
         {
           "id": "single",
           "title": "Un solo tema con su propia cifra",
-          "description": "Con un solo tema la frase «1 tema por atender» dice poco: `title` pone la de la pantalla (así lo hace Transacciones con las cuentas sin cobrar).",
+          "description": "Con un solo tema, la frase «1 tema por atender» dice poco. `title` pone la de la pantalla, como hace Transacciones con las cuentas sin cobrar.",
           "code": "<AttentionCenter title=\"4 cuentas de días anteriores sin cobrar ($ 182.000)\" topics={[unpaid]} … />"
         }
       ],
@@ -12700,7 +12700,7 @@
       "id": "empty-state",
       "name": "EmptyState",
       "group": "feedback",
-      "description": "La tarjeta punteada que ocupa el lugar de una lista vacía: una ilustración Glass, un título, una explicación breve y, si aplica, la acción que la llena. Reutiliza `Card` con borde discontinuo y fondo sutil.",
+      "description": "La tarjeta punteada que ocupa el lugar de una lista vacía. Lleva una ilustración Glass, un título, una explicación breve y, si aplica, la acción que la llena. Reutiliza `Card` con borde discontinuo y fondo sutil.",
       "import": "import { EmptyState } from \"@/components/feedback/EmptyState\"",
       "source": "src/components/feedback/EmptyState.tsx",
       "status": "stable",
@@ -12778,7 +12778,7 @@
       "guidelines": {
         "do": [
           "Di qué está vacío y qué lo llenaría, en una o dos frases.",
-          "Ofrece la acción que resuelve el vacío cuando el usuario puede hacerla desde aquí.",
+          "Ofrece la acción que resuelve el vacío cuando se puede hacer desde aquí.",
           "Quita el marco con `className` si el contenedor ya dibuja uno."
         ],
         "dont": [
@@ -12807,7 +12807,7 @@
         {
           "id": "basic",
           "title": "Sin acción",
-          "description": "Cuando no hay nada que el usuario pueda hacer aquí, basta con explicar por qué está vacío.",
+          "description": "Cuando no hay nada que hacer aquí, basta con explicar por qué está vacío.",
           "code": "<EmptyState icon=\"file\" title=\"Sin evaluaciones recibidas\" description=\"Cuando tu líder envíe la evaluación aparecerá aquí.\" />"
         },
         {
@@ -12837,7 +12837,7 @@
       "id": "empty-state-action-button",
       "name": "EmptyStateActionButton",
       "group": "feedback",
-      "description": "La acción secundaria dentro de un estado vacío: una píldora de contorno que invita a crear el primer elemento sin competir con la acción primaria de la página. Comparte el hover de borde y tinte con su alternativa de IA para que ambas se lean como un par.",
+      "description": "La acción secundaria dentro de un estado vacío. Es una píldora de contorno que invita a crear el primero sin competir con la acción primaria de la página. Comparte el hover de borde y tinte con su alternativa de IA para que ambas se lean como un par.",
       "import": "import { EmptyStateActionButton } from \"@/components/feedback/EmptyStateActionButton\"",
       "source": "src/components/feedback/EmptyStateActionButton.tsx",
       "status": "stable",
@@ -13072,9 +13072,9 @@
       },
       "guidelines": {
         "do": [
-          "Describe qué se carga en `label` («Importando usuarios»), no solo «Cargando».",
+          "Describe qué se carga en `label` («Importando clientes»), no solo «Cargando».",
           "Reserva el espacio del contenido mientras carga para no provocar saltos.",
-          "Muéstralo solo si la espera supera ~300ms; para menos, no hace falta feedback."
+          "Muéstralo solo si la espera supera ~300ms; para menos, no hace falta aviso."
         ],
         "dont": [
           "No uses varios spinners a la vez en la misma vista: uno por zona que carga.",
@@ -13097,8 +13097,8 @@
         {
           "id": "in-button",
           "title": "Dentro de un botón",
-          "description": "Al lanzar la importación de usuarios el icono se sustituye por el spinner en tono `inverse` y el botón se deshabilita. La etiqueta describe la acción, no «Cargando».",
-          "code": "<Button onClick={start} disabled={isImporting}>\n  {isImporting ? <Spinner size=\"sm\" tone=\"inverse\" label=\"Importando usuarios\" /> : <Upload />}\n  {isImporting ? \"Importando…\" : \"Importar usuarios\"}\n</Button>"
+          "description": "Al lanzar la importación de clientes el icono se sustituye por el spinner en tono `inverse` y el botón se deshabilita. La etiqueta describe la acción, no «Cargando».",
+          "code": "<Button onClick={start} disabled={isImporting}>\n  {isImporting ? <Spinner size=\"sm\" tone=\"inverse\" label=\"Importando clientes\" /> : <Upload />}\n  {isImporting ? \"Importando…\" : \"Importar clientes\"}\n</Button>"
         },
         {
           "id": "inline",
@@ -13187,7 +13187,7 @@
         "do": [
           "Monta `<ThemaToaster />` una sola vez, en el root de la app.",
           "Usa `toast.success` para confirmar lo que acaba de pasar y `toast.error` para lo que falló.",
-          "Añade `action` cuando el usuario pueda deshacer o ir al resultado."
+          "Añade `action` cuando quien lo lee pueda deshacer o ir al resultado."
         ],
         "dont": [
           "No uses el toast como única señal de un formulario: el error va junto al campo; el toast solo lo repite al intentar seguir.",
@@ -13210,7 +13210,7 @@
           "id": "with-action",
           "title": "Con acción y descripción",
           "description": "Una acción para deshacer o ir al detalle; la descripción aporta el dato concreto.",
-          "code": "toast(\"Objetivo archivado\", {\n  description: \"\\\"Reducir el churn un 5 %\\\" pasó a la lista de archivados.\",\n  action: { label: \"Deshacer\", onClick: () => restore() },\n});"
+          "code": "toast(\"Objetivo archivado\", {\n  description: \"\\\"Recuperar a 20 clientes que se están yendo\\\" pasó a la lista de archivados.\",\n  action: { label: \"Deshacer\", onClick: () => restore() },\n});"
         },
         {
           "id": "loading",
@@ -13336,7 +13336,7 @@
       "id": "feedback-dialog",
       "name": "FeedbackDialog",
       "group": "feedback-loop",
-      "description": "El único diálogo donde se deja feedback, lo abra el menú lateral o el botón de una campaña: tipo (mejora, error o idea), comentario y, si ayuda, lo que se ve —un recorte de la pantalla, un video de hasta un minuto o imágenes subidas—. Mientras se captura o se graba se aparta para dejar ver la página y vuelve con el adjunto puesto. Conserva todo si el envío falla y, al acertar, agradece y deja escribir otro.",
+      "description": "El único diálogo donde se dejan comentarios, lo abra el menú lateral o el botón de una campaña. Pide tipo (mejora, error o idea) y comentario. Si ayuda, suma lo que se ve: un recorte de la pantalla, un video de hasta un minuto o imágenes subidas. Mientras se captura o se graba se aparta para dejar ver la página y vuelve con el adjunto puesto. Conserva todo si el envío falla y, al acertar, agradece y deja escribir otro.",
       "import": "import { FeedbackDialog } from \"@/components/feedback-loop\"",
       "source": "src/components/feedback-loop/FeedbackDialog.tsx",
       "status": "beta",
@@ -13456,7 +13456,7 @@
         {
           "name": "label",
           "type": "string",
-          "default": "\"Feedback\"",
+          "default": "\"Comentarios\"",
           "description": "Texto visible y nombre accesible."
         },
         {
@@ -13498,7 +13498,7 @@
       "id": "guided-tour",
       "name": "GuidedTour",
       "group": "feedback-loop",
-      "description": "Recorrido de coachmarks: una tarjeta por paso con «Paso N de M», barra de progreso y el elemento del paso recortado del velo y rodeado por un anillo. El recorte también deja pasar los clics, así que un paso puede avanzar cuando se pulsa lo resaltado. La tarjeta se coloca debajo, encima o acoplada abajo según el sitio, y vuelve a medirse con scroll y cambios de tamaño.",
+      "description": "Recorrido de coachmarks: una tarjeta por paso con «Paso N de M», barra de progreso y el elemento del paso recortado del velo. Un anillo lo rodea. El recorte también deja pasar los clics, así que un paso puede avanzar cuando se pulsa lo resaltado. La tarjeta se coloca debajo, encima o acoplada abajo según el sitio, y vuelve a medirse con scroll y cambios de tamaño.",
       "import": "import { GuidedTour, type TourStep } from \"@/components/feedback-loop\"",
       "source": "src/components/feedback-loop/GuidedTour.tsx",
       "status": "beta",
@@ -13988,7 +13988,7 @@
           "name": "variant",
           "type": "\"card\" | \"inset\" | \"plain\"",
           "default": "\"card\"",
-          "description": "`card` es la tarjeta propia, encima de una tabla. `inset` quita la tarjeta para ponerla dentro de un panel que ya lo es (los filtros de una lista en su cabecera): búsqueda a lo ancho y controles debajo. `plain` son solo los controles, sobre el fondo de la página."
+          "description": "`card` es la tarjeta propia, encima de una tabla. `inset` quita la tarjeta para ponerla dentro de un panel que ya lo es, como los filtros de una lista en su cabecera. Ahí la búsqueda va a lo ancho y los controles debajo. `plain` son solo los controles, sobre el fondo de la página."
         },
         {
           "name": "title",
@@ -14467,7 +14467,7 @@
         "do": [
           "Verifica en `onComplete`: quien escribe un código no espera tener que pulsar «Continuar».",
           "Di en la descripción a dónde se envió el código y ofrece reenviarlo.",
-          "Usa `groups` a partir de 6 celdas: leer 482 915 es más fácil que 482915."
+          "Usa `groups` a partir de 6 celdas: leer 482 915 cuesta menos que 482915."
         ],
         "dont": [
           "No borres el código al fallar la verificación sin decirlo; deja el foco en la primera celda y explica el error.",
@@ -14513,7 +14513,7 @@
       "id": "multi-select",
       "name": "MultiSelect",
       "group": "forms",
-      "description": "Un combobox controlado para elegir varias opciones, que muestra lo elegido como chips removibles dentro del trigger. Úsalo cuando el usuario necesita combinar etiquetas, áreas o habilidades sin abandonar el formulario.",
+      "description": "Un combobox controlado para elegir varias opciones, que muestra lo elegido como chips removibles dentro del trigger. Úsalo cuando haga falta combinar etiquetas, áreas o habilidades sin abandonar el formulario.",
       "import": "import { MultiSelect } from \"@/components/forms\"",
       "source": "src/components/forms/MultiSelect.tsx",
       "status": "stable",
@@ -14664,7 +14664,7 @@
         {
           "id": "borrador",
           "title": "Elegir, guardar o descartar",
-          "description": "Cambia los servicios: aparecen «Guardar» y «Descartar». Si falla, tu elección se queda para reintentar.",
+          "description": "Cambia los servicios: aparecen «Guardar» y «Descartar». Si falla, tu elección se queda para intentarlo de nuevo.",
           "points": [
             "Lo guardado y lo que se está editando son dos estados: descartar es volver al primero.",
             "`saved` solo cambia en `onSuccess`, así que el botón no se apaga si el guardado falló.",
@@ -14913,7 +14913,7 @@
       "guidelines": {
         "do": [
           "Guarda siempre el E.164 que emite `onValueChange`; no reconstruyas el número a mano concatenando el prefijo.",
-          "Deja `defaultCountry` en el país donde opera la mayoría de tus usuarios para no obligarlos a cambiarlo.",
+          "Deja `defaultCountry` en el país donde opera la mayoría de tus clientes para no obligarlos a cambiarlo.",
           "Valida sobre el número nacional (longitud según el país), no sobre el string completo con el prefijo."
         ],
         "dont": [
@@ -15127,7 +15127,7 @@
       "id": "searchable-select",
       "name": "SearchableSelect",
       "group": "forms",
-      "description": "Un select de una sola opción con búsqueda integrada en el popover, filtrada por cmdk. Úsalo cuando la lista supera las diez opciones o el usuario sabe lo que busca y prefiere escribir a desplazarse.",
+      "description": "Un select de una sola opción con búsqueda integrada en el popover, filtrada por cmdk. Úsalo cuando la lista supera las diez opciones o quien la usa sabe lo que busca y prefiere escribir a desplazarse.",
       "import": "import { SearchableSelect } from \"@/components/forms\"",
       "source": "src/components/forms/SearchableSelect.tsx",
       "status": "stable",
@@ -15141,7 +15141,7 @@
           "name": "options",
           "type": "SearchableSelectOption[]",
           "default": null,
-          "description": "Opciones con value, label, description, keywords, leading (avatar o miniatura) y disabled, todos opcionales salvo los dos primeros. Se filtra por label, description y keywords con la regla de todos los buscadores (`matchesSearchText`): todas las palabras, sin tildes, y un celular escrito como sea."
+          "description": "Opciones con value, label, description, keywords, leading (avatar o miniatura) y disabled. Todas son opcionales salvo las dos primeras. Se filtra por label, description y keywords con la regla de todos los buscadores (`matchesSearchText`). Mira todas las palabras, sin tildes, y un celular escrito como sea."
         },
         {
           "name": "value",
@@ -15257,7 +15257,7 @@
         {
           "id": "leading",
           "title": "Con avatar o miniatura",
-          "description": "`leading` pinta la cara del cliente (o la miniatura de un servicio, con `IconTile src`) en cada opción y en el botón con la opción elegida. La búsqueda mira el label y la descripción, no el id.",
+          "description": "`leading` pinta la cara del cliente (o la miniatura de un servicio, con `IconTile src`). Sale en cada opción y en el botón con la opción elegida. La búsqueda mira el label y la descripción, no el id.",
           "code": "<SearchableSelect\n  options={clients.map((client) => ({\n    value: client.id,\n    label: client.name,\n    description: client.phone,\n    leading: (\n      <Avatar size=\"sm\">\n        {client.avatarUrl && <AvatarImage src={client.avatarUrl} alt=\"\" />}\n        <AvatarFallback>{initials(client.name)}</AvatarFallback>\n      </Avatar>\n    ),\n  }))}\n  value={clientId}\n  onValueChange={setClientId}\n/>"
         },
         {
@@ -15708,7 +15708,7 @@
         {
           "id": "fallback",
           "title": "Nombre desconocido",
-          "description": "Un nombre que no esté en el registro cae en `IconFallback` (triángulo de alerta), para que se note en revisión en vez de dejar un hueco. TypeScript lo impide en tiempo de compilación.",
+          "description": "Un nombre que no esté en el registro cae en `IconFallback`, un triángulo de alerta. Así se nota en revisión en vez de dejar un hueco. TypeScript lo impide en tiempo de compilación.",
           "code": "// @ts-expect-error: \"rocket\" no existe en IconName\n<ThemaIcon name=\"rocket\" tone=\"warning\" />"
         },
         {
@@ -15795,7 +15795,7 @@
           "name": "linkIcons",
           "type": "readonly React.ComponentType<{ className?: string }>[]",
           "default": null,
-          "description": "Iconos opcionales para `links`, en el mismo orden."
+          "description": "Iconos opcionales para `enlaces`, en el mismo orden."
         },
         {
           "name": "labels",
@@ -15833,13 +15833,13 @@
         {
           "id": "default",
           "title": "La cuenta y su contexto",
-          "description": "Ábrelo: arriba la persona con su correo, después la sucursal activa con su submenú de cambio, los roles como grupo de opciones y, al final, cerrar sesión. Todo lo que se puede cambiar sobre «quién y dónde» está en esta lista y en ninguna otra.",
+          "description": "Ábrelo: arriba la persona con su correo y después la sucursal activa con su submenú de cambio. Siguen los roles como grupo de opciones y, al final, cerrar sesión. Todo lo que se puede cambiar sobre «quién y dónde» está en esta lista y en ninguna otra.",
           "code": "<AccountMenu\n  user={user}\n  onLogout={logout}\n  companies={BRANCHES}\n  activeCompany={activeBranch}\n  onSelectCompany={setBranchId}\n  showUsage={false}\n  labels={{ entity: \"Sucursal\", change: \"Cambiar de sucursal\", list: \"Tus sucursales\" }}\n  roles={ROLES}\n  activeRole={activeRole}\n  onSelectRole={setRoleId}\n/>"
         },
         {
           "id": "sin-rol",
           "title": "Sin rol que asumir",
-          "description": "Con un solo rol —o con `chrome.role: false` en el shell— la segunda línea se queda en la sucursal y el menú no muestra la lista: no hay nada que elegir.",
+          "description": "Con un solo rol —o con `chrome.role: false` en el shell— la segunda línea se queda en la sucursal. El menú no muestra la lista: no hay nada que elegir.",
           "code": "<AccountMenu user={user} onLogout={logout} companies={BRANCHES} activeCompany={activeBranch} onSelectCompany={setBranchId} />"
         },
         {
@@ -15851,7 +15851,7 @@
         {
           "id": "empresas",
           "title": "Empresas con consumo",
-          "description": "El mismo componente en un SaaS multiempresa: `labels` se lee «Empresa», `links` trae los atajos de administración y `showUsage` enseña licencias y créditos como anillos de proporción.",
+          "description": "El mismo componente en un SaaS multiempresa: `labels` se lee «Empresa» y `enlaces` trae los atajos de administración. `showUsage` enseña licencias y créditos como anillos de proporción.",
           "code": "<AccountMenu\n  user={user}\n  onLogout={logout}\n  companies={COMPANIES}\n  activeCompany={activeCompany}\n  onSelectCompany={setCompanyId}\n  links={COMPANY_MENU_LINKS}\n  roles={USER_ROLES}\n  activeRole={activeRole}\n  onSelectRole={setRoleId}\n/>"
         }
       ],
@@ -15863,7 +15863,7 @@
       "id": "admin-shell",
       "name": "AdminShell",
       "group": "layout",
-      "description": "El cascarón del panel de administración: AppSidebar plegable (se recoge solo a los dos segundos), AppHeader, pie legal y un diálogo de feedback, todo en un `h-dvh` con margen de 8px. Expone tres anclas por portal —ShellHeaderSlot, ShellRailSlot y ShellAgentPanelSlot— para que una pantalla ponga su identidad, su barra flotante y su panel lateral sin levantar estado al router.",
+      "description": "El cascarón del panel de administración: AppSidebar plegable (se recoge solo a los dos segundos), AppHeader, pie legal y un diálogo de comentarios. Todo va en un `h-dvh` con margen de 8px. Expone tres anclas por portal: ShellHeaderSlot, ShellRailSlot y ShellAgentPanelSlot. Con ellas una pantalla pone su identidad, su barra flotante y su panel lateral sin levantar estado al router.",
       "import": "import { AdminShell, ShellHeaderSlot, ShellRailSlot, ShellAgentPanelSlot } from \"@/components/app-shell\"",
       "source": "src/components/app-shell/AdminShell.tsx",
       "status": "stable",
@@ -15970,7 +15970,7 @@
       "id": "agent-view",
       "name": "AgentView",
       "group": "layout",
-      "description": "La pantalla inicial del Agente IA que AdminShell muestra en modo «agent»: saludo con el nombre de la persona, la tarjeta de prompt con el borde animado de IA y cuatro sugerencias que rellenan el campo. No tiene props: lee `user`, `agentSuggestions` y `onAgentPrompt` de ShellConfig, y de momento es solo la portada, sin hilo de conversación.",
+      "description": "La pantalla inicial del Agente IA que AdminShell muestra en modo «agent». Trae un saludo con el nombre de la persona y la tarjeta de prompt con el borde animado de IA. Debajo, cuatro sugerencias que rellenan el campo. No tiene props: lee `user`, `agentSuggestions` y `onAgentPrompt` de ShellConfig, y de momento es solo la portada, sin hilo de conversación.",
       "import": "import { AgentView } from \"@/components/app-shell/AgentView\"",
       "source": "src/components/app-shell/AgentView.tsx",
       "status": "beta",
@@ -16044,7 +16044,7 @@
       "id": "app-header",
       "name": "AppHeader",
       "group": "layout",
-      "description": "La franja de 56px del AdminShell. A la izquierda, el hueco donde la pantalla portala su identidad (ShellHeaderSlot). A la derecha, la búsqueda general primero, Novedades, ayuda, las notificaciones y, cerrando la fila, `AccountMenu`: la foto y el nombre de la persona con «sucursal · rol» debajo, y un solo menú que cambia de sucursal, cambia de rol y cierra la sesión. Los ajustes, el tema y el idioma no están aquí: viven en `WorkspaceMenu` y en «Personalización», colgados de la marca del sidebar. Los popovers se abren desde el punto exacto de su botón. Por debajo de `md` la fila se queda con lo que responde a la pantalla que estás mirando —búsqueda, notificaciones y el chip de la cuenta, que sigue siendo el mismo chip y solo cede ancho—: la ayuda se va y Novedades baja al pie del menú lateral.",
+      "description": "La franja de 56px del AdminShell. A la izquierda, el hueco donde la pantalla portala su identidad (ShellHeaderSlot). A la derecha, la búsqueda general primero, Novedades, ayuda, las notificaciones y, cerrando la fila, `AccountMenu`. Ese chip lleva la foto y el nombre de la persona con «sucursal · rol» debajo. Su único menú cambia de sucursal, cambia de rol y cierra la sesión. Los ajustes, el tema y el idioma no están aquí: viven en `WorkspaceMenu` y en «Personalización», colgados de la marca del sidebar. Los popovers se abren desde el punto exacto de su botón. Por debajo de `md` la fila se queda con lo que responde a la pantalla abierta. Son la búsqueda, las notificaciones y el chip de la cuenta, que solo cede ancho. La ayuda se va y Novedades baja al pie del menú lateral.",
       "import": "import { AppHeader } from \"@/components/app-shell/AppHeader\"",
       "source": "src/components/app-shell/AppHeader.tsx",
       "status": "stable",
@@ -16058,7 +16058,7 @@
           "name": "config.companies",
           "type": "Company[]",
           "default": "COMPANIES",
-          "description": "Los espacios entre los que se cambia desde el menú de la cuenta: empresas, sucursales, sedes. `chrome.company: false` los quita."
+          "description": "Los espacios entre los que se cambia desde el menú de la cuenta: empresas o sucursales. `chrome.company: false` los quita."
         },
         {
           "name": "config.activeCompanyId",
@@ -16124,9 +16124,9 @@
       "choose": null,
       "guidelines": {
         "do": [
-          "Guarda el elemento de `onSlotRef` en estado (no en un ref): el slot se monta después del primer render y los consumidores necesitan re-renderizar.",
+          "Guarda el elemento de `onSlotRef` en estado (no en un ref): el slot se monta después del primer render y quien lo usa necesita re-renderizar.",
           "Usa ShellHeaderSlot para identidad corta: nombre, estado, autosave. Máximo una línea.",
-          "Cuando cambie el rol o la sucursal, reacciona en `onSelectRole` / `onSelectCompany`: el shell solo mueve la marca, la navegación y los permisos son de la app.",
+          "Cuando cambie el rol o la sucursal, reacciona en `onSelectRole` / `onSelectCompany`. El shell solo mueve la marca; la navegación y los permisos son de la app.",
           "Da a `workspaceLabels` el nombre que usa el producto: el mismo conmutador se lee «Empresa» en un SaaS y «Sucursal» en un negocio con locales."
         ],
         "dont": [
@@ -16155,7 +16155,7 @@
         {
           "id": "menus",
           "title": "Novedades, notificaciones y cuenta",
-          "description": "Abre cada popover: las filas entran escalonadas y la máscara se abre desde el centro del botón (`liquid`). El chip de la cuenta abre la persona con su correo, la sucursal, los roles y el cierre de sesión en un solo menú. El tema y el idioma ya no están en esta cabecera: están en «Personalización», dentro de `WorkspaceMenu` (ver el componente en `layout`), colgado de la marca del sidebar.",
+          "description": "Abre cada popover: las filas entran escalonadas y la máscara se abre desde el centro del botón (`liquid`). El chip de la cuenta abre un solo menú: la persona y su correo, la sucursal, los roles y el cierre de sesión. El tema y el idioma ya no están en esta cabecera. Están en «Personalización», dentro de `WorkspaceMenu` (ver el componente en `layout`), que cuelga de la marca del sidebar.",
           "code": "<AppHeader\n  onToggleSidebar={toggleSidebar}\n  onOpenNews={noop}\n  onSlotRef={setHeaderSlot}\n/>"
         }
       ],
@@ -16211,7 +16211,7 @@
           "name": "onOpenFeedback",
           "type": "() => void",
           "default": null,
-          "description": "Al pulsar «Feedback» en el pie."
+          "description": "Al pulsar «Comentarios» en el pie."
         },
         {
           "name": "onCloseMobile",
@@ -16265,7 +16265,7 @@
         {
           "id": "collapsed",
           "title": "Plegado",
-          "description": "El panel se aparta y queda el rail: los iconos de cada sección con su etiqueta en tooltip, el conmutador de modo apilado y los grupos convertidos en separadores. Una sección con hijos no cabe en 64px, así que su icono abre el árbol a la derecha, con submenú para los subniveles. Cualquier pliegue borra el drill.",
+          "description": "El panel se aparta y queda el rail con los iconos de cada sección y su etiqueta en tooltip. El conmutador de modo se apila y los grupos pasan a separadores. Una sección con hijos no cabe en 64px, así que su icono abre el árbol a la derecha, con submenú para los subniveles. Cualquier pliegue borra el drill.",
           "code": "<AppSidebar collapsed onToggleCollapse={toggle} … />"
         },
         {
@@ -16321,7 +16321,7 @@
           "name": "linkIcons",
           "type": "readonly React.ComponentType<{ className?: string }>[]",
           "default": null,
-          "description": "Iconos opcionales para `links`, en el mismo orden."
+          "description": "Iconos opcionales para `enlaces`, en el mismo orden."
         },
         {
           "name": "placement",
@@ -16373,7 +16373,7 @@
         {
           "id": "default",
           "title": "Menú y cambio de empresa",
-          "description": "Abre el menú y pasa por «Cambiar de empresa»: el submenú sale al lado, marca la activa con un check y muestra plan y personas de cada una. Elegir otra dispara `onSelectCompany` y cierra todo.",
+          "description": "Abre el menú y pasa por «Cambiar de empresa»: el submenú sale al lado y marca la activa con un check. Muestra el plan y las personas de cada una. Elegir otra dispara `onSelectCompany` y cierra todo.",
           "code": "const [activeId, setActiveId] = React.useState(COMPANIES[0].id);\nconst activeCompany = COMPANIES.find((c) => c.id === activeId) ?? COMPANIES[0];\n\n<CompanyMenu\n  companies={COMPANIES}\n  activeCompany={activeCompany}\n  onSelectCompany={setActiveId}\n  links={COMPANY_MENU_LINKS}\n/>"
         },
         {
@@ -16544,7 +16544,7 @@
           "id": "breadcrumbs",
           "title": "Con migas",
           "description": "`breadcrumbs` es un array de textos; el último se marca como actual por Breadcrumbs.",
-          "code": "<Header title=\"Usuarios\" description=\"Administración de usuarios y roles\" breadcrumbs={[\"Administración\", \"Usuarios\"]} />"
+          "code": "<Header title=\"Equipo\" description=\"Barberos, recepción y sus permisos\" breadcrumbs={[\"Administración\", \"Equipo\"]} />"
         },
         {
           "id": "from-config",
@@ -16561,7 +16561,7 @@
       "id": "info-card",
       "name": "InfoCard",
       "group": "layout",
-      "description": "Un bloque de datos con su título: las secciones de una ficha y, en su versión con acento, las tarjetas de un tablero que no son una sola gráfica. Trae la misma caja para mientras carga y la cifra pequeña de dentro.",
+      "description": "Un bloque de datos con su título: las secciones de una ficha. En su versión con acento, las tarjetas de un tablero que no son una sola gráfica. Trae la misma caja para mientras carga y la cifra pequeña de dentro.",
       "import": "import { InfoCard, InfoCardSkeleton, Stat } from \"@/components/layout\"",
       "source": "src/components/layout/InfoCard.tsx",
       "status": "beta",
@@ -16827,7 +16827,7 @@
       "id": "panel-box",
       "name": "PanelBox",
       "group": "layout",
-      "description": "La caja neutra de un panel: lo que va junto dentro de una página o una pregunta —el contacto, las visitas, el descuento de una venta, la cuenta—. Comparte borde y radio con PanelField, y con `divided` es una lista de filas. PanelBoxHead es su primera línea: icono, título, detalle y la acción a la derecha.",
+      "description": "La caja neutra de un panel: lo que va junto dentro de una página o una pregunta. Por ejemplo, el contacto, las visitas, el descuento de una venta o la cuenta. Comparte borde y radio con PanelField, y con `divided` es una lista de filas. PanelBoxHead es su primera línea: icono, título, detalle y la acción a la derecha.",
       "import": "import { PanelBox, PanelBoxHead } from \"@/components/panel\"",
       "source": "src/components/panel/PanelBox.tsx",
       "status": "beta",
@@ -16936,7 +16936,7 @@
       "id": "panel-card",
       "name": "PanelCard",
       "group": "layout",
-      "description": "La tarjeta teñida del panel —la de «Crear cita», las ventas y la ficha del cliente—: arriba PanelCardHead (rótulo, lo importante en grande, una línea de contexto y algo a la derecha) y debajo sus preguntas (PanelQuestion) con sus campos (PanelField).",
+      "description": "La tarjeta teñida del panel: la de «Crear cita», las ventas y la ficha del cliente. Arriba va PanelCardHead: rótulo, lo importante en grande, una línea de contexto y algo a la derecha. Debajo, sus preguntas (PanelQuestion) con sus campos (PanelField).",
       "import": "import { PanelCard, PanelCardHead } from \"@/components/panel\"",
       "source": "src/components/panel/PanelCard.tsx",
       "status": "beta",
@@ -17013,7 +17013,7 @@
       "id": "panel-question",
       "name": "PanelQuestion",
       "group": "layout",
-      "description": "Una pregunta con lo suyo debajo, con el mismo título para todas («¿Quién viene?», «¿Qué se va a hacer?»): el título de sección de los paneles, con un hueco a la derecha para una acción discreta.",
+      "description": "Una pregunta con lo suyo debajo, con el mismo título para todas («¿Quién viene?», «¿Qué se va a hacer?»). Es el título de sección de los paneles, con un hueco a la derecha para una acción discreta.",
       "import": "import { PanelQuestion } from \"@/components/panel\"",
       "source": "src/components/panel/PanelQuestion.tsx",
       "status": "beta",
@@ -17127,7 +17127,7 @@
       "id": "process-center",
       "name": "ProcessCenter",
       "group": "layout",
-      "description": "El Centro de procesos de la cabecera: lo que sigue trabajando aunque la persona cambie de pantalla —importaciones, subidas, exportaciones— con su avance, y lo que ya terminó o falló. No lanza nada: cada pantalla publica lo suyo con `publishProcess` y el panel lo enseña. El botón lleva un punto mientras algo corre, y vacío explica qué aparecerá ahí.",
+      "description": "El Centro de procesos de la cabecera: lo que sigue trabajando aunque la persona cambie de pantalla, con su avance. Son importaciones, subidas o exportaciones, y también lo que ya terminó o falló. No lanza nada: cada pantalla publica lo suyo con `publishProcess` y el panel lo enseña. El botón lleva un punto mientras algo corre, y vacío explica qué aparecerá ahí.",
       "import": "import { ProcessCenter, publishProcess, updateProcess, removeProcess } from \"@/components/app-shell\"",
       "source": "src/components/app-shell/ProcessCenter.tsx",
       "status": "beta",
@@ -17181,7 +17181,7 @@
           "Publica aquí lo que tarda y no necesita a la persona mirando: importar, subir archivos, exportar.",
           "Escribe en `meta` algo que se pueda leer de un vistazo: «120 de 480», «Faltan dos columnas».",
           "Deja el proceso como `done` o `failed` en vez de quitarlo: es lo que confirma que acabó.",
-          "Da una acción cuando haya algo que hacer con el resultado: «Ver», «Reintentar», «Descargar»."
+          "Da una acción cuando haya algo que hacer con el resultado: «Ver», «Intentar de nuevo», «Descargar»."
         ],
         "dont": [
           "No lo uses para lo que termina en un segundo: para eso está el toast.",
@@ -17398,7 +17398,7 @@
           "name": "onOpenFeedback",
           "type": "() => void",
           "default": null,
-          "description": "Al pulsar «Feedback» en el pie."
+          "description": "Al pulsar «Comentarios» en el pie."
         },
         {
           "name": "brandMark",
@@ -17443,7 +17443,7 @@
         {
           "id": "navigation",
           "title": "Raíces, secciones y grupos",
-          "description": "«Inicio», «Diagnóstico», «Tareas» y «Avisos» navegan al pulsar. «Selección», «Aprendizaje» y «Desempeño» tienen hijos: su icono abre el árbol al pasar el puntero (también con clic y teclado) y «Aprendizaje» muestra submenús para LMS Creator, Planes y Certificados. Los dos grupos de NAV_TREE son los separadores.",
+          "description": "«Inicio», «Diagnóstico», «Tareas» y «Avisos» navegan al pulsar. «Selección», «Aprendizaje» y «Desempeño» tienen hijos: su icono abre el árbol al pasar el puntero (también con clic y teclado). «Aprendizaje» muestra submenús para LMS Creator, Planes y Certificados. Los dos grupos de NAV_TREE son los separadores.",
           "code": "function holdsCurrent(item: NavRoot, currentNodeId: string) {\n  if (item.id === currentNodeId) return true;\n  return (item.children ?? []).some(\n    (child) => child.id === currentNodeId || (child.children ?? []).some((leaf) => leaf.id === currentNodeId)\n  );\n}\n\n<SidebarIconRail\n  navigation={NAV_TREE}\n  currentNodeId={currentNodeId}\n  holdsCurrent={holdsCurrent}\n  onSelectRoot={(item) => setCurrentNodeId(item.id)}\n  onSelectNode={setCurrentNodeId}\n  mode={mode}\n  onModeChange={setMode}\n  onExpand={expand}\n  onOpenFeedback={openFeedback}\n  brandMark={<BrandMark />}\n  brandLabel={brand.productName}\n/>"
         },
         {
@@ -17467,7 +17467,7 @@
       "id": "workspace-menu",
       "name": "WorkspaceMenu",
       "group": "layout",
-      "description": "El menú que cuelga de la marca del producto en el sidebar: antes de esto, ajustar la cuenta era un engranaje suelto en la cabecera y personalizar el tema otro botón aparte, compitiendo con la sucursal, el buscador y el avatar por sitio. Aquí es una sola puerta: la identidad del producto, lo que la app añada en `extra` (tema, idioma) y los grupos de `config.settings`, con un pie opcional que lleva a la pantalla que los reúne todos. El shell no sabe qué hay dentro de `extra` — solo le da un lugar entre la identidad y los ajustes.",
+      "description": "El menú que cuelga de la marca del producto en el sidebar. Antes, ajustar la cuenta era un engranaje suelto en la cabecera y personalizar el tema, otro botón aparte. Los dos competían con la sucursal, el buscador y el avatar por sitio. Aquí es una sola puerta: la identidad del producto, lo que la app añada en `extra` (tema, idioma) y los grupos de `config.settings`. Un pie opcional lleva a la pantalla que los reúne todos. El shell no sabe qué hay dentro de `extra` — solo le da un lugar entre la identidad y los ajustes.",
       "import": "import { WorkspaceMenu } from \"@/components/app-shell/WorkspaceMenu\"",
       "source": "src/components/app-shell/WorkspaceMenu.tsx",
       "status": "stable",
@@ -17529,7 +17529,7 @@
       "choose": null,
       "guidelines": {
         "do": [
-          "Da a `extra` el mismo peso visual que un ítem del menú (fila completa, no un botón suelto): así se lee como una sección más, no como un intruso.",
+          "Da a `extra` el mismo peso visual que un ítem del menú: fila completa, no un botón suelto. Así se lee como una sección más, no como un intruso.",
           "Deja que AppSidebar decida cuándo montarlo: sin `config.settings` (la documentación, por ejemplo), la marca se queda como identidad simple, sin abrir nada.",
           "Usa el mismo `config.settings` que ya alimentaba el engranaje de la cabecera; este componente no inventa su propio catálogo de ajustes."
         ],
@@ -17549,7 +17549,7 @@
         {
           "id": "default",
           "title": "Identidad, personalización y ajustes",
-          "description": "AppSidebar lo monta así: la fila de marca como disparador, `extra` con lo que la app quiera ofrecer para personalizar (tema, idioma) y los grupos de `ShellConfig.settings` debajo. Elegir un ajuste llama a `onNavigate` y cierra el menú.",
+          "description": "AppSidebar lo monta así: la fila de marca como disparador y `extra` con lo que la app quiera ofrecer para personalizar (tema, idioma). Debajo, los grupos de `ShellConfig.settings`. Elegir un ajuste llama a `onNavigate` y cierra el menú.",
           "code": "<WorkspaceMenu\n  trigger={<BrandRow />}\n  productName={brand.productName}\n  tagline={brand.tagline}\n  groups={config.settings}\n  all={config.settingsAll}\n  onNavigate={config.onNavigate}\n  extra={<ThemeSelector className=\"w-full justify-start\" />}\n/>"
         }
       ],
@@ -17599,7 +17599,7 @@
       "guidelines": {
         "do": [
           "Adapta título y descripción al contexto (curso, actividad, filtros) en lugar de dejar el genérico.",
-          "Ofrece siempre una acción cuando el usuario puede resolver el vacío."
+          "Ofrece siempre una acción cuando la persona puede resolver el vacío."
         ],
         "dont": [
           "No lo uses fuera de colecciones multimedia: EmptyState es el genérico.",
@@ -17726,7 +17726,7 @@
       "choose": null,
       "guidelines": {
         "do": [
-          "Coloca la acción principal (subir, crear) en `actions`, y repítela en el `emptyState` para no dejar al usuario sin salida.",
+          "Coloca la acción principal (subir, crear) en `actions`, y repítela en el `emptyState` para no dejar a la persona sin salida.",
           "Usa `title` siempre que la galería sea una sección de página; sin él usa ImageGrid directamente."
         ],
         "dont": [
@@ -17965,7 +17965,7 @@
           "id": "document",
           "title": "Documento sin vista previa",
           "description": "Sin `src` se muestra el icono grande según `kind` y el texto de sin vista previa.",
-          "code": "<MediaPreview\n  item={{ id: \"doc\", title: \"Documento\", kind: \"document\", metadata: \"PDF · 2.1 MB\" }}\n  title=\"Política de teletrabajo 2026\"\n  description=\"Versión aprobada por el comité. Aplica a todas las sedes.\"\n/>"
+          "code": "<MediaPreview\n  item={{ id: \"doc\", title: \"Documento\", kind: \"document\", metadata: \"PDF · 2.1 MB\" }}\n  title=\"Política de teletrabajo 2026\"\n  description=\"Versión aprobada por el comité. Aplica a todas las sucursales.\"\n/>"
         },
         {
           "id": "master-detail",
@@ -18307,7 +18307,7 @@
       "id": "global-search",
       "name": "GlobalSearch",
       "group": "navigation",
-      "description": "La búsqueda general del producto: un solo campo para abrir un registro, ir a una pantalla o preguntar al agente. Quien la monta le pasa el índice —sus registros y su árbol de navegación— y el componente se encarga del filtrado sin tildes, de las pestañas de alcance, del recuento y de los atajos. En el shell ya viene puesta en la cabecera y se abre con ⌘K.",
+      "description": "La búsqueda general del producto: un solo campo para abrir un registro, ir a una pantalla o preguntar al agente. Quien la monta le pasa el índice: sus registros y su árbol de navegación. El componente se encarga del filtrado sin tildes, de las pestañas de alcance, del recuento y de los atajos. En el shell ya viene puesta en la cabecera y se abre con ⌘K.",
       "import": "import { GlobalSearch } from \"@/components/search\"",
       "source": "src/components/search/GlobalSearch.tsx",
       "status": "stable",
@@ -18436,7 +18436,7 @@
         {
           "id": "sin-agente",
           "title": "Sin agente",
-          "description": "Sin `onAsk` desaparecen la pestaña y el grupo de preguntas, y la marca del campo pasa del gradiente de IA al de marca: la búsqueda no promete algo que no puede hacer. Es como la monta la documentación.",
+          "description": "Sin `onAsk` desaparecen la pestaña y el grupo de preguntas. La marca del campo pasa del gradiente de IA al de marca: la búsqueda no promete algo que no puede hacer. Es como la monta la documentación.",
           "code": "<GlobalSearch\n  objects={componentes}\n  navigate={fundamentos}\n  placeholder=\"Busca un componente o un fundamento\"\n  scope=\"Sistema de diseño · v0.1\"\n/>"
         },
         {
@@ -18660,7 +18660,7 @@
         {
           "id": "config-panel",
           "title": "Cuatro secciones de una pantalla de configuración",
-          "description": "El caso típico: `scrollContainer` apunta al panel con scroll propio (no al viewport), y `updateHash` va en `false` porque la doc ya usa el hash como ruta.",
+          "description": "El caso típico: `scrollContainer` apunta al panel con scroll propio, no al viewport. `updateHash` va en `false` porque la doc ya usa el hash como ruta.",
           "code": "const scrollContainer = React.useRef<HTMLDivElement>(null);\n\n<Scrollspy sections={sections} scrollContainer={scrollContainer} title=\"En esta página\" />\n<div ref={scrollContainer} className=\"overflow-auto\">\n  <section id=\"general\">...</section>\n  <section id=\"notificaciones\">...</section>\n  <section id=\"permisos\">...</section>\n  <section id=\"integraciones\">...</section>\n</div>"
         },
         {
@@ -18684,7 +18684,7 @@
       "id": "search-field",
       "name": "SearchField",
       "group": "navigation",
-      "description": "El buscador de un trozo de pantalla —la lista de un cajón, los servicios de una ficha, el cliente al crear una cita—: lupa a la izquierda, lo escrito y, cuando hay algo, el botón que lo borra. Escape también lo borra antes de cerrar lo que lo contiene.",
+      "description": "El buscador de un trozo de pantalla: la lista de un cajón, los servicios de una ficha, el cliente al crear una cita. Lleva lupa a la izquierda, lo escrito y, cuando hay algo, el botón que lo borra. Escape también lo borra antes de cerrar lo que lo contiene.",
       "import": "import { SearchField } from \"@/components/search\"",
       "source": "src/components/search/SearchField.tsx",
       "status": "beta",
@@ -18888,7 +18888,7 @@
         {
           "id": "error",
           "title": "Paso con error",
-          "description": "Una importación de usuarios donde el mapeo de columnas falló: `status: \"error\"` pinta el círculo y la etiqueta en destructivo sin mover el paso actual.",
+          "description": "Una importación de clientes donde el mapeo de columnas falló: `status: \"error\"` pinta el círculo y la etiqueta en destructivo sin mover el paso actual.",
           "code": "<Stepper\n  current={2}\n  steps={[\n    { id: \"archivo\", label: \"Subir archivo\" },\n    { id: \"columnas\", label: \"Mapear columnas\", status: \"error\" },\n    { id: \"revision\", label: \"Revisar\" },\n    { id: \"importar\", label: \"Importar\" },\n  ]}\n/>"
         },
         {
@@ -19080,7 +19080,7 @@
       "id": "thema-product-header",
       "name": "ThemaProductHeader",
       "group": "navigation",
-      "description": "La cabecera de un producto dentro de la plataforma: logo del cliente a la izquierda, título del módulo y un hueco a la derecha para acciones, notificaciones y perfil. Sin logo propio muestra la marca del cliente por defecto.",
+      "description": "La cabecera de un producto dentro de la plataforma. Lleva el logo del cliente a la izquierda y el título del módulo. A la derecha deja un hueco para acciones, notificaciones y perfil. Sin logo propio muestra la marca del cliente por defecto.",
       "import": "import { ThemaProductHeader } from \"@/components/navigation\"",
       "source": "src/components/navigation/ThemaProductHeader.tsx",
       "status": "stable",
@@ -19154,7 +19154,7 @@
       "id": "thema-tabs",
       "name": "ThemaTabs",
       "group": "navigation",
-      "description": "Las dos únicas tiras de pestañas de la app, sobre el primitivo `ui/tabs`: `view` cambia un panel dentro de la página con un track hundido, `page` cambia la pantalla entera con la píldora rellena. Cada pestaña admite icono y un contador con tono.",
+      "description": "Las dos únicas tiras de pestañas de la app, sobre el primitivo `ui/tabs`. `view` cambia un panel dentro de la página con un track hundido. `page` cambia la pantalla entera con la píldora rellena. Cada pestaña admite icono y un contador con tono.",
       "import": "import { ThemaTabs } from \"@/components/navigation\"",
       "source": "src/components/navigation/ThemaTabs.tsx",
       "status": "stable",
@@ -19283,7 +19283,7 @@
       "id": "confirm-dialog",
       "name": "ConfirmDialog",
       "group": "overlays",
-      "description": "El diálogo de confirmación del sistema sobre `AlertDialog`: título, aviso, cancelar y confirmar, con variante destructiva, estado de carga, un tercer botón opcional y una confirmación escrita para acciones irreversibles. En modo controlado no se cierra solo: el consumidor pone `open` en false cuando la operación termina.",
+      "description": "El diálogo de confirmación del sistema sobre `AlertDialog`: título, aviso, cancelar y confirmar, con variante destructiva y estado de carga. Suma un tercer botón opcional y una confirmación escrita para acciones irreversibles. En modo controlado no se cierra solo: la pantalla que lo usa pone `open` en false cuando la operación termina.",
       "import": "import { ConfirmDialog } from \"@/components/overlays\"",
       "source": "src/components/overlays/ConfirmDialog.tsx",
       "status": "stable",
@@ -19390,7 +19390,7 @@
       },
       "guidelines": {
         "do": [
-          "Nombra la acción en el botón («Eliminar», «Archivar»), nunca «Aceptar».",
+          "Nombra la acción en el botón («Borrar», «Archivar»), nunca «Aceptar».",
           "Usa `confirmationText` solo para borrados irreversibles con nombre propio."
         ],
         "dont": []
@@ -19424,14 +19424,14 @@
       "recipes": [
         {
           "id": "eliminar",
-          "title": "Eliminar y esperar la respuesta",
-          "description": "El diálogo se queda mientras se elimina. Si falla, sigue abierto para reintentar.",
+          "title": "Borrar y esperar la respuesta",
+          "description": "El diálogo se queda mientras se borra. Si falla, sigue abierto para intentarlo de nuevo.",
           "points": [
             "`loading` bloquea los botones; `onOpenChange` tampoco deja cerrar con Escape a mitad.",
             "Se cierra en `onSuccess`, no al pulsar: confirmar no es lo mismo que haberlo hecho.",
             "Si se puede deshacer, no preguntes: hazlo y ofrece «Deshacer»."
           ],
-          "code": "const [open, setOpen] = React.useState(false);\n\nconst remove = useMutation({\n  mutationFn: deleteCoupon,\n  onSuccess: () => {\n    setOpen(false);\n    toast.success(\"Cupón eliminado\");\n  },\n  onError: toastError,\n});\n\n<ConfirmDialog\n  open={open}\n  onOpenChange={(next) => !remove.isPending && setOpen(next)}\n  variant=\"destructive\"\n  title=\"¿Eliminar el cupón BARBA20?\"\n  description=\"Quien lo tenga guardado ya no podrá usarlo. No se puede deshacer.\"\n  confirmLabel=\"Eliminar\"\n  loading={remove.isPending}\n  onConfirm={() => remove.mutate(coupon.id)}\n/>"
+          "code": "const [open, setOpen] = React.useState(false);\n\nconst remove = useMutation({\n  mutationFn: deleteCoupon,\n  onSuccess: () => {\n    setOpen(false);\n    toast.success(\"Cupón eliminado\");\n  },\n  onError: toastError,\n});\n\n<ConfirmDialog\n  open={open}\n  onOpenChange={(next) => !remove.isPending && setOpen(next)}\n  variant=\"destructive\"\n  title=\"¿Borrar el cupón BARBA20?\"\n  description=\"Quien lo tenga guardado ya no podrá usarlo. No se puede deshacer.\"\n  confirmLabel=\"Borrar\"\n  loading={remove.isPending}\n  onConfirm={() => remove.mutate(coupon.id)}\n/>"
         }
       ],
       "docs": "/docs#/components/confirm-dialog",
@@ -19610,7 +19610,7 @@
           "name": "headerActions",
           "type": "React.ReactNode",
           "default": null,
-          "description": "Botones de icono en la cabecera, antes del cierre: solo navegación o vistas del propio panel (anterior / siguiente, la actividad de una cita), terciarios (`ghost`, `icon-sm`) y con su tooltip. Las acciones sobre lo abierto van en el pie."
+          "description": "Botones de icono en la cabecera, antes del cierre: solo navegación o vistas del propio panel (anterior / siguiente, la actividad de una cita). Son terciarios (`ghost`, `icon-sm`) y llevan su tooltip. Las acciones sobre lo abierto van en el pie."
         },
         {
           "name": "children",
@@ -19725,7 +19725,7 @@
       "guidelines": {
         "do": [
           "Compón el cuerpo con `DrawerSection` para que todos los paneles se lean igual.",
-          "Las acciones van en el pie, en una fila alineada a la derecha: el «⋮» con lo demás, las secundarias como `outline` y la primaria al final.",
+          "Las acciones van en el pie, en una fila alineada a la derecha. Primero el «⋮» con lo demás, luego las secundarias como `outline` y la primaria al final.",
           "El cierre es un botón secundario (`secondary`, `icon-sm`) y lo pone el drawer: no lo cambies.",
           "Usa `lg` o más solo para vistas de detalle con varias columnas."
         ],
@@ -19817,7 +19817,7 @@
           "name": "size",
           "type": "\"sm\" | \"md\" | \"lg\" | \"xl\" | \"full\"",
           "default": "\"md\"",
-          "description": "Ancho máximo en `sm+`: 384, 448, 512 o 576px. `full` ocupa casi toda la ventana, con la cabecera fija y el cuerpo con su propio scroll: para una ficha completa que se recorre sin salir de la lista (Clientes 2)."
+          "description": "Ancho máximo en `sm+`: 384, 448, 512 o 576px. `full` ocupa casi toda la ventana, con la cabecera fija y el cuerpo con su propio scroll. Sirve para una ficha completa que se recorre sin salir de la lista (Clientes 2)."
         },
         {
           "name": "headerActions",
@@ -19835,7 +19835,7 @@
           "name": "barra flotante (full)",
           "type": "ShellRailSlot",
           "default": null,
-          "description": "En `full` el modal es una pantalla: una `ShellRailSlot` dentro de él (la barra de acciones) se ancla abajo del modal, no en la del marco, que queda detrás del velo."
+          "description": "En `full` el modal es una pantalla: una `ShellRailSlot` dentro de él (la barra de acciones) se ancla abajo del modal. La del marco queda detrás del velo."
         },
         {
           "name": "showCloseButton (full)",
@@ -19971,7 +19971,7 @@
           "name": "description",
           "type": "string",
           "default": null,
-          "description": "Una línea bajo el título: contacto, sede, rol."
+          "description": "Una línea bajo el título: contacto, sucursal, rol."
         },
         {
           "name": "actions",
@@ -20012,7 +20012,7 @@
       },
       "guidelines": {
         "do": [
-          "Úsalo para abrir la ficha completa de un registro desde su lista cuando la persona va a revisar varios seguidos (clientes, colaboradores, solicitudes).",
+          "Úsalo para abrir la ficha completa de un registro desde su lista cuando la persona va a revisar varios seguidos (clientes, barberos, ausencias).",
           "Pon la ficha misma como `children`: la misma que en su página propia, para no tener dos versiones.",
           "Respeta la preferencia de acciones: barra flotante (`ShellRailSlot` en el cuerpo) o cabecera (`actions`)."
         ],
@@ -20043,7 +20043,7 @@
       "id": "side-panel-shell",
       "name": "SidePanelShell",
       "group": "overlays",
-      "description": "Un panel de trabajo que se abre al lado del contenido en vez de encima: entra por la derecha y empuja la página, que se estrecha y sigue usable. Es el gesto del panel del Agente IA, para tareas que se hacen mirando lo de atrás —el detalle de una cita con la agenda al lado, un cobro, un bloqueo—. Misma anatomía y props que DrawerShell, y cae sola a una hoja que sube desde abajo cuando no hay sitio para dos columnas (celular y tablet) o no hay shell alrededor, como las ventanas de la reserva en línea.",
+      "description": "Un panel de trabajo que se abre al lado del contenido en vez de encima. Entra por la derecha y empuja la página, que se estrecha y sigue usable. Es el gesto del panel del Agente IA, para tareas que se hacen mirando lo de atrás. Por ejemplo, el detalle de una cita con la agenda al lado, un cobro o un bloqueo. Tiene la misma anatomía y props que DrawerShell. Cae sola a una hoja que sube desde abajo cuando no hay sitio para dos columnas (celular y tablet). También cuando no hay shell alrededor, como en las ventanas de la reserva en línea.",
       "import": "import { SidePanelShell } from \"@/components/overlays\"",
       "source": "src/components/overlays/SidePanelShell.tsx",
       "status": "beta",
@@ -20176,7 +20176,7 @@
       "id": "template-catalog-drawer",
       "name": "TemplateCatalogDrawer",
       "group": "overlays",
-      "description": "El catálogo de plantillas en un panel: galería por estantes con buscador y dos vistas, una plantilla destacada arriba, y un paso más adentro la ficha con las líneas que trae, su peso dibujado y una fila de alternativas. Usa las mismas TemplateTile que van en la página, así que la plantilla que alguien reconoció fuera es la que reconoce dentro.",
+      "description": "El catálogo de plantillas en un panel: galería por estantes con buscador y dos vistas, y una plantilla destacada arriba. Un paso más adentro está la ficha con las líneas que trae, su peso dibujado y una fila de alternativas. Usa las mismas TemplateTile que van en la página, así que la plantilla que alguien reconoció fuera es la que reconoce dentro.",
       "import": "import { TemplateCatalogDrawer } from \"@/components/templates\"",
       "source": "src/components/templates/TemplateCatalogDrawer.tsx",
       "status": "stable",
@@ -20384,7 +20384,7 @@
       "id": "day-strip",
       "name": "DayStrip",
       "group": "scheduling",
-      "description": "La tira de días de la reserva: el día de la semana arriba y el número grande, en fila y deslizable con el dedo, arrastrando con el ratón o con la rueda. Elegir uno cambia lo de debajo —las horas libres de ese día—. El de hoy se llama «Hoy» y un punto señala los días con algo ya apartado.",
+      "description": "La tira de días de la reserva: el día de la semana arriba y el número grande, en fila. Se desliza con el dedo, arrastrando con el ratón o con la rueda. Elegir uno cambia lo de debajo —las horas libres de ese día—. El de hoy se llama «Hoy» y un punto señala los días con algo ya apartado.",
       "import": "import { DayStrip } from \"@/components/scheduling\"",
       "source": "src/components/scheduling/DayStrip.tsx",
       "status": "stable",
@@ -20557,7 +20557,7 @@
       "id": "resource-day-grid",
       "name": "ResourceDayGrid",
       "group": "scheduling",
-      "description": "El día de una barbería: una columna por barbero, las horas hacia abajo y cada cita como tarjeta en la columna de quien la atiende. Sombrea las horas en que alguien no trabaja, dibuja la línea de «ahora», ofrece cada hueco libre como botón para agendar y deja mover y estirar las tarjetas arrastrándolas. Es su propia región de scroll, así la fila de barberos y la columna de horas se quedan fijas.",
+      "description": "El día de una barbería: una columna por barbero, las horas hacia abajo y cada cita como tarjeta en la columna de quien la atiende. Sombrea las horas en que alguien no trabaja y dibuja la línea de «ahora». Ofrece cada hueco libre como botón para agendar y deja mover y estirar las tarjetas arrastrándolas. Es su propia región de scroll, así la fila de barberos y la columna de horas se quedan fijas.",
       "import": "import { ResourceDayGrid } from \"@/components/scheduling\"",
       "source": "src/components/scheduling/ResourceDayGrid.tsx",
       "status": "beta",
@@ -20680,7 +20680,7 @@
           "name": "fill",
           "type": "boolean",
           "default": "false",
-          "description": "Ocupa el alto que le deje su contenedor flex en vez de medir la ventana: la rejilla es lo único que se desplaza y la página no suma una segunda barra."
+          "description": "Ocupa el alto que le deje su contenedor flex en vez de medir la ventana. La rejilla es lo único que se desplaza y la página no suma una segunda barra."
         }
       ],
       "choose": null,
@@ -20713,7 +20713,7 @@
         {
           "id": "week",
           "title": "La semana de una persona",
-          "description": "Con `date` en cada recurso, cada columna es un día: la cabecera enseña el día de la semana y el número (hoy resaltado), y las citas, los huecos y la línea de «ahora» son los de ese día. Arrastrar una tarjeta a otra columna la lleva a ese día: `onEventMove` y `validateDrop` reciben la fecha de la columna destino. Es la vista Semana del calendario cuando se mira a un solo barbero. En pantalla angosta los días se recorren a lo ancho y la rejilla abre en hoy.",
+          "description": "Con `date` en cada recurso, cada columna es un día: la cabecera enseña el día de la semana y el número (hoy resaltado). Las citas, los huecos y la línea de «ahora» son los de ese día. Arrastrar una tarjeta a otra columna la lleva a ese día: `onEventMove` y `validateDrop` reciben la fecha de la columna destino. Es la vista Semana del calendario cuando se mira a un solo barbero. En pantalla angosta los días se recorren a lo ancho y la rejilla abre en hoy.",
           "code": "<ResourceDayGrid\n  date={lunes}\n  resources={diasDeLaSemana.map((dia) => ({ id: clave(dia), name: nombreLargo(dia), subtitle: \"3 citas\", date: dia, workingHours: horario(dia) }))}\n  events={citas.map((cita) => ({ ...cita, resourceId: clave(cita.start) }))}\n  onSlotClick={({ start }) => crearCita({ barberId: andres.id, start })}\n/>"
         },
         {
@@ -20749,7 +20749,7 @@
         {
           "id": "validate",
           "title": "Validar al arrastrar y densidad compacta",
-          "description": "Con `validateDrop` la rejilla pregunta antes de soltar: si devuelve un motivo, la sombra se pone roja con el texto y al soltar no se mueve nada (avisa por `onDropRejected`). `slotHeight` cambia la densidad: `SCHEDULE_DENSITIES` trae compacta (40 px), normal (56 px) y amplia (72 px) por media hora. Lo que ya pasó hoy se atenúa.",
+          "description": "Con `validateDrop` la rejilla pregunta antes de soltar: si devuelve un motivo, la sombra se pone roja con el texto. Al soltar no se mueve nada y avisa por `onDropRejected`. `slotHeight` cambia la densidad: `SCHEDULE_DENSITIES` trae compacta (40 px), normal (56 px) y amplia (72 px) por media hora. Lo que ya pasó hoy se atenúa.",
           "code": "<ResourceDayGrid\n  date={hoy}\n  resources={barberos}\n  events={citas}\n  slotHeight={SCHEDULE_DENSITIES.compact}\n  validateDrop={(cita, destino) => {\n    const choque = findConflicts(citas, destino.resourceId, destino.start, destino.end, cita.id)[0];\n    return choque ? `Se pisa con ${choque.title}` : null;\n  }}\n  onDropRejected={(cita, destino, motivo) => avisar(motivo)}\n  onEventMove={(cita, destino) => moverCita(cita, destino)}\n/>"
         }
       ],
@@ -20955,7 +20955,7 @@
       "id": "time-slot-picker",
       "name": "TimeSlotPicker",
       "group": "scheduling",
-      "description": "Elegir cuándo: una tira de días para la fecha y, debajo, las horas repartidas en mañana, tarde y noche como chips. Es el «Fecha & Hora» de crear una cita: se ven el día y la hora de una vez, sin abrir un calendario y luego un reloj. Las horas que no sirven se apagan con `isSlotDisabled`.",
+      "description": "Elegir cuándo: una tira de días para la fecha y, debajo, las horas repartidas en mañana, tarde y noche como chips. Es el «Fecha & Hora» de crear una cita. Se ven el día y la hora de una vez, sin abrir un calendario y luego un reloj. Las horas que no sirven se apagan con `isSlotDisabled`.",
       "import": "import { TimeSlotPicker } from \"@/components/scheduling\"",
       "source": "src/components/scheduling/TimeSlotPicker.tsx",
       "status": "beta",
@@ -21030,7 +21030,7 @@
           "name": "emptyDay",
           "type": "ReactNode",
           "default": null,
-          "description": "Con `hideUnavailable`, lo que se ve si el día no tiene ninguna hora libre, en lugar de una franja vacía tras otra: el porqué y qué hacer (otro barbero, la lista de espera)."
+          "description": "Con `hideUnavailable`, lo que se ve si el día no tiene ninguna hora libre, en lugar de una franja vacía tras otra. Di el porqué y qué hacer (otro barbero, la lista de espera)."
         },
         {
           "name": "loading",
@@ -21323,7 +21323,7 @@
       "guidelines": {
         "do": [
           "Úsalo para 2 a 8 opciones con descripción.",
-          "Valida mínimos y máximos en el consumidor y comunícalos con `error`."
+          "Valida mínimos y máximos en la pantalla que lo usa y comunícalos con `error`."
         ],
         "dont": [
           "No superes cuatro columnas: las tarjetas pierden legibilidad."
@@ -21364,7 +21364,7 @@
       "id": "inline-list",
       "name": "InlineList",
       "group": "selection",
-      "description": "La lista que se abre en su sitio, bajo su campo (PanelField) o su fila: cabecera con título y cierre, la lista con su propio scroll y un pie con la acción que confirma. Reemplaza al modal o al drawer cuando lo que se elige es parte de lo que se está viendo.",
+      "description": "La lista que se abre en su sitio, bajo su campo (PanelField) o su fila. Trae cabecera con título y cierre, la lista con su propio scroll y un pie con la acción que confirma. Reemplaza al modal o al drawer cuando lo que se elige es parte de lo que se está viendo.",
       "import": "import { InlineList } from \"@/components/panel\"",
       "source": "src/components/panel/InlineList.tsx",
       "status": "beta",
@@ -21563,7 +21563,7 @@
       "id": "panel-field",
       "name": "PanelField",
       "group": "selection",
-      "description": "El campo del panel: se lee como un select con foto —el nombre del campo, lo elegido y un detalle— y al tocarlo abre su lista en su sitio (InlineList). Es la pieza de «Crear cita» y del panel de la cita, y la de la ficha del cliente: un dato que se puede cambiar se ve así en todo el producto.",
+      "description": "El campo del panel: se lee como un select con foto, con el nombre del campo, lo elegido y un detalle. Al tocarlo abre su lista en su sitio (InlineList). Es la pieza de «Crear cita», del panel de la cita y de la ficha del cliente. Un dato que se puede cambiar se ve así en todo el producto.",
       "import": "import { PanelField, InlineList } from \"@/components/panel\"",
       "source": "src/components/panel/PanelField.tsx",
       "status": "beta",
@@ -22080,7 +22080,7 @@
       "id": "selectable-row",
       "name": "SelectableRow",
       "group": "selection",
-      "description": "Una fila de lista para elegir, con foto, texto y la marca de elegir a la derecha (SelectMark). El fondo —puntero y elegido— es de la fila entera, también cuando lleva un enlace o algo más debajo. Es la fila de las hojas de sede, servicios y barbero de la reserva en línea.",
+      "description": "Una fila de lista para elegir, con foto, texto y la marca de elegir a la derecha (SelectMark). El fondo —puntero y elegido— es de la fila entera, también cuando lleva un enlace o algo más debajo. Es la fila de las hojas de sucursal, servicios y barbero de la reserva en línea.",
       "import": "import { SelectableRow } from \"@/components/selection\"",
       "source": "src/components/selection/SelectableRow.tsx",
       "status": "stable",
@@ -22160,7 +22160,7 @@
       ],
       "choose": {
         "when": [
-          "Se elige de una lista con foto y texto: sedes, servicios, barberos."
+          "Se elige de una lista con foto y texto: sucursales, servicios, barberos."
         ],
         "instead": [
           {
@@ -22196,7 +22196,7 @@
       "examples": [
         {
           "id": "radio",
-          "title": "Elegir una: sedes",
+          "title": "Elegir una: sucursales",
           "description": "Con role=\"radio\" la marca es un círculo; el contenedor pone role=\"radiogroup\". «Ver detalle» es otro botón al lado de la fila, no dentro.",
           "code": "<div role=\"radiogroup\" aria-label=\"Sede\" className=\"flex flex-col gap-0.5\">\n  {branches.map((branch) => (\n    <SelectableRow key={branch.id} role=\"radio\" checked={value === branch.id} label={`${branch.name}, ${branch.address}`} leading={<IconTile … />} onClick={() => setValue(branch.id)} action={{ label: \"Ver detalle\", ariaLabel: …, onClick: … }}>\n      …\n    </SelectableRow>\n  ))}\n</div>"
         },
@@ -22221,7 +22221,7 @@
       "id": "select-mark",
       "name": "SelectMark",
       "group": "selection",
-      "description": "La marca de elegir de las opciones que no son un control nativo —tarjetas y filas con foto, texto y acciones—: un círculo si se elige una opción y una casilla si se pueden varias, vacía mientras no se elige y rellena con su check al elegirla. Es lo que hace que sedes, servicios y barberos se lean como la misma familia, sean tarjetas o filas de una lista.",
+      "description": "La marca de elegir de las opciones que no son un control nativo: tarjetas y filas con foto, texto y acciones. Es un círculo si se elige una opción y una casilla si se pueden varias. Va vacía mientras no se elige y rellena con su check al elegirla. Es lo que hace que sucursales, servicios y barberos se lean como la misma familia, sean tarjetas o filas de una lista.",
       "import": "import { SelectMark } from \"@/components/selection\"",
       "source": "src/components/selection/SelectMark.tsx",
       "status": "stable",
@@ -22297,7 +22297,7 @@
         {
           "id": "states",
           "title": "Formas y estados",
-          "description": "Círculo para una sola opción (sede, barbero) y casilla para varias (servicios).",
+          "description": "Círculo para una sola opción (sucursal, barbero) y casilla para varias (servicios).",
           "code": "<SelectMark kind=\"radio\" />\n<SelectMark kind=\"radio\" checked />\n<SelectMark kind=\"checkbox\" />\n<SelectMark kind=\"checkbox\" checked />"
         }
       ],
@@ -22309,7 +22309,7 @@
       "id": "template-tile",
       "name": "TemplateTile",
       "group": "selection",
-      "description": "La ficha de una plantilla: fondo degradado en su tono, una miniatura que dibuja las líneas que trae con sus barras de peso, la insignia clavada en una esquina, y debajo el nombre y la medida. La miniatura se dibuja con divs y tokens, así que hereda el tema y el modo claro/oscuro sin existir en dos versiones.",
+      "description": "La ficha de una plantilla: fondo degradado en su tono y una miniatura que dibuja sus líneas con barras de peso. Lleva la insignia clavada en una esquina, y debajo el nombre y la medida. La miniatura se dibuja con divs y tokens, así que hereda el tema y el modo claro/oscuro sin existir en dos versiones.",
       "import": "import { TemplateTile } from \"@/components/templates\"",
       "source": "src/components/templates/TemplateTile.tsx",
       "status": "stable",
@@ -22399,19 +22399,19 @@
         {
           "id": "gallery",
           "title": "Galería con portada",
-          "description": "La variante card lleva el degradado en la portada de la miniatura y deja la ficha en superficie limpia, para que la portada destaque contra ella.",
+          "description": "La variante card lleva el degradado en la portada de la miniatura y deja la ficha en superficie limpia. Así la portada destaca contra ella.",
           "code": "<div className=\"grid gap-3 sm:grid-cols-2 lg:grid-cols-4\">\n  {plantillas.map((plantilla) => (\n    <TemplateTile key={plantilla.id} template={plantilla} variant=\"card\" onClick={() => abrir(plantilla)} />\n  ))}\n</div>"
         },
         {
           "id": "rows",
           "title": "Filas a todo lo ancho",
-          "description": "La variante row cambia la luz del degradado por un barrido de izquierda a derecha: una luz de esquina se apaga al tercio del camino en una fila larga.",
+          "description": "La variante row cambia la luz del degradado por un barrido de izquierda a derecha. En una fila larga, una luz de esquina se apaga al tercio del camino.",
           "code": "<div className=\"flex flex-col gap-2\">\n  {plantillas.map((plantilla) => (\n    <TemplateTile key={plantilla.id} template={plantilla} variant=\"row\" onClick={() => abrir(plantilla)} />\n  ))}\n</div>"
         },
         {
           "id": "weights",
           "title": "El peso se ve antes de leerse",
-          "description": "Las barras se dibujan en proporción a la línea que más pesa, no sobre un total fijo: un reparto plano y uno desigual se distinguen de un vistazo.",
+          "description": "Las barras se dibujan en proporción a la línea que más pesa, no sobre un total fijo. Así un reparto plano y uno desigual se distinguen de un vistazo.",
           "code": "const desigual = { ...plantilla, items: [\n  { label: \"La que manda\", weight: 80 },\n  { label: \"La segunda\", weight: 15 },\n  { label: \"La última\", weight: 5 },\n] };\n\n<TemplateTile template={desigual} variant=\"card\" onClick={abrir} />"
         }
       ],
@@ -22631,7 +22631,7 @@
         {
           "id": "truncate",
           "title": "Párrafo con truncado",
-          "description": "`truncate` corta en una línea con elipsis. Para varias líneas usa `line-clamp-N` por `className`. En los dos casos, si el texto no cabe, pasar el ratón o llegar con el teclado muestra el texto completo en un tooltip (`TruncationTooltip`, global).",
+          "description": "`truncate` corta en una línea con elipsis. Para varias líneas usa `line-clamp-N` por `className`. Si el texto no cabe, se ve completo en un tooltip al pasar el ratón o llegar con el teclado (`TruncationTooltip`, global).",
           "code": "<Text truncate className=\"w-64\">\n  Ana María Ospina completó la autoevaluación y envió comentarios a tres pares.\n</Text>\n<Text className=\"w-64 line-clamp-2\">\n  Ana María Ospina completó la autoevaluación y envió comentarios a tres pares.\n</Text>"
         }
       ],
@@ -22643,7 +22643,7 @@
       "id": "accordion",
       "name": "Accordion",
       "group": "ui",
-      "description": "Lista de secciones plegables con un encabezado que muestra u oculta su contenido. Úsalo para preguntas frecuentes, ajustes agrupados o cualquier contenido largo que el usuario no necesita ver de golpe.",
+      "description": "Lista de secciones plegables con un encabezado que muestra u oculta su contenido. Úsalo para preguntas frecuentes, ajustes agrupados o cualquier contenido largo que no hace falta ver de golpe.",
       "import": "import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from \"@/components/ui/accordion\"",
       "source": "src/components/ui/accordion.tsx",
       "status": "stable",
@@ -22667,7 +22667,7 @@
           "name": "value / defaultValue",
           "type": "string | string[]",
           "default": null,
-          "description": "Sección(es) abierta(s). Usa `value` + `onValueChange` para controlarlo."
+          "description": "La sección abierta, o las abiertas con `multiple`. Usa `value` + `onValueChange` para controlarlo."
         },
         {
           "name": "onValueChange",
@@ -22711,8 +22711,8 @@
       "guidelines": {
         "do": [
           "Redacta los encabezados como preguntas o títulos cortos que anticipen el contenido.",
-          "Abre por defecto la sección más relevante si el usuario la necesita de inmediato.",
-          "Usa `multiple` cuando el usuario compara información entre secciones."
+          "Abre por defecto la sección más relevante si quien entra la necesita de inmediato.",
+          "Usa `multiple` cuando la persona compara información entre secciones."
         ],
         "dont": [
           "No escondas en un acordeón contenido crítico o acciones primarias.",
@@ -23023,7 +23023,7 @@
         "do": [
           "Formula el título como pregunta y nombra el objeto afectado.",
           "Explica la consecuencia en la descripción («no se puede deshacer»).",
-          "Etiqueta la acción con el verbo concreto: «Eliminar», no «Aceptar»."
+          "Etiqueta la acción con el verbo concreto: «Borrar», no «Aceptar»."
         ],
         "dont": [
           "No lo abras automáticamente al cargar una página.",
@@ -23063,7 +23063,7 @@
       "id": "avatar",
       "name": "Avatar",
       "group": "ui",
-      "description": "Imagen circular que representa a una persona o equipo, con iniciales de respaldo mientras carga o si la imagen falla. Úsalo en listas de usuarios, comentarios, asignaciones y cabeceras de perfil.",
+      "description": "Imagen circular que representa a una persona o equipo, con iniciales de respaldo mientras carga o si la imagen falla. Úsalo en listas de clientes o del equipo, comentarios, asignaciones y cabeceras de perfil.",
       "import": "import { Avatar, AvatarImage, AvatarFallback, AvatarBadge, AvatarGroup, AvatarGroupCount } from \"@/components/ui/avatar\"",
       "source": "src/components/ui/avatar.tsx",
       "status": "stable",
@@ -23081,7 +23081,7 @@
           "name": "AvatarImage.src / alt",
           "type": "string",
           "default": null,
-          "description": "Imagen del usuario. Mientras carga o si falla, se muestra el fallback."
+          "description": "Foto de la persona. Mientras carga o si falla, se muestra el fallback."
         },
         {
           "name": "AvatarFallback.delayMs",
@@ -23696,7 +23696,7 @@
         "do": [
           "Pasa siempre `locale={es}` en interfaces en español.",
           "Deshabilita explícitamente las fechas no válidas en lugar de validar después.",
-          "Usa dos meses cuando el usuario elige rangos de más de una semana."
+          "Usa dos meses cuando se eligen rangos de más de una semana."
         ],
         "dont": [
           "No lo muestres en línea en formularios densos; envuélvelo en un Popover.",
@@ -24055,7 +24055,7 @@
         },
         {
           "id": "states",
-          "title": "Deshabilitado e inválido",
+          "title": "Deshabilitado y con error",
           "description": null,
           "code": "<Checkbox disabled />\n<Checkbox disabled checked />\n<Checkbox aria-invalid />"
         }
@@ -24532,7 +24532,7 @@
         {
           "id": "info",
           "title": "Solo lectura",
-          "description": "Sin pie ni acciones: el usuario cierra con la X, Escape o clic fuera.",
+          "description": "Sin pie ni acciones: la persona cierra con la X, Escape o clic fuera.",
           "code": "<Dialog>\n  <DialogTrigger asChild>\n    <Button variant=\"ghost\">Ver detalles del plan</Button>\n  </DialogTrigger>\n  <DialogContent>\n    <DialogHeader>\n      <DialogTitle>Plan Growth</DialogTitle>\n      <DialogDescription>Facturación mensual por colaborador activo.</DialogDescription>\n    </DialogHeader>\n    <ul className=\"list-disc space-y-1 pl-5 text-text-secondary\">\n      <li>Catálogo completo de cursos</li>\n      <li>Rutas de aprendizaje ilimitadas</li>\n      <li>Reportes de progreso por equipo</li>\n    </ul>\n  </DialogContent>\n</Dialog>"
         },
         {
@@ -25156,7 +25156,7 @@
       "choose": null,
       "guidelines": {
         "do": [
-          "Usa el símbolo del sistema del usuario (⌘ en macOS, Ctrl en el resto) y resuélvelo en tiempo de ejecución.",
+          "Usa el símbolo del sistema de quien lo ve (⌘ en macOS, Ctrl en el resto) y resuélvelo en tiempo de ejecución.",
           "Una tecla por Kbd; la combinación la arma KbdGroup.",
           "Añade `aria-label` cuando la tecla solo lleva un icono."
         ],
@@ -26269,7 +26269,7 @@
       "id": "skeleton",
       "name": "Skeleton",
       "group": "ui",
-      "description": "Marcador de posición que ocupa el sitio del contenido mientras llega, con un barrido de luz compartido por toda la pantalla. Hay un kit con la silueta de cada pieza (cifras, gráficas, tablas, listas, cajones, fichas y páginas) y las piezas del sistema lo traen con `loading`.",
+      "description": "Marcador de posición que ocupa el sitio del contenido mientras llega, con un barrido de luz compartido por toda la pantalla. Hay un kit con la silueta de cada pieza (cifras, gráficas, tablas, listas, cajones, fichas y páginas). Las piezas del sistema lo traen con `loading`.",
       "import": "import { Skeleton } from \"@/components/ui/skeleton\"",
       "source": "src/components/ui/skeleton.tsx",
       "status": "stable",
@@ -26328,7 +26328,7 @@
       "guidelines": {
         "do": [
           "Toda espera de datos lleva skeleton con la silueta de lo que viene: `QueryBoundary skeleton=…` o el `loading` de la pieza.",
-          "Si la pieza ya sabe su título (una tarjeta de cifra, una lista, un cajón), deja el título y pon skeleton solo en el dato: `loading`.",
+          "Si la pieza ya sabe su título (una tarjeta de cifra, una lista, un cajón), deja el título. Pon skeleton solo en el dato: `loading`.",
           "Una pantalla con varias consultas carga por partes: cada tarjeta, gráfica o tabla con su propio skeleton, no un skeleton de toda la página.",
           "Compón con el kit antes de escribir bloques a mano; si falta una silueta, añádela al kit."
         ],
@@ -26757,7 +26757,7 @@
       "id": "tabs",
       "name": "Tabs",
       "group": "ui",
-      "description": "Pestañas de Radix con un indicador que se desliza entre triggers gracias a `layoutId` de framer-motion. Dos variantes: `view` (por defecto, píldora blanca sobre la pista, texto primario) para cambiar de vista dentro de una sección, y `page` (relleno primario, 40px) para las secciones principales de una página.",
+      "description": "Pestañas de Radix con un indicador que se desliza entre triggers gracias a `layoutId` de framer-motion. Dos variantes. `view` (por defecto, píldora blanca sobre la pista, texto primario) cambia de vista dentro de una sección. `page` (relleno primario, 40px) para las secciones principales de una página.",
       "import": "import { Tabs, TabsList, TabsTrigger, TabsContent } from \"@/components/ui/tabs\"",
       "source": "src/components/ui/tabs.tsx",
       "status": "stable",
@@ -26957,7 +26957,7 @@
         {
           "id": "validation",
           "title": "Validación al salir del campo",
-          "description": "Se marca inválido solo después del primer `blur`, con `aria-invalid` y el mensaje enlazado por `aria-describedby`.",
+          "description": "Se marca con error solo después del primer `blur`, con `aria-invalid` y el mensaje enlazado por `aria-describedby`.",
           "code": "<Textarea\n  value={value}\n  onChange={(e) => setValue(e.target.value)}\n  onBlur={() => setTouched(true)}\n  aria-invalid={isInvalid}\n  aria-describedby=\"hint\"\n  className={cn(isInvalid && \"border-destructive focus-visible:ring-destructive/30 focus-visible:border-destructive\")}\n/>\n<span id=\"hint\" className={isInvalid ? \"text-xs text-destructive\" : \"text-xs text-text-muted\"}>…</span>"
         },
         {
@@ -27047,7 +27047,7 @@
       "id": "sonner",
       "name": "Toaster / toast()",
       "group": "ui",
-      "description": "El Toaster de Sonner afinado con los tokens Vaho: iconos por tipo, bordes tintados y un botón de cierre de 28px que sí se puede pulsar. Se monta una sola vez (la app ya lo hace vía ThemaToaster) y desde cualquier pantalla se dispara con `toast()`.",
+      "description": "El Toaster de Sonner afinado con los tokens Vaho: iconos por tipo y bordes tintados. Trae un botón de cierre de 28px que sí se puede pulsar. Se monta una sola vez (la app ya lo hace vía ThemaToaster) y desde cualquier pantalla se dispara con `toast()`.",
       "import": "import { toast } from \"sonner\"",
       "source": "src/components/ui/sonner.tsx",
       "status": "stable",
@@ -27620,7 +27620,7 @@
           "id": "empty",
           "title": "Estado vacío",
           "description": "Sin archivos muestra un EmptyState por defecto; puedes sustituirlo con `emptyState`.",
-          "code": "<AttachmentList files={[]} />\n\n<AttachmentList\n  files={[]}\n  emptyState={\n    <EmptyState\n      icon=\"file\"\n      title=\"Aún no hay soportes\"\n      description=\"Adjunta al menos un documento para enviar la solicitud.\"\n      action={<Button size=\"sm\">Adjuntar</Button>}\n    />\n  }\n/>"
+          "code": "<AttachmentList files={[]} />\n\n<AttachmentList\n  files={[]}\n  emptyState={\n    <EmptyState\n      icon=\"file\"\n      title=\"Aún no hay soportes\"\n      description=\"Adjunta al menos un documento para poder enviarlo.\"\n      action={<Button size=\"sm\">Adjuntar</Button>}\n    />\n  }\n/>"
         }
       ],
       "recipes": [],
@@ -27860,7 +27860,7 @@
       "id": "image-cropper",
       "name": "ImageCropper",
       "group": "upload",
-      "description": "Recorte de imagen sobre `react-easy-crop`: mover con arrastre o flechas, acercar con rueda, pellizco, teclas + y − o la barra, girar en pasos de 90° o fino, y «Encajar entera» para meter una imagen ancha en un hueco cuadrado con el sobrante transparente. `ImageCropDialog` lo pone en una ventana con vista previa en los tamaños reales y exporta con `cropImage` a PNG (conserva la transparencia) dentro de un tope de bytes.",
+      "description": "Recorte de imagen sobre `react-easy-crop`. Se mueve con arrastre o flechas y se acerca con rueda, pellizco, teclas + y − o la barra. Gira en pasos de 90° o fino. «Encajar entera» mete una imagen ancha en un hueco cuadrado con el sobrante transparente. `ImageCropDialog` lo pone en una ventana con vista previa en los tamaños reales. Exporta con `cropImage` a PNG (conserva la transparencia) dentro de un tope de bytes.",
       "import": "import { ImageCropper, ImageCropDialog, cropImage } from \"@/components/upload\"",
       "source": "src/components/upload/ImageCropper.tsx",
       "status": "beta",
@@ -28090,7 +28090,7 @@
           "id": "error",
           "title": "Error de validación",
           "description": "En `error` el archivo vuelve a ser removible y la barra muestra el mensaje; la previsualización sigue visible para corregir.",
-          "code": "<ImportCsvPanel\n  file={file}\n  previewColumns={columns}\n  previewRows={rows}\n  status=\"error\"\n  progress={100}\n  error=\"La columna «correo» tiene 2 valores inválidos.\"\n  actions={<Button variant=\"outline\">Descargar reporte de errores</Button>}\n/>"
+          "code": "<ImportCsvPanel\n  file={file}\n  previewColumns={columns}\n  previewRows={rows}\n  status=\"error\"\n  progress={100}\n  error=\"La columna «correo» tiene 2 correos sin @. Corrígelos y vuelve a subir el archivo.\"\n  actions={<Button variant=\"outline\">Descargar reporte de errores</Button>}\n/>"
         }
       ],
       "recipes": [],
@@ -28157,7 +28157,7 @@
       "guidelines": {
         "do": [
           "Mantén el valor y el estado en el padre; el componente no adivina nada.",
-          "Pasa el `error` real del servidor: el usuario necesita saber si reintentar.",
+          "Pasa el `error` real: quien sube el archivo necesita saber si intentarlo de nuevo o corregirlo.",
           "Usa `validating` para el tramo posterior a la subida (parseo, chequeos)."
         ],
         "dont": [
@@ -28347,13 +28347,13 @@
         {
           "id": "subir",
           "title": "Subir con avance y reintento",
-          "description": "Elige una imagen y súbela. Con «Que falle», los archivos siguen elegidos y el botón pasa a «Reintentar».",
+          "description": "Elige una imagen y súbela. Con «Que falle», los archivos siguen elegidos y el botón pasa a «Intentar de nuevo».",
           "points": [
             "`UploadZone` solo elige los archivos; subirlos y enseñar el avance es de la pantalla.",
             "La lista se vacía en `onSuccess`: si falla, nadie vuelve a buscar las fotos.",
             "Cambiar los archivos borra el error anterior (`upload.reset()`)."
           ],
-          "code": "const [files, setFiles] = React.useState<File[]>([]);\nconst [percent, setPercent] = React.useState(0);\n\nconst upload = useMutation({\n  mutationFn: (selected: File[]) => uploadPhotos(selected, { onProgress: setPercent }),\n  onMutate: () => setPercent(0),\n  onSuccess: (count) => {\n    toast.success(count === 1 ? \"1 foto subida\" : `${count} fotos subidas`);\n    setFiles([]);\n  },\n});\n\n<UploadZone\n  value={files}\n  onChange={(next) => {\n    setFiles(next);\n    upload.reset();\n  }}\n  accept=\"image/*\"\n  multiple\n  maxFiles={6}\n  maxSizeMB={5}\n  idleText=\"Arrastra las fotos o elígelas\"\n  activeText=\"Suéltalas aquí\"\n  disabled={upload.isPending}\n/>\n{(upload.isPending || upload.isError) && (\n  <UploadProgress\n    value={percent}\n    status={upload.isError ? \"error\" : \"uploading\"}\n    label=\"Subiendo las fotos\"\n    error=\"No se subieron. Siguen aquí para reintentar.\"\n  />\n)}\n<Button disabled={files.length === 0 || upload.isPending} onClick={() => upload.mutate(files)}>\n  {upload.isError ? \"Reintentar\" : \"Subir fotos\"}\n</Button>"
+          "code": "const [files, setFiles] = React.useState<File[]>([]);\nconst [percent, setPercent] = React.useState(0);\n\nconst upload = useMutation({\n  mutationFn: (selected: File[]) => uploadPhotos(selected, { onProgress: setPercent }),\n  onMutate: () => setPercent(0),\n  onSuccess: (count) => {\n    toast.success(count === 1 ? \"1 foto subida\" : `${count} fotos subidas`);\n    setFiles([]);\n  },\n});\n\n<UploadZone\n  value={files}\n  onChange={(next) => {\n    setFiles(next);\n    upload.reset();\n  }}\n  accept=\"image/*\"\n  multiple\n  maxFiles={6}\n  maxSizeMB={5}\n  idleText=\"Arrastra las fotos o elígelas\"\n  activeText=\"Suéltalas aquí\"\n  disabled={upload.isPending}\n/>\n{(upload.isPending || upload.isError) && (\n  <UploadProgress\n    value={percent}\n    status={upload.isError ? \"error\" : \"uploading\"}\n    label=\"Subiendo las fotos\"\n    error=\"No se subieron. Siguen aquí para intentarlo de nuevo.\"\n  />\n)}\n<Button disabled={files.length === 0 || upload.isPending} onClick={() => upload.mutate(files)}>\n  {upload.isError ? \"Intentar de nuevo\" : \"Subir fotos\"}\n</Button>"
         }
       ],
       "docs": "/docs#/components/upload-zone",
@@ -28456,7 +28456,7 @@
       "id": "icon-tile",
       "name": "IconTile",
       "group": "utility",
-      "description": "Un icono sobre una baldosa tintada: fondo al 10 % del tono y glifo en el color pleno, en cuatro tamaños (28, 36, 48 y 64px) y dos formas. Es la pieza que da color a atajos, filas de lista y cabeceras de tarjeta sin recurrir a un avatar. Con `src` es la miniatura de una cosa con foto —un servicio, un producto— y el icono queda de respaldo.",
+      "description": "Un icono sobre una baldosa tintada: fondo al 10 % del tono y glifo en el color pleno. Viene en cuatro tamaños (28, 36, 48 y 64px) y dos formas. Es la pieza que da color a atajos, filas de lista y cabeceras de tarjeta sin recurrir a un avatar. Con `src` es la miniatura de una cosa con foto —un servicio, un producto— y el icono queda de respaldo.",
       "import": "import { IconTile } from \"@/components/utility/IconTile\"",
       "source": "src/components/utility/IconTile.tsx",
       "status": "stable",
@@ -28656,7 +28656,7 @@
       "id": "section-header",
       "name": "SectionHeader",
       "group": "utility",
-      "description": "El encabezado de una sección interna de página: eyebrow, título en 18px, descripción y un slot de acciones alineado abajo a la derecha, cerrado con una línea. Úsalo para separar bloques dentro de una misma vista, entre el PageHeader y el contenido.",
+      "description": "El encabezado de una sección interna de página: eyebrow, título en 18px, descripción y un slot de acciones abajo a la derecha. Lo cierra una línea. Úsalo para separar bloques dentro de una misma vista, entre el PageHeader y el contenido.",
       "import": "import { SectionHeader } from \"@/components/utility\"",
       "source": "src/components/utility/SectionHeader.tsx",
       "status": "stable",
@@ -28741,7 +28741,7 @@
       "id": "tag",
       "name": "Tag",
       "group": "utility",
-      "description": "Una etiqueta compacta para metadatos, filtros activos o categorías ligeras, con cinco tonos y una X opcional. A diferencia de un StatusBadge no representa el estado de una entidad, sino información que la acompaña o un filtro que el usuario puede quitar.",
+      "description": "Una etiqueta compacta para metadatos, filtros activos o categorías ligeras, con cinco tonos y una X opcional. A diferencia de un StatusBadge no representa el estado de una entidad, sino información que la acompaña o un filtro que la persona puede quitar.",
       "import": "import { Tag } from \"@/components/utility\"",
       "source": "src/components/utility/Tag.tsx",
       "status": "stable",
@@ -28876,7 +28876,7 @@
     {
       "id": "estados",
       "section": "patterns",
-      "label": "Estados y feedback",
+      "label": "Estados y avisos",
       "description": "Vacíos, carga, avisos, confirmaciones y errores.",
       "docs": "/docs#/guides/estados"
     },
@@ -29587,7 +29587,7 @@
         {
           "kind": "change",
           "title": "Rótulos con la voz",
-          "body": "Los rótulos por defecto ya no dicen «Procesando información...» ni «Error en la generación»: «Pensando…», «Revisando los datos…» y «No pudimos terminar la respuesta».",
+          "body": "Los rótulos por defecto ahora hablan con la voz: «Pensando…», «Revisando los datos…» y «No pudimos terminar la respuesta».",
           "pieces": [
             {
               "id": "ai-loader",

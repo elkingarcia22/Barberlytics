@@ -1,6 +1,6 @@
 # InfoCard (beta)
 
-Un bloque de datos con su título: las secciones de una ficha y, en su versión con acento, las tarjetas de un tablero que no son una sola gráfica. Trae la misma caja para mientras carga y la cifra pequeña de dentro.
+Un bloque de datos con su título: las secciones de una ficha. En su versión con acento, las tarjetas de un tablero que no son una sola gráfica. Trae la misma caja para mientras carga y la cifra pequeña de dentro.
 
 Familia: Layout y shell · Doc: `/docs#/components/info-card` · Fuente: `src/components/layout/InfoCard.tsx`
 

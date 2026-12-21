@@ -474,7 +474,7 @@ function MoveMenu() {
           </DropdownMenuSubContent>
         </DropdownMenuSub>
         <DropdownMenuSeparator />
-        <DropdownMenuItem variant="destructive"><ThemaIcon name="close" />No asistió</DropdownMenuItem>
+        <DropdownMenuItem variant="destructive"><ThemaIcon name="close" />No vino</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -497,7 +497,7 @@ export const dropdownMenuExtras: DocVisual = {
         <Line icon="send" label="Enviar recordatorio" tone="active" />
         <Line icon="users" label="Pasar a otro barbero" />
         <Rule />
-        <Line icon="close" label="No asistió" tone="destructive" />
+        <Line icon="close" label="No vino" tone="destructive" />
         <AnatomyPin n={1} className="-left-2.5 top-1.5" />
         <AnatomyPin n={2} className="-right-2.5 top-9" />
         <AnatomyPin n={3} className="-right-2.5 top-[62px]" />

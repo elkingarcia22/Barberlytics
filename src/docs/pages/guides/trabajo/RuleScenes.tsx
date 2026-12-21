@@ -136,7 +136,7 @@ export function SceneCheck() {
           { text: "Revisando librerías, colores e iconos…" },
           { text: "Revisando archivos protegidos contra main…" },
           { text: "Comparando el catálogo con el registro…" },
-          { text: "✔ Sin problemas. Ahora npm run verify.", tone: "ok" },
+          { text: "✓ Sin problemas. Ahora npm run verify.", tone: "ok" },
         ]}
       />
       <Button size="sm" variant="outline" onClick={() => setRun(run + 1)}>

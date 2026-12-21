@@ -50,14 +50,14 @@ function AsyncDeleteDialog() {
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>¿Eliminar el equipo «Ventas LATAM»?</AlertDialogTitle>
+          <AlertDialogTitle>¿Borrar el equipo «Ventas LATAM»?</AlertDialogTitle>
           <AlertDialogDescription>Se perderán sus 14 asignaciones y el historial de progreso. Esta acción no se puede deshacer.</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel disabled={pending}>Cancelar</AlertDialogCancel>
           <AlertDialogAction variant="destructive" onClick={confirm} disabled={pending}>
             {pending && <Loader2 className="animate-spin" />}
-            {pending ? "Eliminando…" : "Sí, eliminar"}
+            {pending ? "Eliminando…" : "Sí, borrar"}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -151,7 +151,7 @@ export const alertDialogEntry = defineEntry({
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>¿Eliminar este curso?</AlertDialogTitle>
+              <AlertDialogTitle>¿Borrar este curso?</AlertDialogTitle>
               <AlertDialogDescription>Los 230 colaboradores inscritos perderán su progreso. Esta acción no se puede deshacer.</AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
@@ -254,7 +254,7 @@ const confirm = async (event: React.MouseEvent) => {
     ],
   },
   guidelines: {
-    do: ["Formula el título como pregunta y nombra el objeto afectado.", "Explica la consecuencia en la descripción («no se puede deshacer»).", "Etiqueta la acción con el verbo concreto: «Eliminar», no «Aceptar»."],
+    do: ["Formula el título como pregunta y nombra el objeto afectado.", "Explica la consecuencia en la descripción («no se puede deshacer»).", "Etiqueta la acción con el verbo concreto: «Borrar», no «Aceptar»."],
     dont: ["No lo abras automáticamente al cargar una página.", "No encadenes dos confirmaciones seguidas."],
   },
   related: ["dialog", "button", "sheet"],

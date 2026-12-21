@@ -14,6 +14,11 @@ import "./dos.css";
  */
 export interface DosSection {
   id: string;
+  /**
+   * Otros ids que llevan a esta sección: los de las pestañas que vive dentro («glosario», «verbos»…).
+   * `goToDocSection` con uno de ellos abre el grupo y baja hasta aquí; la pestaña la elige la pieza.
+   */
+  aliases?: string[];
   title: string;
   lead?: string;
   content: React.ReactNode;
@@ -81,10 +86,12 @@ export function DosDocLayout({ title, lead, chips, actions, groups }: DosDocLayo
   React.useEffect(() => {
     const onSection = (event: Event) => {
       const id = (event as CustomEvent<string>).detail;
-      const owner = groups.find((item) => item.sections.some((section) => section.id === id));
-      if (!owner) return;
+      const owns = (section: DosSection) => section.id === id || Boolean(section.aliases?.includes(id));
+      const owner = groups.find((item) => item.sections.some(owns));
+      const section = owner?.sections.find(owns);
+      if (!owner || !section) return;
       setGroupId(owner.id);
-      setPending(id);
+      setPending(section.id);
     };
     window.addEventListener(DOC_SECTION_EVENT, onSection);
     return () => window.removeEventListener(DOC_SECTION_EVENT, onSection);

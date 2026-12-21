@@ -38,7 +38,7 @@ function AgendaDay({ tourPrefix, header }: { tourPrefix: string; header?: React.
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="text-sm font-semibold text-text-primary">Agenda de hoy</p>
-          <p className="text-xs text-text-muted">Sede Chapinero · sábado</p>
+          <p className="text-xs text-text-muted">Sucursal Chapinero · sábado</p>
         </div>
         <div className="flex items-center gap-2">
           {header}

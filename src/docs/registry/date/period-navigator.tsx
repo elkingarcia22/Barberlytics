@@ -46,7 +46,7 @@ export const periodNavigatorEntry = defineEntry({
   name: "PeriodNavigator",
   group: "date",
   description:
-    "La barra de tiempo de un tablero: el grano (día, semana, mes), el periodo que se está mirando y las flechas para moverlo. Cambiar de grano conserva la fecha ancla, el rótulo sale de Intl con el idioma que se le pase y el salto adelante se frena en hoy. Trae en periodRange las utilidades que calculan el rango y el periodo anterior, para que la consulta y la barra digan lo mismo.",
+    "La barra de tiempo de un tablero: el grano (día, semana, mes), el periodo que se está mirando y las flechas para moverlo. Cambiar de grano conserva la fecha ancla. El rótulo sale de Intl con el idioma que se le pase y el salto adelante se frena en hoy. Trae en periodRange las utilidades que calculan el rango y el periodo anterior, para que la consulta y la barra digan lo mismo.",
   importPath: 'import { PeriodNavigator, periodRange, previousPeriodRange } from "@/components/date"',
   sourcePath: "src/components/date/PeriodNavigator.tsx",
   status: "stable",
@@ -76,7 +76,7 @@ export const periodNavigatorEntry = defineEntry({
       id: "consulta",
       title: "De la barra a la consulta",
       description:
-        "`periodRange(date, granularity)` devuelve el rango que la barra está enseñando y `previousPeriodRange` el de comparar. La pantalla guarda solo la fecha ancla y el grano (en la URL) y deriva el resto: así el backend, la píldora de variación y el rótulo hablan del mismo periodo.",
+        "`periodRange(date, granularity)` devuelve el rango que la barra está enseñando y `previousPeriodRange` el de comparar. La pantalla guarda solo la fecha ancla y el grano (en la URL) y deriva el resto. Así el backend, la píldora de variación y el rótulo hablan del mismo periodo.",
       layout: "start",
       code: `const { from, to } = periodRange(date, granularity);
 const previous = previousPeriodRange(date, granularity);

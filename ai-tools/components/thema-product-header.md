@@ -1,6 +1,6 @@
 # ThemaProductHeader
 
-La cabecera de un producto dentro de la plataforma: logo del cliente a la izquierda, título del módulo y un hueco a la derecha para acciones, notificaciones y perfil. Sin logo propio muestra la marca del cliente por defecto.
+La cabecera de un producto dentro de la plataforma. Lleva el logo del cliente a la izquierda y el título del módulo. A la derecha deja un hueco para acciones, notificaciones y perfil. Sin logo propio muestra la marca del cliente por defecto.
 
 Familia: Navegación · Doc: `/docs#/components/thema-product-header` · Fuente: `src/components/navigation/ThemaProductHeader.tsx`
 

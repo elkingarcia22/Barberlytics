@@ -31,7 +31,7 @@ const APPOINTMENTS = [
   { time: "09:00", name: "Carlos Rojas", status: "Atendido", variant: "positive" },
   { time: "10:30", name: "Andrés Gómez", status: "Confirmada", variant: "info" },
   { time: "11:15", name: "Julián Mora", status: "Llega tarde", variant: "warning" },
-  { time: "12:00", name: "Felipe Díaz", status: "No asistió", variant: "negative" },
+  { time: "12:00", name: "Felipe Díaz", status: "No vino", variant: "negative" },
 ] as const;
 
 function DayList() {
@@ -71,10 +71,10 @@ export const badgeVisual: DocVisual = {
       { id: "positive", label: "Positivo", note: "Terminado o al día: atendido, pagado, activo.", code: '<Badge variant="positive">Atendido</Badge>', render: () => <Badge variant="positive">Atendido</Badge> },
       { id: "info", label: "Informativo", note: "En curso, sin alarma: confirmada, en espera.", code: '<Badge variant="info">Confirmada</Badge>', render: () => <Badge variant="info">Confirmada</Badge> },
       { id: "warning", label: "Atención", note: "Hay que mirarlo pronto: llega tarde, por vencer.", code: '<Badge variant="warning">Llega tarde</Badge>', render: () => <Badge variant="warning">Llega tarde</Badge> },
-      { id: "negative", label: "Negativo", note: "Algo salió mal: no asistió, rechazado.", code: '<Badge variant="negative">No asistió</Badge>', render: () => <Badge variant="negative">No asistió</Badge> },
+      { id: "negative", label: "Negativo", note: "Algo salió mal: no vino, rechazado.", code: '<Badge variant="negative">No vino</Badge>', render: () => <Badge variant="negative">No vino</Badge> },
       { id: "default", label: "Marca", note: "Lo nuevo o destacado; con medida, uno por vista.", code: "<Badge>Nuevo</Badge>", render: () => <Badge>Nuevo</Badge> },
       { id: "secondary", label: "Secundario", note: "Categorías y filtros aplicados.", code: '<Badge variant="secondary">Barba</Badge>', render: () => <Badge variant="secondary">Barba</Badge> },
-      { id: "outline", label: "Contorno", note: "Metadatos que no compiten: duración, sede.", code: '<Badge variant="outline">45 min</Badge>', render: () => <Badge variant="outline">45 min</Badge> },
+      { id: "outline", label: "Contorno", note: "Metadatos que no compiten: duración, sucursal.", code: '<Badge variant="outline">45 min</Badge>', render: () => <Badge variant="outline">45 min</Badge> },
       { id: "neutral", label: "Neutro", note: "Apagado o archivado.", code: '<Badge variant="neutral">Archivado</Badge>', render: () => <Badge variant="neutral">Archivado</Badge> },
     ],
   },
@@ -122,7 +122,7 @@ export const badgeVisual: DocVisual = {
     {
       title: "El estado no se dice solo con color",
       bad: { note: "Puntos de colores: quien no distingue rojo y verde no sabe cuál es cuál.", render: () => <div className="flex gap-3">{["bg-success", "bg-warning", "bg-destructive"].map((tone) => <span key={tone} className={cn("size-3 rounded-full", tone)} />)}</div> },
-      good: { note: "La palabra va escrita; el color solo la refuerza.", render: () => <div className="flex flex-wrap gap-2"><Badge variant="positive">Atendido</Badge><Badge variant="warning">Llega tarde</Badge><Badge variant="negative">No asistió</Badge></div> },
+      good: { note: "La palabra va escrita; el color solo la refuerza.", render: () => <div className="flex flex-wrap gap-2"><Badge variant="positive">Atendido</Badge><Badge variant="warning">Llega tarde</Badge><Badge variant="negative">No vino</Badge></div> },
     },
     {
       title: "Una o dos palabras",
@@ -166,7 +166,7 @@ function PaymentAlert() {
 
 const ALERTS = [
   { id: "default", label: "Neutra", icon: "notification", title: "Cambió la política de cancelación", body: "Desde el lunes se cancela hasta 2 horas antes." },
-  { id: "info", label: "Informativo", icon: "info", title: "Nuevo horario de festivos", body: "El 25 de diciembre la sede abre de 9 a 13." },
+  { id: "info", label: "Informativo", icon: "info", title: "Nuevo horario de festivos", body: "El 25 de diciembre la sucursal abre de 9 a 13." },
   { id: "success", label: "Éxito", icon: "success", title: "Nómina enviada", body: "Los 8 barberos ya tienen su comprobante." },
   { id: "warning", label: "Atención", icon: "warning", title: "Quedan 3 citas sin confirmar", body: "Mañana antes de las 11." },
   { id: "destructive", label: "Error", icon: "error", title: "No se pudo enviar el SMS", body: "El número de Andrés no es válido." },
@@ -424,7 +424,7 @@ export const tabsVisual: DocVisual = {
     items: [
       { id: "active", label: "Activa", note: "El indicador y el texto fuerte.", render: () => <Tabs defaultValue="today"><TabsList><TabsTrigger value="today">Hoy</TabsTrigger><TabsTrigger value="week">Semana</TabsTrigger></TabsList></Tabs> },
       { id: "focus", label: "Con foco", note: "El anillo aparece al llegar con Tab.", render: () => <Tabs defaultValue="today"><TabsList><TabsTrigger value="today">Hoy</TabsTrigger><TabsTrigger value="week" className="ring-2 ring-ring ring-offset-2 ring-offset-background">Semana</TabsTrigger></TabsList></Tabs> },
-      { id: "disabled", label: "Deshabilitada", note: "Mes, mientras la sede no tiene un mes de datos.", render: () => <Tabs defaultValue="today"><TabsList><TabsTrigger value="today">Hoy</TabsTrigger><TabsTrigger value="week">Semana</TabsTrigger><TabsTrigger value="month" disabled>Mes</TabsTrigger></TabsList></Tabs> },
+      { id: "disabled", label: "Deshabilitada", note: "Mes, mientras la sucursal no tiene un mes de datos.", render: () => <Tabs defaultValue="today"><TabsList><TabsTrigger value="today">Hoy</TabsTrigger><TabsTrigger value="week">Semana</TabsTrigger><TabsTrigger value="month" disabled>Mes</TabsTrigger></TabsList></Tabs> },
     ],
   },
   inAction: { lead: "Las cifras del negocio por periodo: cambia de pestaña y el bloque se actualiza.", hint: "Cambia de periodo (también con las flechas)", render: () => <PeriodTabs /> },

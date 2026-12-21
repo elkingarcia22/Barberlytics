@@ -101,7 +101,7 @@ export const navigationConfig: NavItemConfig[] = [
     label: "Usuarios",
     icon: Users,
     path: "/users",
-    description: "Administración de usuarios y roles",
+    description: "Quién entra a la plataforma y con qué permisos",
     breadcrumbs: ["Administración", "Usuarios"],
   },
   {

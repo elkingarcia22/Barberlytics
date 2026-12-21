@@ -70,7 +70,7 @@ export const detailDrawerEntry = defineEntry({
   name: "DetailDrawer",
   group: "blocks",
   description:
-    "El cajón que se abre al tocar una cifra o una gráfica: arriba el mismo número y lo que lo explica, después las personas o los casos en pestañas con su conteo y al pie un solo botón a la pantalla donde se trabaja. Lo que se abre desde una fila es otra página del mismo cajón.",
+    "El cajón que se abre al tocar una cifra o una gráfica. Arriba va el mismo número y lo que lo explica. Después, las personas o los casos en pestañas con su conteo. Al pie, un solo botón a la pantalla donde se trabaja. Lo que se abre desde una fila es otra página del mismo cajón.",
   importPath: 'import { DetailDrawer, DetailHero, DetailTabs } from "@/components/blocks"',
   sourcePath: "src/components/blocks/DetailDrawer.tsx",
   status: "beta",
@@ -140,7 +140,7 @@ export const detailDrawerEntry = defineEntry({
     { name: "open", type: "boolean", description: "Si el cajón está abierto." },
     { name: "onClose", type: "() => void", description: "Al cerrarlo, por la X, Escape o un toque fuera." },
     { name: "title", type: "string", description: "Lo mismo que decía la tarjeta que se tocó." },
-    { name: "description", type: "string", description: "De dónde sale: periodo, sede o campaña." },
+    { name: "description", type: "string", description: "De dónde sale: periodo, sucursal o campaña." },
     { name: "hero", type: "DetailHeroProps", description: "La cifra, su tendencia y hasta cuatro números que la explican. El que está mal lleva tone negative." },
     { name: "tabs", type: "DetailTab[]", description: "Una por parte, con su conteo. Las que traen cero no salen." },
     { name: "tab / onTabChange", type: "string | null / (tab) => void", description: "La pestaña abierta. Sin tab la guarda el cajón." },

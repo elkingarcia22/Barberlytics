@@ -137,7 +137,7 @@ export const fieldVisual: DocVisual = {
   ],
   checks: [
     { id: "label", title: "Cada campo con etiqueta", detail: "label en Field, no un placeholder que desaparece al escribir.", code: '<Field label="Celular">' },
-    { id: "error", title: "El error dice cómo arreglarlo", detail: "«Faltan 4 dígitos», no «Campo inválido».", code: 'error="Faltan 4 dígitos"' },
+    { id: "error", title: "El error dice cómo arreglarlo", detail: "«Faltan 4 dígitos» dice qué arreglar; un rótulo genérico, no.", code: 'error="Faltan 4 dígitos"' },
     { id: "one-child", title: "Un solo control por Field", detail: "El id y la ayuda se enlazan con el primer hijo; dos controles quedan sin nombre.", code: "<Field><Input /></Field>" },
     { id: "required", title: "Obligatorio en el control también", detail: "El asterisco se oculta al lector: pon required o di «obligatorio» en la ayuda.", code: "<Input required />" },
     { id: "contrast", title: "Ayuda legible", detail: "La ayuda en text-text-secondary mide 4,5:1 sobre la superficie.", code: "text-text-secondary" },
@@ -150,6 +150,7 @@ export const fieldVisual: DocVisual = {
     },
     {
       title: "El error dice cómo arreglarlo",
+      // voz-ignora: ejemplo de lo que no va
       bad: { note: "«Campo inválido» no dice qué cambiar.", render: () => <Field label="Celular" required error="Campo inválido" className="w-[260px]"><Input inputMode="tel" defaultValue="300 12" /></Field> },
       good: { note: "El mensaje dice qué falta y se va al completarlo.", render: () => <Field label="Celular" required error="Faltan 5 dígitos" className="w-[260px]"><Input inputMode="tel" defaultValue="300 12" /></Field> },
     },
@@ -167,7 +168,7 @@ export const fieldVisual: DocVisual = {
 function ScheduleSection({ withActions }: { withActions?: boolean }) {
   return (
     <FormSection
-      title="Horario de la sede"
+      title="Horario de la sucursal"
       description="Lo que ve el cliente al reservar."
       actions={withActions ? <Button size="sm" variant="outline">Copiar de Norte</Button> : undefined}
       className="w-full max-w-md"
@@ -202,7 +203,7 @@ function BranchHoursScene() {
   const copied = hours.opens === NORTE_HOURS.opens && hours.closes === NORTE_HOURS.closes;
   return (
     <FormSection
-      title="Horario de la sede Centro"
+      title="Horario de la sucursal Centro"
       description="Lo que ve el cliente al reservar en línea."
       actions={<Button size="sm" variant="outline" disabled={copied} onClick={() => setHours({ ...NORTE_HOURS })}>Copiar de Norte</Button>}
       className="w-full max-w-md"
@@ -226,7 +227,7 @@ function BranchHoursScene() {
 }
 
 /** La sección del horario con lo que cambia de una regla a otra: título, acción de cabecera y caja extra. */
-function HoursSection({ title = "Horario de la sede", description, actions, boxed }: { title?: string; description?: string; actions?: React.ReactNode; boxed?: boolean }) {
+function HoursSection({ title = "Horario de la sucursal", description, actions, boxed }: { title?: string; description?: string; actions?: React.ReactNode; boxed?: boolean }) {
   const fields = (
     <div className="grid grid-cols-2 gap-3">
       <Field label="Abre"><Input defaultValue="9:00" /></Field>
@@ -259,18 +260,18 @@ export const formSectionVisual: DocVisual = {
       "El cuerpo, con space-y-6 entre filas: los Field no necesitan márgenes propios.",
     ],
   },
-  inAction: { lead: "Ajustar el horario de la sede Centro: «Copiar de Norte» llena las dos horas y el resumen de abajo dice lo que verá el cliente.", hint: "Copia de Norte o abre los domingos", render: () => <BranchHoursScene /> },
+  inAction: { lead: "Ajustar el horario de la sucursal Centro: «Copiar de Norte» llena las dos horas y el resumen de abajo dice lo que verá el cliente.", hint: "Copia de Norte o abre los domingos", render: () => <BranchHoursScene /> },
   checks: [
     { id: "few", title: "Pocos campos por sección", detail: "Si pasa de seis o siete, pártela en dos secciones con título propio.", code: '<FormSection title="Contacto">' },
     { id: "box", title: "Nada de caja dentro de caja", detail: "Dentro van Field sueltos, no otra Card.", code: "<FormSection><Field /></FormSection>" },
-    { id: "heading", title: "El título es un rótulo de verdad", detail: "Dice el dato («Horario de la sede»), no «Información».", code: 'title="Horario de la sede"' },
+    { id: "heading", title: "El título es un rótulo de verdad", detail: "Dice el dato («Horario de la sucursal»), no «Información».", code: 'title="Horario de la sucursal"' },
     { id: "actions", title: "Una acción por cabecera", detail: "Guardar va al pie del formulario, no en cada sección.", code: "actions={<Button size=\"sm\" variant=\"outline\">…</Button>}" },
   ],
   rules: [
     {
       title: "El título dice el dato",
       bad: { note: "«Información» vale para cualquier sección: no orienta.", render: () => <HoursSection title="Información" /> },
-      good: { note: "«Horario de la sede» y para qué sirve: se encuentra de un vistazo.", render: () => <HoursSection description="Lo que ve el cliente al reservar." /> },
+      good: { note: "«Horario de la sucursal» y para qué sirve: se encuentra de un vistazo.", render: () => <HoursSection description="Lo que ve el cliente al reservar." /> },
     },
     {
       title: "Nada de caja dentro de caja",

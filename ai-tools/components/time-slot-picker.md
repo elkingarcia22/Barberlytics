@@ -1,6 +1,6 @@
 # TimeSlotPicker (beta)
 
-Elegir cuándo: una tira de días para la fecha y, debajo, las horas repartidas en mañana, tarde y noche como chips. Es el «Fecha & Hora» de crear una cita: se ven el día y la hora de una vez, sin abrir un calendario y luego un reloj. Las horas que no sirven se apagan con `isSlotDisabled`.
+Elegir cuándo: una tira de días para la fecha y, debajo, las horas repartidas en mañana, tarde y noche como chips. Es el «Fecha & Hora» de crear una cita. Se ven el día y la hora de una vez, sin abrir un calendario y luego un reloj. Las horas que no sirven se apagan con `isSlotDisabled`.
 
 Familia: Agenda · Doc: `/docs#/components/time-slot-picker` · Fuente: `src/components/scheduling/TimeSlotPicker.tsx`
 
@@ -22,7 +22,7 @@ import { TimeSlotPicker } from "@/components/scheduling"
 | `day / onDayChange` | `Date / (day: Date) => void` |  | El día marcado en la tira, controlado desde fuera: sirve para pedir la disponibilidad de ese día. |
 | `isDayDisabled` | `(day: Date) => boolean` |  | Días que no se pueden elegir (cerrado, sin barberos). |
 | `hideUnavailable` | `boolean` | `false` | Solo las horas libres, sin las tachadas. Para el cliente; recepción sí quiere ver lo ocupado. |
-| `emptyDay` | `ReactNode` |  | Con `hideUnavailable`, lo que se ve si el día no tiene ninguna hora libre, en lugar de una franja vacía tras otra: el porqué y qué hacer (otro barbero, la lista de espera). |
+| `emptyDay` | `ReactNode` |  | Con `hideUnavailable`, lo que se ve si el día no tiene ninguna hora libre, en lugar de una franja vacía tras otra. Di el porqué y qué hacer (otro barbero, la lista de espera). |
 | `loading` | `boolean` | `false` | Chips de carga en lugar de las horas mientras llegan las del día. |
 | `size` | `"default" \| "lg"` | `"default"` | `lg` agranda días y horas para el dedo: tablet, kiosco. |
 | `locale` | `Locale` |  | Locale de date-fns; sin él, el idioma de la aplicación. |

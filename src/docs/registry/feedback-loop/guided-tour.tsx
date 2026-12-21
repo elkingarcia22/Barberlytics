@@ -5,7 +5,7 @@ import { guidedTourVisual } from "./visuals";
 import { defineEntry, definePlayground } from "../types";
 
 const STEPS: TourStep[] = [
-  { id: "hola", icon: "rocket", title: "Bienvenido al nuevo módulo", description: "Tres pasos para conocerlo. Puedes salir cuando quieras con Escape." },
+  { id: "hola", icon: "rocket", title: "Te presentamos el nuevo módulo", description: "Tres pasos para conocerlo. Puedes salir cuando quieras con Escape." },
   { id: "filtros", icon: "filter", target: '[data-tour="demo-filtros"]', title: "Filtra lo que ves", description: "Los filtros recuerdan tu última elección." },
   {
     id: "crear",
@@ -15,7 +15,7 @@ const STEPS: TourStep[] = [
     title: "Pruébalo tú",
     description: "Pulsa «Crear cita» para seguir: este paso avanza al tocar lo resaltado.",
   },
-  { id: "fin", icon: "feedback", title: "¡Listo!", description: "Si algo no te convence, cuéntanoslo con el botón de feedback." },
+  { id: "fin", icon: "feedback", title: "¡Listo!", description: "Si algo no te convence, cuéntanoslo con el botón de comentarios." },
 ];
 
 function TourDemo() {
@@ -86,7 +86,7 @@ export const guidedTourEntry = defineEntry({
   name: "GuidedTour",
   group: "feedback-loop",
   description:
-    "Recorrido de coachmarks: una tarjeta por paso con «Paso N de M», barra de progreso y el elemento del paso recortado del velo y rodeado por un anillo. El recorte también deja pasar los clics, así que un paso puede avanzar cuando se pulsa lo resaltado. La tarjeta se coloca debajo, encima o acoplada abajo según el sitio, y vuelve a medirse con scroll y cambios de tamaño.",
+    "Recorrido de coachmarks: una tarjeta por paso con «Paso N de M», barra de progreso y el elemento del paso recortado del velo. Un anillo lo rodea. El recorte también deja pasar los clics, así que un paso puede avanzar cuando se pulsa lo resaltado. La tarjeta se coloca debajo, encima o acoplada abajo según el sitio, y vuelve a medirse con scroll y cambios de tamaño.",
   importPath: 'import { GuidedTour, type TourStep } from "@/components/feedback-loop"',
   sourcePath: "src/components/feedback-loop/GuidedTour.tsx",
   status: "beta",

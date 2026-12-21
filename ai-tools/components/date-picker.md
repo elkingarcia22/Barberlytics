@@ -12,7 +12,7 @@ import { DatePicker } from "@/components/date"
 
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
-| `value` | `Date \| null` |  | Fecha seleccionada. Las fechas inválidas o fuera de rango se muestran como vacías. |
+| `value` | `Date \| null` |  | Fecha seleccionada. Una fecha que no existe o fuera de rango se muestra vacía. |
 | `onChange` | `(date: Date \| undefined) => void` |  | Se dispara al elegir un día; `undefined` al deseleccionarlo. |
 | `placeholder` | `string` | `"Select a date"` | Texto del campo cuando no hay valor. |
 | `label` | `string` |  | Etiqueta visible enlazada al botón por `aria-labelledby`. |

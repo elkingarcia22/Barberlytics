@@ -191,6 +191,7 @@ export const feedbackCampaignEntry = defineEntry({
     { name: "tourLabels", type: "Partial<GuidedTourLabels>", description: "Textos del recorrido que quieras cambiar." },
   ],
   guidelines: {
+    // voz-ignora: nombre propio (FEEDBACK_LAUNCHER_TARGET es una constante del código)
     do: ["Cambia el `id` al lanzar otra cosa: así todos ven el nuevo recorrido.", "Apunta el último paso al botón con `FEEDBACK_LAUNCHER_TARGET`."],
     dont: ["No montes dos campañas a la vez: habría dos botones en la misma esquina."],
   },

@@ -19,7 +19,8 @@
  *      token que no existe, un modificador sin declarar). Error en todo `src/`.
  *  13. texto suelto en el JSX de producto (`texto-suelto`, `lib/ui-literals.mjs`): va por `t()`.
  *  12. (aviso) un texto del catálogo (español o inglés) rompe la voz: vocabulario, palabra vetada, usted o
- *      género supuesto, botones y plurales a mano (`voz/*`, reglas en `lib/voice.mjs`).
+ *      género supuesto, botones y plurales a mano (`voz/*`, reglas en `lib/voice.mjs`). Lo mismo con el
+ *      texto escrito en componentes, datos de demo y la doc (`proseStrings`), salvo lo legal.
  *
  * Reporta todos los hallazgos de cada archivo, no solo el primero. Salida 1 si hay errores.
  *
@@ -423,6 +424,37 @@ if (deadClasses) {
         if (!deadClasses.isDead(name)) continue;
         // No pasa por `add`: en el sistema también es error, una clase así nunca hace lo que dice.
         findings.push({ file, line: literal.line, rule: "clase-sin-efecto", message: `«${name}» no genera ningún estilo en Tailwind 3. Corrígela o quítala.`, level: WARN_ONLY ? "warn" : "error" });
+      }
+    }
+  }
+}
+
+/*
+ * --- Voz del texto escrito fuera del catálogo. --- Lo que lee alguien en componentes, datos de demo y la
+ * doc (fichas, guías) también es la voz: se lee con `proseStrings` (`lib/ui-literals.mjs`) y se revisa
+ * con `reviewText` en el idioma que delatan sus palabras, como botón si va dentro de un `<…Button>`.
+ * Quedan fuera los catálogos (bloque anterior), lo legal (`src/features/legal`: lo redacta legal, con
+ * frases largas y «solicitud» a propósito), la guía de ayuda (describe producción), las pruebas y las lecciones de lo que no va (`bad:`, `before:`,
+ * `voz-ignora`). Bloquea lo mismo que en los catálogos; lo demás avisa.
+ */
+const PROSE_SCOPE = /^src\/.*\.(ts|tsx)$/;
+// `src/help/guides.ts` cuenta pantallas de producción (dash.barberlytics.com) con sus palabras de hoy: no se corrige aquí.
+const PROSE_SKIP = /^src\/(app\/i18n|i18n|features\/legal)\/|^src\/help\/guides\.ts$|\.(test|spec|d)\.tsx?$|^src\/test\//;
+if (deadClasses) {
+  const { proseStrings, guessLocale } = await import("./lib/ui-literals.mjs");
+  const { reviewText, BLOCKING_RULES, RULE_GUIDE } = await import("./lib/voice.mjs");
+  for (const full of targets) {
+    const file = rel(full);
+    if (!PROSE_SCOPE.test(file) || PROSE_SKIP.test(file)) continue;
+    for (const prose of proseStrings(deadClasses.ts, file, readFileSync(full, "utf8"))) {
+      const locale = guessLocale(prose.text);
+      if (!locale) continue;
+      for (const finding of reviewText(prose.text, { locale, moment: prose.button ? "boton" : undefined })) {
+        if (VOICE_SKIP.has(finding.rule)) continue;
+        const guide = RULE_GUIDE[finding.rule];
+        const where = guide ? ` (Voz y tono › ${guide.label})` : "";
+        const level = BLOCKING_RULES.includes(finding.rule) && !WARN_ONLY ? "error" : "warn";
+        findings.push({ file, line: prose.line, rule: `voz/${finding.rule}`, message: `«${prose.text.slice(0, 60)}${prose.text.length > 60 ? "…" : ""}»: ${finding.message}${where}`, level });
       }
     }
   }

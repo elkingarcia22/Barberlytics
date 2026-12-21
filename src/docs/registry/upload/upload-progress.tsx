@@ -168,7 +168,7 @@ React.useEffect(() => {
     { name: "className", type: "string", description: "Clases extra para el contenedor." },
   ],
   guidelines: {
-    do: ["Mantén el valor y el estado en el padre; el componente no adivina nada.", "Pasa el `error` real del servidor: el usuario necesita saber si reintentar.", "Usa `validating` para el tramo posterior a la subida (parseo, chequeos)."],
+    do: ["Mantén el valor y el estado en el padre; el componente no adivina nada.", "Pasa el `error` real: quien sube el archivo necesita saber si intentarlo de nuevo o corregirlo.", "Usa `validating` para el tramo posterior a la subida (parseo, chequeos)."],
     dont: ["No lo uses como spinner indeterminado: si no conoces el progreso, usa Skeleton o un loader.", "No cambies a `success` antes de que el servidor confirme."],
   },
   visual: uploadProgressVisual,

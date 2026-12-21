@@ -1,6 +1,6 @@
 # RailSettingsMenu
 
-Los ajustes propios de la barra —en qué eje se tiende y si se oculta sola— detrás de un solo botón, para no gastar dos huecos de icono en cosas que no tocan el contenido. En una barra de pantalla (`DataListActionRail`) suma «Editar acciones»: la persona elige la acción principal y hasta tres a la vista, de entre todas las acciones de la pantalla y sus filtros rápidos, y la elección se guarda por pantalla. Escribe en las preferencias compartidas que exponen useRailOrientation y useRailAutoHide, persistidas en localStorage para que la barra sea la misma en todas las pantallas.
+Los ajustes propios de la barra (en qué eje se tiende y si se oculta sola) detrás de un solo botón. Así no gasta dos huecos de icono en cosas que no tocan el contenido. En una barra de pantalla (`DataListActionRail`) suma «Editar acciones». Ahí la persona elige la acción principal y hasta tres a la vista, entre las acciones de la pantalla y sus filtros rápidos. La elección se guarda por pantalla. Escribe en las preferencias compartidas que exponen useRailOrientation y useRailAutoHide. Se guardan en localStorage para que la barra sea la misma en todas las pantallas.
 
 Familia: Action rail · Doc: `/docs#/components/rail-settings-menu` · Fuente: `src/components/action-rail/RailSettingsMenu.tsx`
 

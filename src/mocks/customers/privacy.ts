@@ -158,7 +158,7 @@ export const privacyHandlers = [
     await delay(LATENCY_MS);
     const session = sessionOf(request);
     if (!session) return unauthorized();
-    if (!isManager(session) && session.teamRole !== "recepcion") return forbidden("Las solicitudes las anota recepción o gerencia.");
+    if (!isManager(session) && session.teamRole !== "recepcion") return forbidden("Lo que el cliente pide sobre sus datos lo anota recepción o gerencia.");
     const client = findClient(params.id);
     if (!client) return error(404, "not_found", "Ese cliente no existe.");
     const input = (await request.json().catch(() => ({}))) as { type?: unknown; channel?: unknown; note?: unknown };
@@ -173,7 +173,7 @@ export const privacyHandlers = [
     await delay(LATENCY_MS);
     const session = sessionOf(request);
     if (!session) return unauthorized();
-    if (!isManager(session) && session.teamRole !== "recepcion") return forbidden("Las solicitudes las ve recepción o gerencia.");
+    if (!isManager(session) && session.teamRole !== "recepcion") return forbidden("Lo que el cliente pide sobre sus datos lo ve recepción o gerencia.");
     const params = new URL(request.url).searchParams;
     const clientId = params.get("clientId");
     const status = params.get("status");
@@ -185,7 +185,7 @@ export const privacyHandlers = [
     await delay(LATENCY_MS);
     const session = sessionOf(request);
     if (!session) return unauthorized();
-    if (!isManager(session)) return forbidden("Cerrar una solicitud lo hace el dueño o un administrador.");
+    if (!isManager(session)) return forbidden("Solo el dueño o un administrador cierra lo que pidió el cliente.");
     const target = requests().find((item) => item.id === params.id);
     if (!target) return error(404, "not_found", "Esa solicitud no existe.");
     const input = (await request.json().catch(() => ({}))) as { note?: unknown };

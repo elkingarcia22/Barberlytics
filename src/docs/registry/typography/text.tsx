@@ -217,7 +217,7 @@ export const textEntry = defineEntry({
     {
       id: "truncate",
       title: "Párrafo con truncado",
-      description: "`truncate` corta en una línea con elipsis. Para varias líneas usa `line-clamp-N` por `className`. En los dos casos, si el texto no cabe, pasar el ratón o llegar con el teclado muestra el texto completo en un tooltip (`TruncationTooltip`, global).",
+      description: "`truncate` corta en una línea con elipsis. Para varias líneas usa `line-clamp-N` por `className`. Si el texto no cabe, se ve completo en un tooltip al pasar el ratón o llegar con el teclado (`TruncationTooltip`, global).",
       code: `<Text truncate className="w-64">
   Ana María Ospina completó la autoevaluación y envió comentarios a tres pares.
 </Text>

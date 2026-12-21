@@ -17,7 +17,7 @@ import { AppSidebar } from "@/components/app-shell/AppSidebar"
 | `mode` | `"workspace" \| "agent"` |  | Qué muestra el segmentado y el árbol: navegación o historial de chats. |
 | `onModeChange` | `(mode: ShellMode) => void` |  | Al pulsar el segmentado. |
 | `onToggleCollapse` | `() => void` |  | Al pulsar el botón de plegar (solo visible desde `lg`). |
-| `onOpenFeedback` | `() => void` |  | Al pulsar «Feedback» en el pie. |
+| `onOpenFeedback` | `() => void` |  | Al pulsar «Comentarios» en el pie. |
 | `onCloseMobile` | `() => void` |  | Tras cualquier selección, para cerrar el cajón móvil. |
 | `onNavigateHome` | `() => void` |  | Al aterrizar en «Objetivos», el nodo que significa «volver a la lista». |
 | `config.promo` | `ShellPromo \| null` | `null` | Tarjeta promocional del sidebar en modo Workspace. Apagada por defecto: no sale sola, se enciende a propósito pasando el objeto. |
@@ -62,7 +62,7 @@ Con `mode="agent"` el árbol se sustituye por el historial de chats y la tarjeta
 
 ### Plegado
 
-El panel se aparta y queda el rail: los iconos de cada sección con su etiqueta en tooltip, el conmutador de modo apilado y los grupos convertidos en separadores. Una sección con hijos no cabe en 64px, así que su icono abre el árbol a la derecha, con submenú para los subniveles. Cualquier pliegue borra el drill.
+El panel se aparta y queda el rail con los iconos de cada sección y su etiqueta en tooltip. El conmutador de modo se apila y los grupos pasan a separadores. Una sección con hijos no cabe en 64px, así que su icono abre el árbol a la derecha, con submenú para los subniveles. Cualquier pliegue borra el drill.
 
 ```tsx
 <AppSidebar collapsed onToggleCollapse={toggle} … />

@@ -164,7 +164,7 @@ export const companyMenuVisual: DocVisual = {
   },
   rules: [
     {
-      title: "Cada sede con su meta",
+      title: "Cada sucursal con su meta",
       bad: { note: "Chapinero y Cedritos con la misma «C»: no se distinguen.", render: () => <div className="flex w-56 flex-col gap-1"><BranchMenu placement="sidebar" companies={BARE_BRANCHES} index={0} /><BranchMenu placement="sidebar" companies={BARE_BRANCHES} index={2} /></div> },
       good: { note: "La dirección y las sillas dicen cuál es cuál.", render: () => <div className="flex w-56 flex-col gap-1"><BranchMenu placement="sidebar" index={0} /><BranchMenu placement="sidebar" index={2} /></div> },
     },
@@ -178,7 +178,7 @@ export const companyMenuVisual: DocVisual = {
   keyboard: MENU_KEYS,
   checks: [
     { id: "labels", title: "Se lee como el producto", detail: "«Sucursal» en una barbería; «Empresa» solo en un SaaS.", code: "labels={BRANCH_LABELS}" },
-    { id: "meta", title: "Cada espacio con su meta", detail: "Dirección y sillas para reconocer la sede sin abrirla.", code: 'meta: "Cra. 13 n.º 63-20 · 6 sillas"' },
+    { id: "meta", title: "Cada espacio con su meta", detail: "Dirección y sillas para reconocer la sucursal sin abrirla.", code: 'meta: "Cra. 13 n.º 63-20 · 6 sillas"' },
     { id: "usage", title: "Sin consumo si no se vende", detail: "`showUsage={false}` quita licencias y créditos.", code: "showUsage={false}" },
     { id: "submenu", title: "El cambio es un submenú", detail: "No reemplaces el menú por otra vista: se pierde dónde se estaba.", code: "<DropdownMenuSub>" },
     { id: "contrast", title: "Inicial legible", detail: "El `bg` de cada marca contrasta con la inicial en blanco.", code: "AA · texto grande" },
@@ -343,7 +343,7 @@ export const processCenterVisual: DocVisual = {
       { id: "running", label: "En curso", note: "Con `progress` (0–100): detalle, porcentaje y la barra de avance.", code: 'publishProcess({ id, title: "Importar clientes", meta: "120 de 480", progress: 25 })', render: () => <ProcessLine process={RUNNING} /> },
       { id: "waiting", label: "En espera", note: "Sin `progress`: está en cola.", code: 'publishProcess({ id, title, meta: "En cola" })', render: () => <ProcessLine process={WAITING} /> },
       { id: "done", label: "Terminado", note: "`done` lo deja en la lista con cómo acabó y qué hacer con el resultado.", code: 'updateProcess(id, { progress: undefined, done: true, meta: "24 fotos subidas", actionLabel: "Ver" })', render: () => <ProcessLine process={DONE} /> },
-      { id: "failed", label: "Fallido", note: "`failed` con el motivo en `meta` y una salida: «Reintentar».", code: 'updateProcess(id, { failed: true, meta: "Faltan dos columnas", actionLabel: "Reintentar" })', render: () => <ProcessLine process={FAILED} /> },
+      { id: "failed", label: "Fallido", note: "`failed` con el motivo en `meta` y una salida: «Intentar de nuevo».", code: 'updateProcess(id, { failed: true, meta: "Faltan dos columnas", actionLabel: "Intentar de nuevo" })', render: () => <ProcessLine process={FAILED} /> },
     ],
   },
   anatomy: {
@@ -379,7 +379,7 @@ export const processCenterVisual: DocVisual = {
     {
       title: "Si falla, el motivo y una salida",
       bad: { note: "«Error» en rojo y nada que hacer.", render: () => <ProcessLine process={{ ...FAILED, meta: "Error", actionLabel: undefined }} /> },
-      good: { note: "Qué faltó y «Reintentar» al lado.", render: () => <ProcessLine process={FAILED} /> },
+      good: { note: "Qué faltó y «Intentar de nuevo» al lado.", render: () => <ProcessLine process={FAILED} /> },
     },
     {
       title: "Al terminar, se queda como hecho",

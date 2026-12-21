@@ -17,7 +17,7 @@ export const panelQuestionEntry = defineEntry({
   id: "panel-question",
   name: "PanelQuestion",
   group: "layout",
-  description: "Una pregunta con lo suyo debajo, con el mismo título para todas («¿Quién viene?», «¿Qué se va a hacer?»): el título de sección de los paneles, con un hueco a la derecha para una acción discreta.",
+  description: "Una pregunta con lo suyo debajo, con el mismo título para todas («¿Quién viene?», «¿Qué se va a hacer?»). Es el título de sección de los paneles, con un hueco a la derecha para una acción discreta.",
   importPath: 'import { PanelQuestion } from "@/components/panel"',
   sourcePath: "src/components/panel/PanelQuestion.tsx",
   status: "beta",

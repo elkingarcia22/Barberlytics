@@ -1,6 +1,6 @@
 # HairCanvas
 
-Cabello cayendo sobre una portada: hebras finas y curvas que bajan, se mecen y giran, la mitad en el color de marca y la otra mitad en el del texto. Es un canvas 2D que se detiene fuera de pantalla y con la pestaña oculta, relee la paleta al cambiar el tema y con prefers-reduced-motion no se monta.
+Cabello cayendo sobre una portada: hebras finas y curvas que bajan, se mecen y giran. La mitad en el color de marca y la otra en el del texto. Es un canvas 2D que se detiene fuera de pantalla y con la pestaña oculta. Relee la paleta al cambiar el tema y con prefers-reduced-motion no se monta.
 
 Familia: Atmósfera y marca · Doc: `/docs#/components/hair-canvas` · Fuente: `src/components/atmosphere/HairCanvas.tsx`
 

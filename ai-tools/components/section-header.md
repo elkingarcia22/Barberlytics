@@ -1,6 +1,6 @@
 # SectionHeader
 
-El encabezado de una sección interna de página: eyebrow, título en 18px, descripción y un slot de acciones alineado abajo a la derecha, cerrado con una línea. Úsalo para separar bloques dentro de una misma vista, entre el PageHeader y el contenido.
+El encabezado de una sección interna de página: eyebrow, título en 18px, descripción y un slot de acciones abajo a la derecha. Lo cierra una línea. Úsalo para separar bloques dentro de una misma vista, entre el PageHeader y el contenido.
 
 Familia: Utilidades · Doc: `/docs#/components/section-header` · Fuente: `src/components/utility/SectionHeader.tsx`
 

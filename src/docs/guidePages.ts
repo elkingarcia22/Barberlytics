@@ -112,7 +112,7 @@ export const GUIDE_PAGES: readonly GuidePage[] = [
   {
     id: "estados",
     section: "patterns",
-    label: { es: "Estados y feedback", en: "States and feedback" },
+    label: { es: "Estados y avisos", en: "States and feedback" },
     description: { es: "Vacíos, carga, avisos, confirmaciones y errores.", en: "Empty, loading, alerts, confirmations and errors." },
     icon: ClipboardList,
   },

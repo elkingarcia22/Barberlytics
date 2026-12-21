@@ -1,0 +1,146 @@
+# Voz y tono: cómo hacerla más robusta
+
+Investigación del 2026-12-21. Sigue a `docs/VOZ_Y_TONO.md` (la voz aprobada y lo construido). Aquí se
+mide lo que tenemos contra cómo lo resuelven otros sistemas y se proponen fases. Nada de esto está
+hecho todavía.
+
+## 1. Lo que tenemos hoy
+
+Una fuente, `scripts/lib/voice.mjs`, y cuatro lugares que la leen: la página de la doc, `ai-tools/VOZ.md`
+(publicado en `/vaho/voz.md`), la regla `palabra-vetada` de `npm run check` y la herramienta
+`revisar_texto` del MCP. `reviewText()` revisa con expresiones regulares: vocabulario, palabras vetadas,
+género, emojis, «por favor», exclamaciones por momento, frases de más de 25 palabras y reglas de botón.
+
+**Dónde es frágil:**
+
+| Hueco | Qué pasa hoy | Dato |
+|---|---|---|
+| El check no sabe el momento | Solo los catálogos de `booking/` llevan momento («reserva»). Una clave de botón no se revisa como botón, un error no se revisa como error. | 5.794 claves en 15 catálogos `es` |
+| Solo avisa | `palabra-vetada` es siempre aviso. Nada en la voz bloquea un commit. | 12 avisos de «solicitud» viven ahí sin decidir |
+| Reglas que no corren | La frase de 25 palabras y las reglas de botón solo corren en el probador y el MCP. | 613 cadenas pasan de 60 caracteres |
+| Plurales a mano | Existe `_plural` en `createLocaleValue.ts`, pero muchos textos dicen «cita(s)». | 36 «(s)/(es)» en los catálogos |
+| Sin excepciones con nombre | No hay forma de decir «aquí "solicitud" es el término de la ley». O se cumple o se avisa siempre. | — |
+| Las expresiones no entienden | La regex ve «Eliminar» pero no ve un error que culpa al usuario, un mensaje sin salida o un tono frío en un logro. | — |
+| Texto fuera de catálogo | Las pantallas pasan por `t()`, pero nada impide un literal nuevo en JSX. | 3 literales hoy en `src/features` |
+| El inglés | `en.ts` no sigue la voz y nada lo revisa. | — |
+| No se mide si se entiende | No hay ninguna prueba con personas: sabemos que el texto cumple reglas, no que se entiende. | — |
+
+## 2. Qué hacen otros
+
+- **Linter de prosa con niveles (Vale).** Es lo más parecido a lo nuestro: reglas en archivos, corre en
+  el editor y en CI, y separa error (no se publica) de aviso. Dos prácticas que nos faltan: cada regla
+  enlaza a la sección de la guía que la justifica, y las excepciones se declaran por regla y por
+  alcance, nunca apagando todo ([Vale](https://raw.githubusercontent.com/vale-cli/vale/v3/README.md),
+  [GitLab](https://docs.gitlab.com/development/documentation/testing/vale),
+  [Fern](https://buildwithfern.com/post/automate-style-checks-vale)).
+- **El texto como token (Ditto, Stash).** Cada cadena tiene un id con propósito («[Propósito] /
+  [Intención] / [Función]») y el mismo id vive en Figma, en el catálogo y en el código. El id dice qué
+  es el texto, y de ahí sale qué reglas le tocan
+  ([Stash con Ditto](https://blog.dittowords.com/blog/stash-case-study),
+  [NN/g, sistemas de contenido](https://www.nngroup.com/articles/content-design-systems/)). NN/g insiste
+  en que los estándares van antes que la IA.
+- **Mensajes con estructura fija (Atlassian, Polaris).** Un error dice qué pasó y qué hacer, en una o dos
+  frases; Polaris pide cifras y fechas precisas y desaconseja el toast para errores
+  ([Atlassian](https://atlassian.design/foundations/content/designing-messages/error-messages),
+  [Polaris](https://polaris.shopify.com/content/error-messages)). Atlassian publica además su guía para
+  modelos en [`llms-content.txt`](https://atlassian.design/llms-content.txt), igual que nuestro `voz.md`.
+- **IA como juez, calibrada.** Google recomienda rúbrica con ejemplos, veredicto PASA/FALLA en vez de
+  notas del 1 al 10 (los modelos se van al medio o inflan), razonar antes de juzgar, comparar A contra B
+  y, sobre todo, ajustar el juez hasta que coincida con un juego de ejemplos etiquetados por personas
+  ([Chrome, juez básico](https://developer.chrome.com/docs/ai/evals/judge-basic),
+  [modelo mental](https://developer.chrome.com/docs/ai/evals/mental-model)).
+- **Literales prohibidos en JSX.** `eslint-plugin-i18next` (`no-literal-string`) y `jsx-no-literals`
+  marcan texto suelto en el marcado, con excepciones por componente o atributo
+  ([regla](https://github.com/edvardchen/eslint-plugin-i18next/blob/HEAD/docs/rules/no-literal-string.md),
+  [Biome](https://biomejs.dev/linter/rules/no-jsx-literals/)).
+- **Plurales y género con ICU.** `select` por fuera, `plural` por dentro, siempre un `other`, y el cero
+  dicho con palabras («No tienes citas», no «0 citas»); `Intl.PluralRules` ya trae las reglas
+  ([FormatJS](https://formatjs.github.io/docs/core-concepts/icu-syntax),
+  [SimpleLocalize](https://simplelocalize.io/blog/posts/pluralization-guide/)).
+- **Legibilidad en español.** Fernández Huerta y Szigriszt-Pazos (escala INFLESZ) adaptan Flesch al
+  español; sirven como tendencia, no como juez, y en textos de una línea dicen poco
+  ([revisión en Cirugía Española](https://www.elsevier.es/en-revista-cirugia-espanola-english-edition--436-pdf-download-S2173507714001318),
+  [paquete `legibilidad`](https://pypi.org/project/legibilidad/0.3/)).
+- **Lenguaje claro en Colombia.** El DNP tiene una guía oficial y la Ley 1712 lo pide en la información
+  pública. Es la referencia natural para Privacidad, Términos y lo legal
+  ([DNP](https://dnp.gov.co/LaEntidad_/subdireccion-general-prospectiva-desarrollo-nacional/direccion-gobierno-ddhh-paz/Paginas/curso-lenguaje-claro.aspx),
+  [guía de la SIC](https://sigi.sic.gov.co/SIGI/files/mod_documentos/anexos/221/GUIA%20DEL%20LENGUAJE%20CLARO.pdf)).
+- **Probar con personas.** Prueba del resaltador (verde lo claro, rojo lo confuso), cloze (60 % o más
+  se considera comprensible) y preguntas de comprensión; primero se mide que se entienda y después se
+  compara A/B, y con usuarios reales, no con el equipo
+  ([digital.gov](https://digital.gov/guides/research-collaboration/testing/content),
+  [Maze](https://maze.co/guides/content-testing/methods/),
+  [UX Collective](https://uxdesign.cc/testing-for-ux-writers-78158531179f)).
+
+## 3. Propuesta, en fases
+
+Todo sigue saliendo de `voice.mjs`. Ninguna fase duplica reglas en otro sitio.
+
+### Fase 1 — El check sabe qué es cada texto (lo que más rinde)
+
+1. **Momento por la clave.** Un mapa en `voice.mjs` de sufijos y prefijos de clave a momento:
+   `*.action.*`, `*.cta`, `*.button` → `boton`; `*.error*`, `*.failed*` → `error`; `*.empty.*` → `vacio`;
+   `*.deleted`, `*.confirmDelete*` → `borrar`; `*.success`, `*.saved` → `exito`; `clipper.*` → `ia`. El
+   check pasa ese momento a `reviewText`. Con eso corren solas las reglas de botón y de exclamación que
+   hoy solo ve el probador. Antes de activarlo se cuenta cuántos avisos salen y se ajusta el mapa.
+2. **Niveles que bloquean.** Pasar a error en `src/app` y `src/features` (como el resto del check) solo
+   lo seguro: «usted», `boton-generico`, `boton-largo`, emojis. El resto sigue de aviso.
+3. **Excepciones con nombre y razón.** `VOICE_EXCEPTIONS` en `voice.mjs`:
+   `{ keys: /^customers\.privacy\./, allow: ["solicitud"], reason: "Término de la Ley 1581" }`. El check
+   y el MCP las leen; la página de la doc las lista. Cierra el pendiente de «solicitud».
+4. **Cada hallazgo enlaza a su regla.** `reviewText` devuelve también `doc: "#/foundations/voice?r=botones"`;
+   el check lo imprime y el probador abre la ficha de esa regla.
+
+### Fase 2 — Plurales y texto fuera del catálogo
+
+1. **Regla `plural-a-mano`**: avisa de «(s)», «(es)» y «/as» en los catálogos, y sugiere `_plural`. Las
+   36 de hoy se reescriben, con el cero dicho en palabras cuando importa.
+2. **Literales en JSX**: activar `no-literal-string` (modo `jsx-text-only`) en `src/features` y
+   `src/app`, con excepciones para iconos, números y `data-*`. Hoy son 3; la regla evita que vuelvan.
+3. **Largo real**: medir los botones contra `BUTTON_MAX` también en inglés, que es donde se rompen.
+
+### Fase 3 — Una capa que entiende (IA como juez, calibrada)
+
+Las expresiones no ven culpa, falta de salida ni frialdad. Para eso:
+
+1. **Rúbrica en `voice.mjs`** por momento, con criterios PASA/FALLA, no notas: «el error dice qué pasó
+   y qué hacer», «no culpa a quien lee», «el logro dice la cifra», «el borrado dice qué se pierde». Cada
+   criterio con un ejemplo bueno y uno malo (los `before`/`after` que ya tenemos sirven).
+2. **Juego de oro**: 60–100 textos reales del producto etiquetados a mano (pasa/falla y por qué). Una
+   prueba exige que el juez coincida con las personas en el 90 % o más antes de usarlo.
+3. **Dónde corre**: en `revisar_texto` del MCP (opción `profundo: true`) y en un comando aparte
+   (`npm run voz:revisar -- <archivos>`) sobre lo que cambió contra `main`. Nunca en `npm run check`,
+   que debe seguir sin red y sin costo.
+4. **Reescritura sugerida**: el juez devuelve también la versión arreglada, y la prueba de oro comprueba
+   que esa versión pasa `reviewText`.
+
+### Fase 4 — Medir con personas
+
+1. **Resaltador** con 5–8 dueños y barberos sobre las pantallas de más texto (Configuración, cobro,
+   Privacidad). Lo marcado en rojo entra al juego de oro.
+2. **Comprensión** de los mensajes de dinero y de borrado: una pregunta por mensaje («¿Qué pasa si
+   tocas Borrar?»).
+3. **Cloze** solo para lo legal (Privacidad, Términos), con la meta del 60 %, y la guía del DNP como
+   referencia de lenguaje claro.
+
+### Fase 5 — El inglés y la deuda
+
+1. Decidir si el inglés sigue la misma voz (rasgos iguales, vocabulario propio) o se queda como
+   traducción. Si sigue la voz, `voice.mjs` gana un bloque `en` con su vocabulario y vetadas.
+2. Las fichas de IA con ejemplos de recursos humanos (`ai-panel.tsx`, `chip.tsx`, `ai-insight-card.tsx`).
+3. Un tablero en la página de la doc: avisos por módulo y cómo bajan con el tiempo (sale de correr el
+   check; `ai-tools/` guarda la cifra).
+
+## 4. Decisiones que necesito del usuario
+
+1. **«Solicitud» en Privacidad**: excepción con nombre (Fase 1.3) o reescribir a «pedido de datos».
+2. **Qué bloquea**: ¿basta con «usted», botones genéricos o largos y emojis como error, o algo más?
+3. **IA como juez**: ¿se acepta que corra con un modelo (costo por revisión) fuera del check, o se queda
+   todo en reglas?
+4. **El inglés**: voz propia o traducción.
+
+## 5. Orden recomendado
+
+Fase 1 entera (un día de trabajo, sin dependencias, cierra el pendiente de «solicitud» y hace que el
+check vea lo mismo que el probador), luego Fase 2.1–2.2. La Fase 3 solo después de tener el juego de oro;
+sin él, un juez de IA solo suma opiniones. La Fase 4 puede ir en paralelo cuando haya usuarios a mano.

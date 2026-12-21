@@ -13,6 +13,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 import { changesSince, findPiece, reviewCode, searchPieces } from "./lib/vahoTools.mjs";
+import { MOMENTS, reviewText, voicePrompt } from "./lib/voice.mjs";
 
 const DIR = resolve(import.meta.dirname, "../ai-tools");
 const CATALOG = join(DIR, "catalog.json");
@@ -32,7 +33,7 @@ const READ_ONLY = { readOnlyHint: true, openWorldHint: false };
 
 const server = new McpServer(
   { name: "vaho", version: "1.0.0" },
-  { instructions: "Vaho es el sistema de diseño de Barberlytics (React, Tailwind 3.4, Radix). Antes de escribir interfaz: buscar_piezas con lo que hay que resolver, ver_ficha de las que vayas a usar y, al terminar, revisar_codigo." }
+  { instructions: "Vaho es el sistema de diseño de Barberlytics (React, Tailwind 3.4, Radix). Antes de escribir interfaz: buscar_piezas con lo que hay que resolver, ver_ficha de las que vayas a usar y, al terminar, revisar_codigo. Los textos que lee la gente pasan por revisar_texto." }
 );
 
 server.registerTool(
@@ -96,6 +97,29 @@ server.registerTool(
     const days = changesSince(catalog(), { since: desde, pieceId: piece?.id });
     if (days.length === 0) return reply("No hay cambios.");
     return reply(days.map((day) => [`## ${day.iso}`, ...day.changes.map((change) => `- ${change.kind === "breaking" ? "Rompe · " : ""}${[change.title, change.body].filter(Boolean).join(" — ")}${change.action ? ` Qué hacer: ${change.action}` : ""}${change.pieces.length > 0 ? ` [${change.pieces.map((item) => item.name).join(", ")}]` : ""}`)].join("\n")).join("\n\n"));
+  }
+);
+
+const MOMENT_IDS = MOMENTS.map((moment) => moment.id);
+
+server.registerTool(
+  "revisar_texto",
+  {
+    title: "Revisar texto",
+    description: `Revisa un texto de la plataforma contra la voz de Barberlytics: vocabulario, palabras vetadas, tuteo, género, exclamaciones, largo y, si dices el momento, sus reglas propias. Momentos: ${MOMENT_IDS.join(", ")}. Sin texto, devuelve el prompt de sistema de la voz.`,
+    inputSchema: {
+      texto: z.string().max(MAX_CODE).optional().describe("El texto tal como lo leerá la persona; vacío para recibir el prompt de la voz"),
+      momento: z.enum(MOMENT_IDS).optional().describe("Dónde aparece: error, exito, boton, borrar…"),
+    },
+    annotations: READ_ONLY,
+  },
+  ({ texto, momento }) => {
+    if (!texto?.trim()) return reply(voicePrompt());
+    const findings = reviewText(texto, { moment: momento });
+    const moment = MOMENTS.find((item) => item.id === momento);
+    const hint = moment ? `\n\nEn «${moment.name}»: ${moment.formula}\nAntes: ${moment.before}\nDespués: ${moment.after}` : "";
+    if (findings.length === 0) return reply(`Sin hallazgos.${hint}`);
+    return reply([`${findings.length} hallazgo(s):`, "", ...findings.map((finding) => `- ${finding.level} [${finding.rule}] ${finding.message}`)].join("\n") + hint);
   }
 );
 

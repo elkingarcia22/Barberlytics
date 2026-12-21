@@ -1,5 +1,5 @@
 /**
- * Publica la doc de Vaho para máquinas junto a la web: la portada (`/llms.txt`), los cambios y una ficha
+ * Publica la doc de Vaho para máquinas junto a la web: la portada (`/llms.txt`), los cambios, la voz y una ficha
  * por componente en Markdown. Sale de `ai-tools/` sin copiarse a `public/`, así no hay dos versiones.
  *
  * Solo se publica lo que habla del sistema: el mapa del código del producto (`CODEMAP.md`) se queda dentro.
@@ -8,7 +8,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 const FICHA = /^\/vaho\/components\/([a-z0-9-]+\.md)$/;
-const FIXED = { "/llms.txt": "llms.txt", "/vaho/cambios.md": "CAMBIOS.md" };
+const FIXED = { "/llms.txt": "llms.txt", "/vaho/cambios.md": "CAMBIOS.md", "/vaho/voz.md": "VOZ.md" };
 const FICHAS = "components";
 
 /** El archivo de `ai-tools/` que responde a una dirección, o `null` si no se publica. */

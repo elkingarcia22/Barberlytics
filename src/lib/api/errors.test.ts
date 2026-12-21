@@ -15,11 +15,11 @@ describe("codeFromStatus", () => {
 describe("describeError", () => {
   test("prefers a human server message", () => {
     const error = new ApiError({ status: 409, code: "conflict", message: "Alguien lo editó antes." });
-    expect(describeError(error)).toMatchObject({ title: "Conflicto", description: "Alguien lo editó antes." });
+    expect(describeError(error)).toMatchObject({ title: "Alguien lo cambió hace un momento", description: "Alguien lo editó antes." });
   });
 
   test("falls back to the generic copy for unknown errors", () => {
     expect(describeError(new Error("boom")).code).toBe("unknown");
-    expect(describeError(null).title).toBe("Algo salió mal");
+    expect(describeError(null).title).toBe("No pudimos terminar");
   });
 });

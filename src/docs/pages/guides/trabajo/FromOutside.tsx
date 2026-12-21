@@ -19,12 +19,14 @@ const TOOLS: readonly OutsideRow[] = [
   { icon: "book", name: "ver_ficha", text: "Cuándo usarla, props, guías y ejemplos." },
   { icon: "check", name: "revisar_codigo", text: "Señala colores a mano, librerías ajenas, iconos y valores que no existen." },
   { icon: "calendar", name: "ver_cambios", text: "Qué es nuevo y qué obliga a tocar código." },
+  { icon: "chat", name: "revisar_texto", text: "Revisa un texto contra la voz: vocabulario, tono del momento y largo." },
 ];
 
 const FILES: readonly OutsideRow[] = [
   { icon: "file", name: "/llms.txt", text: "La portada: las reglas y el enlace a cada ficha.", href: "/llms.txt" },
   { icon: "layers", name: "/vaho/components/button.md", text: "Una ficha por componente, en Markdown.", href: "/vaho/components/button.md" },
   { icon: "calendar", name: "/vaho/cambios.md", text: "Los cambios del sistema, por día.", href: "/vaho/cambios.md" },
+  { icon: "chat", name: "/vaho/voz.md", text: "La voz de los textos, con el prompt para una IA.", href: "/vaho/voz.md" },
 ];
 
 function Rows({ rows }: { rows: readonly OutsideRow[] }) {

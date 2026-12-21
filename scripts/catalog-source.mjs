@@ -16,6 +16,7 @@ export const CATALOG_SOURCES = [
   "src/docs/foundationPages.ts",
   "src/icons/iconRegistry.ts",
   "src/styles/tokens.css",
+  "scripts/lib/voice.mjs",
 ];
 
 function walk(path, out) {

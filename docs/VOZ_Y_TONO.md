@@ -1,7 +1,7 @@
 # Voz y tono de Barberlytics
 
-> Investigación y propuesta del 2026-12-21. **Estado: propuesta, pendiente del visto bueno del usuario.**
-> Nada de lo que sigue se ha aplicado todavía a los textos ni a la doc.
+> Investigación y propuesta del 2026-12-21. **Estado: aprobada el 2026-12-21; construcción a medias.**
+> Lo hecho y lo pendiente está en §6, «Estado del trabajo».
 
 Barberlytics existe para que las barberías y sus barberos crezcan, y para que ese crecimiento se vea
 en números. La voz tiene que servir a eso: que quien lee una acción, un aviso o una respuesta de
@@ -216,11 +216,58 @@ mensaje de reactivación, cierre de la reserva), uno a la vez.
 
 ---
 
-## 5. Decisiones abiertas
+## 5. Decisiones del usuario (2026-12-21)
 
-1. **«Sucursal» o «sede».** Hoy gana «sucursal» (53 a 23). En Colombia «sede» suena más natural en
-   barberías con varios locales.
-2. **«Ticket promedio».** Es la palabra que usa el dueño; «promedio por visita» se entiende sin
-   haber trabajado en ventas.
-3. **Hasta dónde llega la voz en la reserva.** Propuesta: la barbería habla («Te esperamos»), pero
-   con las mismas reglas; Barberlytics no se nombra.
+1. **«Sucursal»**, no «sede».
+2. **«Promedio por visita»**, no «Ticket promedio»: la que mejor se entiende.
+3. **En la reserva habla la barbería** («Te esperamos»), con las mismas reglas; Barberlytics no se nombra.
+
+---
+
+## 6. Estado del trabajo
+
+Rama `claude/gracious-gauss-a83bf7` (commit «wip: voz y tono…»). **No está en `main`.**
+
+### Hecho
+
+- **Fuente única: `scripts/lib/voice.mjs`** (+ `voice.d.mts`). Rasgos, 11 momentos con antes y después,
+  10 reglas de gramática, vocabulario (con la expresión que lo detecta), palabras vetadas,
+  `reviewText(texto, { moment })`, `voicePrompt()` y `voiceMarkdown()`.
+- **`npm run catalog`** escribe `ai-tools/VOZ.md` (prompt de sistema incluido), la menciona en
+  `CATALOG.md` y `llms.txt`; `scripts/lib/voice.mjs` entra en `CATALOG_SOURCES` (la huella).
+- **Publicación:** `/vaho/voz.md` en `scripts/lib/vahoPublic.mjs`; la guía «Desde fuera»
+  (`src/docs/pages/guides/trabajo/FromOutside.tsx`) lista `/vaho/voz.md` y `revisar_texto`.
+- **MCP:** herramienta `revisar_texto` en `scripts/mcp-server.mjs` (texto + momento; sin texto
+  devuelve el prompt).
+- **`npm run check`:** regla 12, `palabra-vetada` (siempre aviso) sobre los catálogos `es`.
+  Pasó de 99 avisos de voz a 0; `check` queda con 0 errores y 11 avisos ajenos.
+- **Primera tanda de reescritura:** `src/lib/api/errors.ts` (todos los títulos y descripciones);
+  en los catálogos `es`: sede → sucursal (todas), Eliminar → Borrar, Reintentar → Intentar de nuevo,
+  link → enlace, feedback → comentarios, No asistió → No vino, Ticket promedio → Promedio por visita
+  (solo `book.peek.ticket`), «Llámalo» y «Bienvenido» reformulados. Solo el español; el inglés no se tocó.
+
+### Pendiente, en este orden
+
+1. **Arreglar 9 pruebas** que fallan por los textos cambiados (`npx vitest run`): las suites
+   `booking/variants/variants.test.tsx` (buscan «sede» en textos de la reserva),
+   `booking/booking.test.tsx` (p. ej. «¿A qué sede vas?» → «¿A qué sucursal vas?»),
+   `calendar/calendar.test.tsx` y `customers2/profileScreens.test.tsx` (buscan el botón «Eliminar»,
+   ahora «Borrar») y `docs/changes/vahoTools.test.ts` («el servidor MCP… sus cuatro herramientas»:
+   ahora son cinco). Se arregla la prueba, no se vuelve al texto viejo. Revisar también `e2e/`.
+2. **Página de la doc: Fundamentos › Voz y tono** (`id: "voice"`): entrada en
+   `src/docs/foundationPages.ts`, `case "voice"` en `src/docs/DocsApp.tsx`, página
+   `src/docs/pages/VoicePage.tsx` con `DosDocLayout` como `LanguagePage.tsx`, y sus piezas en
+   `src/docs/pages/voice/`. Secciones: personalidad (4 rasgos es / no es), tono por momento (elegir un
+   momento y ver fórmula, antes y después, perillas de calidez · energía · detalle), probador
+   (`reviewText` sobre lo que se escribe, con selector de momento), gramática, vocabulario y
+   prohibidas, y «Copiar para IA» con `voicePrompt()`. Importa los datos de `scripts/lib/voice.mjs`
+   (los tests ya importan de `scripts/lib`, así que la ruta relativa funciona). En la página Idioma,
+   la sección «Redacción» enlaza a la nueva. Luego `npm run catalog`.
+3. **Segunda tanda:** el backend de demostración de Clipper (`src/lib/chat/demoBackend.ts`) habla de
+   recursos humanos («Ventas Bogotá», evaluaciones): reescribirlo con casos de barbería. Después,
+   toasts sueltos en `src/features` (`toast.success("Cita agendada")` → con nombre y hora) y los
+   textos que no pasan por el catálogo.
+4. Cerrar como dice `CLAUDE.md`: `npm run check`, `npm run type-check` y `npm run verify` en verde;
+   revisar la página en claro, oscuro y 375 px; fusión fast-forward a `main` en la carpeta principal
+   y push con la cuenta gh Barberlytics (`gh auth switch -u Barberlytics`, push, volver a
+   `herramientasubits-hash`).

@@ -64,19 +64,23 @@ export function codeFromStatus(status: number): ApiErrorCode {
   return "unknown";
 }
 
+/**
+ * Lo que ve quien atiende cuando algo falla, en la voz de Barberlytics (`docs/VOZ_Y_TONO.md`): qué no pasó
+ * y qué hacer, sin códigos ni palabras de máquina. La culpa es nuestra, nunca de quien usa la app.
+ */
 const MESSAGES: Record<ApiErrorCode, { title: string; description: string }> = {
-  network: { title: "Sin conexión", description: "No pudimos llegar al servidor. Revisa tu red e inténtalo de nuevo." },
-  timeout: { title: "Tardó demasiado", description: "El servidor no respondió a tiempo. Inténtalo de nuevo." },
-  unauthorized: { title: "Sesión expirada", description: "Vuelve a iniciar sesión para continuar." },
-  forbidden: { title: "Sin permiso", description: "Tu cuenta no puede realizar esta acción." },
-  not_found: { title: "No encontrado", description: "Lo que buscas ya no existe o fue movido." },
-  conflict: { title: "Conflicto", description: "Alguien más cambió este dato. Recarga y vuelve a intentarlo." },
-  validation: { title: "Datos inválidos", description: "Revisa los campos marcados." },
-  rate_limited: { title: "Demasiadas solicitudes", description: "Espera unos segundos antes de volver a intentarlo." },
+  network: { title: "Sin conexión", description: "No pudimos llegar al servidor. Revisa tu internet e inténtalo de nuevo." },
+  timeout: { title: "Está tardando más de la cuenta", description: "No recibimos respuesta a tiempo. Inténtalo de nuevo en un momento." },
+  unauthorized: { title: "Tu sesión se cerró", description: "Vuelve a entrar para seguir donde ibas." },
+  forbidden: { title: "No tienes acceso a esto", description: "Pídeselo a quien administra la barbería." },
+  not_found: { title: "Ya no está aquí", description: "Lo que buscas se borró o se movió." },
+  conflict: { title: "Alguien lo cambió hace un momento", description: "Recarga para ver la última versión y vuelve a hacer tu cambio." },
+  validation: { title: "Revisa lo marcado", description: "Hay datos que faltan o no tienen el formato que esperamos." },
+  rate_limited: { title: "Vamos un poco rápido", description: "Espera unos segundos e inténtalo de nuevo." },
   step_up_required: { title: "Confirma que eres tú", description: "Para esto hace falta el código que te enviamos al celular." },
-  server: { title: "Error del servidor", description: "Algo falló de nuestro lado. Ya estamos avisados." },
-  invalid_response: { title: "Respuesta inesperada", description: "El servidor devolvió datos con una forma que no reconocemos." },
-  unknown: { title: "Algo salió mal", description: "Inténtalo de nuevo; si persiste, contáctanos." },
+  server: { title: "No pudimos terminar", description: "Algo falló de nuestro lado y ya nos llegó el aviso. Inténtalo de nuevo en un momento." },
+  invalid_response: { title: "No pudimos leer la respuesta", description: "Llegó algo que no esperábamos. Inténtalo de nuevo; si se repite, avísanos." },
+  unknown: { title: "No pudimos terminar", description: "Inténtalo de nuevo. Si se repite, avísanos desde «Enviar comentarios»." },
 };
 
 /** Título y descripción listos para un `ErrorState`, un toast o un `Alert`. */

@@ -17,6 +17,8 @@
  *  10. un botón de eliminar (con la papelera) no va con `variant="destructive"`;
  *  11. hay una clase que no pinta nada: Tailwind la ignora sin avisar (sintaxis de la v4, un
  *      token que no existe, un modificador sin declarar). Error en todo `src/`.
+ *  12. (aviso) un texto del catálogo en español rompe la voz: vocabulario, palabra vetada, usted o
+ *      género supuesto (`palabra-vetada`, reglas en `lib/voice.mjs`).
  *
  * Reporta todos los hallazgos de cada archivo, no solo el primero. Salida 1 si hay errores.
  *
@@ -30,6 +32,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { catalogSourceHash } from "./catalog-source.mjs";
 import { FOREIGN_UI, RAW_COLOR, RAW_FONT_SIZE, RAW_PALETTE, RAW_SVG, RAW_Z, RULE_MESSAGES } from "./lib/design-rules.mjs";
+import { reviewText } from "./lib/voice.mjs";
 
 const ROOT = process.cwd();
 const args = new Set(process.argv.slice(2));
@@ -324,6 +327,26 @@ if (!CHANGED_ONLY) {
 
 for (const file of changed.files) {
   if (PROTECTED.some((re) => re.test(file))) add(file, 0, "archivo-protegido", `Archivo protegido cambiado${changed.base ? ` respecto a ${changed.base}` : ""}. Lo aprueba ingeniería.`, "warn");
+}
+
+/*
+ * --- Voz de los textos. --- Cada cadena en español de los catálogos (`src/app/i18n`, `src/i18n/messages`)
+ * se repasa con la misma revisión que usa la doc y `revisar_texto` (`lib/voice.mjs`): vocabulario,
+ * palabras vetadas, tuteo y género. Siempre es aviso: la plataforma se reescribe por tandas y el aviso
+ * dice qué palabra toca usar. No pasa por `add`, que subiría a error en producto.
+ */
+const VOICE_RULES = new Set(["vocabulario", "palabra-vetada", "genero"]);
+const VOICE_FILE = /^src\/(app\/i18n\/.*(^|[./])es\.ts|i18n\/messages\/es\.ts)$/;
+for (const full of targets) {
+  const file = rel(full);
+  if (!VOICE_FILE.test(file) && !/^src\/app\/i18n\/.*\.es\.ts$/.test(file)) continue;
+  const text = readFileSync(full, "utf8");
+  for (const m of text.matchAll(/^\s*"([\w.-]+)":\s*"((?:[^"\\]|\\.)*)"/gm)) {
+    const line = text.slice(0, m.index).split("\n").length + 1;
+    for (const finding of reviewText(m[2])) {
+      if (VOICE_RULES.has(finding.rule)) findings.push({ file, line, rule: "palabra-vetada", message: `${m[1]}: ${finding.message}`, level: "warn" });
+    }
+  }
 }
 
 /* --- Catálogo viejo: el registro cambió y `ai-tools/` no se regeneró. --- */

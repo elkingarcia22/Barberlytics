@@ -66,7 +66,7 @@ test("los cambios se acotan por fecha y por pieza", () => {
 
 describe("lo que se publica", () => {
   test("una dirección por ficha, la portada y los cambios", () => {
-    expect(publicUrls(resolve(root, "ai-tools"))).toHaveLength(readdirSync(resolve(root, "ai-tools/components")).length + 2);
+    expect(publicUrls(resolve(root, "ai-tools"))).toHaveLength(readdirSync(resolve(root, "ai-tools/components")).length + 3);
     expect(publicFile("/vaho/components/button.md?v=1")).toBe("components/button.md");
   });
 

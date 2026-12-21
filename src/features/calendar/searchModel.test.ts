@@ -82,7 +82,7 @@ describe("searchAppointments", () => {
   });
 
   test("finds by status in the words people use", () => {
-    expect(ids("no asistió")).toEqual(["a2"]);
+    expect(ids("no vino")).toEqual(["a2"]);
     expect(ids("cobrada")).toEqual(["a3"]);
     expect(ids("en línea")).toEqual(["a2"]);
   });

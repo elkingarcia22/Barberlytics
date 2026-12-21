@@ -16,19 +16,19 @@ La ficha de investigación de cada pieza (`docs/movil/piezas/<id>.md`, fase 4) p
 | Clase | Piezas |
 |---|---|
 | Igual | 85 |
-| Se transforma | 112 |
+| Se transforma | 110 |
 | Nativa del sistema | 18 |
-| Solo web | 41 |
+| Solo web | 43 |
 | Solo móvil (nueva) | 15 |
 
 ### Por ola
 
 | Ola | Qué | Piezas | S | M | L |
 |---|---|---|---|---|---|
-| A | Esqueleto | 25 | 5 | 15 | 5 |
-| B | Primitivos | 33 | 27 | 6 | 0 |
-| C | Formularios | 33 | 21 | 12 | 0 |
-| D | Listas | 19 | 7 | 9 | 3 |
+| A | Esqueleto | 26 | 8 | 14 | 4 |
+| B | Primitivos | 32 | 26 | 6 | 0 |
+| C | Formularios | 32 | 20 | 12 | 0 |
+| D | Listas | 18 | 6 | 9 | 3 |
 | E | Fechas y agenda | 17 | 5 | 9 | 3 |
 | F | Datos y gráficas | 20 | 9 | 9 | 2 |
 | G | Paneles y bloques | 39 | 11 | 23 | 5 |
@@ -45,8 +45,8 @@ Plataforma: la app de todos los roles. Reserva: la del cliente (hoy `src/booking
 
 | Alcance | Piezas | Solo ese |
 |---|---|---|
-| plataforma | 223 | 119 |
-| reserva | 110 | 6 |
+| plataforma | 223 | 117 |
+| reserva | 110 | 4 |
 
 Sin alcance que la pida todavía: `barber-glyph`.
 
@@ -54,25 +54,26 @@ Sin alcance que la pida todavía: `barber-glyph`.
 
 | Pieza | Familia | Clase | Esf. | Alcance | En la app | En web, pantalla chica | Depende de |
 |---|---|---|---|---|---|---|---|
-| ConfirmActionPopover `confirm-action-popover` | action-rail | Se transforma | S | plataforma | Alerta nativa o hoja de acciones, no un globo anclado | Como en la app | `alert-dialog`, `action-sheet` |
+| ConfirmActionPopover `confirm-action-popover` | action-rail | Se transforma | S | plataforma | Sin uso en el producto: se absorbe en la alerta nativa o la hoja de acciones, no se construye | Como en la app | `alert-dialog`, `action-sheet` |
 | ModuleShell `module-shell` | blocks | Se transforma | L | plataforma | Pantalla de la pila con cabecera grande; las pestañas del módulo como control segmentado | Como en la app | `screen-header`, `thema-tabs` |
 | AccountMenu `account-menu` | layout | Se transforma | M | plataforma | La foto en la cabecera abre la pantalla de cuenta (quién soy, sucursal, rol) | Como en la app |  |
 | AdminShell `admin-shell` | layout | Se transforma | L | plataforma | Pestañas nativas + pila de pantallas; no hay menú lateral | Como en la app | `thema-mobile-tab-bar`, `screen-header` |
 | AppHeader `app-header` | layout | Se transforma | M | plataforma | La cabecera nativa de la pila: título, atrás y acciones | Como en la app | `screen-header` |
-| CompanyMenu `company-menu` | layout | Se transforma | M | plataforma | Cambiar de barbería o sucursal: hoja con la lista desde la cabecera | Como en la app | `bottom-sheet` |
+| CompanyMenu `company-menu` | layout | Se transforma | S | plataforma | Sin uso en el producto: cambiar de sucursal vive en la pantalla de cuenta | Como en la app | `bottom-sheet` |
 | PageShell `page-shell` | layout | Se transforma | M | plataforma, reserva | Scroll del sistema con área segura, teclado y deslizar para actualizar | Como en la app | `pull-to-refresh` |
-| TabsNav `tabs-nav` | navigation | Se transforma | S | plataforma | Control segmentado o pestañas superiores | Como en la app | `segmented-control` |
+| TabsNav `tabs-nav` | navigation | Se transforma | S | plataforma | Sin uso en el producto: se resuelve con el control segmentado | Como en la app | `segmented-control` |
 | ThemaMobileTabBar `thema-mobile-tab-bar` | navigation | Nativa del sistema | M | plataforma, reserva | Las pestañas de abajo del sistema (Expo Router Native Tabs) | ThemaMobileTabBar (ya existe) en lugar del menú lateral |  |
 | ThemaTabs `thema-tabs` | navigation | Se transforma | M | plataforma | Control segmentado nativo en iOS; pestañas superiores de Material en Android | Como en la app | `segmented-control` |
 | ConfirmDialog `confirm-dialog` | overlays | Nativa del sistema | S | plataforma, reserva | Alerta del sistema con la voz de Vaho | Hoja inferior con los botones apilados | `alert-dialog` |
 | DrawerShell `drawer-shell` | overlays | Se transforma | L | plataforma, reserva | Hoja con alturas o pantalla modal | Como en la app | `bottom-sheet` |
 | ModalShell `modal-shell` | overlays | Se transforma | M | plataforma, reserva | Hoja; pantalla completa si es un formulario largo | Como en la app | `bottom-sheet` |
 | SidePanelShell `side-panel-shell` | overlays | Se transforma | M | plataforma | Pantalla en la pila: el panel de la cita es una pantalla | Como en la app |  |
+| SegmentedControl `segmented-control` | selection | Nativa del sistema | S | plataforma, reserva | Control segmentado del sistema (Expo UI); como máximo cinco opciones | El SegmentedControl de hoy, a ancho completo |  |
 | AlertDialog `alert-dialog` | ui | Nativa del sistema | S | plataforma, reserva | Alerta del sistema (UIAlertController / AlertDialog) | Hoja inferior con los botones apilados |  |
 | Dialog `dialog` | ui | Se transforma | M | plataforma, reserva | Hoja inferior | Como en la app | `bottom-sheet` |
 | DropdownMenu `dropdown-menu` | ui | Nativa del sistema | M | plataforma, reserva | Menú del sistema (UIMenu / DropdownMenu de Compose) | Hoja de acciones |  |
 | Popover `popover` | ui | Se transforma | M | plataforma | Hoja pequeña o menú; en iPad, globo real | Como en la app | `bottom-sheet` |
-| Sheet `sheet` | ui | Se transforma | L | plataforma, reserva | Es la hoja inferior con alturas | Como en la app | `bottom-sheet` |
+| Sheet `sheet` | ui | Se transforma | S | plataforma, reserva | Es la hoja inferior con alturas | Como en la app | `bottom-sheet` |
 | Tabs `tabs` | ui | Se transforma | M | plataforma, reserva | Control segmentado o pestañas superiores | Como en la app | `thema-tabs` |
 | PageHeader `page-header` | utility | Se transforma | M | plataforma | Cabecera grande nativa que se pliega al hacer scroll | Como en la app | `screen-header` |
 | **bottom-sheet** (nueva) | — | Solo móvil (nueva) | L | plataforma, reserva | La hoja inferior con alturas (media, completa): sustituye a modales y drawers | Hoja inferior de la web (sobre `sheet`, con alturas y gesto para cerrar) |  |
@@ -108,7 +109,6 @@ Sin alcance que la pida todavía: `barber-glyph`.
 | ButtonGroup `button-group` | ui | Igual | S | plataforma | Mismo grupo | Igual |  |
 | Card `card` | ui | Igual | S | plataforma, reserva | Misma superficie | Igual |  |
 | Collapsible `collapsible` | ui | Igual | S | plataforma, reserva | Mismo desplegable | Igual |  |
-| FluidHighlight `fluid-highlight` | ui | Se transforma | S | plataforma | El indicador que se desliza, con Reanimated | Como en la app |  |
 | Progress `progress` | ui | Igual | S | plataforma, reserva | Misma barra | Igual |  |
 | Separator `separator` | ui | Igual | S | plataforma, reserva | Misma línea (hairline) | Igual |  |
 | Skeleton `skeleton` | ui | Igual | S | plataforma, reserva | Mismo marcador con el barrido compartido | Igual |  |
@@ -132,19 +132,18 @@ Sin alcance que la pida todavía: `barber-glyph`.
 | MultiSelect `multi-select` | forms | Se transforma | M | plataforma | Pantalla de selección con casillas y búsqueda | Como en la app |  |
 | NumberField `number-field` | forms | Se transforma | S | plataforma | Teclado numérico; − y + grandes | Como en la app |  |
 | PhoneInput `phone-input` | forms | Se transforma | M | plataforma, reserva | Teclado de teléfono, autocompletar y país en pantalla de selección | Como en la app |  |
-| Rating `rating` | forms | Igual | S | reserva | Mismas estrellas, más grandes, con háptico | Igual | `haptics` |
+| Rating `rating` | forms | Igual | S | plataforma, reserva | Mismas estrellas, más grandes, con háptico | Igual | `haptics` |
 | SearchableSelect `searchable-select` | forms | Se transforma | M | plataforma, reserva | Pantalla de selección con búsqueda | Como en la app | `search-field` |
 | SingleSelect `single-select` | forms | Se transforma | M | plataforma, reserva | Menú nativo si son pocas opciones; si no, pantalla de selección | Como en la app | `dropdown-menu` |
-| Stepper `stepper` | navigation | Se transforma | S | reserva | Progreso compacto arriba («Paso 2 de 4») | Como en la app |  |
+| Stepper `stepper` | navigation | Se transforma | S | plataforma, reserva | Progreso compacto arriba («Paso 2 de 4») | Como en la app |  |
 | CardSelection `card-selection` | selection | Igual | S | plataforma, reserva | Mismas tarjetas, en una columna | Igual |  |
 | CheckboxCardGroup `checkbox-card-group` | selection | Igual | S | plataforma, reserva | Mismas tarjetas, en una columna | Igual |  |
 | OptionTile `option-tile` | selection | Igual | S | plataforma, reserva | Mismo tile | Igual |  |
 | RadioCardGroup `radio-card-group` | selection | Igual | S | plataforma, reserva | Mismas tarjetas | Igual |  |
-| SegmentedControl `segmented-control` | selection | Nativa del sistema | S | plataforma, reserva | Control segmentado del sistema | El SegmentedControl de hoy, a ancho completo |  |
 | SelectableCard `selectable-card` | selection | Igual | S | plataforma, reserva | Misma tarjeta | Igual |  |
 | SelectableRow `selectable-row` | selection | Igual | S | plataforma, reserva | Misma fila | Igual |  |
 | SelectMark `select-mark` | selection | Igual | S | plataforma, reserva | Misma marca | Igual |  |
-| Checkbox `checkbox` | ui | Se transforma | S | plataforma, reserva | Casilla de 24 con blanco de 44; en Android, la de Material | Como en la app |  |
+| Checkbox `checkbox` | ui | Se transforma | S | plataforma, reserva | Casilla de 24 con blanco de 44, la misma marca (SelectMark) en iOS y Android | Como en la app |  |
 | Input `input` | ui | Igual | M | plataforma, reserva | Mismo campo; tipo de teclado, autocompletar y «Siguiente» del teclado | Igual |  |
 | InputGroup `input-group` | ui | Igual | S | plataforma | Mismo campo con complementos | Igual |  |
 | Label `label` | ui | Igual | S | plataforma, reserva | Misma etiqueta | Igual |  |
@@ -176,9 +175,8 @@ Sin alcance que la pida todavía: `barber-glyph`.
 | PaginationShell `pagination-shell` | navigation | Se transforma | S | plataforma | Carga al llegar al final de la lista | Como en la app |  |
 | SearchField `search-field` | navigation | Nativa del sistema | M | plataforma, reserva | Barra de búsqueda del sistema | El SearchField de hoy a ancho completo, con «Cancelar» |  |
 | ContextMenu `context-menu` | ui | Nativa del sistema | M | plataforma | Menú contextual del sistema con pulsación larga | Pulsación larga abre la hoja de acciones |  |
-| Pagination `pagination` | ui | Se transforma | S | plataforma | Carga al final de la lista | Como en la app | `pagination-shell` |
 | **swipe-row** (nueva) | — | Solo móvil (nueva) | M | plataforma | Acciones al deslizar una fila, siempre con alternativa visible | Igual, con gestos de puntero |  |
-| **pull-to-refresh** (nueva) | — | Solo móvil (nueva) | S | plataforma, reserva | Deslizar hacia abajo para actualizar | El del navegador; en la web instalada (PWA), propio |  |
+| **pull-to-refresh** (nueva) | — | Solo móvil (nueva) | S | plataforma, reserva | Deslizar hacia abajo para actualizar; es una prop (onRefresh) de la lista y de page-shell, no una pieza aparte | El del navegador; en la web instalada (PWA), propio |  |
 
 ## Ola E · Fechas y agenda
 
@@ -335,7 +333,7 @@ Sin alcance que la pida todavía: `barber-glyph`.
 |---|---|---|---|---|---|---|---|
 | Utilidades de fecha `date-utils` | date | Igual | S | plataforma, reserva | Funciones puras: se comparten tal cual | Igual |  |
 
-## Solo web (41)
+## Solo web (43)
 
 No tienen versión en la app nativa. Si la app la necesita, se reclasifica. En la web en pantalla chica se resuelven así:
 
@@ -373,9 +371,11 @@ No tienen versión en la app nativa. Si la app la necesita, se reclasifica. En l
 | ThemaProductHeader `thema-product-header` | navigation | Cabecera de producto dentro de la plataforma web | Compacta: logo y título |
 | TruncationTooltip `truncation-tooltip` | overlays | En el teléfono el texto se envuelve o se abre el detalle | El texto se envuelve |
 | Command `command` | ui | La paleta ⌘K: en el teléfono la búsqueda es una pantalla (global-search) | La pantalla de búsqueda (GlobalSearch) |
+| FluidHighlight `fluid-highlight` | ui | Sin hover en el teléfono, y los controles del sistema ya deslizan su indicador | Igual que en escritorio; con el dedo no hay hover que seguir |
 | HoverCard `hover-card` | ui | No hay hover | Se abre al tocar, como hoja |
 | Kbd `kbd` | ui | No hay atajos de teclado | Se oculta |
 | MagicCard `magic-card` | ui | Su efecto es al pasar el cursor | Sin el barrido; estado pulsado |
+| Pagination `pagination` | ui | No se usa en el producto; en el teléfono la lista carga al llegar al final (data-list-block) | Igual; las listas del producto cargan con su propio pie |
 | ScrollArea `scroll-area` | ui | El scroll es el del sistema | El scroll del navegador |
 | Table `table` | ui | En el teléfono las tablas son listas | Pasa a lista (DataListBlock con `fit` ya lo hace) |
 | ThemaLogo `thema-logo` | ui | Isotipo antiguo (legacy) | Igual (legacy) |

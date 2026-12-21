@@ -1585,6 +1585,10 @@ Cliente de API, consultas y utilidades sin interfaz.
 
 - **zoned.ts** — La hora de pared en esa zona para un instante: «AAAA-MM-DDTHH:mm». · `wallClock`, `offsetMinutes`, `instantOf`, `offsetLabel`, `isTimeZone`
 
+### viewport
+
+- **compact.ts** — El corte de la pantalla chica: por debajo de 1024 px la web usa las mismas soluciones que la app de iOS y And… · `COMPACT_MAX_WIDTH`, `COMPACT_QUERY`, `WIDE_QUERY`, `useCompactViewport`, `isCompactViewport` · usa: @/hooks/useMediaQuery
+
 ## Hooks · `src/hooks`
 
 Hooks compartidos entre dominios.

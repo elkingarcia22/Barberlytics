@@ -1,4 +1,5 @@
 import * as React from "react";
+import { WIDE_QUERY } from "@/lib/viewport";
 import { createPortal } from "react-dom";
 import { X } from "@/icons/glyphs/X";
 import { cn } from "@/lib/utils";
@@ -34,7 +35,7 @@ import { PANEL_FOOTER_SLOT_CLASS, PanelFooterSlotProvider, usePanelFooterSlot } 
 export type SidePanelShellProps = Pick<DrawerShellProps, "open" | "onOpenChange" | "title" | "description" | "leading" | "headerActions" | "children" | "loading" | "footer" | "actions" | "size" | "className" | "showCloseButton" | "disablePadding">;
 
 /** A partir de este ancho de ventana caben la página y el panel uno junto al otro. */
-const SIDE_BY_SIDE_QUERY = "(min-width: 1024px)";
+const SIDE_BY_SIDE_QUERY = WIDE_QUERY;
 /** Algo más ancho que el del Agente IA: aquí van formularios. */
 const PANEL_WIDTH = `max(${AGENT_PANEL_WIDTH}, min(460px, 42vw))`;
 /** El hueco que ocupa: el panel flota separado del borde, como el de Clipper (arriba, abajo y a la derecha). */

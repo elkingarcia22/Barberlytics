@@ -35,6 +35,7 @@ const CONTENT_WIDTH_CLASSES: Record<ShellContentWidth, string> = {
   full: "max-w-full",
 };
 import type { GlobalSearchProps } from "@/components/search";
+import { isCompactViewport } from "@/lib/viewport";
 
 interface AdminShellProps {
   /**
@@ -98,7 +99,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({
 
   const toggleSidebar = () => {
     // Below lg the sidebar is a floating drawer instead of a collapsible rail.
-    if (window.matchMedia("(max-width: 1023px)").matches) {
+    if (isCompactViewport()) {
       setMobileOpen((open) => !open);
       return;
     }

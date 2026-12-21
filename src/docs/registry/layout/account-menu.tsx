@@ -30,7 +30,7 @@ const BRANCH_LABELS: ShellWorkspaceLabels = {
 const BARBER_ROLES = [
   { id: "owner", label: "Owner", description: "Todas las sucursales y sus números.", icon: Crown },
   { id: "admin", label: "Administrador", description: "Su sucursal: agenda, equipo y caja.", icon: ShieldCheck },
-  { id: "recepcion", label: "Recepcionista", description: "La agenda del día y los cobros.", icon: ConciergeBell },
+  { id: "recepcion", label: "Recepción", description: "La agenda del día y los cobros.", icon: ConciergeBell },
   { id: "barbero-comision", label: "Barbero de comisión", description: "Sus citas y la comisión de cada servicio.", icon: Scissors },
   { id: "barbero-renta", label: "Barbero de renta", description: "Sus citas y la renta de su silla.", icon: Armchair },
 ] as const;

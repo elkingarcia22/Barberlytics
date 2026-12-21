@@ -1037,7 +1037,7 @@ export const bookEn: Record<keyof typeof bookEs, string> = {
   "book.fu.paused": "Paused",
   "book.fu.pausedUntil": "Paused until {date}",
   "book.fu.action.call": "Log a call",
-  "book.fu.action.detail": "View details",
+  "book.fu.action.detail": "See details",
   "book.fu.action.discard": "Drop",
   "book.fu.discard.titleOne": "Discard {name}?",
   "book.fu.discard.titleMany": "Discard {count} clients?",

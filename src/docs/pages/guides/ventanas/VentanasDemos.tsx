@@ -19,7 +19,7 @@ import { VisualStage } from "../../../components/EntryVisuals";
  */
 
 const DRAWER_CODE = `<DrawerShell
-  trigger={<Button variant="outline">Ver ficha</Button>}
+  trigger={<Button variant="outline">Abrir ficha</Button>}
   title="Andrés Gómez"
   description="Cliente desde marzo · 14 visitas"
   size="lg"
@@ -58,7 +58,7 @@ function DrawerDemo() {
       trigger={
         <Button variant="outline">
           <ThemaIcon name="users" />
-          Ver ficha de Andrés
+          Abrir ficha de Andrés
         </Button>
       }
       title="Andrés Gómez"

@@ -109,8 +109,8 @@ test.describe("La cuenta y su contexto en la cabecera", () => {
 
     await chip.click();
     await expect(page.getByText("admin@thema.dev")).toBeVisible();
-    await page.getByRole("menuitemradio", { name: /Recepcionista/ }).click();
-    await expect(page.getByTestId("shell-avatar")).toContainText("Recepcionista");
+    await page.getByRole("menuitemradio", { name: /Recepción/ }).click();
+    await expect(page.getByTestId("shell-avatar")).toContainText("Recepción");
   });
 
   test("la configuración cuelga de la marca del sidebar, no del menú de navegación", async ({ page }) => {

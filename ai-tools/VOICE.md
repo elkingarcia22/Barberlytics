@@ -72,6 +72,126 @@ Warmth, energy and detail, from 1 to 3.
 - **Formal** — Talk to the person directly. «kindly», «utilize», «please be advised», «hereby», «the user», «dear customer», «at your earliest convenience».
 - **Clipper** — Clipper doesn't apologize for being an AI or overact. «as an ai language model», «i'm just an ai», «great question».
 
+## Trade glossary
+
+### People
+
+| Term | What it is | When it goes | Careful | Instead of |
+|---|---|---|---|---|
+| Client | Whoever gets their hair cut at the shop. | Always for the person, never «customer» or «user». |  |  |
+| Barber | Whoever works the chair, on commission, salary or chair rent. | «Their barber» is the one who usually sees a client. |  |  |
+| Team | Everyone who works at the shop: barbers, front desk and admin. | For everyone; for one person, their role or name. |  |  |
+| Owner | Whoever owns the shop and sees everything. | In permissions it sits with the other roles: Owner, Admin, Front desk, Barber. |  |  |
+| Front desk | Whoever greets and charges without cutting. | As a role and as a place: «front desk charges it». |  | receptionist |
+
+### Schedule
+
+| Term | What it is | When it goes | Careful | Instead of |
+|---|---|---|---|---|
+| Appointment | Time with a barber on the schedule, with one or more services. | What ends up on the schedule, whether the team or the client made it. | Not «booking»: the booking is what the client does from their phone. | reservation |
+| Online booking | The page where clients book themselves. | «Book» is the verb for both the client and the team. |  |  |
+| Schedule | The appointments for a day or a week, for a barber or the branch. | «Their schedule», «Saturday's schedule». | «Calendar» is the module's name, not what you look at. |  |
+| Walk-in | Whoever comes in without booking and waits in line. | «The walk-in line», «3 walk-ins waiting». |  |  |
+| Waitlist | Clients who want a full time; they hear if it frees up. | For a future time. One word. | Not the walk-in line: the line is today, at the shop. | wait list |
+| Shift | The hours a barber works in a day. | «Their shift starts at 9». | Not an appointment. In the walk-in line, «your turn» is fine with the client. |  |
+| Free slot | Open time between appointments. | «Fill the free slots on Saturday». With the client who books: «open time». |  |  |
+| Arrived | The client is at the shop. | «Carlos arrived», after the kiosk or the front desk. |  |  |
+| In the chair | Being seen right now. | The status between «Arrived» and checkout. |  |  |
+| No-show | Had an appointment, didn't come and didn't say. | On the schedule, in metrics and in settings. | If they let you know, it's a cancellation. |  |
+| Time off | Days or hours a barber doesn't work: vacation, sick leave, an errand. | It belongs to the person and needs approval. | Not a block: a block is time on the schedule. |  |
+| Block | Time on the schedule nobody can book: lunch, a meeting, cleaning. | «Block some time». |  |  |
+
+### Money
+
+| Term | What it is | When it goes | Careful | Instead of |
+|---|---|---|---|---|
+| Charge | Take payment for an appointment, a visit or a sale. | The shop does it: «Charge appointment», «Charge $45». | «Pay» is the client's: in booking and in their messages. | pay appointment |
+| Register | The day's money at the branch: it opens, takes entries and closes balanced. | «Close the register». «Drawer» is fine for the physical cash. |  |  |
+| Tip | What the client leaves for the barber, on top of the price. | It's the barber's: say so. |  |  |
+| Commission | The share of a service or product the barber earns. | With the figure: «40% commission». |  |  |
+| Chair rent | What an independent barber pays to use a chair; what they charge is theirs. | «Chair renter» for the barber. | «Rent» on its own is the shop's lease, an expense category. | booth rent, booth renter |
+| Payroll | What each team member gets paid in a period: commission, salary, tips and adjustments. | «Payout» is one person's breakdown. |  |  |
+| Balance | Money the client already paid and can use on another visit. | «What they have on file» at checkout. |  |  |
+| Package | Several visits or services paid up front at one price. | «3 left in their package». |  |  |
+| Membership | A plan the client pays monthly for visits or perks. | «Your membership» with the client. | «Regular» describes someone; a membership is what they signed up for. |  |
+| Courtesy | A service or product the shop gives away. | «Courtesy from their membership». «On the house» in client messages. |  |  |
+| Refund | Money that goes back to the client after charging. | «Refund» as a noun and a verb. |  |  |
+| Receipt | The proof of payment the client gets. | «Send receipt». | «Invoice» only for the legal invoice and the Barberlytics plan. |  |
+| Gift card | A balance someone buys to give away. | With the amount: «$80 gift card». |  |  |
+| Coupon | A discount code that comes with a campaign. | «They have a 15% coupon». |  | promo code, discount code, voucher |
+
+### Clients and loyalty
+
+| Term | What it is | When it goes | Careful | Instead of |
+|---|---|---|---|---|
+| Profile | Everything about a client, barber, service or product in one place. | «Open profile», «on their profile». |  |  |
+| Rhythm | How often a client comes back, taken from their visits. | «Comes every 3 weeks». |  |  |
+| Due · Late · Slipping away · Lost | Where each client stands by their rhythm, in that order. | In those words, which anyone gets. |  | churn |
+| Follow-up | The tasks that bring a client back: call, message, book. | «To do» and «Results». |  |  |
+| Campaign | A message to a group of clients, with or without a coupon. | «Create campaign». |  |  |
+| Reminder | The automatic message before the appointment. | «They get the reminder a day before». |  |  |
+| Review | What the client posts on Google. | «Ask for a review». | A «rating» is the score they leave in Barberlytics after the appointment. |  |
+
+### Shop and catalog
+
+| Term | What it is | When it goes | Careful | Instead of |
+|---|---|---|---|---|
+| Shop | The whole business, with its branches. | «Your shop». «Barbershop» the first time or in marketing. | «Company» only for legal and billing details. |  |
+| Branch | Each location of the shop. | The one in the header picker. In booking the client says «location». |  |  |
+| Service | What's offered in the chair: haircut, beard, color. | «Services» in the catalog and on the appointment. | «Haircut» is one service, not a synonym for service. |  |
+| Product | What's sold: wax, shampoo, oil. | «Products» in the catalog and at checkout. |  |  |
+| Sale | What's charged for products, with or without an appointment. | «Walk-in sale». |  |  |
+| Kiosk | The tablet at the door where clients say they've arrived. | «Set up the kiosk with its code». |  |  |
+
+## Button verbs
+
+| To | Verb | When | Also | Not |
+|---|---|---|---|---|
+| Put an appointment on the schedule | Book | The team or the client. | Reschedule: Move an appointment that already exists. | Schedule |
+| Take payment | Charge | An appointment, a visit or a sale. | Pay: Only the client, in booking. |  |
+| Make something that didn't exist | Create | A campaign, a rule, a template, an account. | Add: Put something into what already exists: a service on the appointment. Book: If the new thing is an appointment. | Generate |
+| Keep the changes | Save | A form or an edit. | Done editing: Leave an edit mode that saves on its own. | Submit, Apply changes |
+| Look at something | See | Show more without leaving where you are: details, all, fewer. | Open: Go to the full profile, another screen or another app: «Open profile», «Open in WhatsApp». View: In client booking, where it's the usual word. | Visualize, Check out |
+| Take something out | Remove | Take it off a list without destroying it: from the waitlist, a block. | Delete: Destroy it for good: a note, an expense. Archive: Hide it without deleting it. Deactivate: Stop offering it without losing it: a service, a barber. | Erase, Eliminate, Disable (→ Deactivate) |
+| Keep a record | Log | Something that already happened: a call, a reply, a register entry. | Record: Add to a list you keep: an expense, a stock delivery. | Register |
+| Call something done | Close | The register, the day, a shift, a panel. | End: Something ongoing: a recurring expense. Cancel: Call off an appointment, or leave a form without saving. | Finalize, Terminate |
+| Send something to someone | Send | A receipt, a link, a campaign, a ticket. | Message: Start a conversation: «Message on WhatsApp». Call: By phone. | Dispatch |
+| Go back | Undo | Right after an action, in the toast. | Try again: When something failed. | Revert, Retry |
+| Get data into a file | Export | A list or a report. | Download: A file that already exists: a receipt, a logo. Import: Bring data in from a file. |  |
+
+## Reference copy
+
+Copied from the catalog: imitate them. `voice.test.ts` checks they stay the same.
+
+- **Success** · `calendar.conduct.saved` — «Report saved on {name}'s profile» (What was saved and where it went.)
+- **Success** · `payroll.dispute.sent` — «Sent: we'll let you know when they answer.» (Confirms and says what's next.)
+- **Error** · `cfg.copyFailed` — «Couldn't copy. Select the text and copy it yourself.» (What failed and how to get past it.)
+- **Error** · `feedback.upload.failed` — «Couldn't upload them. Your comment is still in the form.» (Reassures: nothing was lost.)
+- **Waiting** · `help.searching` — «Searching…» (One verb, nothing else.)
+- **Waiting** · `branding.loading` — «Loading the brand identity…» (Says what's loading.)
+- **Money** · `calendar.refund.lead` — «{paid} was charged. Mark what goes back or type another amount.» (The figure first, then what to do.)
+- **Money** · `transactions.register.shiftClosed` — «Shift {shift} closed: the register stays open for the next one.» (What happened to the money.)
+- **Money** · `calendar.checkout.link.waiting` — «Link sent. When they pay the {amount}, record it with the button below.» (How much is pending and what to do when it lands.)
+- **Client who didn't show** · `calendar.noShow.title` — «Mark that {name} didn't show up?» (The name and the fact, no blame.)
+- **Client who didn't show** · `calendar.noShow.hint` — «It goes in their history and counts in the cancellation rate.» (What marking it does.)
+- **Client who didn't show** · `calendar.insight.noShowRisk` — «Missed or cancelled {count} of {total} appointments. Confirm it ahead of time.» (The figure and what's worth doing.)
+- **Barber's win** · `metrics.goal.reached` — «Goal reached!» (Short, and the only exclamation.)
+- **Barber's win** · `book.msg.shop.visitMilestone` — «{name}, that was your visit number {count}! Thanks for always coming back to {shop}.» (Celebrates with the figure that proves it.)
+- **Clipper** · `clipper.action.prepaid` — «The client paid online: check the refund in Transactions.» (Warns before applying and says where to look.)
+- **Clipper** · `clipper.action.blockClash` — «There are appointments in that slot: {list}. The block doesn't move them.» (States the clash and what it won't do.)
+- **Empty** · `frontDesk.devices.empty` — «No kiosks yet. Set one up and enter its code on the branch's tablet.» (What's missing and the first step.)
+- **Empty** · `book.v2.journey.empty` — «No history at the shop yet.» («Yet»: there will be.)
+- **Empty** · `transactions.emptySearch` — «No account matches the search.» (Says it's the search, not missing data.)
+- **Delete** · `calendar.waitlist.removeTitle` — «Remove {name} from the waitlist?» (The right verb and the name.)
+- **Delete** · `services.category.removeHint_plural` — «Its services are not deleted: they move to “Uncategorized” ({count}).» (What stays and where it goes.)
+- **Delete** · `expenses.suppliers.removeHint` — «Their expenses keep the name: what was paid isn't deleted.» (Takes away the fear of losing figures.)
+- **Client booking** · `booking.alt.title` — «Other barbers who can see you» (Offers a way out, not a «nothing left».)
+- **Client booking** · `booking.agenda.whatLead` — «Pick as many as you like: they're done in the same visit.» (Answers the doubt before it comes up.)
+- **Client booking** · `booking.photo.error` — «We couldn't use that image. Try another photo.» («We» when the platform fails.)
+- **Button** · `teamMember.action.doneEditing` — «Done editing» (Says what happens.)
+- **Button** · `book.fu.action.logCall` — «Log call» (The verb from the bank, short.)
+- **Button** · `transactions.register.closeShift` — «Close shift {shift}» (Says exactly what closes.)
+
 ## How it's checked
 
 `npm run check` reads every text in the catalogs, Spanish and English, with these rules (`voz/*`). The moment comes from the key: `*.action.*` is a button, `*.error` an error, `*.empty*` an empty state, `*.saved` a success, `clipper.*` the AI and anything in `i18n/booking/` the client booking. The MCP does the same with `revisar_texto` when you pass the `clave`.
@@ -120,6 +240,65 @@ Vocabulary (use the one on the left):
 - Email, not E-mail.
 
 Never write: invalid, conflict, server error, parameter, successfully, processing, unexpected response, an error occurred, error code, oops, whoops, simply, all you have to do, easy, bro, dude, fam, crushing it, killer, you're losing, you are losing, don't miss out, last chance, you should, hurry, kindly, utilize, please be advised, hereby, the user, dear customer, at your earliest convenience, as an ai language model, i'm just an ai, great question.
+
+Trade glossary (what each word means and when it goes):
+- Client: Whoever gets their hair cut at the shop. Always for the person, never «customer» or «user».
+- Barber: Whoever works the chair, on commission, salary or chair rent. «Their barber» is the one who usually sees a client.
+- Team: Everyone who works at the shop: barbers, front desk and admin. For everyone; for one person, their role or name.
+- Owner: Whoever owns the shop and sees everything. In permissions it sits with the other roles: Owner, Admin, Front desk, Barber.
+- Front desk: Whoever greets and charges without cutting. As a role and as a place: «front desk charges it». (not receptionist)
+- Appointment: Time with a barber on the schedule, with one or more services. What ends up on the schedule, whether the team or the client made it. Careful: Not «booking»: the booking is what the client does from their phone. (not reservation)
+- Online booking: The page where clients book themselves. «Book» is the verb for both the client and the team.
+- Schedule: The appointments for a day or a week, for a barber or the branch. «Their schedule», «Saturday's schedule». Careful: «Calendar» is the module's name, not what you look at.
+- Walk-in: Whoever comes in without booking and waits in line. «The walk-in line», «3 walk-ins waiting».
+- Waitlist: Clients who want a full time; they hear if it frees up. For a future time. One word. Careful: Not the walk-in line: the line is today, at the shop. (not wait list)
+- Shift: The hours a barber works in a day. «Their shift starts at 9». Careful: Not an appointment. In the walk-in line, «your turn» is fine with the client.
+- Free slot: Open time between appointments. «Fill the free slots on Saturday». With the client who books: «open time».
+- Arrived: The client is at the shop. «Carlos arrived», after the kiosk or the front desk.
+- In the chair: Being seen right now. The status between «Arrived» and checkout.
+- No-show: Had an appointment, didn't come and didn't say. On the schedule, in metrics and in settings. Careful: If they let you know, it's a cancellation.
+- Time off: Days or hours a barber doesn't work: vacation, sick leave, an errand. It belongs to the person and needs approval. Careful: Not a block: a block is time on the schedule.
+- Block: Time on the schedule nobody can book: lunch, a meeting, cleaning. «Block some time».
+- Charge: Take payment for an appointment, a visit or a sale. The shop does it: «Charge appointment», «Charge $45». Careful: «Pay» is the client's: in booking and in their messages. (not pay appointment)
+- Register: The day's money at the branch: it opens, takes entries and closes balanced. «Close the register». «Drawer» is fine for the physical cash.
+- Tip: What the client leaves for the barber, on top of the price. It's the barber's: say so.
+- Commission: The share of a service or product the barber earns. With the figure: «40% commission».
+- Chair rent: What an independent barber pays to use a chair; what they charge is theirs. «Chair renter» for the barber. Careful: «Rent» on its own is the shop's lease, an expense category. (not booth rent, booth renter)
+- Payroll: What each team member gets paid in a period: commission, salary, tips and adjustments. «Payout» is one person's breakdown.
+- Balance: Money the client already paid and can use on another visit. «What they have on file» at checkout.
+- Package: Several visits or services paid up front at one price. «3 left in their package».
+- Membership: A plan the client pays monthly for visits or perks. «Your membership» with the client. Careful: «Regular» describes someone; a membership is what they signed up for.
+- Courtesy: A service or product the shop gives away. «Courtesy from their membership». «On the house» in client messages.
+- Refund: Money that goes back to the client after charging. «Refund» as a noun and a verb.
+- Receipt: The proof of payment the client gets. «Send receipt». Careful: «Invoice» only for the legal invoice and the Barberlytics plan.
+- Gift card: A balance someone buys to give away. With the amount: «$80 gift card».
+- Coupon: A discount code that comes with a campaign. «They have a 15% coupon». (not promo code, discount code, voucher)
+- Profile: Everything about a client, barber, service or product in one place. «Open profile», «on their profile».
+- Rhythm: How often a client comes back, taken from their visits. «Comes every 3 weeks».
+- Due · Late · Slipping away · Lost: Where each client stands by their rhythm, in that order. In those words, which anyone gets. (not churn)
+- Follow-up: The tasks that bring a client back: call, message, book. «To do» and «Results».
+- Campaign: A message to a group of clients, with or without a coupon. «Create campaign».
+- Reminder: The automatic message before the appointment. «They get the reminder a day before».
+- Review: What the client posts on Google. «Ask for a review». Careful: A «rating» is the score they leave in Barberlytics after the appointment.
+- Shop: The whole business, with its branches. «Your shop». «Barbershop» the first time or in marketing. Careful: «Company» only for legal and billing details.
+- Branch: Each location of the shop. The one in the header picker. In booking the client says «location».
+- Service: What's offered in the chair: haircut, beard, color. «Services» in the catalog and on the appointment. Careful: «Haircut» is one service, not a synonym for service.
+- Product: What's sold: wax, shampoo, oil. «Products» in the catalog and at checkout.
+- Sale: What's charged for products, with or without an appointment. «Walk-in sale».
+- Kiosk: The tablet at the door where clients say they've arrived. «Set up the kiosk with its code».
+
+Button verbs (the first one is the usual):
+- Put an appointment on the schedule: Book (The team or the client.) · Reschedule (Move an appointment that already exists.); not Schedule.
+- Take payment: Charge (An appointment, a visit or a sale.) · Pay (Only the client, in booking.).
+- Make something that didn't exist: Create (A campaign, a rule, a template, an account.) · Add (Put something into what already exists: a service on the appointment.) · Book (If the new thing is an appointment.); not Generate.
+- Keep the changes: Save (A form or an edit.) · Done editing (Leave an edit mode that saves on its own.); not Submit, Apply changes.
+- Look at something: See (Show more without leaving where you are: details, all, fewer.) · Open (Go to the full profile, another screen or another app: «Open profile», «Open in WhatsApp».) · View (In client booking, where it's the usual word.); not Visualize, Check out.
+- Take something out: Remove (Take it off a list without destroying it: from the waitlist, a block.) · Delete (Destroy it for good: a note, an expense.) · Archive (Hide it without deleting it.) · Deactivate (Stop offering it without losing it: a service, a barber.); not Erase, Eliminate, Disable (→ Deactivate).
+- Keep a record: Log (Something that already happened: a call, a reply, a register entry.) · Record (Add to a list you keep: an expense, a stock delivery.); not Register.
+- Call something done: Close (The register, the day, a shift, a panel.) · End (Something ongoing: a recurring expense.) · Cancel (Call off an appointment, or leave a form without saving.); not Finalize, Terminate.
+- Send something to someone: Send (A receipt, a link, a campaign, a ticket.) · Message (Start a conversation: «Message on WhatsApp».) · Call (By phone.); not Dispatch.
+- Go back: Undo (Right after an action, in the toast.) · Try again (When something failed.); not Revert, Retry.
+- Get data into a file: Export (A list or a report.) · Download (A file that already exists: a receipt, a logo.) · Import (Bring data in from a file.).
 
 Exceptions (only in those keys):
 - «location», «locations» (^booking\.): En la reserva habla la barbería con su cliente, y en inglés un cliente llama «location» a cada local («Which location?»). En la plataforma es «branch».
@@ -186,4 +365,19 @@ After: Send reminder
 Why: Verb plus object, 24 characters max.
 </example>
 </examples>
+
+<references>
+Real catalog copy you can imitate:
+Success: «Report saved on {name}'s profile» · «Sent: we'll let you know when they answer.»
+Error: «Couldn't copy. Select the text and copy it yourself.» · «Couldn't upload them. Your comment is still in the form.»
+Waiting: «Searching…» · «Loading the brand identity…»
+Money: «{paid} was charged. Mark what goes back or type another amount.» · «Shift {shift} closed: the register stays open for the next one.» · «Link sent. When they pay the {amount}, record it with the button below.»
+Client who didn't show: «Mark that {name} didn't show up?» · «It goes in their history and counts in the cancellation rate.» · «Missed or cancelled {count} of {total} appointments. Confirm it ahead of time.»
+Barber's win: «Goal reached!» · «{name}, that was your visit number {count}! Thanks for always coming back to {shop}.»
+Clipper: «The client paid online: check the refund in Transactions.» · «There are appointments in that slot: {list}. The block doesn't move them.»
+Empty: «No kiosks yet. Set one up and enter its code on the branch's tablet.» · «No history at the shop yet.» · «No account matches the search.»
+Delete: «Remove {name} from the waitlist?» · «Its services are not deleted: they move to “Uncategorized” ({count}).» · «Their expenses keep the name: what was paid isn't deleted.»
+Client booking: «Other barbers who can see you» · «Pick as many as you like: they're done in the same visit.» · «We couldn't use that image. Try another photo.»
+Button: «Done editing» · «Log call» · «Close shift {shift}»
+</references>
 ```

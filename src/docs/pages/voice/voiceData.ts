@@ -22,11 +22,14 @@ export {
   voiceFor,
   voicePrompt,
   type Voice,
+  type VoiceAvoidedVerb,
   type VoiceFinding,
+  type VoiceGlossaryTerm,
   type VoiceLocale,
   type VoiceMoment,
   type VoiceRule,
   type VoiceTrait,
+  type VoiceVerb,
 } from "../../../../scripts/lib/voice.mjs";
 
 /** El texto de una regla trae `código` entre comillas invertidas: se parte para pintarlo. */

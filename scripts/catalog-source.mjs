@@ -18,6 +18,8 @@ export const CATALOG_SOURCES = [
   "src/styles/tokens.css",
   "scripts/lib/voice.mjs",
   "scripts/lib/voice.en.mjs",
+  "scripts/lib/voice.lexicon.mjs",
+  "scripts/lib/voice.lexicon.en.mjs",
 ];
 
 function walk(path, out) {

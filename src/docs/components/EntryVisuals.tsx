@@ -230,22 +230,7 @@ export function SceneCard({ title, children, className }: { title?: string; chil
 
 /* ── Anatomía ──────────────────────────────────────────────────────────────────────────── */
 
-/** La pieza en su sitio y, al lado, sus partes numeradas (como «En una fila» de Botón). */
-export function AnatomyStage({ render, marks }: { render: () => React.ReactNode; marks: string[] }) {
-  return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-center">
-      <VisualStage className="min-h-[220px]">{render()}</VisualStage>
-      <ol className="space-y-3">
-        {marks.map((mark, index) => (
-          <li key={mark} className="dos-rise flex items-start gap-3" style={{ "--i": index } as React.CSSProperties}>
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-primary/50 font-mono text-xs font-bold text-primary">{index + 1}</span>
-            <span className="pt-1 text-[15px] text-text-secondary"><RuleText text={mark} /></span>
-          </li>
-        ))}
-      </ol>
-    </div>
-  );
-}
+export { AnatomyStage } from "./AnatomyStage";
 
 /* ── Casos ─────────────────────────────────────────────────────────────────────────────── */
 

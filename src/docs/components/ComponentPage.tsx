@@ -136,7 +136,7 @@ function useEntryGroups(entry: DocEntry): DosGroup[] {
     ...(visual?.variants
       ? [{ id: "tipos", title: visual.variants.title ?? "Tipos", lead: visual.variants.lead ?? "Cada uno dice algo distinto. Toca uno.", content: <VariantsGallery items={visual.variants.items} label={`Tipos de ${entry.name}`} layout={visual.variants.layout} /> }]
       : []),
-    ...(visual?.anatomy ? [{ id: "anatomia", title: visual.anatomy.title ?? "Anatomía", lead: visual.anatomy.lead, content: <AnatomyStage render={visual.anatomy.render} marks={visual.anatomy.marks} /> }] : []),
+    ...(visual?.anatomy ? [{ id: "anatomia", title: visual.anatomy.title ?? "Anatomía", lead: visual.anatomy.lead, content: <AnatomyStage render={visual.anatomy.render} marks={visual.anatomy.marks} parts={visual.anatomy.parts} /> }] : []),
     ...(visual?.sizes ? [{ id: "tamanos", title: "Tamaños", lead: visual.sizes.lead ?? "Pasa por encima para medirlos.", content: <SizesRuler items={visual.sizes.items} /> }] : []),
     ...(cases.length
       ? [{ id: "casos", title: visual?.cases?.title ?? (visual ? "Casos" : "Ejemplos"), lead: visual?.cases?.lead ?? "Cada uno resuelve algo concreto. Toca el icono de código para copiarlo.", content: <CasesGrid items={cases} wide={casesFromExamples} /> }]

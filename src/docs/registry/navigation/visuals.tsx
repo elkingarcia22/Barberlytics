@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useAnatomyActive } from "../../components/AnatomyStage";
 import { ThemaIcon } from "@/icons";
 import {
   Breadcrumbs,
@@ -49,6 +50,9 @@ function useCycle(count: number, delay = 1600): number {
     const timer = window.setInterval(() => setIndex((value) => (value + 1) % count), delay);
     return () => window.clearInterval(timer);
   }, [reduced, count, delay]);
+  // Dentro de la Anatomía manda la parte elegida en la lista, no el reloj.
+  const chosen = useAnatomyActive();
+  if (chosen !== null) return chosen;
   return reduced ? -1 : index;
 }
 

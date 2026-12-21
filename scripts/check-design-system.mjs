@@ -28,7 +28,7 @@
  * aviso: es deuda heredada que se paga archivo a archivo, no de golpe. `--strict` sube todo
  * a error; `--warn-only` baja todo a aviso.
  */
-import { execSync } from "node:child_process";
+import { execSync, spawnSync } from "node:child_process";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { catalogSourceHash } from "./catalog-source.mjs";
@@ -386,6 +386,15 @@ if (codemap) {
   }
   if (onDisk !== codemap.buildCodemap(ROOT)) {
     findings.push({ file: codemap.CODEMAP_FILE, line: 0, rule: "mapa-viejo", message: "Cambió una ruta, un export o un endpoint y el mapa no. Corre `npm run codemap`.", level: WARN_ONLY ? "warn" : "error" });
+  }
+}
+
+/* --- Matriz móvil: cada pieza del catálogo dice cómo llega a la app y a la web chica. --- */
+{
+  const run = spawnSync(process.execPath, [join(ROOT, "scripts/movil-matriz.mjs"), "--check"], { encoding: "utf8" });
+  if (run.status !== 0) {
+    const detail = (run.stderr || run.stdout || "").trim().split("\n").slice(0, 4).join(" ");
+    findings.push({ file: "docs/movil/MATRIZ.md", line: 0, rule: "matriz-movil", message: `${detail} Clasifica la pieza en scripts/lib/movilClasificacion.mjs y corre \`npm run movil:matriz\`.`, level: "warn" });
   }
 }
 

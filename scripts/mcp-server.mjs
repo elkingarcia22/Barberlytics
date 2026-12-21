@@ -13,6 +13,10 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 import { changesSince, findPiece, reviewCode, searchPieces } from "./lib/vahoTools.mjs";
+import { CLASIFICACION } from "./lib/movilClasificacion.mjs";
+
+// Cómo llega cada pieza a la app nativa: [id, clase, ola, esfuerzo, alcance, nota].
+const MOVIL = new Map(CLASIFICACION.map((row) => [row[0], row]));
 import { MOMENTS, RULE_GUIDE, momentForKey, reviewEntry, reviewText, voiceFor, voicePrompt } from "./lib/voice.mjs";
 
 const DIR = resolve(import.meta.dirname, "../ai-tools");
@@ -41,13 +45,14 @@ server.registerTool(
   {
     title: "Buscar piezas",
     description: "Encuentra el componente que resuelve una necesidad. Escribe la necesidad, no el nombre: «elegir una hora», «avisar que no hay resultados».",
-    inputSchema: { necesidad: z.string().min(2).describe("Lo que hay que resolver, en español"), limite: z.number().int().min(1).max(MAX_RESULTS).optional().describe("Cuántas devolver; 6 por defecto") },
+    inputSchema: { necesidad: z.string().min(2).describe("Lo que hay que resolver, en español"), limite: z.number().int().min(1).max(MAX_RESULTS).optional().describe("Cuántas devolver; 6 por defecto"), plataforma: z.enum(["web", "movil"]).optional().describe("«movil»: solo las piezas que van a la app de iOS y Android, con cómo es allí") },
     annotations: READ_ONLY,
   },
-  ({ necesidad, limite }) => {
-    const found = searchPieces(catalog(), necesidad, limite);
+  ({ necesidad, limite, plataforma }) => {
+    const all = searchPieces(catalog(), necesidad, plataforma === "movil" ? MAX_RESULTS : limite);
+    const found = plataforma === "movil" ? all.filter((piece) => MOVIL.get(piece.id)?.[1] !== "web").slice(0, limite ?? 6) : all;
     if (found.length === 0) return reply("Ninguna pieza coincide. Prueba con otras palabras; si no existe, hay que proponerla al sistema, no dibujarla en la pantalla.");
-    return reply(found.map((piece) => [`## ${piece.name} [${piece.id}]${piece.status === "stable" ? "" : ` (${piece.status})`}`, piece.description, ...(piece.choose?.when ?? []).map((when) => `- Cuándo: ${when}`), piece.import].join("\n")).join("\n\n"));
+    return reply(found.map((piece) => [`## ${piece.name} [${piece.id}]${piece.status === "stable" ? "" : ` (${piece.status})`}`, piece.description, ...(piece.choose?.when ?? []).map((when) => `- Cuándo: ${when}`), ...(plataforma === "movil" && MOVIL.has(piece.id) ? [`- En la app: ${MOVIL.get(piece.id)[5]}`] : []), piece.import].join("\n")).join("\n\n"));
   }
 );
 

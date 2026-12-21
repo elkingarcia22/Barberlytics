@@ -1,5 +1,5 @@
 {
-  "sourceHash": "4b31d21cdb5d3c46",
+  "sourceHash": "df4470cb73f9a871",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -28968,6 +28968,11 @@
       "id": "language",
       "label": "Idioma",
       "docs": "/docs#/foundations/language"
+    },
+    {
+      "id": "voice",
+      "label": "Voz y tono",
+      "docs": "/docs#/foundations/voice"
     },
     {
       "id": "motion",

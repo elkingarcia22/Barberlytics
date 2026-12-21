@@ -13,6 +13,7 @@ import { IconsPage } from "./pages/IconsPage";
 import { CursorsPage } from "./pages/CursorsPage";
 import { MotionPage } from "./pages/MotionPage";
 import { LanguagePage } from "./pages/LanguagePage";
+import { VoicePage } from "./pages/VoicePage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { DosHome } from "./pages/dos/DosHome";
 import { DosColor } from "./pages/dos/DosColor";
@@ -122,6 +123,8 @@ function RouteView() {
           return <CursorsPage />;
         case "language":
           return <LanguagePage />;
+        case "voice":
+          return <VoicePage />;
         default:
           return <NotFoundPage />;
       }

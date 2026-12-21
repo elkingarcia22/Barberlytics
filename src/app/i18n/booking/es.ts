@@ -157,7 +157,7 @@ export const bookingEs = {
   // ── Perfil de la sede ──
   "booking.branchProfile.view": "Ver sucursal",
   "booking.branchProfile.choose": "Reservar en {name}",
-  "booking.branchProfile.current": "Es la sucursal de tu reserva",
+  "booking.branchProfile.current": "Ya es tu sucursal",
   "booking.branchProfile.open": "Abierto ahora",
   "booking.branchProfile.closedNow": "Cerrado por ahora",
   "booking.branchProfile.closedToday": "Hoy está cerrado",

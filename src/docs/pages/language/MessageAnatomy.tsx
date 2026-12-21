@@ -26,7 +26,7 @@ const KINDS: Record<Kind, { label: string; icon: IconName; tone: string; before:
     icon: "error",
     tone: "border-destructive/40 bg-destructive/5 text-destructive",
     before: "Error 500: request failed (POST /appointments)",
-    after: { what: "No pudimos guardar", which: "la cita de Carlos Rojas.", next: "Intenta de nuevo en un momento." },
+    after: { what: "No pudimos guardar", which: "la cita de Carlos Rojas.", next: "Inténtalo de nuevo en un momento." },
   },
   empty: {
     label: "Vacío",
@@ -40,7 +40,7 @@ const KINDS: Record<Kind, { label: string; icon: IconName; tone: string; before:
     icon: "check",
     tone: "border-success/40 bg-success/5 text-success",
     before: "Operation completed successfully",
-    after: { what: "Listo, cobrado", which: "el corte de Andrés Gómez por $30.000.", next: "El recibo salió por SMS." },
+    after: { what: "Listo, cobrado", which: "el corte de Andrés Gómez por $ 30.000.", next: "El recibo salió por SMS." },
   },
 };
 

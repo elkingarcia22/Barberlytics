@@ -235,6 +235,8 @@ const CONFIRM_WORDS = /^(sí|si|aceptar|ok|okay|de acuerdo|vale)$/i;
 const GENDERED_THIRD = /(?<![\p{L}])(llámalo|escríbele a él|pídele al dueño|avísale a él|bienvenido)(?![\p{L}])/giu;
 const INCLUSIVE_MARKS = /\p{L}+(?:@(?![\p{L}\p{N}])|\/as?(?![\p{L}])|\((?:a|as)\))/giu;
 const EMOJI = /\p{Extended_Pictographic}/u;
+/** «Por favor» se admite solo con el cliente que reserva; por eso no está en `BANNED`, que revisa todos los catálogos. */
+const PLEASE = /(?<![\p{L}])por\s+favor(?![\p{L}])/giu;
 
 /**
  * Revisa un texto contra la voz. `moment` (un id de `MOMENTS`) afina las reglas que dependen del
@@ -244,14 +246,18 @@ export function reviewText(text, { moment } = {}) {
   const findings = [];
   const add = (rule, message, at = 0, level = "aviso") => findings.push({ rule, message, at, level });
   const value = String(text ?? "");
+  // Lo que va entre llaves es una variable ({link}, {name}): no lo lee nadie. Se tapa con espacios para no mover las posiciones.
+  const prose = value.replace(/\{[^{}]*\}/g, (slot) => " ".repeat(slot.length));
 
   for (const { entry, re } of VOCABULARY_RES)
-    for (const match of value.matchAll(re)) add("vocabulario", `«${match[0]}» → «${entry.use}».${entry.note ? ` ${entry.note}` : ""}`, match.index);
+    for (const match of prose.matchAll(re)) add("vocabulario", `«${match[0]}» → «${entry.use}».${entry.note ? ` ${entry.note}` : ""}`, match.index);
   for (const { group, word, re } of BANNED_RES)
-    for (const match of value.matchAll(re)) add("palabra-vetada", `«${match[0]}» (${group.group.toLowerCase()}): ${group.reason}`, match.index, group.group === "Usted" ? "error" : "aviso");
-  for (const match of value.matchAll(GENDERED_THIRD)) add("genero", `«${match[0]}» supone el género: nombra a la persona o reformula («Hola, {name}», «Llama a {client}»).`, match.index);
-  for (const match of value.matchAll(INCLUSIVE_MARKS)) add("genero", `«${match[0]}»: sin @, x ni barras. Reformula con un genérico («la clientela», «quien atiende»).`, match.index);
+    for (const match of prose.matchAll(re)) add("palabra-vetada", `«${match[0]}» (${group.group.toLowerCase()}): ${group.reason}`, match.index, group.group === "Usted" ? "error" : "aviso");
+  for (const match of prose.matchAll(GENDERED_THIRD)) add("genero", `«${match[0]}» supone el género: nombra a la persona o reformula («Hola, {name}», «Llama a {client}»).`, match.index);
+  for (const match of prose.matchAll(INCLUSIVE_MARKS)) add("genero", `«${match[0]}»: sin @, x ni barras. Reformula con un genérico («la clientela», «quien atiende»).`, match.index);
   if (EMOJI.test(value)) add("emoji", "Sin emojis en la interfaz.", value.search(EMOJI));
+  if (moment !== "reserva")
+    for (const match of prose.matchAll(PLEASE)) add("palabra-vetada", `«${match[0]}» (muletillas): en la plataforma se pide sin rodeos; «por favor» queda para el cliente que reserva.`, match.index);
 
   const exclamations = (value.match(/¡/g) ?? []).length;
   const momentInfo = MOMENTS.find((item) => item.id === moment);

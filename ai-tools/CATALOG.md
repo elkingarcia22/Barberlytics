@@ -36,6 +36,7 @@ Este archivo es el índice: sirve para elegir la pieza. Antes de usarla, abre su
 - Espaciado → `/docs#/foundations/spacing`
 - Iconos → `/docs#/foundations/icons`
 - Idioma → `/docs#/foundations/language`
+- Voz y tono → `/docs#/foundations/voice`
 - Motion → `/docs#/foundations/motion`
 - Punteros → `/docs#/foundations/cursors`
 

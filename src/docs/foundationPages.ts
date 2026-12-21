@@ -2,6 +2,7 @@ import type { GlyphIcon } from "@/icons/glyphs";
 import { Droplet } from "@/icons/glyphs/Droplet";
 import { Droplets } from "@/icons/glyphs/Droplets";
 import { Languages } from "@/icons/glyphs/Languages";
+import { MessageSquareText } from "@/icons/glyphs/MessageSquareText";
 import { MousePointerClick } from "@/icons/glyphs/MousePointerClick";
 import { Palette } from "@/icons/glyphs/Palette";
 import { Ruler } from "@/icons/glyphs/Ruler";
@@ -78,6 +79,15 @@ export const FOUNDATION_PAGES: readonly FoundationPage[] = [
       en: "One switch for the whole interface, and where the system ends and your app begins.",
     },
     icon: Languages,
+  },
+  {
+    id: "voice",
+    label: { es: "Voz y tono", en: "Voice and tone" },
+    description: {
+      es: "Cómo habla Barberlytics: un colega de oficio que lleva bien las cuentas.",
+      en: "How Barberlytics speaks: a fellow barber who keeps the books straight.",
+    },
+    icon: MessageSquareText,
   },
   {
     id: "motion",

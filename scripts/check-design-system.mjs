@@ -343,7 +343,8 @@ for (const full of targets) {
   const text = readFileSync(full, "utf8");
   for (const m of text.matchAll(/^\s*"([\w.-]+)":\s*"((?:[^"\\]|\\.)*)"/gm)) {
     const line = text.slice(0, m.index).split("\n").length + 1;
-    for (const finding of reviewText(m[2])) {
+    // En la reserva habla la barbería con su cliente: ahí sí cabe «por favor».
+    for (const finding of reviewText(m[2], { moment: file.includes("/i18n/booking/") ? "reserva" : undefined })) {
       if (VOICE_RULES.has(finding.rule)) findings.push({ file, line, rule: "palabra-vetada", message: `${m[1]}: ${finding.message}`, level: "warn" });
     }
   }

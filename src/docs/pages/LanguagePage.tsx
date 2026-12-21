@@ -11,6 +11,7 @@ import { FallbackLab, TryLanguage } from "./language/LanguageLabs";
 import { LabelStage } from "./language/LabelStage";
 import { MessageAnatomy } from "./language/MessageAnatomy";
 import { MessageTable } from "./language/MessageTable";
+import { VoiceLink } from "./language/VoiceLink";
 
 /* ── Código ────────────────────────────────────────────────────────────────────────────── */
 
@@ -109,7 +110,7 @@ const RULES: DosCase[] = [
     good: {
       node: (
         <p className="flex items-center gap-2 text-sm text-destructive">
-          <ThemaIcon name="error" className="size-4" /> No pudimos guardar la cita de Carlos Rojas. Intenta de nuevo.
+          <ThemaIcon name="error" className="size-4" /> No pudimos guardar la cita de Carlos Rojas. Inténtalo de nuevo.
         </p>
       ),
       note: "Qué pasó, con qué, y qué hacer ahora. En español de todos los días.",
@@ -153,6 +154,7 @@ const GROUPS: DosGroup[] = [
     sections: [
       { id: "etiquetas", title: "Etiquetas de 24 caracteres", lead: "Un botón dice su acción en 24 caracteres. Escribe y mira cómo queda en el celular.", content: <LabelStage /> },
       { id: "mensajes", title: "Un mensaje en tres partes", lead: "Qué pasó, con qué y qué hacer. Apaga «Como lo dice Vaho» para ver cómo lo diría la máquina.", content: <MessageAnatomy /> },
+      { id: "voz", title: "Cómo suena", lead: "La personalidad, el tono de cada momento y las palabras que van tienen su propia página.", content: <VoiceLink /> },
     ],
   },
   {

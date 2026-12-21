@@ -86,3 +86,20 @@ catálogo, el script falla hasta que se clasifica.
   en Expo web (`npx expo start --web`), y la pieza tiene `demo: true`.
 - Pendiente: filtro de plataforma en el MCP (`buscar_piezas`) y `movil:matriz --check` dentro de
   `npm run check`.
+
+## Fase 4 · Ola A (esqueleto) — en curso desde el 21 dic 2026
+
+Investigación en `docs/movil/olas/ola-a.md`; lo que decidí sin ti, en `docs/movil/DECISIONES.md`.
+
+Hecho:
+- **Un solo corte de pantalla chica** en la web: `src/lib/viewport` (1024 px). Lo usan el marco y el panel lateral.
+- **Pestañas por rol** (`src/features/access/mobileTabs.ts`, compartido con la app): dueño, recepción y
+  barbero tienen las suyas, como máximo cinco con «Más». Se prueba en la app con «Más › Ver como».
+- **Una pila por pestaña** con la cabecera del sistema (`screenHeaderOptions`).
+- **Hoja de acciones** (`useActionSheet`): la del sistema en iOS, la de Material en Android.
+- **Confirmar** (`confirm`): la alerta del sistema.
+- **Hoja como ruta** (`sheetScreenOptions`) y la ruta de prueba «Más › Prueba de la hoja».
+
+Falta en la ola A: `keyboard-footer` (pide decidir Expo Go o *development build*), la hoja web con
+arrastre para `DrawerShell`/`ModalShell`, `dropdown-menu`, `popover`, `segmented-control`, `tabs`,
+`thema-tabs`, `page-header`, `module-shell` y la barra de pestañas en la web chica.

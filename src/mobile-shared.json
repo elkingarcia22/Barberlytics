@@ -15,7 +15,9 @@
     "i18n/messages/index.ts",
     "features/access/access.ts",
     "icons/stroke.ts",
-    "lib/haptics/haptics.ts"
+    "lib/haptics/haptics.ts",
+    "features/access/mobileTabs.ts",
+    "docs/mobile/nativeImplementations.ts"
   ],
   "packages": [
     "zod",

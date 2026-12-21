@@ -1,10 +1,9 @@
-import { PhaseScreen } from "~/components/PhaseScreen";
+import { Redirect } from "expo-router";
 
-export default function HomeScreen() {
-  return (
-    <PhaseScreen
-      title="Inicio"
-      body="Esqueleto de la app. Las pestañas de abajo son las del sistema; el tema, las letras y los iconos de Vaho llegan en la fase 2."
-    />
-  );
+import { useSession } from "~/session/SessionProvider";
+
+/** La entrada lleva a la pestaña de aterrizaje del rol (la primera de las suyas). */
+export default function Index() {
+  const { tabs } = useSession();
+  return <Redirect href={`/${tabs[0]?.id ?? "mas"}` as never} />;
 }

@@ -1,3 +1,4 @@
+import { Platform } from "react-native";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 
 import { IconFallback, iconRegistry } from "@/icons/iconRegistry";
@@ -35,6 +36,14 @@ export interface ThemaIconProps {
  * react-native-svg. `sparkles` (la IA) será el orbe de Clipper cuando llegue la ola H; mientras, su
  * glifo del registro.
  */
+/** Con nombre, se lee; sin él, el lector lo salta. En web, el SVG solo entiende `aria-*`. */
+function a11yProps(label: string | undefined) {
+  if (Platform.OS === "web") return label ? { role: "img" as const, "aria-label": label } : { "aria-hidden": true };
+  return label
+    ? { accessible: true, accessibilityLabel: label, importantForAccessibility: "yes" as const }
+    : { accessible: false, accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants" as const };
+}
+
 export function ThemaIcon({ name, size = "md", tone = "default", color, label }: ThemaIconProps) {
   const { theme } = useVahoTheme();
   const icon = iconRegistry[name] ?? IconFallback;
@@ -44,10 +53,7 @@ export function ThemaIcon({ name, size = "md", tone = "default", color, label }:
       size={ICON_PX[size]}
       strokeWidth={ICON_STROKE_WIDTH}
       color={color ?? theme.colors[TONE_COLOR[tone]]}
-      accessible={Boolean(label)}
-      accessibilityLabel={label}
-      accessibilityElementsHidden={!label}
-      importantForAccessibility={label ? "yes" : "no-hide-descendants"}
+      {...a11yProps(label)}
     />
   );
 }

@@ -485,6 +485,7 @@ Una carpeta por dominio: pantalla, tipos, api, queries.
 
 - **AccessContext.tsx** — Lo monta el layout de la app con el rol efectivo (el propio o el de «Ver como»). · `AccessProvider`, `RequireArea`, `RoleHome`
 - **access.ts** — Todo lo de la sucursal o solo lo suyo (su columna, sus clientes, sus cifras). · `AccessScope`, `AccessMember`, `Access`, `TEAM_ROLES`, `isBarberRole`, `ROLE_HOME`, `teamRoleFromSession`, `canViewAs`, `DEMO_MEMBER`, `buildAccess`, `AccessArea`, `canOpen` · usa: @/features/team
+- **mobileTabs.ts** — Las pestañas de abajo en el teléfono: la app de iOS y Android y la web por debajo de 1024 px calculan las mis… · `MobileTabId`, `MobileTab`, `MOBILE_TABS`, `MAX_MOBILE_TABS`, `mobileTabsFor`, `MoreEntry`, `moreEntriesFor` · usa: @/features/team, @/i18n/localized
 - **useAccess.ts** · `AccessContext`, `useAccess`
 - **viewAs.ts** · `readViewAs`, `writeViewAs` · usa: @/features/team
 

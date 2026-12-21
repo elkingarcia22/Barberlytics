@@ -1,0 +1,37 @@
+import { NativeTabs } from "expo-router/native-tabs";
+
+import { MOBILE_TABS, type MobileTabId } from "@/features/access/mobileTabs";
+import { tr } from "~/i18n";
+import { useSession } from "~/session/SessionProvider";
+import { FONT_FAMILY, useVahoTheme } from "~/vaho/theme";
+
+const ALL_TABS = Object.values(MOBILE_TABS);
+
+/**
+ * Las pestañas de abajo: las del sistema (UITabBar en iOS, Material en Android) con el tema de Vaho.
+ * Están declaradas todas y cada rol enseña las suyas (`mobileTabsFor`): la de aterrizaje va primero.
+ * Los iconos de la barra son símbolos del sistema (es cromo del sistema); el contenido usa Hugeicons.
+ */
+export default function TabsLayout() {
+  const { theme } = useVahoTheme();
+  const { tabs } = useSession();
+  const visible = new Set<MobileTabId>(tabs.map((tab) => tab.id));
+  // El orden de la barra es el del rol: primero las suyas, en su orden; las ocultas no se ven.
+  const ordered = [...tabs, ...ALL_TABS.filter((tab) => !visible.has(tab.id))];
+
+  return (
+    <NativeTabs
+      backgroundColor={theme.colors.surface}
+      indicatorColor={theme.colors.accent}
+      iconColor={{ default: theme.colors.textMuted, selected: theme.colors.primary }}
+      labelStyle={{ default: { fontFamily: FONT_FAMILY.medium, color: theme.colors.textMuted }, selected: { fontFamily: FONT_FAMILY.medium, color: theme.colors.primary } }}
+    >
+      {ordered.map((tab) => (
+        <NativeTabs.Trigger key={tab.id} name={tab.id} hidden={!visible.has(tab.id)}>
+          <NativeTabs.Trigger.Label>{tr(tab.label)}</NativeTabs.Trigger.Label>
+          <NativeTabs.Trigger.Icon sf={tab.sf as never} md={tab.md as never} />
+        </NativeTabs.Trigger>
+      ))}
+    </NativeTabs>
+  );
+}

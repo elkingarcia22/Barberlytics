@@ -1,10 +1,12 @@
 import "../global.css";
 
-import { DarkTheme, DefaultTheme, ThemeProvider } from "expo-router";
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import * as React from "react";
 
-import { AppTabs } from "~/components/AppTabs";
+import { SessionProvider, useSession } from "~/session/SessionProvider";
+import { screenHeaderOptions } from "~/vaho/navigation";
+import { ActionSheetProvider, sheetScreenOptions } from "~/vaho/overlays";
 import { useVahoFonts, useVahoTheme, VahoThemeProvider } from "~/vaho/theme";
 
 SplashScreen.preventAutoHideAsync().catch(() => {
@@ -32,6 +34,22 @@ function NavigationTheme({ children }: { children: React.ReactNode }) {
   return <ThemeProvider value={navTheme}>{children}</ThemeProvider>;
 }
 
+/**
+ * La pila raíz: las pestañas por rol y, encima, lo que se abre sobre ellas (hojas, la app de piezas).
+ * `key` vuelve a montar la navegación al cambiar de rol: las pestañas nativas no cambian en caliente.
+ */
+function RootStack() {
+  const { theme } = useVahoTheme();
+  const { sessionKey } = useSession();
+  return (
+    <Stack key={sessionKey} screenOptions={screenHeaderOptions(theme, { large: false })}>
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="piezas" options={{ title: "Piezas de Vaho" }} />
+      <Stack.Screen name="hoja-prueba" options={sheetScreenOptions({ detents: ["half", "full"] })} />
+    </Stack>
+  );
+}
+
 export default function RootLayout() {
   const fontsReady = useVahoFonts();
   React.useEffect(() => {
@@ -42,7 +60,11 @@ export default function RootLayout() {
   return (
     <VahoThemeProvider>
       <NavigationTheme>
-        <AppTabs />
+        <SessionProvider>
+          <ActionSheetProvider>
+            <RootStack />
+          </ActionSheetProvider>
+        </SessionProvider>
       </NavigationTheme>
     </VahoThemeProvider>
   );

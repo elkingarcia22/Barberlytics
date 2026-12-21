@@ -16,6 +16,7 @@ Reglas:
 
 - [Cambios](/vaho/cambios.md): qué piezas nacieron, cuáles cambiaron y qué rompe
 - [Voz y tono](/vaho/voz.md): cómo se escriben los textos de la plataforma, con el prompt para una IA
+- [Voice and tone](/vaho/voice.md): the same voice in English, with its own system prompt
 - [Documentación](/docs): la misma información con ejemplos vivos
 
 ## Componentes: Primitivos

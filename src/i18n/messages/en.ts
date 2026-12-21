@@ -24,7 +24,7 @@ export const en: MessageCatalog = {
   "state.empty.title": "Nothing here yet",
   "state.empty.description": "Once there is data, it will show up in this list.",
   "state.error.title": "Something went wrong",
-  "state.error.description": "We couldn't load this information. Please try again.",
+  "state.error.description": "We couldn't load this information. Try again.",
   "state.noResults.title": "No results",
   "state.noResults.description": "Try a different search or remove a filter.",
 
@@ -255,7 +255,7 @@ export const en: MessageCatalog = {
   "chat.thinkingSeconds": "{seconds} s",
   "chat.stop": "Stop",
   "chat.stopped": "Answer stopped",
-  "chat.error": "I couldn't answer. Please try again.",
+  "chat.error": "I couldn't answer. Try again.",
   "chat.sources": "Sources",
   "chat.sourcesHint": "The agent only uses data within your permissions.",
   "chat.copy": "Copy",

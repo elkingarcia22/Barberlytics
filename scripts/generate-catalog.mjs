@@ -18,6 +18,7 @@
  *   ai-tools/llms.txt             — la portada para una IA que llega de fuera.
  *   ai-tools/CAMBIOS.md           — los cambios del sistema por día.
  *   ai-tools/VOZ.md               — la voz y el tono de los textos (de `lib/voice.mjs`).
+ *   ai-tools/VOICE.md             — la misma voz en inglés.
  * La salida no lleva fecha: depende solo de las fuentes, y `sourceHash` deja
  * que `npm run check` avise cuando el catálogo quedó viejo.
  */
@@ -114,6 +115,7 @@ function llmsTxt({ groups, components, guides }) {
     "",
     "- [Cambios](/vaho/cambios.md): qué piezas nacieron, cuáles cambiaron y qué rompe",
     "- [Voz y tono](/vaho/voz.md): cómo se escriben los textos de la plataforma, con el prompt para una IA",
+    "- [Voice and tone](/vaho/voice.md): the same voice in English, with its own system prompt",
     "- [Documentación](/docs): la misma información con ejemplos vivos",
     "",
   ];
@@ -199,7 +201,7 @@ try {
   md.push("# Catálogo de componentes Vaho", "", "Generado con `npm run catalog` desde `src/docs/registry`. No se edita a mano. Las reglas están en `AGENTS.md`.", "");
   md.push(`**${components.length} componentes** en ${groups.length} familias · ${iconNames.length} iconos en el registro · ${tokens.length} tokens.`, "");
   md.push("Este archivo es el índice: sirve para elegir la pieza. Antes de usarla, abre su ficha en `ai-tools/components/<id>.md` (props, guías y ejemplos); el `<id>` va entre corchetes en cada línea. No leas `catalog.json` entero: es el mismo contenido para consultarlo con un script.", "");
-  md.push("**Textos:** antes de escribir o reescribir un texto de la plataforma, lee `ai-tools/VOZ.md` (voz, tono por momento, gramática y vocabulario).", "");
+  md.push("**Textos:** antes de escribir o reescribir un texto de la plataforma, lee `ai-tools/VOZ.md` (voz, tono por momento, gramática y vocabulario); en inglés, `ai-tools/VOICE.md`.", "");
   md.push("## Guías", "");
   for (const g of catalog.guides) md.push(`- **${g.label}** (${g.section}) — ${g.description} → \`${g.docs}\``);
   md.push("", "## Fundamentos", "");
@@ -214,7 +216,8 @@ try {
   writeFileSync(join(OUT, "CATALOG.md"), md.join("\n"));
   writeFileSync(join(OUT, "llms.txt"), llmsTxt(catalog));
   writeFileSync(join(OUT, "CAMBIOS.md"), changesMarkdown(catalog.changes));
-  writeFileSync(join(OUT, "VOZ.md"), voiceMarkdown());
+  writeFileSync(join(OUT, "VOZ.md"), voiceMarkdown("es"));
+  writeFileSync(join(OUT, "VOICE.md"), voiceMarkdown("en"));
   console.log(`catalog: ${components.length} componentes, ${groups.length} familias, ${iconNames.length} iconos, ${tokens.length} tokens → ai-tools/`);
 } finally {
   await server.close();

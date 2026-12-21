@@ -60,9 +60,28 @@ export const GRAMMAR: readonly VoiceRule[];
 export const VOCABULARY: readonly VoiceTerm[];
 export const BANNED: readonly VoiceBanned[];
 export const BUTTON_MAX: number;
-export function reviewText(text: string, options?: { moment?: string }): VoiceFinding[];
-export function voicePrompt(): string;
-export function voiceMarkdown(): string;
+export type VoiceLocale = "es" | "en";
+
+/** La voz completa de un idioma. Los ids de rasgos, momentos y reglas son los mismos en los dos. */
+export interface Voice {
+  locale: VoiceLocale;
+  summary: string;
+  test: string;
+  traits: readonly VoiceTrait[];
+  moments: readonly VoiceMoment[];
+  grammar: readonly VoiceRule[];
+  vocabulary: readonly VoiceTerm[];
+  banned: readonly VoiceBanned[];
+  exceptions: readonly VoiceException[];
+}
+
+export const VOICES: Readonly<Record<VoiceLocale, Voice>>;
+export const VOICE_LOCALES: readonly VoiceLocale[];
+export function voiceFor(locale?: string): Voice;
+export function localeForFile(file?: string): VoiceLocale;
+export function reviewText(text: string, options?: { moment?: string; locale?: string }): VoiceFinding[];
+export function voicePrompt(locale?: string): string;
+export function voiceMarkdown(locale?: string): string;
 
 export interface VoiceException {
   /** Expresión (como texto) de las claves donde vale la excepción. */
@@ -82,4 +101,4 @@ export const BLOCKING_RULES: readonly string[];
 export const RULE_GUIDE: Readonly<Record<string, { section: string; label: string }>>;
 export const VOICE_EXCEPTIONS: readonly VoiceException[];
 export function momentForKey(key: string, file?: string): string | undefined;
-export function reviewEntry(key: string, text: string, options?: { file?: string }): VoiceEntryFinding[];
+export function reviewEntry(key: string, text: string, options?: { file?: string; locale?: string }): VoiceEntryFinding[];

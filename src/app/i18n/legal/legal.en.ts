@@ -9,7 +9,7 @@ export const legalEn: Record<keyof typeof legalEs, string> = {
   "legal.updated": "Updated {date}",
   "legal.spanishOnly": "This policy is published in Spanish, as required in Colombia.",
   "legal.dpa.title": "Data processing agreement",
-  "legal.dpa.hint": "Barberlytics processes your clients' and staff's data on your shop's behalf. This agreement says how: only on your instructions, securely and with the listed providers.",
+  "legal.dpa.hint": "Barberlytics processes your clients' and team's data on your shop's behalf. This agreement says how: only on your instructions, securely and with the listed providers.",
   "legal.dpa.accepted": "Accepted by {name} on {date} (version {version})",
   "legal.dpa.outdated": "There's a new version ({version}): review and accept it.",
   "legal.dpa.pending": "Not accepted yet.",

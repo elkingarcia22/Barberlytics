@@ -13,7 +13,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 import { changesSince, findPiece, reviewCode, searchPieces } from "./lib/vahoTools.mjs";
-import { MOMENTS, RULE_GUIDE, momentForKey, reviewEntry, reviewText, voicePrompt } from "./lib/voice.mjs";
+import { MOMENTS, RULE_GUIDE, momentForKey, reviewEntry, reviewText, voiceFor, voicePrompt } from "./lib/voice.mjs";
 
 const DIR = resolve(import.meta.dirname, "../ai-tools");
 const CATALOG = join(DIR, "catalog.json");
@@ -106,19 +106,20 @@ server.registerTool(
   "revisar_texto",
   {
     title: "Revisar texto",
-    description: `Revisa un texto de la plataforma contra la voz de Barberlytics: vocabulario, palabras vetadas, tuteo, género, exclamaciones, largo, plurales a mano y, si dices el momento, sus reglas propias. Momentos: ${MOMENT_IDS.join(", ")}. Con la clave del catálogo (\`calendar.action.book\`) el momento sale de ella y se aplican las excepciones con nombre, como en \`npm run check\`. Sin texto, devuelve el prompt de sistema de la voz.`,
+    description: `Revisa un texto de la plataforma contra la voz de Barberlytics: vocabulario, palabras vetadas, tuteo, género, exclamaciones, largo, plurales a mano y, si dices el momento, sus reglas propias. Momentos: ${MOMENT_IDS.join(", ")}. Con la clave del catálogo (\`calendar.action.book\`) el momento sale de ella y se aplican las excepciones con nombre, como en \`npm run check\`. Con \`idioma: "en"\` revisa con la voz en inglés (la misma personalidad, sus propias palabras). Sin texto, devuelve el prompt de sistema de la voz en ese idioma.`,
     inputSchema: {
       texto: z.string().max(MAX_CODE).optional().describe("El texto tal como lo leerá la persona; vacío para recibir el prompt de la voz"),
       momento: z.enum(MOMENT_IDS).optional().describe("Dónde aparece: error, exito, boton, borrar…"),
       clave: z.string().max(200).optional().describe("La clave del catálogo, si el texto vive en uno: el momento sale de ella"),
+      idioma: z.enum(["es", "en"]).optional().describe("El idioma del texto; español por omisión"),
     },
     annotations: READ_ONLY,
   },
-  ({ texto, momento, clave }) => {
-    if (!texto?.trim()) return reply(voicePrompt());
+  ({ texto, momento, clave, idioma = "es" }) => {
+    if (!texto?.trim()) return reply(voicePrompt(idioma));
     const momentId = momento ?? (clave ? momentForKey(clave) : undefined);
-    const findings = clave && !momento ? reviewEntry(clave, texto) : reviewText(texto, { moment: momentId }).map((finding) => ({ ...finding, guide: RULE_GUIDE[finding.rule] }));
-    const moment = MOMENTS.find((item) => item.id === momentId);
+    const findings = clave && !momento ? reviewEntry(clave, texto, { locale: idioma }) : reviewText(texto, { moment: momentId, locale: idioma }).map((finding) => ({ ...finding, guide: RULE_GUIDE[finding.rule] }));
+    const moment = voiceFor(idioma).moments.find((item) => item.id === momentId);
     const hint = moment ? `\n\nEn «${moment.name}»: ${moment.formula}\nAntes: ${moment.before}\nDespués: ${moment.after}` : "";
     if (findings.length === 0) return reply(`Sin hallazgos.${hint}`);
     const count = findings.length === 1 ? "1 hallazgo" : `${findings.length} hallazgos`;

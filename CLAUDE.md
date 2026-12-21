@@ -82,7 +82,8 @@ tocar el código que ya usaba la pieza, lleva `breaking: "qué hacer"`. Al retir
 
 **Vaho hacia fuera.** `npm run build` publica `/llms.txt`, `/vaho/cambios.md` y `/vaho/components/<id>.md` desde
 `ai-tools/` (`scripts/lib/vahoPublic.mjs`; `CODEMAP.md` no se publica). Desde otro proyecto, el servidor MCP
-(`scripts/mcp-server.mjs`) da `buscar_piezas`, `ver_ficha`, `revisar_codigo` y `ver_cambios`:
+(`scripts/mcp-server.mjs`) da `buscar_piezas`, `ver_ficha`, `revisar_codigo`, `ver_cambios` y `revisar_texto`
+(la voz, en español o en inglés: `scripts/lib/voice.mjs`):
 `claude mcp add vaho -- node "<ruta del repo>/scripts/mcp-server.mjs"`.
 
 ## Orientarse en el código

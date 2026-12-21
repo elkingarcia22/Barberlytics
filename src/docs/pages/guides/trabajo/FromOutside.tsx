@@ -27,6 +27,7 @@ const FILES: readonly OutsideRow[] = [
   { icon: "layers", name: "/vaho/components/button.md", text: "Una ficha por componente, en Markdown.", href: "/vaho/components/button.md" },
   { icon: "calendar", name: "/vaho/cambios.md", text: "Los cambios del sistema, por día.", href: "/vaho/cambios.md" },
   { icon: "chat", name: "/vaho/voz.md", text: "La voz de los textos, con el prompt para una IA.", href: "/vaho/voz.md" },
+  { icon: "chat", name: "/vaho/voice.md", text: "La misma voz en inglés, con su propio prompt.", href: "/vaho/voice.md" },
 ];
 
 function Rows({ rows }: { rows: readonly OutsideRow[] }) {

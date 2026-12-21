@@ -13,14 +13,20 @@ export {
   TRAITS,
   VOCABULARY,
   VOICE_SUMMARY,
+  VOICES,
   VOICE_EXCEPTIONS,
   VOICE_TEST,
   momentForKey,
   reviewEntry,
   reviewText,
+  voiceFor,
   voicePrompt,
+  type Voice,
   type VoiceFinding,
+  type VoiceLocale,
   type VoiceMoment,
+  type VoiceRule,
+  type VoiceTrait,
 } from "../../../../scripts/lib/voice.mjs";
 
 /** El texto de una regla trae `código` entre comillas invertidas: se parte para pintarlo. */

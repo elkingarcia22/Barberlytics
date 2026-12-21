@@ -269,6 +269,7 @@ En `main` desde el 2026-12-21 (ramas `claude/gracious-gauss-a83bf7` y `claude/vo
    para hacer la voz más robusta está en `docs/VOZ_Y_TONO_ROBUSTEZ.md`.
 2. **Otras fichas de IA con ejemplos de recursos humanos:** `ai-panel.tsx`, `chip.tsx` y
    `ai-insight-card.tsx` en `src/docs/registry/ai/` (rotación, «Ventas», participación).
-3. **El inglés** no se tocó: sus textos no siguen aún la voz.
+3. ~~El inglés~~: desde el 2026-12-21 tiene voz propia con la misma personalidad (`voice.en.mjs`) y el
+   catálogo en inglés la sigue (`docs/VOZ_Y_TONO_ROBUSTEZ.md` §7).
 4. ~~Frases largas~~: desde el 2026-12-21 el check corre todas las reglas con el momento de la clave
    (`docs/VOZ_Y_TONO_ROBUSTEZ.md` §6).

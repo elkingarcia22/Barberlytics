@@ -4336,7 +4336,7 @@ export const appEs = {
   "payroll.mine.profit.expenses": "Gastos de tu silla",
   "payroll.mine.profit.seeExpenses": "Tus gastos",
   "payroll.mine.profit.total": "Te queda",
-  "payroll.mine.profit.loss": "Vas perdiendo",
+  "payroll.mine.profit.loss": "Te falta cubrir",
   "payroll.detail.deductionRate": "{rule} · {percent} %",
   "payroll.goal.title": "Tu meta del ciclo",
   "payroll.goal.cycle": "Del {from} al {to}",

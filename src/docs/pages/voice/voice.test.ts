@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { splitByFindings } from "./markPieces";
-import { BLOCKING_RULES, GRAMMAR, MOMENTS, RULE_GUIDE, TRAITS, VOICE_EXCEPTIONS, momentForKey, reviewEntry, reviewText, voicePrompt } from "./voiceData";
+import { BLOCKING_RULES, GRAMMAR, MOMENTS, RULE_GUIDE, TRAITS, VOICES, VOICE_EXCEPTIONS, momentForKey, reviewEntry, reviewText, voicePrompt } from "./voiceData";
 
 const rules = (text: string, moment?: string) => reviewText(text, { moment }).map((finding) => finding.rule);
 
@@ -91,6 +91,47 @@ describe("reviewEntry: un texto de catálogo, revisado como lo que es", () => {
   test("cada regla que bloquea o avisa dice dónde la explica la doc", () => {
     const seen = ["vocabulario", "palabra-vetada", "usted", "genero", "emoji", "exclamacion", "frase-larga", "plural-a-mano", "boton-largo", "boton-generico", "boton-verbo", "puntuacion", "borrar"];
     for (const rule of [...seen, ...BLOCKING_RULES]) expect({ rule, guide: RULE_GUIDE[rule]?.section }).toEqual({ rule, guide: expect.any(String) });
+  });
+});
+
+describe("la voz en inglés: la misma personalidad, sus propias palabras", () => {
+  const en = VOICES.en;
+  const enRules = (text: string, moment?: string) => reviewText(text, { moment, locale: "en" }).map((finding) => finding.rule);
+
+  test("tiene los mismos rasgos, momentos y reglas que el español", () => {
+    expect(en.traits.map((item) => item.id)).toEqual(TRAITS.map((item) => item.id));
+    expect(en.moments.map((item) => item.id)).toEqual(MOMENTS.map((item) => item.id));
+    expect(en.grammar.map((item) => item.id)).toEqual(GRAMMAR.map((item) => item.id));
+    expect(en.moments.map((item) => item.exclaim)).toEqual(MOMENTS.map((item) => item.exclaim));
+  });
+
+  test("sus ejemplos buenos pasan su propia revisión", () => {
+    for (const moment of en.moments) expect({ moment: moment.id, found: enRules(moment.after, moment.id) }).toEqual({ moment: moment.id, found: [] });
+    for (const trait of en.traits) expect({ trait: trait.id, found: enRules(trait.example.after) }).toEqual({ trait: trait.id, found: [] });
+    for (const rule of en.grammar) expect({ rule: rule.id, found: enRules(rule.good, rule.id === "botones" ? "boton" : undefined) }).toEqual({ rule: rule.id, found: [] });
+  });
+
+  test("revisa con las palabras del inglés, no con las del español", () => {
+    expect(enRules("Kindly ask the user")).toEqual(["usted", "usted", "vocabulario"]);
+    expect(enRules("Eliminar el link")).toEqual([]);
+    expect(enRules("Call him/her")).toEqual(["genero"]);
+    expect(enRules("Please try again")).toEqual(["palabra-vetada"]);
+    expect(enRules("Please choose a time", "reserva")).toEqual([]);
+    expect(enRules("OK", "boton")).toEqual(["boton-generico"]);
+    expect(enRules("Appointment booked!!")).toEqual(["exclamacion"]);
+  });
+
+  test("el idioma sale del archivo y las excepciones son del suyo", () => {
+    expect(reviewEntry("booking.branch.title", "Which location?", { file: "src/app/i18n/booking/en.ts" })).toEqual([]);
+    expect(reviewEntry("metrics.thisBranch", "This location", { file: "src/app/i18n/en.ts" }).map((item) => item.rule)).toEqual(["vocabulario"]);
+    expect(reviewEntry("legal.dpa.title", "Data processing agreement", { file: "src/app/i18n/legal/legal.en.ts" })).toEqual([]);
+  });
+
+  test("el prompt en inglés habla en inglés y lleva sus ejemplos", () => {
+    const prompt = voicePrompt("en");
+    expect(prompt).toContain("You write the copy for Barberlytics");
+    expect(prompt).toContain(en.moments[0].after);
+    expect(voicePrompt()).toContain("«solicitud»");
   });
 });
 

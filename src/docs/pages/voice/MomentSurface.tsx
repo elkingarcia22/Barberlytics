@@ -4,6 +4,7 @@ import { Spinner } from "@/components/feedback";
 import { Button } from "@/components/ui/button";
 import { ThemaIcon, type IconName } from "@/icons";
 import { cn } from "@/lib/utils";
+import { useVoice } from "./useVoice";
 
 /**
  * Un momento se enseña donde vive: el éxito en un aviso, el borrar en su diálogo, el botón como
@@ -49,6 +50,7 @@ function Toast({ moment, text, render }: SurfaceProps) {
 }
 
 function Confirm({ text, render }: SurfaceProps) {
+  const { words } = useVoice();
   const [body, action] = split(text);
   const question = body.indexOf("? ");
   const title = question < 0 ? body : body.slice(0, question + 1);
@@ -59,10 +61,10 @@ function Confirm({ text, render }: SurfaceProps) {
       {description && <p className="mt-1 text-sm text-text-secondary">{render(description)}</p>}
       <div className="mt-5 flex justify-end gap-2">
         <Button variant="outline" size="sm" tabIndex={-1}>
-          Cancelar
+          {words.cancel}
         </Button>
         <Button variant="destructive" size="sm" tabIndex={-1}>
-          {render(action || "Borrar")}
+          {render(action || words.delete)}
         </Button>
       </div>
     </div>

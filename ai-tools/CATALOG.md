@@ -6,7 +6,7 @@ Generado con `npm run catalog` desde `src/docs/registry`. No se edita a mano. La
 
 Este archivo es el índice: sirve para elegir la pieza. Antes de usarla, abre su ficha en `ai-tools/components/<id>.md` (props, guías y ejemplos); el `<id>` va entre corchetes en cada línea. No leas `catalog.json` entero: es el mismo contenido para consultarlo con un script.
 
-**Textos:** antes de escribir o reescribir un texto de la plataforma, lee `ai-tools/VOZ.md` (voz, tono por momento, gramática y vocabulario).
+**Textos:** antes de escribir o reescribir un texto de la plataforma, lee `ai-tools/VOZ.md` (voz, tono por momento, gramática y vocabulario); en inglés, `ai-tools/VOICE.md`.
 
 ## Guías
 

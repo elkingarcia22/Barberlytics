@@ -2,7 +2,8 @@ import * as React from "react";
 import { ThemaIcon } from "@/icons";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { BANNED, GRAMMAR, VOCABULARY, reviewText, splitCode } from "./voiceData";
+import { useVoice } from "./useVoice";
+import { splitCode, type VoiceFinding, type VoiceLocale } from "./voiceData";
 import "./voice.css";
 import "../dos/dos.css";
 
@@ -27,6 +28,7 @@ function RichText({ text }: { text: string }) {
  * y el «sí» entra enseguida.
  */
 export function GrammarList() {
+  const GRAMMAR = useVoice().voice.grammar;
   const [id, setId] = React.useState(GRAMMAR[0].id);
   const index = GRAMMAR.findIndex((rule) => rule.id === id);
   const rule = GRAMMAR[index] ?? GRAMMAR[0];
@@ -85,28 +87,37 @@ export function GrammarList() {
 /** Una frase con palabras que no van: cada una dice cuál la reemplaza. */
 type Piece = string | { bad: string; good: string };
 
-const SENTENCES: Piece[][] = [
-  [{ bad: "Elimina", good: "Borra" }, " el ", { bad: "link", good: "enlace" }, " de la ", { bad: "sede", good: "sucursal" }, " y deja tu ", { bad: "feedback", good: "comentario" }, "."],
-  ["El ", { bad: "usuario", good: "cliente" }, " ", { bad: "no asistió", good: "no vino" }, ". Escríbele al ", { bad: "email", good: "correo" }, " que dejó."],
-  ["Tu ", { bad: "ticket promedio", good: "promedio por visita" }, " subió: el ", { bad: "staff", good: "equipo" }, " puede ", { bad: "bookear", good: "agendar" }, " más citas."],
-];
+const SENTENCES: Record<VoiceLocale, Piece[][]> = {
+  es: [
+    [{ bad: "Elimina", good: "Borra" }, " el ", { bad: "link", good: "enlace" }, " de la ", { bad: "sede", good: "sucursal" }, " y deja tu ", { bad: "feedback", good: "comentario" }, "."],
+    ["El ", { bad: "usuario", good: "cliente" }, " ", { bad: "no asistió", good: "no vino" }, ". Escríbele al ", { bad: "email", good: "correo" }, " que dejó."],
+    ["Tu ", { bad: "ticket promedio", good: "promedio por visita" }, " subió: el ", { bad: "staff", good: "equipo" }, " puede ", { bad: "bookear", good: "agendar" }, " más citas."],
+  ],
+  en: [
+    [{ bad: "Erase", good: "Delete" }, " the note from that ", { bad: "location", good: "branch" }, " and ", { bad: "retry", good: "try again" }, "."],
+    ["The ", { bad: "user", good: "client" }, " didn't show. Send the ", { bad: "e-mail", good: "email" }, " to the ", { bad: "employee", good: "barber" }, "."],
+    ["Your ", { bad: "average ticket", good: "average per visit" }, " went up: ", { bad: "customers", good: "clients" }, " are booking more cuts."],
+  ],
+};
 
 /** La nota del vocabulario para una palabra que no va: la dice el mismo revisor. */
-const noteFor = (word: string) => reviewText(word).find((finding) => finding.rule === "vocabulario")?.message.split("».").slice(1).join("».").trim();
+const noteFor = (word: string, review: (text: string) => VoiceFinding[]) => review(word).find((finding) => finding.rule === "vocabulario")?.message.split("».").slice(1).join("».").trim();
 
 /**
  * «Arregla la frase»: cada palabra que no va está subrayada; al tocarla se voltea a la que sí va y
  * dice por qué. Se aprende el vocabulario usándolo.
  */
 export function VocabularyGame() {
+  const { locale, review } = useVoice();
   const [round, setRound] = React.useState(0);
   const [fixed, setFixed] = React.useState<ReadonlySet<number>>(new Set());
   const [last, setLast] = React.useState<number | null>(null);
-  const sentence = SENTENCES[round % SENTENCES.length];
+  const sentences = SENTENCES[locale];
+  const sentence = sentences[round % sentences.length];
   const total = sentence.filter((piece) => typeof piece !== "string").length;
   const done = fixed.size === total;
   const lastPiece = last === null ? null : sentence[last];
-  const lastNote = lastPiece && typeof lastPiece !== "string" ? noteFor(lastPiece.bad) : undefined;
+  const lastNote = lastPiece && typeof lastPiece !== "string" ? noteFor(lastPiece.bad, review) : undefined;
 
   const next = () => {
     setRound((current) => current + 1);
@@ -174,6 +185,7 @@ export function VocabularyGame() {
 
 /** Una palabra para cada cosa: la que va y las que se reemplazan. */
 export function VocabularyList() {
+  const VOCABULARY = useVoice().voice.vocabulary;
   return (
     <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
       {VOCABULARY.map((term, index) => (
@@ -196,6 +208,7 @@ export function VocabularyList() {
 
 /** Lo que no se escribe nunca, agrupado por motivo: cada palabra entra tachada. */
 export function BannedWords() {
+  const BANNED = useVoice().voice.banned;
   return (
     <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
       {BANNED.map((group, groupIndex) => (

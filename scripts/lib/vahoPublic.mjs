@@ -8,7 +8,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 const FICHA = /^\/vaho\/components\/([a-z0-9-]+\.md)$/;
-const FIXED = { "/llms.txt": "llms.txt", "/vaho/cambios.md": "CAMBIOS.md", "/vaho/voz.md": "VOZ.md" };
+const FIXED = { "/llms.txt": "llms.txt", "/vaho/cambios.md": "CAMBIOS.md", "/vaho/voz.md": "VOZ.md", "/vaho/voice.md": "VOICE.md" };
 const FICHAS = "components";
 
 /** El archivo de `ai-tools/` que responde a una dirección, o `null` si no se publica. */

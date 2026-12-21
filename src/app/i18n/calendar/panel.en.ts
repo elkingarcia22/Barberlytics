@@ -282,7 +282,7 @@ export const calendarPanelEn: Record<keyof typeof calendarPanelEs, string> = {
   "calendar.agent.price.due": "The appointment is {price} and hasn't been charged yet.",
   "calendar.agent.price.paid": "They already paid {total} by {method}.",
   "calendar.agent.noProfile": "This client walked in and has no profile, so I don't have their history.",
-  "calendar.agent.unknown": "About {name}'s appointment I can tell you their alerts, what they asked for when booking, their rhythm, whether they show up, their membership and when to book the next one.",
+  "calendar.agent.unknown": "About {name}'s appointment I can tell you their alerts and what they asked for when booking. Also their rhythm, whether they show up, their membership and when to book the next one.",
   "calendar.deposit.title": "Request deposit",
   "calendar.deposit.lead": "The client pays it with the link and it's taken off what they pay that day. Still due: {due}.",
   "calendar.deposit.amount": "Deposit amount",

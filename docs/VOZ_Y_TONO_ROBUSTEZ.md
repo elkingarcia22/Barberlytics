@@ -3,8 +3,8 @@
 Investigación del 2026-12-21. Sigue a `docs/VOZ_Y_TONO.md` (la voz aprobada y lo construido). Aquí se
 mide lo que tenemos contra cómo lo resuelven otros sistemas y se proponen fases.
 
-**Estado (2026-12-21):** fase 1 entera y fase 2.1–2.2 hechas y aplicadas a toda la app (ver §6). Quedan la
-2.3, la 3 (necesita el juego de oro etiquetado a mano), la 4 (personas) y la 5.
+**Estado (2026-12-21):** fase 1 entera, fase 2.1–2.2 y la voz en inglés (5.1) hechas y aplicadas a toda la
+app (ver §6 y §7). Quedan la 2.3, la 3 (necesita el juego de oro etiquetado a mano), la 4 (personas) y 5.2–5.3.
 
 ## 1. Lo que tenemos hoy
 
@@ -133,13 +133,17 @@ Las expresiones no ven culpa, falta de salida ni frialdad. Para eso:
 3. Un tablero en la página de la doc: avisos por módulo y cómo bajan con el tiempo (sale de correr el
    check; `ai-tools/` guarda la cifra).
 
-## 4. Decisiones que necesito del usuario
+## 4. Decisiones (2026-12-21)
 
-1. **«Solicitud» en Privacidad**: excepción con nombre (Fase 1.3) o reescribir a «pedido de datos».
-2. **Qué bloquea**: ¿basta con «usted», botones genéricos o largos y emojis como error, o algo más?
-3. **IA como juez**: ¿se acepta que corra con un modelo (costo por revisión) fuera del check, o se queda
-   todo en reglas?
-4. **El inglés**: voz propia o traducción.
+El usuario pidió seguir la recomendación en las tres primeras y dio la cuarta:
+
+1. **«Solicitud» en Privacidad**: excepción con nombre, no bloquea, y entra en el prompt para que la IA la
+   escriba bien ahí y en ningún otro sitio.
+2. **Qué bloquea**: «usted» (en inglés, el registro rígido), botón genérico, botón largo, emojis y texto
+   suelto en el JSX. Lo demás avisa.
+3. **IA como juez**: después, no ahora. Sin el juego de oro etiquetado por personas, un juez solo suma
+   opiniones. Cuando exista, corre fuera del check (MCP y comando aparte), nunca en `npm run check`.
+4. **El inglés**: voz propia con la misma personalidad, los mismos principios y el mismo sistema.
 
 ## 5. Orden recomendado
 
@@ -167,4 +171,25 @@ sin él, un juez de IA solo suma opiniones. La Fase 4 puede ir en paralelo cuand
   excepciones); en el probador cada hallazgo lleva a su regla («Ver la regla», cambia de grupo con
   `goToDocSection`). `ai-tools/VOZ.md` suma «Cómo se revisa».
 - **MCP**: `revisar_texto` acepta `clave`.
+
+## 7. La voz en inglés (2026-12-21)
+
+- **`scripts/lib/voice.en.mjs`**: los mismos 4 rasgos, 11 momentos y 10 reglas (mismos ids), escritos en
+  inglés de oficio, con su vocabulario (Client, Branch, Team/barber, Delete, Try again, Average per visit),
+  sus palabras vetadas («invalid», «successfully», «oops», «you're losing»…), su registro rígido («kindly»,
+  «the user», «utilize») en el papel del «usted», y sus reglas de género, «please», «!» y botones. Solo
+  `voice.mjs` lo importa: `VOICES`, `voiceFor`, `localeForFile` y `reviewText`/`reviewEntry`/`voicePrompt`/
+  `voiceMarkdown` con `locale`.
+- **Admitido en inglés a propósito**: «no-show», «feedback», «email» y «link» (la palabra natural). En la
+  reserva, «location» (excepción: el cliente llama así a cada local); en lo legal, «processing» (data
+  processing agreement); «processing time» en la fórmula del cliente (término del oficio).
+- **Check**: las reglas `voz/*` corren también sobre `en.ts` y `*.en.ts`. Salieron 110 hallazgos en ~9.700
+  textos; todos reescritos (Location → Branch en la plataforma, Average ticket → Average per visit, Retry →
+  Try again, user/customer/staff → client/team/barber, «Invalid…» → «Check the…», «please» fuera de la
+  reserva, 3 botones largos y 4 frases largas). Con eso, «Vas perdiendo» → «Te falta cubrir» en español
+  (la lista solo tenía «estás perdiendo»; ya tiene las dos).
+- **Catálogo y MCP**: `npm run catalog` escribe `ai-tools/VOICE.md`, publicado en `/vaho/voice.md`;
+  `revisar_texto` acepta `idioma: "en"` (sin texto devuelve el prompt en inglés).
+- **Doc**: selector Español / English en la página; empieza en el idioma de la doc y cambia rasgos,
+  momentos, probador, reglas, vocabulario, el juego, lo vetado, las excepciones y «Copiar para IA».
 

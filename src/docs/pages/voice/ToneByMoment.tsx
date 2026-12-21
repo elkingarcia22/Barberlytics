@@ -6,7 +6,8 @@ import { cn } from "@/lib/utils";
 import { Marked } from "./Marked";
 import { MomentSurface } from "./MomentSurface";
 import { SURFACE_LABEL } from "./surfaceLabels";
-import { MOMENTS, reviewText, type VoiceMoment } from "./voiceData";
+import { useVoice } from "./useVoice";
+import type { VoiceMoment } from "./voiceData";
 import "./voice.css";
 import "../dos/dos.css";
 
@@ -60,8 +61,9 @@ function MomentStage({ moment }: { moment: VoiceMoment }) {
   }, [reduced, touched]);
 
   const text = side === "before" ? moment.before : moment.after;
-  const findings = reviewText(moment.before, { moment: moment.id });
-  const render = (part: string) => (side === "before" ? <Marked text={part} findings={reviewText(part, { moment: moment.id })} /> : part);
+  const { review, locale } = useVoice();
+  const findings = review(moment.before, { moment: moment.id });
+  const render = (part: string) => (side === "before" ? <Marked text={part} findings={review(part, { moment: moment.id })} /> : part);
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
@@ -93,7 +95,7 @@ function MomentStage({ moment }: { moment: VoiceMoment }) {
             setSide(value as Side);
           }}
         />
-        <p className="text-xs text-text-muted">{moment.exclaim ? "Admite una exclamación" : "Sin «¡!»"}</p>
+        <p className="text-xs text-text-muted">{moment.exclaim ? "Admite una exclamación" : locale === "en" ? "Sin «!»" : "Sin «¡!»"}</p>
       </div>
 
       <div key={`${moment.id}-${side}-why`} className="dos-rise rounded-2xl bg-surface-subtle px-4 py-3.5">
@@ -123,6 +125,7 @@ function MomentStage({ moment }: { moment: VoiceMoment }) {
  * donde aparece: primero como no va, con lo que falla subrayado por el revisor, y enseguida como sí.
  */
 export function ToneByMoment() {
+  const MOMENTS = useVoice().voice.moments;
   const [id, setId] = React.useState(MOMENTS[0].id);
   const moment = MOMENTS.find((item) => item.id === id) ?? MOMENTS[0];
 

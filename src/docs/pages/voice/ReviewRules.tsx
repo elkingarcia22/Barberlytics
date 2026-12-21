@@ -1,7 +1,8 @@
 import * as React from "react";
 import { ThemaIcon } from "@/icons";
 import { cn } from "@/lib/utils";
-import { BLOCKING_RULES, MOMENTS, RULE_GUIDE, VOICE_EXCEPTIONS, momentForKey } from "./voiceData";
+import { useVoice } from "./useVoice";
+import { BLOCKING_RULES, RULE_GUIDE, momentForKey, type VoiceMoment } from "./voiceData";
 import "../dos/dos.css";
 
 /** Claves de muestra: cómo el check deduce el momento de cada texto. */
@@ -14,13 +15,14 @@ const BLOCKING_LABEL: Record<string, string> = {
   emoji: "Un emoji en la interfaz",
 };
 
-const momentName = (id: string | undefined) => MOMENTS.find((item) => item.id === id)?.name;
+const momentName = (moments: readonly VoiceMoment[], id: string | undefined) => moments.find((item) => item.id === id)?.name;
 
 /**
  * Cómo se revisa la voz en el código: qué bloquea el commit, qué solo avisa, cómo sale el momento de
  * la clave y qué excepciones tienen nombre. Todo sale de `voice.mjs`, lo mismo que lee `npm run check`.
  */
 export function ReviewRules() {
+  const { voice } = useVoice();
   const [key, setKey] = React.useState(SAMPLE_KEYS[0]);
   const moment = momentForKey(key);
   const warnRules = Object.keys(RULE_GUIDE).filter((rule) => !BLOCKING_RULES.includes(rule));
@@ -84,7 +86,7 @@ export function ReviewRules() {
         <p key={key} className="dos-pop mt-4 flex flex-wrap items-center gap-2 text-sm text-text-primary">
           <code className="rounded-md bg-surface px-1.5 py-0.5 font-mono text-xs">{key}</code>
           <ThemaIcon name="arrowRight" size="sm" className="text-text-muted" />
-          {moment ? <span className="font-semibold">{momentName(moment)}</span> : <span className="text-text-secondary">ningún momento: solo las reglas de siempre</span>}
+          {moment ? <span className="font-semibold">{momentName(voice.moments, moment)}</span> : <span className="text-text-secondary">ningún momento: solo las reglas de siempre</span>}
         </p>
       </section>
 
@@ -92,7 +94,7 @@ export function ReviewRules() {
         <h3 id="voz-excepciones" className="font-heading text-lg font-bold text-text-primary">Excepciones con nombre</h3>
         <p className="mt-1 text-sm text-text-secondary">Una palabra que la voz no usa, admitida solo en unas claves y por una razón. Nunca se apaga una regla entera.</p>
         <ul className="mt-3 flex flex-col gap-2">
-          {VOICE_EXCEPTIONS.map((exception) => (
+          {voice.exceptions.map((exception) => (
             <li key={exception.keys} className="rounded-2xl border border-border px-4 py-3 text-sm">
               <div className="flex flex-wrap items-center gap-2">
                 {exception.allow.map((word) => (

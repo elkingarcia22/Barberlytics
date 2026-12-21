@@ -7,7 +7,8 @@ import { ThemaIcon } from "@/icons";
 import { cn } from "@/lib/utils";
 import { goToDocSection } from "../dos/docSection";
 import { Marked } from "./Marked";
-import { MOMENTS, RULE_GUIDE, reviewText } from "./voiceData";
+import { useVoice } from "./useVoice";
+import { RULE_GUIDE, type VoiceFinding } from "./voiceData";
 import "../dos/dos.css";
 
 const ANY = "cualquiera";
@@ -15,7 +16,7 @@ const ANY = "cualquiera";
 const PENALTY = { error: 34, aviso: 17 } as const;
 
 /** De 0 a 100: cuánto suena a Barberlytics. */
-const scoreOf = (findings: ReturnType<typeof reviewText>) => Math.max(0, 100 - findings.reduce((total, finding) => total + PENALTY[finding.level], 0));
+const scoreOf = (findings: VoiceFinding[]) => Math.max(0, 100 - findings.reduce((total, finding) => total + PENALTY[finding.level], 0));
 
 /**
  * Se escribe un texto, se dice dónde va y se ve qué reglas rompe, subrayado en el propio texto. Es
@@ -23,11 +24,19 @@ const scoreOf = (findings: ReturnType<typeof reviewText>) => Math.max(0, 100 - f
  * hallazgo lleva a la sección de la página que explica su regla.
  */
 export function VoiceTester() {
+  const { voice, review } = useVoice();
+  const MOMENTS = voice.moments;
   const [moment, setMoment] = React.useState("error");
   const info = MOMENTS.find((item) => item.id === moment);
   const [text, setText] = React.useState(info?.before ?? "");
   const [hovered, setHovered] = React.useState<number | null>(null);
-  const findings = React.useMemo(() => reviewText(text, { moment: moment === ANY ? undefined : moment }), [text, moment]);
+  // Al cambiar de idioma, el texto de muestra vuelve al «antes» del momento en ese idioma.
+  const [shownLocale, setShownLocale] = React.useState(voice.locale);
+  if (shownLocale !== voice.locale) {
+    setShownLocale(voice.locale);
+    setText(voice.moments.find((item) => item.id === moment)?.before ?? "");
+  }
+  const findings = React.useMemo(() => review(text, { moment: moment === ANY ? undefined : moment }), [text, moment, review]);
   const empty = text.trim() === "";
   const score = empty ? 0 : scoreOf(findings);
   const color = score === 100 ? "success" : findings.some((finding) => finding.level === "error") ? "destructive" : "warning";

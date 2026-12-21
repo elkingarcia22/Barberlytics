@@ -704,7 +704,7 @@ export const bookingEn: Readonly<Record<keyof typeof bookingEs, string>> = {
 
   "booking.error.generic": "Something went wrong. Try again.",
   "booking.error.load": "We couldn't load the barbershop.",
-  "booking.error.retry": "Retry",
+  "booking.error.retry": "Try again",
   "booking.packages.cta": "Buy a visit pack",
   "booking.packages.ctaHint": "Prepay several visits and save.",
   "booking.packages.ctaOwned": "You have {count} prepaid visit. View or buy more.",

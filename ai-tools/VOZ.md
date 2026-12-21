@@ -1,6 +1,6 @@
 # Voz y tono de Barberlytics
 
-Generado con `npm run catalog` desde `scripts/lib/voice.mjs`. No se edita a mano. Doc: `/docs#/foundations/voice` · Investigación: `docs/VOZ_Y_TONO.md` · Revisión: herramienta `revisar_texto` del MCP de Vaho.
+Generado con `npm run catalog` desde `scripts/lib/voice.mjs`. No se edita a mano. Doc: `/docs#/foundations/voice` · Investigación: `docs/VOZ_Y_TONO.md` · Revisión: herramienta `revisar_texto` del MCP de Vaho. En inglés: `VOICE.md`.
 
 > Un colega de oficio que lleva bien las cuentas: tutea, habla de la barbería, da la cifra exacta y siempre dice lo siguiente que conviene hacer.
 
@@ -72,13 +72,13 @@ Calidez, energía y detalle, de 1 a 3.
 - **Palabras de máquina** — Habla la máquina, no la barbería. Di qué pasó y qué hacer. «inválido», «inválida», «inválidos», «inválidas», «conflicto», «error del servidor», «solicitud», «solicitudes», «parámetro», «exitosamente», «correctamente», «con éxito», «procesando», «respuesta inesperada».
 - **Muletillas** — Rellenan sin decir nada o le restan importancia a lo que cuesta. «ups», «oops», «simplemente», «solo tienes que», «fácil».
 - **Jerga regional** — La voz es del oficio, no de barrio. «parce», «bro», «crack», «chimba», «bacano».
-- **Presión y culpa** — La voz acompaña; no asusta ni regaña. «estás perdiendo», «no te lo pierdas», «última oportunidad», «deberías».
+- **Presión y culpa** — La voz acompaña; no asusta ni regaña. «estás perdiendo», «vas perdiendo», «no te lo pierdas», «última oportunidad», «deberías».
 - **Usted** — Se tutea siempre. «usted», «ingrese», «seleccione», «haga clic».
 - **Clipper** — Clipper no se disculpa por ser una IA ni sobreactúa. «como modelo de lenguaje», «soy solo una ia», «claro que sí».
 
 ## Cómo se revisa
 
-`npm run check` lee cada texto de los catálogos en español con estas reglas (`voz/*`). El momento sale de la clave: `*.action.*` es un botón, `*.error` un error, `*.empty*` un estado vacío, `*.saved` un éxito, `clipper.*` la IA y lo de `i18n/booking/` la reserva. El MCP hace lo mismo con `revisar_texto` si le das la `clave`.
+`npm run check` lee cada texto de los catálogos, en español y en inglés, con estas reglas (`voz/*`). El momento sale de la clave: `*.action.*` es un botón, `*.error` un error, `*.empty*` un estado vacío, `*.saved` un éxito, `clipper.*` la IA y lo de `i18n/booking/` la reserva. El MCP hace lo mismo con `revisar_texto` si le das la `clave`.
 
 Bloquean el commit: `usted`, `boton-generico`, `boton-largo`, `emoji`. Lo demás avisa. En el JSX de producto no se escribe texto suelto (`texto-suelto`): todo va por `t()`.
 
@@ -125,7 +125,10 @@ Vocabulario (usa la de la izquierda):
 - Agendar, no Programar cita ni Bookear.
 - Promedio por visita, no Ticket promedio. Se entiende sin haber trabajado en ventas.
 
-Nunca escribas: inválido, inválida, inválidos, inválidas, conflicto, error del servidor, solicitud, solicitudes, parámetro, exitosamente, correctamente, con éxito, procesando, respuesta inesperada, ups, oops, simplemente, solo tienes que, fácil, parce, bro, crack, chimba, bacano, estás perdiendo, no te lo pierdas, última oportunidad, deberías, usted, ingrese, seleccione, haga clic, como modelo de lenguaje, soy solo una ia, claro que sí.
+Nunca escribas: inválido, inválida, inválidos, inválidas, conflicto, error del servidor, solicitud, solicitudes, parámetro, exitosamente, correctamente, con éxito, procesando, respuesta inesperada, ups, oops, simplemente, solo tienes que, fácil, parce, bro, crack, chimba, bacano, estás perdiendo, vas perdiendo, no te lo pierdas, última oportunidad, deberías, usted, ingrese, seleccione, haga clic, como modelo de lenguaje, soy solo una ia, claro que sí.
+
+Excepciones (solo en esas claves):
+- «solicitud», «solicitudes» (^customers\.(privacy\.|action\.privacyRequests$)): En Privacidad «solicitud» es el término de la Ley 1581 (habeas data): así lo nombra la ley y así lo busca el cliente.
 
 Antes de responder, revisa: ¿tutea?, ¿una idea por frase?, ¿dice qué hacer después?, ¿cifras con formato?, ¿ninguna palabra vetada?
 </instructions>

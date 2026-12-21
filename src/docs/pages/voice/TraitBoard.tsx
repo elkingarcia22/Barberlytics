@@ -3,11 +3,12 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { ThemaIcon } from "@/icons";
 import { cn } from "@/lib/utils";
 import { TYPE_MS, useTypewriter } from "./useTypewriter";
-import { TRAITS, VOICE_TEST } from "./voiceData";
+import { useVoice } from "./useVoice";
+import type { VoiceTrait } from "./voiceData";
 import "./voice.css";
 import "../dos/dos.css";
 
-type Trait = (typeof TRAITS)[number];
+type Trait = VoiceTrait;
 
 /** Cuándo empieza a escribirse el texto bueno: después de tachar el malo. */
 const TYPE_DELAY = 1100;
@@ -75,17 +76,19 @@ function TraitScene({ trait }: { trait: Trait }) {
  */
 export function TraitBoard() {
   const reduced = useReducedMotion();
+  const { voice } = useVoice();
+  const TRAITS = voice.traits;
   const [index, setIndex] = React.useState(0);
   const [paused, setPaused] = React.useState(false);
   const [chosen, setChosen] = React.useState(false);
-  const trait = TRAITS[index];
+  const trait = TRAITS[index] ?? TRAITS[0];
   const playing = !reduced && !paused && !chosen;
 
   React.useEffect(() => {
     if (!playing) return;
     const timer = window.setTimeout(() => setIndex((current) => (current + 1) % TRAITS.length), cycleFor(trait));
     return () => window.clearTimeout(timer);
-  }, [playing, trait]);
+  }, [playing, trait, TRAITS.length]);
 
   return (
     <div className="flex flex-col gap-5">
@@ -124,7 +127,7 @@ export function TraitBoard() {
         <ThemaIcon name="scissors" size="sm" tone="primary" className="mt-0.5 shrink-0" />
         <span>
           <span className="font-semibold">Prueba rápida. </span>
-          {VOICE_TEST}
+          {voice.test}
         </span>
       </p>
     </div>

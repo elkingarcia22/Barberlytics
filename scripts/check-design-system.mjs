@@ -18,7 +18,7 @@
  *  11. hay una clase que no pinta nada: Tailwind la ignora sin avisar (sintaxis de la v4, un
  *      token que no existe, un modificador sin declarar). Error en todo `src/`.
  *  13. texto suelto en el JSX de producto (`texto-suelto`, `lib/ui-literals.mjs`): va por `t()`.
- *  12. (aviso) un texto del catálogo en español rompe la voz: vocabulario, palabra vetada, usted o
+ *  12. (aviso) un texto del catálogo (español o inglés) rompe la voz: vocabulario, palabra vetada, usted o
  *      género supuesto, botones y plurales a mano (`voz/*`, reglas en `lib/voice.mjs`).
  *
  * Reporta todos los hallazgos de cada archivo, no solo el primero. Salida 1 si hay errores.
@@ -331,7 +331,7 @@ for (const file of changed.files) {
 }
 
 /*
- * --- Voz de los textos. --- Cada cadena en español de los catálogos (`src/app/i18n`, `src/i18n/messages`)
+ * --- Voz de los textos. --- Cada cadena, en español y en inglés, de los catálogos (`src/app/i18n`, `src/i18n/messages`)
  * se repasa con `reviewEntry` de `lib/voice.mjs`, la misma revisión de la doc y de `revisar_texto`: el
  * momento sale de la clave (`*.action.*` es un botón, `*.error` un error) y las excepciones con nombre
  * (`VOICE_EXCEPTIONS`) se respetan. Bloquea solo `BLOCKING_RULES` («usted», botón genérico o largo,
@@ -339,10 +339,11 @@ for (const file of changed.files) {
  * `action.*` también nombran entradas de menú («Lista de espera»), que con razón son sustantivos.
  */
 const VOICE_SKIP = new Set(["boton-verbo"]);
-const VOICE_FILE = /^src\/(app\/i18n\/(?:.*[./])?es\.ts|i18n\/messages\/es\.ts)$/;
+// Los catálogos de los dos idiomas: `es.ts`, `en.ts`, `*.es.ts` y `*.en.ts`. Cada uno con su voz (`localeForFile`).
+const VOICE_FILE = /^src\/(app\/i18n\/(?:.*[./])?(es|en)\.ts|i18n\/messages\/(es|en)\.ts)$/;
 for (const full of targets) {
   const file = rel(full);
-  if (!VOICE_FILE.test(file) && !/^src\/app\/i18n\/.*\.es\.ts$/.test(file)) continue;
+  if (!VOICE_FILE.test(file)) continue;
   const text = readFileSync(full, "utf8");
   for (const m of text.matchAll(/^\s*"([\w.-]+)":\s*"((?:[^"\\]|\\.)*)"/gm)) {
     const line = text.slice(0, m.index).split("\n").length + 1;

@@ -65,8 +65,10 @@ test("los cambios se acotan por fecha y por pieza", () => {
 });
 
 describe("lo que se publica", () => {
-  test("una dirección por ficha, la portada y los cambios", () => {
-    expect(publicUrls(resolve(root, "ai-tools"))).toHaveLength(readdirSync(resolve(root, "ai-tools/components")).length + 3);
+  test("una dirección por ficha, la portada, los cambios y la voz en los dos idiomas", () => {
+    // Las fijas: llms.txt, cambios.md, voz.md y voice.md.
+    expect(publicUrls(resolve(root, "ai-tools"))).toHaveLength(readdirSync(resolve(root, "ai-tools/components")).length + 4);
+    expect(publicFile("/vaho/voice.md")).toBe("VOICE.md");
     expect(publicFile("/vaho/components/button.md?v=1")).toBe("components/button.md");
   });
 
@@ -102,6 +104,9 @@ test("el servidor MCP arranca y contesta sus cinco herramientas", async () => {
     expect((await ask("revisar_texto", { texto: "Aceptar", clave: "calendar.action.ok" })).text).toContain("[boton-generico]");
     // Y respeta las excepciones con nombre: en Privacidad «solicitud» es el término de la ley.
     expect((await ask("revisar_texto", { texto: "Solicitud anotada", clave: "customers.privacy.logged" })).text).toContain("Sin hallazgos");
+    // En inglés, con su propia voz: «Kindly» es el registro rígido, que hace las veces del «usted».
+    expect((await ask("revisar_texto", { texto: "Kindly enter your phone", idioma: "en" })).text).toContain("[usted]");
+    expect((await ask("revisar_texto", { idioma: "en" })).text).toContain("You write the copy for Barberlytics");
   } finally {
     await client.close();
   }

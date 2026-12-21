@@ -60,3 +60,12 @@ abierto con un valor por defecto**. Todo se puede cambiar; nada de esto ha llega
 | El `hint` de StatusBadge se abre al tocar, en un aviso del sistema | No hay hover; el popover propio es más pieza de la que pide | Si molesta, pasarlo a una hoja |
 | SectionHeader sin raya inferior | La lista que sigue ya marca el corte | — |
 | Accordion `single` por defecto | En el teléfono hay poco alto | — |
+
+## Ola A · pestañas dentro de la pantalla (21 dic 2026)
+
+| Decisión | Por qué | Revisar |
+| --- | --- | --- |
+| `SegmentedControl` nativo en las dos plataformas (Expo UI: `Picker` segmentado / `SingleChoiceSegmentedButtonRow`) | Es el control que la gente conoce; el color sale del tema | En el teléfono: el alto y el color del activo en Android |
+| ThemaTabs: ≤5 pestañas (≤3 con letra grande) → segmentado; más → tira deslizable con raya | Apple pide pocos segmentos; Material desliza cuando no caben | — |
+| Si alguna pestaña trae `badge`, la tira es la deslizable (el segmentado del sistema no admite un punto) | El aviso no se pierde | Si se ve raro que cambie la forma, quitar el punto en el segmentado |
+| Los submenús de un nivel se aplanan en la hoja de acciones | Pendiente de decidir al hacer `dropdown-menu` | — |

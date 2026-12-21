@@ -6,6 +6,8 @@ import { Button, Spinner } from "~/vaho/primitives";
 import { Heading, Text } from "~/vaho/typography";
 import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
 import { Accordion, Avatar, Badge, Card, Chip, Collapsible, IconTile, ProgressRing, SectionHeader, Separator, StatusBadge, Tag, type BadgeVariant } from "~/vaho/data-display";
+import { ThemaTabs } from "~/vaho/navigation";
+import { SegmentedControl } from "~/vaho/selection";
 import { Alert, EmptyState, Progress, Skeleton, SkeletonRow, toast } from "~/vaho/feedback";
 
 /** Las demos de la app de piezas, por id de ficha. La doc las incrusta en la pestaña Móvil. */
@@ -325,6 +327,57 @@ function AccordionDemo() {
   );
 }
 
+function SegmentedDemo() {
+  const [view, setView] = React.useState("dia");
+  const [who, setWho] = React.useState("todos");
+  return (
+    <View className="gap-5">
+      <SegmentedControl
+        accessibilityLabel="Vista de la agenda"
+        options={[{ value: "dia", label: "Día" }, { value: "semana", label: "Semana" }, { value: "mes", label: "Mes" }]}
+        value={view}
+        onChange={setView}
+      />
+      <SegmentedControl
+        accessibilityLabel="Clientes"
+        options={[{ value: "todos", label: "Todos", count: 248 }, { value: "nuevos", label: "Nuevos", count: 12 }, { value: "riesgo", label: "En riesgo", count: 9 }]}
+        value={who}
+        onChange={setWho}
+      />
+      <Text variant="muted">Elegido: {view} · {who}</Text>
+    </View>
+  );
+}
+
+function ThemaTabsDemo() {
+  const [few, setFew] = React.useState("resumen");
+  const [many, setMany] = React.useState("hoy");
+  return (
+    <View className="gap-6">
+      <ThemaTabs
+        accessibilityLabel="Ficha del cliente"
+        tabs={[{ id: "resumen", label: "Resumen" }, { id: "visitas", label: "Visitas", count: 14 }, { id: "notas", label: "Notas" }]}
+        activeTabId={few}
+        onTabChange={setFew}
+      />
+      <ThemaTabs
+        accessibilityLabel="Seguimiento"
+        tabs={[
+          { id: "hoy", label: "Hoy", count: 6 },
+          { id: "agendar", label: "Por agendar", count: 11 },
+          { id: "llamar", label: "Volver a llamar", count: 4, badge: 2 },
+          { id: "mensajes", label: "Mensajes", count: 3 },
+          { id: "resultados", label: "Resultados" },
+          { id: "archivo", label: "Archivo" },
+        ]}
+        activeTabId={many}
+        onTabChange={setMany}
+      />
+      <Text variant="muted">Con seis pestañas o un punto de novedad, la tira se desliza.</Text>
+    </View>
+  );
+}
+
 export const DEMOS: Readonly<Record<string, { title: string; Demo: () => React.ReactElement }>> = {
   button: { title: "Button", Demo: ButtonDemo },
   text: { title: "Text", Demo: TextDemo },
@@ -348,4 +401,7 @@ export const DEMOS: Readonly<Record<string, { title: string; Demo: () => React.R
   "progress-ring": { title: "ProgressRing", Demo: ProgressRingDemo },
   accordion: { title: "Accordion", Demo: AccordionDemo },
   collapsible: { title: "Collapsible", Demo: AccordionDemo },
+  "segmented-control": { title: "Control segmentado", Demo: SegmentedDemo },
+  "thema-tabs": { title: "ThemaTabs", Demo: ThemaTabsDemo },
+  tabs: { title: "Tabs", Demo: ThemaTabsDemo },
 };

@@ -156,6 +156,27 @@ export const NATIVE_IMPLEMENTATIONS: Readonly<Record<string, NativeImplementatio
     demo: true,
     notes: "La fila entera es el blanco táctil; `summary` se ve a la derecha mientras está cerrado.",
   },
+  "segmented-control": {
+    importPath: 'import { SegmentedControl } from "~/vaho/selection"',
+    sourcePath: "apps/mobile/src/vaho/selection/SegmentedControl.tsx",
+    status: "beta",
+    demo: true,
+    notes: "El del sistema: `Picker` segmentado de SwiftUI en iOS y los botones segmentados de Material 3 en Android, con el color del tema. En la web se dibuja con la pista `tab-track`. Como mucho cinco opciones.",
+  },
+  "thema-tabs": {
+    importPath: 'import { ThemaTabs } from "~/vaho/navigation"',
+    sourcePath: "apps/mobile/src/vaho/navigation/ThemaTabs.tsx",
+    status: "beta",
+    demo: true,
+    notes: "Hasta cinco pestañas (tres con letra grande) es el control segmentado; con más, o con `badge`, una tira que se desliza con raya abajo. `badge` es un punto.",
+  },
+  tabs: {
+    importPath: 'import { ThemaTabs } from "~/vaho/navigation"',
+    sourcePath: "apps/mobile/src/vaho/navigation/ThemaTabs.tsx",
+    status: "beta",
+    demo: true,
+    notes: "En el teléfono no hay pieza aparte: es ThemaTabs. `orientation=\"vertical\"` no existe.",
+  },
   spinner: {
     importPath: 'import { Spinner } from "~/vaho/primitives"',
     sourcePath: "apps/mobile/src/vaho/primitives/Spinner.tsx",

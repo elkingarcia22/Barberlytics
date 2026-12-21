@@ -1,4 +1,7 @@
 import { describe, expect, test } from "vitest";
+import { appEs } from "@/app/i18n";
+import { appEn } from "@/app/i18n/en";
+import { en as systemEn, es as systemEs } from "@/i18n";
 import { splitByFindings } from "./markPieces";
 import { BLOCKING_RULES, GRAMMAR, MOMENTS, RULE_GUIDE, TRAITS, VOICES, VOICE_EXCEPTIONS, momentForKey, reviewEntry, reviewText, voicePrompt } from "./voiceData";
 
@@ -135,3 +138,63 @@ describe("la voz en inglés: la misma personalidad, sus propias palabras", () =>
   });
 });
 
+
+describe("el glosario, los verbos y las referencias: lo que la voz sí dice", () => {
+  const ids = (list: readonly { id: string }[]) => list.map((item) => item.id);
+  const catalogs = { es: { ...systemEs, ...appEs }, en: { ...systemEn, ...appEn } } as Record<"es" | "en", Record<string, string>>;
+
+  test("los dos idiomas tienen los mismos términos, verbos y referencias", () => {
+    expect(ids(VOICES.en.glossaryGroups)).toEqual(ids(VOICES.es.glossaryGroups));
+    expect(ids(VOICES.en.glossary)).toEqual(ids(VOICES.es.glossary));
+    expect(ids(VOICES.en.verbs)).toEqual(ids(VOICES.es.verbs));
+    expect(VOICES.en.references.map((r) => [r.moment, r.key])).toEqual(VOICES.es.references.map((r) => [r.moment, r.key]));
+  });
+
+  test("cada término cae en un grupo y cada referencia en un momento", () => {
+    for (const voice of Object.values(VOICES)) {
+      const groups = new Set(ids(voice.glossaryGroups));
+      for (const term of voice.glossary) expect({ term: term.id, group: groups.has(term.group) }).toEqual({ term: term.id, group: true });
+      for (const moment of voice.moments) expect({ moment: moment.id, refs: voice.references.some((r) => r.moment === moment.id) }).toEqual({ moment: moment.id, refs: true });
+    }
+  });
+
+  test("cada referencia es el texto de hoy del catálogo y pasa la revisión", () => {
+    for (const voice of Object.values(VOICES))
+      for (const ref of voice.references) {
+        expect({ key: ref.key, text: catalogs[voice.locale][ref.key] }).toEqual({ key: ref.key, text: ref.text });
+        expect({ key: ref.key, found: reviewText(ref.text, { moment: ref.moment, locale: voice.locale }).map((f) => f.rule) }).toEqual({ key: ref.key, found: [] });
+      }
+  });
+
+  test("lo que un término evita lo encuentra su expresión, y lo que dice que va pasa", () => {
+    for (const voice of Object.values(VOICES))
+      for (const term of voice.glossary.filter((item) => item.avoid)) {
+        for (const word of term.avoid ?? []) expect({ word, rules: reviewText(word, { locale: voice.locale }).map((f) => f.rule) }).toEqual({ word, rules: ["glosario"] });
+        expect({ term: term.term, found: reviewText(term.term, { locale: voice.locale }).filter((f) => f.rule === "glosario") }).toEqual({ term: term.term, found: [] });
+      }
+  });
+
+  test("el glosario no repite lo que ya cubre el vocabulario", () => {
+    for (const voice of Object.values(VOICES)) {
+      const vocabulary = voice.vocabulary.flatMap((v) => v.instead.map((word) => word.toLowerCase()));
+      for (const term of voice.glossary) for (const word of term.avoid ?? []) expect({ word, repeated: vocabulary.includes(word.toLowerCase()) }).toEqual({ word, repeated: false });
+    }
+  });
+
+  test("un botón con un verbo que no va propone el del banco; en la reserva, «Pagar» vale", () => {
+    expect(reviewText("Inactivar", { moment: "boton" }).map((f) => f.message)).toEqual([expect.stringContaining("«Desactivar»")]);
+    expect(reviewText("Pagar cita", { moment: "boton" }).map((f) => f.rule)).toEqual(["glosario"]);
+    expect(reviewText("Pagar cita", { moment: "reserva" })).toEqual([]);
+    expect(reviewText("Submit", { moment: "boton", locale: "en" }).map((f) => f.rule)).toEqual(["verbo"]);
+    for (const voice of Object.values(VOICES)) for (const verb of voice.verbs) expect({ verb: verb.use, found: reviewText(verb.use, { moment: "boton", locale: voice.locale }).filter((f) => f.rule === "verbo") }).toEqual({ verb: verb.use, found: [] });
+  });
+
+  test("el prompt lleva el glosario, los verbos y las referencias", () => {
+    const prompt = voicePrompt("es");
+    expect(prompt).toContain("Glosario del oficio");
+    expect(prompt).toContain("- Cita:");
+    expect(prompt).toContain("Inactivar (→ Desactivar)");
+    expect(prompt).toContain("<references>");
+    expect(voicePrompt("en")).toContain("- Appointment:");
+  });
+});

@@ -115,6 +115,8 @@ export const RULES = {
   confirmInDelete: /(?<![\p{L}])(ok|okay|accept|yes)(?![\p{L}])/iu,
   msg: {
     vocabulary: (found, use, note) => `«${found}» → «${use}».${note ? ` ${note}` : ""}`,
+    glossary: (found, term, note) => `«${found}» → «${term}» (glossary). ${note}`,
+    verb: (found, use, when) => `«${found}» isn't the verb in the bank: «${use}» (${when.charAt(0).toLowerCase()}${when.slice(1).replace(/\.$/, "")}).`,
     formal: (found, reason) => `«${found}»: ${reason} («Enter your phone number», not «Kindly enter the user's phone number»).`,
     banned: (found, group, reason) => `«${found}» (${group.toLowerCase()}): ${reason}`,
     gender: (found) => `«${found}» assumes a gender: name the person or use «they» («Hi, {name}», «Call {client}»).`,

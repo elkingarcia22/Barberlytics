@@ -266,7 +266,7 @@ function ClientSheet() {
       <MiniRow name="Carlos Rojas" time="Cliente frecuente · cada 4 semanas">
         <Sheet>
           <SheetTrigger asChild>
-            <Button variant="outline" size="sm">Ver ficha</Button>
+            <Button variant="outline" size="sm">Abrir ficha</Button>
           </SheetTrigger>
           <SheetContent side="right" className="sm:max-w-sm">
             <SheetHeader>
@@ -316,7 +316,7 @@ export const sheetVisual: DocVisual = {
   ...sheetExtras,
   inAction: {
     lead: "Consultar sin perder el sitio: la ficha del cliente se abre al lado y la lista sigue detrás.",
-    hint: "Toca «Ver ficha»",
+    hint: "Toca «Abrir ficha»",
     render: () => <ClientSheet />,
   },
   rules: [

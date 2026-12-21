@@ -177,7 +177,7 @@ export function LoyaltyDetailDrawer({ detail, items, clients, history, touches, 
               title: page.title,
               body: page.body,
               testId: `loyalty-detail-${detail.kind}`,
-              // Siempre a la vista, como «Ver ficha» en el cliente, y no al final de la lista.
+              // Siempre a la vista, como «Abrir ficha» en el cliente, y no al final de la lista.
               destination: more ? { label: more.label, onSelect: () => go(more.path), testId: "loyalty-detail-more" } : undefined,
             }
           : null

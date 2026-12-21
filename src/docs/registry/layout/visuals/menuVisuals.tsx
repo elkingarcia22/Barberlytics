@@ -38,7 +38,7 @@ function roleIcon(name: IconName): React.ComponentType<{ className?: string }> {
 
 export const ROLES: readonly UserRoleOption[] = [
   { id: "owner", label: "Dueño", description: "Todas las sucursales y sus números.", icon: roleIcon("award") },
-  { id: "recepcion", label: "Recepcionista", description: "La agenda del día y los cobros.", icon: roleIcon("calendar") },
+  { id: "recepcion", label: "Recepción", description: "La agenda del día y los cobros.", icon: roleIcon("calendar") },
   { id: "barbero", label: "Barbero de comisión", description: "Sus citas y la comisión de cada servicio.", icon: roleIcon("scissors") },
 ];
 

@@ -1,7 +1,8 @@
 /**
  * La voz de Barberlytics, en un solo sitio: personalidad, tono por momento, gramática, vocabulario y
  * la revisión de un texto, en español (aquí) y en inglés (`voice.en.mjs`, con la misma forma; solo este
- * archivo lo importa). La leen cuatro consumidores y ninguno guarda su propia copia:
+ * archivo lo importa). Lo que sí se dice (glosario, verbos de botón y textos de referencia) vive en
+ * `voice.lexicon.mjs` y `voice.lexicon.en.mjs`. La leen cuatro consumidores y ninguno guarda su propia copia:
  *   - la doc (Fundamentos › Voz y tono, con su probador y su selector de idioma);
  *   - `npm run catalog`, que escribe `ai-tools/VOZ.md` y `ai-tools/VOICE.md` (publicados en `/vaho/`);
  *   - `npm run check`, que revisa con las reglas `voz/*` los catálogos de los dos idiomas;
@@ -10,6 +11,8 @@
  */
 
 import * as EN from "./voice.en.mjs";
+import * as LEX from "./voice.lexicon.mjs";
+import * as LEX_EN from "./voice.lexicon.en.mjs";
 
 /** Una frase que lo resume todo: la usan la portada de la doc y el prompt. */
 export const VOICE_SUMMARY =
@@ -252,6 +255,8 @@ const RULES_ES = {
   confirmInDelete: /(?<![\p{L}])aceptar(?![\p{L}])/iu,
   msg: {
     vocabulary: (found, use, note) => `«${found}» → «${use}».${note ? ` ${note}` : ""}`,
+    glossary: (found, term, note) => `«${found}» → «${term}» (glosario). ${note}`,
+    verb: (found, use, when) => `«${found}» no es el verbo del banco: «${use}» (${when.charAt(0).toLowerCase()}${when.slice(1).replace(/\.$/, "")}).`,
     formal: (found, reason) => `«${found}»: ${reason} («Escribe tu celular», no «Ingrese su celular»).`,
     banned: (found, group, reason) => `«${found}» (${group.toLowerCase()}): ${reason}`,
     gender: (found) => `«${found}» supone el género: nombra a la persona o reformula («Hola, {name}», «Llama a {client}»).`,
@@ -287,8 +292,8 @@ export const VOICE_EXCEPTIONS = [
 
 /** Cada idioma con su voz completa. Los ids de rasgos, momentos y reglas son los mismos en los dos. */
 export const VOICES = {
-  es: { locale: "es", summary: VOICE_SUMMARY, test: VOICE_TEST, traits: TRAITS, moments: MOMENTS, grammar: GRAMMAR, vocabulary: VOCABULARY, banned: BANNED, exceptions: VOICE_EXCEPTIONS, rules: RULES_ES },
-  en: { locale: "en", summary: EN.SUMMARY, test: EN.TEST, traits: EN.TRAITS, moments: EN.MOMENTS, grammar: EN.GRAMMAR, vocabulary: EN.VOCABULARY, banned: EN.BANNED, exceptions: EN.EXCEPTIONS, rules: EN.RULES },
+  es: { locale: "es", summary: VOICE_SUMMARY, test: VOICE_TEST, traits: TRAITS, moments: MOMENTS, grammar: GRAMMAR, vocabulary: VOCABULARY, banned: BANNED, exceptions: VOICE_EXCEPTIONS, rules: RULES_ES, glossaryGroups: LEX.GLOSSARY_GROUPS, glossary: LEX.GLOSSARY, verbs: LEX.VERBS, references: LEX.REFERENCES },
+  en: { locale: "en", summary: EN.SUMMARY, test: EN.TEST, traits: EN.TRAITS, moments: EN.MOMENTS, grammar: EN.GRAMMAR, vocabulary: EN.VOCABULARY, banned: EN.BANNED, exceptions: EN.EXCEPTIONS, rules: EN.RULES, glossaryGroups: LEX_EN.GLOSSARY_GROUPS, glossary: LEX_EN.GLOSSARY, verbs: LEX_EN.VERBS, references: LEX_EN.REFERENCES },
 };
 export const VOICE_LOCALES = Object.keys(VOICES);
 
@@ -302,12 +307,25 @@ export function localeForFile(file = "") {
   return /(^|[/.])en\.ts$/.test(file) ? "en" : "es";
 }
 
+/**
+ * Un verbo que no va, con el que sí: `"Eliminar"` remite al de la entrada; `{ word, use }` a otro de sus
+ * `also` («Inactivar» → «Desactivar», no «Quitar»).
+ */
+function avoidedVerb(verb, item) {
+  if (typeof item === "string") return [item.toLowerCase(), { use: verb.use, when: verb.when }];
+  const target = verb.also.find((other) => other.verb === item.use);
+  return [item.word.toLowerCase(), { use: item.use, when: target?.when ?? verb.when }];
+}
+
 /** Las expresiones de cada idioma, compiladas una vez. */
 const COMPILED = Object.fromEntries(
   Object.entries(VOICES).map(([locale, voice]) => [
     locale,
     {
       vocabulary: voice.vocabulary.map((entry) => ({ entry, re: bounded(entry.match) })),
+      glossary: voice.glossary.filter((entry) => entry.match).map((entry) => ({ entry, re: bounded(entry.match) })),
+      /** Cada verbo que no va en un botón, en minúsculas, con la entrada del banco que dice cuál sí. */
+      verbsToAvoid: new Map(voice.verbs.flatMap((verb) => verb.avoid.map((item) => avoidedVerb(verb, item)))),
       banned: voice.banned.flatMap((group) => group.words.map((word) => ({ group, re: bounded(escape(word).replace(/\s+/g, "\\s+")) }))),
       exceptions: voice.exceptions.map((exception) => ({ keys: new RegExp(exception.keys), allow: new Set(exception.allow.map((word) => word.toLowerCase())) })),
     },
@@ -317,6 +335,8 @@ const COMPILED = Object.fromEntries(
 /** Dónde explica la doc cada regla: la sección de `/docs#/foundations/voice`. */
 export const RULE_GUIDE = {
   vocabulario: { section: "palabras", label: "Vocabulario › Una palabra para cada cosa" },
+  glosario: { section: "glosario", label: "Vocabulario › Glosario del oficio" },
+  verbo: { section: "verbos", label: "Vocabulario › Verbos de botón" },
   "palabra-vetada": { section: "prohibidas", label: "Vocabulario › Lo que no se escribe" },
   usted: { section: "reglas", label: "Gramática › Tú, siempre" },
   genero: { section: "reglas", label: "Gramática › Género" },
@@ -382,6 +402,10 @@ export function reviewText(text, { moment, locale = "es" } = {}) {
   const prose = value.replace(/\{[^{}]*\}/g, (slot) => " ".repeat(slot.length));
 
   for (const { entry, re } of compiled.vocabulary) for (const match of prose.matchAll(re)) add("vocabulario", msg.vocabulary(match[0], entry.use, entry.note), match.index, "aviso", match[0].length);
+  for (const { entry, re } of compiled.glossary) {
+    if (entry.platformOnly && moment === "reserva") continue;
+    for (const match of prose.matchAll(re)) add("glosario", msg.glossary(match[0], entry.term, entry.notThis ?? entry.use), match.index, "aviso", match[0].length);
+  }
   for (const { group, re } of compiled.banned)
     for (const match of prose.matchAll(re)) {
       if (group.group === rules.formalGroup) add("usted", msg.formal(match[0], group.reason), match.index, "error", match[0].length);
@@ -408,6 +432,13 @@ export function reviewText(text, { moment, locale = "es" } = {}) {
     const first = value.trim().split(/\s+/)[0] ?? "";
     if (rules.confirmWords.test(value.trim())) add("boton-generico", msg.genericButton, 0, "error");
     else if (first && rules.isVerb && !rules.isVerb(first)) add("boton-verbo", msg.notVerb(first));
+    const words = value.trim().split(/\s+/);
+    const opening = [words.slice(0, 2).join(" "), first].find((candidate) => compiled.verbsToAvoid.has(candidate.toLowerCase()));
+    // Si el vocabulario o el glosario ya marcaron esa palabra («Reintentar», «Pagar cita»), no se dice dos veces.
+    if (opening && !findings.some((finding) => finding.at === 0 && (finding.rule === "vocabulario" || finding.rule === "glosario"))) {
+      const verb = compiled.verbsToAvoid.get(opening.toLowerCase());
+      add("verbo", msg.verb(opening, verb.use, verb.when), 0, "aviso", opening.length);
+    }
     if (/\.$/.test(value.trim())) add("puntuacion", msg.period);
   } else if (moment === "borrar" && rules.confirmInDelete.test(value)) {
     add("borrar", msg.deleteButton);
@@ -428,6 +459,11 @@ const COPY = {
     vocabulary: "Vocabulario (usa la de la izquierda):",
     instead: (words) => `no ${words.join(" ni ")}`,
     never: "Nunca escribas: ",
+    glossary: "Glosario del oficio (qué significa cada palabra y cuándo va):",
+    glossaryNot: "Ojo:",
+    glossaryAvoid: "no",
+    verbs: "Verbos de botón (el primero es el de siempre):",
+    references: "Textos reales del catálogo que puedes imitar:",
     exceptions: "Excepciones (solo en esas claves):",
     checklist: "Antes de responder, revisa: ¿tutea?, ¿una idea por frase?, ¿dice qué hacer después?, ¿cifras con formato?, ¿ninguna palabra vetada?",
     moment: "momento",
@@ -445,6 +481,11 @@ const COPY = {
     vocabulary: "Vocabulary (use the one on the left):",
     instead: (words) => `not ${words.join(" or ")}`,
     never: "Never write: ",
+    glossary: "Trade glossary (what each word means and when it goes):",
+    glossaryNot: "Careful:",
+    glossaryAvoid: "not",
+    verbs: "Button verbs (the first one is the usual):",
+    references: "Real catalog copy you can imitate:",
     exceptions: "Exceptions (only in those keys):",
     checklist: "Before you answer, check: does it talk to «you» directly? One idea per sentence? Does it say what to do next? Formatted numbers? No banned words?",
     moment: "moment",
@@ -453,6 +494,22 @@ const COPY = {
     why: "Why",
   },
 };
+
+/** Un verbo del banco que no va, escrito para leer: «Inactivar (→ Desactivar)». */
+const avoidWord = (item) => (typeof item === "string" ? item : `${item.word} (→ ${item.use})`);
+/**
+ * Los que no van, para leer: sin los que también figuran en `also` («Pagar» no va en un botón de la
+ * plataforma, pero sí con el cliente: ya lo dice su `when`).
+ */
+const avoidList = (verb) => verb.avoid.filter((item) => !verb.also.some((other) => other.verb === (typeof item === "string" ? item : item.word))).map(avoidWord);
+
+/** Un término del glosario en una línea del prompt. */
+function glossaryLine(g, c) {
+  const parts = [`- ${g.term}: ${g.means} ${g.use}`];
+  if (g.notThis) parts.push(`${c.glossaryNot} ${g.notThis}`);
+  if (g.avoid?.length) parts.push(`(${c.glossaryAvoid} ${g.avoid.join(", ")})`);
+  return parts.join(" ");
+}
 
 /**
  * Las reglas como prompt de sistema: lo que se pega antes de pedirle a una IA que escriba o reescriba un
@@ -475,6 +532,12 @@ export function voicePrompt(locale = "es") {
     ...voice.vocabulary.map((v) => `- ${v.use}, ${c.instead(v.instead)}.${v.note ? ` ${v.note}` : ""}`),
     "",
     c.never + voice.banned.flatMap((b) => b.words).join(", ") + ".",
+    "",
+    c.glossary,
+    ...voice.glossary.map((g) => glossaryLine(g, c)),
+    "",
+    c.verbs,
+    ...voice.verbs.map((v) => `- ${v.action}: ${[`${v.use} (${v.when})`, ...v.also.map((a) => `${a.verb} (${a.when})`)].join(" · ")}${avoidList(v).length > 0 ? `; ${c.glossaryAvoid} ${avoidList(v).join(", ")}` : ""}.`),
     ...(voice.exceptions.length > 0 ? ["", c.exceptions, ...voice.exceptions.map((e) => `- ${e.allow.map((word) => `«${word}»`).join(", ")} (${e.keys}): ${e.reason}`)] : []),
     "",
     c.checklist,
@@ -483,6 +546,13 @@ export function voicePrompt(locale = "es") {
     "<examples>",
     ...voice.moments.map((m) => `<example ${c.moment}="${m.name}">\n${c.before}: ${m.before}\n${c.after}: ${m.after}\n${c.why}: ${m.formula}\n</example>`),
     "</examples>",
+    "",
+    "<references>",
+    c.references,
+    ...voice.moments
+      .filter((m) => voice.references.some((r) => r.moment === m.id))
+      .map((m) => `${m.name}: ${voice.references.filter((r) => r.moment === m.id).map((r) => `«${r.text}»`).join(" · ")}`),
+    "</references>",
   ].join("\n");
 }
 
@@ -498,6 +568,9 @@ const MD = {
     grammar: "## Gramática",
     vocabulary: ["## Vocabulario", "| Usar | En vez de | Nota |"],
     banned: "## Prohibido",
+    glossary: ["## Glosario del oficio", "| Término | Qué es | Cuándo va | Ojo | En vez de |"],
+    verbs: ["## Verbos de botón", "| Para | Verbo | Cuándo | También | No |"],
+    references: ["## Textos de referencia", "Copiados del catálogo: imítalos. `voice.test.ts` comprueba que sigan iguales."],
     review: [
       "## Cómo se revisa",
       "`npm run check` lee cada texto de los catálogos, en español y en inglés, con estas reglas (`voz/*`). El momento sale de la clave: `*.action.*` es un botón, `*.error` un error, `*.empty*` un estado vacío, `*.saved` un éxito, `clipper.*` la IA y lo de `i18n/booking/` la reserva. El MCP hace lo mismo con `revisar_texto` si le das la `clave`.",
@@ -517,6 +590,9 @@ const MD = {
     grammar: "## Grammar",
     vocabulary: ["## Vocabulary", "| Use | Instead of | Note |"],
     banned: "## Banned",
+    glossary: ["## Trade glossary", "| Term | What it is | When it goes | Careful | Instead of |"],
+    verbs: ["## Button verbs", "| To | Verb | When | Also | Not |"],
+    references: ["## Reference copy", "Copied from the catalog: imitate them. `voice.test.ts` checks they stay the same."],
     review: [
       "## How it's checked",
       "`npm run check` reads every text in the catalogs, Spanish and English, with these rules (`voz/*`). The moment comes from the key: `*.action.*` is a button, `*.error` an error, `*.empty*` an empty state, `*.saved` a success, `clipper.*` the AI and anything in `i18n/booking/` the client booking. The MCP does the same with `revisar_texto` when you pass the `clave`.",
@@ -570,6 +646,28 @@ export function voiceMarkdown(locale = "es") {
     m.banned,
     "",
     ...voice.banned.map((b) => `- **${b.group}** — ${b.reason} ${b.words.map((w) => `«${w}»`).join(", ")}.`),
+    "",
+    m.glossary[0],
+    "",
+    ...voice.glossaryGroups.flatMap((group) => [
+      `### ${group.name}`,
+      "",
+      m.glossary[1],
+      "|---|---|---|---|---|",
+      ...voice.glossary.filter((g) => g.group === group.id).map((g) => `| ${g.term} | ${g.means} | ${g.use} | ${g.notThis ?? ""} | ${(g.avoid ?? []).join(", ")} |`),
+      "",
+    ]),
+    m.verbs[0],
+    "",
+    m.verbs[1],
+    "|---|---|---|---|---|",
+    ...voice.verbs.map((v) => `| ${v.action} | ${v.use} | ${v.when} | ${v.also.map((a) => `${a.verb}: ${a.when}`).join(" ")} | ${avoidList(v).join(", ")} |`),
+    "",
+    m.references[0],
+    "",
+    m.references[1],
+    "",
+    ...voice.references.map((r) => `- **${voice.moments.find((x) => x.id === r.moment)?.name ?? r.moment}** · \`${r.key}\` — «${r.text}» (${r.why})`),
     "",
     m.review[0],
     "",

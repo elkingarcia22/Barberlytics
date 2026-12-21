@@ -166,7 +166,7 @@ export const satisfactionEn: Record<keyof typeof satisfactionEs, string> = {
   "book.sat.detail.publicYes": "Went on to leave their review on Google",
   "book.sat.detail.publicNo": "Hasn't left their review on Google",
   "book.sat.detail.publicHint": "Everyone gets the invitation when they answer, whatever their rating.",
-  "book.sat.detail.profile": "View profile",
+  "book.sat.detail.profile": "Open profile",
 
   "book.sat.recovery.title": "What we do",
   "book.sat.recovery.hint": "Write to them soon: a timely apology wins most of them back.",
@@ -211,7 +211,7 @@ export const satisfactionEn: Record<keyof typeof satisfactionEs, string> = {
   "book.sat.profile.noneHint": "The survey goes out after every paid visit; when they answer, you'll see it here.",
   "book.sat.profile.error": "We couldn't load their ratings.",
   "book.sat.profile.responses": "Responses",
-  "book.sat.profile.seeDetail": "See detail",
+  "book.sat.profile.seeDetail": "See details",
   "book.sat.profile.timelineHint": "Tap a point to see that rating.",
   "book.sat.profile.single": "Their only rating",
   "book.sat.profile.mentions": "What they mention",

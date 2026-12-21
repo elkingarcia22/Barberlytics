@@ -73,6 +73,53 @@ export interface Voice {
   vocabulary: readonly VoiceTerm[];
   banned: readonly VoiceBanned[];
   exceptions: readonly VoiceException[];
+  glossaryGroups: readonly VoiceGlossaryGroup[];
+  glossary: readonly VoiceGlossaryTerm[];
+  verbs: readonly VoiceVerb[];
+  references: readonly VoiceReference[];
+}
+
+export interface VoiceGlossaryGroup {
+  id: string;
+  name: string;
+}
+
+/** Un término del oficio: qué significa, cuándo va y, si compite con otro, cuál no. */
+export interface VoiceGlossaryTerm {
+  id: string;
+  group: string;
+  term: string;
+  means: string;
+  use: string;
+  /** La confusión con su vecino («no es una reserva»). */
+  notThis?: string;
+  /** Variantes que también valen. */
+  also?: string[];
+  /** Las palabras que compiten y no van; `match` las encuentra y el check avisa con `voz/glosario`. */
+  avoid?: string[];
+  match?: string;
+  /** Se deja pasar en la reserva, donde habla el cliente. */
+  platformOnly?: boolean;
+}
+
+export type VoiceAvoidedVerb = string | { word: string; use: string };
+
+/** Qué verbo va en un botón según lo que se quiere hacer. */
+export interface VoiceVerb {
+  id: string;
+  action: string;
+  use: string;
+  when: string;
+  also: { verb: string; when: string }[];
+  avoid: VoiceAvoidedVerb[];
+}
+
+/** Un texto real del catálogo para imitar. */
+export interface VoiceReference {
+  moment: string;
+  key: string;
+  text: string;
+  why: string;
 }
 
 export const VOICES: Readonly<Record<VoiceLocale, Voice>>;

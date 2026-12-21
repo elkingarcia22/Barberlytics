@@ -252,7 +252,7 @@ export const sheetExtras: DocVisual = {
   variants: {
     lead: "Un panel pegado a un borde. Toca uno: se abre el de verdad.",
     items: [
-      { id: "right", label: "Derecha", note: "Lo de siempre: fichas y formularios al lado de la lista.", code: '<SheetContent side="right">', render: () => <SheetType side="right" label="Ver ficha" /> },
+      { id: "right", label: "Derecha", note: "Lo de siempre: fichas y formularios al lado de la lista.", code: '<SheetContent side="right">', render: () => <SheetType side="right" label="Abrir ficha" /> },
       { id: "bottom", label: "Abajo", note: "En el celular: la hoja sube desde abajo.", code: '<SheetContent side="bottom">', render: () => <SheetType side="bottom" label="Hoja de abajo" /> },
       { id: "left", label: "Izquierda", note: "Navegación o filtros que acompañan al menú.", code: '<SheetContent side="left">', render: () => <SheetType side="left" label="Filtros" /> },
       { id: "top", label: "Arriba", note: "Avisos que bajan de la cabecera; casi nunca.", code: '<SheetContent side="top">', render: () => <SheetType side="top" label="Desde arriba" /> },

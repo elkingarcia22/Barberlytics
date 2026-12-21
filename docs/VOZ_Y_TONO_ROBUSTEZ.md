@@ -193,3 +193,33 @@ sin él, un juez de IA solo suma opiniones. La Fase 4 puede ir en paralelo cuand
 - **Doc**: selector Español / English en la página; empieza en el idioma de la doc y cambia rasgos,
   momentos, probador, reglas, vocabulario, el juego, lo vetado, las excepciones y «Copiar para IA».
 
+
+## 8. Lo que la voz sí dice: glosario, verbos y referencias (2026-12-21)
+
+El vocabulario solo decía qué no escribir (11 reglas de «esto, no aquello»). A la IA le faltaba de dónde
+escoger: no sabía que la reserva y la cita no son lo mismo, ni qué verbo va en el botón de cobro. Se sumó
+la otra mitad, en `scripts/lib/voice.lexicon.mjs` y su gemelo `voice.lexicon.en.mjs` (mismos ids):
+
+- **Glosario del oficio** (44 términos en 5 grupos: personas, agenda, dinero, clientes, negocio). Cada uno
+  dice qué es, cuándo va, con cuál se confunde (`notThis`) y qué variantes valen. Los términos salen de
+  contar los catálogos, no de memoria. Los que compiten con otra palabra llevan `avoid` + `match`, y el check
+  avisa con `voz/glosario`; `platformOnly` los deja pasar en la reserva («Pagar» es del cliente).
+- **Banco de verbos** (11 acciones): el verbo de siempre, los que valen en otro caso y los que no. Un botón
+  que empieza por uno tachado avisa con `voz/verbo` y propone el bueno («Inactivar» → «Desactivar»).
+- **Textos de referencia** (28, dos o tres por momento): copia de textos reales del catálogo, para imitar.
+  `voice.test.ts` comprueba que sigan iguales al catálogo y que pasen la revisión.
+
+Todo entra en el prompt (`voicePrompt`), en `VOZ.md`/`VOICE.md`, en `revisar_texto` y en la doc
+(Vocabulario › Glosario del oficio y Verbos de botón; Tono por momento › Textos para imitar).
+
+Al pasarlo por los catálogos salieron 22 casos y se corrigieron: «No se presentó» → «No vino» (9),
+«Pagar cita» → «Cobrar cita» en el botón (el título ya decía «Cobrar cita»), «Recepcionista» → «Recepción»,
+«Inactivar» → «Desactivar», «Reembolsos» → «Devoluciones», «Códigos de descuento» → «Cupones»; en inglés
+«Receptionist» → «Front desk», «Churned» → «Lost», «booth renter» → «chair renter» y «Pay appointment» →
+«Charge appointment». Cuatro textos en inglés que sirven de referencia se reescribieron («Could not copy» →
+«Couldn't copy»). La guía de ayuda que dice «toca Pagar cita» no se tocó: describe producción.
+
+«Ver ficha» y «Abrir ficha» convivían (4 y 7): quedó «Abrir ficha» (en inglés «Open profile»), porque lleva a
+otra pantalla; «Ver» queda para mostrar más sin salir («Ver detalle», «Ver todos»). Se dejó sin regla, a
+propósito, «sueldo» frente a «salario». Un término nuevo se suma en los dos archivos; la prueba falla si los ids no
+coinciden.

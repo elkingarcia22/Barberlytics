@@ -106,7 +106,7 @@ describe("pantalla de transacciones", () => {
     expect(screen.getByTestId("transactions-status-hint")).toHaveTextContent(/todas las cuentas/i);
 
     await user.click(within(statuses).getByRole("radio", { name: /anulada/i }));
-    expect(screen.getByTestId("transactions-status-hint")).toHaveTextContent(/no se factura/i);
+    expect(screen.getByTestId("transactions-status-hint")).toHaveTextContent(/no se cobra/i);
     /* En un día pasado no queda nada por cobrar: tras filtrar solo se ven anuladas. */
     await waitFor(() => expect(screen.queryAllByText("Cobrada", { selector: "[data-slot=badge]" })).toHaveLength(0));
   });

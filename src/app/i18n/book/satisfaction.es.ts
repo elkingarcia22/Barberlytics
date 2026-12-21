@@ -164,7 +164,7 @@ export const satisfactionEs = {
   "book.sat.detail.publicYes": "Fue a dejar su reseña en Google",
   "book.sat.detail.publicNo": "No ha dejado su reseña en Google",
   "book.sat.detail.publicHint": "La invitación les llega a todos al contestar, sin importar cómo calificaron.",
-  "book.sat.detail.profile": "Ver ficha",
+  "book.sat.detail.profile": "Abrir ficha",
 
   "book.sat.recovery.title": "Qué hacemos",
   "book.sat.recovery.hint": "Escríbele pronto: una disculpa a tiempo recupera a la mayoría.",

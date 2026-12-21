@@ -22,6 +22,7 @@ import { cn } from "@/lib/utils";
 import type { DocVisual } from "../../types";
 import { RailBar, RailFrame } from "../railDemo";
 import { ClientRows, HISTORY_MOLD, Mark, NOOP, STILL_GRIP, primaryIcon, railIcon, useClientSelection } from "./shared";
+import { ConfirmStill, OpenAbove, OverflowMenuStill, SettingsMenuStill } from "./stillMenus";
 
 /**
  * Las fichas de las piezas sueltas de la barra: RailButton, ConfirmActionPopover,
@@ -187,7 +188,7 @@ export const confirmActionPopoverVisual: DocVisual = {
   },
   anatomy: {
     lead: "Lo que abre al tocar: una pregunta, su consecuencia y dos botones.",
-    render: () => <RailBar className="mt-4"><Mark n={1}><RailConfirmButton icon={railIcon("close")} label="Cancelar citas" tone="danger" open={false} onOpenChange={NOOP} title="" description="" confirmLabel="Cancelar" confirmTone="destructive" onConfirm={NOOP} /></Mark></RailBar>,
+    render: () => <OpenAbove menu={<ConfirmStill />}><RailBar className="mt-4"><Mark n={1}><RailConfirmButton icon={railIcon("close")} label="Cancelar citas" tone="danger" open={false} onOpenChange={NOOP} title="" description="" confirmLabel="Cancelar" confirmTone="destructive" onConfirm={NOOP} /></Mark></RailBar></OpenAbove>,
     marks: [
       "El disparador: el botón de la barra; el popover abre lejos de ella.",
       "El título: la pregunta con el número («¿Cancelar 2 citas?»).",
@@ -285,7 +286,7 @@ export const railOverflowMenuVisual: DocVisual = {
   },
   anatomy: {
     lead: "Al abrirse es la continuación de la barra, en el mismo orden.",
-    render: () => <RailBar className="mt-4"><RailButton icon={railIcon("edit")} label="Editar" onClick={NOOP} /><Mark n={1}><RailOverflowMenu items={STILL_ITEMS} /></Mark></RailBar>,
+    render: () => <OpenAbove menu={<OverflowMenuStill />}><RailBar className="mt-4"><RailButton icon={railIcon("edit")} label="Editar" onClick={NOOP} /><Mark n={1}><RailOverflowMenu items={STILL_ITEMS} /></Mark></RailBar></OpenAbove>,
     marks: [
       "El disparador: tooltip y aria-label con `label` («Más acciones»).",
       "Cada fila: icono de 16 px y su nombre escrito.",
@@ -364,7 +365,7 @@ export const railSettingsMenuVisual: DocVisual = {
   },
   anatomy: {
     lead: "Lo que hay dentro al abrirlo.",
-    render: () => <RailBar className="mt-4"><Mark n={1}><RailSettingsMenu /></Mark><RailDivider /><RailButton icon={railIcon("download")} label="Exportar" onClick={NOOP} /></RailBar>,
+    render: () => <OpenAbove menu={<SettingsMenuStill />}><RailBar><RailSettingsMenu /><RailDivider /><RailButton icon={railIcon("download")} label="Exportar" onClick={NOOP} /></RailBar></OpenAbove>,
     marks: [
       "«Editar acciones» (solo en DataListActionRail): la principal y hasta tres a la vista, guardado por pantalla.",
       "Orientación: tumbada o de pie, para todas las barras.",

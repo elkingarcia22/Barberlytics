@@ -23,6 +23,7 @@ import { ThemaIcon, iconComponent } from "@/icons";
 import type { DocVisual } from "../../types";
 import { RailBar, RailFrame } from "../railDemo";
 import { ClientRows, CollapsedShell, HISTORY_MOLD, Mark, NOOP, STILL_GRIP, primaryIcon, railIcon, useClientSelection } from "./shared";
+import { FabOpenStill } from "./stillMenus";
 
 /**
  * Las fichas de las barras completas: ActionRailShell, DataListActionRail, ActionFab y
@@ -347,19 +348,12 @@ export const actionFabVisual: DocVisual = {
   },
   anatomy: {
     lead: "Abierto se despliega hacia arriba, cerca del pulgar.",
-    render: () => <FabTile selectedCount={0} />,
+    render: () => <FabOpenStill />,
     marks: [
       "El botón redondo: cerrado enseña la principal o el recuento; abierto es la ✕.",
       "El abanico: cada acción con su etiqueta escrita a la izquierda y su icono.",
       "La principal, rellena y la primera junto al botón.",
       "El velo: cierra al tocar fuera.",
-    ],
-    // Cerrado solo se ve el botón; el abanico y la principal aparecen al abrirlo. El velo cubre la ventana entera.
-    parts: [
-      'button[aria-label="Abrir las acciones"], button[aria-label="Cerrar las acciones"]',
-      "div.flex-col-reverse",
-      "button.rounded-2xl.bg-primary",
-      null,
     ],
   },
   states: {

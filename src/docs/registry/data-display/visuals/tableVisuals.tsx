@@ -1,4 +1,5 @@
 import * as React from "react";
+import { MenuStill, type StillMenuItem } from "./stillMenus";
 import { ThemaIcon } from "@/icons";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -1154,6 +1155,20 @@ const ACTIONS: RowAction[] = [
   },
 ];
 
+const STILL_ROW_ACTIONS: readonly StillMenuItem[] = [
+  { id: "charge", label: "Cobrar", icon: "cashRegister", blocked: true, part: "3" },
+  { id: "move", label: "Reagendar", icon: "calendar", part: "2" },
+  { id: "remind", label: "Enviar recordatorio", icon: "send", part: "2" },
+  { id: "cancel", label: "Cancelar cita", icon: "close", danger: true, part: "4" },
+];
+
+const STILL_CONTEXT_ACTIONS: readonly StillMenuItem[] = [
+  { id: "charge", label: "Cobrar", icon: "cashRegister", part: "3" },
+  { id: "move", label: "Reagendar", icon: "calendar", part: "3" },
+  { id: "remind", label: "Enviar recordatorio", icon: "send", part: "3" },
+  { id: "cancel", label: "Cancelar cita", icon: "close", danger: true },
+];
+
 const BLOCKED: RowAction[] = ACTIONS.map((action) =>
   action.id === "charge"
     ? { ...action, blockedReason: "Aún no termina el servicio" }
@@ -1246,11 +1261,15 @@ export const rowActionsMenuVisual: DocVisual = {
   anatomy: {
     lead: "Un botón con nombre y un menú con las acciones en el orden de uso.",
     render: () => (
-      <div className="flex items-center gap-3 text-sm">
-        <span className="font-medium text-text-primary">
-          Santiago Pérez · 10:00
-        </span>
-        <RowActionsMenu rowLabel="Santiago Pérez" actions={BLOCKED} />
+      <div className="flex flex-col items-end gap-2">
+        <div className="flex items-center gap-3 text-sm">
+          <span className="font-medium text-text-primary">
+            Santiago Pérez · 10:00
+          </span>
+          <RowActionsMenu rowLabel="Santiago Pérez" actions={BLOCKED} />
+        </div>
+        {/* El menú abierto y quieto: el de verdad vive en un portal y no se puede señalar. */}
+        <MenuStill items={STILL_ROW_ACTIONS} />
       </div>
     ),
     marks: [
@@ -1457,11 +1476,15 @@ export const rowContextMenuVisual: DocVisual = {
   anatomy: {
     lead: "Encabezado con lo que se operó, las acciones y, separado al final, lo destructivo.",
     render: () => (
-      <RowContextMenu rowLabel="Santiago Pérez · 10:00" actions={ACTIONS}>
-        <div className="w-full max-w-md">
-          <AppointmentCard row={VISITS[0]} />
-        </div>
-      </RowContextMenu>
+      <div className="flex w-full max-w-md flex-col gap-2">
+        <RowContextMenu rowLabel="Santiago Pérez · 10:00" actions={ACTIONS}>
+          <div className="w-full">
+            <AppointmentCard row={VISITS[0]} />
+          </div>
+        </RowContextMenu>
+        {/* Lo que sale con el clic derecho, abierto y quieto. */}
+        <MenuStill className="ml-16" label="Santiago Pérez · 10:00" labelPart="2" dangerPart="4" items={STILL_CONTEXT_ACTIONS} />
+      </div>
     ),
     marks: [
       "El registro: cualquier elemento que acepte ref (fila, tarjeta).",

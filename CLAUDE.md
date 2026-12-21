@@ -18,6 +18,7 @@ npm run codemap             # regenera ai-tools/CODEMAP.md (rutas, endpoints, ex
 npm run mcp                 # servidor MCP de Vaho (lo arranca la IA de otro proyecto, no tú)
 npm run e2e                 # Playwright (antes: npm run e2e:install)
 npm run estado              # qué copias (worktrees) tienen trabajo que main no tiene
+npm run movil:matriz        # regenera docs/movil/MATRIZ.md (Vaho en móvil) desde el catálogo
 ```
 
 En la app de escritorio el dev server se levanta con `.claude/launch.json`. **`thema-dev` (5195) sirve
@@ -61,6 +62,9 @@ Para el centro de ayuda en local: `ayuda-contenido` (sirve el `dist/` del repo v
   mapa del código de producto: rutas, endpoints simulados y, por archivo, qué exporta y qué usa.
   **Antes de buscar con grep dónde vive algo de `src/app`, `features`, `lib`, `mocks`, `i18n` o
   `themes`, lee `CODEMAP.md`.** `.claude/skills/` — procedimientos. `scripts/` — check y catálogo.
+- `apps/mobile/` — **Vaho en iOS y Android** (Expo, React Native). Va aparte de la web: su propio
+  `package.json`, Node 22 (`.nvmrc`), lee su `AGENTS.md`. Plan en `docs/MOVIL_PLAN.md`, estado en
+  `docs/movil/README.md`, clasificación de cada pieza en `scripts/lib/movilClasificacion.mjs`.
 - `docs/` — ARCHITECTURE, API_CONTRACT, THEMING, DEPLOYMENT, DESIGN y las decisiones de cada fase.
 
 ## Documentar un componente

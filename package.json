@@ -21,6 +21,7 @@
     "check:changed": "node scripts/check-design-system.mjs --changed",
     "catalog": "node scripts/generate-catalog.mjs",
     "codemap": "node scripts/generate-codemap.mjs",
+    "movil:matriz": "node scripts/movil-matriz.mjs",
     "verify": "npm run check && npm run lint && npm run type-check && npm test && npm run build",
     "build:lib": "vite build --config vite.lib.config.ts",
     "mcp": "node scripts/mcp-server.mjs",

@@ -3,6 +3,7 @@
 ## 2026-12-21
 
 - En la app por debajo de 1024 px — El marco la pinta abajo con las pestañas del rol (`mobileTabsFor`), las mismas que la app de iOS y Android. «Más» abre el menú entero. Se activa con `config.mobileTabs`. [ThemaMobileTabBar]
+- Arriba al centro en pantalla chica — Por debajo de 1024 px los avisos salen arriba al centro y se descartan hacia arriba, como en la app. Con `position` se sigue fijando a mano. [ThemaToaster]
 - Rótulos con la voz — Los rótulos por defecto ahora hablan con la voz: «Pensando…», «Revisando los datos…» y «No pudimos terminar la respuesta». [AILoader]
 - Lista en pantalla chica — Por debajo de 1024 px, toda lista con `renderListItem` se lee como lista, sin `fit`: la misma decisión que la app de iOS y Android. [DataListBlock]
 

@@ -1,6 +1,7 @@
 import * as React from "react"
 import type { ToasterProps } from "sonner"
 import { Toaster as SonnerToaster } from "@/components/ui/sonner"
+import { useCompactViewport } from "@/lib/viewport"
 
 /**
  * Clears the app header (h-14, plus the shell's own p-2 outer padding) with
@@ -28,20 +29,24 @@ export function ThemaToaster({
   id,
   className,
   style,
-  position = "top-right",
+  position,
   topOffset = DEFAULT_TOP_OFFSET_PX,
 }: {
   /** Only toasts sent with this `toasterId` land here; without it, only toasts without one. */
   id?: string
   className?: string
   style?: React.CSSProperties
-  /** Where the stack sits. */
+  /** Where the stack sits. Without it: top-right, and top-center below 1024 px, as in the app. */
   position?: ToasterProps["position"]
   /** Distance in px from the viewport top to the toast stack — enough to
    * clear the app header. */
   topOffset?: number
 }) {
   const [theme, setTheme] = React.useState<"light" | "dark">("light")
+  // Below 1024 px the web follows the app: centered on top and dismissed upwards, clear of the
+  // bottom tab bar and the thumb.
+  const compact = useCompactViewport()
+  const resolvedPosition = position ?? (compact ? "top-center" : "top-right")
 
   React.useEffect(() => {
     // Initial check
@@ -70,8 +75,10 @@ export function ThemaToaster({
     <SonnerToaster
       id={id}
       theme={theme}
-      position={position}
+      position={resolvedPosition}
       offset={{ top: topOffset }}
+      mobileOffset={{ top: topOffset, left: 12, right: 12 }}
+      swipeDirections={compact ? ["top"] : undefined}
       closeButton
       richColors={false} // Keeping it sober as per Thema rules
       expand={false}

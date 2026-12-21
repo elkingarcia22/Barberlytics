@@ -26,10 +26,14 @@ const SHARED_CODE = `// src/mobile-shared.json dice qué archivos de la web lee 
 import { ICON_REGISTRY } from "@/icons/iconRegistry";
 import { hasPermission } from "@/features/access/access";`;
 
-const COMPACT_CODE = `// En la web, por debajo de 1024 px, la pieza se adapta sola: el modal sube
-// desde abajo, el menú de acciones es una hoja, la barra lateral es un cajón.
-// Es el mismo corte que ya usa el marco (AdminShell).
-import { useCompactViewport } from "@/components/action-rail/useCompactViewport";`;
+const COMPACT_CODE = `// En la web, por debajo de 1024 px, la pieza se adapta sola: las pestañas del
+// teléfono abajo, las listas en vez de tablas, los avisos arriba al centro,
+// los campos a 16 px (Safari no hace zoom). Es el mismo corte que usa el marco.
+import { useCompactViewport, COMPACT_MAX_WIDTH } from "@/lib/viewport";
+
+// Con dedo (pointer: coarse), todo lo que se toca responde en 44 × 44 px
+// aunque se vea más chico: un ::after invisible en globals.css. No hay que
+// hacer nada en la pieza.`;
 
 const CLASES = [
   { id: "Igual en los dos", body: "La pieza se ve y se comporta igual: un badge, un avatar, una cifra. En la app se reescribe con React Native, con la misma API." },

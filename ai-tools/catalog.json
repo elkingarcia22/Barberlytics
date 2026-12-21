@@ -1,5 +1,5 @@
 {
-  "sourceHash": "11cde61240104968",
+  "sourceHash": "8250e775438afa61",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -29592,6 +29592,17 @@
             {
               "id": "thema-mobile-tab-bar",
               "name": "ThemaMobileTabBar"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Arriba al centro en pantalla chica",
+          "body": "Por debajo de 1024 px los avisos salen arriba al centro y se descartan hacia arriba, como en la app. Con `position` se sigue fijando a mano.",
+          "pieces": [
+            {
+              "id": "thema-toaster",
+              "name": "ThemaToaster"
             }
           ]
         },

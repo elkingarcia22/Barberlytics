@@ -1367,3 +1367,23 @@ main:has(> [data-shell-rail]:not(:empty)) > [data-shell-scroll] {
     }
   }
 }
+
+/*
+ * Con dedo (tableta, teléfono), todo lo que se toca llega a 44 px, como en la app (ola B). No cambia
+ * lo que se ve: un ::after invisible agranda la zona de toque. `:where()` deja la especificidad en 0
+ * para que un botón `absolute` (la equis de un cajón) siga siéndolo.
+ */
+@media (pointer: coarse) {
+  :where([data-slot="button"], [data-slot="toggle"], [role="tab"], [role="checkbox"], [role="switch"], [role="radio"]) {
+    position: relative;
+  }
+  :where([data-slot="button"], [data-slot="toggle"], [role="tab"], [role="checkbox"], [role="switch"], [role="radio"])::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+}

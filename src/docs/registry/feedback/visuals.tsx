@@ -661,5 +661,5 @@ export const themaToasterVisual: DocVisual = {
     { id: "undo", title: "Lo reversible, con deshacer", detail: "Archivar o cancelar se deshace desde el aviso, sin diálogo previo.", code: 'action: { label: "Deshacer", onClick: restore }' },
     { id: "not-only", title: "No es la única señal", detail: "Un error de formulario va junto al campo; el toast solo lo repite.", code: "<FormMessage />" },
   ],
-  history: [BASE_HISTORY, { date: "9 oct 2026", title: "Toasters con id", body: "Los avisos de la reserva salen dentro de su marco con un toaster propio." }, { date: "20 sep 2026", title: "Nace ThemaToaster", body: "Sonner arriba a la derecha, bajo la cabecera, sin richColors." }],
+  history: [BASE_HISTORY, { date: "21 dic 2026", title: "Arriba al centro en pantalla chica", body: "Por debajo de 1024 px los avisos salen arriba al centro y se descartan hacia arriba, como en la app. Con `position` se sigue fijando a mano." }, { date: "9 oct 2026", title: "Toasters con id", body: "Los avisos de la reserva salen dentro de su marco con un toaster propio." }, { date: "20 sep 2026", title: "Nace ThemaToaster", body: "Sonner arriba a la derecha, bajo la cabecera, sin richColors." }],
 };

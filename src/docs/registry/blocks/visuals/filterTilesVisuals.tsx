@@ -21,7 +21,7 @@ export const CATEGORIES: readonly FilterTile[] = [
   { value: "combos", label: "Combos", count: 3 },
   { value: "ninos", label: "Niños", count: 2 },
 ];
-const HINTS: Readonly<Record<string, string>> = { todas: "Todo lo que se vende en la sede", cortes: "Clásico, degradado y a tijera", barba: "Perfilado, afeitado y toalla caliente", color: "Canas, mechas y decoloración" };
+const HINTS: Readonly<Record<string, string>> = { todas: "Todo lo que se vende en la sucursal", cortes: "Clásico, degradado y a tijera", barba: "Perfilado, afeitado y toalla caliente", color: "Canas, mechas y decoloración" };
 const STATUSES: readonly FilterTile[] = [
   { value: ALL, label: "Todas", count: 18, icon: LayoutGrid },
   { value: "pagada", label: "Pagada", count: 14, icon: Sparkles },
@@ -91,7 +91,7 @@ export const filterTilesVisual: DocVisual = {
       { id: "ready", label: "Con datos", render: () => <Miniature width={900} height={84} scale={0.6}><Tiles /></Miniature> },
     ],
   },
-  inAction: { lead: "El catálogo de una sede: las fichas arriba y la lista que filtran.", hint: "Toca «Barba»", render: () => <CatalogScene /> },
+  inAction: { lead: "El catálogo de una sucursal: las fichas arriba y la lista que filtran.", hint: "Toca «Barba»", render: () => <CatalogScene /> },
   rules: [
     {
       title: "Los números no se mueven",

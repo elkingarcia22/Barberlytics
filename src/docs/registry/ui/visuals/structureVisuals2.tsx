@@ -27,7 +27,7 @@ function PolicyItems({ disabledLast }: { disabledLast?: boolean }) {
     <>
       <AccordionItem value="hours">
         <AccordionTrigger>Horario</AccordionTrigger>
-        <AccordionContent className="text-text-secondary">Lunes a sábado de 9:00 a 20:00. Los domingos la sede cierra.</AccordionContent>
+        <AccordionContent className="text-text-secondary">Lunes a sábado de 9:00 a 20:00. Los domingos la sucursal cierra.</AccordionContent>
       </AccordionItem>
       <AccordionItem value="deposit" disabled={disabledLast}>
         <AccordionTrigger>Anticipo</AccordionTrigger>
@@ -63,7 +63,7 @@ export const accordionExtras: DocVisual = {
     items: [
       { id: "accordion-closed", label: "Todo cerrado", note: "Solo los títulos: se decide sin abrir.", render: () => <Accordion type="single" collapsible className="w-[260px]"><PolicyItems /></Accordion> },
       { id: "accordion-open", label: "Una abierta", note: "El panel aparece y el chevron gira.", render: () => <Accordion type="single" collapsible defaultValue="hours" className="w-[260px]"><PolicyItems /></Accordion> },
-      { id: "accordion-disabled", label: "Deshabilitada", note: "Anticipo, cuando la sede no lo cobra.", render: () => <Accordion type="single" collapsible className="w-[260px]"><PolicyItems disabledLast /></Accordion> },
+      { id: "accordion-disabled", label: "Deshabilitada", note: "Anticipo, cuando la sucursal no lo cobra.", render: () => <Accordion type="single" collapsible className="w-[260px]"><PolicyItems disabledLast /></Accordion> },
     ],
   },
   keyboard: [

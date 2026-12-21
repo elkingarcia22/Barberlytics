@@ -47,7 +47,7 @@ export const rowContextMenuEntry = defineEntry({
   name: "RowContextMenu",
   group: "data-display",
   description:
-    "El clic derecho sobre un registro —una fila de tabla, una tarjeta de la agenda—: el mismo menú de acciones que el botón «⋮», sin tener que apuntarle. Lo destructivo va al final y separado, y lo bloqueado sale apagado con su motivo. Es un atajo: lo que ofrece tiene que existir también a la vista.",
+    "El clic derecho sobre un registro, sea una fila de tabla o una tarjeta de la agenda. Abre el mismo menú de acciones que el botón «⋮», sin tener que apuntarle. Lo destructivo va al final y separado, y lo bloqueado sale apagado con su motivo. Es un atajo: lo que ofrece tiene que existir también a la vista.",
   importPath: 'import { RowContextMenu } from "@/components/data-display"',
   sourcePath: "src/components/data-display/RowContextMenu.tsx",
   status: "stable",
@@ -96,7 +96,7 @@ ${lines.join("\n")}
     {
       id: "basic",
       title: "Clic derecho en una fila",
-      description: "Haz clic derecho en cualquier fila: sale el nombre de la fila arriba y sus acciones, con «Eliminar» separado al final. El botón «⋮» sigue ahí para táctil y teclado.",
+      description: "Haz clic derecho en cualquier fila: sale el nombre de la fila arriba y sus acciones, con «Borrar» separado al final. El botón «⋮» sigue ahí para táctil y teclado.",
       layout: "stretch",
       code: `<RowContextMenu rowLabel={row.name} actions={acciones}>
   <TableRow>…</TableRow>

@@ -65,7 +65,7 @@ const [value, setValue] = React.useState("");
 
 ### Validación al salir del campo
 
-Se marca inválido solo después del primer `blur`, con `aria-invalid` y el mensaje enlazado por `aria-describedby`.
+Se marca con error solo después del primer `blur`, con `aria-invalid` y el mensaje enlazado por `aria-describedby`.
 
 ```tsx
 <Textarea

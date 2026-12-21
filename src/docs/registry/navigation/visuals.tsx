@@ -315,7 +315,7 @@ export const globalSearchVisual: DocVisual = {
   checks: [
     { id: "one", title: "Una por pantalla", detail: "Cada instancia escucha ⌘K: el shell ya trae la suya; no montes otra.", code: "<AdminShell />" },
     { id: "keywords", title: "Encuentra por lo que se escribe", detail: "Celular, correo o alias en keywords, sin enseñarlos.", code: 'keywords: ["300 123 4567"]' },
-    { id: "meta", title: "Contexto en cada fila", detail: "meta dice qué es: «cliente · Sede Centro».", code: 'meta: ["cliente", "Sede Centro"]' },
+    { id: "meta", title: "Contexto en cada fila", detail: "meta dice qué es: «cliente · Sucursal Centro».", code: 'meta: ["cliente", "Sucursal Centro"]' },
     { id: "ask", title: "Preguntar dice dónde responde", detail: "askHint explica que la respuesta sale en el panel del agente.", code: 'askHint="Se responde en el panel de Clipper"' },
     { id: "title", title: "El diálogo tiene título", detail: "Ya trae un DialogTitle oculto: no lo quites al personalizar.", code: '<DialogTitle className="sr-only">' },
   ],
@@ -337,7 +337,7 @@ function PaginationScene() {
   const rows = CLIENT_NAMES.slice((page - 1) * size, page * size);
   return (
     <div className={CARD}>
-      <p className="text-sm font-semibold text-text-primary">Clientes de la sede</p>
+      <p className="text-sm font-semibold text-text-primary">Clientes de la sucursal</p>
       <ul key={page} className="mt-3 flex flex-col divide-y divide-border/60">
         {rows.map((name) => <li key={name} className="dos-rise py-2 text-sm text-text-primary">{name}</li>)}
       </ul>
@@ -403,7 +403,7 @@ export const paginationShellVisual: DocVisual = {
     },
     {
       title: "Volver a la 1 al filtrar",
-      bad: { note: "Se filtró por Sede Norte en la página 9: la lista queda vacía.", render: () => <FilteredPage page={9} pageCount={13} rows={[]} /> },
+      bad: { note: "Se filtró por Sucursal Norte en la página 9: la lista queda vacía.", render: () => <FilteredPage page={9} pageCount={13} rows={[]} /> },
       good: { note: "Un filtro nuevo vuelve a la primera página.", render: () => <FilteredPage page={1} pageCount={2} rows={["Mateo Rojas", "Felipe Díaz", "Tomás Herrera"]} /> },
     },
   ],
@@ -481,7 +481,7 @@ export const scrollspyVisual: DocVisual = {
     ],
     parts: ['nav[data-orientation] > p', 'a[aria-current="location"]', 'a[href$="-festivos"]'],
   },
-  inAction: { lead: "Recorrer la configuración de la sede: el índice sigue al scroll y lleva a cada sección.", hint: "Desplaza el texto o toca una sección", render: () => <ScrollspyScene /> },
+  inAction: { lead: "Recorrer la configuración de la sucursal: el índice sigue al scroll y lleva a cada sección.", hint: "Desplaza el texto o toca una sección", render: () => <ScrollspyScene /> },
   rules: [
     {
       title: "Las subsecciones, indentadas",
@@ -490,7 +490,7 @@ export const scrollspyVisual: DocVisual = {
     },
     {
       title: "Nombres de sección, no frases",
-      bad: { note: "Frases largas: el índice se parte en renglones y no se ojea.", render: () => <Scrollspy sections={[{ id: "spy-r-long-1", label: "Datos de la sede que ve el cliente" }, { id: "spy-r-long-2", label: "Horario de atención de lunes a sábado" }, { id: "spy-r-long-3", label: "Cómo se paga en la barbería" }]} updateHash={false} title="Configuración" className="w-48" /> },
+      bad: { note: "Frases largas: el índice se parte en renglones y no se ojea.", render: () => <Scrollspy sections={[{ id: "spy-r-long-1", label: "Datos de la sucursal que ve el cliente" }, { id: "spy-r-long-2", label: "Horario de atención de lunes a sábado" }, { id: "spy-r-long-3", label: "Cómo se paga en la barbería" }]} updateHash={false} title="Configuración" className="w-48" /> },
       good: { note: "El título de cada sección, tal cual: una o dos palabras.", render: () => <Scrollspy sections={[{ id: "spy-r-short-1", label: "Sede" }, { id: "spy-r-short-2", label: "Horario" }, { id: "spy-r-short-3", label: "Pagos" }]} updateHash={false} title="Configuración" className="w-48" /> },
     },
   ],
@@ -904,7 +904,7 @@ export const themaProductHeaderVisual: DocVisual = {
     },
     {
       title: "Título corto",
-      bad: { note: "Una frase de título empuja las acciones fuera.", render: () => <ThemaProductHeader title="Agenda de citas de la Sede Centro" logo={BRAND} className={HEADER_RULE}><IconAction icon="notification" label="Avisos" /></ThemaProductHeader> },
+      bad: { note: "Una frase de título empuja las acciones fuera.", render: () => <ThemaProductHeader title="Agenda de citas de la Sucursal Centro" logo={BRAND} className={HEADER_RULE}><IconAction icon="notification" label="Avisos" /></ThemaProductHeader> },
       good: { note: "El nombre de la pantalla; la sede va en el selector.", render: () => <ThemaProductHeader title="Agenda" logo={BRAND} className={HEADER_RULE}><IconAction icon="notification" label="Avisos" /></ThemaProductHeader> },
     },
   ],

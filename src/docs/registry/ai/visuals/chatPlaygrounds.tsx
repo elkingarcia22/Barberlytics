@@ -102,7 +102,7 @@ export interface ActionOptions {
 }
 
 export const ACTION_WARNING = "Choca con: 4:30 p. m. · Julián Torres. Al aplicar, la agenda no dejará pisar esa cita.";
-export const ACTION_ERROR = "La agenda de Camilo cambió mientras tanto. Vuelve a intentarlo.";
+export const ACTION_ERROR = "La agenda de Camilo cambió mientras tanto. Inténtalo de nuevo.";
 
 export function actionFor({ status, warning, before, undo, link }: ActionOptions): ChatAction {
   return {

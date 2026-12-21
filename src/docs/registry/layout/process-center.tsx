@@ -51,7 +51,7 @@ function ProcessCenterDemo() {
         Lanzar una importación
       </Button>
       <Button variant="outline" size="sm" onClick={addOthers}>
-        Añadir uno en espera y uno fallido
+        Añadir dos de prueba
       </Button>
       <Button
         variant="ghost"
@@ -121,7 +121,7 @@ export const processCenterEntry = defineEntry({
   name: "ProcessCenter",
   group: "layout",
   description:
-    "El Centro de procesos de la cabecera: lo que sigue trabajando aunque la persona cambie de pantalla —importaciones, subidas, exportaciones— con su avance, y lo que ya terminó o falló. No lanza nada: cada pantalla publica lo suyo con `publishProcess` y el panel lo enseña. El botón lleva un punto mientras algo corre, y vacío explica qué aparecerá ahí.",
+    "El Centro de procesos de la cabecera: lo que sigue trabajando aunque la persona cambie de pantalla, con su avance. Son importaciones, subidas o exportaciones, y también lo que ya terminó o falló. No lanza nada: cada pantalla publica lo suyo con `publishProcess` y el panel lo enseña. El botón lleva un punto mientras algo corre, y vacío explica qué aparecerá ahí.",
   importPath: 'import { ProcessCenter, publishProcess, updateProcess, removeProcess } from "@/components/app-shell"',
   sourcePath: "src/components/app-shell/ProcessCenter.tsx",
   status: "beta",
@@ -170,7 +170,7 @@ updateProcess("importar-clientes", { progress: undefined, done: true, meta: "480
       "Publica aquí lo que tarda y no necesita a la persona mirando: importar, subir archivos, exportar.",
       "Escribe en `meta` algo que se pueda leer de un vistazo: «120 de 480», «Faltan dos columnas».",
       "Deja el proceso como `done` o `failed` en vez de quitarlo: es lo que confirma que acabó.",
-      "Da una acción cuando haya algo que hacer con el resultado: «Ver», «Reintentar», «Descargar».",
+      "Da una acción cuando haya algo que hacer con el resultado: «Ver», «Intentar de nuevo», «Descargar».",
     ],
     dont: [
       "No lo uses para lo que termina en un segundo: para eso está el toast.",

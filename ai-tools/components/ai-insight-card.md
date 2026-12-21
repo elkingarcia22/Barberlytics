@@ -1,6 +1,6 @@
 # AIInsightCard
 
-Tarjeta para un hallazgo de la IA: tipo (insight, riesgo, recomendación u oportunidad), nivel de confianza, evidencia e impacto en dos columnas y una acción opcional al pie. Es la unidad que AIPanel agrupa.
+Tarjeta para un hallazgo de la IA: tipo (insight, riesgo, recomendación u oportunidad), nivel de confianza. Debajo, evidencia e impacto en dos columnas y una acción opcional al pie. Es la unidad que AIPanel agrupa.
 
 Familia: IA · Doc: `/docs#/components/ai-insight-card` · Fuente: `src/components/ai/AIInsightCard.tsx`
 
@@ -24,7 +24,7 @@ import { AIInsightCard } from "@/components/ai"
 
 ## Guías
 
-- Sí: Muestra siempre la confianza: el usuario decide cuánto fiarse.
+- Sí: Muestra siempre la confianza: quien lee decide cuánto fiarse.
 - Sí: Rellena evidencia e impacto cuando existan; es lo que hace accionable el hallazgo.
 - Sí: Usa `risk` solo para lo que requiere atención, no para cualquier dato negativo.
 - No: No mezcles varios hallazgos en una tarjeta; una tarjeta, un insight.

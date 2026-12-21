@@ -12,7 +12,7 @@ function Demo() {
   if (!open) return <Button variant="outline" onClick={() => setOpen(true)}>Abrir la lista</Button>;
   return (
     <div className="w-full max-w-sm">
-      <InlineList title="¿Qué se va a hacer?" description="Los servicios de la sede." onClose={() => setOpen(false)} footer={<Button className="flex-1" onClick={() => setOpen(false)}>Listo</Button>}>
+      <InlineList title="¿Qué se va a hacer?" description="Los servicios de la sucursal." onClose={() => setOpen(false)} footer={<Button className="flex-1" onClick={() => setOpen(false)}>Listo</Button>}>
         <div role="radiogroup" className="flex flex-col gap-1">
           {["Corte clásico", "Fade", "Barba"].map((name) => (
             <SelectableRow key={name} role="radio" checked={picked === name} label={name} onClick={() => setPicked(name)}>
@@ -56,7 +56,7 @@ export const inlineListEntry = defineEntry({
   id: "inline-list",
   name: "InlineList",
   group: "selection",
-  description: "La lista que se abre en su sitio, bajo su campo (PanelField) o su fila: cabecera con título y cierre, la lista con su propio scroll y un pie con la acción que confirma. Reemplaza al modal o al drawer cuando lo que se elige es parte de lo que se está viendo.",
+  description: "La lista que se abre en su sitio, bajo su campo (PanelField) o su fila. Trae cabecera con título y cierre, la lista con su propio scroll y un pie con la acción que confirma. Reemplaza al modal o al drawer cuando lo que se elige es parte de lo que se está viendo.",
   importPath: 'import { InlineList } from "@/components/panel"',
   sourcePath: "src/components/panel/InlineList.tsx",
   status: "beta",
@@ -65,7 +65,7 @@ export const inlineListEntry = defineEntry({
     layout: "start",
     controls: {
       title: { type: "text", label: "Título", default: "¿Qué se va a hacer?" },
-      description: { type: "text", label: "Descripción", default: "Los servicios de la sede." },
+      description: { type: "text", label: "Descripción", default: "Los servicios de la sucursal." },
       rows: { type: "number", label: "Filas", default: 3, min: 1, max: 5, step: 1 },
       withFooter: { type: "boolean", label: "Con pie", default: true },
     },

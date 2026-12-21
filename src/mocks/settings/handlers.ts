@@ -332,7 +332,7 @@ export const settingsHandlers = [
     const account = requireAuth(request);
     if (!account) return error(401, "unauthorized", "Tu sesión expiró.");
     // Borrar la barbería es solo del dueño (en la plantilla de sesión, `admin`), lo pida la pantalla que lo pida.
-    if (account.user.role !== "admin") return error(403, "forbidden", "Solo el dueño puede eliminar la barbería.");
+    if (account.user.role !== "admin") return error(403, "forbidden", "Solo el dueño puede borrar la barbería.");
     if (!hasStepUp(request)) return stepUpRequired();
     const body = asRecord(await request.json().catch(() => ({})));
     const company = text(db.settings.sections.company.name);

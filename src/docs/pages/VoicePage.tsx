@@ -3,12 +3,13 @@ import { SegmentedControl } from "@/components/selection";
 import { useLocale } from "@/i18n";
 import { ThemaIcon } from "@/icons";
 import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "./dos/DosDocLayout";
-import { GlossaryBrowser, ReferenceShelf, VerbBank } from "./voice/Lexicon";
+import { ReferenceShelf, VocabularyExplorer } from "./voice/Lexicon";
+import { VOCABULARY_TAB_IDS } from "./voice/vocabularyTabs";
 import { ReviewRules } from "./voice/ReviewRules";
 import { ToneByMoment } from "./voice/ToneByMoment";
 import { TraitBoard } from "./voice/TraitBoard";
 import { VoiceLocaleContext } from "./voice/useVoice";
-import { BannedWords, GrammarList, VocabularyGame, VocabularyList } from "./voice/VoiceRules";
+import { GrammarList } from "./voice/VoiceRules";
 import { VoiceTester } from "./voice/VoiceTester";
 import { voiceFor, voicePrompt, type VoiceLocale } from "./voice/voiceData";
 
@@ -43,17 +44,19 @@ function groupsFor(locale: VoiceLocale): DosGroup[] {
       id: "vocabulario",
       label: "Vocabulario",
       sections: [
-        { id: "glosario", title: "Glosario del oficio", lead: "Qué significa cada palabra en Barberlytics, cuándo va y con cuál se confunde. Busca también por la que no va: «slot» te lleva a «Hueco».", content: <GlossaryBrowser key={locale} /> },
-        { id: "verbos", title: "Verbos de botón", lead: "Según lo que se quiere hacer, el verbo de siempre y los que valen en otro caso. Si un botón empieza por uno tachado, el check avisa con «voz/verbo».", content: <VerbBank /> },
-        { id: "arregla", title: "Arregla la frase", lead: "La forma más rápida de aprender el vocabulario: usarlo.", content: <VocabularyGame key={locale} /> },
-        { id: "palabras", title: "Una palabra para cada cosa", lead: "La de la izquierda. Si un catálogo usa otra, el check del sistema avisa con «voz/vocabulario».", content: <VocabularyList /> },
-        { id: "prohibidas", title: "Lo que no se escribe", lead: "Agrupado por motivo: decir por qué ayuda a encontrar la palabra que sí va.", content: <BannedWords key={locale} /> },
+        {
+          id: "vocabulario-todo",
+          aliases: [...VOCABULARY_TAB_IDS],
+          title: "Las palabras de Barberlytics",
+          lead: "Qué significa cada palabra, qué verbo lleva cada botón y qué no se escribe, una pestaña a la vez. Si un catálogo usa otra palabra, el check avisa.",
+          content: <VocabularyExplorer key={locale} />,
+        },
       ],
     },
     {
       id: "revision",
       label: "En el código",
-      sections: [{ id: "como-se-revisa", title: "Cómo se revisa", lead: "El check del sistema lee cada texto de los catálogos, en español y en inglés, con estas mismas reglas, y el MCP hace lo mismo con «revisar_texto».", content: <ReviewRules /> }],
+      sections: [{ id: "como-se-revisa", title: "Cómo se revisa", lead: "El check del sistema lee cada texto de la plataforma y de la doc, en español y en inglés, con estas mismas reglas. El MCP hace lo mismo con «revisar_texto».", content: <ReviewRules /> }],
     },
   ];
 }

@@ -2,7 +2,7 @@
 
 La franja de avisos: una sola fila que dice cuánto reclama atención y ofrece un botón por motivo. El ánimo va en el filete lateral y el disco del icono, no en un lavado de color sobre toda la fila.
 
-Familia: Feedback · Doc: `/docs#/components/attention-strip` · Fuente: `src/components/feedback/AttentionStrip.tsx`
+Familia: Avisos · Doc: `/docs#/components/attention-strip` · Fuente: `src/components/feedback/AttentionStrip.tsx`
 
 ```ts
 import { AttentionStrip, AttentionAction } from "@/components/feedback/AttentionStrip"

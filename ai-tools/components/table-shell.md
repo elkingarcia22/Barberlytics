@@ -19,7 +19,7 @@ import { TableShell } from "@/components/data-display/TableShell"
 | `empty` | `boolean` | `false` | Si es cierto, se pinta el estado vacío en lugar de la tabla. |
 | `emptyState` | `React.ReactNode` |  | Estado vacío propio; por defecto un `EmptyState` genérico. |
 | `stickyHeader` | `boolean` | `false` | Fija el `<thead>` arriba mientras la caja interior hace scroll. |
-| `surface` | `"card" \| "header"` | `"card"` | Dónde pinta superficie el marco. `header` la deja solo en la barra de título y descarga el cuerpo, para cuando las filas ya se sostienen solas —una lista a sangre— y una segunda superficie sería una caja dentro de otra. |
+| `surface` | `"card" \| "header"` | `"card"` | Dónde pinta superficie el marco. `header` la deja solo en la barra de título y descarga el cuerpo. Sirve cuando las filas ya se sostienen solas —una lista a sangre— y una segunda superficie sería una caja dentro de otra. |
 | `footer` | `React.ReactNode` |  | El pie del marco, separado por su línea: la paginación, el resumen de «x de y». Dentro de la tarjeta, no flotando debajo. |
 | `className` | `string` |  | Clases extra sobre la `Card`. |
 | `loading` | `boolean` | `false` | Mientras llegan las filas: la cabecera se queda y el cuerpo muestra skeleton. Gana sobre `empty`. |
@@ -45,7 +45,7 @@ Trampas:
 - Sí: Calcula `empty` desde los datos ya filtrados, no desde la carga inicial.
 - Sí: Pon en `actions` solo lo que actúa sobre toda la tabla: exportar, crear, buscar.
 - Sí: Manda la paginación a `footer`: pertenece a la lista, así que va dentro de su marco.
-- Sí: Deja que la tabla vaya a sangre: el marco ya pone el borde y el texto de la primera columna se alinea solo con el título.
+- Sí: Deja que la tabla vaya a sangre. El marco ya pone el borde y el texto de la primera columna se alinea solo con el título.
 - Sí: Escribe la `description` corta: va siempre en una línea y lo que no cabe se corta con «…» (entera en el `title`).
 - No: No anides otra `Card` ni una caja con borde dentro: el shell ya es la tarjeta.
 

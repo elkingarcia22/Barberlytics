@@ -38,7 +38,7 @@ function PlanText({ title, body }: { title: string; body: string }) {
 
 const PLANS = [
   { id: "basic", name: "Básico", price: "$89.000", body: "1 sede · agenda y caja" },
-  { id: "pro", name: "Pro", price: "$149.000", body: "Hasta 3 sedes · nómina y campañas" },
+  { id: "pro", name: "Pro", price: "$149.000", body: "Hasta 3 sucursales · nómina y campañas" },
   { id: "full", name: "Cadena", price: "$290.000", body: "Sedes ilimitadas · roles y API" },
 ] as const;
 
@@ -83,7 +83,7 @@ export const borderBeamVisual: DocVisual = {
         code: '<BorderBeam colorFrom="hsl(var(--primary))" colorTo="hsl(var(--info))" />',
         render: () => (
           <BeamTile>
-            <PlanText title="Plan Pro" body="El que más eligen las barberías de 2 sedes." />
+            <PlanText title="Plan Pro" body="El que más eligen las barberías de 2 sucursales." />
             <BorderBeam duration={10} colorFrom={BRAND_FROM} colorTo={BRAND_TO} />
           </BeamTile>
         ),

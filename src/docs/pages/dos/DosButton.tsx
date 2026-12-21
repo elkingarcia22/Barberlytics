@@ -363,6 +363,7 @@ const RULES: Rule[] = [
   {
     title: "Etiquetas de 24 caracteres o menos",
     good: { node: <Button>Agendar cita</Button>, note: "Un verbo y su objeto." },
+    // voz-ignora: ejemplo de lo que no va
     bad: { node: <Button className="whitespace-normal">Agendar una nueva cita para este cliente</Button>, note: "Se parte en dos líneas y nadie lo lee." },
   },
   {

@@ -1,6 +1,6 @@
 # BarberScene
 
-Seis acciones de la app contadas con una herramienta del oficio: el poste barre y cambia de pantalla, la tijera pasa al siguiente paso, la navaja borra, la máquina carga, el sello guarda y el peine ordena. Es una ilustración en bucle de 220 × 130, no la transición de una pantalla real.
+Seis acciones de la app contadas con una herramienta del oficio. El poste barre y cambia de pantalla, la tijera pasa al siguiente paso y la navaja borra. La máquina carga, el sello guarda y el peine ordena. Es una ilustración en bucle de 220 × 130, no la transición de una pantalla real.
 
 Familia: Atmósfera y marca · Doc: `/docs#/components/barber-scene` · Fuente: `src/components/atmosphere/scenes/BarberScene.tsx`
 

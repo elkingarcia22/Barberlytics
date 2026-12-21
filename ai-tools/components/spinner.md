@@ -2,7 +2,7 @@
 
 Indicador de carga indeterminado en cuatro tamaños (12, 16, 24 y 32px) y tres tonos. Anuncia el estado con `role="status"` y un texto solo para lectores de pantalla; con `prefers-reduced-motion` el arco se queda quieto. Para cargas largas con progreso conocido, prefiere Progress.
 
-Familia: Feedback · Doc: `/docs#/components/spinner` · Fuente: `src/components/feedback/Spinner.tsx`
+Familia: Avisos · Doc: `/docs#/components/spinner` · Fuente: `src/components/feedback/Spinner.tsx`
 
 ```ts
 import { Spinner } from "@/components/feedback/Spinner"
@@ -29,9 +29,9 @@ Es otra pieza si:
 
 ## Guías
 
-- Sí: Describe qué se carga en `label` («Importando usuarios»), no solo «Cargando».
+- Sí: Describe qué se carga en `label` («Importando clientes»), no solo «Cargando».
 - Sí: Reserva el espacio del contenido mientras carga para no provocar saltos.
-- Sí: Muéstralo solo si la espera supera ~300ms; para menos, no hace falta feedback.
+- Sí: Muéstralo solo si la espera supera ~300ms; para menos, no hace falta aviso.
 - No: No uses varios spinners a la vez en la misma vista: uno por zona que carga.
 - No: No lo pongas sobre texto que siga interactivo sin deshabilitarlo.
 
@@ -52,12 +52,12 @@ Relacionados: progress, skeleton, button, empty-state
 
 ### Dentro de un botón
 
-Al lanzar la importación de usuarios el icono se sustituye por el spinner en tono `inverse` y el botón se deshabilita. La etiqueta describe la acción, no «Cargando».
+Al lanzar la importación de clientes el icono se sustituye por el spinner en tono `inverse` y el botón se deshabilita. La etiqueta describe la acción, no «Cargando».
 
 ```tsx
 <Button onClick={start} disabled={isImporting}>
-  {isImporting ? <Spinner size="sm" tone="inverse" label="Importando usuarios" /> : <Upload />}
-  {isImporting ? "Importando…" : "Importar usuarios"}
+  {isImporting ? <Spinner size="sm" tone="inverse" label="Importando clientes" /> : <Upload />}
+  {isImporting ? "Importando…" : "Importar clientes"}
 </Button>
 ```
 

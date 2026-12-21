@@ -1,6 +1,6 @@
 # PanelQuestion (beta)
 
-Una pregunta con lo suyo debajo, con el mismo título para todas («¿Quién viene?», «¿Qué se va a hacer?»): el título de sección de los paneles, con un hueco a la derecha para una acción discreta.
+Una pregunta con lo suyo debajo, con el mismo título para todas («¿Quién viene?», «¿Qué se va a hacer?»). Es el título de sección de los paneles, con un hueco a la derecha para una acción discreta.
 
 Familia: Layout y shell · Doc: `/docs#/components/panel-question` · Fuente: `src/components/panel/PanelQuestion.tsx`
 

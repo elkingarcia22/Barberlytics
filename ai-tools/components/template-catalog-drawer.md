@@ -1,6 +1,6 @@
 # TemplateCatalogDrawer
 
-El catálogo de plantillas en un panel: galería por estantes con buscador y dos vistas, una plantilla destacada arriba, y un paso más adentro la ficha con las líneas que trae, su peso dibujado y una fila de alternativas. Usa las mismas TemplateTile que van en la página, así que la plantilla que alguien reconoció fuera es la que reconoce dentro.
+El catálogo de plantillas en un panel: galería por estantes con buscador y dos vistas, y una plantilla destacada arriba. Un paso más adentro está la ficha con las líneas que trae, su peso dibujado y una fila de alternativas. Usa las mismas TemplateTile que van en la página, así que la plantilla que alguien reconoció fuera es la que reconoce dentro.
 
 Familia: Overlays · Doc: `/docs#/components/template-catalog-drawer` · Fuente: `src/components/templates/TemplateCatalogDrawer.tsx`
 

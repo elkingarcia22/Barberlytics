@@ -32,7 +32,7 @@ export interface FeedbackCampaignProps {
   startTourRef?: React.Ref<(() => void) | null>
   /**
    * El diálogo, controlado desde fuera. Es lo que deja que otra puerta —el
-   * botón «Enviar feedback» del menú lateral— abra este mismo diálogo en vez
+   * botón «Enviar comentario» del menú lateral— abra este mismo diálogo en vez
    * de uno aparte.
    */
   dialogOpen?: boolean

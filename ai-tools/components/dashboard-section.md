@@ -1,6 +1,6 @@
 # DashboardSection (beta)
 
-Un grupo de gráficas que responden la misma pregunta: su título liviano, su control si lo tiene y la rejilla de doce columnas (DashboardGrid) que en el celular es una.
+Un grupo de gráficas que responden la misma pregunta. Lleva su título liviano, su control si lo tiene y la rejilla de doce columnas (DashboardGrid), que en el celular es una.
 
 Familia: Bloques · Doc: `/docs#/components/dashboard-section` · Fuente: `src/components/blocks/DashboardSection.tsx`
 

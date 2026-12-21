@@ -86,6 +86,7 @@ const DATE_PICKER_RULES: DocRuleCase[] = [
   },
   {
     title: "El error dice qué hacer",
+    // voz-ignora: ejemplo de lo que no va
     bad: { note: "«Inválido» y un borde rojo: no se sabe qué cambiar.", render: () => <DatePicker className="w-64" label="Fecha de la cita" value={on(8, 20)} error="Inválido" locale="es-ES" /> },
     good: { note: "La causa y la salida en una frase.", render: () => <DatePicker className="w-64" label="Fecha de la cita" value={on(8, 20)} error="Ese día ya pasó. Elige desde hoy, 25 de septiembre." locale="es-ES" /> },
   },
@@ -103,7 +104,7 @@ export const datePickerVisual: DocVisual = {
     items: [
       { id: "label", label: "Con etiqueta", note: "La forma de siempre en un formulario: etiqueta arriba y el campo enlazado a ella.", code: '<DatePicker label="Fecha de la cita" value={date} onChange={setDate} locale="es-ES" />', render: () => <DatePicker className="w-64" label="Fecha de la cita" value={SEP_25} locale="es-ES" /> },
       { id: "bare", label: "Solo el campo", note: "En una fila de filtros, donde la etiqueta ya la pone la cabecera.", code: '<DatePicker value={date} onChange={setDate} placeholder="Elige una fecha" locale="es-ES" />', render: () => <DatePicker className="w-64" placeholder="Elige una fecha" locale="es-ES" /> },
-      { id: "help", label: "Con ayuda", note: "description explica el límite antes de que el usuario se equivoque.", code: '<DatePicker label="Inicio" description="Solo desde hoy." minDate={hoy} … />', render: () => <DatePicker className="w-64" label="Inicio de la promoción" description="Solo desde hoy." value={OCT_2} minDate={SEP_25} locale="es-ES" /> },
+      { id: "help", label: "Con ayuda", note: "description explica el límite antes de que alguien se equivoque.", code: '<DatePicker label="Inicio" description="Solo desde hoy." minDate={hoy} … />', render: () => <DatePicker className="w-64" label="Inicio de la promoción" description="Solo desde hoy." value={OCT_2} minDate={SEP_25} locale="es-ES" /> },
       { id: "locale", label: "Otro idioma", note: "Sin locale el campo sale en en-US: en producto pasa siempre el de la app.", code: '<DatePicker value={date} onChange={setDate} />', render: () => <DatePicker className="w-64" label="en-US (por defecto)" value={SEP_25} /> },
     ],
   },
@@ -341,9 +342,9 @@ export const dualDateRangePickerVisual: DocVisual = {
   checks: [
     { id: "width", title: "Le das ancho", detail: "Unos 560 px: el popover se alinea al ancho de los dos campos.", code: 'className="max-w-xl"' },
     { id: "apply", title: "Guarda en onApply", detail: "onChange solo refleja lo elegido; persistir va en onApply.", code: "onApply={guardar}" },
-    { id: "errors", title: "Cada campo, su error", detail: "No juntes los dos mensajes en uno: el usuario debe saber cuál corregir.", code: 'endError="Indica la fecha de cierre."' },
+    { id: "errors", title: "Cada campo, su error", detail: "No juntes los dos mensajes en uno: hay que saber cuál corregir.", code: 'endError="Indica la fecha de cierre."' },
     { id: "labels", title: "Etiquetas del dominio", detail: "«Empieza» y «Termina» dicen más que «Fecha de inicio».", code: 'startLabel="Empieza" endLabel="Termina"' },
-    { id: "open", title: "No lo cierres por fuera", detail: "Si controlas open, deja que el usuario confirme con Aplicar.", code: "open={open} onOpenChange={setOpen}" },
+    { id: "open", title: "No lo cierres por fuera", detail: "Si controlas open, deja que se confirme con Aplicar.", code: "open={open} onOpenChange={setOpen}" },
   ],
   history: [MOLD_HISTORY, { date: "20 sep 2026", title: "Nace DualDateRangePicker", body: "Dos campos, un calendario con pasos guiados y confirmación con Aplicar." }],
 };
@@ -535,6 +536,7 @@ function PeriodBoard() {
 const PERIOD_SELECTOR_RULES: DocRuleCase[] = [
   {
     title: "El error dice qué falta",
+    // voz-ignora: ejemplo de lo que no va
     bad: { note: "«Inválido» no dice qué hacer para ver el informe.", render: () => <PeriodSelector className="w-56" label="Periodo" error="Inválido" /> },
     good: { note: "Dice qué elegir y para qué.", render: () => <PeriodSelector className="w-56" label="Periodo" error="Elige un periodo para ver las ventas." /> },
   },

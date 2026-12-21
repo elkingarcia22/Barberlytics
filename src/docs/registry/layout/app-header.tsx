@@ -40,7 +40,7 @@ export const appHeaderEntry = defineEntry({
   name: "AppHeader",
   group: "layout",
   description:
-    "La franja de 56px del AdminShell. A la izquierda, el hueco donde la pantalla portala su identidad (ShellHeaderSlot). A la derecha, la búsqueda general primero, Novedades, ayuda, las notificaciones y, cerrando la fila, `AccountMenu`: la foto y el nombre de la persona con «sucursal · rol» debajo, y un solo menú que cambia de sucursal, cambia de rol y cierra la sesión. Los ajustes, el tema y el idioma no están aquí: viven en `WorkspaceMenu` y en «Personalización», colgados de la marca del sidebar. Los popovers se abren desde el punto exacto de su botón. Por debajo de `md` la fila se queda con lo que responde a la pantalla que estás mirando —búsqueda, notificaciones y el chip de la cuenta, que sigue siendo el mismo chip y solo cede ancho—: la ayuda se va y Novedades baja al pie del menú lateral.",
+    "La franja de 56px del AdminShell. A la izquierda, el hueco donde la pantalla portala su identidad (ShellHeaderSlot). A la derecha, la búsqueda general primero, Novedades, ayuda, las notificaciones y, cerrando la fila, `AccountMenu`. Ese chip lleva la foto y el nombre de la persona con «sucursal · rol» debajo. Su único menú cambia de sucursal, cambia de rol y cierra la sesión. Los ajustes, el tema y el idioma no están aquí: viven en `WorkspaceMenu` y en «Personalización», colgados de la marca del sidebar. Los popovers se abren desde el punto exacto de su botón. Por debajo de `md` la fila se queda con lo que responde a la pantalla abierta. Son la búsqueda, las notificaciones y el chip de la cuenta, que solo cede ancho. La ayuda se va y Novedades baja al pie del menú lateral.",
   importPath: 'import { AppHeader } from "@/components/app-shell/AppHeader"',
   sourcePath: "src/components/app-shell/AppHeader.tsx",
   status: "stable",
@@ -91,7 +91,7 @@ export const appHeaderEntry = defineEntry({
     {
       id: "menus",
       title: "Novedades, notificaciones y cuenta",
-      description: "Abre cada popover: las filas entran escalonadas y la máscara se abre desde el centro del botón (`liquid`). El chip de la cuenta abre la persona con su correo, la sucursal, los roles y el cierre de sesión en un solo menú. El tema y el idioma ya no están en esta cabecera: están en «Personalización», dentro de `WorkspaceMenu` (ver el componente en `layout`), colgado de la marca del sidebar.",
+      description: "Abre cada popover: las filas entran escalonadas y la máscara se abre desde el centro del botón (`liquid`). El chip de la cuenta abre un solo menú: la persona y su correo, la sucursal, los roles y el cierre de sesión. El tema y el idioma ya no están en esta cabecera. Están en «Personalización», dentro de `WorkspaceMenu` (ver el componente en `layout`), que cuelga de la marca del sidebar.",
       layout: "stretch",
       code: `<AppHeader
   onToggleSidebar={toggleSidebar}
@@ -102,7 +102,7 @@ export const appHeaderEntry = defineEntry({
     },
   ],
   props: [
-    { name: "config.companies", type: "Company[]", default: "COMPANIES", description: "Los espacios entre los que se cambia desde el menú de la cuenta: empresas, sucursales, sedes. `chrome.company: false` los quita." },
+    { name: "config.companies", type: "Company[]", default: "COMPANIES", description: "Los espacios entre los que se cambia desde el menú de la cuenta: empresas o sucursales. `chrome.company: false` los quita." },
     { name: "config.activeCompanyId", type: "string", description: "Espacio activo controlado desde fuera. Sin él, el header arranca en el primero y gestiona su propio estado." },
     { name: "config.onSelectCompany", type: "(id: string) => void", description: "Al elegir otro espacio. Todo lo que se ve debajo es de ese espacio, así que la app decide qué recarga." },
     { name: "config.workspaceLabels", type: "ShellWorkspaceLabels", default: "Empresa", description: "Cómo se lee el espacio en este producto: `entity` («Sucursal»), `change` («Cambiar de sucursal») y `list` («Tus sucursales»)." },
@@ -116,9 +116,9 @@ export const appHeaderEntry = defineEntry({
   ],
   guidelines: {
     do: [
-      "Guarda el elemento de `onSlotRef` en estado (no en un ref): el slot se monta después del primer render y los consumidores necesitan re-renderizar.",
+      "Guarda el elemento de `onSlotRef` en estado (no en un ref): el slot se monta después del primer render y quien lo usa necesita re-renderizar.",
       "Usa ShellHeaderSlot para identidad corta: nombre, estado, autosave. Máximo una línea.",
-      "Cuando cambie el rol o la sucursal, reacciona en `onSelectRole` / `onSelectCompany`: el shell solo mueve la marca, la navegación y los permisos son de la app.",
+      "Cuando cambie el rol o la sucursal, reacciona en `onSelectRole` / `onSelectCompany`. El shell solo mueve la marca; la navegación y los permisos son de la app.",
       "Da a `workspaceLabels` el nombre que usa el producto: el mismo conmutador se lee «Empresa» en un SaaS y «Sucursal» en un negocio con locales.",
     ],
     dont: [

@@ -227,7 +227,7 @@ function AdminScene() {
         </ShellHeaderSlot>
         <div className="flex h-full flex-col gap-3 overflow-y-auto">
           <Button className="self-start" variant={open ? "outline" : "default"} onClick={() => setOpen((value) => !value)}>
-            {open ? "Cerrar la cita" : "Abrir la cita de las 10:30"}
+            {open ? "Cerrar la cita" : "Abrir la cita de 10:30"}
           </Button>
           <BarberDashboard />
         </div>
@@ -284,7 +284,7 @@ export const appSidebarVisual: DocVisual = {
       "La marca: con `config.settings` abre WorkspaceMenu; sin ellos es solo identidad.",
       "El segmentado Workspace / Agente IA.",
       "El árbol: raíces que navegan, secciones en acordeón y grupos con rótulo.",
-      "El pie: Novedades (solo en móvil) y Feedback; arriba, el botón de plegar.",
+      "El pie: Novedades (solo en móvil) y Comentarios; arriba, el botón de plegar.",
     ],
   },
   states: {
@@ -308,7 +308,7 @@ export const appSidebarVisual: DocVisual = {
     },
     {
       title: "La tarjeta, solo a propósito",
-      bad: { note: "Una promo fija resta sitio al menú en todas las pantallas.", render: () => <Miniature {...SIDEBAR_RULE}><Sidebar config={PROMO_SHELL} /></Miniature> },
+      bad: { note: "Un anuncio fijo resta sitio al menú en todas las pantallas.", render: () => <Miniature {...SIDEBAR_RULE}><Sidebar config={PROMO_SHELL} /></Miniature> },
       good: { note: "Apagada por defecto: el menú respira.", render: () => <Miniature {...SIDEBAR_RULE}><Sidebar /></Miniature> },
     },
   ],
@@ -647,7 +647,7 @@ function onlyItself(item: NavRoot, currentNodeId: string): boolean {
 const CROWDED_SLOT = (
   <>
     <Text size="xs" tone="muted" truncate>Atender / Calendario / Agenda /</Text>
-    <span className="truncate text-sm font-semibold text-text-primary">Agenda completa del día de hoy en la sede</span>
+    <span className="truncate text-sm font-semibold text-text-primary">Agenda completa del día de hoy en la sucursal</span>
     <Badge variant="secondary">Chapinero</Badge>
     <Badge variant="caution">3 sin confirmar</Badge>
   </>

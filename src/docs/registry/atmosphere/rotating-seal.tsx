@@ -8,7 +8,7 @@ export const rotatingSealEntry = defineEntry({
   name: "RotatingSeal",
   group: "atmosphere",
   description:
-    "El sello: el texto gira despacio por fuera (28 s por vuelta), una corona de marcas gira al revés (44 s) y la pieza del centro late, por defecto la flecha del logo. Es el detalle que abre una portada o marca una invitación. Decorativo: el texto tiene que estar también como contenido real.",
+    "El sello: el texto gira despacio por fuera (28 s por vuelta), una corona de marcas gira al revés (44 s). La pieza del centro late; por defecto es la flecha del logo. Es el detalle que abre una portada o marca una invitación. Decorativo: el texto tiene que estar también como contenido real.",
   importPath: 'import { RotatingSeal } from "@/components/atmosphere"',
   sourcePath: "src/components/atmosphere/RotatingSeal.tsx",
   status: "stable",

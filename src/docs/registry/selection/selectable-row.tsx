@@ -121,7 +121,7 @@ export const selectableRowEntry = defineEntry({
   name: "SelectableRow",
   group: "selection",
   description:
-    "Una fila de lista para elegir, con foto, texto y la marca de elegir a la derecha (SelectMark). El fondo —puntero y elegido— es de la fila entera, también cuando lleva un enlace o algo más debajo. Es la fila de las hojas de sede, servicios y barbero de la reserva en línea.",
+    "Una fila de lista para elegir, con foto, texto y la marca de elegir a la derecha (SelectMark). El fondo —puntero y elegido— es de la fila entera, también cuando lleva un enlace o algo más debajo. Es la fila de las hojas de sucursal, servicios y barbero de la reserva en línea.",
   importPath: 'import { SelectableRow } from "@/components/selection"',
   sourcePath: "src/components/selection/SelectableRow.tsx",
   status: "stable",
@@ -146,7 +146,7 @@ export const selectableRowEntry = defineEntry({
   examples: [
     {
       id: "radio",
-      title: "Elegir una: sedes",
+      title: "Elegir una: sucursales",
       description: "Con role=\"radio\" la marca es un círculo; el contenedor pone role=\"radiogroup\". «Ver detalle» es otro botón al lado de la fila, no dentro.",
       layout: "start",
       code: `<div role="radiogroup" aria-label="Sede" className="flex flex-col gap-0.5">
@@ -206,7 +206,7 @@ export const selectableRowEntry = defineEntry({
     { name: "className", type: "string", description: "Para el layout de afuera." },
   ],
   choose: {
-    when: ["Se elige de una lista con foto y texto: sedes, servicios, barberos."],
+    when: ["Se elige de una lista con foto y texto: sucursales, servicios, barberos."],
     instead: [
       { need: "No hay foto y el espacio es poco", use: "option-tile" },
       { need: "La fila abre algo en vez de elegirse", use: "list-item" },

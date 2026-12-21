@@ -2,7 +2,7 @@
 
 El contenedor de toasts de Sonner con los ajustes Vaho: apilados arriba a la derecha, por debajo del header, sin colores saturados y con botón de cierre. Se monta una sola vez a nivel de app (esta documentación ya lo hace); desde cualquier pantalla solo se llama a `toast()` de `sonner`.
 
-Familia: Feedback · Doc: `/docs#/components/thema-toaster` · Fuente: `src/components/feedback/ThemaToaster.tsx`
+Familia: Avisos · Doc: `/docs#/components/thema-toaster` · Fuente: `src/components/feedback/ThemaToaster.tsx`
 
 ```ts
 import { ThemaToaster } from "@/components/feedback/ThemaToaster"
@@ -36,7 +36,7 @@ Trampas:
 
 - Sí: Monta `<ThemaToaster />` una sola vez, en el root de la app.
 - Sí: Usa `toast.success` para confirmar lo que acaba de pasar y `toast.error` para lo que falló.
-- Sí: Añade `action` cuando el usuario pueda deshacer o ir al resultado.
+- Sí: Añade `action` cuando quien lo lee pueda deshacer o ir al resultado.
 - No: No uses el toast como única señal de un formulario: el error va junto al campo; el toast solo lo repite al intentar seguir.
 - No: No uses `richColors`: el sistema mantiene el fondo sobrio y colorea solo icono y borde.
 
@@ -62,7 +62,7 @@ Una acción para deshacer o ir al detalle; la descripción aporta el dato concre
 
 ```tsx
 toast("Objetivo archivado", {
-  description: "\"Reducir el churn un 5 %\" pasó a la lista de archivados.",
+  description: "\"Recuperar a 20 clientes que se están yendo\" pasó a la lista de archivados.",
   action: { label: "Deshacer", onClick: () => restore() },
 });
 ```

@@ -4,7 +4,7 @@ import { defineEntry, definePlayground } from "../types";
 import { scrollAreaVisual } from "./visuals/structureVisuals";
 
 const VERSIONS = Array.from({ length: 30 }, (_, index) => `v1.${29 - index}.0`);
-const COURSES = ["Liderazgo", "Feedback efectivo", "Datos para RR. HH.", "Comunicación", "Gestión del tiempo", "Onboarding", "Bienestar", "Negociación"];
+const COURSES = ["Liderazgo", "Conversaciones claras", "Datos para RR. HH.", "Comunicación", "Gestión del tiempo", "Onboarding", "Bienestar", "Negociación"];
 
 const CLIENTS = [
   "Andrés Rojas", "Camilo Duarte", "Felipe Arango", "Julián Pardo", "Mateo Salazar", "Santiago Mejía", "Nicolás Vélez",

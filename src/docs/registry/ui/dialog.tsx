@@ -165,7 +165,7 @@ const submit = async (event: React.FormEvent) => {
     {
       id: "info",
       title: "Solo lectura",
-      description: "Sin pie ni acciones: el usuario cierra con la X, Escape o clic fuera.",
+      description: "Sin pie ni acciones: la persona cierra con la X, Escape o clic fuera.",
       code: `<Dialog>
   <DialogTrigger asChild>
     <Button variant="ghost">Ver detalles del plan</Button>

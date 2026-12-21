@@ -242,8 +242,8 @@ function validateUserInput(body: DefaultBodyType, existing?: MockUser) {
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) fields.email = ["Escribe un correo válido."];
   if (db.users.some((user) => user.email === email && user.id !== existing?.id)) fields.email = ["Ya existe una persona con ese correo."];
   if (!area) fields.area = ["Elige un área."];
-  if (!USER_ROLES.includes(role)) fields.role = ["Rol inválido."];
-  if (!USER_STATUSES.includes(status)) fields.status = ["Estado inválido."];
+  if (!USER_ROLES.includes(role)) fields.role = ["Ese rol no existe."];
+  if (!USER_STATUSES.includes(status)) fields.status = ["Ese estado no existe."];
   return { fields, values: { name, email, area, role, status } };
 }
 
@@ -273,12 +273,12 @@ export const handlers = [
     const phone = normalizePhone(body.phone);
     if (!PHONE_E164.test(phone)) return error(422, "validation_error", "Escribe un celular válido.", { fields: { phone: ["Escribe un celular válido."] } });
     if (body.channel !== undefined && !OTP_CHANNELS.includes(body.channel as (typeof OTP_CHANNELS)[number])) {
-      return error(422, "validation_error", "Canal inválido.", { fields: { channel: ["Elige SMS o correo."] } });
+      return error(422, "validation_error", "Ese canal no existe.", { fields: { channel: ["Elige SMS o correo."] } });
     }
     if (isLocked(phone)) return lockedError(phone);
     const now = Date.now();
     const recent = (db.codeRequests.get(phone) ?? []).filter((at) => now - at < CODE_WINDOW_MS);
-    if (recent.length >= CODE_LIMIT) return error(429, "rate_limited", "Pediste muchos códigos seguidos. Espera unos minutos e inténtalo otra vez.", { details: { reason: "too_many_codes" } });
+    if (recent.length >= CODE_LIMIT) return error(429, "rate_limited", "Pediste muchos códigos seguidos. Espera unos minutos e inténtalo de nuevo.", { details: { reason: "too_many_codes" } });
     db.codeRequests.set(phone, [...recent, now]);
     return new HttpResponse(null, { status: 204 });
   }),
@@ -326,7 +326,7 @@ export const handlers = [
     if (isLocked(phone)) return lockedError(phone);
     const now = Date.now();
     const recent = (db.codeRequests.get(phone) ?? []).filter((at) => now - at < CODE_WINDOW_MS);
-    if (recent.length >= CODE_LIMIT) return error(429, "rate_limited", "Pediste muchos códigos seguidos. Espera unos minutos e inténtalo otra vez.", { details: { reason: "too_many_codes" } });
+    if (recent.length >= CODE_LIMIT) return error(429, "rate_limited", "Pediste muchos códigos seguidos. Espera unos minutos e inténtalo de nuevo.", { details: { reason: "too_many_codes" } });
     db.codeRequests.set(phone, [...recent, now]);
     return HttpResponse.json({ phoneHint: `•••• ${phone.slice(-4)}` });
   }),
@@ -355,7 +355,7 @@ export const handlers = [
     if (isLocked(phone)) return lockedError(phone);
     const now = Date.now();
     const recent = (db.codeRequests.get(phone) ?? []).filter((at) => now - at < CODE_WINDOW_MS);
-    if (recent.length >= CODE_LIMIT) return error(429, "rate_limited", "Pediste muchos códigos seguidos. Espera unos minutos e inténtalo otra vez.", { details: { reason: "too_many_codes" } });
+    if (recent.length >= CODE_LIMIT) return error(429, "rate_limited", "Pediste muchos códigos seguidos. Espera unos minutos e inténtalo de nuevo.", { details: { reason: "too_many_codes" } });
     db.codeRequests.set(phone, [...recent, now]);
     return new HttpResponse(null, { status: 204 });
   }),
@@ -433,7 +433,7 @@ export const handlers = [
     if (!EMAIL.test(text(body.email))) fields.email = ["Escribe un correo válido."];
     if (!PHONE_E164.test(normalizePhone(body.phone))) fields.phone = ["Escribe un celular válido."];
     if (!text(body.message)) fields.message = ["Cuéntanos qué pasó."];
-    if (!TICKET_REASONS.includes(body.reason as (typeof TICKET_REASONS)[number])) fields.reason = ["Motivo inválido."];
+    if (!TICKET_REASONS.includes(body.reason as (typeof TICKET_REASONS)[number])) fields.reason = ["Ese motivo no existe."];
     if (Object.keys(fields).length) return error(422, "validation_error", "Revisa los campos marcados.", { fields });
     const id = `BL-${String(1000 + Math.floor(Math.random() * 9000))}`;
     return HttpResponse.json({ id }, { status: 201 });
@@ -446,7 +446,7 @@ export const handlers = [
     await delay(LATENCY_MS);
     const body = (await request.json().catch(() => ({}))) as { provider?: string; credential?: string };
     const provider = AUTH_PROVIDERS.find((item) => item === body.provider);
-    if (!provider || !body.credential) return error(422, "validation_error", "Proveedor o credencial inválidos.");
+    if (!provider || !body.credential) return error(422, "validation_error", "Falta el proveedor o la credencial.");
     const account = allAccounts().find((item) => item.providers.includes(provider));
     if (!account) return error(401, "unauthorized", "Esa cuenta no está vinculada a ninguna barbería.");
     return openSession(account);
@@ -686,7 +686,7 @@ export const handlers = [
     await delay(LATENCY_MS);
     const account = requireAuth(request);
     if (!account) return error(401, "unauthorized", "Tu sesión expiró.");
-    if (account.user.role !== "admin") return error(403, "forbidden", "Solo un administrador puede eliminar personas.");
+    if (account.user.role !== "admin") return error(403, "forbidden", "Solo un administrador puede borrar personas.");
     const exists = db.users.some((item) => item.id === params.id);
     if (!exists) return error(404, "not_found", "Esa persona no existe.");
     db.users = db.users.filter((item) => item.id !== params.id);

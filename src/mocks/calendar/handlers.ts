@@ -260,7 +260,7 @@ function validateBlock(input: Record<string, unknown>) {
   const endTime = text(input.endTime);
   if (!barber) fields.barberId = ["Elige un barbero."];
   if (!BLOCK_CATEGORIES.includes(category)) fields.category = ["Elige una categoría."];
-  if (!BLOCK_REPEATS.includes(repeat)) fields.repeat = ["Repetición inválida."];
+  if (!BLOCK_REPEATS.includes(repeat)) fields.repeat = ["Esa repetición no existe."];
   if (!DAY_KEY.test(startDate)) fields.startDate = ["Elige la fecha de inicio."];
   if (!DAY_KEY.test(endDate) || endDate < startDate) fields.endDate = ["La fecha fin no puede ser anterior al inicio."];
   if (!CLOCK.test(startTime)) fields.startTime = ["Elige la hora de inicio."];
@@ -304,7 +304,7 @@ function validateAppointmentInput(body: DefaultBodyType) {
   if (!findBarber(barberId)) fields.barberId = ["Elige un barbero."];
   if (serviceIds.length === 0 || !serviceIds.every((id) => catalogServices().some((service) => service.id === id))) fields.serviceIds = ["Elige al menos un servicio."];
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(start)) fields.start = ["Elige fecha y hora."];
-  if (!REPEATS.includes(repeat)) fields.repeat = ["Repetición inválida."];
+  if (!REPEATS.includes(repeat)) fields.repeat = ["Esa repetición no existe."];
   return { fields, values: { clientId, barberId, start: start.slice(0, 16) + ":00", serviceIds, repeat, walkIn: input.walkIn === true, requestedBarberId: input.requestedBarberId === null ? null : text(input.requestedBarberId) || barberId, notes: text(input.notes) || null } };
 }
 
@@ -364,7 +364,7 @@ function planCheckout(request: Request, account: NonNullable<ReturnType<typeof r
   const own = barberOf(request);
   if (own && existing.barberId !== own) return forbidden("Solo cobras tus citas.");
   if (existing.status === "paid") return error(409, "conflict", "Esta cita ya está cobrada.");
-  if (existing.status === "cancelled" || existing.status === "no_show") return error(409, "conflict", "Una cita cancelada o a la que no asistió no se cobra.");
+  if (existing.status === "cancelled" || existing.status === "no_show") return error(409, "conflict", "Una cita cancelada o a la que no vino no se cobra.");
   const method = text(input.method) as MockPaymentMethod;
   if (!METHODS.includes(method)) return error(422, "validation", "Elige cómo paga el cliente.", { fields: { method: ["Elige un método de pago."] } });
   const serviceIds = Array.isArray(input.serviceIds) ? input.serviceIds.filter((id): id is string => typeof id === "string" && catalogServices().some((service) => service.id === id)) : existing.serviceIds;
@@ -485,7 +485,7 @@ export const calendarHandlers = [
     const url = new URL(request.url);
     const day = url.searchParams.get("date") ?? "";
     const branchId = url.searchParams.get("branchId") ?? "ma";
-    if (!DAY_KEY.test(day)) return error(422, "validation", "La fecha debe ser AAAA-MM-DD.", { fields: { date: ["Fecha inválida."] } });
+    if (!DAY_KEY.test(day)) return error(422, "validation", "La fecha debe ser AAAA-MM-DD.", { fields: { date: ["Escribe la fecha como AAAA-MM-DD."] } });
     // Un barbero recibe su columna: sus citas, sus bloqueos y su horario.
     const own = barberOf(request);
     const hours = Object.fromEntries(barbersIn(branchId).filter((barber) => !own || barber.id === own).map((barber) => [barber.id, hoursOn(db.team.members.find((member) => member.id === barber.id)!, day, branchId)]));
@@ -501,7 +501,7 @@ export const calendarHandlers = [
     const from = url.searchParams.get("from") ?? "";
     const to = url.searchParams.get("to") ?? "";
     const branchId = url.searchParams.get("branchId") ?? "ma";
-    if (!DAY_KEY.test(from) || !DAY_KEY.test(to)) return error(422, "validation", "Las fechas deben ser AAAA-MM-DD.", { fields: { from: ["Fecha inválida."], to: ["Fecha inválida."] } });
+    if (!DAY_KEY.test(from) || !DAY_KEY.test(to)) return error(422, "validation", "Las fechas deben ser AAAA-MM-DD.", { fields: { from: ["Escribe la fecha como AAAA-MM-DD."], to: ["Escribe la fecha como AAAA-MM-DD."] } });
     const start = new Date(`${from}T00:00:00`);
     const days = Math.round((new Date(`${to}T00:00:00`).getTime() - start.getTime()) / 86_400_000) + 1;
     if (days < 1 || days > MAX_RANGE_DAYS) return error(422, "validation", `El rango va de 1 a ${MAX_RANGE_DAYS} días.`, { fields: { to: ["Rango inválido."] } });
@@ -528,7 +528,7 @@ export const calendarHandlers = [
     const month = url.searchParams.get("month") ?? "";
     const branchId = url.searchParams.get("branchId") ?? "ma";
     const barberId = url.searchParams.get("barberId");
-    if (!MONTH_KEY.test(month)) return error(422, "validation", "El mes debe ser AAAA-MM.", { fields: { month: ["Mes inválido."] } });
+    if (!MONTH_KEY.test(month)) return error(422, "validation", "El mes debe ser AAAA-MM.", { fields: { month: ["Escribe el mes como AAAA-MM."] } });
     // Un barbero ve la ocupación de su columna, pida la que pida.
     const own = barberOf(request);
     const barberIds = own ? [own] : barberId ? [barberId] : barbersIn(branchId).map((barber) => barber.id);
@@ -622,7 +622,7 @@ export const calendarHandlers = [
     let next: MockAppointment = { ...existing };
 
     if (typeof input.status === "string") {
-      if (!STATUSES.includes(input.status as MockAppointmentStatus)) fields.status = ["Estado inválido."];
+      if (!STATUSES.includes(input.status as MockAppointmentStatus)) fields.status = ["Ese estado no existe."];
       else if (existing.status === "paid" && input.status !== "paid") fields.status = ["Una cita cobrada no cambia de estado."];
       // «Cobrada» solo la pone el cobro (`/checkout`), que guarda cuánto, cómo y quién: aquí quedaría sin pago.
       else if (input.status === "paid" && existing.status !== "paid") fields.status = ["Para cobrarla, usa el cobro."];
@@ -636,7 +636,7 @@ export const calendarHandlers = [
       if (input.barberReady) history.push(entry(actor, "barber_ready"));
     }
     if (typeof input.start === "string") {
-      if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(input.start)) fields.start = ["Fecha inválida."];
+      if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(input.start)) fields.start = ["Escribe la fecha y la hora como AAAA-MM-DDTHH:mm."];
       else {
         next = { ...next, start: input.start.slice(0, 16) + ":00" };
         history.push(entry(actor, `moved:${input.start.slice(0, 16)}`));

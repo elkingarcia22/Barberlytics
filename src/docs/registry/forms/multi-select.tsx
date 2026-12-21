@@ -63,7 +63,7 @@ export const multiSelectEntry = defineEntry({
   name: "MultiSelect",
   group: "forms",
   description:
-    "Un combobox controlado para elegir varias opciones, que muestra lo elegido como chips removibles dentro del trigger. Úsalo cuando el usuario necesita combinar etiquetas, áreas o habilidades sin abandonar el formulario.",
+    "Un combobox controlado para elegir varias opciones, que muestra lo elegido como chips removibles dentro del trigger. Úsalo cuando haga falta combinar etiquetas, áreas o habilidades sin abandonar el formulario.",
   importPath: 'import { MultiSelect } from "@/components/forms"',
   sourcePath: "src/components/forms/MultiSelect.tsx",
   status: "stable",

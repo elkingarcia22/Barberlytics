@@ -50,7 +50,7 @@ export function TabularFigures() {
 /* ── Largo de línea ────────────────────────────────────────────────────────────────────── */
 
 const PARAGRAPH =
-  "Si un cliente no confirma su cita dos horas antes, el sistema le manda un segundo recordatorio por SMS. Si tampoco responde, la cita queda marcada como en riesgo y el barbero lo ve en su agenda, para ofrecer el hueco a quien está en la lista de espera.";
+  "Si un cliente no confirma su cita dos horas antes, el sistema le manda un segundo recordatorio por SMS. Si tampoco responde, la cita queda marcada como en riesgo y el barbero lo ve en su agenda. Así puede ofrecer el hueco a quien está en la lista de espera.";
 
 /** Un párrafo que se estira y se mide: caracteres por línea con el ancho actual. */
 export function LineLength() {

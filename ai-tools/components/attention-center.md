@@ -2,7 +2,7 @@
 
 Lo que una pantalla tiene por atender, en un solo elemento. Cerrado dice cuántos temas y casos hay y cuál es lo más urgente; abierto, como acordeón, enseña los temas del más urgente al menos (cuatro y «ver más»). Cada tema abre un panel con navegación —sus casos y, si hace falta, el detalle de uno— y cada caso trae su acción principal o «Ver el caso». No filtra la lista: el panel es donde se atiende.
 
-Familia: Feedback · Doc: `/docs#/components/attention-center` · Fuente: `src/components/feedback/AttentionCenter.tsx`
+Familia: Avisos · Doc: `/docs#/components/attention-center` · Fuente: `src/components/feedback/AttentionCenter.tsx`
 
 ```ts
 import { AttentionCenter } from "@/components/feedback"
@@ -59,7 +59,7 @@ Con `defaultOpen` arranca desplegado. Los temas salen en el orden en que se pasa
 
 ### Un solo tema con su propia cifra
 
-Con un solo tema la frase «1 tema por atender» dice poco: `title` pone la de la pantalla (así lo hace Transacciones con las cuentas sin cobrar).
+Con un solo tema, la frase «1 tema por atender» dice poco. `title` pone la de la pantalla, como hace Transacciones con las cuentas sin cobrar.
 
 ```tsx
 <AttentionCenter title="4 cuentas de días anteriores sin cobrar ($ 182.000)" topics={[unpaid]} … />

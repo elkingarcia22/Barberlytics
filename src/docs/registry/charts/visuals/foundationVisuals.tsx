@@ -177,7 +177,7 @@ export const echartVisual: DocVisual = {
       { id: "empty", label: "Vacío", note: "empty: sin datos, el aviso en lugar de ejes sueltos.", render: () => <ThemedChart><Frame><EChart option={barsOption} height={160} empty /></Frame></ThemedChart> },
     ],
   },
-  inAction: { lead: "La misma semana de la sede en cinco formas: cambia la option, el tema no se toca.", hint: "Cambia la forma", render: () => <ShapeSwitcher /> },
+  inAction: { lead: "La misma semana de la sucursal en cinco formas: cambia la option, el tema no se toca.", hint: "Cambia la forma", render: () => <ShapeSwitcher /> },
   rules: [
     {
       title: "El color dice algo o no se usa",
@@ -252,7 +252,7 @@ export const chartShellVisual: DocVisual = {
     {
       title: "El error dice qué hacer",
       bad: { note: "«Error» a secas: ni qué falló ni qué hacer ahora.", render: () => <RuleCanvas><ChartShell ariaLabel="Citas por día" option={barsOption} height={140} error="Error" /></RuleCanvas> },
-      good: { note: "Qué no llegó y que se puede reintentar.", render: () => <RuleCanvas><ChartShell ariaLabel="Citas por día" option={barsOption} height={140} error={ERROR_REPORTES} /></RuleCanvas> },
+      good: { note: "Qué no llegó y que se puede intentar de nuevo.", render: () => <RuleCanvas><ChartShell ariaLabel="Citas por día" option={barsOption} height={140} error={ERROR_REPORTES} /></RuleCanvas> },
     },
     {
       title: "Sin caja propia",
@@ -263,7 +263,7 @@ export const chartShellVisual: DocVisual = {
   checks: [
     { id: "label", title: "ariaLabel propio", detail: "Por defecto dice «Gráfico»: nómbralo con lo que muestra.", code: 'ariaLabel="Citas por día"' },
     { id: "summary", title: "Los datos en texto", detail: "summary lleva la lista de valores para quien no ve el canvas.", code: "summary={<ul>…</ul>}" },
-    { id: "error", title: "El error dice qué hacer", detail: "Un mensaje que explique y, si se puede, cómo reintentar.", code: 'error="No se pudo traer el reporte. Reintenta en un momento."' },
+    { id: "error", title: "El error dice qué hacer", detail: "Un mensaje que explique y, si se puede, cómo intentarlo de nuevo.", code: 'error="No se pudo traer el reporte. Inténtalo de nuevo en un momento."' },
     { id: "frame", title: "Sin caja propia", detail: "ChartShell no pinta tarjeta: si necesitas título, ChartCard; no le pongas un borde a mano.", code: "<ChartCard title=\"…\">" },
   ],
   history: [MOLD_HISTORY, { date: "22 sep 2026", title: "Hijos y pie", body: "Acepta children en vez de option y un footer bajo el lienzo." }, { date: "20 sep 2026", title: "Nace ChartShell", body: "Lienzo, estados y a11y comunes a todas las gráficas." }],
@@ -318,7 +318,7 @@ export const chartCardVisual: DocVisual = {
     lead: "Lo que lleva la cabecera, de menos a más. Toca una.",
     items: [
       { id: "title", label: "Solo título", note: "title es obligatorio: también nombra el lienzo.", code: '<ChartCard title="Citas por día" option={option} />', render: () => <ThemedChart><Stage><ChartCard title="Citas por día" option={barsOption} height={300} /></Stage></ThemedChart> },
-      { id: "meta", label: "Con antetítulo", note: "meta encima: la sede o el periodo, en versalitas.", code: '<ChartCard meta="Sede Centro" title="Citas por día" />', render: () => <ThemedChart><Stage><ChartCard meta="Sede Centro" title="Citas por día" option={barsOption} height={300} /></Stage></ThemedChart> },
+      { id: "meta", label: "Con antetítulo", note: "meta encima: la sucursal o el periodo, en versalitas.", code: '<ChartCard meta="Sucursal Centro" title="Citas por día" />', render: () => <ThemedChart><Stage><ChartCard meta="Sucursal Centro" title="Citas por día" option={barsOption} height={300} /></Stage></ThemedChart> },
       { id: "actions", label: "Con acciones", note: "actions a la derecha: descargar, abrir el detalle.", code: "<ChartCard actions={<Button size=\"icon-sm\" aria-label=\"Descargar\">…</Button>} />", render: () => <ThemedChart><Stage><ChartCard title="Citas por día" actions={DOWNLOAD} option={barsOption} height={300} /></Stage></ThemedChart> },
       { id: "children", label: "Con hijos", note: "children para una pieza en HTML con la misma cabecera.", code: '<ChartCard title="Meta de la semana"><MiBarra /></ChartCard>', render: () => <Stage className="w-[420px]"><ChartCard title="Meta de la semana" height={50}><GoalBar /></ChartCard></Stage> },
     ],

@@ -61,7 +61,7 @@ export const skeletonEntry = defineEntry({
   name: "Skeleton",
   group: "ui",
   description:
-    "Marcador de posición que ocupa el sitio del contenido mientras llega, con un barrido de luz compartido por toda la pantalla. Hay un kit con la silueta de cada pieza (cifras, gráficas, tablas, listas, cajones, fichas y páginas) y las piezas del sistema lo traen con `loading`.",
+    "Marcador de posición que ocupa el sitio del contenido mientras llega, con un barrido de luz compartido por toda la pantalla. Hay un kit con la silueta de cada pieza (cifras, gráficas, tablas, listas, cajones, fichas y páginas). Las piezas del sistema lo traen con `loading`.",
   importPath: 'import { Skeleton } from "@/components/ui/skeleton"',
   sourcePath: "src/components/ui/skeleton.tsx",
   status: "stable",
@@ -187,7 +187,7 @@ export const skeletonEntry = defineEntry({
   guidelines: {
     do: [
       "Toda espera de datos lleva skeleton con la silueta de lo que viene: `QueryBoundary skeleton=…` o el `loading` de la pieza.",
-      "Si la pieza ya sabe su título (una tarjeta de cifra, una lista, un cajón), deja el título y pon skeleton solo en el dato: `loading`.",
+      "Si la pieza ya sabe su título (una tarjeta de cifra, una lista, un cajón), deja el título. Pon skeleton solo en el dato: `loading`.",
       "Una pantalla con varias consultas carga por partes: cada tarjeta, gráfica o tabla con su propio skeleton, no un skeleton de toda la página.",
       "Compón con el kit antes de escribir bloques a mano; si falta una silueta, añádela al kit.",
     ],

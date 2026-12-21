@@ -135,7 +135,7 @@ setSavedAt(new Date().toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-
     { name: "className", type: "string", description: "Clases extra para el contenedor." },
   ],
   guidelines: {
-    do: ["Colócalo cerca de lo que se guarda: en la cabecera del formulario o del editor.", "Pasa `timestamp` ya formateado en el idioma del usuario.", "Mantén el estado `saved` visible; no lo escondas al segundo."],
+    do: ["Colócalo cerca de lo que se guarda: en la cabecera del formulario o del editor.", "Pasa `timestamp` ya formateado en el idioma de quien lo lee.", "Mantén el estado `saved` visible; no lo escondas al segundo."],
     dont: ["No lo uses como confirmación de acciones explícitas (para eso está el toast).", "No muestres `error` sin ofrecer una vía de reintento cerca."],
   },
   related: ["badge", "sonner", "input"],

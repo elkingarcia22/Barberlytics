@@ -75,7 +75,7 @@ Por defecto el icono es decorativo (`aria-hidden`). Si transmite significado por
 
 ### Nombre desconocido
 
-Un nombre que no esté en el registro cae en `IconFallback` (triángulo de alerta), para que se note en revisión en vez de dejar un hueco. TypeScript lo impide en tiempo de compilación.
+Un nombre que no esté en el registro cae en `IconFallback`, un triángulo de alerta. Así se nota en revisión en vez de dejar un hueco. TypeScript lo impide en tiempo de compilación.
 
 ```tsx
 // @ts-expect-error: "rocket" no existe en IconName

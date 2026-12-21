@@ -18,7 +18,7 @@ export const filterTilesEntry = defineEntry({
       hint: { type: "boolean", label: "Con contexto", default: true },
       loading: { type: "boolean", label: "Cargando", default: false },
     },
-    render: ({ count, hint, loading }) => <FilterTiles title="Categorías" label="Filtrar el catálogo por categoría" hint={hint ? "Todo lo que se vende en la sede" : undefined} items={CATEGORIES.slice(0, count)} value="todas" onChange={() => undefined} loading={loading} />,
+    render: ({ count, hint, loading }) => <FilterTiles title="Categorías" label="Filtrar el catálogo por categoría" hint={hint ? "Todo lo que se vende en la sucursal" : undefined} items={CATEGORIES.slice(0, count)} value="todas" onChange={() => undefined} loading={loading} />,
     code: ({ count, hint, loading }) => `<FilterTiles
   title="Categorías"
   label="Filtrar el catálogo por categoría"${hint ? '\n  hint="Todo lo que se vende en la sede"' : ""}${loading ? "\n  loading" : ""}

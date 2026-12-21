@@ -30,7 +30,7 @@ Trampas:
 
 ## Guías
 
-- Sí: Úsalo donde el estado cambia delante del usuario: envíos, sincronizaciones, procesos.
+- Sí: Úsalo donde el estado cambia a la vista: envíos, sincronizaciones, procesos.
 - Sí: Pasa `labels` con el vocabulario del dominio (Enviada, Rechazada…).
 - No: No cambies el estado en cada render; la animación se dispara con cada cambio de `state`.
 

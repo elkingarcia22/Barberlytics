@@ -1,6 +1,6 @@
 # AIButton
 
-El botón que dispara una acción de IA. Envuelve a Button con forma de píldora, la chispa como icono por defecto, el degradado de IA en la variante primaria y un estado de carga con texto propio.
+El botón que dispara una acción de IA. Envuelve a Button con forma de píldora y la chispa como icono por defecto. Lleva el degradado de IA en la variante primaria y un estado de carga con texto propio.
 
 Familia: IA · Doc: `/docs#/components/ai-button` · Fuente: `src/components/ai-interaction/AIButton.tsx`
 
@@ -28,7 +28,7 @@ import { AIButton } from "@/components/ai-interaction"
 ## Guías
 
 - Sí: Úsalo solo para acciones que invocan a la IA: generar, resumir, sugerir.
-- Sí: Añade `helperText` cuando el usuario necesite saber qué datos usará la IA.
+- Sí: Añade `helperText` cuando haga falta saber qué datos usará la IA.
 - Sí: Refleja el proceso con `loading` en vez de deshabilitar sin explicación.
 - No: No lo uses para acciones normales: el degradado de IA está reservado para superficies de IA.
 - No: No pongas más de un AIButton primario por vista.

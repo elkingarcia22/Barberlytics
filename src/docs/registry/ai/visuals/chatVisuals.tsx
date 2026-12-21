@@ -161,7 +161,7 @@ const SHORT = "Camilo tiene **6 huecos** el viernes entre las 3 y las 7 de la ta
 const AS_DOCUMENT = msg({
   id: "doc",
   role: "agent",
-  text: "Informe de ocupación:\n\n- Mateo: 94 %, 32 citas, 2 huecos\n- Daniela: 85 %, 29 citas, 4 huecos\n- Camilo: 66 %, 22 citas, 6 huecos\n- Total: 82 %, 83 citas\n- Semana pasada: 76 %\n- Diferencia: +6 puntos",
+  text: "Informe de ocupación:\n\n- Mateo: 94 %, 32 citas, 2 huecos.\n- Daniela: 85 %, 29 citas, 4 huecos.\n- Camilo: 66 %, 22 citas, 6 huecos.\n- Total: 82 %, 83 citas.\n- Semana pasada: 76 %.\n- Diferencia: +6 puntos.",
 });
 const AS_MESSAGE = msg({ id: "msg", role: "agent", text: "Vas en **82 %**, seis puntos más que la semana pasada. Camilo tiene **6 huecos**.", card: ANSWER.card });
 const NO_SOURCES = msg({ id: "nosrc", role: "agent", text: SHORT });

@@ -34,7 +34,7 @@ export const rowActionsMenuEntry = defineEntry({
   name: "RowActionsMenu",
   group: "data-display",
   description:
-    "El botón de acciones de una fila: lo que se puede hacer con ese registro sin pasar por marcarlo. Va en la columna «Acciones» de toda tabla de DataListBlock con acciones de registro, con casillas o sin ellas: el «⋮» si hay varias acciones, la acción misma si es una sola.",
+    "El botón de acciones de una fila: lo que se puede hacer con ese registro sin pasar por marcarlo. Va en la columna «Acciones» de toda tabla de DataListBlock con acciones de registro, con casillas o sin ellas. Es el «⋮» si hay varias acciones, o la acción misma si es una sola.",
   importPath: 'import { RowActionsMenu } from "@/components/data-display"',
   sourcePath: "src/components/data-display/RowActionsMenu.tsx",
   status: "stable",
@@ -50,7 +50,7 @@ export const rowActionsMenuEntry = defineEntry({
           bloqueada
             ? ACTIONS.map((action) =>
                 action.id === "delete"
-                  ? { ...action, blockedReason: "Un proceso en curso no se puede eliminar." }
+                  ? { ...action, blockedReason: "Un proceso en curso no se puede borrar." }
                   : action
               )
             : ACTIONS
@@ -63,7 +63,7 @@ export const rowActionsMenuEntry = defineEntry({
     { id: "edit", label: "Editar", icon: <Pencil /> },
     { id: "duplicate", label: "Duplicar", icon: <Copy /> },${
       bloqueada
-        ? '\n    { id: "delete", label: "Eliminar", icon: <Trash2 />, tone: "danger",\n      blockedReason: "Un proceso en curso no se puede eliminar." },'
+        ? '\n    { id: "delete", label: "Eliminar", icon: <Trash2 />, tone: "danger",\n      blockedReason: "Un proceso en curso no se puede borrar." },'
         : '\n    { id: "delete", label: "Eliminar", icon: <Trash2 />, tone: "danger" },'
     }
   ]}
@@ -74,7 +74,7 @@ export const rowActionsMenuEntry = defineEntry({
       id: "basic",
       title: "Una fila, sus acciones",
       description:
-        "El botón nombra la fila que opera —«Acciones de Plan trimestral 2026»— en vez de ser un «⋮» anónimo repetido en cada línea, que con un lector de pantalla no dice nada.",
+        "El botón nombra la fila que opera: «Acciones de Plan trimestral 2026». Un «⋮» anónimo repetido en cada línea no le dice nada a un lector de pantalla.",
       layout: "stretch",
       code: `<RowActionsMenu rowLabel={row.name} actions={acciones} />`,
       render: () => <RowsDemo />,
@@ -86,12 +86,12 @@ export const rowActionsMenuEntry = defineEntry({
         "Con `blockedReason` la acción se queda a la vista y apagada, con el motivo en el título. Esconderla deja preguntándose si existe; explicarla contesta.",
       layout: "stretch",
       code: `{ id: "delete", label: "Eliminar", tone: "danger",
-  blockedReason: "Un proceso en curso no se puede eliminar." }`,
+  blockedReason: "Un proceso en curso no se puede borrar." }`,
       render: () => (
         <RowsDemo
           actions={ACTIONS.map((action) =>
             action.id === "delete"
-              ? { ...action, blockedReason: "Un proceso en curso no se puede eliminar." }
+              ? { ...action, blockedReason: "Un proceso en curso no se puede borrar." }
               : action
           )}
         />

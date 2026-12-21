@@ -1,6 +1,6 @@
 # ActionFooter (beta)
 
-El pie de un caso con varias salidas: la recomendada es el botón principal, caben una o dos más y lo demás va en «⋮», con lo que no se deshace al final y en rojo. ActionMenu es solo el «⋮».
+El pie de un caso con varias salidas. La recomendada es el botón principal, caben una o dos más y lo demás va en «⋮». Lo que no se deshace va al final y en rojo. ActionMenu es solo el «⋮».
 
 Familia: Bloques · Doc: `/docs#/components/action-footer` · Fuente: `src/components/blocks/ActionFooter.tsx`
 

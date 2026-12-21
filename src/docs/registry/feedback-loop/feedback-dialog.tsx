@@ -21,7 +21,7 @@ function DialogDemo({ context, withSections }: { context: string; withSections: 
   return (
     <>
       <Button variant="outline" onClick={() => setOpen(true)}>
-        Enviar feedback
+        Enviar comentario
       </Button>
       <FeedbackDialog open={open} onOpenChange={setOpen} sections={withSections ? SECTIONS : undefined} context={context || undefined} onSubmit={fakeSubmit} />
     </>
@@ -33,7 +33,7 @@ export const feedbackDialogEntry = defineEntry({
   name: "FeedbackDialog",
   group: "feedback-loop",
   description:
-    "El único diálogo donde se deja feedback, lo abra el menú lateral o el botón de una campaña: tipo (mejora, error o idea), comentario y, si ayuda, lo que se ve —un recorte de la pantalla, un video de hasta un minuto o imágenes subidas—. Mientras se captura o se graba se aparta para dejar ver la página y vuelve con el adjunto puesto. Conserva todo si el envío falla y, al acertar, agradece y deja escribir otro.",
+    "El único diálogo donde se dejan comentarios, lo abra el menú lateral o el botón de una campaña. Pide tipo (mejora, error o idea) y comentario. Si ayuda, suma lo que se ve: un recorte de la pantalla, un video de hasta un minuto o imágenes subidas. Mientras se captura o se graba se aparta para dejar ver la página y vuelve con el adjunto puesto. Conserva todo si el envío falla y, al acertar, agradece y deja escribir otro.",
   importPath: 'import { FeedbackDialog } from "@/components/feedback-loop"',
   sourcePath: "src/components/feedback-loop/FeedbackDialog.tsx",
   status: "beta",

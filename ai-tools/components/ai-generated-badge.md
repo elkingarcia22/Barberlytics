@@ -17,7 +17,7 @@ import { AiGeneratedBadge } from "@/components/ai-interaction"
 ## Guías
 
 - Sí: Colócala junto al rótulo de la pieza, no junto al título.
-- Sí: Úsala en todo contenido que redactó la IA y el usuario aún puede revisar.
+- Sí: Úsala en todo contenido que redactó la IA y que aún se puede revisar.
 - Sí: Deja que el tooltip diga la palabra: la chispa sola ya es la marca.
 - No: No la conviertas en botón ni la uses como estado de carga.
 - No: No la retires cuando el usuario edita el texto: sigue indicando su origen.

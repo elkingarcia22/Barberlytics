@@ -26,7 +26,7 @@ type ClientInput = z.infer<typeof clientSchema>;
 const EMAIL_TAKEN = new ApiError({
   status: 422,
   code: "validation",
-  message: "Datos inválidos",
+  message: "Revisa los campos marcados",
   details: { fields: { email: ["Ese correo ya es de otro cliente."] } },
 });
 
@@ -317,7 +317,7 @@ function BarberServices({ failing }: { failing: boolean }) {
 export const multiSelectRecipe: DocRecipe = {
   id: "borrador",
   title: "Elegir, guardar o descartar",
-  description: "Cambia los servicios: aparecen «Guardar» y «Descartar». Si falla, tu elección se queda para reintentar.",
+  description: "Cambia los servicios: aparecen «Guardar» y «Descartar». Si falla, tu elección se queda para intentarlo de nuevo.",
   points: [
     "Lo guardado y lo que se está editando son dos estados: descartar es volver al primero.",
     "`saved` solo cambia en `onSuccess`, así que el botón no se apaga si el guardado falló.",

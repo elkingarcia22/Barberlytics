@@ -126,7 +126,7 @@ const activeCompany = COMPANIES.find((c) => c.id === activeId)!;
       id: "default",
       title: "Menú y cambio de empresa",
       description:
-        "Abre el menú y pasa por «Cambiar de empresa»: el submenú sale al lado, marca la activa con un check y muestra plan y personas de cada una. Elegir otra dispara `onSelectCompany` y cierra todo.",
+        "Abre el menú y pasa por «Cambiar de empresa»: el submenú sale al lado y marca la activa con un check. Muestra el plan y las personas de cada una. Elegir otra dispara `onSelectCompany` y cierra todo.",
       code: `const [activeId, setActiveId] = React.useState(COMPANIES[0].id);
 const activeCompany = COMPANIES.find((c) => c.id === activeId) ?? COMPANIES[0];
 
@@ -209,7 +209,7 @@ const activeCompany = COMPANIES.find((c) => c.id === activeId) ?? COMPANIES[0];
     { name: "activeCompany", type: "Company", description: "El espacio mostrado en el disparador y en la cabecera del menú. `licenses` y `credits` son pares `[usado, total]` opcionales; `meta` es la línea que se lee bajo el nombre." },
     { name: "onSelectCompany", type: "(id: string) => void", description: "Al elegir otra empresa en el submenú." },
     { name: "links", type: "readonly string[]", description: "Etiquetas de los enlaces de administración, entre el consumo y el cambio de empresa." },
-    { name: "linkIcons", type: "readonly React.ComponentType<{ className?: string }>[]", description: "Iconos opcionales para `links`, en el mismo orden." },
+    { name: "linkIcons", type: "readonly React.ComponentType<{ className?: string }>[]", description: "Iconos opcionales para `enlaces`, en el mismo orden." },
     { name: "placement", type: '"sidebar" | "header"', default: '"sidebar"', description: "Dónde vive el disparador: la fila ancha del sidebar o el chip compacto de la cabecera de la aplicación." },
     { name: "labels", type: "ShellWorkspaceLabels", default: "Empresa", description: "Cómo se lee el espacio: `entity`, `change` y `list`." },
     { name: "showUsage", type: "boolean", default: "true", description: "Los anillos de licencias y créditos. Apagado (o sin esos datos en la empresa), el menú es identidad y cambio." },

@@ -22,7 +22,7 @@ function PlaygroundDemo({ variant, typed, secondary }: { variant: Variant; typed
         onOpenChange={setOpen}
         trigger={<Button variant={isDestructive ? "destructive" : "default"}>{isDestructive ? "Eliminar registro" : "Publicar cambios"}</Button>}
         variant={variant}
-        title={isDestructive ? "¿Eliminar el registro?" : "¿Publicar los cambios?"}
+        title={isDestructive ? "¿Borrar el registro?" : "¿Publicar los cambios?"}
         description={isDestructive ? "Se borrará de forma permanente y no podrá recuperarse." : "Los colaboradores verán la nueva versión de inmediato."}
         confirmLabel={isDestructive ? "Eliminar" : "Publicar"}
         confirmationText={typed ? "ELIMINAR" : undefined}
@@ -111,7 +111,7 @@ export const confirmDialogEntry = defineEntry({
   name: "ConfirmDialog",
   group: "overlays",
   description:
-    "El diálogo de confirmación del sistema sobre `AlertDialog`: título, aviso, cancelar y confirmar, con variante destructiva, estado de carga, un tercer botón opcional y una confirmación escrita para acciones irreversibles. En modo controlado no se cierra solo: el consumidor pone `open` en false cuando la operación termina.",
+    "El diálogo de confirmación del sistema sobre `AlertDialog`: título, aviso, cancelar y confirmar, con variante destructiva y estado de carga. Suma un tercer botón opcional y una confirmación escrita para acciones irreversibles. En modo controlado no se cierra solo: la pantalla que lo usa pone `open` en false cuando la operación termina.",
   importPath: 'import { ConfirmDialog } from "@/components/overlays"',
   sourcePath: "src/components/overlays/ConfirmDialog.tsx",
   status: "stable",
@@ -130,7 +130,7 @@ export const confirmDialogEntry = defineEntry({
         "onOpenChange={setOpen}",
         `trigger={<Button${isDestructive ? ' variant="destructive"' : ""}>${isDestructive ? "Eliminar registro" : "Publicar cambios"}</Button>}`,
         variant !== "default" ? `variant="${variant}"` : "",
-        `title="${isDestructive ? "¿Eliminar el registro?" : "¿Publicar los cambios?"}"`,
+        `title="${isDestructive ? "¿Borrar el registro?" : "¿Publicar los cambios?"}"`,
         `description="${isDestructive ? "Se borrará de forma permanente." : "Los colaboradores verán la nueva versión."}"`,
         `confirmLabel="${isDestructive ? "Eliminar" : "Publicar"}"`,
         typed ? 'confirmationText="ELIMINAR"' : "",
@@ -228,7 +228,7 @@ const [loading, setLoading] = React.useState(false);
     pitfalls: ["En modo controlado no se cierra solo: pon `open` en false cuando la operación termine."],
   },
   guidelines: {
-    do: ["Nombra la acción en el botón («Eliminar», «Archivar»), nunca «Aceptar».", "Usa `confirmationText` solo para borrados irreversibles con nombre propio."],
+    do: ["Nombra la acción en el botón («Borrar», «Archivar»), nunca «Aceptar».", "Usa `confirmationText` solo para borrados irreversibles con nombre propio."],
   },
   visual: confirmDialogVisual,
   related: ["alert-dialog", "modal-shell", "drawer-shell", "button"],

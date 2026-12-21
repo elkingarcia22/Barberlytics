@@ -44,7 +44,7 @@ const RULES: readonly DosCase[] = [
       ),
       note: "Guardar no es cortar. Con tijeras en todos los botones dejan de avisar algo.",
     },
-    good: { node: <Slot label="10:30 · Agendar" className="border-primary/40 bg-primary/5 text-primary" />, note: "Un espacio libre de la agenda: las tijeras dicen que ahí se toma." },
+    good: { node: <Slot label="10:30 · Agendar" className="border-primary/40 bg-primary/5 text-primary" />, note: "Un hueco de la agenda: las tijeras dicen que ahí se toma." },
   },
   {
     title: "La mano abierta no miente",
@@ -65,7 +65,7 @@ const DOES = [
   "Si un botón cubre una tarjeta, ponle `cursor-inherit` para que no tape el puntero de la tarjeta.",
 ];
 const DONTS = [
-  "No cambies la mano de los botones: guardar, cobrar y eliminar van con la de siempre.",
+  "No cambies la mano de los botones: guardar, cobrar y borrar van con la de siempre.",
   "No escondas el puntero con `cursor-none` en una pantalla de trabajo.",
   "No uses el puntero para decir «cargando»: para eso están el skeleton y el estado del botón.",
   "No pegues un `url(...)` en una pantalla: un puntero nuevo entra en `src/themes/cursors.ts`.",

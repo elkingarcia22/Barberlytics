@@ -40,7 +40,7 @@ export const avatarEntry = defineEntry({
   name: "Avatar",
   group: "ui",
   description:
-    "Imagen circular que representa a una persona o equipo, con iniciales de respaldo mientras carga o si la imagen falla. Úsalo en listas de usuarios, comentarios, asignaciones y cabeceras de perfil.",
+    "Imagen circular que representa a una persona o equipo, con iniciales de respaldo mientras carga o si la imagen falla. Úsalo en listas de clientes o del equipo, comentarios, asignaciones y cabeceras de perfil.",
   importPath: 'import { Avatar, AvatarImage, AvatarFallback, AvatarBadge, AvatarGroup, AvatarGroupCount } from "@/components/ui/avatar"',
   sourcePath: "src/components/ui/avatar.tsx",
   status: "stable",
@@ -175,7 +175,7 @@ export const avatarEntry = defineEntry({
   ],
   props: [
     { name: "size", type: '"sm" | "default" | "lg"', default: '"default"', description: "24, 32 o 40px. Badge y contador del grupo se ajustan al tamaño." },
-    { name: "AvatarImage.src / alt", type: "string", description: "Imagen del usuario. Mientras carga o si falla, se muestra el fallback." },
+    { name: "AvatarImage.src / alt", type: "string", description: "Foto de la persona. Mientras carga o si falla, se muestra el fallback." },
     { name: "AvatarFallback.delayMs", type: "number", description: "Retrasa el fallback para evitar parpadeos con imágenes rápidas." },
     { name: "AvatarBadge", type: 'React.ComponentProps<"span">', description: "Punto de estado en la esquina inferior derecha; el color va en `className`." },
     { name: "AvatarGroup", type: 'React.ComponentProps<"div">', description: "Solapa los avatares hijos con un anillo del color de fondo." },

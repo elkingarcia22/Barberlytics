@@ -399,7 +399,7 @@ export function AppLayout() {
       // El vapor de fondo de cada pantalla (y con él, el vidrio de sus superficies).
       backdrop: APP_BACKDROP,
       onOpenHelp: openHelp,
-      // «Enviar feedback» del menú abre el mismo diálogo que el botón de la
+      // «Enviar comentario» del menú abre el mismo diálogo que el botón de la
       // campaña; sin campaña activa no hay a dónde enviar y decide el shell.
       onOpenFeedback: ACTIVE_FEEDBACK_CAMPAIGN ? () => setIsFeedbackOpen(true) : undefined,
       // El chat en pantalla completa y su historial.
@@ -488,7 +488,7 @@ export function AppLayout() {
           subtitle={chatFrom === "agent" ? (agentFocusValue?.title ?? (agentContext ? t(agentContext.labelKey) : t("agent.subtitle"))) : t("help.title")}
         />
         <HelpGuidesDrawer open={isGuidesOpen} onOpenChange={setIsGuidesOpen} />
-        {/* El feedback: un solo diálogo, que abre «Enviar feedback» del menú y,
+        {/* El feedback: un solo diálogo, que abre «Enviar comentario» del menú y,
             con la campaña a la vista, también su recorrido y su botón flotante. */}
         {/* Lo sensible pide el código otra vez: el diálogo vive aquí y lo abre el cliente de la API. */}
         <StepUpHost />

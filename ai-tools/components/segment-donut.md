@@ -1,6 +1,6 @@
 # SegmentDonut (beta)
 
-Un anillo partido en porciones con el color que diga quien lo usa, en SVG: sigue al tema y admite `color-mix` y la escala dorada (`goldCss`), que el canvas de CompositionDonut no entiende. Es la parte visual de un reparto cuya leyenda pone la pantalla: comparten la porción destacada (`focusId`) y el centro lleva lo que se le pase.
+Un anillo en SVG partido en porciones, con el color que diga quien lo usa. Sigue al tema y admite `color-mix` y la escala dorada (`goldCss`), que el canvas de CompositionDonut no entiende. Es la parte visual de un reparto cuya leyenda pone la pantalla. Comparten la porción destacada (`focusId`) y el centro lleva lo que se le pase.
 
 Familia: Gráficos · Doc: `/docs#/components/segment-donut` · Fuente: `src/components/charts/SegmentDonut.tsx`
 

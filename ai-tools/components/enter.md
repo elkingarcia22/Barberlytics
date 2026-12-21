@@ -1,6 +1,6 @@
 # Enter
 
-Entrada de los bloques de portada. A diferencia de Reveal, no espera a un IntersectionObserver: la animación es de CSS, arranca sola y termina en su estado visible, así que el contenido sobre el pliegue se pinta aunque el JavaScript llegue tarde o no llegue.
+Entrada de los bloques de portada. A diferencia de Reveal, no espera a un IntersectionObserver: la animación es de CSS, arranca sola y termina en su estado visible. Así el contenido sobre el pliegue se pinta aunque el JavaScript llegue tarde o no llegue.
 
 Familia: Atmósfera y marca · Doc: `/docs#/components/enter` · Fuente: `src/components/atmosphere/Enter.tsx`
 

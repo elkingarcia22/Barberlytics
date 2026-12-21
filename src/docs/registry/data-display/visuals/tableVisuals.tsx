@@ -1051,7 +1051,7 @@ export const tableConfigVisual: DocVisual = {
     ],
   },
   inAction: {
-    lead: "La clientela de la sede: oculta «Visitas», muestra «Ritmo» y arrastra «Barbero» al principio. Se recuerda al volver.",
+    lead: "La clientela de la sucursal: oculta «Visitas», muestra «Ritmo» y arrastra «Barbero» al principio. Se recuerda al volver.",
     hint: "Abre «Configurar»",
     render: () => (
       <div className="w-full max-w-3xl">

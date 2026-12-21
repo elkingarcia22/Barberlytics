@@ -335,7 +335,7 @@ export const emptyStateVisual: DocVisual = {
     {
       title: "No es un error",
       bad: { note: "Un fallo de carga pintado como vacío: se cree que no hay citas.", render: () => <EmptyState className="w-[280px] p-4" icon="calendar" title="No hay citas" description="No se pudo cargar la agenda." /> },
-      good: { note: "Si falló, Alert con el motivo y cómo reintentar.", render: () => <Alert variant="destructive" className="w-[280px]"><ThemaIcon name="error" /><AlertTitle>No se pudo cargar la agenda</AlertTitle><AlertDescription>Sin conexión con la Sede Centro. Reintenta en un momento.</AlertDescription></Alert> },
+      good: { note: "Si falló, Alert con el motivo y cómo intentarlo de nuevo.", render: () => <Alert variant="destructive" className="w-[280px]"><ThemaIcon name="error" /><AlertTitle>No se pudo cargar la agenda</AlertTitle><AlertDescription>Sin conexión con la sucursal Centro. Inténtalo de nuevo en un momento.</AlertDescription></Alert> },
     },
   ],
   checks: [
@@ -399,7 +399,7 @@ export const emptyStateActionButtonVisual: DocVisual = {
   },
   inAction: {
     lead: "Un catálogo vacío con dos caminos del mismo peso.",
-    render: () => <EmptyState className="w-full max-w-md" icon="scissors" title="Aún no hay servicios" description="Crea el primero o importa el catálogo de otra sede." action={PAIR} />,
+    render: () => <EmptyState className="w-full max-w-md" icon="scissors" title="Aún no hay servicios" description="Crea el primero o importa el catálogo de otra sucursal." action={PAIR} />,
   },
   rules: [
     {

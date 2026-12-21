@@ -19,7 +19,7 @@ import { CommentLayer } from "@/components/comments"
 ## Guías
 
 - Sí: Envuelve el contenedor principal de la vista o marco de trabajo que se desea revisar.
-- Sí: Asegúrate de que el contenedor tenga dimensiones definidas relativas para calcular correctamente los porcentajes.
+- Sí: Da al contenedor un tamaño definido: los porcentajes se calculan sobre él.
 - No: No bloquees eventos de puntero esenciales si la persona está en modo navegar ('browse').
 
 Relacionados: comments-panel, comments-toggle

@@ -13,7 +13,7 @@ import { ChatActionCard } from "@/components/chat"
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `action` | `ChatAction` |  | title, rows ({ label, before?, after }), warnings?, status (proposed, applying, applied, discarded, undoing, undone, failed), undo?, href? y error?. |
-| `onApply` | `() => void` |  | Aplicar (o reintentar si falló). Sin esto, la tarjeta solo muestra la propuesta. |
+| `onApply` | `() => void` |  | Aplicar (o intentar de nuevo si falló). Sin esto, la tarjeta solo muestra la propuesta. |
 | `onUndo` | `() => void` |  | Deshacer; sale cuando está aplicada y trae `undo`. |
 | `onDiscard` | `() => void` |  | Descartar la propuesta. |
 | `onNavigate` | `(href: string) => void` |  | El enlace «Ver» al resultado, si trae `href`. |

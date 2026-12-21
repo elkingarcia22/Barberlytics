@@ -367,7 +367,7 @@ const EVENT_CALENDAR_RULES: DocRuleCase[] = [
   {
     title: "La jornada real",
     bad: { note: "De 7 a 18: horas vacías arriba y abajo, y los eventos se pierden.", render: () => <RuleCalendar dayStart={7} dayEnd={18} scale={0.42} /> },
-    good: { note: "dayStart y dayEnd a las horas de la sede.", render: () => <RuleCalendar /> },
+    good: { note: "dayStart y dayEnd a las horas de la sucursal.", render: () => <RuleCalendar /> },
   },
   {
     title: "El título dice qué es",
@@ -420,7 +420,7 @@ export const eventCalendarVisual: DocVisual = {
   checks: [
     { id: "now", title: "now fijo en doc y pruebas", detail: "Sin él la línea y el «hoy» cambian cada día.", code: "now={new Date(2026, 8, 25, 11, 20)}" },
     { id: "tone", title: "El tono no es lo único", detail: "El título dice qué es; el color lo refuerza.", code: 'title="Vence el arriendo" tone="negative"' },
-    { id: "hours", title: "Jornada real", detail: "dayStart y dayEnd a las horas de la sede.", code: "dayStart={8} dayEnd={20}" },
+    { id: "hours", title: "Jornada real", detail: "dayStart y dayEnd a las horas de la sucursal.", code: "dayStart={8} dayEnd={20}" },
     { id: "slot", title: "Crear desde el hueco", detail: "Con onSlotClick el hueco vacío es el sitio natural para empezar.", code: "onSlotClick={(fecha) => crear(fecha)}" },
     { id: "end", title: "end después de start", detail: "Si no, el bloque se asume de una hora.", code: "end={at(25, 9, 30)}" },
   ],

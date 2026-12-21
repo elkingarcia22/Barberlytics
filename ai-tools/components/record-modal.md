@@ -16,7 +16,7 @@ import { RecordModal } from "@/components/overlays"
 | `openId / onOpenChange` | `string \| null / (id: string \| null) => void` |  | El registro abierto; `null` cierra. Guárdalo en la URL (p. ej. `?ver=`) para que el enlace abra la misma ficha. |
 | `title` | `string` |  | Nombre del registro; mientras carga, «Cargando…». |
 | `titleLeading` | `ReactNode` |  | Antes del título: avatar o icono. |
-| `description` | `string` |  | Una línea bajo el título: contacto, sede, rol. |
+| `description` | `string` |  | Una línea bajo el título: contacto, sucursal, rol. |
 | `actions` | `ReactNode` |  | Botones de la cabecera, a la izquierda de las flechas. Sin envoltorio: la cabecera ya los separa. |
 | `prevLabel / nextLabel` | `string` | `"Anterior" / "Siguiente"` | Nombre accesible de las flechas, con el sustantivo del registro: «Cliente anterior». |
 | `children` | `ReactNode` |  | La ficha completa. |
@@ -36,7 +36,7 @@ Trampas:
 
 ## Guías
 
-- Sí: Úsalo para abrir la ficha completa de un registro desde su lista cuando la persona va a revisar varios seguidos (clientes, colaboradores, solicitudes).
+- Sí: Úsalo para abrir la ficha completa de un registro desde su lista cuando la persona va a revisar varios seguidos (clientes, barberos, ausencias).
 - Sí: Pon la ficha misma como `children`: la misma que en su página propia, para no tener dos versiones.
 - Sí: Respeta la preferencia de acciones: barra flotante (`ShellRailSlot` en el cuerpo) o cabecera (`actions`).
 - No: No pongas las flechas tú: ya vienen con el teclado, el «3 de 40» y los estados deshabilitados.

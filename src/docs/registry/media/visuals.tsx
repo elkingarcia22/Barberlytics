@@ -30,7 +30,7 @@ export const WORK_ITEMS: MediaItem[] = [
 
 /** Recursos que no son foto: el icono de su tipo ocupa el sitio de la miniatura. */
 const FILE_ITEMS: MediaItem[] = [
-  { id: "prices", title: "Lista de precios 2027", description: "Servicios y combos de la sede Norte.", kind: "document", metadata: "PDF · 320 KB" },
+  { id: "prices", title: "Lista de precios 2027", description: "Servicios y combos de la sucursal Norte.", kind: "document", metadata: "PDF · 320 KB" },
   { id: "tutorial", title: "Perfilado con navaja", description: "Video de formación para el equipo.", kind: "video", metadata: "MP4 · 4 min" },
 ];
 
@@ -304,7 +304,7 @@ export const previewCardVisual: DocVisual = {
     },
     {
       title: "La insignia, una palabra",
-      bad: { note: "Una frase sobre la foto tapa el producto y se corta.", render: () => <PreviewCard item={{ ...PRODUCT_ITEMS[1], badge: "Nuevo en la tienda de la Sede Norte" }} className="w-[220px]" /> },
+      bad: { note: "Una frase sobre la foto tapa el producto y se corta.", render: () => <PreviewCard item={{ ...PRODUCT_ITEMS[1], badge: "Nuevo en la tienda de la Sucursal Norte" }} className="w-[220px]" /> },
       good: { note: "«Nuevo» sobre la foto; el detalle, en la descripción.", render: () => <PreviewCard item={PRODUCT_ITEMS[1]} className="w-[220px]" /> },
     },
   ],
@@ -458,7 +458,7 @@ export const emptyGalleryStateVisual: DocVisual = {
   ],
   checks: [
     { id: "context", title: "Texto del contexto", detail: "Di qué falta y de quién, no el genérico.", code: 'title="Mateo aún no tiene fotos"' },
-    { id: "action", title: "Una salida", detail: "Si el usuario puede resolverlo, la acción va aquí.", code: "action={<Button size=\"sm\">Subir foto</Button>}" },
+    { id: "action", title: "Una salida", detail: "Si la persona puede resolverlo, la acción va aquí.", code: "action={<Button size=\"sm\">Subir foto</Button>}" },
     { id: "filters", title: "Filtro ≠ vacío", detail: "Si viene de un filtro, la acción es quitarlo, no subir.", code: "<Button variant=\"outline\">Quitar filtros</Button>" },
     { id: "contrast", title: "La descripción se lee", detail: "Mide el texto tenue sobre el fondo punteado.", code: "AA · texto normal" },
   ],

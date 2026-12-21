@@ -26,7 +26,7 @@ function FieldDemo({ withValue, locked }: { withValue: boolean; locked: boolean 
         lockedHint="Es la columna de este barbero"
       />
       {open && (
-        <InlineList title="¿Con quién?" description="Los barberos de la sede." onClose={() => setOpen(false)}>
+        <InlineList title="¿Con quién?" description="Los barberos de la sucursal." onClose={() => setOpen(false)}>
           <div role="radiogroup" className="flex flex-col gap-1">
             {BARBERS.map((name) => (
               <SelectableRow key={name} role="radio" checked={barber === name} label={name} onClick={() => { setBarber(name); setOpen(false); }}>
@@ -68,7 +68,7 @@ export const panelFieldEntry = defineEntry({
   name: "PanelField",
   group: "selection",
   description:
-    "El campo del panel: se lee como un select con foto —el nombre del campo, lo elegido y un detalle— y al tocarlo abre su lista en su sitio (InlineList). Es la pieza de «Crear cita» y del panel de la cita, y la de la ficha del cliente: un dato que se puede cambiar se ve así en todo el producto.",
+    "El campo del panel: se lee como un select con foto, con el nombre del campo, lo elegido y un detalle. Al tocarlo abre su lista en su sitio (InlineList). Es la pieza de «Crear cita», del panel de la cita y de la ficha del cliente. Un dato que se puede cambiar se ve así en todo el producto.",
   importPath: 'import { PanelField, InlineList } from "@/components/panel"',
   sourcePath: "src/components/panel/PanelField.tsx",
   status: "beta",

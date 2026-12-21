@@ -1,6 +1,6 @@
 # DataListBlock
 
-Una lista de datos con todo lo que se le pide a una: buscador, configuración de columnas (orden, visibilidad y fijado), vista de tabla o de lista, filas por página o carga al bajar, selección múltiple y estado vacío. Quien lo usa declara qué se lista —filas, columnas y celdas— y no cómo se opera. Las preferencias se recuerdan por `tableId` entre sesiones.
+Una lista de datos con todo lo que se le pide a una. Trae buscador y configuración de columnas (orden, visibilidad y fijado). También vista de tabla o de lista, filas por página o carga al bajar, selección múltiple y estado vacío. Quien lo usa declara qué se lista —filas, columnas y celdas— y no cómo se opera. Las preferencias se recuerdan por `tableId` entre sesiones.
 
 Familia: Bloques · Doc: `/docs#/components/data-list-block` · Fuente: `src/components/blocks/DataListBlock.tsx`
 
@@ -34,7 +34,7 @@ import { DataListBlock } from "@/components/blocks"
 | `DataListRowState` | `{ selected; toggle; checkbox; detailToggle; menu }` |  | Lo que el bloque pasa a `renderListItem`. `checkbox` va en `leading`; `detailToggle` y `menu`, al final. El que no aplique llega como `null`. |
 | `renderDetail` | `(row: T) => ReactNode` |  | El detalle que se abre debajo de la fila: lo que compone una cuenta, los pasos de un proceso. `null` en las filas que no tienen, y ahí no sale el botón. En la vista de lista, coloca `state.detailToggle`. |
 | `cells[id].foot` | `ReactNode \| (rows: readonly T[]) => ReactNode` |  | El total de la columna, al pie. Como función recibe todas las filas que se listan; con `server` no se llama mientras falten por llegar, y ahí se pasa el total ya calculado. |
-| `fit` | `boolean` | `false` | La tabla cabe en su marco y nunca pide scroll horizontal: las columnas con ancho en `headClassName` lo guardan, la que no lo declara se queda con el resto, y el texto que no cabe se corta con elipsis (el tooltip global lo enseña entero). Si el marco es más angosto que `fitMinWidth` y hay `renderListItem`, se lee como lista. |
+| `fit` | `boolean` | `false` | La tabla cabe en su marco y nunca pide scroll horizontal. Las columnas con ancho en `headClassName` lo guardan y la que no lo declara se queda con el resto. El texto que no cabe se corta con elipsis (el tooltip global lo enseña entero). Si el marco es más angosto que `fitMinWidth` y hay `renderListItem`, se lee como lista. |
 | `fitMinWidth` | `number` | `720` | Con `fit`: el ancho del marco, en px, por debajo del cual la tabla pasa a lista. Súmale a los anchos fijos lo mínimo que necesita la columna flexible. |
 
 ### Buscar, filtrar y vistas
@@ -57,7 +57,7 @@ import { DataListBlock } from "@/components/blocks"
 | `selectable` | `boolean` | `false` | Añade la casilla por fila y la de «seleccionar la página». |
 | `selected` | `ReadonlySet<string>` |  | Con ella la selección la manda quien llama; sin ella, el bloque. Pásala cuando la pantalla necesite leerla —por ejemplo para abrir el action rail. |
 | `onSelectedChange` | `(next: ReadonlySet<string>) => void` |  | Se avisa en cada cambio de selección, mande quien mande. |
-| `recordActions` | `RailActionSpec[]` |  | Lo que se puede hacer con los registros, con el mismo modelo declarativo que la barra flotante: cada acción dice su `scope` (`single`, `bulk`) y se pintan las que apliquen. Dónde se pintan lo decide quien mira desde el panel. |
+| `recordActions` | `RailActionSpec[]` |  | Lo que se puede hacer con los registros, con el mismo modelo declarativo que la barra flotante. Cada acción dice su `scope` (`single`, `bulk`) y se pintan las que apliquen. Dónde se pintan lo decide quien mira desde el panel. |
 | `onActionsPlacementChange` | `(placement: "rail" \| "inline") => void` |  | Avisa de dónde quiere las acciones quien mira. La pantalla lo usa para decidir también las suyas: con `rail` monta la barra flotante y deja su cabecera sin botones; con `inline` los devuelve arriba y no monta la barra. |
 | `actions` | `ReactNode` |  | Acciones propias de la lista (agrupar, exportar, información): después de los filtros y antes de «Columnas». `size="sm"`. |
 
@@ -93,15 +93,15 @@ Trampas:
 ## Guías
 
 - Sí: La cabecera es igual en todas las listas: a la izquierda el título y, si hace falta, una descripción debajo (el total, un resumen); a la derecha, en la misma línea y en este orden, el buscador, las vistas (`views`), los filtros, las acciones y «Columnas». Todo de 32 px de alto.
-- Sí: Las pestañas que cambian lo que lista la tabla («Todos · Fijos · Variables», «Por hacer · Resultados») van en `views`, nunca encima de la tabla. Si cambian entre dos tablas distintas, las dos las llevan en su cabecera.
+- Sí: Las pestañas que cambian lo que lista la tabla van en `views`, nunca encima de la tabla. Por ejemplo, «Todos · Fijos · Variables» o «Por hacer · Resultados». Si cambian entre dos tablas distintas, las dos las llevan en su cabecera.
 - Sí: Con filas marcadas la cabecera no se sustituye: conserva título y descripción, suma las acciones de lo marcado como iconos (el nombre, al pasar por encima; lo que no cabe tras «⋮») y «Ver seleccionados (N)», que ya dice cuántos hay, filtra la lista a lo marcado y se lee «Ver todos» puesto. Se apartan las vistas y las acciones propias de la lista.
 - Sí: Con varios marcados solo salen las acciones que comparten todos (`sharedBy`): una que vale para unos y no para otros no se ofrece. Si no queda ninguna, la cabecera dice «Sin acciones en común».
-- Sí: Toda tabla con acciones de registro lleva su columna «Acciones», fija a la derecha: el «⋮» si son varias, la acción misma si es una sola.
+- Sí: Toda tabla con acciones de registro lleva su columna «Acciones», fija a la derecha. Lleva el «⋮» si son varias y la acción misma si es una sola.
 - Sí: Dale un `tableId` estable y único por pantalla: es la llave de las preferencias de quien la usa.
 - Sí: Declara `recordActions` una sola vez y pásaselas también a la barra: son la misma lista, y así los dos sitios se comportan igual.
 - Sí: Escucha `onActionsPlacementChange`: si la pantalla monta la barra sin hacerlo, las acciones se ven dos veces.
-- Sí: Con `fit`, da ancho en `rem` a las columnas cortas (mide lo que pide su título con orden y filtro), deja sin ancho la principal y pon `truncate` en sus textos: así se reduce la más grande y nada empuja la tabla.
-- Sí: En la barra flotante, que la selección *sustituya* las acciones de la pantalla en vez de sumarse, y que las que solo valen para un registro se caigan en cuanto haya más de uno marcado.
+- Sí: Con `fit`, da ancho en `rem` a las columnas cortas: mide lo que pide su título con orden y filtro. Deja sin ancho la principal y pon `truncate` en sus textos. Así se reduce la más grande y nada empuja la tabla.
+- Sí: En la barra flotante, que la selección *sustituya* las acciones de la pantalla en vez de sumarse. Las que solo valen para un registro se caen en cuanto haya más de uno marcado.
 - Sí: Pon `foot` solo donde sumar tenga sentido: un importe semanal y uno anual no se suman tal cual.
 - Sí: Usa `renderDetail` para lo que compone la fila y cabe en unas líneas; para editar o ver mucho, un cajón.
 - Sí: Filtra fuera lo que sea una decisión de la pantalla —una alerta, un periodo— y deja que el bloque se ocupe de la búsqueda.

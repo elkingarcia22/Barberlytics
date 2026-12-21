@@ -1,8 +1,8 @@
 # EmptyState
 
-La tarjeta punteada que ocupa el lugar de una lista vacía: una ilustración Glass, un título, una explicación breve y, si aplica, la acción que la llena. Reutiliza `Card` con borde discontinuo y fondo sutil.
+La tarjeta punteada que ocupa el lugar de una lista vacía. Lleva una ilustración Glass, un título, una explicación breve y, si aplica, la acción que la llena. Reutiliza `Card` con borde discontinuo y fondo sutil.
 
-Familia: Feedback · Doc: `/docs#/components/empty-state` · Fuente: `src/components/feedback/EmptyState.tsx`
+Familia: Avisos · Doc: `/docs#/components/empty-state` · Fuente: `src/components/feedback/EmptyState.tsx`
 
 ```ts
 import { EmptyState } from "@/components/feedback/EmptyState"
@@ -37,7 +37,7 @@ Trampas:
 ## Guías
 
 - Sí: Di qué está vacío y qué lo llenaría, en una o dos frases.
-- Sí: Ofrece la acción que resuelve el vacío cuando el usuario puede hacerla desde aquí.
+- Sí: Ofrece la acción que resuelve el vacío cuando se puede hacer desde aquí.
 - Sí: Quita el marco con `className` si el contenedor ya dibuja uno.
 - No: No metas más de dos acciones; el estado vacío no es un menú.
 
@@ -67,7 +67,7 @@ Relacionados: empty-state-action-button, table-shell, card, button
 
 ### Sin acción
 
-Cuando no hay nada que el usuario pueda hacer aquí, basta con explicar por qué está vacío.
+Cuando no hay nada que hacer aquí, basta con explicar por qué está vacío.
 
 ```tsx
 <EmptyState icon="file" title="Sin evaluaciones recibidas" description="Cuando tu líder envíe la evaluación aparecerá aquí." />

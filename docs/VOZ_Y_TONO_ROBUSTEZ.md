@@ -223,3 +223,26 @@ Al pasarlo por los catálogos salieron 22 casos y se corrigieron: «No se presen
 otra pantalla; «Ver» queda para mostrar más sin salir («Ver detalle», «Ver todos»). Se dejó sin regla, a
 propósito, «sueldo» frente a «salario». Un término nuevo se suma en los dos archivos; la prueba falla si los ids no
 coinciden.
+
+## 9. El vocabulario en pestañas y la voz en todo el texto (2026-12-21)
+
+**El vocabulario cabe en una pantalla.** El grupo Vocabulario de Voz y tono es una sola sección con cinco
+pestañas: Glosario, Verbos de botón, Una palabra para cada cosa, Lo que no se escribe y Practica. El glosario y
+los verbos son de lista y detalle: los términos van como fichas y el detalle queda fijo al lado; en el celular
+el detalle va arriba de la lista. Los ids de las pestañas (`voice/vocabularyTabs.ts`) son alias de la sección en
+`DosDocLayout`, así que «Ver la regla» del probador abre la pestaña que toca.
+
+**El check lee la voz de todo lo escrito, no solo de los catálogos.** `proseStrings` (`scripts/lib/ui-literals.mjs`)
+saca del código cada frase que alguien lee: JSX, props de texto y cadenas de datos de demo, de la doc y de los
+mocks. `guessLocale` decide si es español o inglés y `reviewText` la revisa con la voz de ese idioma. Si está dentro
+de un `<…Button>`, se revisa como botón. Quedan fuera:
+- las claves que enseñan lo que no va (`bad`, `dont`, `wrong`, `avoid`, `antes`…) y las props técnicas;
+- la línea marcada con `// voz-ignora: <por qué>`, en la misma línea o en la anterior, solo para un mal ejemplo a propósito o un nombre propio;
+- los catálogos (ya tienen su revisión), lo legal, las pruebas y `src/help/guides.ts`, que cuenta producción con sus palabras de hoy.
+
+**Lo que se corrigió.** Unos 565 hallazgos en cerca de 230 archivos:
+- sede → sucursal, eliminar → borrar, reintentar → intentar de nuevo, no asistió → no vino;
+- link → enlace, email → correo, feedback → comentario, usuario → la persona o quien entra;
+- los «… inválido» de los mocks ahora dicen qué escribir;
+- las frases largas se partieron, se quitó el «por favor» y los botones largos se acortaron;
+- el lanzador y el diálogo de comentarios dicen «Comentarios» y «Enviar comentario».

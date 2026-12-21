@@ -57,7 +57,7 @@ export const workspaceMenuEntry = defineEntry({
   name: "WorkspaceMenu",
   group: "layout",
   description:
-    "El menú que cuelga de la marca del producto en el sidebar: antes de esto, ajustar la cuenta era un engranaje suelto en la cabecera y personalizar el tema otro botón aparte, compitiendo con la sucursal, el buscador y el avatar por sitio. Aquí es una sola puerta: la identidad del producto, lo que la app añada en `extra` (tema, idioma) y los grupos de `config.settings`, con un pie opcional que lleva a la pantalla que los reúne todos. El shell no sabe qué hay dentro de `extra` — solo le da un lugar entre la identidad y los ajustes.",
+    "El menú que cuelga de la marca del producto en el sidebar. Antes, ajustar la cuenta era un engranaje suelto en la cabecera y personalizar el tema, otro botón aparte. Los dos competían con la sucursal, el buscador y el avatar por sitio. Aquí es una sola puerta: la identidad del producto, lo que la app añada en `extra` (tema, idioma) y los grupos de `config.settings`. Un pie opcional lleva a la pantalla que los reúne todos. El shell no sabe qué hay dentro de `extra` — solo le da un lugar entre la identidad y los ajustes.",
   importPath: 'import { WorkspaceMenu } from "@/components/app-shell/WorkspaceMenu"',
   sourcePath: "src/components/app-shell/WorkspaceMenu.tsx",
   status: "stable",
@@ -81,7 +81,7 @@ export const workspaceMenuEntry = defineEntry({
       id: "default",
       title: "Identidad, personalización y ajustes",
       description:
-        "AppSidebar lo monta así: la fila de marca como disparador, `extra` con lo que la app quiera ofrecer para personalizar (tema, idioma) y los grupos de `ShellConfig.settings` debajo. Elegir un ajuste llama a `onNavigate` y cierra el menú.",
+        "AppSidebar lo monta así: la fila de marca como disparador y `extra` con lo que la app quiera ofrecer para personalizar (tema, idioma). Debajo, los grupos de `ShellConfig.settings`. Elegir un ajuste llama a `onNavigate` y cierra el menú.",
       layout: "stretch",
       code: `<WorkspaceMenu
   trigger={<BrandRow />}
@@ -107,7 +107,7 @@ export const workspaceMenuEntry = defineEntry({
   ],
   guidelines: {
     do: [
-      "Da a `extra` el mismo peso visual que un ítem del menú (fila completa, no un botón suelto): así se lee como una sección más, no como un intruso.",
+      "Da a `extra` el mismo peso visual que un ítem del menú: fila completa, no un botón suelto. Así se lee como una sección más, no como un intruso.",
       "Deja que AppSidebar decida cuándo montarlo: sin `config.settings` (la documentación, por ejemplo), la marca se queda como identidad simple, sin abrir nada.",
       "Usa el mismo `config.settings` que ya alimentaba el engranaje de la cabecera; este componente no inventa su propio catálogo de ajustes.",
     ],

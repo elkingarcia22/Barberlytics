@@ -1,6 +1,6 @@
 # PanelField (beta)
 
-El campo del panel: se lee como un select con foto —el nombre del campo, lo elegido y un detalle— y al tocarlo abre su lista en su sitio (InlineList). Es la pieza de «Crear cita» y del panel de la cita, y la de la ficha del cliente: un dato que se puede cambiar se ve así en todo el producto.
+El campo del panel: se lee como un select con foto, con el nombre del campo, lo elegido y un detalle. Al tocarlo abre su lista en su sitio (InlineList). Es la pieza de «Crear cita», del panel de la cita y de la ficha del cliente. Un dato que se puede cambiar se ve así en todo el producto.
 
 Familia: Selección · Doc: `/docs#/components/panel-field` · Fuente: `src/components/panel/PanelField.tsx`
 

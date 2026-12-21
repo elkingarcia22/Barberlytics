@@ -198,7 +198,7 @@ export const tableHeaderControlsEntry = defineEntry({
   name: "TableHeaderControls",
   group: "data-display",
   description:
-    "Los controles que viven en los encabezados de toda tabla seleccionable: el menú de selección masiva, el encabezado que ordena y filtra por valores, y el que solo ordena. Una sola copia para que la lista de encuestas y la de participación se comporten igual.",
+    "Los controles que viven en los encabezados de toda tabla seleccionable. Son el menú de selección masiva, el encabezado que ordena y filtra por valores, y el que solo ordena. Una sola copia para que la lista de encuestas y la de participación se comporten igual.",
   importPath: 'import { SelectionHeaderMenu, FilterSortHeader, SortOnlyHeader } from "@/components/data-display/TableHeaderControls"',
   sourcePath: "src/components/data-display/TableHeaderControls.tsx",
   status: "stable",

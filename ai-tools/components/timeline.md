@@ -1,6 +1,6 @@
 # Timeline
 
-Línea de tiempo de eventos: un punto o icono de 24px sobre una línea vertical continua, con título, hora y una descripción o cuerpo opcional. Úsala para historiales (de un candidato, de una solicitud) y registros de actividad.
+Línea de tiempo de eventos: un punto o icono de 24px sobre una línea vertical continua, con título, hora y una descripción o cuerpo opcional. Úsala para historiales (de un candidato, de un trámite) y registros de actividad.
 
 Familia: Datos · Doc: `/docs#/components/timeline` · Fuente: `src/components/data-display/Timeline.tsx`
 
@@ -95,7 +95,7 @@ El `children` va bajo la descripción: badges, adjuntos o un resumen del cambio.
 ```tsx
 <TimelineItem icon={<FileText />} title="Plan de formación actualizado" time="hace 2 h" description="Se añadieron 3 cursos al itinerario de liderazgo.">
   <div className="flex flex-wrap gap-1.5">
-    <Badge variant="secondary">Feedback efectivo</Badge>
+    <Badge variant="secondary">Conversaciones claras</Badge>
     <Badge variant="secondary">Delegación</Badge>
     <Badge variant="secondary">1:1 que funcionan</Badge>
   </div>

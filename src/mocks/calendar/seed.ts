@@ -367,7 +367,7 @@ function uniqueName(name: string, taken: Set<string>): string {
 }
 
 const CONDUCT_SAMPLES: readonly Omit<MockConductReport, "id" | "createdAt">[] = [
-  { reasons: ["rude"], text: "Le habló feo a la recepcionista cuando le tocó esperar.", appointmentId: null, by: "Recepción" },
+  { reasons: ["rude"], text: "Le habló feo a recepción cuando le tocó esperar.", appointmentId: null, by: "Recepción" },
   { reasons: ["haggles", "disrespect"], text: "Pidió descuento al cobrar y no quiso pagar el diseño de barba.", appointmentId: null, by: "Recepción" },
 ];
 

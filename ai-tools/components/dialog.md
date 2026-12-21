@@ -89,7 +89,7 @@ const submit = async (event: React.FormEvent) => {
 
 ### Solo lectura
 
-Sin pie ni acciones: el usuario cierra con la X, Escape o clic fuera.
+Sin pie ni acciones: la persona cierra con la X, Escape o clic fuera.
 
 ```tsx
 <Dialog>

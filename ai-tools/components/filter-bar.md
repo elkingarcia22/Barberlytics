@@ -35,7 +35,7 @@ import { FilterBar, type ActiveFilter } from "@/components/filters"
 | `title` | `string` |  | El nombre de la barra, a la izquierda; los controles pasan a la derecha. Para el alcance de un tablero. |
 | `summary` | `React.ReactNode` |  | De cuánto salen las cifras con lo elegido; va debajo, junto a «Limpiar». |
 | `actions` | `React.ReactNode` |  | Botones alineados al final de la tarjeta (exportar, crear…). |
-| `variant` | `"card" \| "inset" \| "plain"` | `"card"` | `card` es la tarjeta propia, encima de una tabla. `inset` quita la tarjeta para ponerla dentro de un panel que ya lo es (los filtros de una lista en su cabecera): búsqueda a lo ancho y controles debajo. `plain` son solo los controles, sobre el fondo de la página. |
+| `variant` | `"card" \| "inset" \| "plain"` | `"card"` | `card` es la tarjeta propia, encima de una tabla. `inset` quita la tarjeta para ponerla dentro de un panel que ya lo es, como los filtros de una lista en su cabecera. Ahí la búsqueda va a lo ancho y los controles debajo. `plain` son solo los controles, sobre el fondo de la página. |
 
 ### Accesibilidad y pruebas
 

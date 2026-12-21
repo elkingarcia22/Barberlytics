@@ -290,13 +290,14 @@ export const aiLoaderVisual: DocVisual = {
       { id: "analyzing", label: "analyzing", note: "Con progress la barra dice cuánto falta.", render: () => <AILoader variant="card" status="analyzing" progress={35} description="Clientes leídos: 87 de 248" className="w-full max-w-sm" /> },
       { id: "generating", label: "generating", note: "Ya escribe: casi lista.", render: () => <AILoader variant="card" status="generating" progress={80} description="Redactando el mensaje" className="w-full max-w-sm" /> },
       { id: "complete", label: "complete", note: "Terminó: sin spinner, la barra llena.", render: () => <AILoader variant="card" status="complete" progress={100} description="18 clientes en riesgo" className="w-full max-w-sm" /> },
-      { id: "error", label: "error", note: "Falló: el rótulo lo dice y se quita el spinner.", render: () => <AILoader variant="card" status="error" description="Vuelve a intentarlo en un momento" className="w-full max-w-sm" /> },
+      { id: "error", label: "error", note: "Falló: el rótulo lo dice y se quita el spinner.", render: () => <AILoader variant="card" status="error" description="Inténtalo de nuevo en un momento" className="w-full max-w-sm" /> },
     ],
   },
   inAction: { lead: "Pedirle a Clipper los huecos del sábado: la tarjeta cuenta las franjas que revisa y termina con el resultado.", hint: "Pulsa «Buscar huecos»", render: () => <SlotSearchScene /> },
   rules: [
     {
       title: "El rótulo dice qué hace",
+      // voz-ignora: ejemplo de lo que no va
       bad: { note: "«Procesando información» podría ser cualquier cosa.", render: () => <AILoader variant="card" status="thinking" label="Procesando información" className="w-[280px]" /> },
       good: { note: "Lo que busca en la barbería, y dónde.", render: () => <AILoader variant="card" status="thinking" label="Buscando huecos el sábado" description="Agenda de Mateo y Camilo" className="w-[280px]" /> },
     },
@@ -313,11 +314,11 @@ export const aiLoaderVisual: DocVisual = {
   ],
   checks: [
     { id: "live", title: "Se anuncia solo", detail: "Lleva role=\"status\" y aria-live: no le pongas otro encima.", code: 'role="status"' },
-    { id: "label", title: "Rótulo propio", detail: "Di qué hace en la barbería, no «Procesando información».", code: 'label="Buscando huecos el sábado"' },
+    { id: "label", title: "Rótulo propio", detail: "Di qué hace en la barbería, no un rótulo que sirva para cualquier cosa.", code: 'label="Buscando huecos el sábado"' },
     { id: "progress", title: "Progreso solo si es real", detail: "Sin un número de verdad, deja el esqueleto.", code: "progress={read / total * 100}" },
     { id: "swap", title: "Ocupa el sitio del resultado", detail: "block va donde irá el texto, para que no salte al llegar.", code: '<AILoader variant="block" />' },
   ],
-  history: [{ date: "21 dic 2026", title: "Rótulos con la voz", body: "Los rótulos por defecto ya no dicen «Procesando información...» ni «Error en la generación»: «Pensando…», «Revisando los datos…» y «No pudimos terminar la respuesta»." }, MOLD_HISTORY, { date: "20 sep 2026", title: "Nace AILoader", body: "Tres formas (inline, block, card) y cinco estados de la espera de IA." }],
+  history: [{ date: "21 dic 2026", title: "Rótulos con la voz", body: "Los rótulos por defecto ahora hablan con la voz: «Pensando…», «Revisando los datos…» y «No pudimos terminar la respuesta»." }, MOLD_HISTORY, { date: "20 sep 2026", title: "Nace AILoader", body: "Tres formas (inline, block, card) y cinco estados de la espera de IA." }],
 };
 
 /* ── AiAnalyzingState ──────────────────────────────────────────────────────────────────── */
@@ -337,7 +338,7 @@ function AnalysisScene() {
     return () => window.clearInterval(timer);
   }, [reduced]);
   const current = ANALYSIS_STEPS[step];
-  return <AiAnalyzingState className="w-full max-w-md" title={current.title} detail={current.detail} progress={current.at} caption="Clipper revisa 248 clientes de la sede Chapinero." />;
+  return <AiAnalyzingState className="w-full max-w-md" title={current.title} detail={current.detail} progress={current.at} caption="Clipper revisa 248 clientes de la sucursal Chapinero." />;
 }
 
 /** El resumen de un cliente rehaciéndose: con una espera (bien) o con tres a la vez (mal). */
@@ -742,7 +743,7 @@ export const saveIndicatorVisual: DocVisual = {
     {
       title: "El error dice qué hacer",
       bad: { note: "«Error al guardar» y nada más: no se sabe si se perdió la nota.", render: () => <SaveIndicator status="error" /> },
-      good: { note: "Qué pasó y la vía para reintentar, al lado.", render: () => <div className="flex flex-col items-start gap-2"><SaveIndicator status="error" label="Sin conexión: la nota no se guardó" /><Button size="sm" variant="outline">Reintentar</Button></div> },
+      good: { note: "Qué pasó y la vía para intentar de nuevo, al lado.", render: () => <div className="flex flex-col items-start gap-2"><SaveIndicator status="error" label="Sin conexión: la nota no se guardó" /><Button size="sm" variant="outline">Intentar de nuevo</Button></div> },
     },
     {
       title: "Uno por formulario",

@@ -1,6 +1,6 @@
 # RowContextMenu
 
-El clic derecho sobre un registro —una fila de tabla, una tarjeta de la agenda—: el mismo menú de acciones que el botón «⋮», sin tener que apuntarle. Lo destructivo va al final y separado, y lo bloqueado sale apagado con su motivo. Es un atajo: lo que ofrece tiene que existir también a la vista.
+El clic derecho sobre un registro, sea una fila de tabla o una tarjeta de la agenda. Abre el mismo menú de acciones que el botón «⋮», sin tener que apuntarle. Lo destructivo va al final y separado, y lo bloqueado sale apagado con su motivo. Es un atajo: lo que ofrece tiene que existir también a la vista.
 
 Familia: Datos · Doc: `/docs#/components/row-context-menu` · Fuente: `src/components/data-display/RowContextMenu.tsx`
 
@@ -42,7 +42,7 @@ Relacionados: row-actions-menu, data-list-block, resource-day-grid, context-menu
 
 ### Clic derecho en una fila
 
-Haz clic derecho en cualquier fila: sale el nombre de la fila arriba y sus acciones, con «Eliminar» separado al final. El botón «⋮» sigue ahí para táctil y teclado.
+Haz clic derecho en cualquier fila: sale el nombre de la fila arriba y sus acciones, con «Borrar» separado al final. El botón «⋮» sigue ahí para táctil y teclado.
 
 ```tsx
 <RowContextMenu rowLabel={row.name} actions={acciones}>

@@ -8,7 +8,7 @@ export const taskPanelEntry = defineEntry({
   id: "task-panel",
   name: "TaskPanel",
   group: "blocks",
-  description: "Hacer una cosa al lado de la página: una tarjeta que va diciendo cómo queda, unas preguntas y un solo botón fijo al pie que dice lo que va a pasar. TaskCard es lo mismo sin el panel.",
+  description: "Hacer una cosa al lado de la página. Una tarjeta que va diciendo cómo queda, unas preguntas y un solo botón fijo al pie. Ese botón dice lo que va a pasar. TaskCard es lo mismo sin el panel.",
   importPath: 'import { TaskCard, TaskPanel } from "@/components/blocks"',
   sourcePath: "src/components/blocks/TaskPanel.tsx",
   status: "beta",

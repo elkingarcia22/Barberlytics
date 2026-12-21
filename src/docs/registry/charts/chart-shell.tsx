@@ -72,7 +72,7 @@ function IncomeByBarber() {
               ))}
             </ul>
           }
-          footer="Sede Chapinero · semana del 15 al 21 de dic · toca una barra para ver su detalle"
+          footer="Sucursal Chapinero · semana del 15 al 21 de dic · toca una barra para ver su detalle"
           onChartReady={(chart) => {
             chart.on("click", (params) => {
               const barber = BARBER_WEEK[(params as { dataIndex?: number }).dataIndex ?? -1];

@@ -21,8 +21,8 @@ import { accordionExtras, cardExtras, carouselExtras, collapsibleExtras, paginat
 /* ── Accordion ─────────────────────────────────────────────────────────────────────────── */
 
 const POLICIES = [
-  { id: "hours", title: "Horario", summary: "Lun a sáb · 9:00–20:00", body: "Los domingos la sede cierra. Los festivos abre de 9 a 13." },
-  { id: "deposit", title: "Anticipo", summary: "20 % en servicios premium", body: "Se cobra al reservar y se descuenta del total al pagar en la sede." },
+  { id: "hours", title: "Horario", summary: "Lun a sáb · 9:00–20:00", body: "Los domingos la sucursal cierra. Los festivos abre de 9 a 13." },
+  { id: "deposit", title: "Anticipo", summary: "20 % en servicios premium", body: "Se cobra al reservar y se descuenta del total al pagar en la sucursal." },
   { id: "noshow", title: "Inasistencia", summary: "2 faltas, reserva con anticipo", body: "Después de dos inasistencias seguidas, las próximas reservas piden anticipo." },
 ] as const;
 
@@ -30,7 +30,7 @@ function PolicyAccordion() {
   const [open, setOpen] = React.useState("hours");
   return (
     <div className="w-full max-w-sm rounded-3xl border border-border/60 bg-surface px-5 py-3 shadow-premium">
-      <p className="pt-2 text-sm font-semibold text-text-primary">Políticas de la sede</p>
+      <p className="pt-2 text-sm font-semibold text-text-primary">Políticas de la sucursal</p>
       <Accordion type="single" collapsible value={open} onValueChange={setOpen} className="mt-1">
         {POLICIES.map((policy) => (
           <AccordionItem key={policy.id} value={policy.id}>
@@ -83,7 +83,7 @@ export const accordionVisual: DocVisual = {
       { id: "multiple", label: "Varios abiertos", note: "Cada sección vive sola: ajustes que se revisan juntos.", code: '<Accordion type="multiple">', render: () => <ShortFaq type="multiple" /> },
     ],
   },
-  inAction: { lead: "Las políticas de la sede en la reserva: el título y su resumen a la vista, el detalle al abrir.", hint: "Abre una política", render: () => <PolicyAccordion /> },
+  inAction: { lead: "Las políticas de la sucursal en la reserva: el título y su resumen a la vista, el detalle al abrir.", hint: "Abre una política", render: () => <PolicyAccordion /> },
   rules: [
     {
       title: "El título dice qué hay dentro",

@@ -27,7 +27,7 @@ import { Calendar } from "@/components/ui/calendar"
 
 - Sí: Pasa siempre `locale={es}` en interfaces en español.
 - Sí: Deshabilita explícitamente las fechas no válidas en lugar de validar después.
-- Sí: Usa dos meses cuando el usuario elige rangos de más de una semana.
+- Sí: Usa dos meses cuando se eligen rangos de más de una semana.
 - No: No lo muestres en línea en formularios densos; envuélvelo en un Popover.
 - No: No cambies `--cell-size` por componente; ajústalo con `className` solo si es imprescindible.
 - No: No uses `dropdown` sin acotar el rango de años con `fromYear`/`toYear`.

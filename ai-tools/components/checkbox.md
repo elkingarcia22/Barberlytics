@@ -78,7 +78,7 @@ const some = selected.length > 0 && !all;
 ))}
 ```
 
-### Deshabilitado e inválido
+### Deshabilitado y con error
 
 ```tsx
 <Checkbox disabled />

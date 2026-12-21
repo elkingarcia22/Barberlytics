@@ -24,7 +24,7 @@ const CHOICES: readonly Choice[] = [
   { id: "drawer", ask: "Ver la ficha de Andrés Gómez", piece: "DrawerShell", href: "#/components/drawer-shell", why: "Ver o editar un registro, filtrar una lista o llenar un formulario largo sin perder la página de fondo." },
   { id: "panel", ask: "Cobrar mirando la agenda", piece: "SidePanelShell", href: "#/components/side-panel-shell", why: "Trabajar al lado de la página: la empuja y la deja usable. No es modal; solo uno abierto a la vez." },
   { id: "modal", ask: "Crear una etiqueta (2 campos)", piece: "ModalShell", href: "#/components/modal-shell", why: "Decidir o completar algo corto que no puede esperar: 2 o 3 campos, anunciar algo nuevo." },
-  { id: "alerta", ask: "Eliminar el servicio «Corte clásico»", piece: "ConfirmDialog", href: "#/components/confirm-dialog", why: "Lo que no se puede dejar a medias: eliminar, salir sin guardar, sesión por expirar. Sin X y no se cierra afuera." },
+  { id: "alerta", ask: "Borrar el servicio «Corte clásico»", piece: "ConfirmDialog", href: "#/components/confirm-dialog", why: "Lo que no se puede dejar a medias: borrar, salir sin guardar, sesión por expirar. Sin X y no se cierra afuera." },
   { id: "popover", ask: "Quitar 3 citas marcadas desde la barra", piece: "ConfirmActionPopover", href: "#/components/confirm-action-popover", why: "El sí o no de una acción de la barra, pegado al botón que la pide: no tapa la tabla que explica la decisión." },
   { id: "toast", ask: "Contar que salió el recordatorio", piece: "toast (ThemaToaster)", href: "#/components/thema-toaster", why: "Solo hay que contar que algo pasó y no hay nada que decidir: «Recordatorio enviado por SMS»." },
   { id: "agente", ask: "Que la IA redacte el SMS", piece: "AiAgentDrawer", href: "#/components/ai-agent-drawer", why: "El trabajo es sobre lo que ya está abierto y lo hace la IA: un campo, una selección, un dato." },
@@ -110,7 +110,7 @@ function Schematic({ kind }: { kind: Kind }) {
       {kind === "alerta" && (
         <>
           <Veil />
-          <Dialog title="¿Eliminar «Corte clásico»?" destructive close={false} />
+          <Dialog title="¿Borrar «Corte clásico»?" destructive close={false} />
         </>
       )}
       {kind === "popover" && (

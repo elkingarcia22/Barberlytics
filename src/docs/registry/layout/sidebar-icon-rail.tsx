@@ -126,7 +126,7 @@ export const sidebarIconRailEntry = defineEntry({
       id: "navigation",
       title: "Raíces, secciones y grupos",
       description:
-        "«Inicio», «Diagnóstico», «Tareas» y «Avisos» navegan al pulsar. «Selección», «Aprendizaje» y «Desempeño» tienen hijos: su icono abre el árbol al pasar el puntero (también con clic y teclado) y «Aprendizaje» muestra submenús para LMS Creator, Planes y Certificados. Los dos grupos de NAV_TREE son los separadores.",
+        "«Inicio», «Diagnóstico», «Tareas» y «Avisos» navegan al pulsar. «Selección», «Aprendizaje» y «Desempeño» tienen hijos: su icono abre el árbol al pasar el puntero (también con clic y teclado). «Aprendizaje» muestra submenús para LMS Creator, Planes y Certificados. Los dos grupos de NAV_TREE son los separadores.",
       layout: "stretch",
       code: `function holdsCurrent(item: NavRoot, currentNodeId: string) {
   if (item.id === currentNodeId) return true;
@@ -178,7 +178,7 @@ export const sidebarIconRailEntry = defineEntry({
     { name: "mode", type: '"workspace" | "agent"', description: "Qué botón del conmutador apilado está pulsado." },
     { name: "onModeChange", type: "(mode: ShellMode) => void", description: "Al pulsar Workspace o Agente IA." },
     { name: "onExpand", type: "() => void", description: "Al pulsar «Expandir menú», el botón superior." },
-    { name: "onOpenFeedback", type: "() => void", description: "Al pulsar «Feedback» en el pie." },
+    { name: "onOpenFeedback", type: "() => void", description: "Al pulsar «Comentarios» en el pie." },
     { name: "brandMark", type: "React.ReactNode", description: "La marca; AppSidebar pasa `<BrandSlot variant=\"icon\" />`: el isologo de la barbería o, sin él, la flecha de Barberlytics. El espacio activo (empresa, sucursal) se cambia desde la cabecera, no desde aquí." },
     { name: "brandLabel", type: "string", description: "Nombre del producto, para el tooltip y el `aria-label` de la marca." },
     { name: "className", type: "string", description: "Clases extra del `<nav>`." },

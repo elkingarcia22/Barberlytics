@@ -1,6 +1,6 @@
 # ImageCropper (beta)
 
-Recorte de imagen sobre `react-easy-crop`: mover con arrastre o flechas, acercar con rueda, pellizco, teclas + y − o la barra, girar en pasos de 90° o fino, y «Encajar entera» para meter una imagen ancha en un hueco cuadrado con el sobrante transparente. `ImageCropDialog` lo pone en una ventana con vista previa en los tamaños reales y exporta con `cropImage` a PNG (conserva la transparencia) dentro de un tope de bytes.
+Recorte de imagen sobre `react-easy-crop`. Se mueve con arrastre o flechas y se acerca con rueda, pellizco, teclas + y − o la barra. Gira en pasos de 90° o fino. «Encajar entera» mete una imagen ancha en un hueco cuadrado con el sobrante transparente. `ImageCropDialog` lo pone en una ventana con vista previa en los tamaños reales. Exporta con `cropImage` a PNG (conserva la transparencia) dentro de un tope de bytes.
 
 Familia: Archivos · Doc: `/docs#/components/image-cropper` · Fuente: `src/components/upload/ImageCropper.tsx`
 

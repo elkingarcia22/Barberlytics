@@ -170,7 +170,7 @@ export const kbdEntry = defineEntry({
   ],
   guidelines: {
     do: [
-      "Usa el símbolo del sistema del usuario (⌘ en macOS, Ctrl en el resto) y resuélvelo en tiempo de ejecución.",
+      "Usa el símbolo del sistema de quien lo ve (⌘ en macOS, Ctrl en el resto) y resuélvelo en tiempo de ejecución.",
       "Una tecla por Kbd; la combinación la arma KbdGroup.",
       "Añade `aria-label` cuando la tecla solo lleva un icono.",
     ],

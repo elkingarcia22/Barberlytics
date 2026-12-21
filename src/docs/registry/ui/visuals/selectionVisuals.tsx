@@ -113,7 +113,7 @@ export const radioGroupVisual: DocVisual = {
   ...radioGroupMolde,
   states: {
     items: [
-      { id: "empty", label: "Sin elegir", note: "Ninguna marcada: el usuario tiene que decidir.", render: () => <ChannelGroup prefix="rg-empty" /> },
+      { id: "empty", label: "Sin elegir", note: "Ninguna marcada: la persona tiene que decidir.", render: () => <ChannelGroup prefix="rg-empty" /> },
       { id: "picked", label: "Elegida", note: "Solo una a la vez; elegir otra suelta la anterior.", render: () => <ChannelGroup prefix="rg-picked" defaultValue="sms" /> },
       { id: "error", label: "Error", render: () => <div className="flex flex-col gap-2"><ChannelGroup prefix="rg-error" invalid /><p className="text-xs font-medium text-destructive-text">Elige cómo avisarle al cliente.</p></div> },
       { id: "disabled", label: "Deshabilitado", render: () => <ChannelGroup prefix="rg-dis" defaultValue="sms" disabled /> },

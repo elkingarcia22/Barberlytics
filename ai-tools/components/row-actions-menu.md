@@ -1,6 +1,6 @@
 # RowActionsMenu
 
-El botón de acciones de una fila: lo que se puede hacer con ese registro sin pasar por marcarlo. Va en la columna «Acciones» de toda tabla de DataListBlock con acciones de registro, con casillas o sin ellas: el «⋮» si hay varias acciones, la acción misma si es una sola.
+El botón de acciones de una fila: lo que se puede hacer con ese registro sin pasar por marcarlo. Va en la columna «Acciones» de toda tabla de DataListBlock con acciones de registro, con casillas o sin ellas. Es el «⋮» si hay varias acciones, o la acción misma si es una sola.
 
 Familia: Datos · Doc: `/docs#/components/row-actions-menu` · Fuente: `src/components/data-display/RowActionsMenu.tsx`
 
@@ -41,7 +41,7 @@ Relacionados: data-list-block, data-list-action-rail, table-config, list-item
 
 ### Una fila, sus acciones
 
-El botón nombra la fila que opera —«Acciones de Plan trimestral 2026»— en vez de ser un «⋮» anónimo repetido en cada línea, que con un lector de pantalla no dice nada.
+El botón nombra la fila que opera: «Acciones de Plan trimestral 2026». Un «⋮» anónimo repetido en cada línea no le dice nada a un lector de pantalla.
 
 ```tsx
 <RowActionsMenu rowLabel={row.name} actions={acciones} />
@@ -53,7 +53,7 @@ Con `blockedReason` la acción se queda a la vista y apagada, con el motivo en e
 
 ```tsx
 { id: "delete", label: "Eliminar", tone: "danger",
-  blockedReason: "Un proceso en curso no se puede eliminar." }
+  blockedReason: "Un proceso en curso no se puede borrar." }
 ```
 
 ### Una sola acción

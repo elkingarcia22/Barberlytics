@@ -102,13 +102,13 @@ const RULES: readonly DosCase[] = [
   {
     title: "La ventana de alerta no tiene X",
     bad: {
-      node: <Screen veil><Win title="¿Eliminar «Corte clásico»?" className={CENTER}><Lines count={1} /></Win></Screen>,
+      node: <Screen veil><Win title="¿Borrar «Corte clásico»?" className={CENTER}><Lines count={1} /></Win></Screen>,
       note: "Con X o clic afuera, se sale sin decidir por accidente.",
     },
     good: {
       node: (
         <Screen veil>
-          <Win title="¿Eliminar «Corte clásico»?" close={false} className={CENTER}>
+          <Win title="¿Borrar «Corte clásico»?" close={false} className={CENTER}>
             <Lines count={1} />
             <Foot><Button size="xs" variant="outline">Cancelar</Button><Button size="xs" variant="destructive">Eliminar</Button></Foot>
           </Win>

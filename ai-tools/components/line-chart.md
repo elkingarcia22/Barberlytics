@@ -123,7 +123,7 @@ El summary describe la tendencia en una frase; el footer indica la fuente y la f
   data={usuariosActivos}
   seriesName="Usuarios activos"
   height={240}
-  summary="Los usuarios activos crecieron de 1.180 en enero a 1.920 en diciembre, un 63 % más."
+  summary="Los clientes activos crecieron de 1.180 en enero a 1.920 en diciembre, un 63 % más."
   footer="Fuente: analítica de plataforma · actualizado cada 24 horas"
 />
 ```

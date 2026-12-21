@@ -79,7 +79,7 @@ export const feedbackLauncherVisual: DocVisual = {
         <FeedbackLauncher className={STATIC} highlight />
       </Pinned>
     ),
-    marks: ["El pulso (`highlight`): se apaga con «reducir movimiento».", "El icono de feedback.", "El texto (`label`), que desaparece con collapsed."],
+    marks: ["El pulso (`highlight`): se apaga con «reducir movimiento».", "El icono de comentarios.", "El texto (`label`), que desaparece con collapsed."],
   },
   states: {
     lead: "Se recorren solos.",
@@ -93,11 +93,11 @@ export const feedbackLauncherVisual: DocVisual = {
   inAction: { lead: "En la esquina de la pantalla: el primer toque abre el diálogo y el botón se contrae.", hint: "Pulsa «Feedback»", render: () => <LauncherScene /> },
   keyboard: [
     { key: "Tab", does: "llega al botón (vive en el marco, al final del orden)" },
-    { key: "Enter / Espacio", does: "abre el diálogo de feedback" },
+    { key: "Enter / Espacio", does: "abre el diálogo de comentarios" },
   ],
   checks: [
     { id: "once", title: "Una vez, en el layout", detail: "Se monta en el marco para todas las páginas, no dentro de una pantalla.", code: "<AdminShell>…<FeedbackLauncher /></AdminShell>" },
-    { id: "name", title: "Contraído con nombre", detail: "collapsed pasa label a aria-label y title: no lo dejes vacío.", code: 'label="Feedback"' },
+    { id: "name", title: "Contraído con nombre", detail: "collapsed pasa label a aria-label y title: no lo dejes vacío.", code: 'label="Comentarios"' },
     { id: "expanded", title: "Dice si está abierto", detail: "Pasa expanded con el estado del diálogo.", code: "expanded={open}" },
     { id: "fab", title: "No pisa el ActionFab", detail: "En el celular sube a bottom-24: revísalo a 375 px.", code: "bottom-24 md:bottom-6" },
     { id: "tour", title: "Señalable", detail: "data-tour para que el recorrido lo resalte.", code: 'data-tour="feedback-launcher"' },
@@ -119,12 +119,12 @@ export const feedbackLauncherVisual: DocVisual = {
       good: { note: "Ya lo abrió: se contrae a un círculo que no tapa nada.", render: () => <LauncherFrame used /> },
     },
   ],
-  history: [MOLD_HISTORY, { date: "30 sep 2026", title: "Nace FeedbackLauncher", body: "El botón flotante de las campañas de feedback." }],
+  history: [MOLD_HISTORY, { date: "30 sep 2026", title: "Nace FeedbackLauncher", body: "El botón flotante de las campañas de comentarios." }],
 };
 
 /* ── FeedbackDialog ────────────────────────────────────────────────────────────────────── */
 
-function DialogTrigger({ label = "Enviar feedback", ...props }: Partial<Omit<FeedbackDialogProps, "open" | "onOpenChange">> & { label?: string }) {
+function DialogTrigger({ label = "Enviar comentario", ...props }: Partial<Omit<FeedbackDialogProps, "open" | "onOpenChange">> & { label?: string }) {
   const [open, setOpen] = React.useState(false);
   return (
     <>
@@ -154,7 +154,7 @@ export const feedbackDialogVisual: DocVisual = {
   cases: {
     lead: "Las puertas que abren el mismo diálogo.",
     items: [
-      { id: "menu", label: "Desde el menú lateral", note: "«Enviar feedback» de la barra, con la página actual.", code: '<FeedbackDialog context={currentPage} … />', render: () => <DialogTrigger context="Clientes" label="Enviar feedback" /> },
+      { id: "menu", label: "Desde el menú lateral", note: "El botón de comentarios de la barra, con la página actual.", code: '<FeedbackDialog context={currentPage} … />', render: () => <DialogTrigger context="Clientes" label="Enviar comentario" /> },
       { id: "campaign", label: "Desde una campaña", note: "Con las secciones de lo que se lanzó.", code: "<FeedbackCampaign campaign={campana} … />", render: () => <DialogTrigger sections={SECTIONS} label="Opinar del rediseño" /> },
       { id: "failure", label: "Si el envío falla", note: "onSubmit rechaza: el texto y los adjuntos se quedan con el mensaje.", code: 'onSubmit={async (v) => { await api.post("/feedback", v) }}', render: () => <DialogTrigger onSubmit={failingSubmit} label="Probar un fallo" /> },
     ],
@@ -168,7 +168,7 @@ export const feedbackDialogVisual: DocVisual = {
   ],
   checks: [
     { id: "errors", title: "Errores en lenguaje de persona", detail: "Lo que lanza onSubmit se enseña tal cual: tradúcelo antes.", code: 'throw new Error("Sin conexión: tu comentario sigue aquí.")' },
-    { id: "keep", title: "Nada se pierde", detail: "Si falla, texto y adjuntos se quedan para reintentar.", code: "onSubmit={enviar}" },
+    { id: "keep", title: "Nada se pierde", detail: "Si falla, texto y adjuntos se quedan para intentarlo de nuevo.", code: "onSubmit={enviar}" },
     { id: "context", title: "La página no se pide", detail: "context ya la dice; no añadas un campo para eso.", code: 'context="Calendario"' },
     { id: "one", title: "Un solo diálogo", detail: "El mismo desde el menú, la campaña o la ayuda.", code: "<FeedbackDialog />" },
     { id: "sections", title: "Pocas secciones", detail: "De cinco a siete, con una para «algo que falta».", code: 'sections={[…, { value: "falta", label: "Algo que falta" }]}' },
@@ -182,7 +182,7 @@ export const feedbackDialogVisual: DocVisual = {
     {
       title: "Errores en lenguaje de persona",
       bad: { note: "«Error 500» asusta y no dice si el comentario se perdió.", render: () => <DialogStill error="Error 500: Internal Server Error" /> },
-      good: { note: "Qué pasó y que el texto sigue ahí para reintentar.", render: () => <DialogStill error="Sin conexión: tu comentario sigue aquí." /> },
+      good: { note: "Qué pasó y que el texto sigue ahí para intentarlo de nuevo.", render: () => <DialogStill error="Sin conexión: tu comentario sigue aquí." /> },
     },
   ],
   history: [MOLD_HISTORY, { date: "3 oct 2026", title: "Nace FeedbackDialog", body: "Un solo diálogo para el menú lateral y las campañas, con captura y video." }],
@@ -207,7 +207,7 @@ function TourTrigger({ steps, targets = [], label = "Lanzar el recorrido" }: { s
 
 const CENTER_STEP: TourStep[] = [{ id: "hola", icon: "rocket", title: "El calendario cambió", description: "Tres cosas nuevas en un minuto. Sal cuando quieras con Escape." }];
 const POINT_STEP: TourStep[] = [{ id: "filtros", icon: "filter", target: '[data-tour="tour-v-filtros"]', title: "Filtra por barbero", description: "Los filtros recuerdan tu última elección." }];
-const DO_STEP: TourStep[] = [{ id: "crear", icon: "pointer", target: '[data-tour="tour-v-crear"]', advanceOnTargetClick: true, title: "Pruébalo tú", description: "Pulsa «Crear cita»: este paso avanza al tocarlo." }, { id: "fin", icon: "feedback", title: "¡Así de fácil!", description: "Si algo no te convence, cuéntanoslo." }];
+const DO_STEP: TourStep[] = [{ id: "crear", icon: "pointer", target: '[data-tour="tour-v-crear"]', advanceOnTargetClick: true, title: "Pruébalo tú", description: "Pulsa «Crear cita»: este paso avanza al tocarlo." }, { id: "fin", icon: "feedback", title: "¡Listo!", description: "Si algo no te convence, cuéntanoslo." }];
 
 export const guidedTourVisual: DocVisual = {
   variants: {
@@ -232,7 +232,7 @@ export const guidedTourVisual: DocVisual = {
       { id: "do", label: "Hazlo tú", note: "Pulsa «Crear cita» con el recorrido abierto para avanzar.", code: "{ advanceOnTargetClick: true }", render: () => <TourTrigger steps={DO_STEP.map((step) => (step.target ? { ...step, target: '[data-tour="tour-c-crear"]' } : step))} targets={[{ id: "tour-c-crear", label: "Crear cita" }]} label="Ver el paso" /> },
     ],
   },
-  inAction: { lead: "La agenda estrena filtro por barbero y cobro desde la cita: el recorrido lo enseña sobre la pantalla real y el último paso espera a que se pruebe.", hint: "Pulsa «Qué cambió»", render: () => <TourScene /> },
+  inAction: { lead: "La agenda estrena filtro por barbero y cobro desde la cita. El recorrido lo enseña sobre la pantalla real y el último paso espera a que se pruebe.", hint: "Pulsa «Qué cambió»", render: () => <TourScene /> },
   keyboard: [
     { key: "Escape", does: "cierra el recorrido sin completarlo" },
     { key: "Tab", does: "recorre Atrás, Continuar/Finalizar y cerrar" },
@@ -240,7 +240,7 @@ export const guidedTourVisual: DocVisual = {
   ],
   checks: [
     { id: "data-tour", title: "Objetivos con data-tour", detail: "Señala con un atributo estable, no con clases de estilo.", code: 'data-tour="filtros"' },
-    { id: "few", title: "Cuatro o cinco pasos", detail: "El último lleva a la acción que quieres: el botón de feedback.", code: "steps.length <= 5" },
+    { id: "few", title: "Cuatro o cinco pasos", detail: "El último lleva a la acción que quieres: el botón de comentarios.", code: "steps.length <= 5" },
     { id: "fallback", title: "Objetivos de reserva", detail: "Da una lista (nav, aside) cuando cambia entre escritorio y celular.", code: 'target: "nav, aside"' },
     { id: "complete", title: "Completar no es cerrar", detail: "onComplete solo con Finalizar; Escape o ✕ no cuentan como visto.", code: "onComplete={marcarVisto}" },
     { id: "not-only", title: "Nada solo en el recorrido", detail: "Lo imprescindible también vive en la pantalla.", code: "<HelpDrawer />" },
@@ -337,7 +337,7 @@ export const feedbackCampaignVisual: DocVisual = {
     ),
     marks: ["La primera vez: el recorrido (GuidedTour) y el botón latiendo.", "Ya abierto una vez: el botón se contrae y deja de latir. El diálogo es FeedbackDialog; la memoria va por campaña en el navegador."],
   },
-  inAction: { lead: "El lanzamiento de la agenda nueva en una sede: recorrido la primera vez, botón en la esquina y el diálogo con la página puesta.", hint: "Pulsa «Lanzar»", render: () => <CampaignScene /> },
+  inAction: { lead: "El lanzamiento de la agenda nueva en una sucursal: recorrido la primera vez, botón en la esquina y el diálogo con la página puesta.", hint: "Pulsa «Lanzar»", render: () => <CampaignScene /> },
   keyboard: [
     { key: "Tab", does: "llega al botón flotante" },
     { key: "Enter / Espacio", does: "abre o cierra el diálogo (y cierra el recorrido si estaba abierto)" },
@@ -345,7 +345,7 @@ export const feedbackCampaignVisual: DocVisual = {
   ],
   checks: [
     { id: "id", title: "Un id por lanzamiento", detail: "Otro id es otra memoria: todos ven el recorrido nuevo.", code: 'id: "calendario-2026-12"' },
-    { id: "last-step", title: "El último paso al botón", detail: "Apúntalo con FEEDBACK_LAUNCHER_TARGET.", code: "target: FEEDBACK_LAUNCHER_TARGET" },
+    { id: "last-step", title: "El último paso al botón", detail: "Apúntalo a la constante del botón.", code: "target: FEEDBACK_LAUNCHER_TARGET" },
     { id: "one", title: "Una campaña a la vez", detail: "Dos campañas son dos botones en la misma esquina.", code: "{campaign && <FeedbackCampaign … />}" },
     { id: "door", title: "Una sola puerta al diálogo", detail: "Con dialogOpen el menú lateral abre este mismo diálogo.", code: "dialogOpen={open} onDialogOpenChange={setOpen}" },
   ],
@@ -361,7 +361,7 @@ export const feedbackCampaignVisual: DocVisual = {
       good: { note: "FEEDBACK_LAUNCHER_TARGET: el último paso señala el botón.", render: () => <CampaignLastStep pointed /> },
     },
   ],
-  history: [MOLD_HISTORY, { date: "30 sep 2026", title: "Nace FeedbackCampaign", body: "Recorrido, botón y diálogo para el feedback masivo de un lanzamiento." }],
+  history: [MOLD_HISTORY, { date: "30 sep 2026", title: "Nace FeedbackCampaign", body: "Recorrido, botón y diálogo para recoger comentarios en masa tras un lanzamiento." }],
 };
 
 /* ── Haz y evita ───────────────────────────────────────────────────────────────────────── */
@@ -390,7 +390,7 @@ function LauncherFrame({ inside = false, tone = "primary", used = true }: { insi
 function DialogStill({ askPage = false, error }: { askPage?: boolean; error?: string }) {
   return (
     <div className="flex w-[270px] flex-col gap-2.5 rounded-2xl border border-border/60 bg-surface p-3 shadow-card">
-      <Text weight="semibold">Enviar feedback</Text>
+      <Text weight="semibold">Enviar comentario</Text>
       <ToggleGroup type="single" variant="outline" size="sm" defaultValue="improvement" aria-label="Tipo">
         <ToggleGroupItem value="improvement">Mejora</ToggleGroupItem>
         <ToggleGroupItem value="bug">Error</ToggleGroupItem>
@@ -414,7 +414,7 @@ function DialogStill({ askPage = false, error }: { askPage?: boolean; error?: st
 function DialogAnatomyStill() {
   return (
     <div className="flex w-[290px] flex-col gap-2.5 rounded-2xl border border-border/60 bg-surface p-3 shadow-card">
-      <Text weight="semibold">Enviar feedback</Text>
+      <Text weight="semibold">Enviar comentario</Text>
       <div data-anatomy-part="1" className="w-fit">
         <ToggleGroup type="single" variant="outline" size="sm" defaultValue="improvement" aria-label="Tipo">
           <ToggleGroupItem value="improvement">Mejora</ToggleGroupItem>

@@ -46,7 +46,7 @@ const REDESIGN_TOUR: readonly TourStep[] = [
     id: "launcher",
     icon: "feedback",
     target: FEEDBACK_LAUNCHER_TARGET,
-    title: "Queremos tu feedback",
+    title: "Queremos tus comentarios",
     description:
       "Este botón te acompaña en todas las pantallas. Úsalo cuantas veces quieras: lo que falta, lo que sobra o lo que no se entiende.",
   },

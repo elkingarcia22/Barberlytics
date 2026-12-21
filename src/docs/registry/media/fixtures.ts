@@ -38,7 +38,7 @@ const placeholder = (label: string) =>
 export const COURSE_ITEMS: MediaItem[] = [
   { id: "liderazgo", title: "Liderazgo situacional", description: "Adapta tu estilo a la madurez de cada colaborador.", src: placeholder("Liderazgo", "azul"), kind: "video", badge: "Nuevo", metadata: "12 lecciones" },
   { id: "datos", title: "Análisis de datos con Excel", description: "Tablas dinámicas, funciones y visualización.", src: placeholder("Excel", "verde"), kind: "video", metadata: "8 lecciones" },
-  { id: "feedback", title: "Feedback efectivo", description: "Conversaciones difíciles con método.", src: placeholder("Feedback", "naranja"), kind: "document", metadata: "PDF · 2.1 MB" },
+  { id: "feedback", title: "Conversaciones claras", description: "Conversaciones difíciles con método.", src: placeholder("Conversaciones", "naranja"), kind: "document", metadata: "PDF · 2.1 MB" },
   { id: "ventas", title: "Ventas consultivas", description: "Descubre necesidades antes de proponer.", src: placeholder("Ventas", "rosa"), kind: "video", badge: "Popular", metadata: "15 lecciones" },
   { id: "seguridad", title: "Seguridad de la información", description: "Buenas prácticas para todo el equipo.", src: placeholder("Seguridad", "gris"), kind: "document", metadata: "PDF · 860 KB" },
   { id: "bienestar", title: "Bienestar y manejo del estrés", description: "Rutinas cortas para el día a día.", src: placeholder("Bienestar", "violeta"), kind: "image", metadata: "Infografía" },

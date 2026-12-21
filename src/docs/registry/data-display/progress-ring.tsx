@@ -106,7 +106,7 @@ export const progressRingEntry = defineEntry({
     ],
   },
   guidelines: {
-    do: ["Úsalo para totales pequeños y contables (hasta ~20): visitas, sesiones, pasos.", "Pon el conteo en el centro y di en el `aria-label` qué avanza.", "Usa `pending` para enseñar lo que aporta la acción que el usuario está por confirmar."],
+    do: ["Úsalo para totales pequeños y contables (hasta ~20): visitas, sesiones, pasos.", "Pon el conteo en el centro y di en el `aria-label` qué avanza.", "Usa `pending` para enseñar lo que aporta la acción que falta confirmar."],
     dont: ["No lo pongas sin texto al lado ni `aria-label`: un anillo solo no dice de qué es."],
   },
   related: ["progress", "donut-chart"],

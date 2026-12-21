@@ -1,6 +1,6 @@
 # SearchField (beta)
 
-El buscador de un trozo de pantalla —la lista de un cajón, los servicios de una ficha, el cliente al crear una cita—: lupa a la izquierda, lo escrito y, cuando hay algo, el botón que lo borra. Escape también lo borra antes de cerrar lo que lo contiene.
+El buscador de un trozo de pantalla: la lista de un cajón, los servicios de una ficha, el cliente al crear una cita. Lleva lupa a la izquierda, lo escrito y, cuando hay algo, el botón que lo borra. Escape también lo borra antes de cerrar lo que lo contiene.
 
 Familia: Navegación · Doc: `/docs#/components/search-field` · Fuente: `src/components/search/SearchField.tsx`
 

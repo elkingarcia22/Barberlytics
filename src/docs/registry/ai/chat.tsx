@@ -139,7 +139,7 @@ export const chatComposerEntry = defineEntry({
     { name: "compact", type: "boolean", default: "false", description: "Una fila, para el pie de un hilo." },
     { name: "maxFiles / maxSizeMb", type: "number", default: "10 / 25", description: "Los límites del adjunto; se muestran en el menú." },
     { name: "attach", type: "boolean", default: "true", description: "Si se puede adjuntar; apagado no hay botón." },
-    { name: "attachKind", type: '"files" | "photos"', default: '"files"', description: "Qué se adjunta: el menú «+» con conectores y documentos, o un botón de imagen que abre la galería o la cámara y deja las fotos en miniatura (la nota para el barbero en la reserva)." },
+    { name: "attachKind", type: '"files" | "photos"', default: '"files"', description: "Qué se adjunta: el menú «+» con conectores y documentos, o un botón de imagen. Ese botón abre la galería o la cámara y deja las fotos en miniatura (la nota para el barbero en la reserva)." },
     { name: "placeholder", type: "string", description: "Texto de ayuda del campo vacío." },
     { name: "disabled", type: "boolean", default: "false", description: "Bloquea el envío, por ejemplo mientras se espera una respuesta." },
     { name: "autoFocus", type: "boolean", default: "false", description: "Pone el foco en el campo al aparecer." },
@@ -160,7 +160,7 @@ export const chatThreadEntry = defineEntry({
   name: "ChatThread",
   group: "ai",
   description: {
-    es: "El hilo: las preguntas a la derecha (copiar, editar y reenviar desde ahí) y las respuestas con el destello del agente, que se escriben solas y se pueden detener. Una respuesta trae fuentes, una tarjeta con datos, una pregunta con opciones numeradas, un enlace y las acciones: copiar, útil o no, regenerar, leer en voz alta.",
+    es: "El hilo: las preguntas a la derecha (copiar, editar y reenviar desde ahí) y las respuestas con el destello del agente. Se escriben solas y se pueden detener. Una respuesta trae fuentes, una tarjeta con datos, una pregunta con opciones numeradas y un enlace. También trae las acciones: copiar, útil o no, regenerar, leer en voz alta.",
     en: "The thread: questions on the right (copy, edit and resend from there) and answers with the orb, which type themselves and can be stopped. An answer carries sources, a data card, a numbered-option question, a link and the actions: copy, useful or not, regenerate, read aloud.",
   },
   importPath: 'import { ChatThread, ChatProvider } from "@/components/chat"',
@@ -399,8 +399,8 @@ export const chatQuestionCardEntry = defineEntry({
   name: "ChatQuestionCard",
   group: "ai",
   description: {
-    es: "Una pregunta del agente con opciones numeradas: se contesta tocando, con la tecla del número o escribiendo en «Otro». Con título es una tarjeta completa: la pregunta y su ayuda arriba con la flecha para plegarla, buscador para listas largas, cada opción con descripción y bandera o foto, y varias a la vez con un botón para confirmar. Respondida, se pliega y deja lo elegido.",
-    en: "An agent question with numbered options: answered by tapping, by the number key or by typing in “Other”. With a title it's a full card: the question and its hint on top with the arrow to collapse it, a search box for long lists, each option with a description and a flag or photo, and several at once with a button to confirm. Answered, it collapses and keeps what was chosen.",
+    es: "Una pregunta del agente con opciones numeradas: se contesta tocando, con la tecla del número o escribiendo en «Otro». Con título es una tarjeta completa. Arriba van la pregunta y su ayuda, con la flecha para plegarla, y hay buscador para listas largas. Cada opción lleva descripción y bandera o foto, y se pueden marcar varias con un botón para confirmar. Respondida, se pliega y deja lo elegido.",
+    en: "An agent question with numbered options: answered by tapping, by the number key or by typing in “Other”. With a title it's a full card. The question and its hint sit on top with the arrow to collapse it, plus a search box for long lists. Each option has a description and a flag or photo, and several can be picked with a button to confirm. Answered, it collapses and keeps what was chosen.",
   },
   importPath: 'import { ChatQuestionCard } from "@/components/chat"',
   sourcePath: "src/components/chat/ChatQuestionCard.tsx",
@@ -603,7 +603,7 @@ export const chatActionCardEntry = defineEntry({
   ],
   props: [
     { name: "action", type: "ChatAction", description: "title, rows ({ label, before?, after }), warnings?, status (proposed, applying, applied, discarded, undoing, undone, failed), undo?, href? y error?." },
-    { name: "onApply", type: "() => void", description: "Aplicar (o reintentar si falló). Sin esto, la tarjeta solo muestra la propuesta." },
+    { name: "onApply", type: "() => void", description: "Aplicar (o intentar de nuevo si falló). Sin esto, la tarjeta solo muestra la propuesta." },
     { name: "onUndo", type: "() => void", description: "Deshacer; sale cuando está aplicada y trae `undo`." },
     { name: "onDiscard", type: "() => void", description: "Descartar la propuesta." },
     { name: "onNavigate", type: "(href: string) => void", description: "El enlace «Ver» al resultado, si trae `href`." },

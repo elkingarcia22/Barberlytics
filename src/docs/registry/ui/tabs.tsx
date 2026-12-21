@@ -81,7 +81,7 @@ export const tabsEntry = defineEntry({
   name: "Tabs",
   group: "ui",
   description:
-    "Pestañas de Radix con un indicador que se desliza entre triggers gracias a `layoutId` de framer-motion. Dos variantes: `view` (por defecto, píldora blanca sobre la pista, texto primario) para cambiar de vista dentro de una sección, y `page` (relleno primario, 40px) para las secciones principales de una página.",
+    "Pestañas de Radix con un indicador que se desliza entre triggers gracias a `layoutId` de framer-motion. Dos variantes. `view` (por defecto, píldora blanca sobre la pista, texto primario) cambia de vista dentro de una sección. `page` (relleno primario, 40px) para las secciones principales de una página.",
   importPath: 'import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"',
   sourcePath: "src/components/ui/tabs.tsx",
   status: "stable",

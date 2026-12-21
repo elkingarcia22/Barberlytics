@@ -94,7 +94,7 @@ export const commentLayerEntry = defineEntry({
   guidelines: {
     do: [
       "Envuelve el contenedor principal de la vista o marco de trabajo que se desea revisar.",
-      "Asegúrate de que el contenedor tenga dimensiones definidas relativas para calcular correctamente los porcentajes.",
+      "Da al contenedor un tamaño definido: los porcentajes se calculan sobre él.",
     ],
     dont: [
       "No bloquees eventos de puntero esenciales si la persona está en modo navegar ('browse').",

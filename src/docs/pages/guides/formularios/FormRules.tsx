@@ -36,6 +36,7 @@ const CASES: readonly DosCase[] = [
   {
     title: "El error dice cómo arreglarlo",
     bad: {
+      // voz-ignora: ejemplo de lo que no va
       note: "«Inválido» no dice qué cambiar.",
       node: (
         <Card>

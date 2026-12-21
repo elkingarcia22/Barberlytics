@@ -2,7 +2,7 @@
 
 ## 2026-12-21
 
-- Rótulos con la voz — Los rótulos por defecto ya no dicen «Procesando información...» ni «Error en la generación»: «Pensando…», «Revisando los datos…» y «No pudimos terminar la respuesta». [AILoader]
+- Rótulos con la voz — Los rótulos por defecto ahora hablan con la voz: «Pensando…», «Revisando los datos…» y «No pudimos terminar la respuesta». [AILoader]
 
 ## 2026-12-18
 

@@ -15,7 +15,7 @@ export const moduleShellEntry = defineEntry({
   id: "module-shell",
   name: "ModuleShell",
   group: "blocks",
-  description: "El marco de las pantallas de un módulo: las migas en la cabecera de la aplicación, el título con su línea, las acciones, una pestaña por pantalla y el aviso de quien no tiene permiso.",
+  description: "El marco de las pantallas de un módulo. Pone las migas en la cabecera de la aplicación, el título con su línea y las acciones. Suma una pestaña por pantalla y el aviso de quien no tiene permiso.",
   importPath: 'import { ModuleShell } from "@/components/blocks"',
   sourcePath: "src/components/blocks/ModuleShell.tsx",
   status: "beta",

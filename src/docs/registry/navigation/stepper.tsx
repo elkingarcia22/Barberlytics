@@ -111,7 +111,7 @@ export const stepperEntry = defineEntry({
     {
       id: "error",
       title: "Paso con error",
-      description: "Una importación de usuarios donde el mapeo de columnas falló: `status: \"error\"` pinta el círculo y la etiqueta en destructivo sin mover el paso actual.",
+      description: "Una importación de clientes donde el mapeo de columnas falló: `status: \"error\"` pinta el círculo y la etiqueta en destructivo sin mover el paso actual.",
       layout: "stretch",
       code: `<Stepper
   current={2}

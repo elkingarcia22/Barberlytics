@@ -1,6 +1,6 @@
 # MultiSelect
 
-Un combobox controlado para elegir varias opciones, que muestra lo elegido como chips removibles dentro del trigger. Úsalo cuando el usuario necesita combinar etiquetas, áreas o habilidades sin abandonar el formulario.
+Un combobox controlado para elegir varias opciones, que muestra lo elegido como chips removibles dentro del trigger. Úsalo cuando haga falta combinar etiquetas, áreas o habilidades sin abandonar el formulario.
 
 Familia: Formularios · Doc: `/docs#/components/multi-select` · Fuente: `src/components/forms/MultiSelect.tsx`
 
@@ -102,7 +102,7 @@ const handleChange = (next: string[]) => setValue(next.slice(0, MAX));
 
 ### Elegir, guardar o descartar
 
-Cambia los servicios: aparecen «Guardar» y «Descartar». Si falla, tu elección se queda para reintentar.
+Cambia los servicios: aparecen «Guardar» y «Descartar». Si falla, tu elección se queda para intentarlo de nuevo.
 
 - Lo guardado y lo que se está editando son dos estados: descartar es volver al primero.
 - `saved` solo cambia en `onSuccess`, así que el botón no se apaga si el guardado falló.

@@ -98,7 +98,7 @@ Calidez, energía y detalle, de 1 a 3.
 | Sin cita | Quien llega sin haber agendado y espera en la fila. | «La fila sin cita», «3 sin cita esperando». |  | walk-in |
 | Lista de espera | Clientes que quieren una hora llena; se les avisa si se libera. | Para una hora futura. | No es la fila sin cita: la fila es hoy y en la barbería. |  |
 | Turno | Las horas que trabaja un barbero en un día. | «Su turno empieza a las 9». | No es una cita. En la fila sin cita, «tu turno» sí vale con el cliente. |  |
-| Hueco | Un rato libre entre citas. | En la plataforma. Con el cliente que reserva: «hora libre». |  | espacio libre, espacio disponible, slot |
+| Hueco | Un rato libre entre citas. | En la plataforma. Con el cliente que reserva: «hora libre». |  | espacio libre, espacio disponible |
 | Llegó | El cliente ya está en la barbería. | «Carlos llegó» al avisar en el kiosco o en recepción. |  | check-in |
 | En silla | Lo están atendiendo ahora. | El estado entre «Llegó» y el cobro. |  |  |
 | No vino | Tenía cita, no llegó y no avisó. | En la agenda y con el barbero. «Inasistencias» en métricas y ajustes. | Si avisó, es una cancelación. | no se presentó |
@@ -259,7 +259,7 @@ Glosario del oficio (qué significa cada palabra y cuándo va):
 - Sin cita: Quien llega sin haber agendado y espera en la fila. «La fila sin cita», «3 sin cita esperando». (no walk-in)
 - Lista de espera: Clientes que quieren una hora llena; se les avisa si se libera. Para una hora futura. Ojo: No es la fila sin cita: la fila es hoy y en la barbería.
 - Turno: Las horas que trabaja un barbero en un día. «Su turno empieza a las 9». Ojo: No es una cita. En la fila sin cita, «tu turno» sí vale con el cliente.
-- Hueco: Un rato libre entre citas. En la plataforma. Con el cliente que reserva: «hora libre». (no espacio libre, espacio disponible, slot)
+- Hueco: Un rato libre entre citas. En la plataforma. Con el cliente que reserva: «hora libre». (no espacio libre, espacio disponible)
 - Llegó: El cliente ya está en la barbería. «Carlos llegó» al avisar en el kiosco o en recepción. (no check-in)
 - En silla: Lo están atendiendo ahora. El estado entre «Llegó» y el cobro.
 - No vino: Tenía cita, no llegó y no avisó. En la agenda y con el barbero. «Inasistencias» en métricas y ajustes. Ojo: Si avisó, es una cancelación. (no no se presentó)

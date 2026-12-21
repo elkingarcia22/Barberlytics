@@ -296,7 +296,7 @@ export const frontDeskHandlers = [
     const body = asRecord(await request.json().catch(() => ({})));
     const branchId = text(body.branchId);
     const name = text(body.name).slice(0, MAX_DEVICE_NAME) || "Recepción";
-    if (!db.settings.lists.branches.some((item) => item.id === branchId)) return error(422, "validation", "Elige la sede del kiosco.", { fields: { branchId: ["Elige la sede del kiosco."] } });
+    if (!db.settings.lists.branches.some((item) => item.id === branchId)) return error(422, "validation", "Elige la sucursal del kiosco.", { fields: { branchId: ["Elige la sucursal del kiosco."] } });
     const now = new Date();
     const device: MockKioskDevice = { id: randomId("kio"), branchId, name, token: null, pairingCode: newCode(), pairingExpiresAt: new Date(now.getTime() + PAIRING_MS).toISOString(), createdAt: now.toISOString(), createdBy: session.account.user.name, pairedAt: null, lastSeenAt: null, revokedAt: null };
     saveDevices([...db.frontDesk.devices, device]);

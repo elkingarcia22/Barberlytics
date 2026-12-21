@@ -123,7 +123,7 @@ const [mode, setMode] = React.useState<ShellMode>("${mode}");
     {
       id: "collapsed",
       title: "Plegado",
-      description: "El panel se aparta y queda el rail: los iconos de cada sección con su etiqueta en tooltip, el conmutador de modo apilado y los grupos convertidos en separadores. Una sección con hijos no cabe en 64px, así que su icono abre el árbol a la derecha, con submenú para los subniveles. Cualquier pliegue borra el drill.",
+      description: "El panel se aparta y queda el rail con los iconos de cada sección y su etiqueta en tooltip. El conmutador de modo se apila y los grupos pasan a separadores. Una sección con hijos no cabe en 64px, así que su icono abre el árbol a la derecha, con submenú para los subniveles. Cualquier pliegue borra el drill.",
       layout: "stretch",
       code: `<AppSidebar collapsed onToggleCollapse={toggle} … />`,
       render: () => <SidebarDemo initialCollapsed height={480} />,
@@ -132,6 +132,7 @@ const [mode, setMode] = React.useState<ShellMode>("${mode}");
       id: "promo",
       title: "Tarjeta destacada",
       description:
+        // voz-ignora: nombre propio (`config.promo` es una prop del código)
         "Apagada por defecto: no sale sola. La enciende una pantalla a propósito pasando `config.promo`, y solo se ve en modo Workspace con el panel desplegado.",
       layout: "stretch",
       code: `<ShellConfigContext.Provider
@@ -165,7 +166,7 @@ const [mode, setMode] = React.useState<ShellMode>("${mode}");
     { name: "mode", type: '"workspace" | "agent"', description: "Qué muestra el segmentado y el árbol: navegación o historial de chats." },
     { name: "onModeChange", type: "(mode: ShellMode) => void", description: "Al pulsar el segmentado." },
     { name: "onToggleCollapse", type: "() => void", description: "Al pulsar el botón de plegar (solo visible desde `lg`)." },
-    { name: "onOpenFeedback", type: "() => void", description: "Al pulsar «Feedback» en el pie." },
+    { name: "onOpenFeedback", type: "() => void", description: "Al pulsar «Comentarios» en el pie." },
     { name: "onCloseMobile", type: "() => void", description: "Tras cualquier selección, para cerrar el cajón móvil." },
     { name: "onNavigateHome", type: "() => void", description: "Al aterrizar en «Objetivos», el nodo que significa «volver a la lista»." },
     { name: "config.promo", type: "ShellPromo | null", default: "null", description: "Tarjeta promocional del sidebar en modo Workspace. Apagada por defecto: no sale sola, se enciende a propósito pasando el objeto." },

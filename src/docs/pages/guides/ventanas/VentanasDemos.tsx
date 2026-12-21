@@ -139,7 +139,7 @@ function ConfirmDemo() {
           Eliminar servicio
         </Button>
       }
-      title="¿Eliminar «Corte clásico»?"
+      title="¿Borrar «Corte clásico»?"
       description="Deja de aparecer en la agenda y en la reserva en línea. No se puede deshacer."
       variant="destructive"
       confirmLabel="Eliminar"

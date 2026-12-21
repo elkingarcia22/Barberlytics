@@ -26,7 +26,7 @@ export const SERVICIOS = toSeries(["Corte clásico", "Corte + barba", "Fade", "B
 /** Un mes que cae: para el tono negativo. */
 export const NO_SHOWS_POR_MES = toSeries(MESES_SEMESTRE, [9, 8, 11, 7, 6, 4]);
 
-export const ERROR_REPORTES = "No se pudo traer el reporte de la sede. Reintenta en un momento.";
+export const ERROR_REPORTES = "No se pudo traer el reporte de la sucursal. Inténtalo de nuevo en un momento.";
 
 /** El número de una parte en la anatomía, encima de la pieza. */
 export function Pin({ n, className }: { n: number; className?: string }) {

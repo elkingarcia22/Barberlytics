@@ -1,6 +1,6 @@
 # ActionFab
 
-La barra de acciones cuando no hay sitio para una barra: un solo botón en la esquina que, al tocarlo, despliega hacia arriba todo lo que se puede hacer, con la acción principal la primera y destacada. Cerrado enseña el icono de esa acción principal —o el recuento, si hay algo marcado—, y abierto se convierte en la ✕ que lo cierra. No hace falta montarlo a mano: DataListActionRail lo pone solo por debajo de 1024px.
+La barra de acciones cuando no hay sitio para una barra: un solo botón en la esquina. Al tocarlo despliega hacia arriba todo lo que se puede hacer, con la acción principal primero y destacada. Cerrado enseña el icono de esa acción principal —o el recuento, si hay algo marcado—, y abierto se convierte en la ✕ que lo cierra. No hace falta montarlo a mano: DataListActionRail lo pone solo por debajo de 1024px.
 
 Familia: Action rail · Doc: `/docs#/components/action-fab` · Fuente: `src/components/action-rail/ActionFab.tsx`
 

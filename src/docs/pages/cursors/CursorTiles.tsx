@@ -25,7 +25,7 @@ export function BookCursorTile() {
       <div className="flex min-w-0 flex-col items-start gap-1">
         <Heading level={5}>Tijeras</Heading>
         <Text size="sm">Un clic abre una cita nueva en ese espacio.</Text>
-        <Text size="sm" tone="muted">Espacios libres y huecos sugeridos del calendario. Si no se pueden pintar, sale la mano.</Text>
+        <Text size="sm" tone="muted">Huecos libres y sugeridos del calendario. Si no se pueden pintar, sale la mano.</Text>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <code className="font-mono text-xs text-text-muted">cursor-book</code>
           <CopyAction text="cursor-book" label="Copiar clase" variant="ghost" />

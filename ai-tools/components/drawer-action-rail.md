@@ -1,6 +1,6 @@
 # DrawerActionRail
 
-La barra flotante de un drawer de pasos: el pie que crecía con cada herramienta se convierte en el mismo dock que usa la pantalla de fondo, con pista del paso, herramientas puntuales y las acciones que lo cierran. Comparte asa, ajustes y preferencia de auto-ocultar con ActionRailShell, y DrawerRailButton es su botón con rótulo.
+La barra flotante de un drawer de pasos. El pie que crecía con cada herramienta se vuelve el mismo dock que usa la pantalla de fondo. Lleva la pista del paso, herramientas puntuales y las acciones que lo cierran. Comparte asa, ajustes y preferencia de auto-ocultar con ActionRailShell, y DrawerRailButton es su botón con rótulo.
 
 Familia: Action rail · Doc: `/docs#/components/drawer-action-rail` · Fuente: `src/components/action-rail/DrawerActionRail.tsx`
 
@@ -16,7 +16,7 @@ import { DrawerActionRail, DrawerRailButton } from "@/components/action-rail"
 |---|---|---|---|
 | `actions` | `React.ReactNode` |  | Lo que cierra el paso: continuar, guardar. `null` cuando depende de una selección vacía; el grupo desaparece entero. |
 | `hint` | `React.ReactNode` |  | Dónde está el paso, en una línea. Se trunca a 34 caracteres. |
-| `tools` | `React.ReactNode` |  | Acciones puntuales del paso: cuadrar pesos, resolver un conflicto. |
+| `tools` | `React.ReactNode` |  | Acciones puntuales del paso: cuadrar pesos, resolver un choque de horario. |
 | `keepOpen` | `boolean` | `false` | Mantiene la barra abierta pese a la preferencia de auto-ocultar; para avisos que solo se resuelven desde aquí. |
 | `isBlocked` | `boolean` | `false` | Recoge y bloquea la barra: no hay nada seguro que hacer todavía. |
 | `minimal` | `boolean` | `false` | Deja solo `actions`: sin asa, ajustes, pista ni herramientas. |
@@ -84,7 +84,7 @@ Al revisar una propuesta de IA lo único seguro es aceptarla o descartarla: sin 
 
 ### actions null hasta que haya selección
 
-Igual que el `contextual` del shell: con `null` el grupo y su divisoria se caen del todo, y `keepOpen` se enciende solo mientras haya algo marcado.
+Igual que el `contextual` del shell: con `null` el grupo y su divisoria se caen del todo. `keepOpen` se enciende solo mientras haya algo marcado.
 
 ```tsx
 <DrawerActionRail

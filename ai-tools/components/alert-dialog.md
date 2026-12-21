@@ -49,7 +49,7 @@ Es otra pieza si:
 
 - Sí: Formula el título como pregunta y nombra el objeto afectado.
 - Sí: Explica la consecuencia en la descripción («no se puede deshacer»).
-- Sí: Etiqueta la acción con el verbo concreto: «Eliminar», no «Aceptar».
+- Sí: Etiqueta la acción con el verbo concreto: «Borrar», no «Aceptar».
 - No: No lo abras automáticamente al cargar una página.
 - No: No encadenes dos confirmaciones seguidas.
 

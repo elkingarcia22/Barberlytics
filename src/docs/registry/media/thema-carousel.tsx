@@ -152,7 +152,7 @@ export const themaCarouselEntry = defineEntry({
           <ThemaCarousel orientation="vertical" contentClassName="h-[260px]" itemClassName="basis-1/2">
             <Slide label="Excel" tone="verde" className="h-full" />
             <Slide label="Ventas" tone="rosa" className="h-full" />
-            <Slide label="Feedback" tone="naranja" className="h-full" />
+            <Slide label="Comentarios" tone="naranja" className="h-full" />
             <Slide label="Seguridad" tone="gris" className="h-full" />
           </ThemaCarousel>
         </div>

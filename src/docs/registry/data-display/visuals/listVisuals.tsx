@@ -239,7 +239,7 @@ function PayrollTreeScene() {
 
 export const treeVisual: DocVisual = {
   variants: {
-    lead: "Datos que cuelgan unos de otros: sedes y su equipo, categorías y servicios.",
+    lead: "Datos que cuelgan unos de otros: sucursales y su equipo, categorías y servicios.",
     items: [
       { id: "none", label: "Solo navegar", note: "selectable=\"none\": abrir y cerrar ramas.", code: '<Tree nodes={sedes} defaultExpandedIds={["centro"]} />', render: () => <Tree className="w-64" size="sm" aria-label="Sedes" nodes={SEDES_SMALL} defaultExpandedIds={["norte"]} /> },
       { id: "single", label: "Una opción", note: "selectable=\"single\": elegir una sede o una persona.", code: '<Tree selectable="single" … />', render: () => <Tree className="w-64" size="sm" aria-label="Sedes" nodes={SEDES_SMALL} selectable="single" defaultExpandedIds={["norte"]} defaultSelectedIds={["nicolas"]} /> },
@@ -271,10 +271,10 @@ export const treeVisual: DocVisual = {
       { id: "collapsed", label: "Cerrado", note: "Solo las ramas de arriba.", render: () => <Tree className="w-64" aria-label="Sedes" nodes={SEDES} /> },
       { id: "expanded", label: "Abierto", note: "Una rama a la vista.", render: () => <Tree className="w-64" aria-label="Sedes" nodes={SEDES} defaultExpandedIds={["norte"]} /> },
       { id: "partial", label: "Parcial", note: "Algunos hijos marcados: el padre queda indeterminado.", render: () => <Tree className="w-64" aria-label="Sedes" nodes={SEDES} selectable="multiple" defaultExpandedIds={["centro"]} defaultSelectedIds={["mateo"]} /> },
-      { id: "empty", label: "Vacío", note: "emptyLabel cuando no hay nodos.", render: () => <Tree className="w-64" aria-label="Sedes" nodes={[]} emptyLabel="Aún no hay sedes" /> },
+      { id: "empty", label: "Vacío", note: "emptyLabel cuando no hay nodos.", render: () => <Tree className="w-64" aria-label="Sucursales" nodes={[]} emptyLabel="Aún no hay sucursales" /> },
     ],
   },
-  inAction: { lead: "Elegir a quién se le liquida la nómina, por sede.", hint: "Marca una sede entera o una persona", render: () => <PayrollTreeScene /> },
+  inAction: { lead: "Elegir a quién se le liquida la nómina, por sucursal.", hint: "Marca una sucursal entera o una persona", render: () => <PayrollTreeScene /> },
   keyboard: [
     { key: "↑ / ↓", does: "pasa al nodo visible anterior o siguiente" },
     { key: "→", does: "abre la rama; si ya está abierta, baja al primer hijo" },
@@ -293,7 +293,7 @@ export const treeVisual: DocVisual = {
     {
       title: "Dos o tres niveles",
       bad: { note: "Cinco niveles de sangría: el último nombre queda arrinconado.", render: () => <Tree className="w-[260px]" size="sm" aria-label="Sedes" nodes={DEEP_TREE} defaultExpandedIds={["d-centro", "d-equipo", "d-mateo", "d-servicios"]} /> },
-      good: { note: "Sede y persona: lo demás, en la ficha de cada uno.", render: () => <Tree className="w-[260px]" size="sm" aria-label="Sedes" nodes={SEDES_SMALL} defaultExpandedIds={["norte"]} /> },
+      good: { note: "Sucursal y persona: lo demás, en la ficha de cada uno.", render: () => <Tree className="w-[260px]" size="sm" aria-label="Sucursales" nodes={SEDES_SMALL} defaultExpandedIds={["norte"]} /> },
     },
     {
       title: "Lo apagado dice por qué",

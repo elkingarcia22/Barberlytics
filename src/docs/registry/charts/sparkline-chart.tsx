@@ -37,7 +37,7 @@ export const sparklineChartEntry = defineEntry({
   name: "SparklineChart",
   group: "charts",
   description:
-    "Línea ultracompacta sin ejes, leyenda ni cuadrícula, pensada para acompañar un número: dentro de un KpiCard, en una celda de tabla o al lado de un texto. Nunca es la única fuente de información y, en esta docs, se remonta al cambiar de tema para tomar el color de --color-brand.",
+    "Línea ultracompacta sin ejes, leyenda ni cuadrícula, pensada para acompañar un número. Va dentro de un KpiCard, en una celda de tabla o al lado de un texto. Nunca es la única fuente de información y, en esta docs, se remonta al cambiar de tema para tomar el color de --color-brand.",
   importPath: 'import { SparklineChart } from "@/components/charts"',
   sourcePath: "src/components/charts/SparklineChart.tsx",
   status: "stable",

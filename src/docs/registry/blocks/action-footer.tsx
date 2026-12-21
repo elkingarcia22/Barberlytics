@@ -6,7 +6,7 @@ export const actionFooterEntry = defineEntry({
   id: "action-footer",
   name: "ActionFooter",
   group: "blocks",
-  description: "El pie de un caso con varias salidas: la recomendada es el botón principal, caben una o dos más y lo demás va en «⋮», con lo que no se deshace al final y en rojo. ActionMenu es solo el «⋮».",
+  description: "El pie de un caso con varias salidas. La recomendada es el botón principal, caben una o dos más y lo demás va en «⋮». Lo que no se deshace va al final y en rojo. ActionMenu es solo el «⋮».",
   importPath: 'import { ActionFooter, ActionMenu } from "@/components/blocks"',
   sourcePath: "src/components/blocks/ActionFooter.tsx",
   status: "beta",

@@ -177,7 +177,7 @@ export const singleSelectVisual: DocVisual = {
     },
     {
       title: "Con dos opciones, a la vista",
-      bad: { note: "Hay que abrir una lista para ver que solo hay dos sedes.", render: () => <div className={W}><SingleSelect aria-label="Sede" value="centro" options={BRANCH_OPTIONS} /></div> },
+      bad: { note: "Hay que abrir una lista para ver que solo hay dos sucursales.", render: () => <div className={W}><SingleSelect aria-label="Sucursal" value="centro" options={BRANCH_OPTIONS} /></div> },
       good: { note: "Un SegmentedControl enseña las dos y se cambia de un toque.", render: () => <BranchSegmented /> },
     },
     {
@@ -219,7 +219,7 @@ function CheckoutScene() {
   return (
     <div className={CARD}>
       <p className="text-sm font-semibold text-text-primary">Cobro · Corte + barba</p>
-      <p className="text-xs text-text-muted">Sede Centro · con Mateo · $45.000</p>
+      <p className="text-xs text-text-muted">Sucursal Centro · con Mateo · $45.000</p>
       <Field label="Cliente" description="Escribe el nombre o los últimos dígitos del celular." className="mt-4">
         <SearchableSelect options={CLIENTS} value={client} onValueChange={setClient} placeholder="Busca un cliente" searchPlaceholder="Nombre, celular o correo" emptyMessage="Nadie con ese dato." />
       </Field>
@@ -475,17 +475,17 @@ export const phoneInputVisual: DocVisual = {
     { id: "e164", title: "Guarda E.164", detail: "El valor lleva prefijo: +573001234567, nunca «300 123 4567».", code: 'value="+573001234567"' },
     { id: "label", title: "Etiqueta del número", detail: "Field nombra el número; el prefijo ya trae «Prefijo de país».", code: '<Field label="Celular">' },
     { id: "flag", title: "La bandera no basta", detail: "Va con el código +57: la bandera es decorativa.", code: 'aria-hidden="true"' },
-    { id: "country", title: "País por defecto el de la sede", detail: "defaultCountry según dónde opera la barbería.", code: 'defaultCountry="CO"' },
+    { id: "country", title: "País por defecto el de la sucursal", detail: "defaultCountry según dónde opera la barbería.", code: 'defaultCountry="CO"' },
   ],
   rules: [
     {
-      title: "El país de la sede, de entrada",
+      title: "El país de la sucursal, de entrada",
       bad: { note: "En Bogotá, empezar en +1 obliga a cambiar el país en cada alta.", render: () => <Field label="Celular" className={W}><Phone defaultCountry="US" placeholder="300 123 4567" /></Field> },
       good: { note: "defaultCountry=\"CO\": +57 ya puesto, solo se escribe el número.", render: () => <Field label="Celular" className={W}><Phone defaultCountry="CO" placeholder="300 123 4567" /></Field> },
     },
     {
       title: "Con etiqueta y para qué",
-      bad: { note: "Un número sin nombre: ¿del cliente, de la sede, de emergencia?", render: () => <div className={W}><Phone value="+573001234567" aria-label="Celular" /></div> },
+      bad: { note: "Un número sin nombre: ¿del cliente, de la sucursal, de emergencia?", render: () => <div className={W}><Phone value="+573001234567" aria-label="Celular" /></div> },
       good: { note: "Field dice qué número es y para qué se usa.", render: () => <Field label="Celular de Santiago" description="Le llega el recordatorio por SMS." className={W}><Phone value="+573001234567" /></Field> },
     },
   ],
@@ -563,7 +563,7 @@ export const inputOtpVisual: DocVisual = {
     { id: "label", title: "El grupo dice qué código es", detail: "aria-label o Field con «Código de verificación».", code: 'aria-label="Código de verificación"' },
     { id: "autofill", title: "Autocompletar del SMS", detail: "Las celdas ya llevan one-time-code: no lo quites.", code: 'autoComplete="one-time-code"' },
     { id: "complete", title: "Verifica en onComplete", detail: "Sin botón «Verificar» de por medio.", code: "onComplete={verify}" },
-    { id: "error", title: "El error dice qué hacer", detail: "«Revisa el SMS» o «Pide otro código», no «Inválido».", code: 'error="Ese código no es. Revisa el SMS."' },
+    { id: "error", title: "El error dice qué hacer", detail: "«Revisa el SMS» o «Pide otro código»: el error dice la salida.", code: 'error="Ese código no es. Revisa el SMS."' },
     { id: "resend", title: "Salida si no llega", detail: "Al lado, «Reenviar código» con su espera visible.", code: '<Button variant="link">Reenviar código</Button>' },
   ],
   rules: [
@@ -574,6 +574,7 @@ export const inputOtpVisual: DocVisual = {
     },
     {
       title: "El error dice qué hacer",
+      // voz-ignora: ejemplo de lo que no va
       bad: { note: "«Inválido» y nada más: no hay salida.", render: () => <Field error="Inválido" className="max-w-xs"><Otp value="111111" groups={[3, 3]} /></Field> },
       good: { note: "Qué revisar y, al lado, cómo pedir otro código.", render: () => <div className="flex max-w-xs flex-col items-start gap-1"><Field error="Ese código no es. Revisa el SMS."><Otp value="111111" groups={[3, 3]} /></Field><Button variant="link" size="sm" className="px-0">Reenviar código en 0:42</Button></div> },
     },

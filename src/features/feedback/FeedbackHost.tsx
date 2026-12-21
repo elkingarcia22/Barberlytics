@@ -59,7 +59,7 @@ async function uploadAttachments(files: readonly File[], campaignId: string, t: 
  * página y la persona, y lo envía al webhook. Sin campaña activa no pinta nada.
  *
  * El diálogo es uno solo: lo abre el botón flotante de la campaña y, con
- * `open`/`onOpenChange`, también «Enviar feedback» del menú lateral.
+ * `open`/`onOpenChange`, también «Enviar comentario» del menú lateral.
  */
 export function FeedbackHost({ page, pageLabel, roleLabel, open, onOpenChange, showCampaign = true }: FeedbackHostProps) {
   const { user } = useAuth();

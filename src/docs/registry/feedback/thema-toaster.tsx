@@ -49,7 +49,7 @@ export const themaToasterEntry = defineEntry({
     controls: {
       kind: { type: "select", label: "Tipo", options: KINDS, default: "success" },
       title: { type: "text", default: "Cambios guardados" },
-      description: { type: "text", default: "El objetivo se actualizó correctamente." },
+      description: { type: "text", default: "Objetivo actualizado." },
     },
     render: ({ kind, title, description }) => (
       <Button onClick={() => fire(kind as ToastKind, title, description || undefined)}>
@@ -90,7 +90,7 @@ toast.error("No se pudo enviar la evaluación");`,
       title: "Con acción y descripción",
       description: "Una acción para deshacer o ir al detalle; la descripción aporta el dato concreto.",
       code: `toast("Objetivo archivado", {
-  description: "\\"Reducir el churn un 5 %\\" pasó a la lista de archivados.",
+  description: "\\"Recuperar a 20 clientes que se están yendo\\" pasó a la lista de archivados.",
   action: { label: "Deshacer", onClick: () => restore() },
 });`,
       render: () => (
@@ -98,7 +98,7 @@ toast.error("No se pudo enviar la evaluación");`,
           variant="destructive"
           onClick={() =>
             toast("Objetivo archivado", {
-              description: '"Reducir el churn un 5 %" pasó a la lista de archivados.',
+              description: '"Recuperar a 20 clientes que se están yendo" pasó a la lista de archivados.',
               action: { label: "Deshacer", onClick: () => toast.success("Objetivo restaurado") },
             })
           }
@@ -158,7 +158,7 @@ toast.success("Reporte listo", { id, description: "Se descargó reporte-ciclo-20
     pitfalls: ["Un segundo Toaster sin `id` pinta cada aviso dos veces."],
   },
   guidelines: {
-    do: ["Monta `<ThemaToaster />` una sola vez, en el root de la app.", "Usa `toast.success` para confirmar lo que acaba de pasar y `toast.error` para lo que falló.", "Añade `action` cuando el usuario pueda deshacer o ir al resultado."],
+    do: ["Monta `<ThemaToaster />` una sola vez, en el root de la app.", "Usa `toast.success` para confirmar lo que acaba de pasar y `toast.error` para lo que falló.", "Añade `action` cuando quien lo lee pueda deshacer o ir al resultado."],
     dont: ["No uses el toast como única señal de un formulario: el error va junto al campo; el toast solo lo repite al intentar seguir.", "No uses `richColors`: el sistema mantiene el fondo sobrio y colorea solo icono y borde."],
   },
   related: ["alert", "button", "alert-dialog"],

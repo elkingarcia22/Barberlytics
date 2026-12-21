@@ -65,7 +65,7 @@ function DeleteCoupon({ failing }: { failing: boolean }) {
     mutationFn: (id: string) => answer(id, failWhen(failing)),
     onSuccess: () => {
       setOpen(false);
-      toast.success("Cupón eliminado");
+      toast.success("Cupón borrado");
     },
     onError: toastError,
   });
@@ -73,15 +73,15 @@ function DeleteCoupon({ failing }: { failing: boolean }) {
   return (
     <>
       <Button variant="outline" className="self-center" onClick={() => setOpen(true)}>
-        Eliminar cupón
+        Borrar cupón
       </Button>
       <ConfirmDialog
         open={open}
         onOpenChange={(next) => !remove.isPending && setOpen(next)}
         variant="destructive"
-        title="¿Eliminar el cupón BARBA20?"
+        title="¿Borrar el cupón BARBA20?"
         description="Quien lo tenga guardado ya no podrá usarlo. No se puede deshacer."
-        confirmLabel="Eliminar"
+        confirmLabel="Borrar"
         loading={remove.isPending}
         onConfirm={() => remove.mutate("barba20")}
       />
@@ -91,8 +91,8 @@ function DeleteCoupon({ failing }: { failing: boolean }) {
 
 export const confirmDialogRecipe: DocRecipe = {
   id: "eliminar",
-  title: "Eliminar y esperar la respuesta",
-  description: "El diálogo se queda mientras se elimina. Si falla, sigue abierto para reintentar.",
+  title: "Borrar y esperar la respuesta",
+  description: "El diálogo se queda mientras se borra. Si falla, sigue abierto para intentarlo de nuevo.",
   points: [
     "`loading` bloquea los botones; `onOpenChange` tampoco deja cerrar con Escape a mitad.",
     "Se cierra en `onSuccess`, no al pulsar: confirmar no es lo mismo que haberlo hecho.",
@@ -113,9 +113,9 @@ const remove = useMutation({
   open={open}
   onOpenChange={(next) => !remove.isPending && setOpen(next)}
   variant="destructive"
-  title="¿Eliminar el cupón BARBA20?"
+  title="¿Borrar el cupón BARBA20?"
   description="Quien lo tenga guardado ya no podrá usarlo. No se puede deshacer."
-  confirmLabel="Eliminar"
+  confirmLabel="Borrar"
   loading={remove.isPending}
   onConfirm={() => remove.mutate(coupon.id)}
 />`,
@@ -163,10 +163,10 @@ function PhotoUpload({ failing }: { failing: boolean }) {
         disabled={upload.isPending}
       />
       {(upload.isPending || upload.isError) && (
-        <UploadProgress value={percent} status={upload.isError ? "error" : "uploading"} label="Subiendo las fotos" error="No se subieron. Siguen aquí para reintentar." />
+        <UploadProgress value={percent} status={upload.isError ? "error" : "uploading"} label="Subiendo las fotos" error="No se subieron. Siguen aquí para intentarlo de nuevo." />
       )}
       <Button disabled={files.length === 0 || upload.isPending} onClick={() => upload.mutate(files)}>
-        {upload.isError ? "Reintentar" : "Subir fotos"}
+        {upload.isError ? "Intentar de nuevo" : "Subir fotos"}
       </Button>
     </div>
   );
@@ -175,7 +175,7 @@ function PhotoUpload({ failing }: { failing: boolean }) {
 export const uploadZoneRecipe: DocRecipe = {
   id: "subir",
   title: "Subir con avance y reintento",
-  description: "Elige una imagen y súbela. Con «Que falle», los archivos siguen elegidos y el botón pasa a «Reintentar».",
+  description: "Elige una imagen y súbela. Con «Que falle», los archivos siguen elegidos y el botón pasa a «Intentar de nuevo».",
   points: [
     "`UploadZone` solo elige los archivos; subirlos y enseñar el avance es de la pantalla.",
     "La lista se vacía en `onSuccess`: si falla, nadie vuelve a buscar las fotos.",
@@ -212,11 +212,11 @@ const upload = useMutation({
     value={percent}
     status={upload.isError ? "error" : "uploading"}
     label="Subiendo las fotos"
-    error="No se subieron. Siguen aquí para reintentar."
+    error="No se subieron. Siguen aquí para intentarlo de nuevo."
   />
 )}
 <Button disabled={files.length === 0 || upload.isPending} onClick={() => upload.mutate(files)}>
-  {upload.isError ? "Reintentar" : "Subir fotos"}
+  {upload.isError ? "Intentar de nuevo" : "Subir fotos"}
 </Button>`,
   render: () => <RecipeStage>{(failing) => <PhotoUpload failing={failing} />}</RecipeStage>,
 };

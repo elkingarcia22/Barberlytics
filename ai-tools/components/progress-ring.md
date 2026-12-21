@@ -34,7 +34,7 @@ Es otra pieza si:
 
 - Sí: Úsalo para totales pequeños y contables (hasta ~20): visitas, sesiones, pasos.
 - Sí: Pon el conteo en el centro y di en el `aria-label` qué avanza.
-- Sí: Usa `pending` para enseñar lo que aporta la acción que el usuario está por confirmar.
+- Sí: Usa `pending` para enseñar lo que aporta la acción que falta confirmar.
 - No: No lo pongas sin texto al lado ni `aria-label`: un anillo solo no dice de qué es.
 
 Relacionados: progress, donut-chart

@@ -228,7 +228,7 @@ function planItems(branchId: string, items: unknown[], client: MockClient): { pl
       .filter((barber) => (wanted ? barber.id === wanted : true) && serviceIds.every((id) => barberPrice(barber.id, id) !== null))
       .sort((a, b) => position(a.id) - position(b.id));
     const chosen = candidates.find((barber) => !overlapsTaken(barber.id) && barberFree(branchId, barber.id, day, minute, durationMin));
-    if (!chosen) return { problem: wanted ? "El barbero no está disponible a esa hora. Por favor elige otra." : "Ese horario acaba de ser tomado. Por favor elige otro." };
+    if (!chosen) return { problem: wanted ? "El barbero no está disponible a esa hora. Elige otra." : "Alguien acaba de tomar ese horario. Elige otro." };
     const guestId = text(item.guestId);
     const guest = guestId ? profileOf(client).guests.find((entry) => entry.id === guestId) : undefined;
     const guestName = guest?.name ?? (text(item.guestName) || null);
@@ -340,7 +340,7 @@ export const bookingHandlers = [
     const serviceIds = strings(input.serviceIds);
     const barberId = text(input.barberId) || null;
     const window = (["morning", "afternoon", "evening", "any"] as const).find((item) => item === input.window);
-    if (!(db.settings.lists.branches as unknown as { id: string }[]).some((branch) => branch.id === branchId)) return error(422, "validation", "Elige una sede.");
+    if (!(db.settings.lists.branches as unknown as { id: string }[]).some((branch) => branch.id === branchId)) return error(422, "validation", "Elige una sucursal.");
     if (!DAY_KEY.test(date)) return error(422, "validation", "La fecha debe ser AAAA-MM-DD.");
     if (serviceIds.length === 0 || !serviceIds.every((id) => db.services.items.some((item) => item.id === id))) return error(422, "validation", "Elige al menos un servicio.");
     if (!window) return error(422, "validation", "Elige mañana, tarde, noche o cualquier hora.");
@@ -604,7 +604,7 @@ export const bookingHandlers = [
     if (phoneKey(phone).length < 8) return error(422, "validation", "Escribe un celular válido.", { fields: { phone: ["Escribe un celular válido."] } });
     const now = Date.now();
     phoneChecks = phoneChecks.filter((at) => now - at < CODE_WINDOW_MS);
-    if (phoneChecks.length >= CHECK_LIMIT) return error(429, "rate_limited", "Muchas consultas seguidas. Espera unos minutos e inténtalo otra vez.");
+    if (phoneChecks.length >= CHECK_LIMIT) return error(429, "rate_limited", "Muchas consultas seguidas. Espera unos minutos e inténtalo de nuevo.");
     phoneChecks = [...phoneChecks, now];
     const client = clientByPhone(phone);
     // Un número bloqueado responde como cliente, sin perfil: lo sabe tras el código.
@@ -626,7 +626,7 @@ export const bookingHandlers = [
     if (phoneKey(phone).length < 8) return error(422, "validation", "Escribe un celular válido.", { fields: { phone: ["Escribe un celular válido."] } });
     const now = Date.now();
     const recent = (codeRequests.get(phoneKey(phone)) ?? []).filter((at) => now - at < CODE_WINDOW_MS);
-    if (recent.length >= CODE_LIMIT) return error(429, "rate_limited", "Pediste muchos códigos. Espera unos minutos e inténtalo otra vez.");
+    if (recent.length >= CODE_LIMIT) return error(429, "rate_limited", "Pediste muchos códigos. Espera unos minutos e inténtalo de nuevo.");
     codeRequests.set(phoneKey(phone), [...recent, now]);
     codeFailures.delete(phoneKey(phone));
     // Responde igual sea o no cliente: el número no revela nada hasta verificar el código.
@@ -642,7 +642,7 @@ export const bookingHandlers = [
     if (failures >= ATTEMPT_LIMIT) return error(429, "otp_locked", "Demasiados intentos. Pide un código nuevo.");
     if (text(input.code) !== DEMO_OTP) {
       codeFailures.set(phoneKey(phone), failures + 1);
-      return error(422, "otp_invalid", "Ese código no es. Revisa el mensaje e inténtalo otra vez.", { attemptsLeft: ATTEMPT_LIMIT - failures - 1, fields: { code: ["Código incorrecto."] } });
+      return error(422, "otp_invalid", "Ese código no es. Revisa el mensaje e inténtalo de nuevo.", { attemptsLeft: ATTEMPT_LIMIT - failures - 1, fields: { code: ["Código incorrecto."] } });
     }
     codeFailures.delete(phoneKey(phone));
     const client = clientByPhone(phone);
@@ -681,7 +681,7 @@ export const bookingHandlers = [
     const candidates = bookableBarbers(existing.branchId).filter((barber) => (wanted ? barber.id === wanted : true) && existing.serviceIds.every((id) => barberPrice(barber.id, id) !== null));
     appointmentsOn(existing.branchId, day);
     const chosen = candidates.find((barber) => barberFree(existing.branchId, barber.id, day, minute, existing.durationMin, existing.id));
-    if (!chosen) return error(409, "conflict", "Ese horario ya no está disponible. Por favor elige otro.");
+    if (!chosen) return error(409, "conflict", "Ese horario ya no está disponible. Elige otro.");
     const updated: MockAppointment = { ...existing, start: localIso(day, start.slice(11, 16)), barberId: chosen.id, history: [...existing.history, { id: `h_${Math.random().toString(36).slice(2, 9)}`, at: new Date().toISOString(), actor: client.name, event: `moved:${start}` }] };
     db.calendar.appointments = db.calendar.appointments.map((item) => (item.id === updated.id ? updated : item));
     rescheduleMessages(updated, client.phone);

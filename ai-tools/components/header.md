@@ -42,7 +42,7 @@ Sin migas, el bloque de título ocupa la altura completa. La descripción es opc
 `breadcrumbs` es un array de textos; el último se marca como actual por Breadcrumbs.
 
 ```tsx
-<Header title="Usuarios" description="Administración de usuarios y roles" breadcrumbs={["Administración", "Usuarios"]} />
+<Header title="Equipo" description="Barberos, recepción y sus permisos" breadcrumbs={["Administración", "Equipo"]} />
 ```
 
 ### Alimentado por navigationConfig

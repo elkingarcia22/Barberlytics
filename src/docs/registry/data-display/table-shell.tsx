@@ -200,7 +200,7 @@ export const tableShellEntry = defineEntry({
     { name: "empty", type: "boolean", default: "false", description: "Si es cierto, se pinta el estado vacío en lugar de la tabla." },
     { name: "emptyState", type: "React.ReactNode", description: "Estado vacío propio; por defecto un `EmptyState` genérico." },
     { name: "stickyHeader", type: "boolean", default: "false", description: "Fija el `<thead>` arriba mientras la caja interior hace scroll." },
-    { name: "surface", type: '"card" | "header"', default: '"card"', description: "Dónde pinta superficie el marco. `header` la deja solo en la barra de título y descarga el cuerpo, para cuando las filas ya se sostienen solas —una lista a sangre— y una segunda superficie sería una caja dentro de otra." },
+    { name: "surface", type: '"card" | "header"', default: '"card"', description: "Dónde pinta superficie el marco. `header` la deja solo en la barra de título y descarga el cuerpo. Sirve cuando las filas ya se sostienen solas —una lista a sangre— y una segunda superficie sería una caja dentro de otra." },
     { name: "footer", type: "React.ReactNode", description: "El pie del marco, separado por su línea: la paginación, el resumen de «x de y». Dentro de la tarjeta, no flotando debajo." },
     { name: "className", type: "string", description: "Clases extra sobre la `Card`." },
     { name: "loading", type: "boolean", default: "false", description: "Mientras llegan las filas: la cabecera se queda y el cuerpo muestra skeleton. Gana sobre `empty`." },
@@ -221,7 +221,7 @@ export const tableShellEntry = defineEntry({
       "Calcula `empty` desde los datos ya filtrados, no desde la carga inicial.",
       "Pon en `actions` solo lo que actúa sobre toda la tabla: exportar, crear, buscar.",
       "Manda la paginación a `footer`: pertenece a la lista, así que va dentro de su marco.",
-      "Deja que la tabla vaya a sangre: el marco ya pone el borde y el texto de la primera columna se alinea solo con el título.",
+      "Deja que la tabla vaya a sangre. El marco ya pone el borde y el texto de la primera columna se alinea solo con el título.",
       "Escribe la `description` corta: va siempre en una línea y lo que no cabe se corta con «…» (entera en el `title`).",
     ],
     dont: [

@@ -24,7 +24,7 @@ interface ToneOption {
 const TONE_OPTIONS: ToneOption[] = [
   { id: "pulse", tone: "brand", icon: <ClipboardList className="size-4" />, title: "Pulso", hint: "Cinco preguntas, cada semana." },
   { id: "climate", tone: "positive", icon: <Users className="size-4" />, title: "Clima", hint: "La foto completa del equipo." },
-  { id: "feedback", tone: "warning", icon: <MessageSquare className="size-4" />, title: "Feedback", hint: "Abierta, sin estructura." },
+  { id: "feedback", tone: "warning", icon: <MessageSquare className="size-4" />, title: "Comentarios", hint: "Abierta, sin estructura." },
 ];
 
 function ToneOptions() {

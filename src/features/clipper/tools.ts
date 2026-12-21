@@ -165,7 +165,7 @@ const RUNNERS: Record<ReadName, Runner> = {
 
   async proxima_visita_cliente(args, _context, signal) {
     const id = String(args.clienteId ?? "");
-    if (!/^[\w-]{1,64}$/.test(id)) return { error: "Id de cliente inválido." };
+    if (!/^[\w-]{1,64}$/.test(id)) return { error: "Ese id de cliente está mal escrito." };
     return api.get(`/customers/${id}/next-visit`, { signal });
   },
 

@@ -1,6 +1,6 @@
 # ConfirmActionPopover
 
-El sí/no de una acción de la barra, anclado al botón que lo pide en vez de un diálogo centrado con velo. RailConfirmButton lo empaqueta con un botón de la barra que lleva tooltip y popover sobre el mismo elemento, y railButtonClass da las clases de un botón con rótulo para disparadores propios.
+El sí/no de una acción de la barra, anclado al botón que lo pide en vez de un diálogo centrado con velo. RailConfirmButton lo empaqueta con un botón de la barra que lleva tooltip y popover sobre el mismo elemento. railButtonClass da las clases de un botón con rótulo para disparadores propios.
 
 Familia: Action rail · Doc: `/docs#/components/confirm-action-popover` · Fuente: `src/components/action-rail/ConfirmActionPopover.tsx`
 
@@ -26,7 +26,7 @@ import { ConfirmActionPopover, RailConfirmButton, railButtonClass } from "@/comp
 ## Guías
 
 - Sí: Pregunta solo cuando la acción es irreversible o afecta a varias filas; para el resto, actúa y ofrece deshacer.
-- Sí: Pon el número de filas en el título: «¿Eliminar 3 encuestas?» dice más que «¿Estás seguro?».
+- Sí: Pon el número de filas en el título: «¿Borrar 3 encuestas?» dice más que «¿Estás seguro?».
 - Sí: Cierra el popover en `onConfirm`; el componente no lo cierra por ti.
 - No: No envuelvas el `trigger` en un Tooltip propio: usa la prop `tooltip`, o el popover nunca abrirá.
 - No: No uses `confirmTone="primary"` para borrar: el color anuncia la gravedad.

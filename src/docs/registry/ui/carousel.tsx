@@ -9,7 +9,7 @@ const ORIENTATIONS = ["horizontal", "vertical"] as const;
 const PER_VIEW = ["1", "2", "3"] as const;
 const BASIS: Record<(typeof PER_VIEW)[number], string> = { "1": "basis-full", "2": "basis-1/2", "3": "basis-1/3" };
 
-const COURSES = ["Liderazgo", "Feedback", "Negociación", "Datos", "Bienestar"];
+const COURSES = ["Liderazgo", "Conversaciones", "Negociación", "Datos", "Bienestar"];
 
 function Slide({ label, className }: { label: string; className?: string }) {
   return (

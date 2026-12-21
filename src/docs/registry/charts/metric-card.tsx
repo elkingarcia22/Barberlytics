@@ -23,7 +23,7 @@ export const metricCardEntry = defineEntry({
   name: "MetricCard",
   group: "charts",
   description:
-    "La tarjeta de la que se hace una fila de indicadores: acento vertical del tono junto al título, icono en chip, número grande y neutro, píldora de variación al lado, pie de contexto y un gráfico pequeño —junto al número o a sangre por el borde inferior—. El color se gasta solo donde significa algo, así que cuatro tarjetas seguidas se leen tranquilas. Exporta también DeltaPill, que calcula sola su flecha y su tono con un umbral de medio punto.",
+    "La tarjeta con la que se arma una fila de indicadores. Lleva acento vertical del tono junto al título, icono en chip, número grande y neutro y píldora de variación al lado. Abajo van un pie de contexto y un gráfico pequeño, junto al número o a sangre por el borde inferior. El color se gasta solo donde significa algo, así que cuatro tarjetas seguidas se leen tranquilas. Exporta también DeltaPill, que calcula sola su flecha y su tono con un umbral de medio punto.",
   importPath: 'import { MetricCard, DeltaPill } from "@/components/charts"',
   sourcePath: "src/components/charts/MetricCard.tsx",
   status: "stable",
@@ -77,7 +77,7 @@ export const metricCardEntry = defineEntry({
       id: "pulso",
       title: "Pulso de tres lecturas",
       description:
-        "Cada escala pide su gráfico: un reparto sobre el total va en anillo, algo que se sigue de un ciclo al siguiente va en línea a sangre por el borde inferior, y un 0–100 por zonas va en medidor. La misma tarjeta las tres veces, así que la fila se lee como un solo objeto.",
+        "Cada escala pide su gráfico. Un reparto sobre el total va en anillo y un 0–100 por zonas, en medidor. Lo que se sigue de un ciclo al siguiente va en línea a sangre por el borde inferior. La misma tarjeta las tres veces, así que la fila se lee como un solo objeto.",
       layout: "stretch",
       frameClassName: "min-h-[260px]",
       code: `${CUMPLIMIENTO_SNIPPET}
@@ -151,7 +151,7 @@ export const metricCardEntry = defineEntry({
       id: "metrica-invertida",
       title: "Métricas invertidas y sin dato",
       description:
-        "En una rotación que sube, el signo miente: `deltaTone` separa «hacia dónde se movió» de «si eso es bueno». Y cuando todavía no hay nada que medir, la tarjeta baja a neutro con una raya en lugar del número, sin píldora y sin gráfico — nunca un cero que se lee como un dato real.",
+        "En una rotación que sube, el signo miente: `deltaTone` separa «hacia dónde se movió» de «si eso es bueno». Cuando todavía no hay nada que medir, la tarjeta baja a neutro con una raya en lugar del número. No lleva píldora ni gráfico: nunca un cero que se lee como un dato real.",
       layout: "stretch",
       frameClassName: "min-h-[180px]",
       code: `<div className="grid gap-4 sm:grid-cols-2">
@@ -169,7 +169,7 @@ export const metricCardEntry = defineEntry({
       id: "delta-pill",
       title: "DeltaPill por su cuenta",
       description:
-        "La píldora vale en una tabla o en una cabecera, no solo dentro de la tarjeta. Resuelve sola la flecha y el tono, y cualquier variación de menos de medio punto sale plana y en gris: un +0,2 pp de ruido no merece pintarse de verde.",
+        "La píldora vale en una tabla o en una cabecera, no solo dentro de la tarjeta. Resuelve sola la flecha y el tono. Una variación de menos de medio punto sale plana y en gris: un +0,2 pp de ruido no merece pintarse de verde.",
       layout: "center",
       frameClassName: "min-h-[140px]",
       code: `<div className="flex flex-wrap items-center gap-3">
@@ -214,7 +214,7 @@ export const metricCardEntry = defineEntry({
     do: [
       "Formatea el valor antes de pasarlo: «72 %», «5,1 h», «1.740». La tarjeta solo formatea si le llega un número pelado.",
       "Elige el tono por lo que significa el dato hoy, no por lo que mide: la misma métrica pasa de positive a warning cuando baja.",
-      "Da a cada escala su gráfico: anillo para un reparto sobre el total, línea a sangre para una serie en el tiempo, medidor para un 0–100 por zonas.",
+      "Da a cada escala su gráfico. Anillo para un reparto sobre el total, línea a sangre para una serie en el tiempo y medidor para un 0–100 por zonas.",
       "Usa `deltaTone` en las métricas invertidas (rotación, incidencias, bajas) para que el verde no premie una mala noticia.",
       "Mantén el mismo `chartPlacement` en toda una fila; mezclar `side` y `bottom` descuadra las alturas.",
     ],

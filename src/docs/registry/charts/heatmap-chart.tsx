@@ -45,7 +45,7 @@ export const heatmapChartEntry = defineEntry({
   name: "HeatmapChart",
   group: "charts",
   description:
-    "Preset de mapa de calor sobre ChartCard para cruzar dos dimensiones: día por franja horaria, equipo por competencia. La escala de cinco niveles va de --color-positive a --color-negative y se resuelve de los tokens al construir la option, por lo que en esta docs se remonta al cambiar de tema.",
+    "Preset de mapa de calor sobre ChartCard para cruzar dos dimensiones. Por ejemplo, día por franja horaria o equipo por competencia. La escala de cinco niveles va de --color-positive a --color-negative. Se resuelve de los tokens al construir la option, así que en esta doc se remonta al cambiar de tema.",
   importPath: 'import { HeatmapChart } from "@/components/charts"',
   sourcePath: "src/components/charts/HeatmapChart.tsx",
   status: "stable",

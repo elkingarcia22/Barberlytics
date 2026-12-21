@@ -196,7 +196,7 @@ export const textVisual: DocVisual = {
     lead: "Tres ejes y un atajo: lo explícito siempre gana al variant.",
     render: () => (
       <div className="relative flex flex-col gap-2 px-8 py-6">
-        <Text variant="caption" tone="negative">No asistió a su última cita</Text>
+        <Text variant="caption" tone="negative">No vino a su última cita</Text>
         <Text size="lg" weight="semibold" tabular>$1.240.000</Text>
         <Pin n={1} className="left-0 top-5" />
         <Pin n={2} className="-right-1 top-4" />
@@ -212,7 +212,7 @@ export const textVisual: DocVisual = {
   cases: {
     lead: "Los usos de cada día en la barbería.",
     items: [
-      { id: "tones", label: "Tonos de estado", note: "positive, negative y warning con su significado también en palabras.", code: '<Text tone="positive">Pagada</Text>', render: () => <div className="flex flex-col gap-1"><Text tone="positive" weight="medium">Pagada · $55.000</Text><Text tone="warning" weight="medium">Por confirmar</Text><Text tone="negative" weight="medium">No asistió</Text></div> },
+      { id: "tones", label: "Tonos de estado", note: "positive, negative y warning con su significado también en palabras.", code: '<Text tone="positive">Pagada</Text>', render: () => <div className="flex flex-col gap-1"><Text tone="positive" weight="medium">Pagada · $55.000</Text><Text tone="warning" weight="medium">Por confirmar</Text><Text tone="negative" weight="medium">No vino</Text></div> },
       { id: "kpi", label: "Cifra con contexto", note: "La cifra grande y tabular; debajo, qué es.", code: '<Text size="xl" weight="bold" tabular>$1.240.000</Text>\n<Text variant="caption">Ventas de hoy</Text>', render: () => <div><Text size="xl" weight="bold" tabular>$1.240.000</Text><Text variant="caption">Ventas de hoy · 14 citas</Text></div> },
       { id: "inline", label: "En línea", note: "as=\"span\" dentro de otro texto o de un Badge.", code: '<Text as="span" weight="semibold">Mateo</Text>', render: () => <Text>Atiende <Text as="span" weight="semibold">Mateo</Text> en la silla <Badge variant="secondary">3</Badge></Text> },
     ],
@@ -228,7 +228,7 @@ export const textVisual: DocVisual = {
     {
       title: "El color no es el único aviso",
       bad: { note: "Una cifra en rojo: ¿debe, no vino o se devolvió?", render: () => <Text tone="negative" weight="medium" tabular>$55.000</Text> },
-      good: { note: "La palabra dice qué pasó; el color lo refuerza.", render: () => <Text tone="negative" weight="medium">No asistió · <Text as="span" tabular>$55.000</Text></Text> },
+      good: { note: "La palabra dice qué pasó; el color lo refuerza.", render: () => <Text tone="negative" weight="medium">No vino · <Text as="span" tabular>$55.000</Text></Text> },
     },
     {
       title: "Cifras en columna, con tabular",
@@ -244,7 +244,7 @@ export const textVisual: DocVisual = {
   checks: [
     { id: "tokens", title: "Nada de tamaños a mano", detail: "Ni text-[13px] ni font-bold sueltos: size y weight.", code: '<Text size="sm" weight="medium">' },
     { id: "tabular", title: "Cifras en columna con tabular", detail: "Precios y totales alineados.", code: "<Text tabular>$38.000</Text>" },
-    { id: "tone", title: "El color no es el único aviso", detail: "«No asistió» se dice en palabras, no solo en rojo.", code: '<Text tone="negative">No asistió</Text>' },
+    { id: "tone", title: "El color no es el único aviso", detail: "«No vino» se dice en palabras, no solo en rojo.", code: '<Text tone="negative">No vino</Text>' },
     { id: "muted", title: "Lo tenue no es lo importante", detail: "muted y caption para lo que se puede saltar; mide su contraste.", code: 'variant="muted"' },
     { id: "inline", title: "Etiqueta correcta", detail: "Dentro de un párrafo, as=\"span\": un p dentro de otro p no es válido.", code: '<Text as="span">' },
   ],

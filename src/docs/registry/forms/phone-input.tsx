@@ -151,7 +151,7 @@ export const phoneInputEntry = defineEntry({
   guidelines: {
     do: [
       "Guarda siempre el E.164 que emite `onValueChange`; no reconstruyas el número a mano concatenando el prefijo.",
-      "Deja `defaultCountry` en el país donde opera la mayoría de tus usuarios para no obligarlos a cambiarlo.",
+      "Deja `defaultCountry` en el país donde opera la mayoría de tus clientes para no obligarlos a cambiarlo.",
       "Valida sobre el número nacional (longitud según el país), no sobre el string completo con el prefijo.",
     ],
     dont: [

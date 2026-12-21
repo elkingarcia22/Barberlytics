@@ -1,6 +1,6 @@
 # IconTile
 
-Un icono sobre una baldosa tintada: fondo al 10 % del tono y glifo en el color pleno, en cuatro tamaños (28, 36, 48 y 64px) y dos formas. Es la pieza que da color a atajos, filas de lista y cabeceras de tarjeta sin recurrir a un avatar. Con `src` es la miniatura de una cosa con foto —un servicio, un producto— y el icono queda de respaldo.
+Un icono sobre una baldosa tintada: fondo al 10 % del tono y glifo en el color pleno. Viene en cuatro tamaños (28, 36, 48 y 64px) y dos formas. Es la pieza que da color a atajos, filas de lista y cabeceras de tarjeta sin recurrir a un avatar. Con `src` es la miniatura de una cosa con foto —un servicio, un producto— y el icono queda de respaldo.
 
 Familia: Utilidades · Doc: `/docs#/components/icon-tile` · Fuente: `src/components/utility/IconTile.tsx`
 

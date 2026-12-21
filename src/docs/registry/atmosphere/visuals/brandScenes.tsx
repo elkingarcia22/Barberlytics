@@ -169,7 +169,7 @@ function BootScreen() {
       {loading ? (
         <>
           <LogoMotion kind="loader" label="Cargando Barberlytics" />
-          <Text variant="caption">Abriendo la agenda de Sede Norte…</Text>
+          <Text variant="caption">Abriendo la agenda de Sucursal Norte…</Text>
         </>
       ) : (
         <>

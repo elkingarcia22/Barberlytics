@@ -23,7 +23,7 @@ import { UploadProgress } from "@/components/upload"
 ## Guías
 
 - Sí: Mantén el valor y el estado en el padre; el componente no adivina nada.
-- Sí: Pasa el `error` real del servidor: el usuario necesita saber si reintentar.
+- Sí: Pasa el `error` real: quien sube el archivo necesita saber si intentarlo de nuevo o corregirlo.
 - Sí: Usa `validating` para el tramo posterior a la subida (parseo, chequeos).
 - No: No lo uses como spinner indeterminado: si no conoces el progreso, usa Skeleton o un loader.
 - No: No cambies a `success` antes de que el servidor confirme.

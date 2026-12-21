@@ -62,7 +62,7 @@ Eyebrow, título, descripción, acciones, filtros y footer. El title también es
 <ChartCard
   meta="Adopción"
   title="Colaboradores activos por área"
-  description="Usuarios con al menos una sesión en el periodo"
+  description="Clientes con al menos una visita en el periodo"
   option={option}
   height={240}
   actions={

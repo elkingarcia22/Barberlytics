@@ -37,7 +37,7 @@ import { ChatComposer } from "@/components/chat"
 |---|---|---|---|
 | `onVoice` | `() => void` |  | Sin esto no hay botón Voz. |
 | `attach` | `boolean` | `true` | Si se puede adjuntar; apagado no hay botón. |
-| `attachKind` | `"files" \| "photos"` | `"files"` | Qué se adjunta: el menú «+» con conectores y documentos, o un botón de imagen que abre la galería o la cámara y deja las fotos en miniatura (la nota para el barbero en la reserva). |
+| `attachKind` | `"files" \| "photos"` | `"files"` | Qué se adjunta: el menú «+» con conectores y documentos, o un botón de imagen. Ese botón abre la galería o la cámara y deja las fotos en miniatura (la nota para el barbero en la reserva). |
 | `maxFiles / maxSizeMb` | `number` | `10 / 25` | Los límites del adjunto; se muestran en el menú. |
 
 ### Aspecto

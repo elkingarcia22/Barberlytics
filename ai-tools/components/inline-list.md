@@ -1,6 +1,6 @@
 # InlineList (beta)
 
-La lista que se abre en su sitio, bajo su campo (PanelField) o su fila: cabecera con título y cierre, la lista con su propio scroll y un pie con la acción que confirma. Reemplaza al modal o al drawer cuando lo que se elige es parte de lo que se está viendo.
+La lista que se abre en su sitio, bajo su campo (PanelField) o su fila. Trae cabecera con título y cierre, la lista con su propio scroll y un pie con la acción que confirma. Reemplaza al modal o al drawer cuando lo que se elige es parte de lo que se está viendo.
 
 Familia: Selección · Doc: `/docs#/components/inline-list` · Fuente: `src/components/panel/InlineList.tsx`
 

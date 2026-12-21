@@ -145,7 +145,7 @@ export const checkboxCardGroupEntry = defineEntry({
     ],
   },
   guidelines: {
-    do: ["Úsalo para 2 a 8 opciones con descripción.", "Valida mínimos y máximos en el consumidor y comunícalos con `error`."],
+    do: ["Úsalo para 2 a 8 opciones con descripción.", "Valida mínimos y máximos en la pantalla que lo usa y comunícalos con `error`."],
     dont: ["No superes cuatro columnas: las tarjetas pierden legibilidad."],
   },
   visual: checkboxCardGroupVisual,

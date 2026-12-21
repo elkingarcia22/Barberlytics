@@ -16,7 +16,7 @@ import { CompanyMenu, CompanyMark } from "@/components/app-shell/CompanyMenu"
 | `activeCompany` | `Company` |  | El espacio mostrado en el disparador y en la cabecera del menú. `licenses` y `credits` son pares `[usado, total]` opcionales; `meta` es la línea que se lee bajo el nombre. |
 | `onSelectCompany` | `(id: string) => void` |  | Al elegir otra empresa en el submenú. |
 | `links` | `readonly string[]` |  | Etiquetas de los enlaces de administración, entre el consumo y el cambio de empresa. |
-| `linkIcons` | `readonly React.ComponentType<{ className?: string }>[]` |  | Iconos opcionales para `links`, en el mismo orden. |
+| `linkIcons` | `readonly React.ComponentType<{ className?: string }>[]` |  | Iconos opcionales para `enlaces`, en el mismo orden. |
 | `placement` | `"sidebar" \| "header"` | `"sidebar"` | Dónde vive el disparador: la fila ancha del sidebar o el chip compacto de la cabecera de la aplicación. |
 | `labels` | `ShellWorkspaceLabels` | `Empresa` | Cómo se lee el espacio: `entity`, `change` y `list`. |
 | `showUsage` | `boolean` | `true` | Los anillos de licencias y créditos. Apagado (o sin esos datos en la empresa), el menú es identidad y cambio. |
@@ -38,7 +38,7 @@ Relacionados: account-menu, app-sidebar, sidebar-icon-rail, admin-shell, dropdow
 
 ### Menú y cambio de empresa
 
-Abre el menú y pasa por «Cambiar de empresa»: el submenú sale al lado, marca la activa con un check y muestra plan y personas de cada una. Elegir otra dispara `onSelectCompany` y cierra todo.
+Abre el menú y pasa por «Cambiar de empresa»: el submenú sale al lado y marca la activa con un check. Muestra el plan y las personas de cada una. Elegir otra dispara `onSelectCompany` y cierra todo.
 
 ```tsx
 const [activeId, setActiveId] = React.useState(COMPANIES[0].id);

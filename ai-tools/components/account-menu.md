@@ -21,7 +21,7 @@ import { AccountMenu } from "@/components/app-shell"
 | `activeRole` | `UserRoleOption` |  | El rol activo: la píldora bajo el nombre del espacio y la opción marcada de la lista. |
 | `onSelectRole` | `(id: string) => void` |  | Al asumir otro rol. No es cambiar de cuenta: la sesión sigue siendo la misma. |
 | `links` | `readonly string[]` | `[]` | Enlaces de administración del espacio, entre su identidad y el cambio. |
-| `linkIcons` | `readonly React.ComponentType<{ className?: string }>[]` |  | Iconos opcionales para `links`, en el mismo orden. |
+| `linkIcons` | `readonly React.ComponentType<{ className?: string }>[]` |  | Iconos opcionales para `enlaces`, en el mismo orden. |
 | `labels` | `ShellWorkspaceLabels` | `Empresa` | Cómo se lee el espacio: `entity`, `change` y `list`. |
 | `showUsage` | `boolean` | `true` | Los anillos de licencias y créditos. Apagado, el menú es identidad y cambios. |
 
@@ -40,7 +40,7 @@ Relacionados: app-header, company-menu, admin-shell, workspace-menu
 
 ### La cuenta y su contexto
 
-Ábrelo: arriba la persona con su correo, después la sucursal activa con su submenú de cambio, los roles como grupo de opciones y, al final, cerrar sesión. Todo lo que se puede cambiar sobre «quién y dónde» está en esta lista y en ninguna otra.
+Ábrelo: arriba la persona con su correo y después la sucursal activa con su submenú de cambio. Siguen los roles como grupo de opciones y, al final, cerrar sesión. Todo lo que se puede cambiar sobre «quién y dónde» está en esta lista y en ninguna otra.
 
 ```tsx
 <AccountMenu
@@ -59,7 +59,7 @@ Relacionados: app-header, company-menu, admin-shell, workspace-menu
 
 ### Sin rol que asumir
 
-Con un solo rol —o con `chrome.role: false` en el shell— la segunda línea se queda en la sucursal y el menú no muestra la lista: no hay nada que elegir.
+Con un solo rol —o con `chrome.role: false` en el shell— la segunda línea se queda en la sucursal. El menú no muestra la lista: no hay nada que elegir.
 
 ```tsx
 <AccountMenu user={user} onLogout={logout} companies={BRANCHES} activeCompany={activeBranch} onSelectCompany={setBranchId} />
@@ -75,7 +75,7 @@ Sin `user` (p. ej. `chrome.profile: false`) la foto la sustituye la marca del es
 
 ### Empresas con consumo
 
-El mismo componente en un SaaS multiempresa: `labels` se lee «Empresa», `links` trae los atajos de administración y `showUsage` enseña licencias y créditos como anillos de proporción.
+El mismo componente en un SaaS multiempresa: `labels` se lee «Empresa» y `enlaces` trae los atajos de administración. `showUsage` enseña licencias y créditos como anillos de proporción.
 
 ```tsx
 <AccountMenu

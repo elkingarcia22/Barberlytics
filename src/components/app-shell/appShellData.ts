@@ -216,7 +216,7 @@ export const COMPANIES: readonly Company[] = [
 ];
 
 export const COMPANY_MENU_LINKS: readonly string[] = [
-  "Gestión de usuarios",
+  "Equipo y permisos",
   "Personalización",
   "Organigrama",
   "Datos de empresa",
@@ -294,7 +294,7 @@ export const NOTIFICATIONS: readonly NotificationItem[] = [
   { title: "Licencias por renovar", description: "Tu plan renueva en 15 días. Revisa las licencias activas.", date: "12 jul, 8:00 a.m." },
   { title: "Encuesta de clima cerrada", description: "La encuesta de clima laboral Q2 cerró con 87% de participación.", date: "11 jul, 5:20 p.m." },
   { title: "Nuevo contenido asignado", description: "Se asignó la ruta \"Liderazgo ágil\" a 45 colaboradores de Ventas.", date: "10 jul, 10:15 a.m." },
-  { title: "Recordatorio de 1:1", description: "Tienes 3 sesiones de feedback pendientes por agendar esta semana.", date: "9 jul, 9:00 a.m." },
+  { title: "Recordatorio de 1:1", description: "Tienes 3 sesiones de comentarios pendientes por agendar esta semana.", date: "9 jul, 9:00 a.m." },
   { title: "Actualización de la plataforma", description: "Nuevas funciones de reportes con IA disponibles en tu plan.", date: "8 jul, 7:45 a.m." },
 ];
 

@@ -84,7 +84,7 @@ export const dataListActionRailEntry = defineEntry({
       id: "modes",
       title: "Los tres modos",
       description:
-        "Marca una fila y luego otra. Al cambiar de contexto la barra vuelve a animar sus acciones: sin ese redisparo el cambio se lee como un intercambio silencioso de iconos y pasa desapercibido.",
+        "Marca una fila y luego otra. Al cambiar de contexto la barra vuelve a animar sus acciones. Sin ese redisparo, el cambio se lee como un cambio mudo de iconos y nadie lo nota.",
       layout: "stretch",
       frameClassName: "min-h-[320px]",
       code: `<DataListActionRail
@@ -98,7 +98,7 @@ export const dataListActionRailEntry = defineEntry({
       id: "tiers",
       title: "Los tres pesos de una pantalla",
       description:
-        "Sin nada marcado las acciones no valen lo mismo, y la fila va de menor a mayor peso: abre el «⋮» con lo que se configura una vez —aquí «Reglas del ciclo», con `overflow`—, siguen las de a diario y la principal la cierra. Con la lista plana, crear y configurar compiten por la misma mirada.",
+        "Sin nada marcado las acciones no valen lo mismo, y la fila va de menor a mayor peso. Abre el «⋮» con lo que se configura una vez (aquí «Reglas del ciclo», con `overflow`). Siguen las de a diario y la principal la cierra. Con la lista plana, crear y configurar compiten por la misma mirada.",
       layout: "stretch",
       frameClassName: "min-h-[320px]",
       code: `<DataListActionRail
@@ -123,11 +123,11 @@ export const dataListActionRailEntry = defineEntry({
     },
   ],
   props: [
-    { name: "—", type: "responsive", description: "No hay nada que configurar: por debajo de 1024px —el mismo corte que vuelve el sidebar un cajón— la barra se sustituye sola por `ActionFab`, el botón flotante. Se puede montar `ActionFab` a mano donde no haya barra." },
+    { name: "—", type: "responsive", description: "No hay nada que configurar. Por debajo de 1024px, el mismo corte que vuelve el sidebar un cajón, la barra se sustituye sola por `ActionFab`, el botón flotante. Se puede montar `ActionFab` a mano donde no haya barra." },
     { name: "actions", type: "RailActionSpec[]", description: "Lo que se puede hacer, declarado una vez. Cada una dice su `scope`, y la barra elige cuáles enseña." },
     { name: "RailActionSpec.scope", type: '("screen" | "single" | "bulk")[]', description: "`screen` sin selección; `single` solo con un registro; `bulk` con varios. Duplicar suele ser `[\"single\", \"bulk\"]`." },
     { name: "RailActionSpec.primary", type: "boolean", description: "La acción rellena que cierra la fila. Solo una, y solo con `scope: [\"screen\"]`." },
-    { name: "RailActionSpec.overflow", type: "boolean", description: "La pliega en el menú «más acciones» en vez de darle sitio en la barra. Es para lo que se configura una vez —un alta de catálogo, una regla—: sigue estando, pero no compite con lo que se hace a diario. El plegado por `inlineLimit` es otra cosa: aquel es por sitio, este es por peso." },
+    { name: "RailActionSpec.overflow", type: "boolean", description: "La pliega en el menú «más acciones» en vez de darle sitio en la barra. Es para lo que se configura una vez, como un alta de catálogo o una regla. Sigue estando, pero no compite con lo que se hace a diario. El plegado por `inlineLimit` es otra cosa: aquel es por sitio, este es por peso." },
     { name: "RailActionSpec.filter / active", type: "boolean / boolean", description: "Un filtro rápido de la pantalla («Sin confirmar»), no una acción: no sale en la barra hasta que alguien lo elige en «Editar acciones» (ajustes de la barra), y entonces se enciende y se apaga desde ahí. `active` lo pinta pulsado. Sigue también en el panel de Filtros de la pantalla. Se declara con `railFilterAction({ id, label, icon, active, onToggle })`." },
     { name: "RailActionSpec.tone", type: '"default" | "danger"', default: '"default"', description: "`danger` tiñe la acción destructiva." },
     { name: "RailActionSpec.countInLabel", type: "boolean", description: "Añade el recuento a la etiqueta con varios marcados: «Duplicar (3)»." },
@@ -147,9 +147,9 @@ export const dataListActionRailEntry = defineEntry({
       "Marca como `single` lo que de verdad solo vale para un registro: abrirlo, renombrarlo, ver su detalle.",
       "Usa `countInLabel` en lo que actúa sobre todo lo marcado, para que se lea a cuántos va a afectar antes de pulsar.",
       "Si la barra manda, deja la cabecera de la pantalla sin botones: tenerlos en los dos sitios es tenerlos duplicados.",
-      "Marca con `overflow` lo que se configura una vez y se olvida: así la barra enseña de un vistazo lo que de verdad se hace a diario.",
+      "Marca con `overflow` lo que se configura una vez y se olvida. Así la barra enseña de un vistazo lo que de verdad se hace a diario.",
       "Declara como `filter` los filtros que alguien querría tener a un toque: así se pueden elegir en «Editar acciones» sin ocupar sitio de serie.",
-      "Prueba la pantalla estrecha: ahí las acciones pasan al botón flotante y las etiquetas se leen enteras, así que una etiqueta larga se nota antes que en la barra.",
+      "Prueba la pantalla estrecha. Ahí las acciones pasan al botón flotante y las etiquetas se leen enteras: una etiqueta larga se nota antes que en la barra.",
     ],
     dont: [
       "No pongas más de una acción `primary`: la fila se cierra con una sola y dos compiten.",

@@ -16,7 +16,7 @@ type Align = TimelineAlign;
 function CandidateHistory({ align = "left" }: { align?: Align }) {
   return (
     <Timeline align={align} className="w-full max-w-md">
-      <TimelineItem icon={<UserPlus />} tone="primary" title="Postulación recibida" time="12 mar, 09:14" description="Desde LinkedIn, para Diseñador/a de producto senior." />
+      <TimelineItem icon={<UserPlus />} tone="primary" title="Postulación recibida" time="12 mar, 09:14" description="Desde LinkedIn, para el puesto de diseño de producto senior." />
       <TimelineItem icon={<FileText />} title="CV revisado por Renata Méndez" time="12 mar, 16:40" />
       <TimelineItem icon={<Mail />} title="Invitación a entrevista enviada" time="13 mar, 10:02" description="Primera entrevista con la líder de diseño." />
       <TimelineItem icon={<CalendarCheck />} tone="positive" title="Entrevista completada" time="17 mar, 15:30">
@@ -34,7 +34,7 @@ export const timelineEntry = defineEntry({
   name: "Timeline",
   group: "data-display",
   description:
-    "Línea de tiempo de eventos: un punto o icono de 24px sobre una línea vertical continua, con título, hora y una descripción o cuerpo opcional. Úsala para historiales (de un candidato, de una solicitud) y registros de actividad.",
+    "Línea de tiempo de eventos: un punto o icono de 24px sobre una línea vertical continua, con título, hora y una descripción o cuerpo opcional. Úsala para historiales (de un candidato, de un trámite) y registros de actividad.",
   importPath: 'import { Timeline, TimelineItem } from "@/components/data-display/Timeline"',
   sourcePath: "src/components/data-display/Timeline.tsx",
   status: "stable",
@@ -131,7 +131,7 @@ export const timelineEntry = defineEntry({
       layout: "start",
       code: `<TimelineItem icon={<FileText />} title="Plan de formación actualizado" time="hace 2 h" description="Se añadieron 3 cursos al itinerario de liderazgo.">
   <div className="flex flex-wrap gap-1.5">
-    <Badge variant="secondary">Feedback efectivo</Badge>
+    <Badge variant="secondary">Conversaciones claras</Badge>
     <Badge variant="secondary">Delegación</Badge>
     <Badge variant="secondary">1:1 que funcionan</Badge>
   </div>
@@ -140,7 +140,7 @@ export const timelineEntry = defineEntry({
         <Timeline className="w-full max-w-md">
           <TimelineItem icon={<FileText />} tone="primary" title="Plan de formación actualizado" time="hace 2 h" description="Se añadieron 3 cursos al itinerario de liderazgo.">
             <div className="flex flex-wrap gap-1.5">
-              <Badge variant="secondary">Feedback efectivo</Badge>
+              <Badge variant="secondary">Conversaciones claras</Badge>
               <Badge variant="secondary">Delegación</Badge>
               <Badge variant="secondary">1:1 que funcionan</Badge>
             </div>

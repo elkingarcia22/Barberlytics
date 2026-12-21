@@ -1,6 +1,6 @@
 # ModuleShell (beta)
 
-El marco de las pantallas de un módulo: las migas en la cabecera de la aplicación, el título con su línea, las acciones, una pestaña por pantalla y el aviso de quien no tiene permiso.
+El marco de las pantallas de un módulo. Pone las migas en la cabecera de la aplicación, el título con su línea y las acciones. Suma una pestaña por pantalla y el aviso de quien no tiene permiso.
 
 Familia: Bloques · Doc: `/docs#/components/module-shell` · Fuente: `src/components/blocks/ModuleShell.tsx`
 

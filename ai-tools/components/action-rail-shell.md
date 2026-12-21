@@ -1,6 +1,6 @@
 # ActionRailShell
 
-La barra de acciones flotante que comparten todas las pantallas: una sola pastilla que se abre, se recoge, se arrastra y recuerda su orientación. Recibe dos slots —acciones contextuales de la selección y acciones persistentes de la pantalla— y pone por su cuenta el asa, el menú de ajustes y las divisorias.
+La barra de acciones flotante que comparten todas las pantallas. Es una sola pastilla que se abre, se recoge, se arrastra y recuerda su orientación. Recibe dos slots: las acciones de la selección y las fijas de la pantalla. El asa, el menú de ajustes y las divisorias los pone por su cuenta.
 
 Familia: Action rail · Doc: `/docs#/components/action-rail-shell` · Fuente: `src/components/action-rail/ActionRailShell.tsx`
 
@@ -25,7 +25,7 @@ import { ActionRailShell, RailDivider, RailGroupShimmer, useContextChangeKey } f
 - Sí: Monta un solo shell por pantalla y cambia solo su contenido; para el lector es la misma barra en todas partes.
 - Sí: Pasa `keepOpen` mientras haya selección: una acción que necesita filas marcadas no puede desaparecer al mover el cursor.
 - Sí: Deriva `contextual` a `null` cuando no hay nada marcado; no dejes botones apagados colgando.
-- Sí: Cuenta con el hueco del final: con la barra en pantalla, el scroll del marco termina con `--rail-clearance` libre y la última tarjeta queda por encima de la barra. No añadas un `pb-` propio en la pantalla para eso.
+- Sí: Cuenta con el hueco del final. Con la barra en pantalla, el scroll del marco termina con `--rail-clearance` libre y la última tarjeta queda por encima. No añadas un `pb-` propio en la pantalla para eso.
 - No: No pongas ajustes de la barra (orientación, auto-ocultar) entre las acciones: ya viven en RailSettingsMenu.
 - No: No reimplementes la pastilla, el asa o la divisoria en una pantalla; extiende el shell.
 - No: No la renderices dentro de un contenedor que hace scroll: usa el anclaje `ShellRailSlot` del AdminShell.

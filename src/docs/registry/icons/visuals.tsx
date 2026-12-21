@@ -17,7 +17,7 @@ function Pin({ n, className }: { n: number; className?: string }) {
 const STATUS = [
   { name: "success", tone: "positive", text: "Pagada" },
   { name: "warning", tone: "warning", text: "Por confirmar" },
-  { name: "error", tone: "negative", text: "No asistió" },
+  { name: "error", tone: "negative", text: "No vino" },
 ] as const;
 
 function AgendaRow() {

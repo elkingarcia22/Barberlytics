@@ -4,7 +4,7 @@ import { truncationTooltipVisual } from "./visuals";
 
 const LONG_NAME = "Corte clásico con degradado bajo, perfilado de barba con navaja y toalla caliente";
 const LONG_NOTE =
-  "El cliente prefiere que no le pasen la máquina por la nuca y pide que se le avise por SMS si el barbero se retrasa más de diez minutos. Trae su propia cera.";
+  "El cliente prefiere que no le pasen la máquina por la nuca. Pide que se le avise por SMS si el barbero se retrasa más de diez minutos. Trae su propia cera.";
 
 function WidthDemo({ width }: { width: number }) {
   return (

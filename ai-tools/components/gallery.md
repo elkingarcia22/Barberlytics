@@ -27,7 +27,7 @@ import { Gallery } from "@/components/media"
 
 ## Guías
 
-- Sí: Coloca la acción principal (subir, crear) en `actions`, y repítela en el `emptyState` para no dejar al usuario sin salida.
+- Sí: Coloca la acción principal (subir, crear) en `actions`, y repítela en el `emptyState` para no dejar a la persona sin salida.
 - Sí: Usa `title` siempre que la galería sea una sección de página; sin él usa ImageGrid directamente.
 - No: No pongas más de dos acciones en la cabecera; el resto va a un menú.
 - No: No uses Gallery para un único recurso: para eso está MediaPreview.

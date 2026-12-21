@@ -25,7 +25,7 @@ import { Kbd, KbdGroup } from "@/components/ui/kbd"
 
 ## Guías
 
-- Sí: Usa el símbolo del sistema del usuario (⌘ en macOS, Ctrl en el resto) y resuélvelo en tiempo de ejecución.
+- Sí: Usa el símbolo del sistema de quien lo ve (⌘ en macOS, Ctrl en el resto) y resuélvelo en tiempo de ejecución.
 - Sí: Una tecla por Kbd; la combinación la arma KbdGroup.
 - Sí: Añade `aria-label` cuando la tecla solo lleva un icono.
 - No: No uses Kbd como botón: no es interactivo y anula los eventos de puntero.

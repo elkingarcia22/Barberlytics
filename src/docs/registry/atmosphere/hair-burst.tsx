@@ -62,7 +62,7 @@ export const hairBurstEntry = defineEntry({
     {
       id: "reserved",
       title: "Cita creada",
-      description: "Así sale en la reserva en línea al confirmar la cita: las tijeras cortan la línea del header con sonido, encima de todo (`z-toast`), sin interceptar el puntero, y se desmonta en `onDone`.",
+      description: "Así sale en la reserva en línea al confirmar la cita: las tijeras cortan la línea del header con sonido, encima de todo (`z-toast`). No intercepta el puntero y se desmonta en `onDone`.",
       layout: "stretch",
       code: `<HairBurst key={reservation.id} scissors sound cutY={headerBottom} className="z-toast" onDone={() => setBurstId(null)} />`,
       render: () => <BurstDemo scissors sound />,
@@ -80,7 +80,7 @@ export const hairBurstEntry = defineEntry({
     { name: "density", type: "number", default: "10", description: "Pelos por cada 100 px de ancho: unos 37 en un celular y unos 120 en un monitor, entre 14 y 300." },
     { name: "scissors", type: "boolean", default: "false", description: "Unas tijeras cruzan por arriba dando seis cortes y el pelo sale de cada corte, en vez de llover desde el borde." },
     { name: "sound", type: "boolean", default: "false", description: "Con `scissors`, el «chas» de cada corte (Web Audio, sin archivos). Si el navegador aún no permite audio, no suena y la animación sigue." },
-    { name: "cutY", type: "number", description: "Con `scissors`, la línea que cortan, en px desde arriba del contenedor (en la reserva, el borde de abajo del header): cruzan rectas sobre ella y el pelo sale de ahí. Sin ella van por arriba ondulando." },
+    { name: "cutY", type: "number", description: "Con `scissors`, la línea que cortan, en px desde arriba del contenedor (en la reserva, el borde de abajo del header). Cruzan rectas sobre ella y el pelo sale de ahí. Sin ella van por arriba ondulando." },
     { name: "onDone", type: "() => void", description: "Al terminar la caída; con «reducir movimiento», enseguida." },
     { name: "className", type: "string", description: "Clases extra para el <canvas>, que ya es absolute inset-0 y no intercepta el puntero." },
   ],

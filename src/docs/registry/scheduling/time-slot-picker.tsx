@@ -91,7 +91,7 @@ export const timeSlotPickerEntry = defineEntry({
   name: "TimeSlotPicker",
   group: "scheduling",
   description:
-    "Elegir cuándo: una tira de días para la fecha y, debajo, las horas repartidas en mañana, tarde y noche como chips. Es el «Fecha & Hora» de crear una cita: se ven el día y la hora de una vez, sin abrir un calendario y luego un reloj. Las horas que no sirven se apagan con `isSlotDisabled`.",
+    "Elegir cuándo: una tira de días para la fecha y, debajo, las horas repartidas en mañana, tarde y noche como chips. Es el «Fecha & Hora» de crear una cita. Se ven el día y la hora de una vez, sin abrir un calendario y luego un reloj. Las horas que no sirven se apagan con `isSlotDisabled`.",
   importPath: 'import { TimeSlotPicker } from "@/components/scheduling"',
   sourcePath: "src/components/scheduling/TimeSlotPicker.tsx",
   status: "beta",
@@ -168,7 +168,7 @@ export const timeSlotPickerEntry = defineEntry({
     { name: "day / onDayChange", type: "Date / (day: Date) => void", description: "El día marcado en la tira, controlado desde fuera: sirve para pedir la disponibilidad de ese día." },
     { name: "isDayDisabled", type: "(day: Date) => boolean", description: "Días que no se pueden elegir (cerrado, sin barberos)." },
     { name: "hideUnavailable", type: "boolean", default: "false", description: "Solo las horas libres, sin las tachadas. Para el cliente; recepción sí quiere ver lo ocupado." },
-    { name: "emptyDay", type: "ReactNode", description: "Con `hideUnavailable`, lo que se ve si el día no tiene ninguna hora libre, en lugar de una franja vacía tras otra: el porqué y qué hacer (otro barbero, la lista de espera)." },
+    { name: "emptyDay", type: "ReactNode", description: "Con `hideUnavailable`, lo que se ve si el día no tiene ninguna hora libre, en lugar de una franja vacía tras otra. Di el porqué y qué hacer (otro barbero, la lista de espera)." },
     { name: "loading", type: "boolean", default: "false", description: "Chips de carga en lugar de las horas mientras llegan las del día." },
     { name: "size", type: '"default" | "lg"', default: '"default"', description: "`lg` agranda días y horas para el dedo: tablet, kiosco." },
     { name: "locale", type: "Locale", description: "Locale de date-fns; sin él, el idioma de la aplicación." },

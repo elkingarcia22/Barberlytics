@@ -44,7 +44,7 @@ export const iconTileEntry = defineEntry({
   name: "IconTile",
   group: "utility",
   description:
-    "Un icono sobre una baldosa tintada: fondo al 10 % del tono y glifo en el color pleno, en cuatro tamaños (28, 36, 48 y 64px) y dos formas. Es la pieza que da color a atajos, filas de lista y cabeceras de tarjeta sin recurrir a un avatar. Con `src` es la miniatura de una cosa con foto —un servicio, un producto— y el icono queda de respaldo.",
+    "Un icono sobre una baldosa tintada: fondo al 10 % del tono y glifo en el color pleno. Viene en cuatro tamaños (28, 36, 48 y 64px) y dos formas. Es la pieza que da color a atajos, filas de lista y cabeceras de tarjeta sin recurrir a un avatar. Con `src` es la miniatura de una cosa con foto —un servicio, un producto— y el icono queda de respaldo.",
   importPath: 'import { IconTile } from "@/components/utility/IconTile"',
   sourcePath: "src/components/utility/IconTile.tsx",
   status: "stable",

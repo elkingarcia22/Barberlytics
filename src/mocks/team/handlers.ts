@@ -311,7 +311,7 @@ export const teamHandlers = [
     if (input.permissions) next = { ...next, permissions: sanitizePermissions(input.permissions, existing.permissions) };
     if (input.options && typeof input.options === "object") next = { ...next, options: input.options as MockTeamMember["options"] };
     if (typeof input.status === "string") {
-      if (!["active", "invited", "inactive"].includes(input.status)) fields.status = ["Estado inválido."];
+      if (!["active", "invited", "inactive"].includes(input.status)) fields.status = ["Ese estado no existe."];
       else next = { ...next, status: input.status as MockTeamMember["status"] };
     }
     if (Object.keys(fields).length > 0) return error(422, "validation", "Revisa los campos marcados.", { fields });
@@ -432,7 +432,7 @@ export const teamHandlers = [
     const url = new URL(request.url);
     const branchId = branchOf(request);
     const weekStart = url.searchParams.get("week") ?? "";
-    if (!DAY_KEY.test(weekStart)) return error(422, "validation", "La semana debe ser AAAA-MM-DD (lunes).", { fields: { week: ["Semana inválida."] } });
+    if (!DAY_KEY.test(weekStart)) return error(422, "validation", "La semana debe ser AAAA-MM-DD (lunes).", { fields: { week: ["Escribe la semana como AAAA-MM-DD."] } });
     const days = weekDays(weekStart);
     const barbers = db.team.members.filter((member) => (isBarberRole(member.role) || member.isAlsoBarber) && member.status !== "inactive" && member.branchIds.includes(branchId));
     const rows = barbers.map((member) => ({
@@ -465,7 +465,7 @@ export const teamHandlers = [
     const member = findMember(memberId);
     if (!member) return error(404, "not_found", "Esa persona no existe.");
     if (!canEditHours(request, member, "day")) return forbidden("Tu rol no cambia el horario de esta persona.");
-    if (!DAY_KEY.test(date)) return error(422, "validation", "Fecha inválida.", { fields: { date: ["Fecha inválida."] } });
+    if (!DAY_KEY.test(date)) return error(422, "validation", "Esa fecha no existe.", { fields: { date: ["Esa fecha no existe."] } });
     let range: MockWorkingRange | null = null;
     if (input.range && typeof input.range === "object") {
       range = validateRange(input.range);

@@ -124,7 +124,7 @@ export const drawerActionRailEntry = defineEntry({
   name: "DrawerActionRail",
   group: "action-rail",
   description:
-    "La barra flotante de un drawer de pasos: el pie que crecía con cada herramienta se convierte en el mismo dock que usa la pantalla de fondo, con pista del paso, herramientas puntuales y las acciones que lo cierran. Comparte asa, ajustes y preferencia de auto-ocultar con ActionRailShell, y DrawerRailButton es su botón con rótulo.",
+    "La barra flotante de un drawer de pasos. El pie que crecía con cada herramienta se vuelve el mismo dock que usa la pantalla de fondo. Lleva la pista del paso, herramientas puntuales y las acciones que lo cierran. Comparte asa, ajustes y preferencia de auto-ocultar con ActionRailShell, y DrawerRailButton es su botón con rótulo.",
   importPath: 'import { DrawerActionRail, DrawerRailButton } from "@/components/action-rail"',
   sourcePath: "src/components/action-rail/DrawerActionRail.tsx",
   status: "stable",
@@ -198,7 +198,7 @@ export const drawerActionRailEntry = defineEntry({
     {
       id: "selection",
       title: "actions null hasta que haya selección",
-      description: "Igual que el `contextual` del shell: con `null` el grupo y su divisoria se caen del todo, y `keepOpen` se enciende solo mientras haya algo marcado.",
+      description: "Igual que el `contextual` del shell: con `null` el grupo y su divisoria se caen del todo. `keepOpen` se enciende solo mientras haya algo marcado.",
       layout: "stretch",
       code: `<DrawerActionRail
   hint={count === 0 ? "Marca filas para actuar sobre ellas" : \`\${count} marcadas\`}
@@ -232,7 +232,7 @@ export const drawerActionRailEntry = defineEntry({
   props: [
     { name: "actions", type: "React.ReactNode", description: "Lo que cierra el paso: continuar, guardar. `null` cuando depende de una selección vacía; el grupo desaparece entero." },
     { name: "hint", type: "React.ReactNode", description: "Dónde está el paso, en una línea. Se trunca a 34 caracteres." },
-    { name: "tools", type: "React.ReactNode", description: "Acciones puntuales del paso: cuadrar pesos, resolver un conflicto." },
+    { name: "tools", type: "React.ReactNode", description: "Acciones puntuales del paso: cuadrar pesos, resolver un choque de horario." },
     { name: "keepOpen", type: "boolean", default: "false", description: "Mantiene la barra abierta pese a la preferencia de auto-ocultar; para avisos que solo se resuelven desde aquí." },
     { name: "isBlocked", type: "boolean", default: "false", description: "Recoge y bloquea la barra: no hay nada seguro que hacer todavía." },
     { name: "minimal", type: "boolean", default: "false", description: "Deja solo `actions`: sin asa, ajustes, pista ni herramientas." },

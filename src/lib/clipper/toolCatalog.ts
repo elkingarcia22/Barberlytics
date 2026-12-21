@@ -85,7 +85,7 @@ export const CLIPPER_TOOLS = [
   },
   {
     name: "turno_sin_cita",
-    description: "A quién le toca el próximo cliente sin cita (walk-in) y quién está libre ahora.",
+    description: "A quién le toca el próximo cliente sin cita y quién está libre ahora.",
     input_schema: { type: "object", properties: {} },
     roles: DESK,
   },

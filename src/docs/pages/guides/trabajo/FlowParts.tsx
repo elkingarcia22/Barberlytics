@@ -17,7 +17,7 @@ const COMMANDS: readonly { command: string; icon: IconName; what: string; lines:
       { text: "Revisando src/features/reminders…" },
       { text: "▲ L42 [color-a-mano] Usa una clase del tema.", tone: "warn" },
       { text: "Arreglado y otra vez:" },
-      { text: "✔ Sin problemas.", tone: "ok" },
+      { text: "✓ Sin problemas.", tone: "ok" },
     ],
   },
   {
@@ -25,10 +25,10 @@ const COMMANDS: readonly { command: string; icon: IconName; what: string; lines:
     icon: "code",
     what: "Lint, tipos, pruebas y build",
     lines: [
-      { text: "lint        ✔", tone: "ok" },
-      { text: "type-check  ✔", tone: "ok" },
-      { text: "test        ✔", tone: "ok" },
-      { text: "build       ✔", tone: "ok" },
+      { text: "lint        ✓", tone: "ok" },
+      { text: "type-check  ✓", tone: "ok" },
+      { text: "test        ✓", tone: "ok" },
+      { text: "build       ✓", tone: "ok" },
     ],
   },
   {
@@ -36,9 +36,9 @@ const COMMANDS: readonly { command: string; icon: IconName; what: string; lines:
     icon: "pointer",
     what: "Los recorridos críticos",
     lines: [
-      { text: "login › entra con la sesión de desarrollo  ✔", tone: "ok" },
-      { text: "calendario › crea una cita para Andrés Gómez  ✔", tone: "ok" },
-      { text: "caja › cobra un corte clásico de $30.000  ✔", tone: "ok" },
+      { text: "login › entra con la sesión de desarrollo  ✓", tone: "ok" },
+      { text: "calendario › crea una cita para Andrés Gómez  ✓", tone: "ok" },
+      { text: "caja › cobra un corte clásico de $30.000  ✓", tone: "ok" },
     ],
   },
 ];

@@ -15,7 +15,7 @@ const CARD = "w-full max-w-md rounded-3xl border border-border/60 bg-surface p-5
 
 /** Dónde se hace la cita: la elección de siempre en «Arma la cita». */
 const PLACES: SelectionOption[] = [
-  { value: "shop", label: "En la sede", description: "La silla de siempre, sin recargo.", icon: iconComponent("barbershop") },
+  { value: "shop", label: "En la sucursal", description: "La silla de siempre, sin recargo.", icon: iconComponent("barbershop") },
   { value: "home", label: "A domicilio", description: "El barbero va a su casa; +$ 20.000.", icon: iconComponent("home"), badge: "Nuevo" },
   { value: "event", label: "Evento", description: "Bodas y grados, con varios barberos.", icon: iconComponent("users"), disabled: true },
 ];
@@ -37,7 +37,7 @@ const NOTICES: SelectionOption[] = [
 
 const PAYMENTS: SelectionOption[] = [
   { value: "cash", label: "Efectivo", description: "Se cuadra en la caja del día.", icon: iconComponent("cashRegister") },
-  { value: "card", label: "Tarjeta", description: "Datáfono de la sede.", icon: iconComponent("wallet"), badge: "Sugerido" },
+  { value: "card", label: "Tarjeta", description: "Datáfono de la sucursal.", icon: iconComponent("wallet"), badge: "Sugerido" },
   { value: "credit", label: "Saldo a favor", description: "Tiene $ 20.000 disponibles.", icon: iconComponent("loyalty") },
 ];
 
@@ -236,7 +236,7 @@ function NoticesScene() {
   const [value, setValue] = React.useState<string[]>(["reminder"]);
   return (
     <div className={cn(CARD, "max-w-xl")}>
-      <p className="text-sm font-semibold text-text-primary">Avisos automáticos de la sede</p>
+      <p className="text-sm font-semibold text-text-primary">Avisos automáticos de la sucursal</p>
       <div className="mt-3">
         <CheckboxCardGroup options={NOTICES} value={value} onChange={setValue} label="¿Qué se le envía al cliente?" error={value.length === 0 ? "Deja al menos el recordatorio." : undefined} />
       </div>
@@ -264,7 +264,7 @@ export const checkboxCardGroupVisual: DocVisual = {
       { id: "disabled", label: "Una deshabilitada", render: () => <CheckboxCardGroup options={[NOTICES[0], NOTICES[3]].map(withoutDescription)} value={["reminder"]} /> },
     ],
   },
-  inAction: { lead: "Los avisos automáticos de la sede: se encienden varios y quitarlos todos avisa.", hint: "Marca y desmarca", render: () => <NoticesScene /> },
+  inAction: { lead: "Los avisos automáticos de la sucursal: se encienden varios y quitarlos todos avisa.", hint: "Marca y desmarca", render: () => <NoticesScene /> },
   keyboard: [
     { key: "Tab", does: "pasa de una tarjeta a la siguiente" },
     { key: "Enter / Espacio", does: "marca o desmarca la enfocada" },

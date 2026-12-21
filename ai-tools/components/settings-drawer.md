@@ -1,6 +1,6 @@
 # SettingsDrawer (beta)
 
-Configurar una pantalla sin salir de ella: un borrador repartido en pestañas, cada regla en su página y un solo guardado al pie que dice si falta guardar. SettingsIndex es la lista de reglas con lo que dice cada una hoy.
+Configurar una pantalla sin salir de ella. Un borrador repartido en pestañas, cada regla en su página y un solo guardado al pie, que dice si falta guardar. SettingsIndex es la lista de reglas con lo que dice cada una hoy.
 
 Familia: Bloques · Doc: `/docs#/components/settings-drawer` · Fuente: `src/components/blocks/SettingsDrawer.tsx`
 

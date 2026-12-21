@@ -127,7 +127,7 @@ export const attentionCenterEntry = defineEntry({
     {
       id: "single",
       title: "Un solo tema con su propia cifra",
-      description: "Con un solo tema la frase «1 tema por atender» dice poco: `title` pone la de la pantalla (así lo hace Transacciones con las cuentas sin cobrar).",
+      description: "Con un solo tema, la frase «1 tema por atender» dice poco. `title` pone la de la pantalla, como hace Transacciones con las cuentas sin cobrar.",
       code: `<AttentionCenter title="4 cuentas de días anteriores sin cobrar ($ 182.000)" topics={[unpaid]} … />`,
       render: () => (
         <div className="w-full max-w-3xl">

@@ -44,7 +44,7 @@ function ConfirmButtonDemo({
           blockedReason={blocked ? "Selecciona al menos una fila" : null}
           open={open}
           onOpenChange={setOpen}
-          title="¿Eliminar las encuestas marcadas?"
+          title="¿Borrar las encuestas marcadas?"
           description="Se borran sus respuestas y no se pueden recuperar."
           confirmLabel="Eliminar"
           confirmTone={confirmTone}
@@ -54,7 +54,7 @@ function ConfirmButtonDemo({
           }}
         />
       </RailBar>
-      <p className="text-xs text-text-muted">{confirmedAt ? `Confirmado a las ${confirmedAt}` : "Pulsa el icono de eliminar"}</p>
+      <p className="text-xs text-text-muted">{confirmedAt ? `Confirmado a las ${confirmedAt}` : "Pulsa el icono de borrar"}</p>
     </div>
   );
 }
@@ -76,7 +76,7 @@ function TableConfirmDemo() {
           blockedReason={count === 0 ? "Marca al menos una encuesta" : null}
           open={open}
           onOpenChange={setOpen}
-          title={count === 1 ? "¿Eliminar 1 encuesta?" : `¿Eliminar ${count} encuestas?`}
+          title={count === 1 ? "¿Borrar 1 encuesta?" : `¿Borrar ${count} encuestas?`}
           description="Se borran sus respuestas y no se pueden recuperar."
           confirmLabel="Eliminar"
           confirmTone="destructive"
@@ -87,7 +87,7 @@ function TableConfirmDemo() {
           }}
         />
       </RailBar>
-      <p className="text-xs text-text-muted">Eliminadas en esta sesión: {removed}</p>
+      <p className="text-xs text-text-muted">Borradas en esta sesión: {removed}</p>
     </div>
   );
 }
@@ -130,7 +130,7 @@ export const confirmActionPopoverEntry = defineEntry({
   name: "ConfirmActionPopover",
   group: "action-rail",
   description:
-    "El sí/no de una acción de la barra, anclado al botón que lo pide en vez de un diálogo centrado con velo. RailConfirmButton lo empaqueta con un botón de la barra que lleva tooltip y popover sobre el mismo elemento, y railButtonClass da las clases de un botón con rótulo para disparadores propios.",
+    "El sí/no de una acción de la barra, anclado al botón que lo pide en vez de un diálogo centrado con velo. RailConfirmButton lo empaqueta con un botón de la barra que lleva tooltip y popover sobre el mismo elemento. railButtonClass da las clases de un botón con rótulo para disparadores propios.",
   importPath: 'import { ConfirmActionPopover, RailConfirmButton, railButtonClass } from "@/components/action-rail"',
   sourcePath: "src/components/action-rail/ConfirmActionPopover.tsx",
   status: "stable",
@@ -233,7 +233,7 @@ export const confirmActionPopoverEntry = defineEntry({
   guidelines: {
     do: [
       "Pregunta solo cuando la acción es irreversible o afecta a varias filas; para el resto, actúa y ofrece deshacer.",
-      "Pon el número de filas en el título: «¿Eliminar 3 encuestas?» dice más que «¿Estás seguro?».",
+      "Pon el número de filas en el título: «¿Borrar 3 encuestas?» dice más que «¿Estás seguro?».",
       "Cierra el popover en `onConfirm`; el componente no lo cierra por ti.",
     ],
     dont: [

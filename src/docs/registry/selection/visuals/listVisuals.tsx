@@ -194,7 +194,7 @@ function MarkedBranches({ withNative }: { withNative?: boolean }) {
   const name = React.useId();
   return (
     <ul className="flex w-[260px] flex-col gap-1">
-      {["Sede Chapinero", "Sede Usaquén"].map((branch, index) => (
+      {["Sucursal Chapinero", "Sucursal Usaquén"].map((branch, index) => (
         <li key={branch} className={cn("flex items-center gap-3 rounded-xl border px-3 py-2.5", index === 0 ? "border-primary bg-primary/10" : "border-border")}>
           {withNative && <input type="radio" name={name} defaultChecked={index === 0} tabIndex={-1} aria-label={branch} />}
           <Text as="span" weight="medium" className="flex-1">{branch}</Text>
@@ -366,7 +366,7 @@ function BarberSheet() {
 export const selectableRowVisual: DocVisual = {
   variants: {
     layout: "wide",
-    lead: "La fila de las hojas de sede, servicio y barbero. Toca una.",
+    lead: "La fila de las hojas de sucursal, servicio y barbero. Toca una.",
     items: [
       { id: "radio", label: "Una", note: "role=\"radio\": la marca es un círculo.", code: '<SelectableRow role="radio" checked … />', render: () => <div className="w-full"><BranchRow branch={BRANCHES[0]} checked /></div> },
       { id: "checkbox", label: "Varias", note: "role=\"checkbox\": la marca es una casilla.", code: '<SelectableRow role="checkbox" … />', render: () => <div className="w-full"><SelectableRow role="checkbox" checked label="Corte clásico" leading={<IconTile size="md" icon={<ThemaIcon name="scissors" />} />} onClick={() => undefined}><Text as="span" weight="medium">Corte clásico</Text><Text as="span" size="xs" tone="muted">30 min · $ 35.000</Text></SelectableRow></div> },
@@ -415,12 +415,12 @@ export const selectableRowVisual: DocVisual = {
   rules: [
     {
       title: "La marca sigue a la lógica",
-      bad: { note: "Casillas para la sede: parece que se pueden elegir dos.", render: () => <BranchRows role="checkbox" /> },
+      bad: { note: "Casillas para la sucursal: parece que se pueden elegir dos.", render: () => <BranchRows role="checkbox" /> },
       good: { note: "role=\"radio\": el círculo dice que es una sola.", render: () => <BranchRows role="radio" /> },
     },
     {
       title: "Lo que se hace aparte, en action",
-      bad: { note: "«Ver en el mapa» dentro del texto: tocarlo elige la sede.", render: () => <BranchRows role="radio" linkInText /> },
+      bad: { note: "«Ver en el mapa» dentro del texto: tocarlo elige la sucursal.", render: () => <BranchRows role="radio" linkInText /> },
       good: { note: "action lo saca de la fila: se ve el mapa sin elegir.", render: () => <BranchRows role="radio" linkInText={false} /> },
     },
   ],
@@ -441,7 +441,7 @@ function BarberField() {
       <PanelField eyebrow="Servicio" value="Fade y barba" detail="45 min · $ 45.000" icon="scissors" />
       <PanelField eyebrow="Barbero" value={barber?.name ?? ""} placeholder="Elige el barbero" detail={barber ? barber.detail : undefined} imageUrl={barber?.photo} icon="users" round open={open} onOpen={() => setOpen((value) => !value)} />
       {open && (
-        <InlineList title="¿Con quién?" description="Los barberos de la Sede Chapinero." onClose={() => setOpen(false)}>
+        <InlineList title="¿Con quién?" description="Los barberos de la Sucursal Chapinero." onClose={() => setOpen(false)}>
           <div role="radiogroup" aria-label="Barbero" className="flex flex-col gap-1">
             {BARBERS.map((item) => (
               <SelectableRow key={item.id} role="radio" checked={picked === item.id} label={item.name} leading={<IconTile size="md" shape="circle" src={item.photo} icon={<ThemaIcon name="users" />} />} onClick={() => { setPicked(item.id); setOpen(false); }}>
@@ -551,7 +551,7 @@ function ServiceList({ footer = true, mini = false }: { footer?: boolean; mini?:
   const [picked, setPicked] = React.useState<string>("Fade");
   return (
     <div className="w-[300px]" style={mini ? { zoom: 0.62 } : undefined}>
-      <InlineList title="¿Qué se va a hacer?" description={mini ? undefined : "Los servicios de la sede."} onClose={() => undefined} footer={footer ? <Button className="flex-1">Elegir {picked}</Button> : undefined}>
+      <InlineList title="¿Qué se va a hacer?" description={mini ? undefined : "Los servicios de la sucursal."} onClose={() => undefined} footer={footer ? <Button className="flex-1">Elegir {picked}</Button> : undefined}>
         <ServiceRows picked={picked} onPick={setPicked} rows={mini ? 2 : undefined} />
       </InlineList>
     </div>

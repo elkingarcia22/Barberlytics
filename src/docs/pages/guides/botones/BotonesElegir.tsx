@@ -86,7 +86,7 @@ const SITUATIONS: readonly Situation[] = [
   },
   {
     id: "borrar",
-    ask: "Eliminar el servicio «Corte clásico»",
+    ask: "Borrar el servicio «Corte clásico»",
     level: "Peligro",
     code: '<Button variant="destructive">Eliminar</Button>',
     why: "Solo para borrar o suspender, y siempre después de pedir confirmación con ConfirmDialog.",
@@ -253,7 +253,7 @@ export function FormFooters() {
         <VisualStage className="min-h-[260px] pb-12">
           <div className="w-full max-w-sm rounded-2xl border border-border/60 bg-surface shadow-premium">
             <div className="space-y-1 p-4">
-              <p className="text-sm font-semibold text-text-primary">{id === "borrar" ? "¿Eliminar «Corte clásico»?" : "Editar servicio"}</p>
+              <p className="text-sm font-semibold text-text-primary">{id === "borrar" ? "¿Borrar «Corte clásico»?" : "Editar servicio"}</p>
               <p className="text-xs text-text-muted">{id === "borrar" ? "Deja de aparecer en la agenda y en la reserva en línea." : "Corte clásico · $30.000 · 45 min"}</p>
             </div>
             <div key={id} className="dos-rise flex items-center justify-end gap-2 border-t border-border/60 p-3">

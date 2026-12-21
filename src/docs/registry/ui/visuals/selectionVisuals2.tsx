@@ -139,7 +139,7 @@ export const sliderMolde: Molde = {
     { id: "value", title: "El valor se lee escrito", detail: "La cifra con su unidad al lado de la etiqueta, no solo la posición.", code: "<span>{tip[0]} %</span>" },
     { id: "step", title: "Un paso que tenga sentido", detail: "step de 5 % o de $5.000: nadie arrastra a 47.300.", code: "step={5}" },
     { id: "exact", title: "Exacto va en un campo", detail: "Si el número tiene que ser preciso, Input con su prefijo.", code: "<InputGroupInput inputMode=\"decimal\" />" },
-    { id: "touch", title: "Tirador fácil de tomar", detail: "16 px de tirador con la pista entera respondiendo al toque.", code: "touch-none" },
+    { id: "touch", title: "Tirador cómodo de tomar", detail: "16 px de tirador con la pista entera respondiendo al toque.", code: "touch-none" },
   ],
   history: [
     MOLDE_HISTORY,

@@ -8,7 +8,7 @@ export const marqueeEntry = defineEntry({
   name: "Marquee",
   group: "atmosphere",
   description:
-    "Ticker de vocabulario en bucle: los extremos se funden con el fondo, cada palabra lleva su rombo del primario y se pausa al pasar el puntero. Es decorativo (aria-hidden): lo que diga tiene que estar también en el contenido. Con prefers-reduced-motion se vuelve una lista fija que envuelve.",
+    "Ticker de vocabulario en bucle: los extremos se funden con el fondo y cada palabra lleva su rombo del primario. Se pausa al pasar el puntero. Es decorativo (aria-hidden): lo que diga tiene que estar también en el contenido. Con prefers-reduced-motion se vuelve una lista fija que envuelve.",
   importPath: 'import { Marquee } from "@/components/atmosphere"',
   sourcePath: "src/components/atmosphere/Marquee.tsx",
   status: "stable",

@@ -127,7 +127,7 @@ Con `isAI` el borde y el barrido de hover usan el gradiente de IA; úsala cuando
 
 ### Subir con avance y reintento
 
-Elige una imagen y súbela. Con «Que falle», los archivos siguen elegidos y el botón pasa a «Reintentar».
+Elige una imagen y súbela. Con «Que falle», los archivos siguen elegidos y el botón pasa a «Intentar de nuevo».
 
 - `UploadZone` solo elige los archivos; subirlos y enseñar el avance es de la pantalla.
 - La lista se vacía en `onSuccess`: si falla, nadie vuelve a buscar las fotos.
@@ -165,10 +165,10 @@ const upload = useMutation({
     value={percent}
     status={upload.isError ? "error" : "uploading"}
     label="Subiendo las fotos"
-    error="No se subieron. Siguen aquí para reintentar."
+    error="No se subieron. Siguen aquí para intentarlo de nuevo."
   />
 )}
 <Button disabled={files.length === 0 || upload.isPending} onClick={() => upload.mutate(files)}>
-  {upload.isError ? "Reintentar" : "Subir fotos"}
+  {upload.isError ? "Intentar de nuevo" : "Subir fotos"}
 </Button>
 ```

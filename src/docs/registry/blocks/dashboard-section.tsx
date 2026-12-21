@@ -16,7 +16,7 @@ export const dashboardSectionEntry = defineEntry({
   id: "dashboard-section",
   name: "DashboardSection",
   group: "blocks",
-  description: "Un grupo de gráficas que responden la misma pregunta: su título liviano, su control si lo tiene y la rejilla de doce columnas (DashboardGrid) que en el celular es una.",
+  description: "Un grupo de gráficas que responden la misma pregunta. Lleva su título liviano, su control si lo tiene y la rejilla de doce columnas (DashboardGrid), que en el celular es una.",
   importPath: 'import { DashboardGrid, DashboardSection } from "@/components/blocks"',
   sourcePath: "src/components/blocks/DashboardSection.tsx",
   status: "beta",

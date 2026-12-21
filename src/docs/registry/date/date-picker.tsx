@@ -178,7 +178,7 @@ const [date, setDate] = React.useState<Date | undefined>(addDays(today, 3))
     },
   ],
   props: [
-    { name: "value", type: "Date | null", description: "Fecha seleccionada. Las fechas inválidas o fuera de rango se muestran como vacías." },
+    { name: "value", type: "Date | null", description: "Fecha seleccionada. Una fecha que no existe o fuera de rango se muestra vacía." },
     { name: "onChange", type: "(date: Date | undefined) => void", description: "Se dispara al elegir un día; `undefined` al deseleccionarlo." },
     { name: "placeholder", type: "string", default: '"Select a date"', description: "Texto del campo cuando no hay valor." },
     { name: "label", type: "string", description: "Etiqueta visible enlazada al botón por `aria-labelledby`." },

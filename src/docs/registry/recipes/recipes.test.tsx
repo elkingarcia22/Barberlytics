@@ -72,8 +72,8 @@ describe("recetas «Con datos reales»", () => {
 
   it("el diálogo se cierra solo cuando se eliminó", async () => {
     const user = show(confirmDialogRecipe);
-    await user.click(screen.getByRole("button", { name: "Eliminar cupón" }));
-    await user.click(await screen.findByRole("button", { name: "Eliminar" }));
+    await user.click(screen.getByRole("button", { name: "Borrar cupón" }));
+    await user.click(await screen.findByRole("button", { name: "Borrar" }));
 
     expect(screen.getByRole("alertdialog")).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument(), WAIT);

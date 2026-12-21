@@ -48,7 +48,7 @@ function GalleryUpload() {
     <div className="w-full max-w-sm rounded-3xl border border-border/60 bg-surface p-5 shadow-premium">
       <div className="flex items-center justify-between gap-3">
         <span className="flex flex-col">
-          <span className="text-sm font-semibold text-text-primary">Galería de la sede</span>
+          <span className="text-sm font-semibold text-text-primary">Galería de la sucursal</span>
           <span className="text-xs text-text-muted">{done ? "8 fotos subidas" : running ? `Subiendo 8 fotos · ${value} %` : "8 fotos listas para subir"}</span>
         </span>
         <Button size="sm" variant={done ? "outline" : "default"} onClick={start} disabled={running}>
@@ -127,7 +127,7 @@ export const progressVisual: DocVisual = {
       { id: "progress-done", label: "Terminado", note: "Verde y la frase cambia.", render: () => <div className="flex w-[240px] flex-col gap-2"><span className="flex justify-between text-xs"><span className="text-success-text">8 fotos subidas</span><span className="font-semibold tabular-nums text-text-primary">100 %</span></span><Progress value={100} color="success" aria-label="Subida" /></div> },
     ],
   },
-  inAction: { lead: "Subir las fotos de la sede: la barra cuenta cuánto falta y se vuelve verde al terminar.", hint: "Toca «Subir»", render: () => <GalleryUpload /> },
+  inAction: { lead: "Subir las fotos de la sucursal: la barra cuenta cuánto falta y se vuelve verde al terminar.", hint: "Toca «Subir»", render: () => <GalleryUpload /> },
   checks: [
     { id: "label", title: "Tiene nombre", detail: "aria-label (o aria-labelledby) dice qué se mide.", code: 'aria-label="Subida de la galería"' },
     { id: "value", title: "La cifra, escrita", detail: "El número o «3 de 8» al lado; el lector recibe aria-valuenow de Radix.", code: "<span>48 %</span>" },
@@ -274,7 +274,7 @@ const TOASTS: { id: ToastKind; label: string; note: string; title: string; descr
   { id: "success", label: "Éxito", note: "Confirma lo que acaba de pasar.", title: "Cita agendada", description: "Carlos Rojas · mañana a las 10:30 con Mateo." },
   { id: "info", label: "Informativo", note: "Un dato que conviene saber, sin alarma.", title: "Recordatorio enviado", description: "Andrés recibirá un SMS 2 horas antes." },
   { id: "warning", label: "Atención", note: "Pasó, pero hay algo que mirar.", title: "Cita guardada con choque", description: "Mateo ya tiene una cita a las 10:30." },
-  { id: "error", label: "Error", note: "Algo falló y no bloquea: se puede reintentar.", title: "No se pudo enviar el SMS", description: "El número de Julián no es válido." },
+  { id: "error", label: "Error", note: "Algo falló y no bloquea: se puede intentar de nuevo.", title: "No se pudo enviar el SMS", description: "El número de Julián no es válido." },
   { id: "default", label: "Neutro", note: "Un aviso sin tono: copiado, guardado como borrador.", title: "Enlace copiado", description: "Compártelo por SMS o en Instagram." },
 ];
 
@@ -455,7 +455,7 @@ function BookingDay() {
             ))}
           </div>
         )}
-        <p className="text-xs text-text-muted">{slot ? `Corte clásico con Mateo a las ${slot}.` : "Los domingos la sede está cerrada."}</p>
+        <p className="text-xs text-text-muted">{slot ? `Corte clásico con Mateo a las ${slot}.` : "Los domingos la sucursal está cerrada."}</p>
       </div>
     </div>
   );
@@ -535,7 +535,7 @@ const SHOP_ACTIVITY: ActivityItem[] = [
   { id: "activity-booking", icon: <ThemaIcon name="appointment" size="sm" className="text-current" />, tone: "primary", title: "Reserva nueva", description: "Carlos Rojas · mañana 10:30 con Mateo.", time: "Justo ahora" },
   { id: "activity-payment", icon: <ThemaIcon name="cashRegister" size="sm" className="text-current" />, tone: "positive", title: "Cobro registrado", description: "Corte y barba · $45.000 en efectivo.", time: "Hace 8 min" },
   { id: "activity-late", icon: <ThemaIcon name="clock" size="sm" className="text-current" />, tone: "warning", title: "Llega tarde", description: "Andrés Gómez avisó 15 minutos de retraso.", time: "Hace 20 min" },
-  { id: "activity-noshow", icon: <ThemaIcon name="warning" size="sm" className="text-current" />, tone: "negative", title: "No asistió", description: "Julián Mora · 9:00 con Daniela.", time: "Hace 2 h" },
+  { id: "activity-noshow", icon: <ThemaIcon name="warning" size="sm" className="text-current" />, tone: "negative", title: "No vino", description: "Julián Mora · 9:00 con Daniela.", time: "Hace 2 h" },
 ];
 
 function ShopActivity() {
@@ -595,10 +595,10 @@ export const activityDropdownVisual: DocVisual = {
     items: [
       { id: "activity-closed", label: "Cerrada", note: "La cabecera y cuántas cosas hay.", render: () => <ActivityDropdown items={SHOP_ACTIVITY} title="Actividad de hoy" description="4 sin revisar" className="w-[300px]" /> },
       { id: "activity-open", label: "Abierta", note: "Las filas en cascada, de la más reciente a la más vieja.", render: () => <ActivityDropdown items={SHOP_ACTIVITY.slice(0, 2)} title="Actividad de hoy" defaultOpen className="w-[300px]" /> },
-      { id: "activity-empty", label: "Vacía", note: "Sin movimiento: una frase, no un hueco.", render: () => <ActivityDropdown items={[]} title="Actividad de hoy" defaultOpen emptyLabel="Nada nuevo desde que abriste la sede." className="w-[300px]" /> },
+      { id: "activity-empty", label: "Vacía", note: "Sin movimiento: una frase, no un hueco.", render: () => <ActivityDropdown items={[]} title="Actividad de hoy" defaultOpen emptyLabel="Nada nuevo desde que abriste la sucursal." className="w-[300px]" /> },
     ],
   },
-  inAction: { lead: "Lo que pasó en la sede: reservas, cobros y avisos. Toca una fila y queda revisada.", hint: "Toca una fila", render: () => <ShopActivity /> },
+  inAction: { lead: "Lo que pasó en la sucursal: reservas, cobros y avisos. Toca una fila y queda revisada.", hint: "Toca una fila", render: () => <ShopActivity /> },
   keyboard: [
     { key: "Tab", does: "llega a la cabecera y, abierta, a cada fila que se puede tocar" },
     { key: "Enter / Espacio", does: "abre o cierra la tarjeta, o abre la fila con el foco" },
@@ -608,7 +608,7 @@ export const activityDropdownVisual: DocVisual = {
     { id: "inert", title: "Cerrada, las filas no se alcanzan", detail: "El panel cerrado es inert: Tab no se pierde en filas invisibles.", code: "inert={!isOpen}" },
     { id: "summary", title: "Cerrada, resume", detail: "description dice cuántas hay sin revisar.", code: 'description="4 sin revisar"' },
     { id: "tone", title: "Tono solo para lo que pide algo", detail: "warning y negative para avisos; lo revisado vuelve a default.", code: 'tone="warning"' },
-    { id: "empty", title: "Vacía, con una frase", detail: "emptyLabel cuenta que no hay nada, no deja un hueco.", code: 'emptyLabel="Nada nuevo desde que abriste la sede."' },
+    { id: "empty", title: "Vacía, con una frase", detail: "emptyLabel cuenta que no hay nada, no deja un hueco.", code: 'emptyLabel="Nada nuevo desde que abriste la sucursal."' },
   ],
   history: [
     MOLD_HISTORY,
@@ -622,7 +622,7 @@ export const activityDropdownVisual: DocVisual = {
     },
     {
       title: "El tono marca lo que pide algo",
-      bad: { note: "Todo en el color de marca: el «No asistió» se pierde entre las reservas.", render: () => <ActivityDropdown items={SHOP_ACTIVITY.slice(2).map((item) => ({ ...item, tone: "primary" as const }))} title="Actividad" defaultOpen className="w-[300px]" /> },
+      bad: { note: "Todo en el color de marca: el «No vino» se pierde entre las reservas.", render: () => <ActivityDropdown items={SHOP_ACTIVITY.slice(2).map((item) => ({ ...item, tone: "primary" as const }))} title="Actividad" defaultOpen className="w-[300px]" /> },
       good: { note: "Atención y negativo solo para lo que hay que mirar.", render: () => <ActivityDropdown items={SHOP_ACTIVITY.slice(2)} title="Actividad" defaultOpen className="w-[300px]" /> },
     },
   ],

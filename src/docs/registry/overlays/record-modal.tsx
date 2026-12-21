@@ -141,7 +141,7 @@ const person = people.find((p) => p.id === openId);
     { name: "openId / onOpenChange", type: "string | null / (id: string | null) => void", description: "El registro abierto; `null` cierra. Guárdalo en la URL (p. ej. `?ver=`) para que el enlace abra la misma ficha." },
     { name: "title", type: "string", description: "Nombre del registro; mientras carga, «Cargando…»." },
     { name: "titleLeading", type: "ReactNode", description: "Antes del título: avatar o icono." },
-    { name: "description", type: "string", description: "Una línea bajo el título: contacto, sede, rol." },
+    { name: "description", type: "string", description: "Una línea bajo el título: contacto, sucursal, rol." },
     { name: "actions", type: "ReactNode", description: "Botones de la cabecera, a la izquierda de las flechas. Sin envoltorio: la cabecera ya los separa." },
     { name: "prevLabel / nextLabel", type: "string", default: '"Anterior" / "Siguiente"', description: "Nombre accesible de las flechas, con el sustantivo del registro: «Cliente anterior»." },
     { name: "children", type: "ReactNode", description: "La ficha completa." },
@@ -156,7 +156,7 @@ const person = people.find((p) => p.id === openId);
   },
   guidelines: {
     do: [
-      "Úsalo para abrir la ficha completa de un registro desde su lista cuando la persona va a revisar varios seguidos (clientes, colaboradores, solicitudes).",
+      "Úsalo para abrir la ficha completa de un registro desde su lista cuando la persona va a revisar varios seguidos (clientes, barberos, ausencias).",
       "Pon la ficha misma como `children`: la misma que en su página propia, para no tener dos versiones.",
       "Respeta la preferencia de acciones: barra flotante (`ShellRailSlot` en el cuerpo) o cabecera (`actions`).",
     ],

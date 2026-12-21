@@ -1,6 +1,6 @@
 # AppHeader
 
-La franja de 56px del AdminShell. A la izquierda, el hueco donde la pantalla portala su identidad (ShellHeaderSlot). A la derecha, la búsqueda general primero, Novedades, ayuda, las notificaciones y, cerrando la fila, `AccountMenu`: la foto y el nombre de la persona con «sucursal · rol» debajo, y un solo menú que cambia de sucursal, cambia de rol y cierra la sesión. Los ajustes, el tema y el idioma no están aquí: viven en `WorkspaceMenu` y en «Personalización», colgados de la marca del sidebar. Los popovers se abren desde el punto exacto de su botón. Por debajo de `md` la fila se queda con lo que responde a la pantalla que estás mirando —búsqueda, notificaciones y el chip de la cuenta, que sigue siendo el mismo chip y solo cede ancho—: la ayuda se va y Novedades baja al pie del menú lateral.
+La franja de 56px del AdminShell. A la izquierda, el hueco donde la pantalla portala su identidad (ShellHeaderSlot). A la derecha, la búsqueda general primero, Novedades, ayuda, las notificaciones y, cerrando la fila, `AccountMenu`. Ese chip lleva la foto y el nombre de la persona con «sucursal · rol» debajo. Su único menú cambia de sucursal, cambia de rol y cierra la sesión. Los ajustes, el tema y el idioma no están aquí: viven en `WorkspaceMenu` y en «Personalización», colgados de la marca del sidebar. Los popovers se abren desde el punto exacto de su botón. Por debajo de `md` la fila se queda con lo que responde a la pantalla abierta. Son la búsqueda, las notificaciones y el chip de la cuenta, que solo cede ancho. La ayuda se va y Novedades baja al pie del menú lateral.
 
 Familia: Layout y shell · Doc: `/docs#/components/app-header` · Fuente: `src/components/app-shell/AppHeader.tsx`
 
@@ -12,7 +12,7 @@ import { AppHeader } from "@/components/app-shell/AppHeader"
 
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
-| `config.companies` | `Company[]` | `COMPANIES` | Los espacios entre los que se cambia desde el menú de la cuenta: empresas, sucursales, sedes. `chrome.company: false` los quita. |
+| `config.companies` | `Company[]` | `COMPANIES` | Los espacios entre los que se cambia desde el menú de la cuenta: empresas o sucursales. `chrome.company: false` los quita. |
 | `config.activeCompanyId` | `string` |  | Espacio activo controlado desde fuera. Sin él, el header arranca en el primero y gestiona su propio estado. |
 | `config.onSelectCompany` | `(id: string) => void` |  | Al elegir otro espacio. Todo lo que se ve debajo es de ese espacio, así que la app decide qué recarga. |
 | `config.workspaceLabels` | `ShellWorkspaceLabels` | `Empresa` | Cómo se lee el espacio en este producto: `entity` («Sucursal»), `change` («Cambiar de sucursal») y `list` («Tus sucursales»). |
@@ -26,9 +26,9 @@ import { AppHeader } from "@/components/app-shell/AppHeader"
 
 ## Guías
 
-- Sí: Guarda el elemento de `onSlotRef` en estado (no en un ref): el slot se monta después del primer render y los consumidores necesitan re-renderizar.
+- Sí: Guarda el elemento de `onSlotRef` en estado (no en un ref): el slot se monta después del primer render y quien lo usa necesita re-renderizar.
 - Sí: Usa ShellHeaderSlot para identidad corta: nombre, estado, autosave. Máximo una línea.
-- Sí: Cuando cambie el rol o la sucursal, reacciona en `onSelectRole` / `onSelectCompany`: el shell solo mueve la marca, la navegación y los permisos son de la app.
+- Sí: Cuando cambie el rol o la sucursal, reacciona en `onSelectRole` / `onSelectCompany`. El shell solo mueve la marca; la navegación y los permisos son de la app.
 - Sí: Da a `workspaceLabels` el nombre que usa el producto: el mismo conmutador se lee «Empresa» en un SaaS y «Sucursal» en un negocio con locales.
 - No: No pongas migas en el header: la navegación vive en el sidebar y el hueco es para la pantalla.
 - No: No montes AppHeader fuera de AdminShell salvo para probarlo; los popovers asumen el ancho del shell.
@@ -58,7 +58,7 @@ El header entrega el elemento del hueco por `onSlotRef`; AdminShell lo pasa al p
 
 ### Novedades, notificaciones y cuenta
 
-Abre cada popover: las filas entran escalonadas y la máscara se abre desde el centro del botón (`liquid`). El chip de la cuenta abre la persona con su correo, la sucursal, los roles y el cierre de sesión en un solo menú. El tema y el idioma ya no están en esta cabecera: están en «Personalización», dentro de `WorkspaceMenu` (ver el componente en `layout`), colgado de la marca del sidebar.
+Abre cada popover: las filas entran escalonadas y la máscara se abre desde el centro del botón (`liquid`). El chip de la cuenta abre un solo menú: la persona y su correo, la sucursal, los roles y el cierre de sesión. El tema y el idioma ya no están en esta cabecera. Están en «Personalización», dentro de `WorkspaceMenu` (ver el componente en `layout`), que cuelga de la marca del sidebar.
 
 ```tsx
 <AppHeader

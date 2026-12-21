@@ -139,7 +139,7 @@ export const scheduleHandlers = [
     if (!member) return error(404, "not_found", "Esa persona no existe.");
     if (!canEditHours(request, member, "pattern")) return forbidden("Tu rol solo cambia el turno de un día; el horario fijo es del dueño o el administrador.");
     const from = text(input.from);
-    if (!DAY_KEY.test(from)) return error(422, "validation", "Fecha inválida.", { fields: { from: ["Fecha inválida."] } });
+    if (!DAY_KEY.test(from)) return error(422, "validation", "Esa fecha no existe. Usa el formato AAAA-MM-DD.", { fields: { from: ["Esa fecha no existe. Usa el formato AAAA-MM-DD."] } });
     const range = rangeOfInput(input.range);
     if (range === undefined) return error(422, "validation", "La hora fin debe ser posterior a la de inicio y los descansos van dentro, sin pisarse.", { fields: { end: ["La hora fin debe ser posterior a la de inicio."] } });
     // Un horario nuevo desde esa fecha: lo de antes queda como estaba (las semanas pasadas no cambian).
@@ -159,9 +159,9 @@ export const scheduleHandlers = [
     const member = findMember(text(input.memberId));
     if (!member) return error(404, "not_found", "Esa persona no existe.");
     const date = text(input.date);
-    if (!DAY_KEY.test(date)) return error(422, "validation", "Fecha inválida.", { fields: { date: ["Fecha inválida."] } });
+    if (!DAY_KEY.test(date)) return error(422, "validation", "Esa fecha no existe. Usa el formato AAAA-MM-DD.", { fields: { date: ["Esa fecha no existe. Usa el formato AAAA-MM-DD."] } });
     const range = rangeOfInput(input.range);
-    if (range === undefined) return error(422, "validation", "Horario inválido.");
+    if (range === undefined) return error(422, "validation", "La hora fin debe ser posterior a la de inicio y los descansos van dentro, sin pisarse.");
     const following = input.scope === "following";
     // «Este y los siguientes»: el mismo día de la semana, las próximas semanas, menos las fechas con su propia excepción.
     const days = following
@@ -224,7 +224,7 @@ export const scheduleHandlers = [
     const from = text(input.from);
     const to = input.to === null || input.to === undefined || input.to === "" ? null : text(input.to);
     const fields: Record<string, string[]> = {};
-    if (!DAY_KEY.test(from)) fields.from = ["Fecha inválida."];
+    if (!DAY_KEY.test(from)) fields.from = ["Esa fecha no existe. Usa el formato AAAA-MM-DD."];
     if (to !== null && (!DAY_KEY.test(to) || to < from)) fields.to = ["El fin va después del inicio."];
     const weeks = weeksOfInput(input.weeks);
     if (!weeks) fields.weeks = [`Entre 1 y ${MAX_CYCLE_WEEKS} semanas; cada día con salida después de la entrada y descansos dentro.`];
@@ -306,7 +306,7 @@ export const scheduleHandlers = [
     const input = asRecord(await request.json().catch(() => ({})));
     const branchId = text(input.branchId) || "ma";
     const date = text(input.date);
-    if (!DAY_KEY.test(date)) return error(422, "validation", "Fecha inválida.");
+    if (!DAY_KEY.test(date)) return error(422, "validation", "Esa fecha no existe. Usa el formato AAAA-MM-DD.");
     const rest = (db.team.holidaysClosed ?? []).filter((item) => !(item.branchId === branchId && item.date === date));
     db.team.holidaysClosed = input.closed === true ? [...rest, { branchId, date }] : rest;
     notifyBranch(request, branchId, date, input.notify !== false);

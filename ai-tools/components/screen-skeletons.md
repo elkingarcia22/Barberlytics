@@ -2,7 +2,7 @@
 
 Las siluetas de trozos de pantalla que se repiten: los avisos de un módulo, la fila de filtros, un cajón con pestañas. Llevan el marco real de lo que va a llegar, así cambia el contenido y no la caja.
 
-Familia: Feedback · Doc: `/docs#/components/screen-skeletons` · Fuente: `src/components/feedback/ScreenSkeletons.tsx`
+Familia: Avisos · Doc: `/docs#/components/screen-skeletons` · Fuente: `src/components/feedback/ScreenSkeletons.tsx`
 
 ```ts
 import { SkeletonAttentionCenter, SkeletonFilterRow, SkeletonTabbedDrawer } from "@/components/feedback"

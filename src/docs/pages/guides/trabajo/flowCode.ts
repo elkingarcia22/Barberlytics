@@ -53,6 +53,7 @@ export const RemindersPage = React.lazy(() =>
 export const NAV_CODE = `// src/app/navigation.ts, en el grupo que corresponda
 { kind: "item", id: "recordatorios", labelKey: "nav.reminders", icon: iconComponent("notification"), path: "/recordatorios" },`;
 
+// voz-ignora: código de ejemplo (comandos de terminal)
 export const CHECK_CODE = `npm run check     # reglas del sistema: librerías, colores, iconos, archivos protegidos
 npm run verify    # lint + tipos + pruebas + build
 npm run e2e       # recorridos críticos (Playwright)`;

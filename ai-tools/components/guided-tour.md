@@ -1,8 +1,8 @@
 # GuidedTour (beta)
 
-Recorrido de coachmarks: una tarjeta por paso con «Paso N de M», barra de progreso y el elemento del paso recortado del velo y rodeado por un anillo. El recorte también deja pasar los clics, así que un paso puede avanzar cuando se pulsa lo resaltado. La tarjeta se coloca debajo, encima o acoplada abajo según el sitio, y vuelve a medirse con scroll y cambios de tamaño.
+Recorrido de coachmarks: una tarjeta por paso con «Paso N de M», barra de progreso y el elemento del paso recortado del velo. Un anillo lo rodea. El recorte también deja pasar los clics, así que un paso puede avanzar cuando se pulsa lo resaltado. La tarjeta se coloca debajo, encima o acoplada abajo según el sitio, y vuelve a medirse con scroll y cambios de tamaño.
 
-Familia: Feedback de usuarios · Doc: `/docs#/components/guided-tour` · Fuente: `src/components/feedback-loop/GuidedTour.tsx`
+Familia: Comentarios del equipo · Doc: `/docs#/components/guided-tour` · Fuente: `src/components/feedback-loop/GuidedTour.tsx`
 
 ```ts
 import { GuidedTour, type TourStep } from "@/components/feedback-loop"

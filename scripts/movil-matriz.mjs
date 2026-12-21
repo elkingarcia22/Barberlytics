@@ -13,7 +13,7 @@ import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { CLASIFICACION, SOLO_MOVIL } from "./lib/movilClasificacion.mjs";
+import { CLASIFICACION, SOLO_MOVIL, WEB_COMPACTA } from "./lib/movilClasificacion.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "docs/movil/MATRIZ.md");
@@ -41,7 +41,8 @@ const OLAS = {
   "—": "No va a móvil",
 };
 const ESFUERZOS = ["S", "M", "L", ""];
-const APPS = { b: "barbero", d: "dueño", c: "cliente" };
+const APPS = { p: "plataforma", r: "reserva" };
+const NEEDS_WEB_COMPACT = new Set(["nativa", "web", "movil"]);
 
 const catalog = JSON.parse(readFileSync(join(ROOT, "ai-tools/catalog.json"), "utf8"));
 const byId = new Map(catalog.components.map((c) => [c.id, c]));
@@ -58,18 +59,21 @@ function validate() {
     if (!(clase in CLASES)) errors.push(`«${id}»: clase desconocida «${clase}»`);
     if (!(ola in OLAS)) errors.push(`«${id}»: ola desconocida «${ola}»`);
     if (!ESFUERZOS.includes(esfuerzo)) errors.push(`«${id}»: esfuerzo desconocido «${esfuerzo}»`);
-    if ([...apps].some((a) => !(a in APPS))) errors.push(`«${id}»: app desconocida en «${apps}»`);
+    if ([...apps].some((a) => !(a in APPS))) errors.push(`«${id}»: alcance desconocido en «${apps}»`);
+    if (NEEDS_WEB_COMPACT.has(clase) && !WEB_COMPACTA[id]) errors.push(`«${id}» (${clase}): falta decir qué hace la web en pantalla chica (WEB_COMPACTA)`);
     if (!nota) errors.push(`«${id}»: falta decir cómo es en móvil`);
     if ((clase === "web") !== (ola === "—")) errors.push(`«${id}»: solo web va en la ola «—», y la ola «—» es solo para solo web`);
     for (const dep of deps) if (!known.has(dep)) errors.push(`«${id}» depende de «${dep}», que no existe`);
   }
   for (const [id] of CLASIFICACION) if (!byId.has(id)) errors.push(`«${id}» está clasificada pero ya no está en el catálogo`);
+  for (const id of Object.keys(WEB_COMPACTA)) if (!seen.has(id)) errors.push(`WEB_COMPACTA tiene «${id}», que no está clasificada`);
   for (const id of byId.keys()) if (!seen.has(id)) errors.push(`«${id}» está en el catálogo y le falta su clasificación en scripts/lib/movilClasificacion.mjs`);
   return errors;
 }
 
 const cell = (text) => String(text).replace(/\|/g, "\\|");
 const appsLabel = (apps) => [...apps].map((a) => APPS[a]).join(", ") || "—";
+const webCompact = (id, clase) => WEB_COMPACTA[id] ?? (clase === "igual" ? "Igual" : "Como en la app");
 
 function countBy(rows, key) {
   const out = {};
@@ -90,6 +94,9 @@ function render() {
     "No se edita a mano: se corrige la clasificación y se regenera. Plan en `docs/MOVIL_PLAN.md`.",
     "",
     "Es la **primera pasada** (fase 1): una clase y una ola por pieza para medir el trabajo y ordenarlo.",
+    "Cada decisión vale para **dos alcances**: la app nativa (iOS y Android) y la web en pantalla chica",
+    "(tableta y teléfono). La plataforma es **una sola app para todos los roles**: cada rol ve lo que sus",
+    "permisos dejan, igual que en web.",
     "La ficha de investigación de cada pieza (`docs/movil/piezas/<id>.md`, fase 4) puede cambiarla.",
     "",
     "## Resumen",
@@ -111,30 +118,30 @@ function render() {
   }
   push("", "S: horas · M: un par de días · L: una semana o más, con investigación larga.");
 
-  push("", "### Por app", "", "Cuántas piezas pide cada app (una pieza puede servir a varias).", "", "| App | Piezas | Solo esa app |", "|---|---|---|");
+  push("", "### Por alcance", "", "Plataforma: la app de todos los roles. Reserva: la del cliente (hoy `src/booking-app`).", "", "| Alcance | Piezas | Solo ese |", "|---|---|---|");
   for (const [k, label] of Object.entries(APPS)) {
     const rows = going.filter((r) => r[4].includes(k));
     const only = rows.filter((r) => r[4] === k);
     push(`| ${label} | ${rows.length} | ${only.length} |`);
   }
   const none = going.filter((r) => r[4] === "");
-  if (none.length) push("", `Sin app que la pida todavía: ${none.map((r) => `\`${r[0]}\``).join(", ")}.`);
+  if (none.length) push("", `Sin alcance que la pida todavía: ${none.map((r) => `\`${r[0]}\``).join(", ")}.`);
 
   for (const [ola, label] of Object.entries(OLAS)) {
     if (ola === "—") continue;
     const rows = all.filter((r) => r[2] === ola);
     if (!rows.length) continue;
-    push("", `## Ola ${ola} · ${label}`, "", "| Pieza | Familia | Clase | Esf. | Apps | En móvil | Depende de |", "|---|---|---|---|---|---|---|");
+    push("", `## Ola ${ola} · ${label}`, "", "| Pieza | Familia | Clase | Esf. | Alcance | En la app | En web, pantalla chica | Depende de |", "|---|---|---|---|---|---|---|---|");
     for (const [id, clase, , esfuerzo, apps, nota, deps = []] of rows) {
       const entry = byId.get(id);
       const name = entry ? `${entry.name} \`${id}\`` : `**${id}** (nueva)`;
-      push(`| ${name} | ${entry?.group ?? "—"} | ${CLASES[clase]} | ${esfuerzo} | ${appsLabel(apps)} | ${cell(nota)} | ${deps.map((d) => `\`${d}\``).join(", ")} |`);
+      push(`| ${name} | ${entry?.group ?? "—"} | ${CLASES[clase]} | ${esfuerzo} | ${appsLabel(apps)} | ${cell(nota)} | ${cell(webCompact(id, clase))} | ${deps.map((d) => `\`${d}\``).join(", ")} |`);
     }
   }
 
   const web = CLASIFICACION.filter((r) => r[1] === "web");
-  push("", `## Solo web (${web.length})`, "", "No tienen versión móvil. Si una app la necesita, se reclasifica.", "", "| Pieza | Familia | Por qué |", "|---|---|---|");
-  for (const [id, , , , , nota] of web) push(`| ${byId.get(id).name} \`${id}\` | ${byId.get(id).group} | ${cell(nota)} |`);
+  push("", `## Solo web (${web.length})`, "", "No tienen versión en la app nativa. Si la app la necesita, se reclasifica. En la web en pantalla chica se resuelven así:", "", "| Pieza | Familia | Por qué no va a la app | En web, pantalla chica |", "|---|---|---|---|");
+  for (const [id, clase, , , , nota] of web) push(`| ${byId.get(id).name} \`${id}\` | ${byId.get(id).group} | ${cell(nota)} | ${cell(webCompact(id, clase))} |`);
 
   return `${lines.join("\n")}\n`;
 }

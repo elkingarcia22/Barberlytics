@@ -15,15 +15,66 @@ la siguiente.
 4. **Pronto, una pantalla real.** Después de las piezas base se arma una pantalla de producto entera
    para comprobar que el sistema funciona junto, antes de escalarlo a las 256.
 
+## Lo que cambió el 21 dic (después de la primera versión del plan)
+
+**1. Es una sola app para todos los roles.** Igual que en web: barbero, recepción, administración y
+dueño usan la misma plataforma y cada uno ve lo que sus permisos dejan. La app móvil es esa misma
+plataforma, optimizada para el teléfono. Consecuencias:
+
+- No hay que elegir «qué app va primero». Lo que se elige es **qué módulos llegan primero** al
+  teléfono (el día del barbero, la agenda, el cobro, los clientes…).
+- Los permisos son los mismos y vienen del mismo servidor: la lógica de acceso (`src/features/access`)
+  pasa al paquete compartido en la fase 2. Las pestañas de abajo se arman según el rol, como hoy el
+  menú lateral.
+- La reserva del cliente (`src/booking-app`) es otro alcance: se marca aparte en la matriz.
+
+**2. Dos alcances, un objetivo: la app nativa y la web en pantalla chica.** Si la web se abre en una
+tableta o un teléfono, debe usar las mismas soluciones que la app: hoja inferior en vez de modal,
+lista en vez de tabla, pestañas de abajo en vez de menú lateral. Así la web sirve también como *web
+app* bien hecha. Lo que se investiga por pieza se decide **una vez** y se aplica dos veces:
+
+| | App nativa (`apps/mobile`) | Web en pantalla chica (`src/`) |
+|---|---|---|
+| Con qué | React Native, piezas nativas del sistema | Las piezas de la web, que cambian solas por debajo de 1024 px |
+| Ejemplo: diálogo | Hoja inferior con alturas | La misma hoja, hecha sobre `sheet` |
+| Ejemplo: menú | Menú del sistema (UIMenu / Compose) | Hoja de acciones |
+| Ejemplo: fecha | Selector del sistema | `<input type="date">`, que en el teléfono abre el selector del sistema |
+| Lo que no se puede | — | Widgets, Live Activities, háptico en iPhone: se dice en la ficha |
+
+Cómo se hace en la web, para que no sea cada pantalla por su cuenta:
+
+- **Un solo corte**, el que ya usa el shell (`max-width: 1023px`), como token, y un solo hook de
+  viewport compacto para todo el sistema. Hoy hay varios (`useCompactViewport`, consultas sueltas en
+  `AdminShell` y `SidePanelShell`).
+- **La pieza se adapta sola**: `ModalShell`, `DrawerShell`, `DropdownMenu`, `DataListBlock`, el
+  shell… cambian de forma por dentro. La pantalla no escribe `if (isMobile)`.
+- Lo que ya existe se aprovecha: `DataListBlock` con `fit` ya pasa a lista, la barra de acciones ya
+  pasa a botón flotante y `ThemaMobileTabBar` ya existe (falta conectarla al shell).
+- La matriz tiene una columna «En web, pantalla chica» por pieza.
+- Ventaja grande: **la web en pantalla chica se puede revisar ya**, sin simuladores (Playwright a
+  375 px y el navegador integrado).
+
+**3. Construir primero, probar en el teléfono al final.** Se puede, con una condición: lo que no se
+prueba en el dispositivo se comprueba por otros medios en cada pieza, para que al final no aparezcan
+200 errores juntos.
+
+| En cada pieza (siempre) | Al final de cada ola (barato) | Al final (lo que pediste dejar para después) |
+|---|---|---|
+| Tipos, `export:check` (empaqueta iOS y Android), pruebas con Testing Library, la web en pantalla chica revisada a 375 px | Un vistazo de 10 minutos en tu teléfono con Expo Go, mientras las piezas lo permitan | Simulador de iPhone y emulador de Android: claro y oscuro, letra grande, VoiceOver, TalkBack, pantalla pequeña |
+
+Lo que nunca se ve bien sin teléfono: hojas con gestos, teclado, áreas seguras, hápticos. Por eso el
+vistazo con Expo Go al final de la ola A (el esqueleto) es lo único que recomiendo no dejar para el
+final: si la hoja inferior está mal, todo lo que se construya encima hereda el error.
+
 ## El protocolo de cada pieza
 
-Cada componente tiene su ficha de investigación en `docs/movil/piezas/<id>.md`, con estas diez partes.
+Cada componente tiene su ficha de investigación en `docs/movil/piezas/<id>.md`, con estas once partes.
 Es lo que hace que el trabajo sea cuidadoso y no una traducción de web a móvil.
 
 | # | Parte | Qué se responde | De dónde sale |
 |---|---|---|---|
 | 1 | **Uso real** | ¿Dónde se usa hoy en el producto, con qué props, cuántas veces? | CodeGraph y `ai-tools/CODEMAP.md` (quién la llama) |
-| 2 | **Tarea en el teléfono** | ¿Qué hace la persona con esto en el teléfono, de pie, con una mano, en la barbería? | La app elegida (barbero, dueño o cliente) |
+| 2 | **Tarea en el teléfono** | ¿Qué hace cada rol con esto en el teléfono, de pie, con una mano, en la barbería? | Los roles que la usan y sus permisos |
 | 3 | **Lo que dice cada sistema** | Cómo resuelven Apple (HIG) y Google (Material 3) esta misma necesidad | Las guías oficiales |
 | 4 | **Referentes** | Cómo lo hacen 3–5 apps buenas: del sector (Fresha, Booksy, Square Appointments, Vagaro) y de fuera (Calendario de Apple, Google Calendar, Things, Linear, Revolut…) | Capturas de las apps en iOS y Android |
 | 5 | **Decisión de clase** | ¿Igual, se transforma, nativa del sistema o solo una plataforma? Y por qué | Lo anterior |
@@ -32,6 +83,7 @@ Es lo que hace que el trabajo sea cuidadoso y no una traducción de web a móvil
 | 8 | **Accesibilidad** | Qué lee VoiceOver y TalkBack, orden del foco, blanco táctil (44 pt / 48 dp), contraste, reducir movimiento | Lista fija |
 | 9 | **Tacto** | Gestos (y su alternativa visible), háptico (cuál y cuándo), animación (qué se mueve y cuánto dura) | Tokens de motion y hápticos |
 | 10 | **Diferencias iOS / Android** | Solo donde de verdad difieren; si no, «igual en los dos» | 3 y 4 |
+| 11 | **Web en pantalla chica** | Qué hace la misma pieza en la web por debajo de 1024 px, y qué no puede hacer el navegador | La columna de la matriz |
 
 Al final de la ficha: **propuesta** (boceto o prototipo vivo) y **preguntas abiertas** para ti.
 
@@ -39,7 +91,9 @@ Al final de la ficha: **propuesta** (boceto o prototipo vivo) y **preguntas abie
 
 - [ ] Ficha de investigación aprobada por ti.
 - [ ] Construida en `packages/native`, con tokens (ningún color, radio ni espacio suelto).
-- [ ] Probada en simulador de iPhone y emulador de Android, claro y oscuro, letra grande y pantalla pequeña.
+- [ ] Su forma en la web en pantalla chica, revisada a 375 px y a 768 px.
+- [ ] Probada en simulador de iPhone y emulador de Android, claro y oscuro, letra grande y pantalla pequeña
+      (se puede dejar para el final; ver «Construir primero, probar al final»).
 - [ ] Prueba con Testing Library; si es interactiva, un flujo en Maestro.
 - [ ] VoiceOver y TalkBack recorridos a mano.
 - [ ] Pestaña Móvil de su ficha en la doc, con capturas de iOS y Android.
@@ -66,8 +120,8 @@ No se escribe ningún componente todavía.
 
 Una pasada por las 256 piezas, sin investigar a fondo. Para cada una:
 
-| id | familia | clase propuesta | ¿la necesita la primera app? | depende de | esfuerzo (S/M/L) | ola |
-|---|---|---|---|---|---|---|
+| id | familia | clase propuesta | alcance (plataforma / reserva) | en la app | en web, pantalla chica | depende de | esfuerzo (S/M/L) | ola |
+|---|---|---|---|---|---|---|---|---|
 
 - Se genera desde `ai-tools/catalog.json` (no a mano) y se completa pieza por pieza.
 - Las de atmósfera, comentarios y doc se marcan aparte: muchas serán «solo web» o «después».
@@ -151,12 +205,11 @@ Las olas A–D más la pantalla piloto son unas 50–60 piezas. Ese tramo es el 
 la piloto se estima el resto con datos reales y no a ojo. La matriz de la fase 1 da la primera
 estimación seria.
 
-## Lo que necesito de ti para empezar
+## Lo que necesito de ti para seguir
 
-1. **Qué app va primero:** la del barbero, la del dueño o la del cliente. Define la «tarea en el
-   teléfono» de cada pieza y cuál es la pantalla piloto. Las fases 0–3 se pueden hacer sin esta decisión.
-2. **Paridad o subconjunto.** Propuesta: subconjunto, con la matriz diciendo qué no va y por qué.
-3. **Instalar Xcode y Android Studio** en esta máquina (o decidir probar solo en tu teléfono al
-   principio).
-4. **Cómo quieres revisar:** propuesta: un documento por ola con bocetos, y tú apruebas o corriges
-   antes de construir.
+1. **Revisar la matriz** (`docs/movil/MATRIZ.md`): las 41 «solo web», la columna de web en pantalla
+   chica y las 15 piezas nuevas.
+2. **Qué módulos llegan primero al teléfono.** Propuesta: el día del barbero (agenda, cita, cobro),
+   porque es lo que se hace de pie en la barbería.
+3. **Instalar Expo Go en tu teléfono** para el vistazo al final de la ola A. Los simuladores quedan
+   para el final.

@@ -42,19 +42,26 @@ Hay tres caminos; el primero no pide nada más que el teléfono:
 3. **Emulador de Android:** instalar Android Studio, crear un dispositivo virtual (Pixel reciente) y
    poner `ANDROID_HOME` en el perfil. Luego `npx expo run:android`.
 
-Sin los dos simuladores no se puede cerrar ninguna pieza de la fase 4 (la lista de «terminada» pide
-probar en iOS y Android). Se necesitan antes de la ola A.
+Decisión del 21 dic: los simuladores quedan para el final. Mientras tanto cada pieza pasa tipos,
+`export:check`, pruebas y la web en pantalla chica; al cerrar la ola A, un vistazo con Expo Go.
+El 21 dic se liberaron ~32 GB de cachés (npm y actualizadores): el disco pasó de 15 a 47 GB libres,
+suficiente para el emulador de Android cuando toque.
 
 ## Fase 1 · Matriz de paridad — primera pasada hecha, falta tu revisión
 
-`docs/movil/MATRIZ.md`: las 256 piezas con clase, ola, esfuerzo y qué app las pide, más 15 piezas
-nuevas solo de móvil. **Antes de seguir, revisa sobre todo:**
+`docs/movil/MATRIZ.md`: las 256 piezas con clase, ola, esfuerzo, alcance (plataforma o reserva), cómo
+son en la app y **qué hace la web en pantalla chica**, más 15 piezas nuevas solo de móvil.
 
-1. **Las 41 «solo web».** Si alguna la necesitas en el teléfono, pasa a otra clase.
-2. **La columna de apps.** Está hecha sin saber qué app va primero: por eso el barbero aparece casi
-   en todo. Cuando elijas la primera app, se afina y salen las piezas que de verdad hacen falta antes.
+El 21 dic se ajustó con tres decisiones (detalle en `docs/MOVIL_PLAN.md`): la plataforma es una sola
+app para todos los roles; cada pieza se resuelve a la vez para la app y para la web en tableta y
+teléfono; y la prueba en simuladores queda para el final, con controles baratos en cada pieza.
+
+**Antes de seguir, revisa sobre todo:**
+
+1. **Las 41 «solo web».** No van a la app nativa; si alguna la quieres en el teléfono, cambia de clase.
+2. **La columna «En web, pantalla chica»**, sobre todo en las nativas y en las solo web.
 3. **Las 15 nuevas** (hoja inferior, deslizar fila, Face ID, widgets…): ¿falta alguna?
 
-Para cambiar una pieza: se edita su fila en `scripts/lib/movilClasificacion.mjs` y
-`npm run movil:matriz`. Si nace un componente nuevo en el catálogo, el script falla hasta que se
-clasifica.
+Para cambiar una pieza: se edita su fila (o su entrada en `WEB_COMPACTA`) en
+`scripts/lib/movilClasificacion.mjs` y `npm run movil:matriz`. Si nace un componente nuevo en el
+catálogo, el script falla hasta que se clasifica.

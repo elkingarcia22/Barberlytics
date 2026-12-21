@@ -5,6 +5,8 @@ import { useActionSheet, confirm } from "~/vaho/overlays";
 import { Button, Spinner } from "~/vaho/primitives";
 import { Heading, Text } from "~/vaho/typography";
 import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
+import { Avatar, Badge, Card, Separator, type BadgeVariant } from "~/vaho/data-display";
+import { toast } from "~/vaho/feedback";
 
 /** Las demos de la app de piezas, por id de ficha. La doc las incrusta en la pestaña Móvil. */
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
@@ -117,6 +119,71 @@ function ConfirmDemo() {
   );
 }
 
+function BadgeDemo() {
+  const variants: BadgeVariant[] = ["default", "secondary", "outline", "neutral", "positive", "caution", "warning", "negative", "info", "destructive"];
+  return (
+    <View className="flex-row flex-wrap gap-2">
+      {variants.map((variant) => (
+        <Badge key={variant} variant={variant}>
+          {variant}
+        </Badge>
+      ))}
+    </View>
+  );
+}
+
+function CardDemo() {
+  return (
+    <View className="gap-stack">
+      <Card>
+        <Text variant="eyebrow">Falta cobrar</Text>
+        <Text size="xl" weight="bold" tabular>
+          US$ 310
+        </Text>
+        <Separator />
+        <Text variant="muted">7 cuentas abiertas de hoy</Text>
+      </Card>
+      <Card onPress={() => toast("Abriste la tarjeta")} accessibilityLabel="Andrés Gómez, 10:30">
+        <View className="flex-row items-center gap-3">
+          <Avatar name="Andrés Gómez" />
+          <View className="flex-1 gap-0.5">
+            <Text weight="semibold">Andrés Gómez</Text>
+            <Text variant="caption">Corte y barba · 10:30</Text>
+          </View>
+          <Badge variant="positive">Confirmada</Badge>
+        </View>
+      </Card>
+    </View>
+  );
+}
+
+function AvatarDemo() {
+  return (
+    <View className="flex-row items-end gap-3">
+      <Avatar size="sm" name="Daniela Osorio" />
+      <Avatar name="Lorena Lemos" />
+      <Avatar size="lg" name="Hernán Moreno" />
+      <Avatar size="xl" name="Juan" />
+    </View>
+  );
+}
+
+function ToastDemo() {
+  return (
+    <View className="gap-3">
+      <Button variant="outline" onPress={() => toast.success("Cita guardada", { description: "Andrés, mañana a las 10:30" })}>
+        Éxito
+      </Button>
+      <Button variant="outline" onPress={() => toast.error("No se pudo cobrar", { description: "Revisa la conexión y vuelve a intentar" })}>
+        Error
+      </Button>
+      <Button variant="outline" onPress={() => toast("Cita cancelada", { action: { label: "Deshacer", onClick: () => toast.success("Cita recuperada") } })}>
+        Con deshacer
+      </Button>
+    </View>
+  );
+}
+
 export const DEMOS: Readonly<Record<string, { title: string; Demo: () => React.ReactElement }>> = {
   button: { title: "Button", Demo: ButtonDemo },
   text: { title: "Text", Demo: TextDemo },
@@ -124,4 +191,8 @@ export const DEMOS: Readonly<Record<string, { title: string; Demo: () => React.R
   spinner: { title: "Spinner", Demo: () => <Spinner size="large" /> },
   "action-sheet": { title: "Hoja de acciones", Demo: ActionSheetDemo },
   "confirm-dialog": { title: "Confirmar", Demo: ConfirmDemo },
+  badge: { title: "Badge", Demo: BadgeDemo },
+  card: { title: "Card", Demo: CardDemo },
+  avatar: { title: "Avatar", Demo: AvatarDemo },
+  "thema-toaster": { title: "Avisos", Demo: ToastDemo },
 };

@@ -52,7 +52,7 @@ const PRESETS: Record<TextVariant, { size?: TextSize; weight?: TextWeight; tone?
 /** El color y el peso que una caja (un botón) le pasa a su texto: en React Native no se heredan. */
 export const TextClassContext = React.createContext<string | undefined>(undefined);
 
-export interface TextProps extends Omit<RNTextProps, "style"> {
+export interface TextProps extends RNTextProps {
   size?: TextSize;
   weight?: TextWeight;
   tone?: TextTone;
@@ -64,7 +64,7 @@ export interface TextProps extends Omit<RNTextProps, "style"> {
   maxScale?: number;
 }
 
-export function Text({ size, weight, tone, variant = "body", truncate, tabular, className, maxScale, ...props }: TextProps) {
+export function Text({ size, weight, tone, variant = "body", truncate, tabular, className, maxScale, style, ...props }: TextProps) {
   const inherited = React.useContext(TextClassContext);
   const scale = useFontScale();
   const bold = useBoldText();
@@ -74,7 +74,7 @@ export function Text({ size, weight, tone, variant = "body", truncate, tabular, 
     <RNText
       numberOfLines={truncate ? (scale >= LARGE_TEXT_SCALE ? 2 : 1) : undefined}
       maxFontSizeMultiplier={maxScale ?? MAX_SCALE.body}
-      style={tabular ? { fontVariant: ["tabular-nums"] } : undefined}
+      style={tabular ? [{ fontVariant: ["tabular-nums"] }, style] : style}
       className={cn(
         TEXT_SIZE[size ?? preset.size ?? "base"],
         TEXT_WEIGHT[bold ? HEAVIER[finalWeight] : finalWeight],

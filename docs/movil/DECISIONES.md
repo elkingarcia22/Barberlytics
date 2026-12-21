@@ -46,3 +46,14 @@ abierto con un valor por defecto**. Todo se puede cambiar; nada de esto ha llega
 - Si `react-native-keyboard-controller` funciona en Expo Go o hace falta un *development build*.
 - La letra grande de Android 14 (escala no lineal) y el corte de los controles segmentados en un iPhone SE.
 - Fresha, Booksy y Square: no los pude mirar sin teléfono; ninguna decisión se apoya en ellos.
+
+## Ola B · superficies y avisos (21 dic 2026)
+
+| Decisión | Por qué | Revisar |
+| --- | --- | --- |
+| `sonner-native` fijado en **0.27.0** exacto | 0.28.0 se rompe al arrancar: el plugin de worklets captura `elasticResistance` antes de declararla (`swipe-utils.js`) | Subir cuando salga una versión que lo arregle |
+| Avisos arriba en el centro, se descartan hacia arriba, máximo 3 | Abajo tapan las pestañas y el pulgar | — |
+| El háptico va en el resultado (`toast.success/error/warning`), no en el botón | Coherente con «botones sin háptico» | Probar en teléfono si se siente doble |
+| Android: avisos de 6 s (iOS 4 s) | Android no pausa el aviso con el lector | — |
+| Badge con los colores de estado del tema (`status.warning/caution/info` añadidos al tema nativo) | Las mismas variantes que la web | — |
+| Card pulsable sin escala, solo cambia el fondo | Una lista de tarjetas que encogen se siente nerviosa | — |

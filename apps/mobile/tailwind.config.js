@@ -48,7 +48,7 @@ module.exports = {
           muted: rgb("--color-text-muted"),
           inverse: rgb("--color-text-inverse"),
         },
-        status: { positive: rgb("--color-positive"), negative: rgb("--color-negative") },
+        status: { positive: rgb("--color-positive"), negative: rgb("--color-negative"), warning: rgb("--color-warning"), caution: rgb("--color-yellow"), info: rgb("--color-info") },
         ai: { bg: rgb("--color-ai-bg"), border: rgb("--color-ai-border"), "gradient-start": rgb("--color-ai-gradient-start") },
       },
       borderRadius: {

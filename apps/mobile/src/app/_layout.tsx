@@ -3,10 +3,12 @@ import "../global.css";
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import * as React from "react";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 import { SessionProvider, useSession } from "~/session/SessionProvider";
 import { screenHeaderOptions } from "~/vaho/navigation";
 import { ActionSheetProvider, sheetScreenOptions } from "~/vaho/overlays";
+import { ThemaToaster } from "~/vaho/feedback";
 import { useVahoFonts, useVahoTheme, VahoThemeProvider } from "~/vaho/theme";
 
 SplashScreen.preventAutoHideAsync().catch(() => {
@@ -59,14 +61,17 @@ export default function RootLayout() {
   if (!fontsReady) return null;
 
   return (
-    <VahoThemeProvider>
-      <NavigationTheme>
-        <SessionProvider>
-          <ActionSheetProvider>
-            <RootStack />
-          </ActionSheetProvider>
-        </SessionProvider>
-      </NavigationTheme>
-    </VahoThemeProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <VahoThemeProvider>
+        <NavigationTheme>
+          <SessionProvider>
+            <ActionSheetProvider>
+              <RootStack />
+              <ThemaToaster />
+            </ActionSheetProvider>
+          </SessionProvider>
+        </NavigationTheme>
+      </VahoThemeProvider>
+    </GestureHandlerRootView>
   );
 }

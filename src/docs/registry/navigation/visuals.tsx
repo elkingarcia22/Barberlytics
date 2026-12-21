@@ -799,7 +799,10 @@ export const themaMobileTabBarVisual: DocVisual = {
     { id: "safe", title: "Respeta el borde del teléfono", detail: "pb-safe deja libre la barra de gestos del sistema.", code: "pb-safe" },
     { id: "badge", title: "El contador también se lee", detail: "Di cuántos en la etiqueta o en un texto oculto, no solo en el globo.", code: "badge: { count: 3 }" },
   ],
-  history: [HISTORY_MOLD],
+  history: [
+    { date: "21 dic 2026", title: "En la app por debajo de 1024 px", body: "El marco la pinta abajo con las pestañas del rol (`mobileTabsFor`), las mismas que la app de iOS y Android. «Más» abre el menú entero. Se activa con `config.mobileTabs`." },
+    HISTORY_MOLD,
+  ],
 };
 
 /* ── ThemaProductHeader ────────────────────────────────────────────────────────────────── */

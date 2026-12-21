@@ -36,6 +36,7 @@ const CONTENT_WIDTH_CLASSES: Record<ShellContentWidth, string> = {
 };
 import type { GlobalSearchProps } from "@/components/search";
 import { isCompactViewport } from "@/lib/viewport";
+import { ThemaMobileTabBar } from "@/components/navigation/ThemaMobileTabBar";
 
 interface AdminShellProps {
   /**
@@ -313,6 +314,26 @@ export const AdminShell: React.FC<AdminShellProps> = ({
             unir el pie, así que sigue pegado a la ventana como antes. Con
             `scrollContent`, el pie ya viaja dentro del scroller de arriba. */}
         {footerVisible && !(scrollContent && !isAgent) && legalFooter}
+
+        {/* Por debajo de 1024 px, las pestañas del teléfono: las mismas que la app nativa. «Más»
+            (sin ruta) abre el menú entero en el cajón, que sigue siendo el mapa completo. */}
+        {config.mobileTabs && config.mobileTabs.length > 0 && !isAgent && (
+          <ThemaMobileTabBar
+            className="shrink-0 lg:hidden"
+            items={config.mobileTabs.map((tab) => ({ id: tab.id, label: tab.label, icon: tab.icon }))}
+            activeItemId={mobileOpen ? config.mobileTabs.find((tab) => !tab.path)?.id : config.activeMobileTabId}
+            onItemSelect={(id) => {
+              const tab = config.mobileTabs?.find((item) => item.id === id);
+              if (!tab) return;
+              if (!tab.path) {
+                setMobileOpen((open) => !open);
+                return;
+              }
+              setMobileOpen(false);
+              config.onNavigate?.(tab.id, tab.path);
+            }}
+          />
+        )}
       </div>
 
       {/* Agente IA anchor: a flex sibling of the content column, not an

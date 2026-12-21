@@ -1,3 +1,4 @@
+import type { IconName } from "@/icons/iconTypes";
 import type { VaporShape } from "@/components/atmosphere";
 import type { ShellHelpAction } from "./HelpMenu";
 import * as React from "react";
@@ -138,6 +139,15 @@ export interface ShellPromo {
 /** Los tres anchos del sistema, más el lienzo completo. */
 export type ShellContentWidth = "narrow" | "normal" | "wide" | "full";
 
+/** Una pestaña de la barra de abajo de la web en pantalla chica (la misma que la app de iOS y Android). */
+export interface ShellMobileTab {
+  id: string;
+  label: string;
+  icon: IconName;
+  /** Sin ruta, la pestaña abre el menú completo («Más»). */
+  path?: string;
+}
+
 export interface ShellConfig {
   user: ShellUser;
   brand: ShellBrand;
@@ -198,6 +208,13 @@ export interface ShellConfig {
    * y cambio.
    */
   showWorkspaceUsage: boolean;
+  /**
+   * Por debajo de 1024 px, la barra de pestañas de abajo en vez de solo el menú de hamburguesa: las
+   * mismas pestañas que la app del teléfono (`mobileTabsFor`). Sin ella, el marco se queda como antes.
+   */
+  mobileTabs?: readonly ShellMobileTab[];
+  /** La pestaña activa; la calcula quien monta el marco desde la ruta. */
+  activeMobileTabId?: string;
   /**
    * Los ajustes de la plataforma, agrupados. Salen del menú de la cabecera
    * (no del árbol de navegación) y cada ítem navega por `onNavigate`.

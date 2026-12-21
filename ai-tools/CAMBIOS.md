@@ -2,6 +2,7 @@
 
 ## 2026-12-21
 
+- En la app por debajo de 1024 px — El marco la pinta abajo con las pestañas del rol (`mobileTabsFor`), las mismas que la app de iOS y Android. «Más» abre el menú entero. Se activa con `config.mobileTabs`. [ThemaMobileTabBar]
 - Rótulos con la voz — Los rótulos por defecto ahora hablan con la voz: «Pensando…», «Revisando los datos…» y «No pudimos terminar la respuesta». [AILoader]
 
 ## 2026-12-18

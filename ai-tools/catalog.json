@@ -1,5 +1,5 @@
 {
-  "sourceHash": "39c50da25f1a3ce7",
+  "sourceHash": "460c4d33ea83d8ed",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -29584,6 +29584,17 @@
     {
       "iso": "2026-12-21",
       "changes": [
+        {
+          "kind": "change",
+          "title": "En la app por debajo de 1024 px",
+          "body": "El marco la pinta abajo con las pestañas del rol (`mobileTabsFor`), las mismas que la app de iOS y Android. «Más» abre el menú entero. Se activa con `config.mobileTabs`.",
+          "pieces": [
+            {
+              "id": "thema-mobile-tab-bar",
+              "name": "ThemaMobileTabBar"
+            }
+          ]
+        },
         {
           "kind": "change",
           "title": "Rótulos con la voz",

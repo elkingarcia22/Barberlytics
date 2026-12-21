@@ -24,6 +24,9 @@ import { useTheme } from "@/themes";
 import { useAppT } from "../i18n";
 import type { AppMessageKey } from "../i18n/types";
 import { StepUpHost, authApi, useAuth } from "@/features/auth";
+import { mobileTabsFor } from "@/features/access/mobileTabs";
+import { resolveLocalized } from "@/i18n/localized";
+import type { IconName } from "@/icons/iconTypes";
 import { AccessProvider, buildAccess, canViewAs, isBarberRole, readViewAs, ROLE_HOME, teamRoleFromSession, writeViewAs } from "@/features/access";
 import type { TeamRole } from "@/features/team/types";
 import { BrandLogoSection, useBrandingQuery, useSaveBranding } from "@/features/branding";
@@ -345,6 +348,12 @@ export function AppLayout() {
 
   const navigation = React.useMemo(() => buildAppNavigation(t, access), [t, access]);
   const activeNavId = findActiveNavId(location.pathname);
+  // Las pestañas del teléfono (las mismas que la app de iOS y Android); «Más» abre el menú entero.
+  const mobileTabs = React.useMemo(
+    () => mobileTabsFor(access).map((tab) => ({ id: tab.id, label: resolveLocalized(tab.label, locale), icon: tab.icon as IconName, path: tab.id === "mas" ? undefined : tab.href })),
+    [access, locale]
+  );
+  const activeMobileTabId = mobileTabs.find((tab) => tab.path && (location.pathname === tab.path || location.pathname.startsWith(`${tab.path}/`)))?.id;
 
   const config = React.useMemo<ShellConfigOverrides>(
     () => ({
@@ -380,6 +389,8 @@ export function AppLayout() {
       activeRoleId: effectiveRole,
       onSelectRole: selectRole,
       activeNavId,
+      mobileTabs,
+      activeMobileTabId,
       onNavigate: (_id, path) => {
         // Desde el chat a pantalla completa, ir a una pantalla es salir del modo agente.
         setShellMode("workspace");
@@ -445,7 +456,7 @@ export function AppLayout() {
         void logout().then(() => navigate("/login", { replace: true }));
       },
     }),
-    [user, brand, roles, notificationItems, notificationsQuery.isPending, markRead, effectiveRole, selectRole, branchId, branches, settings, helpObjects, navigation, activeNavId, location.pathname, navigate, resolvedMode, setMode, logout, t, shellMode, chatHistory, chatState.activeId, chatBackend]
+    [user, brand, roles, notificationItems, notificationsQuery.isPending, markRead, effectiveRole, selectRole, branchId, branches, settings, helpObjects, navigation, activeNavId, mobileTabs, activeMobileTabId, location.pathname, navigate, resolvedMode, setMode, logout, t, shellMode, chatHistory, chatState.activeId, chatBackend]
   );
 
   const openAgent = React.useCallback(() => {

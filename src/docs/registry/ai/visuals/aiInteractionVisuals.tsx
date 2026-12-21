@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import type { DocVisual } from "../../types";
+import { DraftEditScene, SlotSearchScene, SPARK_ANATOMY_PARTS, SparkAnatomy, SummaryRedoScene } from "./aiInteractionScenes";
 import { Labeled, MOLD_HISTORY, Pinned, SCENE_CARD, Thumb } from "./kit";
 
 /**
@@ -292,6 +293,7 @@ export const aiLoaderVisual: DocVisual = {
       { id: "error", label: "error", note: "Falló: el rótulo lo dice y se quita el spinner.", render: () => <AILoader variant="card" status="error" description="Vuelve a intentarlo en un momento" className="w-full max-w-sm" /> },
     ],
   },
+  inAction: { lead: "Pedirle a Clipper los huecos del sábado: la tarjeta cuenta las franjas que revisa y termina con el resultado.", hint: "Pulsa «Buscar huecos»", render: () => <SlotSearchScene /> },
   rules: [
     {
       title: "El rótulo dice qué hace",
@@ -454,6 +456,7 @@ export const aiGeneratedBadgeVisual: DocVisual = {
       { id: "summary", label: "Resumen de la ficha", note: "El resumen del cliente, para leerlo con cuidado.", code: '<AiGeneratedBadge />', render: () => <DraftRow title="Sobre Santiago" body="Prefiere fade bajo y la primera hora." ai /> },
     ],
   },
+  inAction: { lead: "El mensaje que propuso Clipper para un cliente que se pasó de su fecha: se edita y la marca se queda; la nota de Daniela no la lleva.", hint: "Edita el mensaje", render: () => <DraftEditScene /> },
   rules: [
     {
       title: "Junto al rótulo",
@@ -506,6 +509,12 @@ export const aiSparkGlyphVisual: DocVisual = {
       { id: "inline", label: "En línea", note: "A 18 px y sin halo, junto a un texto.", code: "<AiSparkGlyph size={18} />", render: () => <span className="flex items-center gap-2 text-sm font-semibold text-ai-gradient"><AiSparkGlyph size={18} />Rehaciendo</span> },
     ],
   },
+  anatomy: {
+    lead: "El orbe de Clipper pensando, a 64 px con su titular y a 18 px junto a una línea.",
+    render: () => <SparkAnatomy />,
+    parts: [...SPARK_ANATOMY_PARTS],
+    marks: ["La esfera con las franjas, que gira rápido mientras la IA trabaja.", "El halo y el anillo: solo desde 32 px.", "El titular que dice qué hace: la chispa nunca va sola.", "A 18 px va limpio, sin halo ni anillo, delante del texto."],
+  },
   sizes: {
     lead: "Desde 32 px lleva halo; por debajo va limpio. Pasa por encima para medirlos.",
     items: [
@@ -522,6 +531,7 @@ export const aiSparkGlyphVisual: DocVisual = {
       { id: "empty", label: "Espera en el cajón", note: "Grande, en el centro, sobre su titular.", code: "<AiSparkGlyph size={42} />", render: () => <div className="flex flex-col items-center gap-2"><AiSparkGlyph size={42} /><span className="text-sm font-semibold text-ai-gradient">Buscando huecos</span></div> },
     ],
   },
+  inAction: { lead: "Rehacer el resumen de un cliente en el panel de Clipper: mientras trabaja, el glifo y su línea ocupan el sitio del texto.", hint: "Pulsa «Rehacer el resumen»", render: () => <SummaryRedoScene /> },
   rules: [
     {
       title: "Nunca solo",

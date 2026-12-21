@@ -8,7 +8,7 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
-import { defineEntry } from "../types";
+import { defineEntry, definePlayground } from "../types";
 import { paginationVisual } from "./visuals/structureVisuals";
 
 type PageToken = number | "ellipsis";
@@ -20,9 +20,8 @@ function pageWindow(page: number, total: number): PageToken[] {
   return sorted.flatMap((n, index) => (index > 0 && n - sorted[index - 1] > 1 ? ["ellipsis" as const, n] : [n]));
 }
 
-function PagedList() {
-  const [page, setPage] = React.useState(3);
-  const total = 8;
+function PagedList({ initialPage = 3, total = 8, showText = true }: { initialPage?: number; total?: number; showText?: boolean }) {
+  const [page, setPage] = React.useState(Math.min(initialPage, total));
   const go = (next: number) => (event: React.MouseEvent) => {
     event.preventDefault();
     setPage(Math.min(total, Math.max(1, next)));
@@ -35,7 +34,7 @@ function PagedList() {
       <Pagination>
         <PaginationContent>
           <PaginationItem>
-            <PaginationPrevious href="#" text="Anterior" onClick={go(page - 1)} aria-disabled={page === 1} className={page === 1 ? "pointer-events-none opacity-50" : undefined} />
+            <PaginationPrevious href="#" text={showText ? "Anterior" : ""} onClick={go(page - 1)} aria-disabled={page === 1} className={page === 1 ? "pointer-events-none opacity-50" : undefined} />
           </PaginationItem>
           {pageWindow(page, total).map((token, index) =>
             token === "ellipsis" ? (
@@ -51,7 +50,7 @@ function PagedList() {
             )
           )}
           <PaginationItem>
-            <PaginationNext href="#" text="Siguiente" onClick={go(page + 1)} aria-disabled={page === total} className={page === total ? "pointer-events-none opacity-50" : undefined} />
+            <PaginationNext href="#" text={showText ? "Siguiente" : ""} onClick={go(page + 1)} aria-disabled={page === total} className={page === total ? "pointer-events-none opacity-50" : undefined} />
           </PaginationItem>
         </PaginationContent>
       </Pagination>
@@ -69,17 +68,20 @@ export const paginationEntry = defineEntry({
   sourcePath: "src/components/ui/pagination.tsx",
   status: "stable",
   tags: ["composición", "button"],
-  examples: [
-    {
-      id: "interactive",
-      title: "Con estado",
-      description: "Ventana de páginas con elipsis; los extremos se desactivan en la primera y la última.",
-      code: `const [page, setPage] = React.useState(3);
+  playground: definePlayground({
+    controls: {
+      total: { type: "number", label: "Páginas", default: 8, min: 2, max: 40, step: 1 },
+      page: { type: "number", label: "Página inicial", default: 3, min: 1, max: 40, step: 1 },
+      showText: { type: "boolean", label: "Texto en anterior/siguiente", default: true },
+    },
+    render: ({ total, page, showText }) => <PagedList key={`${total}-${page}`} initialPage={page} total={total} showText={showText} />,
+    code: ({ total, page, showText }) => `const total = ${total};
+const [page, setPage] = React.useState(${Math.min(page, total)});
 
 <Pagination>
   <PaginationContent>
     <PaginationItem>
-      <PaginationPrevious href="#" text="Anterior" onClick={go(page - 1)} />
+      <PaginationPrevious href="#" text=${showText ? '"Anterior"' : '""'} onClick={go(page - 1)} aria-disabled={page === 1} />
     </PaginationItem>
     {pageWindow(page, total).map((token) =>
       token === "ellipsis" ? (
@@ -91,7 +93,34 @@ export const paginationEntry = defineEntry({
       )
     )}
     <PaginationItem>
-      <PaginationNext href="#" text="Siguiente" onClick={go(page + 1)} />
+      <PaginationNext href="#" text=${showText ? '"Siguiente"' : '""'} onClick={go(page + 1)} aria-disabled={page === total} />
+    </PaginationItem>
+  </PaginationContent>
+</Pagination>`,
+  }),
+  examples: [
+    {
+      id: "interactive",
+      title: "Con estado",
+      description: "Ventana de páginas con elipsis; los extremos se desactivan en la primera y la última.",
+      code: `const [page, setPage] = React.useState(3);
+
+<Pagination>
+  <PaginationContent>
+    <PaginationItem>
+      <PaginationPrevious href="#" text={showText ? "Anterior" : ""} onClick={go(page - 1)} />
+    </PaginationItem>
+    {pageWindow(page, total).map((token) =>
+      token === "ellipsis" ? (
+        <PaginationItem><PaginationEllipsis /></PaginationItem>
+      ) : (
+        <PaginationItem key={token}>
+          <PaginationLink href="#" isActive={token === page} onClick={go(token)}>{token}</PaginationLink>
+        </PaginationItem>
+      )
+    )}
+    <PaginationItem>
+      <PaginationNext href="#" text={showText ? "Siguiente" : ""} onClick={go(page + 1)} />
     </PaginationItem>
   </PaginationContent>
 </Pagination>`,

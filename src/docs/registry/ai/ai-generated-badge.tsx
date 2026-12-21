@@ -1,6 +1,6 @@
 import { AiGeneratedBadge } from "@/components/ai-interaction";
 import { Card, CardContent } from "@/components/ui/card";
-import { defineEntry } from "../types";
+import { defineEntry, definePlayground } from "../types";
 import { aiGeneratedBadgeVisual } from "./visuals/aiInteractionVisuals";
 
 function LabeledRow({ label, withBadge, children }: { label: string; withBadge?: boolean; children: string }) {
@@ -15,6 +15,9 @@ function LabeledRow({ label, withBadge, children }: { label: string; withBadge?:
   );
 }
 
+/** Los dos sitios donde va la marca: el rótulo en versalitas o la etiqueta de un campo. */
+const PLACES = ["rótulo", "campo"] as const;
+
 export const aiGeneratedBadgeEntry = defineEntry({
   id: "ai-generated-badge",
   name: "AiGeneratedBadge",
@@ -25,6 +28,44 @@ export const aiGeneratedBadgeEntry = defineEntry({
   sourcePath: "src/components/ai-interaction/AiGeneratedBadge.tsx",
   status: "stable",
   tags: ["ia", "tooltip", "procedencia"],
+  playground: definePlayground({
+    controls: {
+      place: { type: "select", label: "Dónde va", options: PLACES, default: "rótulo" },
+      label: { type: "text", label: "Rótulo", default: "WhatsApp a Julián Torres" },
+      body: { type: "text", label: "Texto de Clipper", default: "Hace 6 semanas de tu último fade. ¿Te guardo el sábado a las 9?" },
+    },
+    layout: "center",
+    render: ({ place, label, body }) => (
+      <Card className="w-full max-w-md">
+        <CardContent className="space-y-1.5 pt-6">
+          {place === "campo" ? (
+            <div className="flex items-center gap-1.5 text-sm font-medium text-text-primary">
+              {label}
+              <AiGeneratedBadge />
+            </div>
+          ) : (
+            <div className="flex items-center gap-1.5">
+              <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-text-muted">{label}</span>
+              <AiGeneratedBadge />
+            </div>
+          )}
+          <p className="text-sm text-text-primary">{body}</p>
+        </CardContent>
+      </Card>
+    ),
+    code: ({ place, label, body }) =>
+      place === "campo"
+        ? `<Label className="flex items-center gap-1.5">
+  ${label}
+  <AiGeneratedBadge />
+</Label>
+<Textarea defaultValue="${body}" />`
+        : `<div className="flex items-center gap-1.5">
+  <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-text-muted">${label}</span>
+  <AiGeneratedBadge />
+</div>
+<p className="text-sm">${body}</p>`,
+  }),
   examples: [
     {
       id: "in-label",

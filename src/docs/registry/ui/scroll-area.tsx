@@ -1,10 +1,17 @@
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
-import { defineEntry } from "../types";
+import { defineEntry, definePlayground } from "../types";
 import { scrollAreaVisual } from "./visuals/structureVisuals";
 
 const VERSIONS = Array.from({ length: 30 }, (_, index) => `v1.${29 - index}.0`);
 const COURSES = ["Liderazgo", "Feedback efectivo", "Datos para RR. HH.", "Comunicación", "Gestión del tiempo", "Onboarding", "Bienestar", "Negociación"];
+
+const CLIENTS = [
+  "Andrés Rojas", "Camilo Duarte", "Felipe Arango", "Julián Pardo", "Mateo Salazar", "Santiago Mejía", "Nicolás Vélez",
+  "Sebastián Castro", "Daniel Ospina", "Tomás Herrera", "Esteban Ríos", "Juan Pablo Gil", "Mariana Torres", "David Cárdenas",
+];
+const SCROLL_TYPES = ["hover", "always", "auto", "scroll"] as const;
+type ScrollType = (typeof SCROLL_TYPES)[number];
 
 export const scrollAreaEntry = defineEntry({
   id: "scroll-area",
@@ -16,6 +23,60 @@ export const scrollAreaEntry = defineEntry({
   sourcePath: "src/components/ui/scroll-area.tsx",
   status: "stable",
   tags: ["radix"],
+  playground: definePlayground({
+    controls: {
+      type: { type: "select", label: "Barra (type)", options: SCROLL_TYPES, default: "hover" },
+      orientation: { type: "select", label: "Dirección", options: ["vertical", "horizontal"], default: "vertical" },
+      height: { type: "number", label: "Alto (px)", default: 224, min: 120, max: 360, step: 8 },
+    },
+    render: ({ type, orientation, height }) =>
+      orientation === "vertical" ? (
+        <ScrollArea type={type as ScrollType} style={{ height }} className="w-60 rounded-xl border border-border/60 bg-surface">
+          <div className="p-3">
+            <h4 className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-muted">Clientes de hoy</h4>
+            {CLIENTS.map((client) => (
+              <div key={client}>
+                <div className="py-1.5 text-sm text-text-primary">{client}</div>
+                <Separator />
+              </div>
+            ))}
+          </div>
+        </ScrollArea>
+      ) : (
+        <ScrollArea type={type as ScrollType} className="w-full max-w-md whitespace-nowrap rounded-xl border border-border/60 bg-surface">
+          <div className="flex w-max gap-2 p-3">
+            {CLIENTS.map((client) => (
+              <span key={client} className="rounded-full border border-border/60 bg-background px-3 py-1 text-sm text-text-primary">
+                {client}
+              </span>
+            ))}
+          </div>
+          <ScrollBar orientation="horizontal" />
+        </ScrollArea>
+      ),
+    code: ({ type, orientation, height }) => {
+      const typeProp = type !== "hover" ? ` type="${type}"` : "";
+      return orientation === "vertical"
+        ? `<ScrollArea${typeProp} className="h-[${height}px] w-60 rounded-xl border border-border/60 bg-surface">
+  <div className="p-3">
+    {clients.map((client) => (
+      <React.Fragment key={client}>
+        <div className="py-1.5 text-sm">{client}</div>
+        <Separator />
+      </React.Fragment>
+    ))}
+  </div>
+</ScrollArea>`
+        : `<ScrollArea${typeProp} className="w-full whitespace-nowrap rounded-xl border border-border/60 bg-surface">
+  <div className="flex w-max gap-2 p-3">
+    {clients.map((client) => (
+      <span key={client} className="rounded-full border px-3 py-1 text-sm">{client}</span>
+    ))}
+  </div>
+  <ScrollBar orientation="horizontal" />
+</ScrollArea>`;
+    },
+  }),
   examples: [
     {
       id: "vertical",

@@ -193,6 +193,38 @@ function FormSectionAnatomy() {
   );
 }
 
+const NORTE_HOURS = { opens: "8:00", closes: "20:00" } as const;
+
+/** Configurar el horario de la sede Centro: copiar el de Norte y abrir los domingos, todo en la misma sección. */
+function BranchHoursScene() {
+  const [hours, setHours] = React.useState({ opens: "9:00", closes: "19:00" });
+  const [sundays, setSundays] = React.useState(false);
+  const copied = hours.opens === NORTE_HOURS.opens && hours.closes === NORTE_HOURS.closes;
+  return (
+    <FormSection
+      title="Horario de la sede Centro"
+      description="Lo que ve el cliente al reservar en línea."
+      actions={<Button size="sm" variant="outline" disabled={copied} onClick={() => setHours({ ...NORTE_HOURS })}>Copiar de Norte</Button>}
+      className="w-full max-w-md"
+    >
+      <div className="grid grid-cols-2 gap-4">
+        <Field label="Abre"><Input value={hours.opens} onChange={(event) => setHours({ ...hours, opens: event.target.value })} /></Field>
+        <Field label="Cierra"><Input value={hours.closes} onChange={(event) => setHours({ ...hours, closes: event.target.value })} /></Field>
+      </div>
+      <div className="flex items-center justify-between gap-3">
+        <span className="flex flex-col">
+          <span className="text-sm font-medium text-text-primary">Abre los domingos</span>
+          <span className="text-xs text-text-muted">Solo con Mateo y Camilo, de 10:00 a 14:00.</span>
+        </span>
+        <Switch checked={sundays} onCheckedChange={setSundays} aria-label="Abre los domingos" />
+      </div>
+      <p key={`${hours.opens}-${hours.closes}-${sundays}`} className="dos-rise text-xs text-text-secondary">
+        Lunes a sábado de {hours.opens} a {hours.closes}{sundays ? "; domingos de 10:00 a 14:00" : "; domingos cerrado"}.
+      </p>
+    </FormSection>
+  );
+}
+
 /** La sección del horario con lo que cambia de una regla a otra: título, acción de cabecera y caja extra. */
 function HoursSection({ title = "Horario de la sede", description, actions, boxed }: { title?: string; description?: string; actions?: React.ReactNode; boxed?: boolean }) {
   const fields = (
@@ -227,6 +259,7 @@ export const formSectionVisual: DocVisual = {
       "El cuerpo, con space-y-6 entre filas: los Field no necesitan márgenes propios.",
     ],
   },
+  inAction: { lead: "Ajustar el horario de la sede Centro: «Copiar de Norte» llena las dos horas y el resumen de abajo dice lo que verá el cliente.", hint: "Copia de Norte o abre los domingos", render: () => <BranchHoursScene /> },
   checks: [
     { id: "few", title: "Pocos campos por sección", detail: "Si pasa de seis o siete, pártela en dos secciones con título propio.", code: '<FormSection title="Contacto">' },
     { id: "box", title: "Nada de caja dentro de caja", detail: "Dentro van Field sueltos, no otra Card.", code: "<FormSection><Field /></FormSection>" },
@@ -332,6 +365,24 @@ function PanelWithBar({ inset }: { inset: boolean }) {
   );
 }
 
+/** La barra completa para la Anatomía: búsqueda, un filtro, una acción y lo aplicado debajo. */
+function FilterBarAnatomy() {
+  return (
+    <FilterBar
+      data-testid="anatomia-filtros"
+      clearTestId="anatomia-limpiar"
+      searchValue="Andrés"
+      onSearchChange={() => undefined}
+      searchPlaceholder="Buscar cliente"
+      filters={<div data-anatomy-part="2" className="flex items-center gap-2"><BarberFilter value="mateo" /></div>}
+      actions={<div data-anatomy-part="3" className="flex items-center"><Button variant="outline" size="sm"><ThemaIcon name="download" />Exportar</Button></div>}
+      activeFilters={STATIC_FILTERS}
+      onClearFilters={() => undefined}
+      className="w-full max-w-xl"
+    />
+  );
+}
+
 export const filterBarVisual: DocVisual = {
   variants: {
     layout: "wide",
@@ -349,6 +400,18 @@ export const filterBarVisual: DocVisual = {
       { id: "search", label: "Buscando", render: () => <FilterBar searchValue="Andrés" searchPlaceholder="Buscar cliente" filters={<BarberFilter value="all" />} className="w-full max-w-xl" /> },
       { id: "filtered", label: "Filtrado", note: "«Limpiar filtros» aparece solo cuando hay algo que limpiar.", render: () => <FilterBar searchPlaceholder="Buscar cliente" filters={<BarberFilter value="mateo" />} activeFilters={STATIC_FILTERS} onClearFilters={() => undefined} className="w-full max-w-xl" /> },
     ],
+  },
+  anatomy: {
+    lead: "Una fila de controles y, debajo, lo que ya está aplicado. FilterBar solo acomoda: el estado es tuyo.",
+    render: () => <FilterBarAnatomy />,
+    marks: [
+      "La búsqueda: un SearchField que solo sale si pasas onSearchChange.",
+      "El hueco filters: los selectores que tú pones, en fila junto a la búsqueda.",
+      "El hueco actions, al final: exportar o crear, nada que filtre.",
+      "Una ficha de lo aplicado: «Barbero: Mateo», con su × para quitar solo ese.",
+      "«Limpiar filtros»: sale solo con fichas y onClearFilters, y vacía todo de una vez.",
+    ],
+    parts: ['[data-slot="search-field"]', null, null, '[data-testid="anatomia-filtros"] > div:nth-child(2) > :not(button)', '[data-testid="anatomia-limpiar"]'],
   },
   inAction: { lead: "Encontrar las citas de un barbero: la ficha del filtro se quita y la lista vuelve completa.", hint: "Busca o cambia de barbero", render: () => <FilterScene /> },
   keyboard: [
@@ -531,6 +594,17 @@ export const ratingVisual: DocVisual = {
       { id: "readonly", label: "Solo lectura", note: "El promedio de un barbero, con el número al lado.", code: "<Rating value={4.6} readOnly allowHalf showValue />", render: () => <Rating value={4.6} readOnly allowHalf showValue label="Promedio de Daniela" /> },
       { id: "primary", label: "tone primary", note: "En el color del tema en vez del ámbar.", code: '<Rating tone="primary" defaultValue={4} />', render: () => <Rating tone="primary" defaultValue={4} label="Calificación" /> },
     ],
+  },
+  anatomy: {
+    lead: "Cinco estrellas que se rellenan por porcentaje y, si se pide, el número al lado.",
+    render: () => <Rating defaultValue={3.5} allowHalf showValue size="lg" label="Calificación de la visita" />,
+    marks: [
+      "Una estrella llena: el icono en ámbar (o primario con tone) encima de la gris.",
+      "La media estrella: el relleno se recorta a la mitad; con allowHalf cada estrella tiene dos zonas que se tocan.",
+      "Una estrella vacía: queda el icono gris de fondo.",
+      "El valor escrito, con showValue: «3,5 de 5», en números de Colombia.",
+    ],
+    parts: ['[data-slot="rating"] [role="radiogroup"] > span:nth-child(1)', '[data-slot="rating"] [role="radiogroup"] > span:nth-child(4)', '[data-slot="rating"] [role="radiogroup"] > span:nth-child(5)', '[data-slot="rating"] > span'],
   },
   sizes: {
     items: [

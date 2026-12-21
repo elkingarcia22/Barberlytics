@@ -1,5 +1,5 @@
 {
-  "sourceHash": "a812f9bb54f9e3ad",
+  "sourceHash": "322b92a099114967",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -25546,7 +25546,7 @@
           "id": "interactive",
           "title": "Con estado",
           "description": "Ventana de páginas con elipsis; los extremos se desactivan en la primera y la última.",
-          "code": "const [page, setPage] = React.useState(3);\n\n<Pagination>\n  <PaginationContent>\n    <PaginationItem>\n      <PaginationPrevious href=\"#\" text=\"Anterior\" onClick={go(page - 1)} />\n    </PaginationItem>\n    {pageWindow(page, total).map((token) =>\n      token === \"ellipsis\" ? (\n        <PaginationItem><PaginationEllipsis /></PaginationItem>\n      ) : (\n        <PaginationItem key={token}>\n          <PaginationLink href=\"#\" isActive={token === page} onClick={go(token)}>{token}</PaginationLink>\n        </PaginationItem>\n      )\n    )}\n    <PaginationItem>\n      <PaginationNext href=\"#\" text=\"Siguiente\" onClick={go(page + 1)} />\n    </PaginationItem>\n  </PaginationContent>\n</Pagination>"
+          "code": "const [page, setPage] = React.useState(3);\n\n<Pagination>\n  <PaginationContent>\n    <PaginationItem>\n      <PaginationPrevious href=\"#\" text={showText ? \"Anterior\" : \"\"} onClick={go(page - 1)} />\n    </PaginationItem>\n    {pageWindow(page, total).map((token) =>\n      token === \"ellipsis\" ? (\n        <PaginationItem><PaginationEllipsis /></PaginationItem>\n      ) : (\n        <PaginationItem key={token}>\n          <PaginationLink href=\"#\" isActive={token === page} onClick={go(token)}>{token}</PaginationLink>\n        </PaginationItem>\n      )\n    )}\n    <PaginationItem>\n      <PaginationNext href=\"#\" text={showText ? \"Siguiente\" : \"\"} onClick={go(page + 1)} />\n    </PaginationItem>\n  </PaginationContent>\n</Pagination>"
         },
         {
           "id": "static",

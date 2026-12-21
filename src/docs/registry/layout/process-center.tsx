@@ -1,7 +1,7 @@
 import * as React from "react";
-import { ProcessCenter, clearProcesses, publishProcess, updateProcess } from "@/components/app-shell";
+import { ProcessCenter, clearProcesses, publishProcess, removeProcess, updateProcess, type ShellProcess } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
-import { defineEntry } from "../types";
+import { defineEntry, definePlayground } from "../types";
 import { processCenterVisual } from "./visuals/menuVisuals";
 
 const IMPORT_ID = "doc-importar-clientes";
@@ -67,6 +67,55 @@ function ProcessCenterDemo() {
   );
 }
 
+const PLAYGROUND_ID = "doc-playground-proceso";
+const PLAYGROUND_STATES = ["en curso", "en espera", "terminado", "fallido"] as const;
+type PlaygroundState = (typeof PLAYGROUND_STATES)[number];
+
+/** El proceso que publican los controles: cada estado con su `meta` y su acción. */
+function playgroundProcess(state: PlaygroundState, title: string, progress: number): ShellProcess {
+  const done = Math.round((progress / 100) * TOTAL);
+  switch (state) {
+    case "en curso":
+      return { id: PLAYGROUND_ID, icon: "upload", title, meta: `${done} de ${TOTAL}`, progress };
+    case "en espera":
+      return { id: PLAYGROUND_ID, icon: "upload", title, meta: "En cola" };
+    case "terminado":
+      return { id: PLAYGROUND_ID, icon: "upload", title, meta: `${TOTAL} clientes importados`, done: true, actionLabel: "Ver" };
+    case "fallido":
+      return { id: PLAYGROUND_ID, icon: "upload", title, meta: "Faltan las columnas «celular» y «correo»", failed: true, actionLabel: "Reintentar" };
+  }
+}
+
+/** Publica el proceso de los controles y lo retira al salir. Abre el botón para verlo. */
+function ProcessCenterPlayground({ state, title, progress }: { state: PlaygroundState; title: string; progress: number }) {
+  React.useEffect(() => {
+    publishProcess(playgroundProcess(state, title || "Importar clientes", progress));
+  }, [state, title, progress]);
+  React.useEffect(() => () => removeProcess(PLAYGROUND_ID), []);
+  return <ProcessCenter onOpenHistory={() => undefined} />;
+}
+
+/** El objeto que se publica, escrito como en el código de la pantalla. */
+function playgroundCode(state: PlaygroundState, title: string, progress: number): string {
+  const process = playgroundProcess(state, title || "Importar clientes", progress);
+  const fields = [
+    `id: "importar-clientes"`,
+    `icon: "upload"`,
+    `title: "${process.title}"`,
+    `meta: "${process.meta}"`,
+    process.progress !== undefined ? `progress: ${process.progress}` : "",
+    process.done ? "done: true" : "",
+    process.failed ? "failed: true" : "",
+    process.actionLabel ? `actionLabel: "${process.actionLabel}"` : "",
+  ].filter(Boolean);
+  return `publishProcess({
+  ${fields.join(",\n  ")},
+});
+
+// En la cabecera (AdminShell ya lo monta):
+<ProcessCenter onOpenHistory={abrirHistorial} />`;
+}
+
 export const processCenterEntry = defineEntry({
   id: "process-center",
   name: "ProcessCenter",
@@ -77,6 +126,15 @@ export const processCenterEntry = defineEntry({
   sourcePath: "src/components/app-shell/ProcessCenter.tsx",
   status: "beta",
   tags: ["shell", "cabecera", "progreso", "segundo plano"],
+  playground: definePlayground({
+    controls: {
+      state: { type: "select", label: "Estado", options: PLAYGROUND_STATES, default: "en curso" },
+      title: { type: "text", label: "Título", default: "Importar clientes" },
+      progress: { type: "number", label: "Avance (en curso)", default: 40, min: 0, max: 100, step: 10 },
+    },
+    render: ({ state, title, progress }) => <ProcessCenterPlayground state={state as PlaygroundState} title={title} progress={progress} />,
+    code: ({ state, title, progress }) => playgroundCode(state as PlaygroundState, title, progress),
+  }),
   examples: [
     {
       id: "live",

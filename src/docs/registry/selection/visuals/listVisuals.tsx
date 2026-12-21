@@ -205,6 +205,32 @@ function MarkedBranches({ withNative }: { withNative?: boolean }) {
   );
 }
 
+/** Dos tarjetas de barbero, una elegida y otra no: la marca dentro del botón que lleva el rol. */
+function SelectMarkAnatomy() {
+  return (
+    <div role="radiogroup" aria-label="Barbero" className="grid w-full max-w-sm grid-cols-2 gap-3">
+      {BARBERS.slice(0, 2).map((barber, index) => {
+        const checked = index === 0;
+        return (
+          <button
+            key={barber.id}
+            type="button"
+            role="radio"
+            aria-checked={checked}
+            data-anatomy-part={checked ? "3" : undefined}
+            className={cn("relative flex flex-col items-center gap-2 rounded-2xl border p-3 text-center", checked ? "border-primary bg-primary/10" : "border-border")}
+          >
+            <SelectMark kind="radio" checked={checked} className="absolute right-2 top-2" />
+            <IconTile size="lg" shape="circle" src={barber.photo} icon={<ThemaIcon name="users" />} />
+            <span className="text-sm font-medium text-text-primary">{barber.name.split(" ")[0]}</span>
+            <span className="text-xs text-text-muted">{barber.detail}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 export const selectMarkVisual: DocVisual = {
   variants: {
     lead: "La forma dice si se elige una o varias. Toca una.",
@@ -212,6 +238,16 @@ export const selectMarkVisual: DocVisual = {
       { id: "radio", label: "Círculo", note: "kind=\"radio\": se elige una (sede, barbero).", code: '<SelectMark kind="radio" checked />', render: () => <span className="flex gap-3"><SelectMark kind="radio" /><SelectMark kind="radio" checked /></span> },
       { id: "checkbox", label: "Casilla", note: "kind=\"checkbox\": se pueden varias (servicios).", code: '<SelectMark kind="checkbox" checked />', render: () => <span className="flex gap-3"><SelectMark kind="checkbox" /><SelectMark kind="checkbox" checked /></span> },
     ],
+  },
+  anatomy: {
+    lead: "Solo una marca: el rol y el estado los lleva la tarjeta que la contiene.",
+    render: () => <SelectMarkAnatomy />,
+    marks: [
+      "La marca elegida: relleno de marca con su check blanco.",
+      "La marca vacía: solo el borde; al pasar el puntero por la fila (group/row) se tiñe.",
+      "El botón que la contiene: lleva role=\"radio\" y aria-checked; la marca es aria-hidden.",
+    ],
+    parts: ['[data-slot="select-mark"][data-checked]', '[data-slot="select-mark"]:not([data-checked])', null],
   },
   sizes: {
     items: [

@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { FluidHighlight } from "@/components/ui/fluid-highlight";
 import { cn } from "@/lib/utils";
-import { defineEntry } from "../types";
+import { defineEntry, definePlayground } from "../types";
 import { fluidHighlightVisual } from "./visuals/brandVisuals";
 
 const OPTIONS = ["Todos los equipos", "Ventas LATAM", "Producto", "Operaciones", "Soporte"] as const;
@@ -57,6 +57,36 @@ function HoverList() {
   );
 }
 
+const PILL_TONES = { accent: undefined, primary: "bg-primary/10", muted: "bg-muted" } as const;
+type PillTone = keyof typeof PILL_TONES;
+
+const PLAYGROUND_ACTIONS = ["Editar cita", "Reagendar", "Enviar recordatorio", "Marcar como llegó", "Duplicar", "Cancelar cita"] as const;
+
+/** La lista del playground: cuántos ítems, si el último es destructivo y el tono de la píldora. */
+function PlaygroundList({ count, destructive, tone }: { count: number; destructive: boolean; tone: PillTone }) {
+  const [active, setActive] = React.useState<number | null>(null);
+  const actions = PLAYGROUND_ACTIONS.slice(0, count);
+  return (
+    <div className="relative w-60 rounded-xl bg-popover p-2 ring-1 ring-foreground/10 shadow-drawer" onPointerLeave={() => setActive(null)}>
+      <FluidHighlight className={PILL_TONES[tone]} />
+      {actions.map((label, index) => {
+        const isDestructive = destructive && index === actions.length - 1;
+        return (
+          <div
+            key={label}
+            data-highlighted={active === index ? "" : undefined}
+            data-variant={isDestructive ? "destructive" : "default"}
+            onPointerEnter={() => setActive(index)}
+            className={cn(ITEM_CLASS, isDestructive && "text-destructive")}
+          >
+            {label}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 export const fluidHighlightEntry = defineEntry({
   id: "fluid-highlight",
   name: "FluidHighlight",
@@ -67,6 +97,32 @@ export const fluidHighlightEntry = defineEntry({
   sourcePath: "src/components/ui/fluid-highlight.tsx",
   status: "stable",
   tags: ["custom", "animation"],
+  playground: definePlayground({
+    controls: {
+      items: { type: "number", label: "Ítems", default: 5, min: 2, max: 6, step: 1 },
+      destructive: { type: "boolean", label: "Último destructivo", default: true },
+      tone: { type: "select", label: "Tono de la píldora", options: ["accent", "primary", "muted"], default: "accent" },
+    },
+    render: ({ items, destructive, tone }) => (
+      <PlaygroundList key={`${items}-${destructive}-${tone}`} count={items} destructive={destructive} tone={tone as PillTone} />
+    ),
+    code: ({ items, destructive, tone }) => {
+      const actions = PLAYGROUND_ACTIONS.slice(0, items);
+      const pill = PILL_TONES[tone as PillTone];
+      const rows = actions
+        .map((label, index) => {
+          const isDestructive = destructive && index === actions.length - 1;
+          return `  <div data-highlighted={active === ${index} ? "" : undefined}${isDestructive ? ' data-variant="destructive"' : ""} onPointerEnter={() => setActive(${index})} className="relative z-[1] rounded-lg px-2.5 py-1.5 text-sm${isDestructive ? " text-destructive" : ""}">${label}</div>`;
+        })
+        .join("\n");
+      return `const [active, setActive] = React.useState<number | null>(null);
+
+<div className="relative rounded-xl bg-popover p-2 ring-1 ring-foreground/10" onPointerLeave={() => setActive(null)}>
+  <FluidHighlight${pill ? ` className="${pill}"` : ""} />
+${rows}
+</div>`;
+    },
+  }),
   examples: [
     {
       id: "built-in",

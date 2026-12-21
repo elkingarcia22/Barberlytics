@@ -1,5 +1,6 @@
 import { NavRow, NavRowLink } from "@/components/panel";
-import { defineEntry } from "../types";
+import type { IconName } from "@/icons";
+import { defineEntry, definePlayground } from "../types";
 import { navRowVisual } from "./visuals/panelVisuals";
 
 function Demo() {
@@ -20,6 +21,22 @@ export const navRowEntry = defineEntry({
   sourcePath: "src/components/panel/NavRow.tsx",
   status: "beta",
   tags: ["panel", "navigation"],
+  playground: definePlayground({
+    layout: "start",
+    controls: {
+      icon: { type: "select", label: "Icono", options: ["calendar", "mail", "wallet", "loyalty", "scissors"], default: "calendar" },
+      title: { type: "text", label: "Título", default: "Sus citas" },
+      description: { type: "text", label: "Resumen", default: "2 próximas · la siguiente el mié 25" },
+      withLink: { type: "boolean", label: "Con NavRowLink", default: false },
+    },
+    render: ({ icon, title, description, withLink }) => (
+      <div className="flex w-full max-w-sm flex-col gap-3">
+        <NavRow icon={icon as IconName} title={title} description={description || undefined} onClick={() => undefined} />
+        {withLink ? <NavRowLink label="Ver su historial" onClick={() => undefined} /> : null}
+      </div>
+    ),
+    code: ({ icon, title, description, withLink }) => `<NavRow icon="${icon}" title="${title}"${description ? ` description="${description}"` : ""} onClick={abrir} />${withLink ? '\n<NavRowLink label="Ver su historial" onClick={verHistorial} />' : ""}`,
+  }),
   examples: [{ id: "basic", title: "Fila y enlace", layout: "start", code: `<NavRow icon="calendar" title="Sus citas" description="2 próximas" onClick={open} />`, render: () => <Demo /> }],
   props: [
     { name: "icon / leading", type: "IconName / ReactNode", description: "El icono, o lo que vaya a la izquierda." },

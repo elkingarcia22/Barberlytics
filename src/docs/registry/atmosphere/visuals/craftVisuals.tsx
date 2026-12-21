@@ -12,6 +12,7 @@ import type { DocVisual } from "../../types";
 import { TRADE_WORDS } from "../fixtures";
 import { HeroTitle, LoadingRow, MetricCard, RuleStage } from "./ruleScenes";
 import { bornWithAtmosphere, fromMovement, MOLDE_ENTRY, Pin, Replay, Swatch } from "./shared";
+import { BarberGlyphAnatomy, BarberGlyphInAction, BarberPoleInAction, CutLineInAction, FoilAnatomy, FoilInAction, MarqueeInAction, RotatingSealInAction } from "./craftScenes";
 
 /**
  * Las fichas de la personalidad del oficio: poste, corte, ticker, glifos, sello y lámina. Todas
@@ -46,6 +47,7 @@ export const barberPoleVisual: DocVisual = {
     ),
     marks: ["El remate de arriba: bola, cuello y collar en el gradiente de marca.", "El tubo de vidrio: franjas de marca, tinta y fondo que suben sin fin, con su reflejo.", "El pie, con un resplandor debajo."],
   },
+  inAction: { lead: "La sección «Beta privada» de la landing: un solo poste de pie junto al titular. A 375 px se esconde.", render: () => <BarberPoleInAction /> },
   rules: [
     {
       title: "No es un indicador de carga",
@@ -107,6 +109,7 @@ export const cutLineVisual: DocVisual = {
     ),
     marks: ["La línea de puntos, lo que queda después del corte.", "La continua, recortada con clip-path hasta donde llegan las tijeras.", "Las tijeras, que viajan con transform hasta el ancho medido."],
   },
+  inAction: { lead: "Entre dos secciones de la landing, con aire arriba y abajo: las tijeras cruzan una vez al entrar en pantalla.", hint: "Se repite para que veas el corte", render: () => <CutLineInAction /> },
   rules: [
     {
       title: "Dentro de una tarjeta va Separator",
@@ -158,6 +161,7 @@ export const marqueeVisual: DocVisual = {
     ),
     marks: ["Los bordes de arriba y abajo lo separan de los bloques vecinos.", "Cada palabra lleva su rombo del primario.", "Los extremos se funden con el fondo."],
   },
+  inAction: { lead: "El hero de la landing cierra con el ticker del oficio, a todo lo ancho.", hint: "Pasa el cursor: se pausa", render: () => <MarqueeInAction /> },
   rules: [
     {
       title: "No para avisos",
@@ -190,6 +194,16 @@ export const barberGlyphVisual: DocVisual = {
       { id: "floating", label: "Flotando", note: "floating: se mece 14 s sobre su inclinación.", code: '<BarberGlyph kind="razor" floating rotate={-8} />', render: () => <Swatch><BarberGlyph kind="razor" floating rotate={-8} className="absolute -bottom-6 -left-10 w-[16rem] text-text-primary opacity-[0.1]" /><Over title="Lo que ponemos" /></Swatch> },
     ],
   },
+  anatomy: {
+    lead: "Un trazo en `currentColor` a muy baja opacidad, colocado por el padre y recortado por su borde.",
+    render: () => <BarberGlyphAnatomy />,
+    marks: [
+      "El glifo: la navaja en línea, aria-hidden, sin puntero y entre 4 % y 10 % de opacidad (aquí más fuerte para que se vea).",
+      "El borde del contenedor `relative overflow-hidden` la recorta: se lee como algo que sigue fuera.",
+      "El contenido, `relative`, del lado limpio de la sección.",
+    ],
+  },
+  inAction: { lead: "La sección «El acuerdo» de la landing: la navaja es textura detrás del texto, casi no se ve.", render: () => <BarberGlyphInAction /> },
   rules: [
     {
       title: "Textura, no ilustración",
@@ -261,6 +275,7 @@ export const rotatingSealVisual: DocVisual = {
     ),
     marks: ["El texto en el anillo, unos 45 caracteres y terminado en «·».", "La corona de marcas, que gira al revés y más lento.", "La pieza central, que late: la flecha del logo, un número o un icono."],
   },
+  inAction: { lead: "La invitación a la beta: el sello gira arriba y lo que dice está escrito justo debajo.", render: () => <RotatingSealInAction /> },
   rules: [
     {
       title: "No es un avatar",
@@ -293,6 +308,16 @@ export const foilVisual: DocVisual = {
       { id: "strong", label: "strong", note: "Cuando la palabra sí es importante.", code: '<Foil as="strong">fundadora</Foil>', render: () => <Heading level={3}>Tu barbería, <Foil as="strong">fundadora</Foil>.</Heading> },
     ],
   },
+  anatomy: {
+    lead: "Una palabra con el gradiente de marca recortado a la letra, dentro de un titular grande.",
+    render: () => <FoilAnatomy />,
+    marks: [
+      "La palabra en `Foil`: el texto transparente deja ver el gradiente y un brillo la cruza cada 7 s.",
+      "El resto del titular, en su color de siempre: la lámina solo destaca si lo demás no la lleva.",
+      "El texto de apoyo, sin lámina: una palabra por titular.",
+    ],
+  },
+  inAction: { lead: "El hero de la landing: una sola palabra en lámina dentro del titular grande.", render: () => <FoilInAction /> },
   rules: [
     {
       title: "Sobre un titular grande",

@@ -4,6 +4,7 @@ import { BarberlyticsLogo } from "@/components/ui/BarberlyticsLogo";
 import type { DocVisual } from "../../types";
 import { AgendaRows, RuleStage } from "./ruleScenes";
 import { fromMovement } from "./shared";
+import { LOGO_MOTION_PARTS, LogoGrowthAnatomy, LogoMotionAnatomy, LogoMotionInAction } from "./brandScenes";
 
 /** Las fichas del logo en movimiento: los gestos cortos y «Crece». */
 
@@ -27,6 +28,17 @@ export const logoMotionVisual: DocVisual = {
       { id: "56", label: "56", note: "Por defecto de la flecha", render: () => <LogoMotion kind="heartbeat" /> },
     ],
   },
+  anatomy: {
+    lead: "El logo de siempre con un gesto encima: cada gesto mueve unas partes del logotipo.",
+    render: () => <LogoMotionAnatomy />,
+    parts: LOGO_MOTION_PARTS,
+    marks: [
+      "La flecha, en el gradiente de marca: latido y carga se hacen solo con ella.",
+      "«lytics», en el mismo gradiente: el brillo cruza el logotipo entero en diagonal.",
+      "«Barber», en la tinta del texto (`currentColor`): sigue al modo sin props.",
+    ],
+  },
+  inAction: { lead: "El arranque de la app: la flecha se llena mientras carga la agenda y, al entrar, el logo queda quieto.", hint: "Abre la app otra vez", render: () => <LogoMotionInAction /> },
   rules: [
     {
       title: "El logo de trabajo va quieto",
@@ -61,6 +73,15 @@ export const logoGrowthVisual: DocVisual = {
     ],
   },
   inAction: { lead: "Entera, como abre una presentación.", hint: "Corre una vez al entrar en pantalla.", render: () => <LogoGrowth /> },
+  anatomy: {
+    lead: "Una sola animación en tres tramos: la gráfica crece, se vuelve flecha y entra el nombre.",
+    render: () => <LogoGrowthAnatomy />,
+    marks: [
+      "Suben las barras y la tendencia remonta sobre ellas (40 %).",
+      "La gráfica se recoge en la flecha del logo (62 %).",
+      "Entra el nombre y se queda: el final, que es lo que se ve con reducir movimiento.",
+    ],
+  },
   checks: [
     { id: "label", title: "Tiene nombre", detail: "El escenario es una imagen: se lee «Barberlytics».", code: 'role="img" aria-label="Barberlytics"' },
     { id: "reduced", title: "El logo final con reducir movimiento", detail: "Activa la preferencia: aparece terminado.", code: "prefers-reduced-motion: reduce" },

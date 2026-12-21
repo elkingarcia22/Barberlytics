@@ -9,6 +9,7 @@ import { Heading, Text } from "@/components/typography";
 import { ThemaIcon, type IconName } from "@/icons";
 import type { DocVisual } from "../types";
 import { MOLD_HISTORY, Pinned } from "../ai/visuals/kit";
+import { CampaignScene, DialogScene, TourScene } from "./scenes";
 
 /**
  * Los bloques visuales del circuito de feedback (FeedbackLauncher, FeedbackDialog, GuidedTour y
@@ -158,6 +159,7 @@ export const feedbackDialogVisual: DocVisual = {
       { id: "failure", label: "Si el envío falla", note: "onSubmit rechaza: el texto y los adjuntos se quedan con el mensaje.", code: 'onSubmit={async (v) => { await api.post("/feedback", v) }}', render: () => <DialogTrigger onSubmit={failingSubmit} label="Probar un fallo" /> },
     ],
   },
+  inAction: { lead: "En la agenda del sábado: un barbero ve algo raro al cobrar y lo cuenta sin salir del calendario; el diálogo ya sabe dónde está.", hint: "Pulsa «Comentarios»", render: () => <DialogScene /> },
   keyboard: [
     { key: "Escape", does: "cierra el diálogo" },
     { key: "Tab", does: "recorre tipo, sección, comentario, adjuntos y botones (sin salir del diálogo)" },
@@ -230,6 +232,7 @@ export const guidedTourVisual: DocVisual = {
       { id: "do", label: "Hazlo tú", note: "Pulsa «Crear cita» con el recorrido abierto para avanzar.", code: "{ advanceOnTargetClick: true }", render: () => <TourTrigger steps={DO_STEP.map((step) => (step.target ? { ...step, target: '[data-tour="tour-c-crear"]' } : step))} targets={[{ id: "tour-c-crear", label: "Crear cita" }]} label="Ver el paso" /> },
     ],
   },
+  inAction: { lead: "La agenda estrena filtro por barbero y cobro desde la cita: el recorrido lo enseña sobre la pantalla real y el último paso espera a que se pruebe.", hint: "Pulsa «Qué cambió»", render: () => <TourScene /> },
   keyboard: [
     { key: "Escape", does: "cierra el recorrido sin completarlo" },
     { key: "Tab", does: "recorre Atrás, Continuar/Finalizar y cerrar" },
@@ -334,6 +337,7 @@ export const feedbackCampaignVisual: DocVisual = {
     ),
     marks: ["La primera vez: el recorrido (GuidedTour) y el botón latiendo.", "Ya abierto una vez: el botón se contrae y deja de latir. El diálogo es FeedbackDialog; la memoria va por campaña en el navegador."],
   },
+  inAction: { lead: "El lanzamiento de la agenda nueva en una sede: recorrido la primera vez, botón en la esquina y el diálogo con la página puesta.", hint: "Pulsa «Lanzar»", render: () => <CampaignScene /> },
   keyboard: [
     { key: "Tab", does: "llega al botón flotante" },
     { key: "Enter / Espacio", does: "abre o cierra el diálogo (y cierra el recorrido si estaba abierto)" },

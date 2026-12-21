@@ -2,7 +2,9 @@ import * as React from "react";
 import { SidePanelShell } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/typography";
-import { defineEntry } from "../types";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { ThemaIcon } from "@/icons";
+import { defineEntry, definePlayground } from "../types";
 import { sidePanelShellVisual } from "./visuals";
 
 function Demo() {
@@ -31,6 +33,48 @@ function Demo() {
   );
 }
 
+interface PlaygroundPanelProps {
+  title: string;
+  description: string;
+  withLeading: boolean;
+  withHeaderActions: boolean;
+  withActions: boolean;
+  loading: boolean;
+}
+
+/** El panel del playground: se abre con el botón y cambia con los controles. */
+function PlaygroundPanel({ title, description, withLeading, withHeaderActions, withActions, loading }: PlaygroundPanelProps) {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <div className="flex flex-col items-center gap-3">
+      <Button onClick={() => setOpen(true)}>Abrir la cita</Button>
+      <Text variant="muted">Cambia los controles con el panel abierto: se ve al momento.</Text>
+      <SidePanelShell
+        open={open}
+        onOpenChange={setOpen}
+        title={title}
+        description={description || undefined}
+        loading={loading}
+        leading={withLeading ? <Avatar><AvatarFallback className="text-xs font-semibold">JT</AvatarFallback></Avatar> : undefined}
+        headerActions={withHeaderActions ? <Button variant="ghost" size="icon-sm" aria-label="Actividad de la cita"><ThemaIcon name="clock" /></Button> : undefined}
+        actions={
+          withActions ? (
+            <>
+              <Button variant="outline" onClick={() => setOpen(false)}>Cerrar</Button>
+              <Button onClick={() => setOpen(false)}>Cobrar $38.000</Button>
+            </>
+          ) : undefined
+        }
+      >
+        <div className="flex flex-col gap-2">
+          <Text>Fade bajo con Camilo, silla 2. Llegó a las 11:10.</Text>
+          <Text variant="muted">Siguiente paso: cobrar al terminar.</Text>
+        </div>
+      </SidePanelShell>
+    </div>
+  );
+}
+
 export const sidePanelShellEntry = defineEntry({
   id: "side-panel-shell",
   name: "SidePanelShell",
@@ -41,6 +85,34 @@ export const sidePanelShellEntry = defineEntry({
   sourcePath: "src/components/overlays/SidePanelShell.tsx",
   status: "beta",
   tags: ["panel", "drawer", "lateral", "push", "side panel", "no modal"],
+  playground: definePlayground({
+    controls: {
+      title: { type: "text", label: "Título", default: "Julián Torres" },
+      description: { type: "text", label: "Descripción", default: "Hoy · 11:15 · Fade bajo" },
+      withLeading: { type: "boolean", label: "Con avatar", default: true },
+      withHeaderActions: { type: "boolean", label: "Acciones de cabecera", default: false },
+      withActions: { type: "boolean", label: "Con pie", default: true },
+      loading: { type: "boolean", label: "Cargando", default: false },
+    },
+    render: (values) => <PlaygroundPanel {...values} />,
+    code: ({ title, description, withLeading, withHeaderActions, withActions, loading }) =>
+      [
+        "<SidePanelShell",
+        "  open={open}",
+        "  onOpenChange={setOpen}",
+        `  title="${title}"`,
+        description ? `  description="${description}"` : "",
+        withLeading ? "  leading={<Avatar>…</Avatar>}" : "",
+        withHeaderActions ? '  headerActions={<Button variant="ghost" size="icon-sm" aria-label="Actividad de la cita"><ThemaIcon name="clock" /></Button>}' : "",
+        loading ? "  loading" : "",
+        withActions ? '  actions={<><Button variant="outline">Cerrar</Button><Button>Cobrar $38.000</Button></>}' : "",
+        ">",
+        "  …",
+        "</SidePanelShell>",
+      ]
+        .filter(Boolean)
+        .join("\n"),
+  }),
   examples: [
     {
       id: "basic",

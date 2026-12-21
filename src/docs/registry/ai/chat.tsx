@@ -5,6 +5,8 @@ import type { ChatAction } from "@/lib/chat";
 import { defineEntry, definePlayground } from "../types";
 import { DocsChat, DocsPanelHost } from "./chatDocsHost";
 import { SEED_CONVERSATION, SEED_HISTORY } from "./chatDocsData";
+import { ACTION_STATUSES, ACTION_ERROR, ActionPlayground, QUESTION_FORMS, QuestionPlayground, THREAD_STATUSES, ThreadPlayground, VOICE_MOMENTS, VoicePlayground, type QuestionForm } from "./visuals/chatPlaygrounds";
+import { Panel } from "./visuals/chatVisuals";
 import { chatComposerVisual, chatThreadVisual, chatPanelVisual, chatScreenVisual, chatVoiceModeVisual, chatQuestionCardVisual, chatActionCardVisual } from "./visuals/chatVisuals";
 
 function ComposerDemo(props: { news?: boolean; chips?: boolean; voice?: boolean; compact?: boolean; context?: boolean }) {
@@ -165,6 +167,30 @@ export const chatThreadEntry = defineEntry({
   sourcePath: "src/components/chat/ChatThread.tsx",
   status: "beta",
   tags: ["ia", "chat", "mensajes"],
+  playground: definePlayground({
+    controls: {
+      status: { type: "select", label: "Estado de la respuesta", options: THREAD_STATUSES, default: "done" },
+      sources: { type: "boolean", label: "Fuentes", default: true },
+      card: { type: "boolean", label: "Tarjeta con datos", default: true },
+      followups: { type: "boolean", label: "Sugerencias para seguir", default: true },
+    },
+    layout: "stretch",
+    render: ({ status, sources, card, followups }) => (
+      <ThreadPlayground key={`${status}-${sources}-${card}-${followups}`} status={status as (typeof THREAD_STATUSES)[number]} sources={sources} card={card} followups={followups} />
+    ),
+    code: ({ status, sources, card, followups }) => {
+      const fields = [
+        `status: "${status}"`,
+        sources ? 'sources: [{ label: "Agenda · semana 51", detail: "Calendario › Chapinero" }]' : "",
+        card ? 'card: { kind: "bars", title: "Ocupación por barbero", rows }' : "",
+        followups ? 'followups: ["Llenar los huecos de Camilo", "¿Quién no ha vuelto este mes?"]' : "",
+      ].filter(Boolean);
+      return `// La respuesta del agente, dentro de la conversación del ChatProvider:
+{ role: "agent", text: "Vas en **82 % de ocupación**…", ${fields.join(", ")} }
+
+<ChatThread conversation={conversation} />`;
+    },
+  }),
   examples: [
     {
       id: "seeded",
@@ -205,6 +231,21 @@ export const chatPanelEntry = defineEntry({
   sourcePath: "src/components/chat/ChatPanel.tsx",
   status: "beta",
   tags: ["ia", "chat", "portal", "shell"],
+  playground: definePlayground({
+    controls: {
+      title: { type: "text", label: "Título", default: "", placeholder: "Agente IA" },
+      subtitle: { type: "text", label: "Subtítulo", default: "", placeholder: "Asistente de la plataforma" },
+      open: { type: "boolean", label: "Abierto al empezar", default: true },
+    },
+    layout: "stretch",
+    render: ({ title, subtitle, open }) => <Panel key={`${title}-${subtitle}-${open}`} title={title || undefined} subtitle={subtitle || undefined} initialOpen={open} />,
+    code: ({ title, subtitle, open }) => {
+      const attrs = [title ? `title="${title}"` : "", subtitle ? `subtitle="${subtitle}"` : ""].filter(Boolean);
+      return `const [open, setOpen] = React.useState(${open});
+
+<ChatPanel open={open} onOpenChange={setOpen}${attrs.length ? ` ${attrs.join(" ")}` : ""} />`;
+    },
+  }),
   examples: [
     {
       id: "panel",
@@ -292,6 +333,23 @@ export const chatVoiceModeEntry = defineEntry({
   sourcePath: "src/components/chat/ChatVoiceMode.tsx",
   status: "beta",
   tags: ["ia", "chat", "voz", "diálogo"],
+  playground: definePlayground({
+    controls: {
+      appearance: { type: "select", label: "Apariencia", options: ["immersive", "page"], default: "page" },
+      moment: { type: "select", label: "Momento", options: VOICE_MOMENTS, default: "listening" },
+      conversation: { type: "boolean", label: "Conversación (responde en voz alta)", default: true },
+      secret: { type: "boolean", label: "Lo dicho con puntos", default: false },
+    },
+    layout: "stretch",
+    render: ({ appearance, moment, conversation, secret }) => (
+      <VoicePlayground appearance={appearance as "immersive" | "page"} moment={moment as (typeof VOICE_MOMENTS)[number]} conversation={conversation} secret={secret} />
+    ),
+    code: ({ appearance, conversation, secret }) => {
+      const attrs = [appearance !== "immersive" ? `appearance="${appearance}"` : "", conversation ? 'conversation agentName="Clipper"' : "", secret ? "secret" : ""].filter(Boolean);
+      return `// En la doc se simula: en la app escucha el micrófono y, en conversación, habla.
+<ChatVoiceMode open={open} onClose={close} onWrite={write} onSend={send}${attrs.length ? ` ${attrs.join(" ")}` : ""} />`;
+    },
+  }),
   examples: [
     {
       id: "voice",
@@ -348,6 +406,30 @@ export const chatQuestionCardEntry = defineEntry({
   sourcePath: "src/components/chat/ChatQuestionCard.tsx",
   status: "beta",
   tags: ["ia", "chat", "pregunta", "opciones", "lista"],
+  playground: definePlayground({
+    controls: {
+      form: { type: "select", label: "Forma", options: QUESTION_FORMS, default: "titled" },
+      hint: { type: "text", label: "Ayuda (hint)", default: "Los tres atienden el sábado.", placeholder: "Sin ayuda" },
+      other: { type: "boolean", label: "Con «Otro»", default: true },
+      active: { type: "boolean", label: "Se puede responder", default: true },
+    },
+    layout: "stretch",
+    render: ({ form, hint, other, active }) => <QuestionPlayground key={`${form}-${hint}-${other}-${active}`} form={form as QuestionForm} hint={hint} other={other} active={active} />,
+    code: ({ form, hint, other, active }) => {
+      const shape: Record<QuestionForm, string> = {
+        simple: 'options: ["9:00 a. m.", "10:30 a. m.", "4:00 p. m."]',
+        titled: 'title: "¿Con quién quieres la cita?", options: ["Mateo", "Daniela", "Camilo"], details',
+        multiple: 'title: "¿Qué te vas a hacer?", options, details, multiple: { confirmLabel: "Continuar" }',
+        quantity: 'title: "¿Qué productos agrego?", options, details, multiple: { confirmLabel: "Agregar" }, quantity: { max: 9 }',
+      };
+      const fields = [shape[form as QuestionForm], hint ? `hint: "${hint}"` : "", other ? 'otherPlaceholder: "Escribe otra opción"' : ""].filter(Boolean);
+      return `<ChatQuestionCard
+  question={{ ${fields.join(", ")} }}
+  active={${active ? "isLast && !answered" : "false"}}
+  onAnswer={answer}
+/>`;
+    },
+  }),
   examples: [
     {
       id: "rich",
@@ -485,6 +567,30 @@ export const chatActionCardEntry = defineEntry({
   sourcePath: "src/components/chat/ChatActionCard.tsx",
   status: "beta",
   tags: ["ia", "chat", "accion", "propuesta", "deshacer", "agente"],
+  playground: definePlayground({
+    controls: {
+      status: { type: "select", label: "Estado", options: ACTION_STATUSES, default: "proposed" },
+      warning: { type: "boolean", label: "Con aviso de choque", default: true },
+      before: { type: "boolean", label: "Con el antes tachado", default: true },
+      undo: { type: "boolean", label: "Se puede deshacer", default: true },
+      link: { type: "boolean", label: "Enlace «Ver»", default: false },
+    },
+    layout: "stretch",
+    render: ({ status, warning, before, undo, link }) => <ActionPlayground status={status as (typeof ACTION_STATUSES)[number]} warning={warning} before={before} undo={undo} link={link} />,
+    code: ({ status, warning, before, undo, link }) => {
+      const fields = [
+        `status: "${status}"`,
+        before ? 'rows: [{ label: "Cuándo", before: "vie, 19 de dic, 10:15 a. m.", after: "vie, 19 de dic, 4:30 p. m." }, …]' : 'rows: [{ label: "Cuándo", after: "vie, 19 de dic, 4:30 p. m." }, …]',
+        warning ? 'warnings: ["Choca con: 4:30 p. m. · Julián Torres…"]' : "",
+        undo ? 'undo: { appointmentId: "apt-andres" }' : "",
+        link ? 'href: "/calendario"' : "",
+        status === "failed" ? `error: "${ACTION_ERROR}"` : "",
+      ].filter(Boolean);
+      return `const action = { kind: "moveAppointment", title: "Mover la cita", ${fields.join(", ")} };
+
+<ChatActionCard action={action} onApply={apply} onUndo={undo} onDiscard={discard}${link ? " onNavigate={navigate}" : ""} />`;
+    },
+  }),
   examples: [
     {
       id: "move",

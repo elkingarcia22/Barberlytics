@@ -127,3 +127,13 @@ export function OpenAbove({ menu, children }: { menu: React.ReactNode; children:
     </div>
   );
 }
+
+/** El tooltip de un botón de la barra, quieto encima de ella: el de verdad sale en un portal al pasar el puntero. */
+export function RailTooltipStill({ label, part, className }: { label: string; part: string; className?: string }) {
+  return (
+    <span data-anatomy-part={part} className={cn("relative inline-flex w-fit rounded-md bg-foreground px-3 py-1.5 text-xs text-background shadow-premium", className)}>
+      {label}
+      <span aria-hidden="true" className="absolute -bottom-1 left-4 size-2.5 rotate-45 rounded-[2px] bg-foreground" />
+    </span>
+  );
+}

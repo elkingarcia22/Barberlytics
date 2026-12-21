@@ -203,6 +203,40 @@ const TWIN_CLIENTS = [
   { value: "santiago", label: "Santiago Pérez", description: "300 123 4567" },
 ];
 
+/** Lo que la caja sabe de cada cliente al cobrar: visitas y lo que tiene a su favor. */
+const CHECKOUT_FACTS: Record<string, { visits: number; credit?: string; last: string }> = {
+  santiago: { visits: 14, credit: "$20.000 de saldo", last: "hace 3 semanas con Mateo" },
+  "mateo-r": { visits: 6, last: "hace un mes con Daniela" },
+  andres: { visits: 22, credit: "1 corte de su paquete", last: "hace 12 días con Camilo" },
+  julian: { visits: 2, last: "hace 2 meses con Camilo" },
+};
+
+/** Cobrar en caja: se busca al cliente por nombre o celular y la caja cuenta lo que tiene a su favor. */
+function CheckoutScene() {
+  const [client, setClient] = React.useState<string | undefined>(undefined);
+  const facts = client ? CHECKOUT_FACTS[client] : undefined;
+  const name = CLIENTS.find((option) => option.value === client)?.label;
+  return (
+    <div className={CARD}>
+      <p className="text-sm font-semibold text-text-primary">Cobro · Corte + barba</p>
+      <p className="text-xs text-text-muted">Sede Centro · con Mateo · $45.000</p>
+      <Field label="Cliente" description="Escribe el nombre o los últimos dígitos del celular." className="mt-4">
+        <SearchableSelect options={CLIENTS} value={client} onValueChange={setClient} placeholder="Busca un cliente" searchPlaceholder="Nombre, celular o correo" emptyMessage="Nadie con ese dato." />
+      </Field>
+      <div key={client ?? "none"} className="dos-rise mt-3 flex min-h-10 flex-col gap-1 text-sm text-text-secondary">
+        {facts ? (
+          <>
+            <span className="flex items-center gap-2"><ThemaIcon name="appointment" className="size-4 text-text-muted" />{name} · {facts.visits} visitas, la última {facts.last}.</span>
+            {facts.credit && <span className="flex items-center gap-2 font-medium text-text-primary"><ThemaIcon name="wallet" className="size-4 text-text-muted" />Tiene a su favor {facts.credit}.</span>}
+          </>
+        ) : (
+          <span className="text-text-muted">Prueba con «1020»: encuentra a Andrés por su celular.</span>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export const searchableSelectVisual: DocVisual = {
   variants: {
     layout: "wide",
@@ -229,6 +263,7 @@ export const searchableSelectVisual: DocVisual = {
       { id: "disabled", label: "Deshabilitado", render: () => <Field label="Cliente" className={W}><Searchable value="julian" disabled /></Field> },
     ],
   },
+  inAction: { lead: "Cobrar en caja: se busca al cliente por el celular y, al elegirlo, la caja dice lo que tiene a su favor.", hint: "Busca «1020» o un nombre", render: () => <CheckoutScene /> },
   keyboard: SELECT_KEYS,
   checks: [
     { id: "keywords", title: "Encuentra por lo que la gente escribe", detail: "Celular y correo en keywords: en mostrador se busca por número.", code: 'keywords: "300 123 4567 santiago@correo.com"' },

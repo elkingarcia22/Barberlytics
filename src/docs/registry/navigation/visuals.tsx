@@ -15,6 +15,7 @@ import {
   type StepperStep,
   type TabItem,
 } from "@/components/navigation";
+import { GlobalSearch, type SearchNavigateItem, type SearchObjectItem } from "@/components/search";
 import { BarberlyticsLogo } from "@/components/ui/BarberlyticsLogo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -222,6 +223,49 @@ function TableWithSearch({ global }: { global: boolean }) {
   );
 }
 
+/** La búsqueda de verdad en la cabecera de la agenda: lo que se elige se cuenta debajo. */
+function AgendaSearchScene() {
+  const [done, setDone] = React.useState<string | null>(null);
+  const objects = React.useMemo<SearchObjectItem[]>(
+    () => [
+      { id: "santiago", title: "Santiago Pérez", meta: ["cliente", "14 visitas", "Sede Centro"], keywords: ["300 123 4567"], onSelect: () => setDone("Se abrió la ficha de Santiago Pérez.") },
+      { id: "mateo-r", title: "Mateo Rojas", meta: ["cliente", "6 visitas"], keywords: ["311 222 3344"], onSelect: () => setDone("Se abrió la ficha de Mateo Rojas.") },
+      { id: "mateo", title: "Mateo Ruiz", meta: ["barbero", "Sede Centro", "6 citas hoy"], onSelect: () => setDone("Se abrió la agenda de Mateo Ruiz.") },
+      { id: "fade", title: "Fade bajo", meta: ["servicio", "40 min", "$38.000"], keywords: ["degradado"], onSelect: () => setDone("Se abrió el servicio Fade bajo en el catálogo.") },
+    ],
+    []
+  );
+  const navigate = React.useMemo<SearchNavigateItem[]>(
+    () => [
+      { id: "caja", path: ["Dinero", "Caja"], onSelect: () => setDone("Fuiste a Dinero › Caja.") },
+      { id: "retencion", path: ["Clientes", "Retención"], onSelect: () => setDone("Fuiste a Clientes › Retención.") },
+      { id: "horario", path: ["Configuración", "Horario de trabajo"], onSelect: () => setDone("Fuiste a Configuración › Horario de trabajo.") },
+    ],
+    []
+  );
+  return (
+    <div className={CARD}>
+      <div className="flex items-center justify-between gap-3">
+        <span className="flex flex-col"><span className="text-sm font-semibold text-text-primary">Agenda</span><span className="text-xs text-text-muted">Sede Centro · hoy, 18 citas</span></span>
+        <GlobalSearch
+          objects={objects}
+          navigate={navigate}
+          scope="Sede Centro"
+          contextLabel="Calendario"
+          recentsKey={null}
+          placeholder="Busca un cliente, un servicio o una pantalla"
+          onAsk={(question) => setDone(`Clipper responde en su panel: «${question}».`)}
+          askHint="Se responde en el panel de Clipper"
+        />
+      </div>
+      <p key={done ?? "none"} className="dos-rise mt-4 flex min-h-5 items-center gap-2 text-sm text-text-secondary">
+        <ThemaIcon name={done ? "check" : "search"} className="size-4 text-text-muted" />
+        {done ?? "Ábrela y escribe «mateo» o el celular «4567»."}
+      </p>
+    </div>
+  );
+}
+
 export const globalSearchVisual: DocVisual = {
   variants: {
     layout: "wide",
@@ -260,6 +304,7 @@ export const globalSearchVisual: DocVisual = {
       good: { note: "La tabla trae su campo; ⌘K queda para ir a cualquier sitio.", render: () => <TableWithSearch global={false} /> },
     },
   ],
+  inAction: { lead: "Desde la agenda, abrir a un cliente por su celular, ir a la caja o preguntarle a Clipper, sin dejar la pantalla.", hint: "Abre la búsqueda y escribe «mateo»", render: () => <AgendaSearchScene /> },
   keyboard: [
     { key: "⌘K / Ctrl K", does: "abre y cierra la búsqueda desde cualquier sitio" },
     { key: "↑ / ↓", does: "recorren los resultados (dan la vuelta al final)" },
@@ -574,6 +619,41 @@ function Tabs({ tabs, initial }: { tabs: { id: string; label: string }[]; initia
   return <TabsNav tabs={tabs} activeTabId={active} onTabChange={setActive} className="w-auto bg-transparent px-0 py-0" />;
 }
 
+const CLIENT_TAB_CONTENT: Record<string, { lead: string; rows: { label: string; value: string }[] }> = {
+  summary: { lead: "Viene cada 3 semanas; le toca el sábado.", rows: [{ label: "Visitas", value: "14" }, { label: "Su barbero", value: "Mateo" }, { label: "Gasta en promedio", value: "$42.000" }] },
+  visits: { lead: "Las tres últimas, de la más nueva a la más vieja.", rows: [{ label: "28 nov · Fade bajo", value: "Mateo" }, { label: "7 nov · Corte + barba", value: "Mateo" }, { label: "16 oct · Fade bajo", value: "Camilo" }] },
+  payments: { lead: "Todo pagado; tiene saldo a favor.", rows: [{ label: "28 nov · tarjeta", value: "$38.000" }, { label: "7 nov · efectivo", value: "$45.000" }, { label: "Saldo a favor", value: "$20.000" }] },
+};
+
+/** La ficha de un cliente con sus secciones: la pastilla cambia lo de abajo. */
+function ClientTabsScene() {
+  const [tab, setTab] = React.useState("summary");
+  const content = CLIENT_TAB_CONTENT[tab];
+  return (
+    <div className={CARD}>
+      <p className="text-sm font-semibold text-text-primary">Santiago Pérez</p>
+      <p className="text-xs text-text-muted">Cliente desde marzo · Sede Centro</p>
+      <TabsNav tabs={CLIENT_TABS} activeTabId={tab} onTabChange={setTab} className="mt-3 w-auto bg-transparent px-0 py-0" />
+      <div key={tab} className="dos-rise mt-4 flex flex-col gap-2">
+        <p className="text-sm text-text-secondary">{content.lead}</p>
+        <ul className="flex flex-col divide-y divide-border/60 text-sm">
+          {content.rows.map((row) => <li key={row.label} className="flex justify-between gap-3 py-1.5"><span className="text-text-secondary">{row.label}</span><span className="font-medium tabular-nums text-text-primary">{row.value}</span></li>)}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+/** La fila de pastillas y lo que cambia debajo, para señalar sus partes. */
+function TabsNavAnatomy() {
+  return (
+    <div className="flex w-full max-w-sm flex-col gap-3">
+      <TabsNav tabs={CLIENT_TABS} activeTabId="visits" onTabChange={NOOP} className="w-auto bg-transparent px-0 py-0" />
+      <p data-anatomy-part="3" className="rounded-xl bg-surface px-3 py-2 text-sm text-text-secondary">Tres visitas este trimestre, todas con Mateo.</p>
+    </div>
+  );
+}
+
 export const tabsNavVisual: DocVisual = {
   variants: {
     layout: "wide",
@@ -582,6 +662,16 @@ export const tabsNavVisual: DocVisual = {
       { id: "few", label: "Pocas", note: "Dos o tres secciones de la ficha.", code: '<TabsNav tabs={tabs} activeTabId="summary" onTabChange={setTab} />', render: () => <Tabs tabs={CLIENT_TABS} initial="summary" /> },
       { id: "more", label: "Más secciones", note: "Hasta cinco; con más, ThemaTabs o un menú.", code: "<TabsNav tabs={tabs} … />", render: () => <Tabs tabs={[...CLIENT_TABS, { id: "notes", label: "Notas" }, { id: "attitude", label: "Actitud" }]} initial="visits" /> },
     ],
+  },
+  anatomy: {
+    lead: "Una fila de botones sueltos: la activa se rellena y lo de abajo lo cambias tú.",
+    render: () => <TabsNavAnatomy />,
+    marks: [
+      "La pastilla activa: relleno primario y aria-current=\"page\".",
+      "Una pastilla en reposo: texto apagado; al pasar el puntero se ilumina.",
+      "Lo que cambia debajo: TabsNav no lo pinta, lo eliges tú con activeTabId.",
+    ],
+    parts: ['button[aria-current="page"]', "button:not([aria-current])", null],
   },
   states: {
     items: [
@@ -606,6 +696,7 @@ export const tabsNavVisual: DocVisual = {
       good: { note: "ThemaTabs page para las secciones; TabsNav para el periodo dentro.", render: () => <div className="flex w-[300px] flex-col gap-2"><ThemaTabs tabs={LOYALTY_TABS.slice(0, 3)} activeTabId="satisfaction" onTabChange={NOOP} variant="page" className="mb-0" /><Tabs tabs={[{ id: "day", label: "Hoy" }, { id: "week", label: "Semana" }]} initial="week" /></div> },
     },
   ],
+  inAction: { lead: "La ficha de Santiago: Resumen, Visitas y Pagos cambian lo de abajo sin salir de la pantalla.", hint: "Cambia de sección", render: () => <ClientTabsScene /> },
   keyboard: [
     { key: "Tab", does: "recorre las pestañas una por una" },
     { key: "Enter / Espacio", does: "cambia a esa sección" },
@@ -744,6 +835,44 @@ function IconAction({ icon, label }: { icon: "search" | "notification" | "settin
   return <Button variant="ghost" size="icon-sm" aria-label={label}><ThemaIcon name={icon} /></Button>;
 }
 
+const TODAY = [
+  { client: "Santiago Pérez", detail: "Fade bajo · Mateo", time: "9:00" },
+  { client: "Andrés Gómez", detail: "Corte + barba · Camilo", time: "10:30" },
+  { client: "Julián Torres", detail: "Corte clásico · Mateo", time: "11:15" },
+] as const;
+
+const WALK_INS = [
+  { client: "Tomás Herrera", detail: "Corte clásico · Camilo", time: "12:00" },
+  { client: "Felipe Díaz", detail: "Arreglo de barba · Mateo", time: "12:45" },
+] as const;
+
+/** La cabecera de la agenda con su acción y sus avisos: lo que se hace arriba se ve abajo. */
+function AgendaHeaderScene() {
+  const [added, setAdded] = React.useState(0);
+  const [unread, setUnread] = React.useState(2);
+  const rows = [...TODAY, ...WALK_INS.slice(0, added)];
+  return (
+    <div className="w-full max-w-xl overflow-hidden rounded-3xl bg-surface-subtle ring-1 ring-border/60">
+      <ThemaProductHeader title="Agenda" logo={BRAND}>
+        <Button variant="ghost" size="icon" aria-label={unread ? `Avisos (${unread} sin leer)` : "Avisos"} className="relative" onClick={() => setUnread(0)}>
+          <ThemaIcon name="notification" />
+          {unread > 0 && <span aria-hidden="true" className="absolute right-1 top-1 flex size-4 items-center justify-center rounded-full bg-destructive text-[10px] font-bold text-text-inverse">{unread}</span>}
+        </Button>
+        <Button size="sm" disabled={added >= WALK_INS.length} onClick={() => setAdded((count) => count + 1)}><ThemaIcon name="calendarAdd" />Nueva cita</Button>
+      </ThemaProductHeader>
+      <ul className="flex flex-col divide-y divide-border/60 px-5 py-2 text-sm">
+        {rows.map((row) => (
+          <li key={row.client} className="dos-rise flex items-center justify-between gap-3 py-2">
+            <span className="flex min-w-0 flex-col"><span className="truncate font-medium text-text-primary">{row.client}</span><span className="truncate text-xs text-text-muted">{row.detail}</span></span>
+            <span className="shrink-0 tabular-nums text-text-secondary">{row.time}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="px-5 pb-4 text-xs text-text-muted">{unread ? "Dos clientes confirmaron por SMS: toca la campana." : "Avisos leídos."}</p>
+    </div>
+  );
+}
+
 export const themaProductHeaderVisual: DocVisual = {
   variants: {
     layout: "wide",
@@ -779,6 +908,7 @@ export const themaProductHeaderVisual: DocVisual = {
       good: { note: "El nombre de la pantalla; la sede va en el selector.", render: () => <ThemaProductHeader title="Agenda" logo={BRAND} className={HEADER_RULE}><IconAction icon="notification" label="Avisos" /></ThemaProductHeader> },
     },
   ],
+  inAction: { lead: "La cabecera de la agenda: «Nueva cita» suma un cliente que llegó sin turno y la campana deja los avisos leídos.", hint: "Toca «Nueva cita» o la campana", render: () => <AgendaHeaderScene /> },
   checks: [
     { id: "logo", title: "Siempre con logo", detail: "Sin logo pinta el de Barberlytics; en la app cada barbería pasa su isologo.", code: "logo={<BarberlyticsLogo variant=\"mark\" />}" },
     { id: "h1", title: "Un solo h1", detail: "El título ya es h1: la página no lleva otro.", code: 'title="Agenda"' },

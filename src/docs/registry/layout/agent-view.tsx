@@ -1,7 +1,7 @@
 import * as React from "react";
 import { AgentView } from "@/components/app-shell/AgentView";
 import { ShellConfigContext, resolveShellConfig } from "@/components/app-shell";
-import { defineEntry } from "../types";
+import { defineEntry, definePlayground } from "../types";
 import { ShellFrame } from "./layoutDemo";
 import { agentViewVisual } from "./visuals/shellVisuals";
 
@@ -33,6 +33,17 @@ function AgentViewDemo({ userName, suggestions, height = 560 }: { userName?: str
   );
 }
 
+/** Sugerencias de la barbería para el playground: peticiones completas, como se enviarían. */
+const SHOP_SUGGESTIONS = [
+  "¿Qué clientes no vuelven desde hace más de 45 días?",
+  "Resume las ventas de la semana por barbero.",
+  "¿Qué huecos quedan mañana en Chapinero?",
+  "Prepara un mensaje para los que faltaron este mes.",
+] as const;
+
+const SUGGESTION_SETS = ["de demostración", "de la barbería"] as const;
+const HEIGHTS = { alta: 560, baja: 360 } as const;
+
 export const agentViewEntry = defineEntry({
   id: "agent-view",
   name: "AgentView",
@@ -43,6 +54,36 @@ export const agentViewEntry = defineEntry({
   sourcePath: "src/components/app-shell/AgentView.tsx",
   status: "beta",
   tags: ["shell-config", "ai", "moving-border-beam"],
+  playground: definePlayground({
+    layout: "stretch",
+    controls: {
+      userName: { type: "text", label: "Persona", default: "Andrés Malo" },
+      suggestions: { type: "select", label: "Sugerencias", options: SUGGESTION_SETS, default: "de la barbería" },
+      height: { type: "select", label: "Alto", options: ["alta", "baja"], default: "alta" },
+    },
+    render: ({ userName, suggestions, height }) => (
+      <AgentViewDemo
+        key={`${userName}-${suggestions}`}
+        userName={userName || undefined}
+        suggestions={suggestions === "de la barbería" ? SHOP_SUGGESTIONS : undefined}
+        height={HEIGHTS[height as keyof typeof HEIGHTS]}
+      />
+    ),
+    code: ({ userName, suggestions }) => {
+      const fields = [
+        userName ? `  user: { name: "${userName}", email: "…" },` : "",
+        suggestions === "de la barbería" ? `  agentSuggestions: [\n${SHOP_SUGGESTIONS.map((item) => `    "${item}",`).join("\n")}\n  ],` : "",
+        "  onAgentPrompt: (prompt) => askAgent(prompt),",
+      ].filter(Boolean);
+      return `const config = resolveShellConfig({
+${fields.join("\n")}
+});
+
+<ShellConfigContext.Provider value={config}>
+  <AgentView />
+</ShellConfigContext.Provider>`;
+    },
+  }),
   examples: [
     {
       id: "default",

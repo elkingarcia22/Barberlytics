@@ -22,7 +22,7 @@ import { cn } from "@/lib/utils";
 import type { DocVisual } from "../../types";
 import { RailBar, RailFrame } from "../railDemo";
 import { ClientRows, HISTORY_MOLD, Mark, NOOP, STILL_GRIP, primaryIcon, railIcon, useClientSelection } from "./shared";
-import { ConfirmStill, OpenAbove, OverflowMenuStill, SettingsMenuStill } from "./stillMenus";
+import { ConfirmStill, OpenAbove, OverflowMenuStill, RailTooltipStill, SettingsMenuStill } from "./stillMenus";
 
 /**
  * Las fichas de las piezas sueltas de la barra: RailButton, ConfirmActionPopover,
@@ -59,6 +59,20 @@ function CreateScene() {
   );
 }
 
+/** Las tres formas de botón en una barra y el tooltip del primero, pintado quieto. */
+function RailButtonAnatomy() {
+  return (
+    <div className="flex flex-col items-start gap-5">
+      <RailTooltipStill part="4" label="Exportar el día" />
+      <RailBar>
+        <Mark n={1}><RailButton icon={railIcon("download")} label="Exportar el día" onClick={NOOP} /></Mark>
+        <Mark n={2}><RailButton icon={railIcon("filter")} label="Solo huecos" pressed onClick={NOOP} /></Mark>
+        <Mark n={3}><RailPrimaryAction icon={primaryIcon("calendarAdd")} label="Nueva cita" /></Mark>
+      </RailBar>
+    </div>
+  );
+}
+
 export const railButtonVisual: DocVisual = {
   variants: {
     layout: "wide",
@@ -69,6 +83,16 @@ export const railButtonVisual: DocVisual = {
       { id: "pressed", label: "Pulsada", note: "pressed para un filtro rápido encendido (aria-pressed).", code: "pressed", render: () => <RailBar><RailButton icon={railIcon("filter")} label="Solo huecos" pressed onClick={NOOP} /></RailBar> },
       { id: "primary", label: "Principal", note: "RailPrimaryAction: la única rellena de la barra; de pie pierde el rótulo.", code: '<RailPrimaryAction icon={…} label="Nueva cita" />', render: () => <RailBar><RailPrimaryAction icon={primaryIcon("calendarAdd")} label="Nueva cita" /></RailBar> },
       { id: "create", label: "Opción de crear", note: "RailCreateOption: la fila de un popover de creación, sobre surface-nav.", code: '<RailCreateOption icon={…} title="Arma la cita" description="…" onClick={…} />', render: () => <div className="w-64 rounded-2xl bg-surface-nav p-2 shadow-rail"><RailCreateOption icon={railIcon("calendarAdd")} title="Arma la cita" description="Cliente, servicio, barbero y hora." onClick={NOOP} /></div> },
+    ],
+  },
+  anatomy: {
+    lead: "Tres formas de botón en la misma pastilla, y el tooltip que les pone nombre.",
+    render: () => <RailButtonAnatomy />,
+    marks: [
+      "RailButton: solo el icono, a 20 px; label es su aria-label y su tooltip.",
+      "pressed: un filtro rápido encendido, con aria-pressed y el fondo claro.",
+      "RailPrimaryAction: la única rellena, con icono de 16 px y su rótulo escrito.",
+      "El tooltip: dice el label al pasar el puntero o al llegar con Tab; con blockedReason, dice el porqué.",
     ],
   },
   states: {
@@ -515,6 +539,21 @@ function DragScene() {
   );
 }
 
+/** El asa al frente de su barra, con su divisoria y el tooltip que la nombra. */
+function DragHandleAnatomy() {
+  return (
+    <div className="flex flex-col items-start gap-5">
+      <RailTooltipStill part="3" label="Mover barra de acciones" />
+      <RailBar>
+        <Mark n={1}><RailDragHandle {...STILL_GRIP} /></Mark>
+        <Mark n={2} className="self-stretch"><RailDivider /></Mark>
+        <RailButton icon={railIcon("download")} label="Exportar el día" onClick={NOOP} />
+        <RailPrimaryAction icon={primaryIcon("calendarAdd")} label="Nueva cita" />
+      </RailBar>
+    </div>
+  );
+}
+
 export const railDragHandleVisual: DocVisual = {
   variants: {
     lead: "El asa se pone de través a la barra, como un asa que se coge de verdad. Toca una.",
@@ -522,6 +561,15 @@ export const railDragHandleVisual: DocVisual = {
       { id: "flat", label: "Tumbada", note: "Barras verticales en el icono: se coge de lado.", code: "<RailDragHandle isDragging={isDragging} {...gripHandlers} />", render: () => <RailBar><RailDragHandle {...STILL_GRIP} /><RailDivider /><RailButton icon={railIcon("download")} label="Exportar" onClick={NOOP} /></RailBar> },
       { id: "upright", label: "De pie", note: "En la barra vertical el icono gira.", code: '<RailBar orientation="vertical">…</RailBar>', render: () => <RailBar orientation="vertical"><RailDragHandle {...STILL_GRIP} /><RailButton icon={railIcon("download")} label="Exportar" onClick={NOOP} /></RailBar> },
       { id: "grabbing", label: "Agarrada", note: "isDragging pinta el asa como cogida.", code: "isDragging", render: () => <RailBar className="ring-2 ring-primary/40"><RailDragHandle {...STILL_GRIP} isDragging /><RailDivider /><RailButton icon={railIcon("download")} label="Exportar" onClick={NOOP} /></RailBar> },
+    ],
+  },
+  anatomy: {
+    lead: "Un asa al frente de la barra: se coge con el puntero y se suelta donde no estorbe.",
+    render: () => <DragHandleAnatomy />,
+    marks: [
+      "El asa: el icono de agarre, de través a la barra; con isDragging se pinta cogida.",
+      "La divisoria: separa el asa de las acciones para que no parezca un botón más.",
+      "El tooltip «Mover barra de acciones»: es también su aria-label, por el que el marco la reconoce.",
     ],
   },
   states: {

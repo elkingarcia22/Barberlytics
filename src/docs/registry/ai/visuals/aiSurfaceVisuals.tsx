@@ -258,6 +258,7 @@ export const aiAgentDrawerVisual: DocVisual = {
       { id: "closed", label: "Cerrado", note: "Ancho 0 e invisible: no queda nada que enfocar.", render: () => <Thumb width={760} height={440} scale={0.5}><DrawerHost context="dashboard" initialOpen={false} /></Thumb> },
     ],
   },
+  inAction: { lead: "Abrir Clipper junto a la agenda de hoy: la agenda se estrecha y el panel cuenta lo del día, aparte de las citas.", hint: "Pulsa «Abrir Clipper»", render: () => <DrawerHost context="custom" customPanel={TODAY_PANEL} initialOpen={false} /> },
   keyboard: [
     { key: "Tab", does: "recorre cerrar, la caja y las sugerencias" },
     { key: "Enter", does: "en una sugerencia, la copia a la caja; en ✕, cierra" },

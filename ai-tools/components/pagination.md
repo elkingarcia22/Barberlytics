@@ -60,7 +60,7 @@ const [page, setPage] = React.useState(3);
 <Pagination>
   <PaginationContent>
     <PaginationItem>
-      <PaginationPrevious href="#" text="Anterior" onClick={go(page - 1)} />
+      <PaginationPrevious href="#" text={showText ? "Anterior" : ""} onClick={go(page - 1)} />
     </PaginationItem>
     {pageWindow(page, total).map((token) =>
       token === "ellipsis" ? (
@@ -72,7 +72,7 @@ const [page, setPage] = React.useState(3);
       )
     )}
     <PaginationItem>
-      <PaginationNext href="#" text="Siguiente" onClick={go(page + 1)} />
+      <PaginationNext href="#" text={showText ? "Siguiente" : ""} onClick={go(page + 1)} />
     </PaginationItem>
   </PaginationContent>
 </Pagination>

@@ -3,7 +3,7 @@ import { FilterSortHeader, SelectionHeaderMenu, SortOnlyHeader } from "@/compone
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { defineEntry } from "../types";
+import { defineEntry, definePlayground } from "../types";
 import { tableHeaderControlsVisual } from "./visuals/tableVisuals";
 
 interface Person {
@@ -142,6 +142,57 @@ function FilterOnlyDemo() {
   );
 }
 
+const SERVICES = ["Corte", "Barba", "Corte + barba", "Afeitado clásico"] as const;
+
+/** Un encabezado suelto con lo que piden los controles: filtro, orden, un solo valor y estilo del título. */
+function HeaderPlayground({ filter, sort, single, align, labelStyle }: { filter: boolean; sort: boolean; single: boolean; align: "left" | "right"; labelStyle: "caps" | "inherit" }) {
+  const [selected, setSelected] = React.useState<ReadonlySet<string>>(new Set());
+  const [direction, setDirection] = React.useState<"asc" | "desc" | null>(null);
+  const onSort = () => setDirection((current) => (current === "asc" ? "desc" : "asc"));
+  const toggle = (value: string) =>
+    setSelected((current) => {
+      if (single) return current.has(value) ? new Set() : new Set([value]);
+      return current.has(value) ? new Set([...current].filter((item) => item !== value)) : new Set([...current, value]);
+    });
+  const header = filter ? (
+    <FilterSortHeader
+      label="Servicio"
+      options={SERVICES}
+      selected={selected}
+      single={single}
+      onToggleFilter={toggle}
+      onClearFilter={() => setSelected(new Set())}
+      sortActive={sort ? direction !== null : undefined}
+      sortDirection={direction ?? undefined}
+      onSort={sort ? onSort : undefined}
+      align={align}
+      labelStyle={labelStyle}
+    />
+  ) : (
+    <SortOnlyHeader label="Servicio" align={align} sortActive={direction !== null} sortDirection={direction ?? undefined} onSort={onSort} labelStyle={labelStyle} />
+  );
+  return (
+    <div className="w-full max-w-xs">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead className={align === "right" ? "text-right" : undefined}>{header}</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {SERVICES.filter((service) => selected.size === 0 || selected.has(service))
+            .sort((a, b) => (direction ? a.localeCompare(b) * (direction === "asc" ? 1 : -1) : 0))
+            .map((service) => (
+              <TableRow key={service}>
+                <TableCell className={align === "right" ? "text-right" : undefined}>{service}</TableCell>
+              </TableRow>
+            ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
+
 export const tableHeaderControlsEntry = defineEntry({
   id: "table-header-controls",
   name: "TableHeaderControls",
@@ -152,6 +203,36 @@ export const tableHeaderControlsEntry = defineEntry({
   sourcePath: "src/components/data-display/TableHeaderControls.tsx",
   status: "stable",
   tags: ["dropdown-menu", "checkbox"],
+  playground: definePlayground({
+    controls: {
+      filter: { type: "boolean", label: "Filtra por valores", default: true },
+      sort: { type: "boolean", label: "Ordena", default: true },
+      single: { type: "boolean", label: "Un valor a la vez (single)", default: false },
+      align: { type: "select", options: ["left", "right"], default: "left" },
+      labelStyle: { type: "select", options: ["caps", "inherit"], default: "caps" },
+    },
+    render: ({ filter, sort, single, align, labelStyle }) => (
+      <HeaderPlayground
+        key={`${filter}-${sort}-${single}`}
+        filter={filter}
+        sort={sort}
+        single={single}
+        align={align as "left" | "right"}
+        labelStyle={labelStyle as "caps" | "inherit"}
+      />
+    ),
+    code: ({ filter, sort, single, align, labelStyle }) => {
+      const extra = `${align !== "left" ? ` align="${align}"` : ""}${labelStyle !== "caps" ? ` labelStyle="${labelStyle}"` : ""}`;
+      if (!filter) return `<SortOnlyHeader label="Servicio"${extra} sortActive={sortActive} sortDirection={direction} onSort={onSort} />`;
+      return `<FilterSortHeader${single ? "\n  single" : ""}
+  label="Servicio"
+  options={["Corte", "Barba", "Corte + barba", "Afeitado clásico"]}
+  selected={selected}
+  onToggleFilter={toggle}
+  onClearFilter={() => setSelected(new Set())}${sort ? "\n  sortActive={sortActive}\n  sortDirection={direction}\n  onSort={onSort}" : ""}${align !== "left" ? `\n  align="${align}"` : ""}${labelStyle !== "caps" ? `\n  labelStyle="${labelStyle}"` : ""}
+/>`;
+    },
+  }),
   examples: [
     {
       id: "selection",

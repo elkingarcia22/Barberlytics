@@ -5,6 +5,7 @@ import { Breadcrumbs } from "@/components/navigation/Breadcrumbs";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { StatusBadge } from "@/components/data-display/StatusBadge";
+import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { SERVICE_PHOTOS } from "@/mocks/media";
 import type { DocVisual } from "../types";
 
@@ -165,6 +166,51 @@ const TILE_TONES = [
   { id: "ai", label: "ai", note: "La identidad de IA: gradiente y glifo blanco.", icon: "sparkles" as const },
 ] as const;
 
+type BillState = "paid" | "due" | "noShow";
+
+const BILL_LOOK = {
+  paid: { tone: "positive", icon: "cashRegister", label: "Cobrada" },
+  due: { tone: "warning", icon: "clock", label: "Por cobrar" },
+  noShow: { tone: "negative", icon: "error", label: "No vino" },
+} as const;
+
+const BILLS: readonly { id: string; client: string; service: string; total: string; state: BillState }[] = [
+  { id: "b1", client: "Santiago Pérez", service: "Corte clásico · Mateo · 9:00", total: "$ 38.000", state: "paid" },
+  { id: "b2", client: "Andrés Gómez", service: "Fade y barba · Camilo · 10:30", total: "$ 63.000", state: "due" },
+  { id: "b3", client: "Felipe Rojas", service: "Perfilado de barba · Mateo · 11:15", total: "$ 25.000", state: "noShow" },
+  { id: "b4", client: "Tomás Herrera", service: "Corte de niño · Daniela · 12:00", total: "$ 25.000", state: "due" },
+];
+
+/** La caja del día: el tono de cada baldosa dice cómo va la cuenta y cambia al cobrar. */
+function DayBillsScene() {
+  const [paid, setPaid] = React.useState<string[]>([]);
+  const stateOf = (bill: (typeof BILLS)[number]): BillState => (paid.includes(bill.id) ? "paid" : bill.state);
+  const pending = BILLS.filter((bill) => stateOf(bill) === "due").length;
+  return (
+    <div className="flex w-full max-w-lg flex-col gap-3">
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="text-sm font-semibold text-text-primary">Cuentas de hoy · Chapinero</p>
+        <p className="text-xs text-text-muted" aria-live="polite">{pending === 0 ? "Todo cobrado" : `${pending} por cobrar`}</p>
+      </div>
+      <ListItemGroup>
+        {BILLS.map((bill) => {
+          const look = BILL_LOOK[stateOf(bill)];
+          return (
+            <ListItem
+              key={bill.id}
+              leading={<IconTile tone={look.tone} icon={<ThemaIcon name={look.icon} />} />}
+              title={bill.client}
+              description={`${bill.service} · ${look.label}`}
+              meta={bill.total}
+              actions={stateOf(bill) === "due" ? <Button size="sm" variant="outline" onClick={() => setPaid((prev) => [...prev, bill.id])}>Cobrar</Button> : undefined}
+            />
+          );
+        })}
+      </ListItemGroup>
+    </div>
+  );
+}
+
 export const iconTileVisual: DocVisual = {
   variants: {
     lead: "El tinte al 10 % del tono y el glifo pleno. Toca uno.",
@@ -198,6 +244,7 @@ export const iconTileVisual: DocVisual = {
       { id: "row", label: "En una fila", note: "El leading de ListItem o ActionTile.", code: '<ListItem leading={<IconTile tone="positive" icon={…} />} … />', render: () => <div className="flex items-center gap-3"><IconTile tone="positive" icon={<ThemaIcon name="cashRegister" />} /><div><p className="text-sm font-medium text-text-primary">Cuenta cobrada</p><p className="text-xs text-text-muted">Mateo Rojas · $45.000</p></div></div> },
     ],
   },
+  inAction: { lead: "La caja del día: el tono de cada baldosa dice cómo va la cuenta, y cambia al cobrar.", hint: "Toca «Cobrar»", render: () => <DayBillsScene /> },
   rules: [
     {
       title: "El tono significa algo",

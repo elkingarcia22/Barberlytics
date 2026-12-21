@@ -5,6 +5,7 @@ import { ThemaIcon } from "@/icons";
 import type { DocVisual, DocVisualItem } from "../../types";
 import { AgendaRows, HeroTitle, LoadingRow, RuleStage } from "./ruleScenes";
 import { fromMovement, Pin } from "./shared";
+import { BARBER_SCENE_PARTS, BarberPieceInAction, BarberSceneAnatomy, BarberSceneInAction } from "./brandScenes";
 
 /** Las fichas de los objetos del oficio y de las escenas en las que trabajan. */
 
@@ -52,6 +53,7 @@ export const barberPieceVisual: DocVisual = {
     lead: "`size` es el lado del cuadro; el dibujo escala con él.",
     items: PIECE_SIZES.map((size) => ({ id: String(size), label: String(size), note: size === 176 ? "Por defecto" : size === 120 ? "Varias en fila" : "Lo mínimo para que se lea", render: () => <BarberPiece kind="scissors" size={size} /> })),
   },
+  inAction: { lead: "Una sección de la landing: la silla sube y baja junto al titular, sola, como ilustración de la agenda.", render: () => <BarberPieceInAction /> },
   rules: [
     {
       title: "No es un icono",
@@ -90,6 +92,18 @@ export const barberSceneVisual: DocVisual = {
     lead: "Seis acciones, seis herramientas. Toca una.",
     items: SCENES.map(({ kind, label, note }) => ({ id: kind, label, note, code: `<BarberScene kind="${kind}" />`, render: () => <BarberScene kind={kind} /> })),
   },
+  anatomy: {
+    lead: "El corte de tijera: lo que hay, la línea por donde se corta, la herramienta que lo hace y la acción en texto.",
+    render: () => <BarberSceneAnatomy />,
+    parts: BARBER_SCENE_PARTS,
+    marks: [
+      "La tarjeta del paso actual, en dos mitades que se apartan al cortar.",
+      "La línea de corte, de puntos en el primario, que se dibuja con clip-path.",
+      "Las tijeras, que cruzan de izquierda a derecha y se van.",
+      "La acción dicha en texto al lado: la escena es aria-hidden.",
+    ],
+  },
+  inAction: { lead: "«Cómo funciona» en la landing: eliges una acción y solo su escena se mueve, con lo que hace escrito al lado.", hint: "Elige una acción", render: () => <BarberSceneInAction /> },
   rules: [
     {
       title: "No mide un avance",

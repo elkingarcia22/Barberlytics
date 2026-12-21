@@ -2,7 +2,7 @@ import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { FeedbackCampaign, FEEDBACK_LAUNCHER_TARGET, campaignKey, type FeedbackCampaignConfig } from "@/components/feedback-loop";
 import { feedbackCampaignVisual } from "./visuals";
-import { defineEntry } from "../types";
+import { defineEntry, definePlayground } from "../types";
 
 const DEMO: FeedbackCampaignConfig = {
   id: "demo-doc",
@@ -42,6 +42,81 @@ function CampaignDemo() {
   );
 }
 
+const PLAYGROUND_ID = "doc-pruebalo-campana";
+
+interface CampaignPlaygroundOptions {
+  name: string;
+  context: string;
+  withTour: boolean;
+  autoStartTour: boolean;
+  sections: number;
+}
+
+const PLAYGROUND_SECTIONS = [
+  { value: "agenda", label: "Calendario y agenda" },
+  { value: "cobro", label: "Cobro" },
+  { value: "clientes", label: "Clientes" },
+  { value: "falta", label: "Algo que falta" },
+];
+
+function playgroundCampaign({ name, withTour, sections }: CampaignPlaygroundOptions): FeedbackCampaignConfig {
+  return {
+    id: PLAYGROUND_ID,
+    name: name || "Campaña",
+    sections: PLAYGROUND_SECTIONS.slice(0, sections),
+    tour: withTour
+      ? [
+          { id: "hola", icon: "rocket", title: `Estrenamos: ${name || "algo nuevo"}`, description: "Recórrelo y dinos qué cambiarías." },
+          { id: "boton", icon: "feedback", target: FEEDBACK_LAUNCHER_TARGET, title: "Tu opinión, aquí", description: "Este botón te acompaña en todas las páginas." },
+        ]
+      : undefined,
+  };
+}
+
+/** Lanza la campaña con los valores elegidos, siempre como la primera vez. */
+function CampaignPlayground(options: CampaignPlaygroundOptions) {
+  const [round, setRound] = React.useState(0);
+  const startTour = React.useRef<(() => void) | null>(null);
+  const launch = () => {
+    try {
+      window.localStorage.removeItem(campaignKey(PLAYGROUND_ID, "tour"));
+      window.localStorage.removeItem(campaignKey(PLAYGROUND_ID, "opened"));
+    } catch {
+      /* sin almacenamiento no hay nada que borrar */
+    }
+    setRound((value) => value + 1);
+  };
+  const mounted = round > 0;
+  return (
+    <div className="flex flex-col items-center gap-2">
+      <div className="flex flex-wrap justify-center gap-2">
+        <Button onClick={launch}>{mounted ? "Lanzar de nuevo" : "Lanzar la campaña"}</Button>
+        {mounted && options.withTour && !options.autoStartTour && (
+          <Button variant="secondary" onClick={() => startTour.current?.()}>
+            Ver el recorrido
+          </Button>
+        )}
+        {mounted && (
+          <Button variant="ghost" onClick={() => setRound(0)}>
+            Quitar
+          </Button>
+        )}
+      </div>
+      {mounted && <span className="text-xs text-text-muted">El botón está en la esquina de la ventana.</span>}
+      {mounted && (
+        <FeedbackCampaign
+          key={round}
+          campaign={playgroundCampaign(options)}
+          context={options.context || undefined}
+          autoStartTour={options.autoStartTour}
+          startTourRef={startTour}
+          onSubmit={() => new Promise<void>((resolve) => window.setTimeout(resolve, 600))}
+        />
+      )}
+    </div>
+  );
+}
+
 export const feedbackCampaignEntry = defineEntry({
   id: "feedback-campaign",
   name: "FeedbackCampaign",
@@ -52,6 +127,38 @@ export const feedbackCampaignEntry = defineEntry({
   sourcePath: "src/components/feedback-loop/FeedbackCampaign.tsx",
   status: "beta",
   tags: ["feedback", "campaña", "onboarding", "composición"],
+  playground: definePlayground({
+    controls: {
+      name: { type: "text", label: "Nombre", default: "Agenda nueva" },
+      context: { type: "text", label: "Página (context)", default: "Calendario" },
+      withTour: { type: "boolean", label: "Con recorrido", default: true },
+      autoStartTour: { type: "boolean", label: "autoStartTour", default: true },
+      sections: { type: "number", label: "Secciones", default: 3, min: 1, max: 4, step: 1 },
+    },
+    render: (values) => <CampaignPlayground {...values} />,
+    code: (values) => {
+      const campaign = playgroundCampaign(values);
+      const sections = campaign.sections.map((section) => `{ value: "${section.value}", label: "${section.label}" }`).join(", ");
+      const tour = campaign.tour
+        ? `,
+  tour: [
+    { id: "hola", icon: "rocket", title: "Estrenamos: ${values.name}", description: "…" },
+    { id: "boton", icon: "feedback", target: FEEDBACK_LAUNCHER_TARGET, title: "Tu opinión, aquí", description: "…" },
+  ]`
+        : "";
+      return `const campana: FeedbackCampaignConfig = {
+  id: "agenda-2026-12",
+  name: "${values.name}",
+  sections: [${sections}]${tour},
+};
+
+<FeedbackCampaign
+  campaign={campana}
+  context="${values.context}"${values.autoStartTour ? "" : "\n  autoStartTour={false}\n  startTourRef={startTour}"}
+  onSubmit={enviar}
+/>`;
+    },
+  }),
   examples: [
     {
       id: "live",

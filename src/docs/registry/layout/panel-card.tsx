@@ -1,6 +1,6 @@
 import { PanelCard, PanelCardHead, PanelField, PanelQuestion } from "@/components/panel";
 import { Badge } from "@/components/ui/badge";
-import { defineEntry } from "../types";
+import { defineEntry, definePlayground } from "../types";
 import { panelCardVisual } from "./visuals/panelVisuals";
 
 function Demo() {
@@ -28,6 +28,35 @@ export const panelCardEntry = defineEntry({
   sourcePath: "src/components/panel/PanelCard.tsx",
   status: "beta",
   tags: ["panel", "card"],
+  playground: definePlayground({
+    layout: "start",
+    controls: {
+      tone: { type: "select", label: "Tono", options: ["primary", "info", "success", "warning", "danger"], default: "primary" },
+      eyebrow: { type: "text", label: "Rótulo", default: "Nueva cita" },
+      title: { type: "text", label: "Título", default: "Mié 25 nov · 1:00 p. m." },
+      lead: { type: "text", label: "Contexto", default: "Con Valeria Marín · 45 min" },
+      aside: { type: "boolean", label: "Con insignia", default: true },
+      withQuestion: { type: "boolean", label: "Con una pregunta", default: true },
+    },
+    render: ({ tone, eyebrow, title, lead, aside, withQuestion }) => (
+      <div className="w-full max-w-md">
+        <PanelCard tone={tone as "primary"}>
+          <PanelCardHead eyebrow={eyebrow} title={title} lead={lead || undefined} aside={aside ? <Badge variant="positive">Su hora de siempre</Badge> : undefined} />
+          {withQuestion ? (
+            <PanelQuestion title="¿Quién viene?">
+              <PanelField eyebrow="Cliente" value="Javier Ramírez" detail="Frecuente · +57 300 •••" icon="users" round />
+            </PanelQuestion>
+          ) : null}
+        </PanelCard>
+      </div>
+    ),
+    code: ({ tone, eyebrow, title, lead, aside, withQuestion }) => `<PanelCard${tone === "primary" ? "" : ` tone="${tone}"`}>
+  <PanelCardHead eyebrow="${eyebrow}" title="${title}"${lead ? ` lead="${lead}"` : ""}${aside ? ' aside={<Badge variant="positive">Su hora de siempre</Badge>}' : ""} />${withQuestion ? `
+  <PanelQuestion title="¿Quién viene?">
+    <PanelField eyebrow="Cliente" value="Javier Ramírez" detail="Frecuente · +57 300 •••" icon="users" round />
+  </PanelQuestion>` : ""}
+</PanelCard>`,
+  }),
   examples: [
     {
       id: "basic",

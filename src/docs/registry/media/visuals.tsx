@@ -474,6 +474,27 @@ function Slide({ item }: { item: MediaItem }) {
 /** Los trabajos repetidos hasta 24, para el carrusel que se queda corto. */
 const MANY_WORKS: MediaItem[] = Array.from({ length: 24 }, (_, index) => ({ ...WORK_ITEMS[index % WORK_ITEMS.length], id: `work-${index}` }));
 
+/** El perfil de Mateo en la reserva: sus servicios en carrusel y, al tocar uno, lo que sigue. */
+function BarberServicesScene() {
+  const [chosen, setChosen] = React.useState<string | null>(null);
+  const service = SERVICE_ITEMS.find((item) => item.id === chosen);
+  return (
+    <div className="flex w-full max-w-xl flex-col gap-4 px-10">
+      <ThemaCarousel title="Lo que más le piden a Mateo" description="Elige uno para ver sus horas libres." showDots itemClassName="basis-4/5 sm:basis-1/2">
+        {SERVICE_ITEMS.map((item) => (
+          <PreviewCard key={item.id} item={item} selected={item.id === chosen} onSelect={(id) => setChosen((prev) => (prev === id ? null : id))} />
+        ))}
+      </ThemaCarousel>
+      <div className="flex min-h-9 items-center justify-between gap-3" aria-live="polite">
+        <p className="text-sm text-text-secondary">{service ? `${service.title} · ${service.description}` : "Aún no eliges servicio."}</p>
+        <Button size="sm" disabled={!service}>
+          <ThemaIcon name="calendar" size="sm" />Ver horas
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 export const themaCarouselVisual: DocVisual = {
   variants: {
     layout: "wide",
@@ -504,6 +525,7 @@ export const themaCarouselVisual: DocVisual = {
       { id: "works", label: "Trabajos del barbero", note: "Banner con puntos en su perfil.", code: '<ThemaCarousel ariaLabel="Trabajos de Mateo" loop showControls={false} showDots>…</ThemaCarousel>', render: () => <div className="w-full max-w-xs"><ThemaCarousel ariaLabel="Trabajos de Mateo" loop showControls={false} showDots>{WORK_ITEMS.slice(0, 4).map((item) => <Slide key={item.id} item={item} />)}</ThemaCarousel></div> },
     ],
   },
+  inAction: { lead: "El perfil de un barbero en la reserva: sus servicios se deslizan y el elegido decide lo que sigue.", hint: "Desliza y toca un servicio", render: () => <BarberServicesScene /> },
   rules: [
     {
       title: "Define el ancho de cada slide",

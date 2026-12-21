@@ -1,6 +1,6 @@
-import { Vignette } from "@/components/atmosphere";
+import { Grain, Halo, Vignette } from "@/components/atmosphere";
 import { Heading, Text } from "@/components/typography";
-import { defineEntry } from "../types";
+import { defineEntry, definePlayground } from "../types";
 import { Stage } from "./fixtures";
 import { vignetteVisual } from "./visuals/backgroundVisuals";
 
@@ -14,6 +14,34 @@ export const vignetteEntry = defineEntry({
   sourcePath: "src/components/atmosphere/Vignette.tsx",
   status: "stable",
   tags: ["fondo", "gradiente"],
+  playground: definePlayground({
+    controls: {
+      strength: { type: "select", label: "Fuerza", options: ["opacity-100", "opacity-70", "opacity-40"], default: "opacity-100" },
+      withHalo: { type: "boolean", label: "Con halo", default: false },
+      withGrain: { type: "boolean", label: "Con grano", default: false },
+    },
+    layout: "stretch",
+    render: ({ strength, withHalo, withGrain }) => (
+      <Stage className="min-h-[260px]">
+        {withHalo && <Halo x="50%" y="10%" size="40rem 22rem" strength={0.18} />}
+        {withGrain && <Grain />}
+        <Vignette className={strength === "opacity-100" ? undefined : strength} />
+        <div className="relative flex min-h-[260px] flex-col items-center justify-center gap-2 p-section text-center">
+          <Heading level={2}>El centro respira</Heading>
+          <Text variant="muted">Cambia el modo: en claro es un velo del primario.</Text>
+        </div>
+      </Stage>
+    ),
+    code: ({ strength, withHalo, withGrain }) => {
+      const lines = [
+        withHalo ? '  <Halo x="50%" y="10%" size="40rem 22rem" strength={0.18} />' : null,
+        withGrain ? "  <Grain />" : null,
+        strength === "opacity-100" ? "  <Vignette />" : `  <Vignette className="${strength}" />`,
+        '  <div className="relative">…</div>',
+      ].filter(Boolean);
+      return `<section className="relative overflow-hidden">\n${lines.join("\n")}\n</section>`;
+    },
+  }),
   examples: [
     {
       id: "cover",

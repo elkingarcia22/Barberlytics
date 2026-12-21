@@ -891,6 +891,22 @@ function PersonRow({ shrink }: { shrink: boolean }) {
   );
 }
 
+/** El tooltip que sale al pasar el ratón, pintado quieto y en línea: el de verdad va en un portal. */
+function TruncationAnatomy() {
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <div data-anatomy-part="2" className="relative ml-6 max-w-[260px] rounded-md bg-foreground px-3 py-1.5 text-xs text-background shadow-premium">
+        {LONG_SERVICE}
+        <span aria-hidden="true" className="absolute -bottom-1 left-8 size-2.5 rotate-45 rounded-[2px] bg-foreground" />
+      </div>
+      <div className="flex w-[240px] items-center gap-2 rounded-xl border border-border/60 bg-surface px-3 py-2">
+        <span data-anatomy-part="1" className="flex min-w-0 flex-1"><Text weight="medium" truncate>{LONG_SERVICE}</Text></span>
+        <span data-anatomy-part="3" className="shrink-0"><Text weight="semibold" tabular>$38.000</Text></span>
+      </div>
+    </div>
+  );
+}
+
 export const truncationTooltipVisual: DocVisual = {
   variants: {
     lead: "Cualquier texto que se corta muestra el completo al pasar el ratón o llegar con el teclado. Pásale el ratón.",
@@ -898,6 +914,15 @@ export const truncationTooltipVisual: DocVisual = {
       { id: "truncate", label: "Una línea", note: "<Text truncate> o la clase truncate.", code: "<Text truncate>{service.name}</Text>", render: () => <CutText width={200} /> },
       { id: "clamp", label: "Varias líneas", note: "line-clamp-2: corta en la segunda línea.", code: '<p className="line-clamp-2">{client.note}</p>', render: () => <CutText width={220} lines /> },
       { id: "fits", label: "Cabe", note: "Si no se corta, no hay tooltip.", code: "<Text truncate>Corte clásico</Text>", render: () => <div style={{ width: 200 }}><Text weight="medium" truncate>Corte clásico</Text></div> },
+    ],
+  },
+  anatomy: {
+    lead: "No es una pieza que se monte: es una regla que vigila el texto cortado. Así se ve cuando actúa.",
+    render: () => <TruncationAnatomy />,
+    marks: [
+      "El texto cortado: truncate (o line-clamp-*) con un ancho que lo limite, min-w-0 si va en flex.",
+      "El tooltip con el texto entero: sale al pasar el ratón o al llegar con Tab, y solo si de verdad sobra texto.",
+      "Lo que no se corta: el precio va aparte con shrink-0, fuera del texto que se recorta.",
     ],
   },
   inAction: { lead: "Angostar la tarjeta: el tooltip aparece solo cuando el nombre deja de caber.", hint: "Pasa el ratón por el nombre", render: () => <WidthScene /> },

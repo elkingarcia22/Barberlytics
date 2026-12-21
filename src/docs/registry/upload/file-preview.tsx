@@ -3,7 +3,8 @@ import { FilePreview, type FilePreviewVariant } from "@/components/upload";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
 import { filePreviewVisual } from "./visuals";
-import { SAMPLE_FILES, SAMPLE_FILE_KINDS, sampleFiles, type SampleFileKind } from "./fixtures";
+import { ThemaIcon } from "@/icons";
+import { SAMPLE_FILES, SAMPLE_FILE_KINDS, makeFile, sampleFiles, type SampleFileKind } from "./fixtures";
 
 const VARIANTS = ["card", "row", "compact"] as const;
 
@@ -21,6 +22,53 @@ function RemovableRows() {
           Restaurar archivos
         </Button>
       )}
+    </div>
+  );
+}
+
+const RECEIPT_EXTRAS = [
+  () => makeFile("recibo-cuchillas-dic.jpg", 820, "image/jpeg"),
+  () => makeFile("remision-proveedor.pdf", 210, "application/pdf"),
+];
+const MAX_RECEIPT_BYTES = 5 * 1024 * 1024;
+
+/** Gastos: el soporte de una compra de insumos, con la factura, la foto del recibo y uno que no cabe. */
+function ExpenseReceipts() {
+  const initial = React.useMemo(
+    () => [makeFile("factura-barberia-supply-0412.pdf", 340, "application/pdf"), makeFile("video-entrega-insumos.mp4", 18200, "video/mp4")],
+    []
+  );
+  const [files, setFiles] = React.useState<File[]>(initial);
+  const [extra, setExtra] = React.useState(0);
+  const attach = () => {
+    const next = RECEIPT_EXTRAS[extra % RECEIPT_EXTRAS.length]();
+    setFiles((prev) => [...prev, next]);
+    setExtra((value) => value + 1);
+  };
+  return (
+    <div className="w-full max-w-md space-y-4">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="text-sm font-semibold text-text-primary">Cuchillas y talco · Barbería Supply</p>
+          <p className="text-xs text-text-muted">Gasto variable · 12 dic · $186.000</p>
+        </div>
+        <Button size="sm" variant="outline" onClick={attach}>
+          <ThemaIcon name="attach" /> Adjuntar
+        </Button>
+      </div>
+      <div className="space-y-2">
+        {files.map((file, index) => (
+          <FilePreview
+            key={`${file.name}-${index}`}
+            file={file}
+            variant="row"
+            removable
+            error={file.size > MAX_RECEIPT_BYTES ? "Pasa de 5 MB: sube una foto del recibo." : undefined}
+            onRemove={() => setFiles((prev) => prev.filter((item) => item !== file))}
+          />
+        ))}
+        {files.length === 0 && <p className="text-xs text-text-muted">Sin soporte: el gasto queda pendiente de factura.</p>}
+      </div>
     </div>
   );
 }
@@ -149,6 +197,13 @@ export const filePreviewEntry = defineEntry({
     do: ["Usa `row` en listas verticales y `compact` cuando el espacio es un resumen o un chip de filtro.", "Muestra el `error` aquí cuando el fallo es de un archivo, no de toda la carga."],
     dont: ["No lo uses para previsualizar el contenido de la imagen: para eso está MediaPreview.", "No mezcles variantes dentro de la misma lista."],
   },
-  visual: filePreviewVisual,
+  visual: {
+    ...filePreviewVisual,
+    inAction: {
+      lead: "En Gastos: el soporte de una compra de insumos. La factura entra, la foto del recibo se suma y el video que no cabe dice por qué.",
+      hint: "Pulsa «Adjuntar» o quita uno",
+      render: () => <ExpenseReceipts />,
+    },
+  },
   related: ["attachment-list", "upload-zone", "media-preview", "card"],
 });

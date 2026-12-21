@@ -7,6 +7,8 @@ import { ThemaIcon, type IconName } from "@/icons";
 import type { DocVisual } from "../../types";
 import { AGENDA } from "./ruleScenes";
 import { bornWithAtmosphere, MOLDE_ENTRY, Pin, Replay } from "./shared";
+import { RevealAnatomy, TiltAnatomy } from "./brandScenes";
+import { EnterInAction } from "./craftScenes";
 
 /**
  * Las fichas de la aparición: Reveal (al entrar en pantalla), Enter (al cargar) y Tilt (hacia el
@@ -73,6 +75,15 @@ export const revealVisual: DocVisual = {
   },
   inAction: { lead: "Bajar por los servicios: cada uno entra cuando llega a la vista, una sola vez.", hint: "Haz scroll dentro de la lista", render: () => <ServicesScroll /> },
   keyboard: [{ key: "Tab", does: "entra en lo que envuelve como si no estuviera: Reveal no añade paradas de foco" }],
+  anatomy: {
+    lead: "Cada tarjeta de la rejilla en su propio Reveal, con el retardo sumando de 90 en 90. Se repite.",
+    render: () => <RevealAnatomy />,
+    marks: [
+      "El primero, `as=\"li\"` y sin retardo: sube 14 px y aparece, solo con transform y opacidad.",
+      "El segundo, a 90 ms: el escalón dentro de una misma rejilla.",
+      "El tercero, a 180 ms: la rejilla entera en su sitio en menos de medio segundo.",
+    ],
+  },
   rules: [
     {
       title: "Bloques, no palabras",
@@ -148,6 +159,7 @@ export const enterVisual: DocVisual = {
     marks: ["El eyebrow, sin retardo.", "El titular a 60 ms: es el LCP y se pinta aunque no haya JavaScript.", "El párrafo a 120 ms.", "Los botones a 180 ms; todo en su sitio antes de 600 ms."],
   },
   keyboard: [{ key: "Tab", does: "llega al botón de dentro aunque la entrada no haya terminado: Enter no añade paradas de foco" }],
+  inAction: { lead: "La portada de la landing al abrirse: eyebrow, titular, párrafo y botón entran escalonados, una vez.", hint: "Recarga la portada", render: () => <EnterInAction /> },
   rules: [
     {
       title: "Pasos cortos",
@@ -222,6 +234,15 @@ export const tiltVisual: DocVisual = {
     lead: "Los atajos del inicio: cada tarjeta se inclina hacia el cursor y vuelve al salir.",
     hint: "Pasa el cursor por las tarjetas",
     render: () => <div className="grid w-full max-w-lg grid-cols-3 gap-3">{SHORTCUTS.map((item) => <Tilt key={item.title}><ShortcutCard {...item} /></Tilt>)}</div>,
+  },
+  anatomy: {
+    lead: "Un envoltorio que escribe la perspectiva hacia el puntero; la tarjeta de dentro no cambia.",
+    render: () => <TiltAnatomy />,
+    marks: [
+      "La esquina que sube hacia el puntero: hasta `maxDegrees` (6°) en cada eje.",
+      "El contenido va dentro tal cual: el foco, los clics y el lector no notan nada.",
+      "El puntero: solo con puntero fino; en táctil la tarjeta queda plana.",
+    ],
   },
   rules: [
     {

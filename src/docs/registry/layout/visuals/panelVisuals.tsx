@@ -6,7 +6,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SelectableRow } from "@/components/selection";
 import { IconTile } from "@/components/utility/IconTile";
+import { SERVICE_PHOTOS } from "@/mocks/media";
 import { ThemaIcon } from "@/icons";
 import type { DocVisual } from "../../types";
 import { MOLD_HISTORY, Miniature, Pinned } from "./shared";
@@ -400,6 +402,61 @@ function Cover({ wide = false, withImage = true, aside, title = "Arma tu cita", 
 
 const COVER_MINI = { width: 440, height: 380, scale: 0.38 } as const;
 
+const SHOPS = [
+  { id: "chapinero", name: "Chapinero", address: "Cra. 13 n.º 63-20 · 6 sillas", free: "4 huecos hoy" },
+  { id: "usaquen", name: "Usaquén", address: "Cl. 119 n.º 6-14 · 4 sillas", free: "2 huecos hoy" },
+  { id: "cedritos", name: "Cedritos", address: "Cl. 140 n.º 11-45 · 5 sillas", free: "Lleno hasta las 5 p. m." },
+] as const;
+
+const SHOP_SERVICES = [
+  { id: "corte", name: "Corte clásico", detail: "45 min · $ 38.000", photo: SERVICE_PHOTOS.svc_corte },
+  { id: "fade", name: "Fade", detail: "45 min · $ 42.000", photo: SERVICE_PHOTOS.svc_fade },
+  { id: "barba", name: "Perfilado de barba", detail: "30 min · $ 25.000", photo: SERVICE_PHOTOS.svc_barba },
+] as const;
+
+/** La reserva en línea en el celular: la portada arriba y, debajo, el paso de elegir. Al elegir sede pasa a los servicios. */
+function BookingCoverScene() {
+  const [shop, setShop] = React.useState<string | null>(null);
+  const [services, setServices] = React.useState<string[]>([]);
+  const chosen = SHOPS.find((item) => item.id === shop);
+  const toggle = (id: string) => setServices((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
+  return (
+    <div className="h-[34rem] w-full max-w-sm overflow-y-auto rounded-2xl border border-border bg-background">
+      {chosen ? (
+        <CoverHero key="services" imageUrl={PHOTO} columnClassName="max-w-sm">
+          <CoverTitle title="Elige tus servicios" lead={`En ${chosen.name}; puedes sumar varios.`} />
+          <div role="group" aria-label="Servicios" className="flex flex-col gap-1">
+            {SHOP_SERVICES.map((item) => (
+              <SelectableRow key={item.id} role="checkbox" checked={services.includes(item.id)} label={item.name} onClick={() => toggle(item.id)} leading={<IconTile size="lg" src={item.photo} icon={<ThemaIcon name="scissors" />} />}>
+                <Text as="span" weight="medium">{item.name}</Text>
+                <Text as="span" size="xs" tone="muted">{item.detail}</Text>
+              </SelectableRow>
+            ))}
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <Button variant="ghost" size="sm" onClick={() => { setShop(null); setServices([]); }}>
+              <ThemaIcon name="arrowLeft" size="sm" />Cambiar sede
+            </Button>
+            <Button size="sm" disabled={services.length === 0}>{services.length === 0 ? "Elige uno" : `Seguir con ${services.length}`}</Button>
+          </div>
+        </CoverHero>
+      ) : (
+        <CoverHero key="shops" imageUrl={PHOTO} columnClassName="max-w-sm">
+          <CoverTitle title="Arma tu cita" lead="Elige sede, servicio y barbero; luego, tu hora." />
+          <div role="radiogroup" aria-label="Sede" className="flex flex-col gap-1">
+            {SHOPS.map((item) => (
+              <SelectableRow key={item.id} role="radio" checked={false} label={item.name} onClick={() => setShop(item.id)} leading={<IconTile shape="circle" icon={<ThemaIcon name="barbershop" />} />}>
+                <Text as="span" weight="medium">{item.name}</Text>
+                <Text as="span" size="xs" tone="muted">{item.address} · {item.free}</Text>
+              </SelectableRow>
+            ))}
+          </div>
+        </CoverHero>
+      )}
+    </div>
+  );
+}
+
 export const coverHeroVisual: DocVisual = {
   variants: {
     lead: "La portada de los pasos de elegir de la reserva. Toca una.",
@@ -426,6 +483,7 @@ export const coverHeroVisual: DocVisual = {
       { id: "loaded", label: "Con la foto", note: "La foto entra con un fundido suave (motion-safe).", render: () => <Miniature width={440} height={380} scale={0.6}><Cover /></Miniature> },
     ],
   },
+  inAction: { lead: "La reserva en línea en el celular: la portada abre cada paso de elegir y el título cambia con el paso.", hint: "Elige una sede y suma servicios", render: () => <BookingCoverScene /> },
   rules: [
     {
       title: "El título va en vidrio",

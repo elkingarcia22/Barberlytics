@@ -3,7 +3,7 @@ import { InlineList } from "@/components/panel";
 import { SelectableRow } from "@/components/selection";
 import { Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
-import { defineEntry } from "../types";
+import { defineEntry, definePlayground } from "../types";
 import { inlineListVisual } from "./visuals/listVisuals";
 
 function Demo() {
@@ -25,6 +25,33 @@ function Demo() {
   );
 }
 
+const PLAY_SERVICES = ["Corte clásico", "Fade", "Arreglo de barba", "Corte de niño", "Cejas"] as const;
+
+/** La lista del playground: lo que cambia son la cabecera, el número de filas y el pie. */
+function PlaygroundList({ title, description, rows, withFooter }: { title: string; description: string; rows: number; withFooter: boolean }) {
+  const [open, setOpen] = React.useState(true);
+  const [picked, setPicked] = React.useState<string>(PLAY_SERVICES[0]);
+  if (!open) return <Button variant="outline" onClick={() => setOpen(true)}>Abrir la lista</Button>;
+  return (
+    <div className="w-full max-w-sm">
+      <InlineList
+        title={title}
+        description={description || undefined}
+        onClose={() => setOpen(false)}
+        footer={withFooter ? <Button className="flex-1" onClick={() => setOpen(false)}>Agregar {picked.toLowerCase()}</Button> : undefined}
+      >
+        <div role="radiogroup" aria-label={title} className="flex flex-col gap-1">
+          {PLAY_SERVICES.slice(0, rows).map((name) => (
+            <SelectableRow key={name} role="radio" checked={picked === name} label={name} onClick={() => setPicked(name)}>
+              <Text as="span" weight="medium">{name}</Text>
+            </SelectableRow>
+          ))}
+        </div>
+      </InlineList>
+    </div>
+  );
+}
+
 export const inlineListEntry = defineEntry({
   id: "inline-list",
   name: "InlineList",
@@ -34,6 +61,31 @@ export const inlineListEntry = defineEntry({
   sourcePath: "src/components/panel/InlineList.tsx",
   status: "beta",
   tags: ["panel", "inline", "list"],
+  playground: definePlayground({
+    layout: "start",
+    controls: {
+      title: { type: "text", label: "Título", default: "¿Qué se va a hacer?" },
+      description: { type: "text", label: "Descripción", default: "Los servicios de la sede." },
+      rows: { type: "number", label: "Filas", default: 3, min: 1, max: 5, step: 1 },
+      withFooter: { type: "boolean", label: "Con pie", default: true },
+    },
+    render: ({ title, description, rows, withFooter }) => <PlaygroundList title={title} description={description} rows={rows} withFooter={withFooter} />,
+    code: ({ title, description, withFooter }) =>
+      [
+        "<InlineList",
+        `  title="${title}"`,
+        description ? `  description="${description}"` : "",
+        "  onClose={() => setOpen(false)}",
+        withFooter ? '  footer={<Button className="flex-1">Agregar {picked}</Button>}' : "",
+        ">",
+        '  <div role="radiogroup" className="flex flex-col gap-1">',
+        "    {services.map((name) => <SelectableRow key={name} role=\"radio\" checked={picked === name} label={name} onClick={() => setPicked(name)} />)}",
+        "  </div>",
+        "</InlineList>",
+      ]
+        .filter(Boolean)
+        .join("\n"),
+  }),
   examples: [
     {
       id: "basic",

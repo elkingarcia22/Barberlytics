@@ -13,11 +13,11 @@ import { MOLD_HISTORY, Pinned, Thumb } from "./kit";
 
 /* ── Datos de barbería ─────────────────────────────────────────────────────────────────── */
 
-const NOW = Date.now();
-const msg = (partial: Partial<ChatMessage> & Pick<ChatMessage, "id" | "role" | "text">): ChatMessage => ({ createdAt: NOW, status: "done", ...partial });
+export const NOW = Date.now();
+export const msg = (partial: Partial<ChatMessage> & Pick<ChatMessage, "id" | "role" | "text">): ChatMessage => ({ createdAt: NOW, status: "done", ...partial });
 
-const QUESTION_TEXT = "¿Cómo va la semana en Chapinero?";
-const ANSWER: ChatMessage = msg({
+export const QUESTION_TEXT = "¿Cómo va la semana en Chapinero?";
+export const ANSWER: ChatMessage = msg({
   id: "a1",
   role: "agent",
   text: "Vas en **82 % de ocupación**, seis puntos más que la semana pasada. Mateo está casi lleno; Camilo tiene **6 huecos** el viernes por la tarde.",
@@ -46,7 +46,7 @@ const HISTORY: readonly Conversation[] = [
 ];
 
 /** Estable: el contexto del chat de la doc se rehace si cambia. */
-const BARBER_CHAT: Partial<ChatContextValue> = {
+export const BARBER_CHAT: Partial<ChatContextValue> = {
   user: { name: "Mateo Rojas" },
   suggestions: ["¿Quién no ha vuelto este mes?", "Huecos libres el sábado", "Ventas de cera esta semana", "Clientes nuevos de Daniela"],
 };
@@ -235,10 +235,10 @@ export const chatThreadVisual: DocVisual = {
 
 /* ── ChatQuestionCard ──────────────────────────────────────────────────────────────────── */
 
-const BARBERS: ChatQuestion = { title: "¿Con quién quieres la cita?", options: ["Mateo", "Daniela", "Camilo"], details: { Mateo: { description: "Fade y diseños" }, Daniela: { description: "Barba y afeitado" }, Camilo: { description: "Corte clásico" } } };
-const SERVICES: ChatQuestion = { title: "¿Qué te vas a hacer?", hint: "Puedes elegir varios.", options: ["Corte clásico", "Arreglo de barba", "Diseño de cejas"], details: { "Corte clásico": { description: "30 min · $35.000" }, "Arreglo de barba": { description: "30 min · $30.000" }, "Diseño de cejas": { description: "15 min · $12.000" } }, multiple: { confirmLabel: "Continuar" } };
-const PRODUCTS: ChatQuestion = { title: "¿Qué productos agrego?", options: ["Cera mate", "Shampoo de barba", "Aceite para barba"], details: { "Cera mate": { description: "$18.000" }, "Shampoo de barba": { description: "$15.000" }, "Aceite para barba": { description: "$22.000" } }, multiple: { confirmLabel: "Agregar" }, quantity: { max: 9 } };
-const HOURS: ChatQuestion = { options: ["9:00 a. m.", "10:30 a. m.", "4:00 p. m."], otherPlaceholder: "Escribe otra hora" };
+export const BARBERS: ChatQuestion = { title: "¿Con quién quieres la cita?", options: ["Mateo", "Daniela", "Camilo"], details: { Mateo: { description: "Fade y diseños" }, Daniela: { description: "Barba y afeitado" }, Camilo: { description: "Corte clásico" } } };
+export const SERVICES: ChatQuestion = { title: "¿Qué te vas a hacer?", hint: "Puedes elegir varios.", options: ["Corte clásico", "Arreglo de barba", "Diseño de cejas"], details: { "Corte clásico": { description: "30 min · $35.000" }, "Arreglo de barba": { description: "30 min · $30.000" }, "Diseño de cejas": { description: "15 min · $12.000" } }, multiple: { confirmLabel: "Continuar" } };
+export const PRODUCTS: ChatQuestion = { title: "¿Qué productos agrego?", options: ["Cera mate", "Shampoo de barba", "Aceite para barba"], details: { "Cera mate": { description: "$18.000" }, "Shampoo de barba": { description: "$15.000" }, "Aceite para barba": { description: "$22.000" } }, multiple: { confirmLabel: "Agregar" }, quantity: { max: 9 } };
+export const HOURS: ChatQuestion = { options: ["9:00 a. m.", "10:30 a. m.", "4:00 p. m."], otherPlaceholder: "Escribe otra hora" };
 
 function Question({ question, active = true, answered }: { question: ChatQuestion; active?: boolean; answered?: string }) {
   const [answer, setAnswer] = React.useState<string | undefined>(answered);
@@ -341,7 +341,7 @@ export const chatQuestionCardVisual: DocVisual = {
 
 /* ── ChatActionCard ────────────────────────────────────────────────────────────────────── */
 
-const MOVE: ChatAction = {
+export const MOVE: ChatAction = {
   id: "move",
   kind: "moveAppointment",
   title: "Mover la cita",
@@ -445,7 +445,7 @@ export const chatActionCardVisual: DocVisual = {
 
 /* ── ChatPanel ─────────────────────────────────────────────────────────────────────────── */
 
-function Panel({ title, subtitle, initialOpen = true, chat = BARBER_CHAT }: { title?: string; subtitle?: string; initialOpen?: boolean; chat?: Partial<ChatContextValue> }) {
+export function Panel({ title, subtitle, initialOpen = true, chat = BARBER_CHAT }: { title?: string; subtitle?: string; initialOpen?: boolean; chat?: Partial<ChatContextValue> }) {
   const [open, setOpen] = React.useState(initialOpen);
   return (
     <DocsChat value={chat}>
@@ -604,7 +604,7 @@ const VOICE_STATES: readonly { id: string; label: string; note: string; waves: C
   { id: "speaking", label: "Respondiendo", note: "Lee en voz alta (ondas de escucha con cada palabra) y vuelve a escuchar.", waves: "listening", live: true, line: "«Listo: viernes 4:30 p. m. con Camilo»" },
 ];
 
-function VoiceFrame({ waves, live, line, label }: { waves: ChatVoiceWavesState; live: boolean; line: string; label: string }) {
+export function VoiceFrame({ waves, live, line, label }: { waves: ChatVoiceWavesState; live: boolean; line: string; label: string }) {
   return (
     <div className="flex w-full max-w-sm flex-col items-center gap-3">
       <span className="inline-flex items-center gap-2 text-xs text-text-secondary">
@@ -643,6 +643,38 @@ function VoiceBackdrop({ appearance }: { appearance: "immersive" | "page" }) {
   );
 }
 
+const VOICE_SCRIPT: readonly { waves: ChatVoiceWavesState; live: boolean; label: string; line: string }[] = [
+  { waves: "listening", live: true, label: "Escuchando", line: "«Mueve la cita de Andrés al viernes por la tarde»" },
+  { waves: "thinking", live: false, label: "Pensando", line: "Clipper está pensando…" },
+  { waves: "listening", live: true, label: "Clipper está hablando", line: "«Listo: viernes 4:30 p. m. con Camilo»" },
+];
+const VOICE_STEP_MS = 1800;
+
+/** Una llamada simulada (sin micrófono ni voz real): lo dicho, la espera y la respuesta. */
+function VoiceScene() {
+  const [step, setStep] = React.useState(-1);
+  React.useEffect(() => {
+    if (step < 0 || step >= VOICE_SCRIPT.length) return;
+    const timer = window.setTimeout(() => setStep((value) => value + 1), VOICE_STEP_MS);
+    return () => window.clearTimeout(timer);
+  }, [step]);
+  const current = VOICE_SCRIPT[step];
+  const done = step >= VOICE_SCRIPT.length;
+  return (
+    <div className="relative flex w-full max-w-md flex-col items-center gap-4 overflow-hidden rounded-3xl border border-border/60 bg-background p-6 text-text-primary">
+      <div aria-hidden className="chat-dots pointer-events-none absolute inset-0" />
+      <div className="relative flex w-full flex-col items-center gap-4" aria-live="polite">
+        {current ? (
+          <VoiceFrame waves={current.waves} live={current.live} label={current.label} line={current.line} />
+        ) : (
+          <VoiceFrame waves="idle" live={false} label="En pausa" line={done ? "Cita movida: Andrés Gómez, viernes 4:30 p. m. con Camilo" : "Toca «Hablar» y pide un cambio de agenda"} />
+        )}
+        <Button size="sm" variant={done ? "outline" : "default"} disabled={Boolean(current)} onClick={() => setStep(0)}>{done ? "Otra vez" : "Hablar con Clipper"}</Button>
+      </div>
+    </div>
+  );
+}
+
 export const chatVoiceModeVisual: DocVisual = {
   variants: {
     title: "Apariencias",
@@ -672,6 +704,7 @@ export const chatVoiceModeVisual: DocVisual = {
     lead: "Lo que muestran el aviso y las ondas en cada momento. Se recorren solos.",
     items: VOICE_STATES.map((state) => ({ id: state.id, label: state.label, note: state.note, render: () => <VoiceFrame waves={state.waves} live={state.live} label={state.label} line={state.line} /> })),
   },
+  inAction: { lead: "Mover una cita hablando, desde la agenda: Clipper escucha, piensa y responde. Aquí se simula; en la app escucha el micrófono y responde en voz alta.", hint: "Pulsa «Hablar con Clipper»", render: () => <VoiceScene /> },
   keyboard: [
     { key: "Escape", does: "cierra el modo voz" },
     { key: "Tab", does: "recorre micrófono, Escribir, sugerencias y cerrar" },

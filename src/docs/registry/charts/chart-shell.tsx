@@ -1,4 +1,7 @@
+import * as React from "react";
+import { DetailDrawer } from "@/components/blocks";
 import { ChartShell, type EChartsOption } from "@/components/charts";
+import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { Progress } from "@/components/ui/progress";
 import { defineEntry, definePlayground } from "../types";
 import { ThemedChart } from "./themed";
@@ -23,6 +26,90 @@ function stateAttrs(state: string): string {
   if (state === "vacío") return " empty";
   if (state === "error") return `\n  error="${ERROR_MESSAGE}"`;
   return "";
+}
+
+interface BarberWeek {
+  name: string;
+  income: number;
+  visits: number;
+  top: readonly { service: string; count: number }[];
+}
+
+const BARBER_WEEK: readonly BarberWeek[] = [
+  { name: "Kevin", income: 1240000, visits: 31, top: [{ service: "Corte + barba", count: 14 }, { service: "Corte clásico", count: 11 }, { service: "Afeitado", count: 6 }] },
+  { name: "Brayan", income: 980000, visits: 27, top: [{ service: "Corte clásico", count: 15 }, { service: "Barba", count: 8 }, { service: "Cejas", count: 4 }] },
+  { name: "Jhon", income: 860000, visits: 25, top: [{ service: "Corte clásico", count: 10 }, { service: "Corte niño", count: 9 }, { service: "Barba", count: 6 }] },
+  { name: "Esteban", income: 720000, visits: 19, top: [{ service: "Corte + barba", count: 9 }, { service: "Diseño", count: 6 }, { service: "Barba", count: 4 }] },
+];
+
+const money = (value: number) => `$${value.toLocaleString("es-CO")}`;
+
+const weekOption: EChartsOption = {
+  tooltip: { trigger: "axis" },
+  xAxis: { type: "category", data: BARBER_WEEK.map((barber) => barber.name) },
+  yAxis: { type: "value" },
+  series: [{ name: "Ingresos", type: "bar", data: BARBER_WEEK.map((barber) => barber.income), barMaxWidth: 40, cursor: "pointer" }],
+};
+
+/** Métricas de la sede: tocar la barra de un barbero abre su semana en un cajón. */
+function IncomeByBarber() {
+  const [picked, setPicked] = React.useState<BarberWeek | null>(null);
+  return (
+    <div className="w-full max-w-xl">
+      <ThemedChart>
+        <ChartShell
+          option={weekOption}
+          height={240}
+          ariaLabel="Ingresos por barbero esta semana"
+          summary={
+            <ul>
+              {BARBER_WEEK.map((barber) => (
+                <li key={barber.name}>
+                  <button type="button" onClick={() => setPicked(barber)}>
+                    {barber.name}: {money(barber.income)}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          }
+          footer="Sede Chapinero · semana del 15 al 21 de dic · toca una barra para ver su detalle"
+          onChartReady={(chart) => {
+            chart.on("click", (params) => {
+              const barber = BARBER_WEEK[(params as { dataIndex?: number }).dataIndex ?? -1];
+              if (barber) setPicked(barber);
+            });
+          }}
+        />
+      </ThemedChart>
+      <DetailDrawer
+        open={picked !== null}
+        onClose={() => setPicked(null)}
+        title={picked ? `La semana de ${picked.name}` : undefined}
+        description="Sede Chapinero · 15 al 21 de dic"
+        hero={
+          picked
+            ? {
+                eyebrow: "Ingresos de la semana",
+                value: money(picked.income),
+                stats: [
+                  { label: "Citas cobradas", value: String(picked.visits) },
+                  { label: "Ticket promedio", value: money(Math.round(picked.income / picked.visits)) },
+                ],
+              }
+            : undefined
+        }
+        destination={{ label: "Ver en Nómina", onSelect: () => setPicked(null) }}
+      >
+        {picked && (
+          <ListItemGroup>
+            {picked.top.map((item) => (
+              <ListItem key={item.service} size="sm" title={item.service} description={`${item.count} citas`} />
+            ))}
+          </ListItemGroup>
+        )}
+      </DetailDrawer>
+    </div>
+  );
 }
 
 export const chartShellEntry = defineEntry({
@@ -175,5 +262,12 @@ export const chartShellEntry = defineEntry({
     ],
   },
   related: ["echart", "chart-card", "card"],
-  visual: chartShellVisual,
+  visual: {
+    ...chartShellVisual,
+    inAction: {
+      lead: "Métricas de la sede: los ingresos de la semana por barbero. Tocar una barra abre su semana en un cajón; la lista oculta hace lo mismo con lector de pantalla.",
+      hint: "Toca una barra",
+      render: () => <IncomeByBarber />,
+    },
+  },
 });

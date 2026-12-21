@@ -3,7 +3,7 @@ import { Download } from "@/icons/glyphs/Download";
 import { Pencil } from "@/icons/glyphs/Pencil";
 import { Trash2 } from "@/icons/glyphs/Trash2";
 import { RowActionsMenu, RowContextMenu, type RowAction } from "@/components/data-display";
-import { defineEntry } from "../types";
+import { defineEntry, definePlayground } from "../types";
 import { rowContextMenuVisual } from "./visuals/tableVisuals";
 
 const ACTIONS: readonly RowAction[] = [
@@ -35,6 +35,13 @@ function RowsDemo({ actionsFor = () => ACTIONS }: { actionsFor?: (name: string) 
 const closedRowActions = (name: string): readonly RowAction[] =>
   ACTIONS.map((action) => (action.id === "edit" && name === ROWS[0] ? { ...action, blockedReason: "Ya se cerró: duplícalo para cambiarlo." } : action));
 
+/** Las acciones del playground según los controles: con o sin la destructiva y con «Editar» bloqueada o no. */
+function playgroundActions(withDelete: boolean, blocked: boolean): readonly RowAction[] {
+  return ACTIONS.filter((action) => withDelete || action.id !== "delete").map((action) =>
+    action.id === "edit" && blocked ? { ...action, blockedReason: "Ya se cobró: no se edita." } : action
+  );
+}
+
 export const rowContextMenuEntry = defineEntry({
   id: "row-context-menu",
   name: "RowContextMenu",
@@ -45,6 +52,46 @@ export const rowContextMenuEntry = defineEntry({
   sourcePath: "src/components/data-display/RowContextMenu.tsx",
   status: "stable",
   tags: ["menú", "clic derecho", "contextual", "fila", "acciones"],
+  playground: definePlayground({
+    controls: {
+      rowLabel: { type: "text", label: "rowLabel", default: "Corte + barba · Andrés Rojas" },
+      withDelete: { type: "boolean", label: "Con acción destructiva", default: true },
+      blocked: { type: "boolean", label: "«Editar» bloqueada", default: false },
+    },
+    layout: "stretch",
+    render: ({ rowLabel, withDelete, blocked }) => {
+      const actions = playgroundActions(withDelete, blocked);
+      return (
+        <div className="mx-auto w-full max-w-md self-center">
+          <RowContextMenu rowLabel={rowLabel || undefined} actions={actions}>
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-3 hover:bg-surface-subtle">
+              <span className="truncate text-sm text-text-primary">{rowLabel || "Fila sin nombre"}</span>
+              <RowActionsMenu rowLabel={rowLabel || undefined} actions={actions} />
+            </div>
+          </RowContextMenu>
+          <p className="mt-2 text-center text-xs text-text-muted">Haz clic derecho en la fila.</p>
+        </div>
+      );
+    },
+    code: ({ rowLabel, withDelete, blocked }) => {
+      const lines = [
+        `  { id: "edit", label: "Editar", icon: <Pencil />${blocked ? ', blockedReason: "Ya se cobró: no se edita."' : ""} },`,
+        `  { id: "duplicate", label: "Duplicar", icon: <Copy /> },`,
+        `  { id: "export", label: "Exportar", icon: <Download /> },`,
+        ...(withDelete ? [`  { id: "delete", label: "Eliminar", icon: <Trash2 />, tone: "danger" },`] : []),
+      ];
+      return `const actions: RowAction[] = [
+${lines.join("\n")}
+];
+
+<RowContextMenu rowLabel="${rowLabel}" actions={actions}>
+  <div className="flex items-center justify-between">
+    ${rowLabel}
+    <RowActionsMenu rowLabel="${rowLabel}" actions={actions} />
+  </div>
+</RowContextMenu>`;
+    },
+  }),
   examples: [
     {
       id: "basic",

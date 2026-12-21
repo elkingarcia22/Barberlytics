@@ -1,8 +1,11 @@
 import { CutLine } from "@/components/atmosphere";
 import { Heading, Text } from "@/components/typography";
-import { defineEntry } from "../types";
+import { defineEntry, definePlayground } from "../types";
 import { Stage } from "./fixtures";
 import { cutLineVisual } from "./visuals/craftVisuals";
+
+const CUT_WIDTHS: Record<string, string> = { "Toda la sección": "max-w-none", "Columna de lectura": "max-w-sm" };
+const CUT_SPACES = ["my-4", "my-8", "my-section"] as const;
 
 export const cutLineEntry = defineEntry({
   id: "cut-line",
@@ -14,6 +17,27 @@ export const cutLineEntry = defineEntry({
   sourcePath: "src/components/atmosphere/CutLine.tsx",
   status: "stable",
   tags: ["barbería", "separador", "clip-path", "reveal"],
+  playground: definePlayground({
+    controls: {
+      width: { type: "select", label: "Ancho", options: Object.keys(CUT_WIDTHS), default: "Toda la sección" },
+      space: { type: "select", label: "Aire", options: [...CUT_SPACES], default: "my-8" },
+    },
+    layout: "stretch",
+    render: ({ width, space }) => (
+      <Stage>
+        <div className={`p-card ${CUT_WIDTHS[width] ?? ""}`}>
+          <Heading level={4}>01 · Quién eres aquí</Heading>
+          <CutLine key={`${width}-${space}`} className={space} />
+          <Heading level={4}>02 · El camino</Heading>
+        </div>
+      </Stage>
+    ),
+    code: ({ width, space }) => {
+      const column = CUT_WIDTHS[width] === "max-w-sm";
+      const line = `<CutLine className="${space}" />`;
+      return column ? `<div className="max-w-sm">\n  ${line}\n</div>` : line;
+    },
+  }),
   examples: [
     {
       id: "between-sections",

@@ -2,7 +2,7 @@ import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { GuidedTour, type TourStep } from "@/components/feedback-loop";
 import { guidedTourVisual } from "./visuals";
-import { defineEntry } from "../types";
+import { defineEntry, definePlayground } from "../types";
 
 const STEPS: TourStep[] = [
   { id: "hola", icon: "rocket", title: "Bienvenido al nuevo módulo", description: "Tres pasos para conocerlo. Puedes salir cuando quieras con Escape." },
@@ -36,6 +36,51 @@ function TourDemo() {
   );
 }
 
+const PLAYGROUND_STEPS: readonly TourStep[] = [
+  { id: "hola", icon: "rocket", title: "La agenda cambió", description: "Tres cosas nuevas en un minuto." },
+  { id: "barberos", icon: "filter", target: '[data-tour="pruebalo-barberos"]', title: "Filtra por barbero", description: "Kevin, Brayan o Jhon: la agenda recuerda tu elección." },
+  { id: "cobrar", icon: "cashRegister", target: '[data-tour="pruebalo-cobrar"]', title: "Cobra desde la cita", description: "Sin salir del calendario." },
+  { id: "crear", icon: "pointer", target: '[data-tour="pruebalo-crear"]', title: "Crea la siguiente", description: "Pulsa «Crear cita» cuando quieras." },
+];
+
+interface TourPlaygroundOptions {
+  steps: number;
+  withTargets: boolean;
+  advanceOnTargetClick: boolean;
+  next: string;
+  finish: string;
+}
+
+/** Los pasos que piden los controles: cuántos, si señalan y si el último avanza al tocarlo. */
+function playgroundSteps({ steps, withTargets, advanceOnTargetClick }: TourPlaygroundOptions): TourStep[] {
+  const chosen = PLAYGROUND_STEPS.slice(0, steps).map((step) => (withTargets ? { ...step } : { ...step, target: undefined }));
+  const last = chosen[chosen.length - 1];
+  if (advanceOnTargetClick && last?.target) chosen[chosen.length - 1] = { ...last, advanceOnTargetClick: true };
+  return chosen;
+}
+
+function TourPlayground(options: TourPlaygroundOptions) {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <div className="flex flex-col items-center gap-4">
+      <div className="flex flex-wrap justify-center gap-2">
+        <Button size="sm" variant="outline" data-tour="pruebalo-barberos">Kevin · Brayan · Jhon</Button>
+        <Button size="sm" variant="outline" data-tour="pruebalo-cobrar">Cobrar</Button>
+        <Button size="sm" data-tour="pruebalo-crear">Crear cita</Button>
+      </div>
+      <Button variant="secondary" onClick={() => setOpen(true)}>
+        Lanzar el recorrido
+      </Button>
+      <GuidedTour
+        steps={playgroundSteps(options)}
+        open={open}
+        onOpenChange={setOpen}
+        labels={{ ...(options.next ? { next: options.next } : {}), ...(options.finish ? { finish: options.finish } : {}) }}
+      />
+    </div>
+  );
+}
+
 export const guidedTourEntry = defineEntry({
   id: "guided-tour",
   name: "GuidedTour",
@@ -46,6 +91,30 @@ export const guidedTourEntry = defineEntry({
   sourcePath: "src/components/feedback-loop/GuidedTour.tsx",
   status: "beta",
   tags: ["onboarding", "coachmarks", "tour", "a11y"],
+  playground: definePlayground({
+    controls: {
+      steps: { type: "number", label: "Pasos", default: 3, min: 1, max: 4, step: 1 },
+      withTargets: { type: "boolean", label: "Señalan su objetivo", default: true },
+      advanceOnTargetClick: { type: "boolean", label: "El último avanza al tocarlo", default: false },
+      next: { type: "text", label: "labels.next", default: "Continuar" },
+      finish: { type: "text", label: "labels.finish", default: "Finalizar" },
+    },
+    render: (values) => <TourPlayground {...values} />,
+    code: (values) => {
+      const steps = playgroundSteps(values)
+        .map((step) => {
+          const extra = `${step.target ? `, target: '${step.target}'` : ""}${step.advanceOnTargetClick ? ", advanceOnTargetClick: true" : ""}`;
+          return `  { id: "${step.id}", icon: "${step.icon}", title: "${step.title}", description: "…"${extra} },`;
+        })
+        .join("\n");
+      const labels = [values.next !== "Continuar" && `next: "${values.next}"`, values.finish !== "Finalizar" && `finish: "${values.finish}"`].filter(Boolean);
+      return `const pasos: TourStep[] = [
+${steps}
+];
+
+<GuidedTour steps={pasos} open={open} onOpenChange={setOpen}${labels.length ? ` labels={{ ${labels.join(", ")} }}` : ""} />`;
+    },
+  }),
   examples: [
     {
       id: "basic",

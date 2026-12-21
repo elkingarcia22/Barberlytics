@@ -8,6 +8,7 @@ import { ThemaIcon } from "@/icons";
 import type { DocVisual } from "../../types";
 import { AgendaRows, BookingForm, HeroTitle, LoadingRow, MetricCard, MetricPair, RuleStage } from "./ruleScenes";
 import { bornWithAtmosphere, MOLDE_ENTRY, Pin, Swatch, useReplayKey } from "./shared";
+import { GrainAnatomy, GrainInAction, HairBurstAnatomy, HairCanvasInAction, HaloInAction, PoleRingInAction, VaporInAction, VignetteAnatomy, VignetteInAction } from "./backgroundScenes";
 
 /**
  * Las fichas de los fondos de la capa de atmósfera: cabello, ráfaga, grano, viñeta, halo, vapor y
@@ -58,6 +59,7 @@ export const hairCanvasVisual: DocVisual = {
       { id: "reduced", label: "Reducir movimiento", note: "No se monta: queda el fondo liso y el texto igual.", render: () => <Swatch><Over title="Cohorte 01" /></Swatch> },
     ],
   },
+  inAction: { lead: "La portada de la landing de Barberlytics: el cabello cae detrás del titular y el botón queda limpio delante.", render: () => <HairCanvasInAction /> },
   rules: [
     {
       title: "Detrás de titulares, no de formularios",
@@ -157,6 +159,16 @@ export const hairBurstVisual: DocVisual = {
     ],
   },
   inAction: { lead: "Confirmar una cita en la reserva en línea: las tijeras cortan la línea del header y cae el pelo.", hint: "Confirma la cita", render: () => <ConfirmScene /> },
+  anatomy: {
+    lead: "La línea del header que cortan las tijeras, el lienzo por donde cae el pelo y el logro dicho en texto. Se repite sola.",
+    render: () => <HairBurstAnatomy />,
+    marks: [
+      "La línea de corte: el borde del header, que se pasa en `cutY`. De ahí sale el pelo.",
+      "El lienzo, `absolute inset-0`, aria-hidden y sin puntero: el pelo cae por encima del contenido.",
+      "El logro, en texto real: la ráfaga solo lo acompaña.",
+      "Lo de debajo se sigue tocando: el lienzo no intercepta el puntero.",
+    ],
+  },
   rules: [
     {
       title: "Solo para un logro de verdad",
@@ -194,6 +206,16 @@ export const grainVisual: DocVisual = {
       { id: "soft", label: "Más suave", note: "className=\"opacity-30\" para una sección.", code: '<Grain className="opacity-30" />', render: () => <Swatch><Halo x="80%" y="10%" size="20rem 12rem" strength={0.2} /><Grain className="opacity-30" /><Over title="Grano al 30 %" /></Swatch> },
     ],
   },
+  anatomy: {
+    lead: "El grano es una capa de ruido en `soft-light`: se nota donde hay luz y desaparece en lo plano.",
+    render: () => <GrainAnatomy />,
+    marks: [
+      "Sobre la luz del halo: ahí el ruido se mezcla y se lee como material.",
+      "En el fondo plano casi no se ve: sin luz, el grano sobra.",
+      "El contenido, `relative`, queda por delante y sin textura.",
+    ],
+  },
+  inAction: { lead: "El acceso a la app: halo y grano en la página; la tarjeta del formulario queda limpia encima.", render: () => <GrainInAction /> },
   rules: [
     {
       title: "El grano es del fondo, no de la tarjeta",
@@ -223,6 +245,16 @@ export const vignetteVisual: DocVisual = {
       { id: "landing", label: "Con halo y grano", note: "Las tres juntas son el fondo de una landing.", code: "<Halo … />\n<Grain />\n<Vignette />", render: () => <Swatch><Halo x="50%" y="10%" size="20rem 12rem" strength={0.18} /><Grain /><Vignette /><Over title="Fondo de landing" /></Swatch> },
     ],
   },
+  anatomy: {
+    lead: "Un gradiente radial: transparente en el centro y más oscuro hacia los bordes. En claro, un velo del primario.",
+    render: () => <VignetteAnatomy />,
+    marks: [
+      "Los bordes y las esquinas, que se hunden: sombra en oscuro, velo del primario en claro.",
+      "El centro, limpio hasta la mitad del radio: ahí va el titular.",
+      "El contenido, `relative`, por delante de la viñeta.",
+    ],
+  },
+  inAction: { lead: "La portada de la landing con su fondo completo: halo, grano y una sola viñeta. Cambia el modo para ver el velo en claro.", render: () => <VignetteInAction /> },
   rules: [
     {
       title: "Fuera del shell de producto",
@@ -269,6 +301,7 @@ export const haloVisual: DocVisual = {
     ),
     marks: ["El centro: `x` y `y` sobre el contenedor relative.", "La elipse: `size`, «ancho alto», se funde en el fondo.", "La fuerza: `strength`, la opacidad del primario en el centro (menos de 0.25)."],
   },
+  inAction: { lead: "La portada de la reserva en línea de una barbería: un halo suave ilumina el nombre y el botón de reservar.", render: () => <HaloInAction /> },
   rules: [
     {
       title: "Fuerza baja",
@@ -314,6 +347,7 @@ export const poleRingVisual: DocVisual = {
     ),
     marks: ["Los ticks del primario al 28 %, girando con transform.", "El centrado vive en el contenedor: el giro pisaría cualquier otro transform.", "El padre `relative overflow-hidden` recorta lo que sobra."],
   },
+  inAction: { lead: "El cierre de la landing: el halo sube desde abajo y la rueda gira despacio detrás del llamado a entrar.", render: () => <PoleRingInAction /> },
   rules: [
     {
       title: "No es un spinner",
@@ -371,6 +405,7 @@ export const vaporVisual: DocVisual = {
       "El contenido, con sus colores de siempre: el vidrio se aplica solo.",
     ],
   },
+  inAction: { lead: "La cabecera del módulo de Clientes: el vapor sube por la derecha y la lista de debajo va limpia.", hint: "Pasa el cursor por la cabecera", render: () => <VaporInAction /> },
   rules: [
     {
       title: "Nunca detrás de tablas",

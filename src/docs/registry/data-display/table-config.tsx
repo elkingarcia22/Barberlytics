@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { defineEntry } from "../types";
+import { defineEntry, definePlayground } from "../types";
 import { tableConfigVisual } from "./visuals/tableVisuals";
 
 interface Person {
@@ -158,6 +158,81 @@ function BleedDemo() {
   );
 }
 
+interface Visit {
+  id: number;
+  client: string;
+  barber: string;
+  service: string;
+  total: number;
+}
+
+const VISITS: Visit[] = [
+  { id: 1, client: "Andrés Rojas", barber: "Kevin", service: "Corte + barba", total: 45000 },
+  { id: 2, client: "Camilo Duarte", barber: "Brayan", service: "Corte", total: 30000 },
+  { id: 3, client: "Felipe Arango", barber: "Kevin", service: "Afeitado clásico", total: 28000 },
+  { id: 4, client: "Mateo Salazar", barber: "Jhon", service: "Corte + cejas", total: 35000 },
+  { id: 5, client: "Julián Pardo", barber: "Brayan", service: "Barba", total: 20000 },
+];
+
+const VISIT_COLUMNS: TableColumnSpec[] = [
+  { id: "client", label: "Cliente" },
+  { id: "barber", label: "Barbero" },
+  { id: "service", label: "Servicio" },
+  { id: "total", label: "Total", hiddenByDefault: true },
+];
+
+const VISIT_CELLS: TableColumnCells<Visit> = {
+  client: { head: "Cliente", cell: (row) => row.client, cellClassName: "font-medium" },
+  barber: { head: "Barbero", cell: (row) => row.barber },
+  service: { head: "Servicio", cell: (row) => row.service, cellClassName: "text-text-secondary" },
+  total: { head: "Total", headClassName: "text-right", cell: (row) => `$${row.total.toLocaleString("es-CO")}`, cellClassName: "text-right tabular-nums" },
+};
+
+interface ConfigPlaygroundProps {
+  noun: string;
+  defaultMode: "lazy" | "paged";
+  showRowsMode: boolean;
+  showActionsPlacement: boolean;
+  showRowControl: boolean;
+}
+
+function ConfigPlayground({ noun, defaultMode, showRowsMode, showActionsPlacement, showRowControl }: ConfigPlaygroundProps) {
+  const config = useTableConfig(`docs-pruebalo-tabla-${defaultMode}`, VISIT_COLUMNS, { defaultMode });
+  const drag = useColumnDrag({ axis: "x", onReorder: config.moveColumn });
+  return (
+    <div className="w-full max-w-xl space-y-3">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-[12px] text-muted-foreground">
+          {VISITS.length} {noun} · {config.isLazy ? "al bajar" : "por páginas"}
+        </p>
+        <TableConfigButton
+          config={config}
+          noun={noun}
+          showRowsMode={showRowsMode}
+          showActionsPlacement={showActionsPlacement}
+          showRowControl={showRowControl}
+        />
+      </div>
+      <div className="overflow-x-auto rounded-lg border border-border/60">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <ConfigurableHeaderCells config={config} drag={drag} cells={VISIT_CELLS} />
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {VISITS.map((visit) => (
+              <TableRow key={visit.id}>
+                <ConfigurableRowCells config={config} cells={VISIT_CELLS} row={visit} />
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    </div>
+  );
+}
+
 export const tableConfigEntry = defineEntry({
   id: "table-config",
   name: "Tabla configurable",
@@ -168,6 +243,54 @@ export const tableConfigEntry = defineEntry({
   sourcePath: "src/components/data-display/table-config/",
   status: "stable",
   tags: ["hooks", "popover", "drag-and-drop", "localStorage"],
+  playground: definePlayground({
+    controls: {
+      noun: { type: "text", label: "noun", default: "visitas" },
+      defaultMode: { type: "select", label: "Modo de fábrica", options: ["lazy", "paged"], default: "lazy" },
+      showRowsMode: { type: "boolean", label: "showRowsMode", default: true },
+      showActionsPlacement: { type: "boolean", label: "showActionsPlacement", default: true },
+      showRowControl: { type: "boolean", label: "showRowControl", default: true },
+    },
+    layout: "stretch",
+    render: ({ noun, defaultMode, showRowsMode, showActionsPlacement, showRowControl }) => (
+      <div className="flex w-full justify-center">
+        <ConfigPlayground
+          key={defaultMode}
+          noun={noun || "registros"}
+          defaultMode={defaultMode as "lazy" | "paged"}
+          showRowsMode={showRowsMode}
+          showActionsPlacement={showActionsPlacement}
+          showRowControl={showRowControl}
+        />
+      </div>
+    ),
+    code: ({ noun, defaultMode, showRowsMode, showActionsPlacement, showRowControl }) => {
+      const flags = [
+        !showRowsMode && "showRowsMode={false}",
+        !showActionsPlacement && "showActionsPlacement={false}",
+        !showRowControl && "showRowControl={false}",
+      ].filter(Boolean);
+      return `const config = useTableConfig("visitas", COLUMNS${defaultMode !== "lazy" ? `, { defaultMode: "${defaultMode}" }` : ""});
+const drag = useColumnDrag({ axis: "x", onReorder: config.moveColumn });
+
+<TableConfigButton config={config} noun="${noun}"${flags.length ? ` ${flags.join(" ")}` : ""} />
+
+<Table>
+  <TableHeader>
+    <TableRow>
+      <ConfigurableHeaderCells config={config} drag={drag} cells={CELLS} />
+    </TableRow>
+  </TableHeader>
+  <TableBody>
+    {visits.map((visit) => (
+      <TableRow key={visit.id}>
+        <ConfigurableRowCells config={config} cells={CELLS} row={visit} />
+      </TableRow>
+    ))}
+  </TableBody>
+</Table>`;
+    },
+  }),
   examples: [
     {
       id: "complete",

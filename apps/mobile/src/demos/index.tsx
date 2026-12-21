@@ -1,7 +1,7 @@
 import * as React from "react";
 import { View } from "react-native";
 
-import { useActionSheet, confirm } from "~/vaho/overlays";
+import { Menu, useActionSheet, confirm } from "~/vaho/overlays";
 import { Button, Spinner } from "~/vaho/primitives";
 import { Heading, Text } from "~/vaho/typography";
 import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
@@ -378,6 +378,38 @@ function ThemaTabsDemo() {
   );
 }
 
+function MenuDemo() {
+  const [last, setLast] = React.useState("—");
+  const [reminders, setReminders] = React.useState(true);
+  return (
+    <Card>
+      <View className="flex-row items-center gap-3">
+        <Avatar name="Andrés Gómez" />
+        <View className="flex-1 gap-0.5">
+          <Text weight="semibold">Andrés Gómez</Text>
+          <Text variant="caption">Corte y barba · 10:30</Text>
+        </View>
+        <Menu
+          accessibilityLabel="Acciones de la cita"
+          title="Cita de Andrés"
+          onSelect={(id) => {
+            if (id === "recordatorios") setReminders((on) => !on);
+            setLast(id);
+          }}
+          items={[
+            { id: "reagendar", label: "Reagendar" },
+            { id: "cobrar", label: "Cobrar" },
+            { id: "enviar", label: "Enviar", children: [{ id: "sms", label: "Recordatorio por SMS" }, { id: "correo", label: "Recibo por correo" }] },
+            { id: "recordatorios", label: "Recordatorios", checked: reminders },
+            { id: "cancelar", label: "Cancelar la cita", destructive: true },
+          ]}
+        />
+      </View>
+      <Text variant="muted">Elegido: {last}</Text>
+    </Card>
+  );
+}
+
 export const DEMOS: Readonly<Record<string, { title: string; Demo: () => React.ReactElement }>> = {
   button: { title: "Button", Demo: ButtonDemo },
   text: { title: "Text", Demo: TextDemo },
@@ -404,4 +436,5 @@ export const DEMOS: Readonly<Record<string, { title: string; Demo: () => React.R
   "segmented-control": { title: "Control segmentado", Demo: SegmentedDemo },
   "thema-tabs": { title: "ThemaTabs", Demo: ThemaTabsDemo },
   tabs: { title: "Tabs", Demo: ThemaTabsDemo },
+  "dropdown-menu": { title: "Menú", Demo: MenuDemo },
 };

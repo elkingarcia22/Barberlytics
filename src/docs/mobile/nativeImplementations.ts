@@ -177,6 +177,19 @@ export const NATIVE_IMPLEMENTATIONS: Readonly<Record<string, NativeImplementatio
     demo: true,
     notes: "En el teléfono no hay pieza aparte: es ThemaTabs. `orientation=\"vertical\"` no existe.",
   },
+  "dropdown-menu": {
+    importPath: 'import { Menu } from "~/vaho/overlays"',
+    sourcePath: "apps/mobile/src/vaho/overlays/Menu.tsx",
+    status: "beta",
+    demo: true,
+    notes: "iOS: el menú del sistema anclado al «⋯» (`Menu.ios.tsx`). Android y web: el mismo «⋯» abre la hoja de acciones; un submenú abre una segunda hoja. Sin atajos ni `align`/`side`.",
+  },
+  popover: {
+    importPath: 'import { sheetScreenOptions } from "~/vaho/overlays"',
+    sourcePath: "apps/mobile/src/vaho/overlays/sheet.ts",
+    status: "beta",
+    notes: "En el teléfono no hay globo (Apple lo pide así): el contenido va en una ruta con `sheetScreenOptions({ detents: [\"fitToContents\"] })` y un título. El globo anclado queda para iPad.",
+  },
   spinner: {
     importPath: 'import { Spinner } from "~/vaho/primitives"',
     sourcePath: "apps/mobile/src/vaho/primitives/Spinner.tsx",

@@ -1,0 +1,65 @@
+/* Voz y tono: el movimiento de la página. Cada animación enseña algo: el texto malo se tacha, el
+   bueno se escribe, una palabra que no va se voltea a la que sí. Con «reducir movimiento», todo
+   queda en su estado final. */
+
+/* El tachón que cruza el texto que no va. Es un fondo de 2 px que crece de izquierda a derecha;
+   con box-decoration-break se repite en cada línea cuando el texto se parte. */
+.voice-strike {
+  background-image: linear-gradient(hsl(var(--destructive)), hsl(var(--destructive)));
+  background-repeat: no-repeat;
+  background-position: 0 58%;
+  background-size: 0% 2px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  animation: voice-strike 520ms cubic-bezier(0.65, 0, 0.35, 1) forwards;
+  animation-delay: var(--strike-delay, 0ms);
+}
+@keyframes voice-strike {
+  to { background-size: 100% 2px; }
+}
+
+/* El texto que se apaga cuando ya se tachó. */
+.voice-fade {
+  animation: voice-fade 600ms ease both;
+  animation-delay: var(--fade-delay, 0ms);
+}
+@keyframes voice-fade {
+  to { opacity: 0.45; }
+}
+
+/* Una palabra que se voltea a la que sí va. */
+.voice-flip {
+  display: inline-block;
+  animation: voice-flip 520ms cubic-bezier(0.34, 1.4, 0.5, 1) both;
+}
+@keyframes voice-flip {
+  0% { transform: rotateX(90deg); opacity: 0; }
+  100% { transform: rotateX(0); opacity: 1; }
+}
+
+/* Las barras de una perilla crecen desde la izquierda. */
+.voice-knob {
+  transform-origin: left;
+  transition: transform 600ms cubic-bezier(0.16, 1, 0.3, 1), background-color 300ms ease;
+}
+
+/* El subrayado de lo que el probador encontró. */
+.voice-mark {
+  border-radius: 0.3em;
+  padding: 0 0.1em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: background-color 200ms ease, box-shadow 200ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voice-strike,
+  .voice-fade,
+  .voice-flip {
+    animation-duration: 1ms;
+    animation-delay: 0ms;
+  }
+  .voice-knob {
+    transition: none;
+  }
+}

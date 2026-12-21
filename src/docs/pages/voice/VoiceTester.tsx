@@ -1,29 +1,47 @@
 import * as React from "react";
+import { ProgressRing } from "@/components/data-display";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { ThemaIcon } from "@/icons";
 import { cn } from "@/lib/utils";
+import { Marked } from "./Marked";
 import { MOMENTS, reviewText } from "./voiceData";
+import "../dos/dos.css";
 
 const ANY = "cualquiera";
+/** Cuánto baja la nota cada hallazgo: un error pesa el doble que un aviso. */
+const PENALTY = { error: 34, aviso: 17 } as const;
+
+/** De 0 a 100: cuánto suena a Barberlytics. */
+const scoreOf = (findings: ReturnType<typeof reviewText>) => Math.max(0, 100 - findings.reduce((total, finding) => total + PENALTY[finding.level], 0));
 
 /**
- * Se escribe un texto, se dice dónde va y se ve qué reglas rompe. Es la misma revisión que hace
- * `revisar_texto` en el MCP y `palabra-vetada` en `npm run check`.
+ * Se escribe un texto, se dice dónde va y se ve qué reglas rompe, subrayado en el propio texto. Es
+ * la misma revisión que hace `revisar_texto` en el MCP y `palabra-vetada` en `npm run check`.
  */
 export function VoiceTester() {
   const [moment, setMoment] = React.useState("error");
   const info = MOMENTS.find((item) => item.id === moment);
   const [text, setText] = React.useState(info?.before ?? "");
+  const [hovered, setHovered] = React.useState<number | null>(null);
   const findings = React.useMemo(() => reviewText(text, { moment: moment === ANY ? undefined : moment }), [text, moment]);
-  const clean = text.trim() !== "" && findings.length === 0;
+  const empty = text.trim() === "";
+  const score = empty ? 0 : scoreOf(findings);
+  const color = score === 100 ? "success" : findings.some((finding) => finding.level === "error") ? "destructive" : "warning";
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
       <div className="flex min-w-0 flex-col gap-3">
-        <Select value={moment} onValueChange={setMoment}>
-          <SelectTrigger aria-label="Dónde va el texto" className="w-full sm:w-64">
+        <Select
+          value={moment}
+          onValueChange={(value) => {
+            setMoment(value);
+            const next = MOMENTS.find((item) => item.id === value);
+            if (next) setText(next.before);
+          }}
+        >
+          <SelectTrigger aria-label="Dónde va el texto" className="w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -35,38 +53,54 @@ export function VoiceTester() {
             ))}
           </SelectContent>
         </Select>
-        <Textarea value={text} onChange={(event) => setText(event.target.value)} rows={5} aria-label="Texto para revisar" placeholder="Escribe el texto tal como lo leerá la persona" />
+        <Textarea value={text} onChange={(event) => setText(event.target.value)} rows={4} aria-label="Texto para revisar" placeholder="Escribe el texto tal como lo leerá la persona" />
         {info && (
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" size="sm" onClick={() => setText(info.before)}>
-              Ver cómo no va
+          <div className="flex flex-wrap gap-1">
+            <Button variant="ghost" size="sm" onClick={() => setText(info.before)}>
+              <ThemaIcon name="close" size="xs" tone="negative" /> Cómo no va
             </Button>
-            <Button variant="outline" size="sm" onClick={() => setText(info.after)}>
-              Ver cómo sí va
+            <Button variant="ghost" size="sm" onClick={() => setText(info.after)}>
+              <ThemaIcon name="check" size="xs" tone="positive" /> Cómo sí va
             </Button>
           </div>
         )}
+        <div className="min-h-[5.5rem] rounded-2xl border border-border/60 bg-card px-4 py-3.5">
+          <p className="mb-1.5 text-xs font-medium text-text-muted">Así lo lee el revisor</p>
+          <p className="whitespace-pre-wrap text-base leading-relaxed text-text-primary">
+            {empty ? <span className="text-text-muted">…</span> : <Marked text={text} findings={findings} active={hovered} onHover={setHovered} />}
+          </p>
+        </div>
       </div>
 
-      <div className="flex min-w-0 flex-col gap-3" aria-live="polite">
-        <p className={cn("font-heading text-2xl font-bold", clean ? "text-success" : "text-text-primary")}>
-          {text.trim() === "" ? "Escribe algo para revisarlo" : clean ? "Suena a Barberlytics" : `${findings.length} ${findings.length === 1 ? "cosa por cambiar" : "cosas por cambiar"}`}
-        </p>
+      <div className="flex min-w-0 flex-col gap-4" aria-live="polite">
+        <div className="flex items-center gap-4">
+          <ProgressRing value={score} max={100} size="lg" color={color}>
+            <span className={cn("font-heading text-base font-bold tabular-nums", score === 100 ? "text-success" : "text-text-primary")}>{empty ? "—" : score}</span>
+          </ProgressRing>
+          <div key={`${findings.length}-${empty}`} className="dos-rise min-w-0">
+            <p className="font-heading text-2xl font-bold text-text-primary">
+              {empty ? "Escribe algo" : score === 100 ? "Suena a Barberlytics" : `${findings.length} ${findings.length === 1 ? "cosa por cambiar" : "cosas por cambiar"}`}
+            </p>
+            <p className="text-sm text-text-secondary">{empty ? "El revisor mira mientras escribes." : score === 100 ? "Ninguna regla rota." : "Pasa sobre cada una para ver dónde está."}</p>
+          </div>
+        </div>
         {findings.length > 0 && (
-          <ul className="flex flex-col gap-1.5">
+          <ul className="flex flex-col gap-1.5" onPointerLeave={() => setHovered(null)}>
             {findings.map((finding, index) => (
-              <li key={`${finding.rule}-${finding.at}-${index}`} className="flex items-start gap-2.5 rounded-2xl bg-surface-subtle px-4 py-3">
+              <li
+                key={`${finding.rule}-${finding.at}-${index}`}
+                onPointerEnter={() => setHovered(index)}
+                style={{ "--i": index } as React.CSSProperties}
+                className={cn("dos-rise flex items-start gap-2.5 rounded-2xl px-4 py-3 transition-colors", hovered === index ? "bg-primary/10" : "bg-surface-subtle")}
+              >
                 <ThemaIcon name={finding.level === "error" ? "error" : "warning"} size="sm" tone={finding.level === "error" ? "negative" : "warning"} className="mt-0.5 shrink-0" />
-                <span className="min-w-0 text-sm leading-relaxed text-text-primary">
-                  <span className="font-mono text-xs text-text-muted">{finding.rule} · </span>
-                  {finding.message}
-                </span>
+                <span className="min-w-0 text-sm leading-relaxed text-text-primary">{finding.message}</span>
               </li>
             ))}
           </ul>
         )}
         {info && (
-          <p className="text-sm leading-relaxed text-text-secondary">
+          <p className="rounded-2xl border border-dashed border-border px-4 py-3 text-sm leading-relaxed text-text-secondary">
             <span className="font-semibold text-text-primary">En «{info.name}»: </span>
             {info.formula}
           </p>

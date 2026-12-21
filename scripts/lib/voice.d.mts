@@ -3,6 +3,8 @@ export interface VoiceTrait {
   name: string;
   is: string;
   isNot: string;
+  /** El rasgo en un texto: cómo no va, cómo sí y por qué. */
+  example: { before: string; after: string; why: string };
 }
 
 export interface VoiceMoment {
@@ -22,6 +24,9 @@ export interface VoiceRule {
   id: string;
   title: string;
   body: string;
+  /** Un texto que la rompe y cómo queda bien. */
+  bad: string;
+  good: string;
 }
 
 export interface VoiceTerm {
@@ -42,6 +47,8 @@ export interface VoiceFinding {
   message: string;
   /** Posición en el texto donde empieza lo encontrado. */
   at: number;
+  /** Cuántos caracteres ocupa lo encontrado; 0 cuando la regla es de todo el texto. */
+  length: number;
   level: "error" | "aviso";
 }
 

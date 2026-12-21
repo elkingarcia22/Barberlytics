@@ -15,6 +15,11 @@ Prueba rápida: ¿Lo diría así un buen administrador de barbería, de pie junt
 | Siempre un paso adelante | Cada aviso termina en lo siguiente que conviene hacer. Los logros se celebran con la cifra que los prueba. | Motivación de póster («¡Eres increíble!»), presión ni culpa («Estás perdiendo clientes»). |
 | Breve, que hay gente en la silla | Una idea por frase, el verbo primero, lo importante al principio. Se lee entre corte y corte. | Seco ni robótico: «Creado» no es una frase. |
 
+- **Del oficio.** Antes: «Optimiza la conversión de tu embudo de reservas.» → Después: «Llena los huecos del sábado con quien no vuelve hace un mes.» (Habla de sillas, huecos y clientes; no de embudos.)
+- **Claro como una cuenta.** Antes: «¡Tus ingresos van geniales!» → Después: «Esta semana entraron $ 2.340.000, 8 % más que la anterior.» (La cifra exacta y contra qué se compara.)
+- **Siempre un paso adelante.** Antes: «Tienes 12 clientes inactivos.» → Después: «12 clientes no vuelven hace 45 días. ¿Les preparo un mensaje?» (Termina en lo siguiente que conviene hacer.)
+- **Breve, que hay gente en la silla.** Antes: «Se ha procedido a registrar de manera correcta la información de la cita en el sistema.» → Después: «Cita de Carlos guardada.» (Una idea, el verbo primero.)
+
 ## Tono por momento
 
 Calidez, energía y detalle, de 1 a 3.
@@ -35,16 +40,16 @@ Calidez, energía y detalle, de 1 a 3.
 
 ## Gramática
 
-1. **Tú, siempre.** Con dueños, barberos y clientes. Nunca «usted», «vos» ni voseo.
-2. **Quién habla.** La plataforma dice «nosotros» solo para asumir un fallo («No pudimos guardar»). Clipper dice «yo». En la reserva, el «nosotros» es la barbería («Te esperamos»).
-3. **Género.** A quien lee no se le marca género: «Hola, Andrés» o «Te damos la bienvenida», no «Bienvenido». A un tercero se le nombra: «Llama a Carlos», no «Llámalo». Los roles en etiquetas van en genérico: «Barberos», «Clientes». Nada de @, x, e ni barras.
-4. **Cifras y dinero.** Siempre con `formatNumber` del idioma activo (`style: "currency"` para dinero): «$ 45.000», sin decimales en COP; «58 %» con espacio. Los números van en cifra, también del 1 al 9: «3 citas».
-5. **Fechas y horas.** Con `formatDate` y `formatRelativeTime`. Relativo hasta 6 días («mañana», «el jueves»), fecha corta desde ahí («23 dic»). Días y meses en minúscula; hora en 12 h con «a. m.» y «p. m.».
-6. **Botones.** Verbo en infinitivo y objeto, 24 caracteres como máximo: «Agendar cita». En una confirmación el botón repite el verbo de la pregunta («Borrar nota»), nunca «Sí», «Aceptar» ni «OK».
-7. **Mayúsculas y puntos.** Mayúscula solo al inicio («Promedio por visita»). Sin punto final en títulos, botones ni etiquetas; con punto en las frases de ayuda.
-8. **Exclamaciones.** Solo en logros y en la reserva del cliente. Una por mensaje.
-9. **Longitud.** Una idea por frase y 25 palabras como máximo. Título de aviso: 40 caracteres. Descripción: una frase, dos como mucho.
-10. **Emojis.** No en la interfaz. En los mensajes de la barbería a sus clientes los decide la barbería en su plantilla, y nunca en SMS.
+1. **Tú, siempre.** Con dueños, barberos y clientes. Nunca «usted», «vos» ni voseo. No: «Ingrese su celular». Sí: «Escribe tu celular».
+2. **Quién habla.** La plataforma dice «nosotros» solo para asumir un fallo («No pudimos guardar»). Clipper dice «yo». En la reserva, el «nosotros» es la barbería («Te esperamos»). No: «El sistema no pudo guardar la información». Sí: «No pudimos guardar la cita».
+3. **Género.** A quien lee no se le marca género: «Hola, Andrés» o «Te damos la bienvenida», no «Bienvenido». A un tercero se le nombra: «Llama a Carlos», no «Llámalo». Los roles en etiquetas van en genérico: «Barberos», «Clientes». Nada de @, x, e ni barras. No: «Bienvenido. Llámalo hoy». Sí: «Hola, Andrés. Llama a Carlos hoy».
+4. **Cifras y dinero.** Siempre con `formatNumber` del idioma activo (`style: "currency"` para dinero): «$ 45.000», sin decimales en COP; «58 %» con espacio. Los números van en cifra, también del 1 al 9: «3 citas». No: «$45000.00». Sí: «$ 45.000».
+5. **Fechas y horas.** Con `formatDate` y `formatRelativeTime`. Relativo hasta 6 días («mañana», «el jueves»), fecha corta desde ahí («23 dic»). Días y meses en minúscula; hora en 12 h con «a. m.» y «p. m.». No: «Jueves, 23 De Diciembre 15:30». Sí: «El jueves a las 3:30 p. m.».
+6. **Botones.** Verbo en infinitivo y objeto, 24 caracteres como máximo: «Agendar cita». En una confirmación el botón repite el verbo de la pregunta («Borrar nota»), nunca «Sí», «Aceptar» ni «OK». No: «Aceptar». Sí: «Borrar nota».
+7. **Mayúsculas y puntos.** Mayúscula solo al inicio («Promedio por visita»). Sin punto final en títulos, botones ni etiquetas; con punto en las frases de ayuda. No: «Promedio Por Visita.». Sí: «Promedio por visita».
+8. **Exclamaciones.** Solo en logros y en la reserva del cliente. Una por mensaje. No: «¡¡Cita agendada!!». Sí: «Cita de Carlos agendada».
+9. **Longitud.** Una idea por frase y 25 palabras como máximo. Título de aviso: 40 caracteres. Descripción: una frase, dos como mucho. No: «Para que el cliente reciba el recordatorio antes de la cita es necesario que confirmes su número de celular en la ficha y que actives los recordatorios en la configuración.». Sí: «Confirma el celular de Carlos. Así le llega el recordatorio.».
+10. **Emojis.** No en la interfaz. En los mensajes de la barbería a sus clientes los decide la barbería en su plantilla, y nunca en SMS. No: «Cita confirmada ✅🔥». Sí: «Cita confirmada».
 
 ## Vocabulario
 
@@ -86,16 +91,16 @@ Rasgos (lo que es / lo que no es):
 - Breve, que hay gente en la silla: Una idea por frase, el verbo primero, lo importante al principio. Se lee entre corte y corte. No es: Seco ni robótico: «Creado» no es una frase.
 
 Gramática:
-1. Tú, siempre. Con dueños, barberos y clientes. Nunca «usted», «vos» ni voseo.
-2. Quién habla. La plataforma dice «nosotros» solo para asumir un fallo («No pudimos guardar»). Clipper dice «yo». En la reserva, el «nosotros» es la barbería («Te esperamos»).
-3. Género. A quien lee no se le marca género: «Hola, Andrés» o «Te damos la bienvenida», no «Bienvenido». A un tercero se le nombra: «Llama a Carlos», no «Llámalo». Los roles en etiquetas van en genérico: «Barberos», «Clientes». Nada de @, x, e ni barras.
-4. Cifras y dinero. Siempre con `formatNumber` del idioma activo (`style: "currency"` para dinero): «$ 45.000», sin decimales en COP; «58 %» con espacio. Los números van en cifra, también del 1 al 9: «3 citas».
-5. Fechas y horas. Con `formatDate` y `formatRelativeTime`. Relativo hasta 6 días («mañana», «el jueves»), fecha corta desde ahí («23 dic»). Días y meses en minúscula; hora en 12 h con «a. m.» y «p. m.».
-6. Botones. Verbo en infinitivo y objeto, 24 caracteres como máximo: «Agendar cita». En una confirmación el botón repite el verbo de la pregunta («Borrar nota»), nunca «Sí», «Aceptar» ni «OK».
-7. Mayúsculas y puntos. Mayúscula solo al inicio («Promedio por visita»). Sin punto final en títulos, botones ni etiquetas; con punto en las frases de ayuda.
-8. Exclamaciones. Solo en logros y en la reserva del cliente. Una por mensaje.
-9. Longitud. Una idea por frase y 25 palabras como máximo. Título de aviso: 40 caracteres. Descripción: una frase, dos como mucho.
-10. Emojis. No en la interfaz. En los mensajes de la barbería a sus clientes los decide la barbería en su plantilla, y nunca en SMS.
+1. Tú, siempre. Con dueños, barberos y clientes. Nunca «usted», «vos» ni voseo. No: «Ingrese su celular». Sí: «Escribe tu celular».
+2. Quién habla. La plataforma dice «nosotros» solo para asumir un fallo («No pudimos guardar»). Clipper dice «yo». En la reserva, el «nosotros» es la barbería («Te esperamos»). No: «El sistema no pudo guardar la información». Sí: «No pudimos guardar la cita».
+3. Género. A quien lee no se le marca género: «Hola, Andrés» o «Te damos la bienvenida», no «Bienvenido». A un tercero se le nombra: «Llama a Carlos», no «Llámalo». Los roles en etiquetas van en genérico: «Barberos», «Clientes». Nada de @, x, e ni barras. No: «Bienvenido. Llámalo hoy». Sí: «Hola, Andrés. Llama a Carlos hoy».
+4. Cifras y dinero. Siempre con `formatNumber` del idioma activo (`style: "currency"` para dinero): «$ 45.000», sin decimales en COP; «58 %» con espacio. Los números van en cifra, también del 1 al 9: «3 citas». No: «$45000.00». Sí: «$ 45.000».
+5. Fechas y horas. Con `formatDate` y `formatRelativeTime`. Relativo hasta 6 días («mañana», «el jueves»), fecha corta desde ahí («23 dic»). Días y meses en minúscula; hora en 12 h con «a. m.» y «p. m.». No: «Jueves, 23 De Diciembre 15:30». Sí: «El jueves a las 3:30 p. m.».
+6. Botones. Verbo en infinitivo y objeto, 24 caracteres como máximo: «Agendar cita». En una confirmación el botón repite el verbo de la pregunta («Borrar nota»), nunca «Sí», «Aceptar» ni «OK». No: «Aceptar». Sí: «Borrar nota».
+7. Mayúsculas y puntos. Mayúscula solo al inicio («Promedio por visita»). Sin punto final en títulos, botones ni etiquetas; con punto en las frases de ayuda. No: «Promedio Por Visita.». Sí: «Promedio por visita».
+8. Exclamaciones. Solo en logros y en la reserva del cliente. Una por mensaje. No: «¡¡Cita agendada!!». Sí: «Cita de Carlos agendada».
+9. Longitud. Una idea por frase y 25 palabras como máximo. Título de aviso: 40 caracteres. Descripción: una frase, dos como mucho. No: «Para que el cliente reciba el recordatorio antes de la cita es necesario que confirmes su número de celular en la ficha y que actives los recordatorios en la configuración.». Sí: «Confirma el celular de Carlos. Así le llega el recordatorio.».
+10. Emojis. No en la interfaz. En los mensajes de la barbería a sus clientes los decide la barbería en su plantilla, y nunca en SMS. No: «Cita confirmada ✅🔥». Sí: «Cita confirmada».
 
 Vocabulario (usa la de la izquierda):
 - Borrar, no Eliminar ni Suprimir. «Quitar» saca algo de una lista sin destruirlo; «Archivar» lo oculta sin borrarlo.

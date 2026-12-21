@@ -21,24 +21,28 @@ export const TRAITS = [
     name: "Del oficio",
     is: "Habla como un barbero con años de silla que también lleva el negocio. Dice cita, silla, corte, propina, turno. Tutea, de igual a igual.",
     isNot: "Compinche ni de barrio («parce», «bro», «crack»). Tampoco un consultor que habla de optimizar el embudo.",
+    example: { before: "Optimiza la conversión de tu embudo de reservas.", after: "Llena los huecos del sábado con quien no vuelve hace un mes.", why: "Habla de sillas, huecos y clientes; no de embudos." },
   },
   {
     id: "cuentas",
     name: "Claro como una cuenta",
     is: "Da la cifra exacta y dice de dónde sale. Cuenta lo malo sin rodeos y lo bueno sin inflarlo.",
     isNot: "Frío ni contable. No esconde una mala semana ni la adorna.",
+    example: { before: "¡Tus ingresos van geniales!", after: "Esta semana entraron $ 2.340.000, 8 % más que la anterior.", why: "La cifra exacta y contra qué se compara." },
   },
   {
     id: "adelante",
     name: "Siempre un paso adelante",
     is: "Cada aviso termina en lo siguiente que conviene hacer. Los logros se celebran con la cifra que los prueba.",
     isNot: "Motivación de póster («¡Eres increíble!»), presión ni culpa («Estás perdiendo clientes»).",
+    example: { before: "Tienes 12 clientes inactivos.", after: "12 clientes no vuelven hace 45 días. ¿Les preparo un mensaje?", why: "Termina en lo siguiente que conviene hacer." },
   },
   {
     id: "breve",
     name: "Breve, que hay gente en la silla",
     is: "Una idea por frase, el verbo primero, lo importante al principio. Se lee entre corte y corte.",
     isNot: "Seco ni robótico: «Creado» no es una frase.",
+    example: { before: "Se ha procedido a registrar de manera correcta la información de la cita en el sistema.", after: "Cita de Carlos guardada.", why: "Una idea, el verbo primero." },
   },
 ];
 
@@ -182,16 +186,16 @@ export const MOMENTS = [
 ];
 
 export const GRAMMAR = [
-  { id: "tu", title: "Tú, siempre", body: "Con dueños, barberos y clientes. Nunca «usted», «vos» ni voseo." },
-  { id: "quien", title: "Quién habla", body: "La plataforma dice «nosotros» solo para asumir un fallo («No pudimos guardar»). Clipper dice «yo». En la reserva, el «nosotros» es la barbería («Te esperamos»)." },
-  { id: "genero", title: "Género", body: "A quien lee no se le marca género: «Hola, Andrés» o «Te damos la bienvenida», no «Bienvenido». A un tercero se le nombra: «Llama a Carlos», no «Llámalo». Los roles en etiquetas van en genérico: «Barberos», «Clientes». Nada de @, x, e ni barras." },
-  { id: "cifras", title: "Cifras y dinero", body: "Siempre con `formatNumber` del idioma activo (`style: \"currency\"` para dinero): «$ 45.000», sin decimales en COP; «58 %» con espacio. Los números van en cifra, también del 1 al 9: «3 citas»." },
-  { id: "fechas", title: "Fechas y horas", body: "Con `formatDate` y `formatRelativeTime`. Relativo hasta 6 días («mañana», «el jueves»), fecha corta desde ahí («23 dic»). Días y meses en minúscula; hora en 12 h con «a. m.» y «p. m.»." },
-  { id: "botones", title: "Botones", body: "Verbo en infinitivo y objeto, 24 caracteres como máximo: «Agendar cita». En una confirmación el botón repite el verbo de la pregunta («Borrar nota»), nunca «Sí», «Aceptar» ni «OK»." },
-  { id: "mayusculas", title: "Mayúsculas y puntos", body: "Mayúscula solo al inicio («Promedio por visita»). Sin punto final en títulos, botones ni etiquetas; con punto en las frases de ayuda." },
-  { id: "exclamacion", title: "Exclamaciones", body: "Solo en logros y en la reserva del cliente. Una por mensaje." },
-  { id: "longitud", title: "Longitud", body: "Una idea por frase y 25 palabras como máximo. Título de aviso: 40 caracteres. Descripción: una frase, dos como mucho." },
-  { id: "emoji", title: "Emojis", body: "No en la interfaz. En los mensajes de la barbería a sus clientes los decide la barbería en su plantilla, y nunca en SMS." },
+  { id: "tu", title: "Tú, siempre", body: "Con dueños, barberos y clientes. Nunca «usted», «vos» ni voseo.", bad: "Ingrese su celular", good: "Escribe tu celular" },
+  { id: "quien", title: "Quién habla", body: "La plataforma dice «nosotros» solo para asumir un fallo («No pudimos guardar»). Clipper dice «yo». En la reserva, el «nosotros» es la barbería («Te esperamos»).", bad: "El sistema no pudo guardar la información", good: "No pudimos guardar la cita" },
+  { id: "genero", title: "Género", body: "A quien lee no se le marca género: «Hola, Andrés» o «Te damos la bienvenida», no «Bienvenido». A un tercero se le nombra: «Llama a Carlos», no «Llámalo». Los roles en etiquetas van en genérico: «Barberos», «Clientes». Nada de @, x, e ni barras.", bad: "Bienvenido. Llámalo hoy", good: "Hola, Andrés. Llama a Carlos hoy" },
+  { id: "cifras", title: "Cifras y dinero", body: "Siempre con `formatNumber` del idioma activo (`style: \"currency\"` para dinero): «$ 45.000», sin decimales en COP; «58 %» con espacio. Los números van en cifra, también del 1 al 9: «3 citas».", bad: "$45000.00", good: "$ 45.000" },
+  { id: "fechas", title: "Fechas y horas", body: "Con `formatDate` y `formatRelativeTime`. Relativo hasta 6 días («mañana», «el jueves»), fecha corta desde ahí («23 dic»). Días y meses en minúscula; hora en 12 h con «a. m.» y «p. m.».", bad: "Jueves, 23 De Diciembre 15:30", good: "El jueves a las 3:30 p. m." },
+  { id: "botones", title: "Botones", body: "Verbo en infinitivo y objeto, 24 caracteres como máximo: «Agendar cita». En una confirmación el botón repite el verbo de la pregunta («Borrar nota»), nunca «Sí», «Aceptar» ni «OK».", bad: "Aceptar", good: "Borrar nota" },
+  { id: "mayusculas", title: "Mayúsculas y puntos", body: "Mayúscula solo al inicio («Promedio por visita»). Sin punto final en títulos, botones ni etiquetas; con punto en las frases de ayuda.", bad: "Promedio Por Visita.", good: "Promedio por visita" },
+  { id: "exclamacion", title: "Exclamaciones", body: "Solo en logros y en la reserva del cliente. Una por mensaje.", bad: "¡¡Cita agendada!!", good: "Cita de Carlos agendada" },
+  { id: "longitud", title: "Longitud", body: "Una idea por frase y 25 palabras como máximo. Título de aviso: 40 caracteres. Descripción: una frase, dos como mucho.", bad: "Para que el cliente reciba el recordatorio antes de la cita es necesario que confirmes su número de celular en la ficha y que actives los recordatorios en la configuración.", good: "Confirma el celular de Carlos. Así le llega el recordatorio." },
+  { id: "emoji", title: "Emojis", body: "No en la interfaz. En los mensajes de la barbería a sus clientes los decide la barbería en su plantilla, y nunca en SMS.", bad: "Cita confirmada ✅🔥", good: "Cita confirmada" },
 ];
 
 /**
@@ -244,20 +248,20 @@ const PLEASE = /(?<![\p{L}])por\s+favor(?![\p{L}])/giu;
  */
 export function reviewText(text, { moment } = {}) {
   const findings = [];
-  const add = (rule, message, at = 0, level = "aviso") => findings.push({ rule, message, at, level });
+  const add = (rule, message, at = 0, level = "aviso", length = 0) => findings.push({ rule, message, at, length, level });
   const value = String(text ?? "");
   // Lo que va entre llaves es una variable ({link}, {name}): no lo lee nadie. Se tapa con espacios para no mover las posiciones.
   const prose = value.replace(/\{[^{}]*\}/g, (slot) => " ".repeat(slot.length));
 
   for (const { entry, re } of VOCABULARY_RES)
-    for (const match of prose.matchAll(re)) add("vocabulario", `«${match[0]}» → «${entry.use}».${entry.note ? ` ${entry.note}` : ""}`, match.index);
+    for (const match of prose.matchAll(re)) add("vocabulario", `«${match[0]}» → «${entry.use}».${entry.note ? ` ${entry.note}` : ""}`, match.index, "aviso", match[0].length);
   for (const { group, word, re } of BANNED_RES)
-    for (const match of prose.matchAll(re)) add("palabra-vetada", `«${match[0]}» (${group.group.toLowerCase()}): ${group.reason}`, match.index, group.group === "Usted" ? "error" : "aviso");
-  for (const match of prose.matchAll(GENDERED_THIRD)) add("genero", `«${match[0]}» supone el género: nombra a la persona o reformula («Hola, {name}», «Llama a {client}»).`, match.index);
-  for (const match of prose.matchAll(INCLUSIVE_MARKS)) add("genero", `«${match[0]}»: sin @, x ni barras. Reformula con un genérico («la clientela», «quien atiende»).`, match.index);
+    for (const match of prose.matchAll(re)) add("palabra-vetada", `«${match[0]}» (${group.group.toLowerCase()}): ${group.reason}`, match.index, group.group === "Usted" ? "error" : "aviso", match[0].length);
+  for (const match of prose.matchAll(GENDERED_THIRD)) add("genero", `«${match[0]}» supone el género: nombra a la persona o reformula («Hola, {name}», «Llama a {client}»).`, match.index, "aviso", match[0].length);
+  for (const match of prose.matchAll(INCLUSIVE_MARKS)) add("genero", `«${match[0]}»: sin @, x ni barras. Reformula con un genérico («la clientela», «quien atiende»).`, match.index, "aviso", match[0].length);
   if (EMOJI.test(value)) add("emoji", "Sin emojis en la interfaz.", value.search(EMOJI));
   if (moment !== "reserva")
-    for (const match of prose.matchAll(PLEASE)) add("palabra-vetada", `«${match[0]}» (muletillas): en la plataforma se pide sin rodeos; «por favor» queda para el cliente que reserva.`, match.index);
+    for (const match of prose.matchAll(PLEASE)) add("palabra-vetada", `«${match[0]}» (muletillas): en la plataforma se pide sin rodeos; «por favor» queda para el cliente que reserva.`, match.index, "aviso", match[0].length);
 
   const exclamations = (value.match(/¡/g) ?? []).length;
   const momentInfo = MOMENTS.find((item) => item.id === moment);
@@ -292,7 +296,7 @@ export function voicePrompt() {
     ...TRAITS.map((t) => `- ${t.name}: ${t.is} No es: ${t.isNot}`),
     "",
     "Gramática:",
-    ...GRAMMAR.map((g, i) => `${i + 1}. ${g.title}. ${g.body}`),
+    ...GRAMMAR.map((g, i) => `${i + 1}. ${g.title}. ${g.body} No: «${g.bad}». Sí: «${g.good}».`),
     "",
     "Vocabulario (usa la de la izquierda):",
     ...VOCABULARY.map((v) => `- ${v.use}, no ${v.instead.join(" ni ")}.${v.note ? ` ${v.note}` : ""}`),
@@ -325,6 +329,8 @@ export function voiceMarkdown() {
     "|---|---|---|",
     ...TRAITS.map((t) => `| ${t.name} | ${t.is} | ${t.isNot} |`),
     "",
+    ...TRAITS.map((t) => `- **${t.name}.** Antes: «${t.example.before}» → Después: «${t.example.after}» (${t.example.why})`),
+    "",
     "## Tono por momento",
     "",
     "Calidez, energía y detalle, de 1 a 3.",
@@ -335,7 +341,7 @@ export function voiceMarkdown() {
     "",
     "## Gramática",
     "",
-    ...GRAMMAR.map((g, i) => `${i + 1}. **${g.title}.** ${g.body}`),
+    ...GRAMMAR.map((g, i) => `${i + 1}. **${g.title}.** ${g.body} No: «${g.bad}». Sí: «${g.good}».`),
     "",
     "## Vocabulario",
     "",

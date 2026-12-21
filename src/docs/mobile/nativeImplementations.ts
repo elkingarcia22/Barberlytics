@@ -18,6 +18,34 @@ export interface NativeImplementation {
 }
 
 export const NATIVE_IMPLEMENTATIONS: Readonly<Record<string, NativeImplementation>> = {
+  button: {
+    importPath: 'import { Button } from "~/vaho/primitives"',
+    sourcePath: "apps/mobile/src/vaho/primitives/Button.tsx",
+    status: "beta",
+    demo: true,
+    notes: "Mismas variantes y tamaños; `onPress` en vez de `onClick`. `default` mide 44 (iOS) o 48 (Android); los compactos completan el blanco con hitSlop. Nuevas: `loading` + `loadingLabel`, `haptic`, `fullWidth`.",
+  },
+  text: {
+    importPath: 'import { Text } from "~/vaho/typography"',
+    sourcePath: "apps/mobile/src/vaho/typography/Text.tsx",
+    status: "beta",
+    demo: true,
+    notes: "La misma API; el cuerpo es de 17 como en iOS y crece con la letra del sistema. A letra grande, lo truncado pasa a dos líneas.",
+  },
+  heading: {
+    importPath: 'import { Heading } from "~/vaho/typography"',
+    sourcePath: "apps/mobile/src/vaho/typography/Heading.tsx",
+    status: "beta",
+    demo: true,
+    notes: "Cada nivel tiene un tope de letra grande que imita a Apple: los títulos crecen menos que el cuerpo.",
+  },
+  spinner: {
+    importPath: 'import { Spinner } from "~/vaho/primitives"',
+    sourcePath: "apps/mobile/src/vaho/primitives/Spinner.tsx",
+    status: "beta",
+    demo: true,
+    notes: "El indicador del sistema; solo `small` y `large`.",
+  },
   "thema-mobile-tab-bar": {
     importPath: 'import { mobileTabsFor } from "@/features/access/mobileTabs"',
     sourcePath: "apps/mobile/src/app/(tabs)/_layout.tsx",
@@ -40,12 +68,14 @@ export const NATIVE_IMPLEMENTATIONS: Readonly<Record<string, NativeImplementatio
     importPath: 'import { useActionSheet } from "~/vaho/overlays"',
     sourcePath: "apps/mobile/src/vaho/overlays/ActionSheetProvider.tsx",
     status: "beta",
+    demo: true,
     notes: "iOS: la hoja de acciones del sistema. Android: la hoja inferior de Material (Compose). Se pide con show({ title, options }).",
   },
   "confirm-dialog": {
     importPath: 'import { confirm } from "~/vaho/overlays"',
     sourcePath: "apps/mobile/src/vaho/overlays/confirm.ts",
     status: "beta",
+    demo: true,
     notes: "La alerta del sistema; devuelve si la persona confirmó. El botón dice el verbo, nunca «Aceptar».",
   },
   "alert-dialog": {

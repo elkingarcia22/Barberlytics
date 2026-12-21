@@ -44,7 +44,8 @@ function RootStack() {
   return (
     <Stack key={sessionKey} screenOptions={screenHeaderOptions(theme, { large: false })}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      <Stack.Screen name="piezas" options={{ title: "Piezas de Vaho" }} />
+      <Stack.Screen name="piezas/index" options={{ title: "Piezas de Vaho" }} />
+      <Stack.Screen name="piezas/[id]" options={{ title: "Pieza" }} />
       <Stack.Screen name="hoja-prueba" options={sheetScreenOptions({ detents: ["half", "full"] })} />
     </Stack>
   );

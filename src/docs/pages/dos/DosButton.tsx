@@ -18,6 +18,9 @@ import { FocusWalk } from "../../components/EntryA11y";
 import { VisionLens } from "./DosColorLens";
 import { DosCompare } from "./DosCompare";
 import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "./DosDocLayout";
+import { mobileGroup } from "../../mobile/mobileGroup";
+import { mobileInfo } from "../../mobile/mobilePlatform";
+import { useDocsPlatform } from "../../mobile/platformPreference";
 import { GlowCard } from "./DosBits";
 
 /* ── Lienzo: el fondo punteado donde vive cada demo ─────────────────────────────────────── */
@@ -532,6 +535,10 @@ const GROUPS: DosGroup[] = [
 ];
 
 export function DosButton() {
+  // La misma pestaña Móvil que las fichas del molde: primero con «Móvil», nada con «Web».
+  const platform = useDocsPlatform();
+  const mobile = platform === "web" ? undefined : mobileGroup(mobileInfo("button"));
+  const groups = mobile ? (platform === "movil" ? [mobile, ...GROUPS] : [GROUPS[0], mobile, ...GROUPS.slice(1)]) : GROUPS;
   return (
     <DosDocLayout
       title="Botón"
@@ -549,7 +556,7 @@ export function DosButton() {
           <CopyAction text={`Usa <Button> de @/components/ui/button. Variantes: default (una por pantalla), outline, secondary, ghost, destructive (borrar, con ConfirmDialog), link. Tamaños xs, sm, default, lg e icon-*. Etiquetas de 24 caracteres como máximo.`} label="Copiar para IA" variant="ghost" />
         </>
       }
-      groups={GROUPS}
+      groups={groups}
     />
   );
 }

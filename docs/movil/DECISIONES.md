@@ -57,3 +57,6 @@ abierto con un valor por defecto**. Todo se puede cambiar; nada de esto ha llega
 | Android: avisos de 6 s (iOS 4 s) | Android no pausa el aviso con el lector | — |
 | Badge con los colores de estado del tema (`status.warning/caution/info` añadidos al tema nativo) | Las mismas variantes que la web | — |
 | Card pulsable sin escala, solo cambia el fondo | Una lista de tarjetas que encogen se siente nerviosa | — |
+| El `hint` de StatusBadge se abre al tocar, en un aviso del sistema | No hay hover; el popover propio es más pieza de la que pide | Si molesta, pasarlo a una hoja |
+| SectionHeader sin raya inferior | La lista que sigue ya marca el corte | — |
+| Accordion `single` por defecto | En el teléfono hay poco alto | — |

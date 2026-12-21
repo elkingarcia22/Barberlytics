@@ -5,7 +5,7 @@ import { useActionSheet, confirm } from "~/vaho/overlays";
 import { Button, Spinner } from "~/vaho/primitives";
 import { Heading, Text } from "~/vaho/typography";
 import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
-import { Avatar, Badge, Card, Chip, Separator, type BadgeVariant } from "~/vaho/data-display";
+import { Accordion, Avatar, Badge, Card, Chip, Collapsible, IconTile, ProgressRing, SectionHeader, Separator, StatusBadge, Tag, type BadgeVariant } from "~/vaho/data-display";
 import { Alert, EmptyState, Progress, Skeleton, SkeletonRow, toast } from "~/vaho/feedback";
 
 /** Las demos de la app de piezas, por id de ficha. La doc las incrusta en la pestaña Móvil. */
@@ -235,6 +235,96 @@ function ProgressDemo() {
   );
 }
 
+function StatusBadgeDemo() {
+  const vocabulary = {
+    confirmed: { variant: "positive", label: "Confirmada", icon: "check" },
+    pending: { variant: "warning", label: "Sin confirmar", hint: "El cliente no respondió el recordatorio de 24 h." },
+    noShow: { variant: "negative", label: "No vino" },
+    done: "neutral",
+  } as const;
+  return (
+    <View className="flex-row flex-wrap gap-2">
+      <StatusBadge status="confirmed" vocabulary={vocabulary} />
+      <StatusBadge status="pending" vocabulary={vocabulary} />
+      <StatusBadge status="noShow" vocabulary={vocabulary} />
+      <StatusBadge status="done" vocabulary={vocabulary} label="Atendida" />
+      <StatusBadge status="active" />
+    </View>
+  );
+}
+
+function TagDemo() {
+  const [tags, setTags] = React.useState(["Barba", "Frecuente", "Prefiere a Hernán"]);
+  return (
+    <Card>
+      <View className="flex-row flex-wrap gap-2">
+        {tags.map((t) => (
+          <Tag key={t} label={t} onRemove={() => setTags((prev) => prev.filter((x) => x !== t))} />
+        ))}
+      </View>
+      <View className="flex-row flex-wrap gap-2">
+        <Tag label="Nuevo" tone="info" />
+        <Tag label="Pagado" tone="success" />
+        <Tag label="Deuda" tone="warning" />
+        <Tag label="Bloqueado" tone="danger" />
+      </View>
+    </Card>
+  );
+}
+
+function IconTileDemo() {
+  return (
+    <Card className="flex-row flex-wrap items-end gap-3">
+      <IconTile icon="calendar" size="sm" />
+      <IconTile icon="users" tone="neutral" />
+      <IconTile icon="success" tone="positive" size="lg" />
+      <IconTile icon="warning" tone="warning" size="lg" shape="circle" />
+      <IconTile icon="sparkles" tone="ai" size="xl" />
+    </Card>
+  );
+}
+
+function SectionHeaderDemo() {
+  return (
+    <View className="gap-6">
+      <SectionHeader eyebrow="Hoy" title="Próximas citas" action={<Button variant="link" size="sm">Ver todo</Button>} />
+      <SectionHeader title="Servicios" description="Lo que más se vende este mes" />
+    </View>
+  );
+}
+
+function ProgressRingDemo() {
+  return (
+    <View className="flex-row items-center gap-5">
+      <ProgressRing value={3} max={10} size="sm" label="Visitas" />
+      <ProgressRing value={6} max={10} pending={2} label="Membresía">
+        <Text size="xs" weight="semibold" tabular>6/10</Text>
+      </ProgressRing>
+      <ProgressRing value={82} color="success" size="lg" label="Meta">
+        <Text weight="semibold" tabular>82 %</Text>
+      </ProgressRing>
+    </View>
+  );
+}
+
+function AccordionDemo() {
+  return (
+    <View className="gap-6">
+      <Accordion
+        defaultOpen={["horario"]}
+        items={[
+          { id: "horario", title: "Horario", summary: "Lun–Sáb", content: <Text variant="muted">Lunes a sábado de 9:00 a 19:00. Domingo cerrado.</Text> },
+          { id: "pago", title: "Pago", summary: "Efectivo y tarjeta", content: <Text variant="muted">Se cobra al terminar el servicio.</Text> },
+          { id: "politica", title: "Cancelaciones", content: <Text variant="muted">Hasta 2 horas antes sin costo.</Text> },
+        ]}
+      />
+      <Collapsible title="Notas del barbero" summary="2">
+        <Text variant="muted">Degradado bajo, tijera arriba. No usar máquina en la nuca.</Text>
+      </Collapsible>
+    </View>
+  );
+}
+
 export const DEMOS: Readonly<Record<string, { title: string; Demo: () => React.ReactElement }>> = {
   button: { title: "Button", Demo: ButtonDemo },
   text: { title: "Text", Demo: TextDemo },
@@ -251,4 +341,11 @@ export const DEMOS: Readonly<Record<string, { title: string; Demo: () => React.R
   "empty-state": { title: "Estado vacío", Demo: EmptyDemo },
   skeleton: { title: "Skeleton", Demo: SkeletonDemo },
   progress: { title: "Progreso", Demo: ProgressDemo },
+  "status-badge": { title: "StatusBadge", Demo: StatusBadgeDemo },
+  tag: { title: "Tag", Demo: TagDemo },
+  "icon-tile": { title: "IconTile", Demo: IconTileDemo },
+  "section-header": { title: "SectionHeader", Demo: SectionHeaderDemo },
+  "progress-ring": { title: "ProgressRing", Demo: ProgressRingDemo },
+  accordion: { title: "Accordion", Demo: AccordionDemo },
+  collapsible: { title: "Collapsible", Demo: AccordionDemo },
 };

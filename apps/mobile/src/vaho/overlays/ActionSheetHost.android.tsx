@@ -2,9 +2,9 @@ import { Host, ListItem, ModalBottomSheet, Text } from "@expo/ui/jetpack-compose
 import { clickable, fillMaxWidth } from "@expo/ui/jetpack-compose/modifiers";
 
 import { useVahoTheme } from "~/vaho/theme";
-import type { ActionSheetRequest } from "./actionSheetTypes";
+import { DEFAULT_CANCEL_LABEL, type ActionSheetRequest } from "./actionSheetTypes";
 
-/** Android: la hoja inferior de Material (Compose), con una fila por acción. Se cierra con atrás o tocando fuera. */
+/** Android: la hoja inferior de Material (Compose), con una fila por acción y «Cancelar» al final. También se cierra con atrás o tocando fuera. */
 export function ActionSheetHost({ request, onClose }: { request: ActionSheetRequest | null; onClose: () => void }) {
   const { theme } = useVahoTheme();
   if (!request) return null;
@@ -40,6 +40,13 @@ export function ActionSheetHost({ request, onClose }: { request: ActionSheetRequ
               </ListItem.HeadlineContent>
             </ListItem>
           ))}
+        <ListItem colors={{ containerColor: theme.colors.surface }} modifiers={[fillMaxWidth(), clickable(onClose)]}>
+          <ListItem.HeadlineContent>
+            <Text color={theme.colors.textMuted} style={{ typography: "bodyLarge" }}>
+              {request.cancelLabel ?? DEFAULT_CANCEL_LABEL}
+            </Text>
+          </ListItem.HeadlineContent>
+        </ListItem>
       </ModalBottomSheet>
     </Host>
   );

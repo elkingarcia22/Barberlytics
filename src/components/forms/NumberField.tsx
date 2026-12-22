@@ -2,6 +2,7 @@ import * as React from "react"
 import { Minus } from "@/icons/glyphs/Minus";
 import { Plus } from "@/icons/glyphs/Plus";
 
+import { parseNumber } from "@/lib/number/parseNumber"
 import { cn } from "@/lib/utils"
 
 /**
@@ -66,14 +67,6 @@ function clamp(value: number, min?: number, max?: number): number {
 /** Corta el arrastre de coma flotante (0.1 + 0.2) sin perder precisión real. */
 function roundTo(value: number, decimals: number): number {
   return Number(value.toFixed(Math.min(Math.max(decimals, 0), 15)))
-}
-
-/** Acepta coma o punto como separador decimal; `null` si no hay número. */
-function parseNumber(raw: string): number | null {
-  const normalized = raw.replace(/\s/g, "").replace(",", ".")
-  if (normalized === "" || normalized === "-" || normalized === "." || normalized === "-.") return null
-  const parsed = Number(normalized)
-  return Number.isFinite(parsed) ? parsed : null
 }
 
 function formatNumber(value: number | null, precision?: number): string {
@@ -154,7 +147,8 @@ export function NumberField({
     setText(formatNumber(current, precision))
   }
 
-  const live = parseNumber(text)
+  // Lo que pintó el campo ya es el valor: «1.125» solo se lee como miles si alguien lo escribe.
+  const live = text === formatNumber(current, precision) ? current : parseNumber(text, decimals)
   const interactive = !disabled && !readOnly
 
   const emit = (next: number | null) => {
@@ -180,7 +174,7 @@ export function NumberField({
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setText(event.target.value)
-    emit(parseNumber(event.target.value))
+    emit(parseNumber(event.target.value, decimals))
   }
 
   const handleBlur = (event: React.FocusEvent<HTMLInputElement>) => {

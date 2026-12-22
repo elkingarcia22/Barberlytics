@@ -5,7 +5,7 @@ import * as React from "react";
 import { AccessibilityInfo, Platform, RefreshControl, View } from "react-native";
 
 import { Button } from "~/vaho/primitives";
-import { EmptyState, SkeletonRow } from "~/vaho/feedback";
+import { EmptyState, SkeletonRow, toast } from "~/vaho/feedback";
 import { haptic } from "~/vaho/haptics/haptics";
 import { ContextMenu } from "~/vaho/overlays/ContextMenu";
 import { SearchField, useAnnounceCount, useScreenSearch } from "~/vaho/search";
@@ -139,6 +139,9 @@ export function DataList<T>({
         setRefreshing(true);
         try {
           await onRefresh();
+        } catch {
+          // Lo que ya estaba en la lista sigue ahí: basta un aviso, no una pantalla de error.
+          toast.error("No se pudo actualizar la lista", { description: "Desliza hacia abajo para intentarlo otra vez." });
         } finally {
           setRefreshing(false);
         }

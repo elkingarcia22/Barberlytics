@@ -1570,6 +1570,10 @@ Cliente de API, consultas y utilidades sin interfaz.
 - **index.ts** — Los festivos del país de la sede («Colombia», «Estados Unidos»); otro país, ninguno por ahora. · `holidaysFor`, `holidayOn`
 - **unitedStates.ts** · `unitedStatesHolidays`
 
+### number
+
+- **parseNumber.ts** — `null` si no hay número todavía («», «-») o si no se entiende. · `parseNumber`
+
 ### query
 
 - **ErrorState.tsx** — Estado de error uniforme: título y descripción humanos más reintento. · `ErrorStateProps`, `ErrorState` · piezas: Button · usa: @/icons/glyphs, @/lib/api, @/lib/utils

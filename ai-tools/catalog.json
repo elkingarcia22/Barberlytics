@@ -1,5 +1,5 @@
 {
-  "sourceHash": "359a7c23dc47abbb",
+  "sourceHash": "c8483a560c90db1a",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -29581,6 +29581,22 @@
     }
   ],
   "changes": [
+    {
+      "iso": "2026-12-22",
+      "changes": [
+        {
+          "kind": "change",
+          "title": "El punto separa los miles",
+          "body": "«25.000» se lee como veinticinco mil. Antes se guardaba 25. La coma sigue siendo el decimal.",
+          "pieces": [
+            {
+              "id": "number-field",
+              "name": "NumberField"
+            }
+          ]
+        }
+      ]
+    },
     {
       "iso": "2026-12-21",
       "changes": [

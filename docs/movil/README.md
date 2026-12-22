@@ -3,6 +3,27 @@
 Investigación: `docs/MOVIL_INVESTIGACION.md` · Plan: `docs/MOVIL_PLAN.md` ·
 Matriz: `docs/movil/MATRIZ.md` (`npm run movil:matriz`) · App: `apps/mobile`.
 
+## Balance del 22 dic 2026: qué falta para desarrollar pantallas
+
+De las 223 piezas que van a la app (207 del catálogo y 16 solo de móvil), **83 están hechas**, todas en
+`beta`. Las 262 fichas tienen su investigación. Las pestañas de la app todavía dicen «Pantalla en
+camino»: no hay ninguna pantalla de producto.
+
+| # | Bloque | Por qué va aquí | Termina cuando |
+|---|---|---|---|
+| 1 | **Red de seguridad** (empezada el 22 dic) | La app no tenía ninguna prueba. Así llegó a `main` un `SwipeRow` cuyo deslizar completo no hacía nada. Ya hay 19 pruebas, cada una en iOS y Android, y 3 del gesto con el dedo. Todo en local: no hay CI, porque gastaba el cupo de GitHub | También cubiertos `Select`, `PhoneInput`, `InputOtp`, los filtros, la búsqueda y `Sortable` |
+| 2 | **Teléfono de verdad** | Nada se ha probado en iOS ni en Android. Hojas, teclado, menús y lector solo están compilados | La lista de «Lo que necesita un teléfono» de `DECISIONES.md`, recorrida en un iPhone y un Android |
+| 3 | **Cerrar A–D** | Faltan siluetas de carga por pantalla, `glass-icon`, el logo, el botón de IA y `picker-field`; `AvatarGroup`; carga y error en `SelectionScreen`; «Cambios sin guardar» en las hojas | Las piezas de A–D en `stable` o marcadas como absorbidas en la matriz |
+| 4 | **Datos y sesión** | La app no tiene cliente de API, caché, inicio de sesión ni inglés (`i18n` fijo en español) | Una lista real que carga, falla, reintenta y se actualiza con la sesión de cada rol |
+| 5 | **Pantalla piloto** | El plan la pide después de la ola D y no se ha hecho. Clientes es la que menos depende de lo que falta | Clientes con datos, en los cinco roles, revisada en el teléfono |
+| 6 | **Olas E, F y G** | Agenda, gráficas y paneles: 73 piezas, ninguna empezada | «Mi día» del barbero: agenda, cita y cobro |
+| 7 | **H, I y J** | Chat, avisos del sistema y atmósfera no frenan la primera versión | Después de la primera versión |
+
+**En la web por debajo de 1024 px**, lo que más frena: en tableta no se mueve una cita con el dedo
+(`useScheduleDrag` descarta `touch`), once archivos de `src/features` arman `Table` a mano en vez de usar la lista, y el
+teclado puede tapar «Guardar» en las hojas (nada usa `visualViewport`). El resto está en
+`docs/movil/investigacion/HALLAZGOS.md`.
+
 ## Fase 0 · Preparar el terreno — hecha el 21 dic 2026, con un pendiente
 
 | Qué | Estado |
@@ -87,8 +108,7 @@ catálogo, el script falla hasta que se clasifica.
 - **Fundamentos › Móvil** (`#/foundations/mobile`) y **Empezar › Paridad web y móvil** (`#/guides/paridad`).
 - La demo nativa dentro de la ficha aparece cuando `VITE_NATIVE_DEMO_URL` apunta a la app de piezas
   en Expo web (`npx expo start --web`), y la pieza tiene `demo: true`.
-- Pendiente: filtro de plataforma en el MCP (`buscar_piezas`) y `movil:matriz --check` dentro de
-  `npm run check`.
+- `buscar_piezas` del MCP filtra por `plataforma: "movil"` y `npm run check` avisa si la matriz se queda vieja.
 
 ## Fase 4 · Ola A (esqueleto) — hecha el 21 dic 2026
 

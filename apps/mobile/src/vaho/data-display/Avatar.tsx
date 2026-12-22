@@ -14,12 +14,13 @@ function initials(name: string): string {
 }
 
 export function Avatar({ name, src, size = "md", className }: { name: string; src?: string | null; size?: AvatarSize; className?: string }) {
-  const [failed, setFailed] = React.useState(false);
+  // Se guarda qué foto falló, no «falló»: en una lista que recicla filas, la siguiente trae otra foto.
+  const [failedSrc, setFailedSrc] = React.useState<string | null>(null);
   const px = PX[size];
   return (
     <View accessibilityLabel={name} role="img" style={{ width: px, height: px }} className={cn("items-center justify-center overflow-hidden rounded-full bg-muted", className)}>
-      {src && !failed ? (
-        <Image source={{ uri: src }} style={{ width: px, height: px }} onError={() => setFailed(true)} accessibilityIgnoresInvertColors />
+      {src && src !== failedSrc ? (
+        <Image source={{ uri: src }} style={{ width: px, height: px }} onError={() => setFailedSrc(src)} accessibilityIgnoresInvertColors />
       ) : (
         <Text maxScale={MAX_SCALE.chrome} weight="semibold" tone="secondary" style={{ fontSize: Math.round(px * 0.38) }}>
           {initials(name)}

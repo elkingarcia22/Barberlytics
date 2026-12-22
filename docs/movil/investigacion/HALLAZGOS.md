@@ -219,3 +219,13 @@ Lo que cada lote propone cambiar en la matriz y lo que queda por decidir. El det
 - **Lector en español.** Paginación, cierres de hoja y diálogo, buscador (`CommandDialog`), carrusel, avisos (Sonner), migas («Dónde estás»), barra inferior («Navegación principal»), chip y etiqueta («Quitar {nombre}»), filtros («Quitar filtro»), subida de archivos, gráficas de tendencia y el conmutador del menú pasan por `t()`. `ThemaIcon` sin `label` ya no dice «<nombre> icon»: se calla.
 - **Zoom en el iPhone y el iPad.** Los campos miden 16 px por debajo de 1024 px y también con dedo a cualquier ancho. Los buscadores de los selectores ya estaban cubiertos por debajo de 1024; faltaba el iPad.
 - Quedan por decidir: la ✕ que se solapa unos píxeles con su vecina en los chips de archivo que pasan de línea y en el filtro de columna; la leyenda de `CompositionDonut`, que calcula su alto con filas fijas.
+
+## Arreglado en la app el 2026-12-22
+
+- **`SwipeRow`, deslizar del todo.** No hacía nada: al soltar, la fila volvía a su tope y olvidaba que se había pasado el umbral. Además tomaba el sentido al revés (la librería da `RIGHT` cuando asoman las acciones del inicio), así que confirmar habría cobrado. Ahora se decide al soltar.
+- **`SwipeRow`, una fila abierta a la vez.** Abrir otra cierra la anterior.
+- **`Avatar` e `IconTile`.** Guardan qué foto falló, no que «falló»: una fila reciclada ya no pierde la foto siguiente.
+- **`DataList`.** Si falla la actualización al deslizar hacia abajo, sale un aviso y la lista se queda como estaba.
+- **Hoja de acciones en Android.** Termina en «Cancelar». Compila; falta verla en un teléfono.
+- Queda para el teléfono: el nombre del control segmentado para el lector en iOS y Android.
+- **`NumberField`, en la web y en la app.** «25.000» se guardaba como 25, y «1.250.000» dejaba el campo vacío. Ahora el punto seguido de tres cifras separa miles (`src/lib/number/parseNumber.ts`, compartido).

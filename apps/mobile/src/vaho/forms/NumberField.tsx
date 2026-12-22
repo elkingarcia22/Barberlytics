@@ -1,6 +1,8 @@
 import * as React from "react";
 import { View } from "react-native";
 
+import { parseNumber } from "@/lib/number/parseNumber";
+
 import { haptic } from "~/vaho/haptics/haptics";
 import { TOUCH_TARGET, VahoPressable } from "~/vaho/primitives/VahoPressable";
 import { Text } from "~/vaho/typography";
@@ -44,14 +46,6 @@ function toText(value: number | null, precision: number): string {
   return value === null ? "" : value.toFixed(precision).replace(".", ",");
 }
 
-/** La coma de Colombia y España: «12,5» y «12.5» valen igual. */
-function parse(text: string): number | null {
-  const clean = text.replace(/\s/g, "").replace(",", ".");
-  if (clean === "" || clean === "-") return null;
-  const n = Number(clean);
-  return Number.isFinite(n) ? n : null;
-}
-
 export function NumberField({
   value: valueProp,
   defaultValue,
@@ -80,7 +74,7 @@ export function NumberField({
 
   // Lo que llega de fuera se refleja, salvo mientras se escribe algo que da el mismo número.
   React.useEffect(() => {
-    if (parse(text) !== value) setText(toText(value, precision));
+    if (parseNumber(text, precision) !== value) setText(toText(value, precision));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value, precision]);
 
@@ -154,10 +148,10 @@ export function NumberField({
           value={text}
           onChangeText={(next) => {
             setText(next);
-            commit(parse(next));
+            commit(parseNumber(next, precision));
           }}
           onBlur={() => {
-            const parsed = parse(text);
+            const parsed = parseNumber(text, precision);
             const fixed = parsed === null ? null : clamp(Number(parsed.toFixed(precision)), min, max);
             if (fixed !== parsed) commit(fixed);
             setText(toText(fixed, precision));

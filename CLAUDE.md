@@ -140,7 +140,10 @@ todo. Por eso:
 2. Revisa la pantalla en claro y oscuro y a 375px (`resize_window` en el navegador integrado).
 3. Commit con conventional commits en la rama de la sesión.
 4. **Fusiona en `main`** (`git -C <carpeta principal> merge --ff-only <rama>`; si no es fast-forward,
-   trae `main` a tu rama, resuelve y repite) **y súbelo** (`git push origin main`).
+   trae `main` a tu rama, resuelve y repite). Con eso ya se ve en el 5195.
+   **El push va agrupado**, no uno por commit: `git push origin main` al cerrar el bloque de trabajo o
+   cuando el usuario lo pida. **No hay CI y no se añade** (`.github/workflows`): en diciembre de 2026 se
+   gastó el cupo de cómputo de la organización corriendo en cada subida. Todo se prueba en local.
 5. Si cambiaste una regla o una pieza general, actualiza la página de la doc que la cuenta
    (`pages/guides/*` o `pages/*`) en el mismo cambio.
 

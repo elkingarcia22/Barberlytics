@@ -41,10 +41,11 @@ export interface IconTileProps {
 
 export function IconTile({ icon, tone = "primary", size = "md", shape = "rounded", src, className }: IconTileProps) {
   const { theme } = useVahoTheme();
-  const [failed, setFailed] = React.useState(false);
+  // Se guarda qué foto falló, no «falló»: en una lista que recicla filas, la siguiente trae otra foto.
+  const [failedSrc, setFailedSrc] = React.useState<string | null>(null);
   const gradientId = `vaho-ai-${React.useId().replace(/:/g, "")}`;
   const { box, icon: iconSize, radius } = PX[size];
-  const showImage = Boolean(src) && !failed;
+  const showImage = Boolean(src) && src !== failedSrc;
   const ai = tone === "ai";
   return (
     <View
@@ -68,7 +69,7 @@ export function IconTile({ icon, tone = "primary", size = "md", shape = "rounded
       <View style={{ zIndex: 1 }}>
         <ThemaIcon name={icon} size={iconSize} tone={ai ? "inverse" : TONE[tone].icon} />
       </View>
-      {showImage && src ? <Image source={{ uri: src }} onError={() => setFailed(true)} style={{ position: "absolute", width: box, height: box, zIndex: 2 }} /> : null}
+      {showImage && src ? <Image source={{ uri: src }} onError={() => setFailedSrc(src)} style={{ position: "absolute", width: box, height: box, zIndex: 2 }} /> : null}
     </View>
   );
 }

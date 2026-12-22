@@ -39,6 +39,9 @@ export interface SwipeRowProps {
   children: React.ReactNode;
 }
 
+/** La fila abierta de toda la app: al abrir otra, esta se cierra (como en Mail). */
+let openRow: React.RefObject<SwipeableMethods | null> | null = null;
+
 const ACTION_WIDTH = 80;
 const MAX_PER_SIDE = 2;
 /** Fracción del ancho de la fila a partir de la cual el deslizar es completo. */
@@ -91,13 +94,42 @@ export function SwipeRow({ leading = [], trailing = [], fullSwipe = false, disab
   const ref = React.useRef<SwipeableMethods>(null);
   const [width, setWidth] = React.useState(0);
   const beyond = React.useRef(false);
+  /** Tras soltar, la fila cruza el umbral de vuelta: eso no es el dedo y no vibra. */
+  const released = React.useRef(false);
   const start = leading.slice(0, MAX_PER_SIDE);
   const end = trailing.slice(0, MAX_PER_SIDE);
   const close = () => ref.current?.close();
   const all = [...start, ...end];
   const limit = width * FULL_SWIPE_FRACTION;
 
+  // Se decide al soltar: después la fila vuelve sola a su tope y ya no se sabe si se deslizó del todo.
+  const onWillOpen = (direction: SwipeDirection) => {
+    if (openRow !== ref) openRow?.current?.close();
+    openRow = ref;
+    released.current = true;
+    if (!fullSwipe || !beyond.current) return;
+    beyond.current = false;
+    // La dirección es hacia dónde se movió el dedo: a la derecha asoman las del inicio.
+    const first = direction === SwipeDirection.RIGHT ? start[0] : end[0];
+    close();
+    first?.onPress();
+  };
+  const onStartDrag = () => {
+    released.current = false;
+  };
+  const onClosed = () => {
+    released.current = false;
+    if (openRow === ref) openRow = null;
+  };
+  // Una fila que se va de la lista no se queda como «la abierta».
+  React.useEffect(() => {
+    return () => {
+      if (openRow === ref) openRow = null;
+    };
+  }, []);
+
   const onCross = (isBeyond: boolean) => {
+    if (released.current) return;
     beyond.current = isBeyond;
     haptic("selection");
   };
@@ -141,14 +173,10 @@ export function SwipeRow({ leading = [], trailing = [], fullSwipe = false, disab
         rightThreshold={ACTION_WIDTH / 2}
         renderLeftActions={render(start)}
         renderRightActions={render(end)}
-        onSwipeableOpen={(direction) => {
-          if (!fullSwipe || !beyond.current) return;
-          // La dirección es hacia dónde se abrió: LEFT muestra las del inicio.
-          const first = direction === SwipeDirection.LEFT ? start[0] : end[0];
-          beyond.current = false;
-          close();
-          first?.onPress();
-        }}
+        onSwipeableOpenStartDrag={onStartDrag}
+        onSwipeableCloseStartDrag={onStartDrag}
+        onSwipeableWillOpen={onWillOpen}
+        onSwipeableClose={onClosed}
       >
         {children}
       </ReanimatedSwipeable>

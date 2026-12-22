@@ -736,5 +736,5 @@ export const numberFieldVisual: DocVisual = {
       good: { note: "stepper=\"none\": el precio se escribe; los botones, para cantidades cortas.", render: () => <Field label="Precio" className="w-[200px]"><NumberField defaultValue={45000} step={1000} stepper="none" prefix="$" /></Field> },
     },
   ],
-  history: [HISTORY_MOLD],
+  history: [{ date: "22 dic 2026", title: "El punto separa los miles", body: "«25.000» se lee como veinticinco mil. Antes se guardaba 25. La coma sigue siendo el decimal." }, HISTORY_MOLD],
 };

@@ -1,5 +1,9 @@
 # Cambios de Vaho
 
+## 2026-12-22
+
+- El punto separa los miles — «25.000» se lee como veinticinco mil. Antes se guardaba 25. La coma sigue siendo el decimal. [NumberField]
+
 ## 2026-12-21
 
 - Web y móvil en la misma ficha — Con la vista Móvil, cada sección conserva su diseño y el botón toma las medidas de la app; los botones de copiar dan la versión de la web o la de la app. [Button]

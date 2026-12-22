@@ -64,5 +64,5 @@ el «⋮» de la fila abre la hoja de acciones».
 
 ## Dudas abiertas
 
-- La ola D pide una sola fila abierta a la vez; no vi que el código cierre la anterior.
+- Resuelto el 2026-12-22: abrir una fila cierra la anterior, y deslizar del todo se decide al soltar.
 - ¿80 pt o los 64 dp de Material en Android? Hoy es 80 en las dos.

@@ -10,8 +10,10 @@
         "./src/*"
       ]
     },
-    "resolveJsonModule": true
+    "resolveJsonModule": true,
+    "types": ["jest"]
   },
+  "exclude": ["e2e", "node_modules"],
   "include": [
     "src/**/*.ts",
     "src/**/*.tsx",

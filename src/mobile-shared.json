@@ -19,7 +19,8 @@
     "features/access/mobileTabs.ts",
     "docs/mobile/nativeImplementations.ts",
     "components/forms/phoneCountries.ts",
-    "lib/search/personSearch.ts"
+    "lib/search/personSearch.ts",
+    "lib/number/parseNumber.ts"
   ],
   "packages": [
     "zod",

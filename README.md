@@ -2,7 +2,7 @@
 
 Sistema de diseño con temas intercambiables (estilo shadcn), documentación interactiva de cada
 componente y un esqueleto de aplicación listo para conectar a un backend: enrutado, sesión,
-capa de datos con caché, formularios validados, backend simulado, pruebas y CI.
+capa de datos con caché, formularios validados, backend simulado, pruebas en local (sin CI).
 
 ## Empezar
 

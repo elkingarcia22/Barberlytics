@@ -21,8 +21,20 @@ npm ci
 npx expo start          # servidor; abre en el teléfono con una development build o en simulador
 npm run typecheck       # tsc --noEmit
 npm run export:check    # empaqueta para iOS y Android sin simulador: si compila, el JS está bien
+npm test                # piezas con lógica, cada una como iOS y como Android (Jest)
+npm run e2e             # gestos con el dedo en Expo para web (Playwright de la raíz)
+npm run verify          # tipos, lo compartido, pruebas y empaquetado: antes de subir
 npx expo-doctor         # dependencias y configuración
 ```
+
+## Pruebas
+
+- Solo en local; el repo no tiene CI ni se le añade.
+- Una pieza con lógica (selección, búsqueda, errores, cálculo) lleva su `*.test.tsx` al lado. Se pinta con
+  `renderVaho` (`src/test/render.tsx`), que pone el tema, los gestos, el área segura y las hojas.
+- `render` y `fireEvent` se esperan con `await` (Testing Library 14).
+- Un gesto se prueba en `e2e/`: el doble de Reanimated no mueve nada.
+- Lo que ninguna de las dos ve (hojas del sistema, teclado, háptico, lector) se mira en el teléfono.
 
 ## Expo cambia en cada SDK
 
@@ -35,4 +47,4 @@ Native Tabs cambiaron de import entre SDK 54 y 58. Ante la duda, mira los tipos 
 - Rutas en `src/app/` (Expo Router); lo demás fuera de `src/app/`.
 - `ios/` y `android/` no se crean ni se editan a mano: se generan (`app.json` y config plugins).
 - Lo que tiene código nativo necesita una development build (`npx expo run:ios|android` o EAS).
-- `src/theme/provisional.ts` es de la fase 0 y desaparece en la fase 2: no sumes colores ahí.
+- Colores, radios y espacios salen de `src/vaho/theme` (los mismos `buildTokens` de la web); nada suelto.

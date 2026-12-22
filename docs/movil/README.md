@@ -161,7 +161,7 @@ Investigación en `docs/movil/olas/ola-d.md`; decisiones en `DECISIONES.md` («O
 | Web chica: lista siempre, carga al bajar, «⋯» en hoja, «Seleccionar» / «Listo», filtros en hoja | ✅ |
 | Web chica: buscador a todo lo ancho, más alto, con «Buscar» en el teclado y «Cancelar» | ✅ |
 | Web chica: vistas como select si no caben | ⏳ (hoy pasan con `viewsVariant="select"` por pantalla) |
-| Web chica: deslizar filas con el dedo (`pointerType === "touch"`) | ⏳ |
+| Web chica: deslizar filas con el dedo (`pointerType === "touch"`) | ⏳ espera qué acción va a cada lado por pantalla |
 | Menú contextual de iOS (que el toque normal llegue a la fila) y la búsqueda de la cabecera | ⏳ compilan; probar en el teléfono |
 
 La prueba de la ola: la lista de clientes en `/piezas/data-list-block`, con 40 clientes, filtros,

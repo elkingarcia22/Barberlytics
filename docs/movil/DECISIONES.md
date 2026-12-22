@@ -178,6 +178,10 @@ abierto con un valor por defecto**. Todo se puede cambiar; nada de esto ha llega
   borrado no vuelve. Se quitan deslizando o con «Borrar».
 - **Buscar sigue la regla de la web** (`lib/search/personSearch.ts`, ahora compartido): palabras en
   cualquier orden, sin tildes, y celulares por sus cifras. También en `DataList`.
+- **En la web chica, deslizar filas espera** a que se decida qué acción va a cada lado en cada pantalla
+  (pregunta 1 de la ola D). Mientras, el «⋯» de la fila abre la hoja de acciones.
+- **Para revisar:** la propuesta de lados es Agenda: inicio «Confirmar», final «Cobrar» y «Cancelar»;
+  Clientes: inicio «Llamar», final «Mensaje». Es la que usan las demos.
 
 ## Preguntas abiertas de las olas E a J (para revisar)
 

@@ -1,18 +1,23 @@
 import type * as React from "react";
-import { ThemaIcon } from "@/icons";
+import { ThemaIcon, type IconName } from "@/icons";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { cn } from "@/lib/utils";
-import type { StackLayer } from "./GuideStack";
 
 /**
- * La pila de `GuideStack`, pero hacia el frente: láminas de pie, la primera al fondo y la última
- * delante. Cada una asoma su cabecera, así que se leen todas a la vez. La activa se pinta del
+ * Capas que vienen hacia el frente: láminas de pie, la primera al fondo y la última delante. Cada una asoma su cabecera, así que se leen todas a la vez. La activa se pinta del
  * primario y se separa de las que tiene delante. Armada (`assembled`), se juntan de cara y delante
  * queda `result`.
  */
 
+export interface DeckLayer {
+  id: string;
+  icon: IconName;
+  title: string;
+  where: string;
+}
+
 interface GuideDeckProps {
-  layers: readonly StackLayer[];
+  layers: readonly DeckLayer[];
   active: string | null;
   onActive?: (id: string) => void;
   assembled?: boolean;
@@ -77,7 +82,7 @@ export function GuideDeck({ layers, active, onActive, assembled = false, result 
 }
 
 interface SheetFaceProps {
-  layer: StackLayer;
+  layer: DeckLayer;
   number: number;
   isActive: boolean;
   isDimmed: boolean;

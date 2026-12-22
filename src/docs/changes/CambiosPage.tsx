@@ -1,113 +1,90 @@
 import * as React from "react";
 import { format, parseISO } from "date-fns";
 import { es } from "date-fns/locale";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { ThemaIcon } from "@/icons";
+import { SearchField } from "@/components/search";
+import { SegmentedControl } from "@/components/selection";
 import { RuleText } from "../components/RuleText";
-import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "../pages/dos/DosDocLayout";
+import { GlowCard } from "../pages/dos/DosBits";
+import { CopyAction } from "../pages/dos/DosDocLayout";
+import { PickList } from "../pages/guides/explorar/PickList";
+import { plainText } from "../pages/guides/explorar/plainText";
+import { GuideMobilePart, GuidePart, GuideTitle } from "../pages/guides/trabajo/GuidePart";
 import { ALL_ENTRIES } from "../registry";
-import { routeToHash } from "../router";
-import { changesByDay, type ChangeDay, type ChangePiece, type SystemChange } from "./changes";
+import { ChangeCalendar } from "./ChangeCalendar";
+import { ChangeDetail } from "./ChangeDetail";
+import { changeItems, type ChangeItem } from "./changeItems";
+import { KIND_TEXT, KIND_TONE } from "./changeKinds";
+import { changesByDay, type ChangeKind } from "./changes";
 import { changesMarkdown } from "./changesMarkdown";
 
-/** Cuántas piezas se ven antes de «Ver las demás»: el día que nació el sistema trae más de cien. */
-const PIECES_SHOWN = 12;
+/**
+ * «Cambios»: el historial de todas las fichas junto. Arriba, el calendario de lo que se movió; abajo, una línea
+ * por cambio y, al lado, el elegido con su pieza viva. El calendario, el filtro y la lista van juntos.
+ */
 
-const inSpanish = (iso: string, pattern: string) => format(parseISO(iso), pattern, { locale: es });
-const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+const KINDS: readonly ChangeKind[] = ["breaking", "new", "change", "docs"];
+const dayTitle = (iso: string) => format(parseISO(iso), "d 'de' MMMM", { locale: es });
+const searchable = (item: ChangeItem) => plainText(`${item.title} ${item.body} ${item.action ?? ""} ${item.pieces.map((piece) => piece.name).join(" ")}`);
 
-function Pieces({ pieces }: { pieces: readonly ChangePiece[] }) {
-  const [all, setAll] = React.useState(false);
-  const shown = all ? pieces : pieces.slice(0, PIECES_SHOWN);
-  const rest = pieces.length - shown.length;
-  return (
-    <ul className="flex flex-wrap items-center gap-1.5">
-      {shown.map((piece) => (
-        <li key={piece.id}>
-          <Badge variant="outline" asChild>
-            <a href={routeToHash({ kind: "component", id: piece.id })}>{piece.name}</a>
-          </Badge>
-        </li>
-      ))}
-      {rest > 0 && (
-        <li>
-          <Button type="button" variant="ghost" size="xs" onClick={() => setAll(true)}>
-            Ver {rest} más
-          </Button>
-        </li>
-      )}
-    </ul>
-  );
-}
-
-function ChangeRow({ change }: { change: SystemChange }) {
-  return (
-    <li className="space-y-2.5 py-5 first:pt-0 last:pb-0">
-      <div className="space-y-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <h3 className="font-semibold text-text-primary">
-            <RuleText text={change.title} />
-          </h3>
-          {change.kind === "breaking" && <Badge variant="negative">Rompe</Badge>}
-          {(change.kind === "new" || change.kind === "docs") && <span className="text-sm tabular-nums text-text-muted">{change.pieces.length}</span>}
-        </div>
-        {change.body && (
-          <p className="max-w-2xl text-sm text-text-secondary">
-            <RuleText text={change.body} />
-          </p>
-        )}
-        {change.action && (
-          <p className="max-w-2xl text-sm text-text-primary">
-            <span className="font-medium">Qué hacer: </span>
-            <RuleText text={change.action} />
-          </p>
-        )}
-      </div>
-      {change.pieces.length > 0 && <Pieces pieces={change.pieces} />}
-    </li>
-  );
-}
-
-const ChangeList = ({ changes }: { changes: readonly SystemChange[] }) => (
-  <ul className="divide-y divide-border/60">
-    {changes.map((change) => (
-      <ChangeRow key={`${change.kind}-${change.title}-${change.body}`} change={change} />
-    ))}
-  </ul>
-);
-
-const daySection = (day: ChangeDay, changes = day.changes) => ({
-  id: `dia-${day.iso}`,
-  title: inSpanish(day.iso, "d 'de' MMMM"),
-  content: <ChangeList changes={changes} />,
-});
-
-/** Un grupo por mes, y al final solo lo que obliga a tocar código. */
-function changeGroups(days: readonly ChangeDay[]): DosGroup[] {
-  const months = [...new Set(days.map((day) => day.iso.slice(0, 7)))].map((month) => ({
-    id: `mes-${month}`,
-    label: capital(inSpanish(`${month}-01`, "MMMM yyyy")),
-    sections: days.filter((day) => day.iso.startsWith(month)).map((day) => daySection(day)),
-  }));
-  const breaking = days.flatMap((day) => {
-    const changes = day.changes.filter((change) => change.kind === "breaking");
-    return changes.length > 0 ? [daySection(day, changes)] : [];
-  });
-  return breaking.length > 0 ? [...months, { id: "rompe", label: "Lo que rompe", sections: breaking }] : months;
-}
-
-/** «Cambios»: el historial de todas las fichas junto, por día. */
 export function CambiosPage() {
   const days = React.useMemo(() => changesByDay(ALL_ENTRIES), []);
-  const groups = React.useMemo(() => changeGroups(days), [days]);
+  const all = React.useMemo(() => changeItems(days), [days]);
+  const [kind, setKind] = React.useState<string>("todos");
+  const [query, setQuery] = React.useState("");
+  const [pickedId, setPickedId] = React.useState(all[0].id);
+
+  const needle = plainText(query.trim());
+  const shown = all.filter((item) => (kind === "todos" || item.kind === kind) && (!needle || searchable(item).includes(needle)));
+  const picked = shown.find((item) => item.id === pickedId) ?? shown[0];
+  const kindOptions = [{ value: "todos", label: "Todos" }, ...KINDS.filter((value) => all.some((item) => item.kind === value)).map((value) => ({ value, label: KIND_TEXT[value].many }))];
+  const pickDay = (iso: string) => {
+    const first = shown.find((item) => item.iso === iso);
+    if (first) setPickedId(first.id);
+  };
+
   return (
-    <DosDocLayout
-      title="Cambios"
-      lead="Qué piezas nacieron, cuáles cambiaron y qué obliga a tocar código."
-      chips={<DosChip icon={<ThemaIcon name="calendar" className="size-3.5" />}>Último: {inSpanish(days[0].iso, "d MMM yyyy")}</DosChip>}
-      actions={<CopyAction text={changesMarkdown(days)} label="Copiar para IA" variant="ghost" />}
-      groups={groups}
-    />
+    <article className="space-y-16 pb-16">
+      <header className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div className="space-y-6">
+          <GuideTitle eyebrow={`Empezar · último, ${dayTitle(days[0].iso)}`} first="Qué cambió" second="y cuándo." lead="Qué piezas nacieron, cuáles mejoraron y qué obliga a tocar código. Toca un día." />
+          <CopyAction text={changesMarkdown(days)} label="Copiar para IA" />
+        </div>
+        <ChangeCalendar all={all} shown={shown} selectedDay={picked?.iso} onDay={pickDay} />
+      </header>
+
+      <GuidePart id="lista" n="01 — Uno a uno" title="El cambio y su pieza" lead="Elige uno: al lado está la pieza como quedó.">
+        <GlowCard>
+          <div className="flex flex-col gap-3 border-b border-border/50 p-4 lg:flex-row lg:items-center">
+            <SearchField value={query} onChange={setQuery} placeholder="Buscar un cambio o una pieza" aria-label="Buscar un cambio o una pieza" className="lg:w-80" />
+            <div className="overflow-x-auto">
+              <SegmentedControl ariaLabel="Tipo de cambio" size="sm" options={kindOptions} value={kind} onChange={setKind} className="w-max" />
+            </div>
+            <p aria-live="polite" className="text-xs text-text-muted lg:ml-auto">
+              {shown.length === 1 ? "1 cambio" : `${shown.length} cambios`}
+            </p>
+          </div>
+          <div className="grid lg:grid-cols-[21rem_minmax(0,1fr)]">
+            <PickList
+              label="Cambios"
+              empty="Ningún cambio coincide. Prueba con otra palabra o con «Todos»."
+              className="h-60 border-b border-border/50 lg:h-[30rem] lg:border-b-0"
+              selectedId={picked?.id}
+              onSelect={setPickedId}
+              items={shown.map((item) => ({
+                id: item.id,
+                label: <RuleText text={item.title} />,
+                group: dayTitle(item.iso),
+                tone: KIND_TONE[item.kind],
+                toneLabel: `${KIND_TEXT[item.kind].one}: `,
+                detail: item.pieces.length > 1 ? `${item.pieces[0].name} y ${item.pieces.length - 1} más` : item.pieces[0]?.name,
+              }))}
+            />
+            {picked && <ChangeDetail key={picked.id} item={picked} />}
+          </div>
+        </GlowCard>
+      </GuidePart>
+
+      <GuideMobilePart n="02" />
+    </article>
   );
 }

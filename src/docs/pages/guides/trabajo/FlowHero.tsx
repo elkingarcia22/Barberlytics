@@ -5,8 +5,7 @@ import { ThemaIcon } from "@/icons";
 import { cn } from "@/lib/utils";
 import { CodeBlock } from "../../../components/CodeBlock";
 import { GuideTitle } from "./GuidePart";
-import { GuideDeck } from "./GuideDeck";
-import type { StackLayer } from "./GuideStack";
+import { GuideDeck, type DeckLayer } from "./GuideDeck";
 import { useAutoStep } from "./useAutoStep";
 import { CHECK_CODE, DATA_CODE, NAV_CODE, PAGE_CODE, ROUTE_CODE } from "./flowCode";
 
@@ -16,7 +15,7 @@ import { CHECK_CODE, DATA_CODE, NAV_CODE, PAGE_CODE, ROUTE_CODE } from "./flowCo
  * «Armar» las junta y delante queda la pantalla terminada.
  */
 
-interface FlowStep extends StackLayer {
+interface FlowStep extends DeckLayer {
   text: string;
   code?: { code: string; language?: "ts" | "bash" };
 }

@@ -22,27 +22,19 @@ function Typed({ text, onDone }: { text: string; onDone: () => void }) {
   React.useEffect(() => {
     done.current = onDone;
   });
+  const isTyped = reduced || count >= text.length;
   React.useEffect(() => {
-    if (reduced) {
+    if (isTyped) {
       done.current();
       return;
     }
-    const timer = window.setInterval(() => {
-      setCount((value) => {
-        if (value >= text.length) {
-          window.clearInterval(timer);
-          done.current();
-          return value;
-        }
-        return value + 1;
-      });
-    }, CHAR_MS);
+    const timer = window.setInterval(() => setCount((value) => value + 1), CHAR_MS);
     return () => window.clearInterval(timer);
-  }, [text, reduced]);
+  }, [isTyped]);
   return (
     <>
-      {text.slice(0, count)}
-      {count < text.length && <span className="ml-0.5 inline-block h-4 w-0.5 translate-y-0.5 animate-pulse bg-primary" />}
+      {isTyped ? text : text.slice(0, count)}
+      {!isTyped && <span className="ml-0.5 inline-block h-4 w-0.5 translate-y-0.5 animate-pulse bg-primary" />}
     </>
   );
 }

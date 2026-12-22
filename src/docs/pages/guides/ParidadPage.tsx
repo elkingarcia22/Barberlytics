@@ -11,7 +11,7 @@ export function ParidadPage() {
   const [filter, setFilter] = React.useState<ParityFilter | null>(null);
   return (
     <article className="space-y-16 pb-16">
-      <header className="grid items-center gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+      <header className="grid items-center gap-10 xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
         <GuideTitle eyebrow="Empezar · web y app" first="Un sistema," second="dos sitios." lead="Cómo llega cada pieza al teléfono y dónde termina. Toca una franja para ver solo esas." />
         <ParityFigure filter={filter} onFilter={setFilter} />
       </header>

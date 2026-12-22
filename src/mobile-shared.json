@@ -17,7 +17,8 @@
     "icons/stroke.ts",
     "lib/haptics/haptics.ts",
     "features/access/mobileTabs.ts",
-    "docs/mobile/nativeImplementations.ts"
+    "docs/mobile/nativeImplementations.ts",
+    "components/forms/phoneCountries.ts"
   ],
   "packages": [
     "zod",

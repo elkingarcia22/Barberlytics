@@ -309,6 +309,27 @@ export const NATIVE_IMPLEMENTATIONS: Readonly<Record<string, NativeImplementatio
     demo: false,
     notes: "Una ruta de la pila (`/seleccion/[id]`, o `/seleccion-hoja/[id]` si ya se está en una hoja). Las opciones viajan por `openSelection`, no por la URL.",
   },
+  "number-field": {
+    importPath: 'import { NumberField } from "~/vaho/forms"',
+    sourcePath: "apps/mobile/src/vaho/forms/NumberField.tsx",
+    status: "beta",
+    demo: true,
+    notes: "− y + de 44 pt a los lados (no hay flechas pequeñas en móvil); mantener pulsado repite y acelera. Para el lector es ajustable. Acepta coma o punto.",
+  },
+  "phone-input": {
+    importPath: 'import { PhoneInput } from "~/vaho/forms"',
+    sourcePath: "apps/mobile/src/vaho/forms/PhoneInput.tsx",
+    status: "beta",
+    demo: true,
+    notes: "La misma lista de países que la web (`phoneCountries`, compartido). El país abre la pantalla de selección con buscador; pegar un número con prefijo cambia el país. `autoComplete` es «off» salvo que se pida «tel».",
+  },
+  "input-otp": {
+    importPath: 'import { InputOtp } from "~/vaho/forms"',
+    sourcePath: "apps/mobile/src/vaho/forms/InputOtp.tsx",
+    status: "beta",
+    demo: true,
+    notes: "Un solo TextInput invisible y celdas que solo dibujan, para que iOS y Android rellenen el código del SMS. `errorKey` hace temblar, vibrar, vaciar y anunciar.",
+  },
   "account-menu": {
     importPath: 'import { router } from "expo-router"; router.push("/cuenta")',
     sourcePath: "apps/mobile/src/app/cuenta.tsx",

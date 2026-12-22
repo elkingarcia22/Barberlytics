@@ -116,6 +116,9 @@ abierto con un valor por defecto**. Todo se puede cambiar; nada de esto ha llega
 | En Android y en la web, el menú corto es la hoja de acciones con «✓» en la elegida | El menú anclado de Compose pide medir el campo; la hoja ya está hecha y probada | Pasar al `DropdownMenu` de Compose si se ve fuera de lugar |
 | La pantalla de selección es una ruta; opciones y `onChange` viajan en memoria con una clave en la URL | Una ruta solo recibe texto; así hay atrás, gesto y título del sistema | Si se recarga la URL, la pantalla vuelve sola |
 | En la múltiple cada toque guarda; «Listo (N)» solo vuelve | Así el gesto de atrás no pierde lo marcado | — |
+| `phoneCountries.ts` pasa a la lista de lo compartido | Así la app y la web tienen los mismos 22 países y el mismo formato | — |
+| El dinero se escribe como número normal, no como cajero (1 → 0,01) | Es lo que hace la web hoy | Pregunta abierta de la ola C |
+| El − del NumberField se dibuja con un trazo, no con un icono | El registro no tiene «menos»; sumarlo cambia el catálogo de la web | Si se suma `minus` al registro, usarlo |
 
 ## Preguntas abiertas de las olas E a J (para revisar)
 

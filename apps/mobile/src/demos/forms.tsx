@@ -3,7 +3,7 @@ import { View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
 import { toast } from "~/vaho/feedback";
-import { Field, FormFocusScope, Input, Label, Textarea, useFocusFirstError } from "~/vaho/forms";
+import { Field, FormFocusScope, Input, InputOtp, Label, NumberField, PhoneInput, Textarea, useFocusFirstError } from "~/vaho/forms";
 import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
 import { KeyboardFooter } from "~/vaho/overlays";
 import { Button } from "~/vaho/primitives";
@@ -276,6 +276,60 @@ function SelectDemo() {
   );
 }
 
+function NumberFieldDemo() {
+  const [minutes, setMinutes] = React.useState<number | null>(30);
+  const [price, setPrice] = React.useState<number | null>(35000);
+  const [commission, setCommission] = React.useState<number | null>(40);
+  return (
+    <View className="gap-section">
+      <Field label="Duración" description="Mantén pulsado + para subir rápido.">
+        <NumberField value={minutes} onValueChange={setMinutes} min={5} max={240} step={5} suffix="min" unit="minutos" />
+      </Field>
+      <Field label="Precio">
+        <NumberField value={price} onValueChange={setPrice} min={0} step={1000} prefix="$" unit="pesos" />
+      </Field>
+      <Field label="Comisión del barbero">
+        <NumberField value={commission} onValueChange={setCommission} min={0} max={100} step={5} suffix="%" unit="por ciento" />
+      </Field>
+    </View>
+  );
+}
+
+function PhoneInputDemo() {
+  const [phone, setPhone] = React.useState("+573001234567");
+  return (
+    <View className="gap-section">
+      <Field label="Celular del cliente" description="Pega un número con +34 y cambia el país solo.">
+        <PhoneInput value={phone} onValueChange={setPhone} />
+      </Field>
+      <Text variant="muted" tabular>Se guarda: {phone || "—"}</Text>
+    </View>
+  );
+}
+
+function InputOtpDemo() {
+  const [failures, setFailures] = React.useState(0);
+  const [busy, setBusy] = React.useState(false);
+  return (
+    <View className="gap-section">
+      <Text variant="muted">Escribe 246810 para entrar; cualquier otro falla.</Text>
+      <InputOtp
+        autoFocus={false}
+        disabled={busy}
+        errorKey={failures}
+        onComplete={(code) => {
+          setBusy(true);
+          setTimeout(() => {
+            setBusy(false);
+            if (code === "246810") toast.success("Código correcto");
+            else setFailures((n) => n + 1);
+          }, 600);
+        }}
+      />
+    </View>
+  );
+}
+
 export const FORM_DEMOS: Readonly<Record<string, DemoEntry>> = {
   field: { title: "Field", Demo: FieldDemo },
   input: { title: "Input", Demo: InputDemo },
@@ -288,5 +342,8 @@ export const FORM_DEMOS: Readonly<Record<string, DemoEntry>> = {
   "select-mark": { title: "SelectMark", Demo: SelectMarkDemo },
   select: { title: "Select", Demo: SelectDemo },
   "multi-select": { title: "MultiSelect", Demo: SelectDemo },
+  "number-field": { title: "NumberField", Demo: NumberFieldDemo },
+  "phone-input": { title: "PhoneInput", Demo: PhoneInputDemo },
+  "input-otp": { title: "InputOtp", Demo: InputOtpDemo },
   "crear-cliente": { title: "Crear cliente", Demo: CreateClientDemo, fullScreen: true },
 };

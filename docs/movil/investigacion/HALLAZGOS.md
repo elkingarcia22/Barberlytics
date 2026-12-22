@@ -34,3 +34,29 @@ Lo que cada lote propone cambiar en la matriz y lo que queda por decidir. El det
   4. El tooltip de `AiGeneratedBadge` no sale con teclado: el `span` no recibe foco.
   5. `AIInsightCard` tiene textos de tipo y confianza fuera de `i18n`.
 - Decididas sin fuente: `AIButton` `xs`/`sm` a 36 pt, orbe del badge a 16 pt, anuncios de `ai-analyzing-state` cada 3 s.
+
+## lote06 (atmósfera y bloques)
+- `vapor`: esfuerzo de L a S. Primero el degradado quieto; el shader de Skia solo si la ola F ya trae Skia.
+- `metric-row`: en la web, dos columnas también bajo 640 px, como en la app (hoy es una).
+- `module-shell`: hasta cinco segmentos (tres con letra grande), no cuatro como decía la ola A.
+- `action-footer`: en la hoja de acciones de iOS lo destructivo va arriba, como pide Apple.
+- `rotating-seal` y `tilt`: solo web, confirmado (Apple cuenta giro y paralaje como disparadores de mareo).
+
+## lote07 (bloques y gráficas)
+- Sin cambios de clase. Precisiones de nota: `picker-field` con buscador solo con más de 10 opciones; `settings-drawer` con «Cancelar» en la cabecera y un solo botón al pie; `task-panel` sin pasos numerados; `chart-legend` con dos toques (destacar, abrir); `distribution-bar` tocable en la app con tramo mínimo de 4 pt; `chart-card` sin `filters` en la app.
+- Fallo de la web: la fila de `bar-list` mide 24 px con dedo; necesita área invisible de 44 como `Button`.
+
+## lote08 (gráficas)
+- `heatmap-matrix`: de «solo web» a «se transforma» (ola F, M). En la app es una lista de filas de 56 pt con total y banda en palabra.
+- `echart`: la nota está desfasada; la ola F decidió SVG propio con d3, `victory-native` como plan B.
+- `kpi-card` y `donut-chart`: sin usos; retirarlas de la web o dejar `DonutChart` como alias de `CompositionDonut`.
+- Fallos de la web: el icono de información de `MetricCard` mide 14 px sin área de 44; etiquetas en inglés en `SparklineChart` («Sparkline chart») y `KpiCard` («{title} trend»); ninguna gráfica usa `triggerOn: "click"` con dedo.
+
+## lote09 (datos)
+- `sortable`: corregir la nota; lo construido es «Editar orden» con asas y vibración, no pulsación larga.
+- `row-context-menu`: «iOS: menú del sistema; Android: hoja».
+- `kanban`: `WEB_COMPACTA` promete mover con el menú de la tarjeta, y la web no lo tiene.
+- `row-actions-menu`: la app debe decir por qué una acción está apagada, como la web.
+- `progress-ring`: faltan `accessibilityValue.text` («3 de 5 visitas») y animar el arco.
+- `journey-loop`: en la web bajo `md` la lista pierde la marca del paso débil.
+- `comments-panel`: entre 768 y 1024 px sigue ocupando 384 px.

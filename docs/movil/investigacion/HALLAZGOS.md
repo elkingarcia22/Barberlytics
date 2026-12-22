@@ -141,3 +141,12 @@ Lo que cada lote propone cambiar en la matriz y lo que queda por decidir. El det
 - `panel-card`: esfuerzo de M a S (fondo plano al 10 %).
 - `nav-row`: a la nativa le falta `icon`; `NavRowLink` es el `action` de `SectionHeader` en la app.
 - Fallos de la web: toques bajo 44 (ProcessCenter 32, NavRowLink ~20, asa de Resizable 8, rail 28). `aria-label="Workspace"` y textos de EmptyGalleryState sin `t()` e impersonales. Título de PanelQuestion sin encabezado; PanelSubpage no anuncia el título; el tono de PanelCard solo es color; el `aria-live` de ProcessCenter habla en cada cambio. `PageShell` con `transition-all` y 24 px de relleno fijo.
+
+## lote18 (agenda y selección por tarjetas)
+- `shift-week-compact`: nota nueva: `DayStrip` arriba y una fila de 56 pt por persona para ese día (la opción de la ola E).
+- `truncation-tooltip`: `WEB_COMPACTA` («El texto se envuelve») es falso hoy; bajo 1024 px sigue `truncate` y el tooltip no responde al dedo.
+- `day-strip`: sumar `isDayDisabled` en web y app.
+- `time-slot-picker`: la web debe usar `DayStrip` y `TimeSlotGroups` por dentro.
+- `month-occupancy-grid`: la web chica abre la franja del día al tocar, como la app.
+- `checkbox-card-group`: alias de `CardSelection` con `mode="multiple"`.
+- Fallos de la web: pastillas de `TimeSlotGroups` 36 px y cuadros de `ShiftWeekCompact` 32 (sin el blanco de 44); chips de `TimeSlotPicker` de ~26 con 6 px de aire. `useScheduleDrag` descarta `touch`: en tableta no se mueve una cita con el dedo, y el menú de clic derecho de `ResourceDayGrid` no tiene par táctil. `TimeSlotGroups` marca la hora elegida con `disabled` y `aria-pressed`. `CheckboxCardGroup` con dos controles por tarjeta. `CardSelection` sin `radiogroup`. `MonthOccupancyGrid` con `role="grid"` sin flechas y «Lleno» solo en color. Texto que solo se lee con puntero (títulos con `truncate`, cierres en `title`). `badge` a 10 px. `InlineList` con scroll dentro del scroll de la hoja.

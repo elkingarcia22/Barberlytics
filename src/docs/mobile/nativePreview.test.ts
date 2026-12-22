@@ -25,11 +25,10 @@ describe("la pieza real en la ficha", () => {
     expect(readNativeMessage("vaho:lista")).toBeUndefined();
   });
 
-  it("mide lo que pide la pieza, con tope, y se abre entera para una hoja", () => {
-    expect(frameHeight({ height: 300, fullScreen: false, open: false })).toBe(300);
-    expect(frameHeight({ height: 20, fullScreen: false, open: false })).toBe(120);
-    expect(frameHeight({ height: 4000, fullScreen: false, open: false })).toBe(560);
-    expect(frameHeight({ height: 300, fullScreen: false, open: true })).toBe(640);
+  it("mide lo que pide la pieza, con tope", () => {
+    expect(frameHeight(300)).toBe(300);
+    expect(frameHeight(20)).toBe(120);
+    expect(frameHeight(4000)).toBe(560);
   });
 });
 

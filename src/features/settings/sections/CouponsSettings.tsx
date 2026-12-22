@@ -1,6 +1,8 @@
 import { Ticket } from "@/icons/glyphs/Ticket";
 import { useAppT } from "@/app/i18n";
 import { useShellConfig } from "@/components/app-shell";
+import { DatePicker } from "@/components/date";
+import { fromIsoDate, toIsoDate } from "@/components/date/periodRange";
 import { Field, MultiSelect, NumberField } from "@/components/forms";
 import { StatusBadge } from "@/components/data-display/StatusBadge";
 import { ThemaTabs } from "@/components/navigation";
@@ -102,10 +104,10 @@ export function CouponsSettings() {
               <Input value={draft.description} onChange={(event) => set("description", event.target.value)} autoComplete="off" />
             </Field>
             <Field label={t("cfg.coupons.validFrom")}>
-              <Input type="date" value={draft.validFrom ?? ""} onChange={(event) => set("validFrom", event.target.value || null)} />
+              <DatePicker value={fromIsoDate(draft.validFrom)} onChange={(date) => set("validFrom", date ? toIsoDate(date) : null)} clearable />
             </Field>
             <Field label={t("cfg.coupons.validTo")} error={errors.validTo}>
-              <Input type="date" value={draft.validTo ?? ""} min={draft.validFrom ?? undefined} onChange={(event) => set("validTo", event.target.value || null)} aria-invalid={!!errors.validTo} />
+              <DatePicker value={fromIsoDate(draft.validTo)} minDate={fromIsoDate(draft.validFrom)} onChange={(date) => set("validTo", date ? toIsoDate(date) : null)} clearable />
             </Field>
             <Field label={t("cfg.coupons.maxUses")} description={t("cfg.coupons.noLimit")}>
               <NumberField value={draft.maxUses} onValueChange={(value) => set("maxUses", value && value >= 1 ? Math.floor(value) : null)} min={1} />

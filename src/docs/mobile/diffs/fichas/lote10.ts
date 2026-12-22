@@ -333,12 +333,12 @@ export const SPECS_LOTE10: PieceSpecs = {
         app: "«Fecha del bloqueo, miércoles, 23 de diciembre, botón», y el error como pista.",
       },
       soloApp: {
-        web: "No existen en la web: no hay botón para quitar la fecha ni entrada con teclado.",
-        app: "`clearable` y escribir la fecha con teclado en Android.",
+        web: "No existe en la web: la fecha se elige en el calendario.",
+        app: "Escribir la fecha con teclado en Android.",
       },
       soloWeb: {
-        web: "`placeholder`, `locale` y `className`.",
-        app: "No existen en la app: el sistema siempre muestra un valor y el idioma es el de la app.",
+        web: "`pickYear`, `placeholder`, `locale` y `className`.",
+        app: "No existen en la app: el año lo elige el calendario del teléfono y el idioma es el de la app.",
       },
     },
     references: [

@@ -11287,6 +11287,11 @@
     "code": "function BoundedDate() {\n  const [date, setDate] = React.useState<Date | null>(new Date(2026, 11, 12));\n  return <DatePicker label=\"Fecha de inicio\" description=\"Solo del 9 de diciembre al 8 de enero.\" value={date} onChange={(next) => setDate(next ?? null)} minDate={TODAY} maxDate={IN_30_DAYS} />;\n}"
    },
    {
+    "id": "birth-date",
+    "note": "El año se elige en el calendario del teléfono, sin pasar mes a mes.",
+    "code": "function BirthDate() {\n  const [date, setDate] = React.useState<Date | null>(new Date(1990, 2, 15));\n  return <DatePicker label=\"Fecha de nacimiento\" value={date} onChange={(next) => setDate(next ?? null)} maxDate={TODAY} clearable />;\n}"
+   },
+   {
     "id": "locale",
     "skip": "En la app el idioma no se elige por campo: es el mismo en toda la app."
    }

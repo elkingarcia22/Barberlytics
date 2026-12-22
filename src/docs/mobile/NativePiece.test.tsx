@@ -1,5 +1,5 @@
-import { act, render, screen } from "@testing-library/react";
-import { expect, it } from "vitest";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { expect, it, vi } from "vitest";
 
 import { ThemeProvider } from "@/themes";
 
@@ -23,6 +23,37 @@ it("abre la pieza de la app y toma el alto que pide, solo si el mensaje es suyo"
   say(frame, { type: "vaho:lista" });
   say(frame, { type: "vaho:alto", height: 300 });
   expect(frame.style.height).toBe("300px");
+});
+
+it("lo que se abre al tocar la pieza flota: su hueco no cambia de alto, y al cerrar vuelve", () => {
+  render(
+    <ThemeProvider>
+      <NativePiece id="date-picker" name="DatePicker" />
+    </ThemeProvider>
+  );
+  const frame = screen.getByTitle<HTMLIFrameElement>("DatePicker en la app");
+  say(frame, { type: "vaho:lista" });
+  say(frame, { type: "vaho:alto", height: 300 });
+  frame.focus();
+  say(frame, { type: "vaho:abierto", open: true, floating: true });
+  expect(frame.style.position).toBe("fixed");
+  expect(frame.parentElement?.style.height).toBe("300px");
+  const post = vi.spyOn(frame.contentWindow as Window, "postMessage");
+  fireEvent.pointerDown(document.body);
+  expect(post).toHaveBeenCalledWith({ type: "vaho:cerrar" }, window.location.origin);
+  say(frame, { type: "vaho:abierto", open: false, floating: false });
+  expect(frame.style.position).toBe("");
+  expect(frame.style.height).toBe("300px");
+});
+
+it("lo que nace abierto, sin que nadie lo toque, se queda en su sitio con el alto de un teléfono", () => {
+  render(
+    <ThemeProvider>
+      <NativePiece id="modal" name="Modal" />
+    </ThemeProvider>
+  );
+  const frame = screen.getByTitle<HTMLIFrameElement>("Modal en la app");
   say(frame, { type: "vaho:abierto", open: true });
+  expect(frame.style.position).toBe("");
   expect(frame.style.height).toBe("640px");
 });

@@ -1,5 +1,5 @@
 {
-  "sourceHash": "8ae0e0df9f297c9f",
+  "sourceHash": "1fb3549ed9aefc0f",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -10897,6 +10897,24 @@
           "description": "Último día seleccionable (inclusive)."
         },
         {
+          "name": "clearable",
+          "type": "boolean",
+          "default": "false",
+          "description": "Cuando la fecha es opcional: una × en el campo para quitarla."
+        },
+        {
+          "name": "pickYear",
+          "type": "boolean",
+          "default": "false",
+          "description": "Mes y año se eligen de una lista. Para fechas lejanas, como un nacimiento."
+        },
+        {
+          "name": "id / aria-invalid / aria-describedby",
+          "type": "string | boolean",
+          "default": null,
+          "description": "Los pone `Field` al envolverlo: enlazan la etiqueta, la ayuda y el error con el botón."
+        },
+        {
           "name": "disabled",
           "type": "boolean",
           "default": "false",
@@ -10945,6 +10963,12 @@
           "title": "Con fechas mínima y máxima",
           "description": "Los días fuera de `minDate`/`maxDate` se deshabilitan en el calendario y se ignoran si llegan por props.",
           "code": "const today = startOfToday()\nconst [date, setDate] = React.useState<Date | undefined>(addDays(today, 3))\n\n<DatePicker\n  value={date}\n  onChange={setDate}\n  label=\"Fecha de inicio\"\n  description=\"Solo dentro de los próximos 30 días.\"\n  minDate={today}\n  maxDate={addDays(today, 30)}\n  locale=\"es-ES\"\n/>"
+        },
+        {
+          "id": "birth-date",
+          "title": "Una fecha lejana y opcional",
+          "description": "`pickYear` deja elegir el mes y el año de una lista, y `clearable` suma la × para quitarla. Dentro de `Field`, la etiqueta la pone él.",
+          "code": "<Field label=\"Fecha de nacimiento\">\n  <DatePicker value={date} onChange={setDate} maxDate={startOfToday()} pickYear clearable />\n</Field>"
         },
         {
           "id": "states",
@@ -29626,6 +29650,17 @@
             {
               "id": "global-search",
               "name": "GlobalSearch"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Año a mano y fecha opcional",
+          "body": "pickYear elige mes y año de una lista, clearable quita la fecha y Field ya lo puede envolver. Abre en el mes de la fecha guardada.",
+          "pieces": [
+            {
+              "id": "date-picker",
+              "name": "DatePicker"
             }
           ]
         },

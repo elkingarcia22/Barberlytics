@@ -20,6 +20,9 @@ import { DatePicker } from "@/components/date"
 | `error` | `string` |  | Mensaje de error; activa el estado destructivo del campo. |
 | `minDate` | `Date` |  | Primer día seleccionable (inclusive). |
 | `maxDate` | `Date` |  | Último día seleccionable (inclusive). |
+| `clearable` | `boolean` | `false` | Cuando la fecha es opcional: una × en el campo para quitarla. |
+| `pickYear` | `boolean` | `false` | Mes y año se eligen de una lista. Para fechas lejanas, como un nacimiento. |
+| `id / aria-invalid / aria-describedby` | `string \| boolean` |  | Los pone `Field` al envolverlo: enlazan la etiqueta, la ayuda y el error con el botón. |
 | `disabled` | `boolean` | `false` | Desactiva el campo y baja la opacidad de la etiqueta. |
 | `locale` | `string` | `"en-US"` | Código Intl para formatear el valor; con `es*` el calendario también se traduce. |
 | `className` | `string` |  | Clases extra para el contenedor. |
@@ -69,6 +72,16 @@ const [date, setDate] = React.useState<Date | undefined>(addDays(today, 3))
   maxDate={addDays(today, 30)}
   locale="es-ES"
 />
+```
+
+### Una fecha lejana y opcional
+
+`pickYear` deja elegir el mes y el año de una lista, y `clearable` suma la × para quitarla. Dentro de `Field`, la etiqueta la pone él.
+
+```tsx
+<Field label="Fecha de nacimiento">
+  <DatePicker value={date} onChange={setDate} maxDate={startOfToday()} pickYear clearable />
+</Field>
 ```
 
 ### Descripción, error y deshabilitado

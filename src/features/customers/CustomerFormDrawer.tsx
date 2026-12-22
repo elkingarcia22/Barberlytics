@@ -8,6 +8,8 @@ import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { describeError, isApiError } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { DatePicker } from "@/components/date";
+import { fromIsoDate, toIsoDate } from "@/components/date/periodRange";
 import { Field, PhoneInput } from "@/components/forms";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { FormDrawer } from "@/components/blocks";
@@ -199,9 +201,15 @@ function CustomerFormBody({ customer, branchId, onSubmittingChange, onDone, onCr
           <ChevronDown className={cn("size-4 shrink-0 text-text-muted transition-transform duration-200 motion-reduce:transition-none", showMore && "rotate-180")} aria-hidden />
         </CollapsibleTrigger>
         <CollapsibleContent className="space-y-4 border-t border-border/60 px-4 py-4">
-          <Field label={t("customers.form.birthDate")} error={message(errors.birthDate?.message)}>
-            <Input type="date" aria-invalid={!!errors.birthDate} {...form.register("birthDate")} />
-          </Field>
+          <Controller
+            control={form.control}
+            name="birthDate"
+            render={({ field }) => (
+              <Field label={t("customers.form.birthDate")} error={message(errors.birthDate?.message)}>
+                <DatePicker value={fromIsoDate(field.value)} onChange={(date) => field.onChange(date ? toIsoDate(date) : "")} maxDate={new Date()} pickYear clearable />
+              </Field>
+            )}
+          />
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label={t("customers.form.country")}>
               <Input autoComplete="off" {...form.register("country")} />

@@ -355,6 +355,11 @@ function ControlledDate() {
   return <DatePicker label="Fecha de la cita" value={date} onChange={(next) => setDate(next ?? null)} clearable />;
 }
 
+function BirthDate() {
+  const [date, setDate] = React.useState<Date | null>(new Date(1990, 2, 15));
+  return <DatePicker label="Fecha de nacimiento" value={date} onChange={(next) => setDate(next ?? null)} maxDate={TODAY} clearable />;
+}
+
 function BoundedDate() {
   const [date, setDate] = React.useState<Date | null>(new Date(2026, 11, 12));
   return <DatePicker label="Fecha de inicio" description="Solo del 9 de diciembre al 8 de enero." value={date} onChange={(next) => setDate(next ?? null)} minDate={TODAY} maxDate={IN_30_DAYS} />;
@@ -688,6 +693,7 @@ export const SELECTION_SCENES = defineScenes({
     casos: {
       basic: { note: "El valor lo guarda tu pantalla. clearable suma un botón para quitar la fecha.", render: () => <ControlledDate /> },
       bounded: { note: "El calendario del sistema no deja elegir fuera de minDate y maxDate.", render: () => <BoundedDate /> },
+      "birth-date": { note: "El año se elige en el calendario del teléfono, sin pasar mes a mes.", render: () => <BirthDate /> },
       locale: { skip: "En la app el idioma no se elige por campo: es el mismo en toda la app." },
     },
     estados: {

@@ -603,7 +603,7 @@ export const NATIVE_IMPLEMENTATIONS: Readonly<Record<string, NativeImplementatio
     sourcePath: "apps/mobile/src/vaho/date/DatePicker.tsx",
     status: "beta",
     demo: true,
-    notes: 'Una fila con la fecha, que abre el selector del sistema: el compacto de iOS o el diálogo de Material con «Listo». Sin valor dice «Elegir». Nuevo: `clearable`. Sin `placeholder` ni `locale`.',
+    notes: 'Una fila con la fecha, que abre el selector del sistema: el compacto de iOS o el diálogo de Material con «Listo». Sin valor dice «Elegir». Sin `placeholder`, `locale` ni `pickYear`: el año lo elige el calendario del teléfono.',
   },
   "time-picker": {
     importPath: 'import { TimePicker } from "~/vaho/date"',

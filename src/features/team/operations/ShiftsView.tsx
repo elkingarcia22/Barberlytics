@@ -11,10 +11,11 @@ import { describeError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
 import { StatusBadge } from "@/components/data-display/StatusBadge";
 import { EmptyState } from "@/components/feedback";
+import { DatePicker } from "@/components/date";
+import { fromIsoDate, toIsoDate } from "@/components/date/periodRange";
 import { Field } from "@/components/forms";
 import { Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DividedRowsSkeleton } from "../teamShared";
 import { rangesOf } from "../shiftRanges";
@@ -203,7 +204,7 @@ function SwapForm({ memberId, barbers }: { memberId: string; barbers: readonly T
     <InfoCard title={t("team.shiftReq.swapTitle")} description={t("team.shiftReq.swapHint")}>
       <form className="grid gap-3 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end" onSubmit={submit} data-testid="shift-swap-form">
         <Field label={t("team.shiftReq.myDay")}>
-          <Input type="date" value={date} onChange={(event) => setDate(event.target.value)} />
+          <DatePicker value={fromIsoDate(date)} onChange={(next) => setDate(next ? toIsoDate(next) : "")} />
         </Field>
         <Field label={t("team.shiftReq.with")}>
           <Select value={withMemberId} onValueChange={setWithMemberId}>
@@ -222,7 +223,7 @@ function SwapForm({ memberId, barbers }: { memberId: string; barbers: readonly T
           </Select>
         </Field>
         <Field label={t("team.shiftReq.theirDay")}>
-          <Input type="date" value={withDate} onChange={(event) => setWithDate(event.target.value)} />
+          <DatePicker value={fromIsoDate(withDate)} onChange={(next) => setWithDate(next ? toIsoDate(next) : "")} />
         </Field>
         <Button type="submit" disabled={!ready || swap.isPending} data-testid="shift-swap-send">
           <ArrowLeftRight /> {t("team.shiftReq.propose")}

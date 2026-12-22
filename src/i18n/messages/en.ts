@@ -411,4 +411,8 @@ export const en: MessageCatalog = {
   "heatmap.legend": "How to read it",
   "blocks.moreActions": "More actions",
   "blocks.clearFilters": "Clear filters",
+  "blocks.select": "Select",
+  "blocks.done": "Done",
+  "blocks.filtersApplyOnChange": "They apply as you change each one.",
+  "blocks.rowActionsHint": "Choose what to do with this row.",
 };

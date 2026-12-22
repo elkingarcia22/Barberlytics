@@ -325,6 +325,7 @@ export function DataListBlock<T>({
 
   // En pantalla chica no hay páginas: se carga al llegar al final, como en la app (ola D, decisión 7).
   const compact = useCompactViewport();
+  const t = useT();
   const isLazy = config.isLazy || compact;
   const lazy = useLazyRows({
     total: filtered.length,
@@ -363,6 +364,10 @@ export function DataListBlock<T>({
   // creaba una columna fantasma que desalineaba la última con la cabecera.
   // Con el menú por fila no hay selección: se actúa sobre una, ahí mismo.
   const usesCheckbox = selectable && config.rowControl === "checkbox";
+  // En pantalla chica las casillas no están siempre a la vista: «Seleccionar» las muestra y «Listo»
+  // suelta lo marcado y las esconde, como en el teléfono (ola D de Vaho en móvil).
+  const [compactSelecting, setCompactSelecting] = React.useState(false);
+  const showsCheckboxes = usesCheckbox && (!compact || compactSelecting || selected.size > 0);
 
   const toggleRow = (id: string) => {
     const next = new Set(selected);
@@ -596,6 +601,21 @@ export function DataListBlock<T>({
             )}
           {filters}
           {!selecting && actions}
+          {compact && usesCheckbox && (
+            <Button
+              size="sm"
+              variant={showsCheckboxes ? "secondary" : "outline"}
+              onClick={() => {
+                if (showsCheckboxes) {
+                  commitSelected(new Set());
+                  setOnlySelected(false);
+                  setCompactSelecting(false);
+                } else setCompactSelecting(true);
+              }}
+            >
+              {showsCheckboxes ? t("blocks.done") : t("blocks.select")}
+            </Button>
+          )}
           <TableConfigButton config={config} noun={noun} />
         </>
       }
@@ -621,7 +641,7 @@ export function DataListBlock<T>({
                     {renderListItem?.(row, {
                       selected: selected.has(id),
                       toggle: () => toggleRow(id),
-                      checkbox: usesCheckbox ? (
+                      checkbox: showsCheckboxes ? (
                         <Checkbox
                           checked={selected.has(id)}
                           onCheckedChange={() => toggleRow(id)}

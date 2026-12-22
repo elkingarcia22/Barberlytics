@@ -6,6 +6,9 @@ import { SingleSelect, type SingleSelectOption } from "@/components/forms/Single
 import { Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { useT } from "@/i18n";
+import { useCompactViewport } from "@/lib/viewport";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { FILTER_ANY } from "./filterValues";
@@ -35,27 +38,59 @@ export interface FilterPanelProps {
  * filtro para combinar criterios que no tienen columna; para un dato de la tabla está el filtro de
  * columna, y para el alcance de un tablero, FilterBar.
  */
+/** Dónde está abierto el panel: `FilterPanelAction` cierra el que toque. */
+const FilterPanelSurface = React.createContext<"popover" | "sheet">("popover");
+
 export function FilterPanel({ count, onClear, label = "Filtros", ariaLabel, clearLabel = "Limpiar", testId, triggerTestId, contentTestId, triggerClassName, align = "end", children }: FilterPanelProps) {
+  const compact = useCompactViewport();
+  const t = useT();
+  const trigger = (
+    <Button variant="outline" className={triggerClassName} aria-label={ariaLabel} data-testid={triggerTestId ?? (testId && `${testId}-button`)}>
+      <ListFilter className="text-text-muted" />
+      {label}
+      {count > 0 && (
+        <span className="rounded-full bg-primary px-1.5 text-xs font-semibold tabular-nums text-primary-foreground" data-testid={testId && `${testId}-count`}>
+          {count}
+        </span>
+      )}
+    </Button>
+  );
+  const clear = count > 0 && (
+    <Button variant="ghost" size="sm" onClick={onClear} data-testid={testId && `${testId}-clear`}>
+      {clearLabel}
+    </Button>
+  );
+
+  // En pantalla chica, una hoja desde abajo como en el teléfono (ola D): el popover no cabe al lado.
+  if (compact) {
+    return (
+      <FilterPanelSurface.Provider value="sheet">
+        <Sheet>
+          <SheetTrigger asChild>{trigger}</SheetTrigger>
+          <SheetContent side="bottom" className="max-h-[85dvh] gap-0 rounded-t-2xl" data-testid={contentTestId ?? testId}>
+            <SheetHeader className="flex-row items-center justify-between gap-2">
+              <SheetTitle>{label}</SheetTitle>
+              <SheetDescription className="sr-only">{t("blocks.filtersApplyOnChange")}</SheetDescription>
+              {clear}
+            </SheetHeader>
+            <div className="space-y-4 overflow-y-auto px-4 pb-2">{children}</div>
+            <SheetFooter>
+              <SheetClose asChild>
+                <Button className="min-h-12 w-full">{t("blocks.done")}</Button>
+              </SheetClose>
+            </SheetFooter>
+          </SheetContent>
+        </Sheet>
+      </FilterPanelSurface.Provider>
+    );
+  }
+
   return (
     <Popover>
-      <PopoverTrigger asChild>
-        <Button variant="outline" className={triggerClassName} aria-label={ariaLabel} data-testid={triggerTestId ?? (testId && `${testId}-button`)}>
-          <ListFilter className="text-text-muted" />
-          {label}
-          {count > 0 && (
-            <span className="rounded-full bg-primary px-1.5 text-xs font-semibold tabular-nums text-primary-foreground" data-testid={testId && `${testId}-count`}>
-              {count}
-            </span>
-          )}
-        </Button>
-      </PopoverTrigger>
+      <PopoverTrigger asChild>{trigger}</PopoverTrigger>
       <PopoverContent align={align} className="max-h-[min(36rem,var(--radix-popover-content-available-height))] w-80 space-y-4 overflow-y-auto p-3" data-testid={contentTestId ?? testId}>
         {children}
-        {count > 0 && (
-          <Button variant="ghost" size="sm" onClick={onClear} data-testid={testId && `${testId}-clear`}>
-            {clearLabel}
-          </Button>
-        )}
+        {clear}
       </PopoverContent>
     </Popover>
   );
@@ -63,10 +98,12 @@ export function FilterPanel({ count, onClear, label = "Filtros", ariaLabel, clea
 
 /** Un botón del panel que lleva a otro sitio (un cajón, una ventana): al tocarlo el panel se cierra y no queda encima. */
 export function FilterPanelAction(props: React.ComponentProps<typeof Button>) {
+  const surface = React.useContext(FilterPanelSurface);
+  const Close = surface === "sheet" ? SheetClose : PopoverPrimitive.Close;
   return (
-    <PopoverPrimitive.Close asChild>
+    <Close asChild>
       <Button type="button" variant="outline" size="sm" className="w-full" {...props} />
-    </PopoverPrimitive.Close>
+    </Close>
   );
 }
 

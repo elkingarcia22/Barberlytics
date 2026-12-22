@@ -144,3 +144,24 @@ Investigación en `docs/movil/olas/ola-c.md`; decisiones en `DECISIONES.md` («O
 | `picker-field` | ⏳ espera a `panel-field` (ola G) |
 | `slider` y `range-slider` | Sin uso en el producto: se hacen cuando una pantalla los pida |
 | Menú de iOS del `Select` y selector de color del sistema | ⏳ compilan; probar en el teléfono |
+
+## Fase 4 · Ola D (listas) — hecha el 21 dic 2026, con dos pendientes en la web chica
+
+Investigación en `docs/movil/olas/ola-d.md`; decisiones en `DECISIONES.md` («Ola D · listas»).
+
+| Qué | Estado |
+|---|---|
+| `ListItem`, `NavRow`, `ListSection` (`list-item`, `nav-row`, `table-shell`) | ✅ |
+| `SwipeRow`: dos acciones por lado, deslizar del todo, acciones para el lector | ✅ |
+| `DataList` sobre FlashList: búsqueda, deslizar para actualizar, carga por tramos, selección con barra | ✅ |
+| `ContextMenu` (menú del sistema en iOS, hoja en Android y web) y el «⋯» de la fila | ✅ |
+| `SearchField`, `useScreenSearch` y `GlobalSearch` (`/buscar`, recientes en el teléfono) | ✅ |
+| `FilterSheet`, `FilterChips` y `FilterTiles` | ✅ |
+| `Sortable` tras «Editar orden» | ✅ |
+| Web chica: lista siempre, carga al bajar, «⋯» en hoja, «Seleccionar» / «Listo», filtros en hoja | ✅ |
+| Web chica: buscador a todo lo ancho con «Cancelar» y vistas como select si no caben | ⏳ |
+| Web chica: deslizar filas con el dedo (`pointerType === "touch"`) | ⏳ |
+| Menú contextual de iOS (que el toque normal llegue a la fila) y la búsqueda de la cabecera | ⏳ compilan; probar en el teléfono |
+
+La prueba de la ola: la lista de clientes en `/piezas/data-list-block`, con 40 clientes, filtros,
+segmentos, búsqueda, deslizar y selección.

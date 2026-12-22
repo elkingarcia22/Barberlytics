@@ -180,6 +180,7 @@ export const filterPanelVisual: DocVisual = {
     { id: "empty", title: "Vacío con salida", detail: "Sin resultados, la lista ofrece limpiar los filtros.", code: '<EmptyState variant="filtered" … />' },
   ],
   history: [
+    { date: "21 dic 2026", title: "Hoja de abajo en pantalla chica", body: "Por debajo de 1024 px los filtros salen en una hoja desde abajo, con «Listo» al pie, como en la app. `FilterPanelAction` cierra la que esté abierta." },
     { date: "18 dic 2026", title: "Ficha completa", body: "Tipos, anatomía, casos, estados, escena, haz y evita, teclado y lista propia." },
     { date: "18 dic 2026", title: "Pasa de Clientes al sistema", body: "El panel de filtros de la lista de clientes pasa al sistema para usarse en cualquier lista." },
   ],

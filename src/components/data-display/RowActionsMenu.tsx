@@ -7,6 +7,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { useT } from "@/i18n"
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { cn } from "@/lib/utils"
 import { useCompactViewport } from "@/lib/viewport"
@@ -85,6 +86,7 @@ export function RowActionsMenu({ actions, rowLabel, onOpenChange, className }: R
     )
   }
 
+  const t = useT()
   const triggerLabel = rowLabel ? `Acciones de ${rowLabel}` : "Acciones de la fila"
 
   /* En pantalla chica, la hoja de acciones de abajo, como en la app (ola D): filas de 48 px al
@@ -105,7 +107,7 @@ export function RowActionsMenu({ actions, rowLabel, onOpenChange, className }: R
         </SheetTrigger>
         <SheetContent side="bottom" className="gap-0 px-2 pb-[max(1rem,env(safe-area-inset-bottom))] pt-6" onClick={(event) => event.stopPropagation()}>
           <SheetTitle className="px-3 pb-2 text-sm font-medium text-text-secondary">{rowLabel ?? "Acciones"}</SheetTitle>
-          <SheetDescription className="sr-only">Elige qué hacer con esta fila.</SheetDescription>
+          <SheetDescription className="sr-only">{t("blocks.rowActionsHint")}</SheetDescription>
           <ul className="flex flex-col">
             {actions.map((action) => (
               <li key={action.id}>

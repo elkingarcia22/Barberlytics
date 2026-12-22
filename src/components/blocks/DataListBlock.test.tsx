@@ -1,4 +1,4 @@
-import { describe, expect, test, vi, beforeEach } from "vitest"
+import { afterEach, describe, expect, test, vi, beforeEach } from "vitest"
 import { setActionsPlacement } from "@/components/action-rail"
 import { render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
@@ -493,5 +493,45 @@ describe("DataListBlock con datos del servidor", () => {
     await userEvent.click(screen.getByRole("button", { name: "Ver seleccionados (1)" }))
     expect(screen.getByText("Plan trimestral")).toBeInTheDocument()
     expect(screen.queryByText("Seguimiento mensual")).not.toBeInTheDocument()
+  })
+})
+
+describe("DataListBlock en pantalla chica", () => {
+  function mockCompactViewport() {
+    vi.spyOn(window, "matchMedia").mockImplementation(
+      (query: string) =>
+        ({
+          matches: query.includes("max-width"),
+          media: query,
+          onchange: null,
+          addEventListener: () => {},
+          removeEventListener: () => {},
+          addListener: () => {},
+          removeListener: () => {},
+          dispatchEvent: () => false,
+        }) as MediaQueryList,
+    )
+  }
+  afterEach(() => vi.restoreAllMocks())
+
+  test("las casillas salen con «Seleccionar» y «Listo» suelta lo marcado", async () => {
+    mockCompactViewport()
+    const onSelectedChange = vi.fn()
+    renderBlock({
+      selectable: true,
+      onSelectedChange,
+      renderListItem: (row, ctx) => <ListItem leading={ctx.checkbox} title={row.name} description={row.area} />,
+    })
+    expect(screen.queryAllByRole("checkbox")).toHaveLength(0)
+
+    await userEvent.click(screen.getByRole("button", { name: "Seleccionar" }))
+    const boxes = screen.getAllByRole("checkbox")
+    expect(boxes).toHaveLength(ROWS.length)
+    await userEvent.click(boxes[0] as HTMLElement)
+    expect(onSelectedChange).toHaveBeenLastCalledWith(new Set([ROWS[0]?.id]))
+
+    await userEvent.click(screen.getByRole("button", { name: "Listo" }))
+    expect(onSelectedChange).toHaveBeenLastCalledWith(new Set())
+    expect(screen.queryAllByRole("checkbox")).toHaveLength(0)
   })
 })

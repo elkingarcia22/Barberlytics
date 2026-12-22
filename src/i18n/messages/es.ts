@@ -429,4 +429,8 @@ export const es = {
   "heatmap.legend": "Cómo leerlo",
   "blocks.moreActions": "Más acciones",
   "blocks.clearFilters": "Limpiar filtros",
+  "blocks.select": "Seleccionar",
+  "blocks.done": "Listo",
+  "blocks.filtersApplyOnChange": "Se aplican al cambiar cada uno.",
+  "blocks.rowActionsHint": "Elige qué hacer con esta fila.",
 } as const;

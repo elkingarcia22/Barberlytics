@@ -1,5 +1,5 @@
 {
-  "sourceHash": "fab22700a4ba9050",
+  "sourceHash": "dd01615516c52b8b",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -29586,6 +29586,17 @@
       "changes": [
         {
           "kind": "change",
+          "title": "Hoja de abajo en pantalla chica",
+          "body": "Por debajo de 1024 px los filtros salen en una hoja desde abajo, con «Listo» al pie, como en la app. `FilterPanelAction` cierra la que esté abierta.",
+          "pieces": [
+            {
+              "id": "filter-panel",
+              "name": "FilterPanel"
+            }
+          ]
+        },
+        {
+          "kind": "change",
           "title": "En la app por debajo de 1024 px",
           "body": "El marco la pinta abajo con las pestañas del rol (`mobileTabsFor`), las mismas que la app de iOS y Android. «Más» abre el menú entero. Se activa con `config.mobileTabs`.",
           "pieces": [
@@ -29647,6 +29658,17 @@
             {
               "id": "ai-loader",
               "name": "AILoader"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "«Seleccionar» en pantalla chica",
+          "body": "Por debajo de 1024 px las casillas no están siempre a la vista: «Seleccionar» las muestra y «Listo» suelta lo marcado, como en la app.",
+          "pieces": [
+            {
+              "id": "data-list-block",
+              "name": "DataListBlock"
             }
           ]
         },

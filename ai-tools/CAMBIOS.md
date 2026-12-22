@@ -2,12 +2,14 @@
 
 ## 2026-12-21
 
+- Hoja de abajo en pantalla chica — Por debajo de 1024 px los filtros salen en una hoja desde abajo, con «Listo» al pie, como en la app. `FilterPanelAction` cierra la que esté abierta. [FilterPanel]
 - En la app por debajo de 1024 px — El marco la pinta abajo con las pestañas del rol (`mobileTabsFor`), las mismas que la app de iOS y Android. «Más» abre el menú entero. Se activa con `config.mobileTabs`. [ThemaMobileTabBar]
 - Hoja de abajo en pantalla chica — Por debajo de 1024 px el cajón sube desde abajo, pegado al borde, con un asa que se arrastra para cerrar. Al abrir no levanta el teclado: el foco va a la hoja. Con `onOpenAutoFocus` se sigue eligiendo. [DrawerShell]
 - Hoja de abajo en pantalla chica — Por debajo de 1024 px el modal deja de estar centrado: sube desde abajo, a todo el ancho y con asa. `size="full"` se queda igual. [ModalShell]
 - Arriba al centro en pantalla chica — Por debajo de 1024 px los avisos salen arriba al centro y se descartan hacia arriba, como en la app. Con `position` se sigue fijando a mano. [ThemaToaster]
 - Hoja de abajo en pantalla chica — Por debajo de 1024 px, el «⋮» abre una hoja de acciones con filas de 48 px, como en la app. Lo bloqueado dice por qué debajo. [RowActionsMenu]
 - Rótulos con la voz — Los rótulos por defecto ahora hablan con la voz: «Pensando…», «Revisando los datos…» y «No pudimos terminar la respuesta». [AILoader]
+- «Seleccionar» en pantalla chica — Por debajo de 1024 px las casillas no están siempre a la vista: «Seleccionar» las muestra y «Listo» suelta lo marcado, como en la app. [DataListBlock]
 - Sin páginas en pantalla chica — Por debajo de 1024 px se carga al llegar al final, sin paginación: como en la app. [DataListBlock]
 - Lista en pantalla chica — Por debajo de 1024 px, toda lista con `renderListItem` se lee como lista, sin `fit`: la misma decisión que la app de iOS y Android. [DataListBlock]
 

@@ -49,7 +49,8 @@ Warmth, energy and detail, from 1 to 3.
 7. **Capitals and periods.** Sentence case everywhere («Average per visit»), never Title Case. No period at the end of titles, buttons or labels; periods in help sentences. No: «Average Per Visit.». Yes: «Average per visit».
 8. **Exclamations.** Only for wins and in the client's booking. One per message. No: «Appointment booked!!». Yes: «Carlos's appointment is booked».
 9. **Length.** One idea per sentence and 25 words max. Notice title: 40 characters. Description: one sentence, two at most. No: «In order for the client to receive the reminder before the appointment it is necessary that you confirm their phone number on their profile and that you turn on reminders in the settings.». Yes: «Confirm Carlos's phone number. That's how the reminder gets to them.».
-10. **Emojis.** Not in the interface. In the barbershop's messages to its clients the barbershop decides in its template, and never in SMS. No: «Appointment confirmed ✅🔥». Yes: «Appointment confirmed».
+10. **Nothing blank.** A cell, label or comparison with no data says why, in one sentence: «Doesn't apply: phones have no pointer». Never a lone dash, «N/A» or an empty gap: the reader (or the AI building from it) can't tell missing from nonexistent. No: «—». Yes: «Doesn't apply: the app has no tooltip».
+11. **Emojis.** Not in the interface. In the barbershop's messages to its clients the barbershop decides in its template, and never in SMS. No: «Appointment confirmed ✅🔥». Yes: «Appointment confirmed».
 
 ## Vocabulary
 
@@ -228,7 +229,8 @@ Grammar:
 7. Capitals and periods. Sentence case everywhere («Average per visit»), never Title Case. No period at the end of titles, buttons or labels; periods in help sentences. No: «Average Per Visit.». Yes: «Average per visit».
 8. Exclamations. Only for wins and in the client's booking. One per message. No: «Appointment booked!!». Yes: «Carlos's appointment is booked».
 9. Length. One idea per sentence and 25 words max. Notice title: 40 characters. Description: one sentence, two at most. No: «In order for the client to receive the reminder before the appointment it is necessary that you confirm their phone number on their profile and that you turn on reminders in the settings.». Yes: «Confirm Carlos's phone number. That's how the reminder gets to them.».
-10. Emojis. Not in the interface. In the barbershop's messages to its clients the barbershop decides in its template, and never in SMS. No: «Appointment confirmed ✅🔥». Yes: «Appointment confirmed».
+10. Nothing blank. A cell, label or comparison with no data says why, in one sentence: «Doesn't apply: phones have no pointer». Never a lone dash, «N/A» or an empty gap: the reader (or the AI building from it) can't tell missing from nonexistent. No: «—». Yes: «Doesn't apply: the app has no tooltip».
+11. Emojis. Not in the interface. In the barbershop's messages to its clients the barbershop decides in its template, and never in SMS. No: «Appointment confirmed ✅🔥». Yes: «Appointment confirmed».
 
 Vocabulary (use the one on the left):
 - Delete, not Erase or Eliminate. «Remove» takes something off a list without destroying it; «Archive» hides it without deleting it.

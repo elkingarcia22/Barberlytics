@@ -70,6 +70,7 @@ export const GRAMMAR = [
   { id: "mayusculas", title: "Capitals and periods", body: "Sentence case everywhere («Average per visit»), never Title Case. No period at the end of titles, buttons or labels; periods in help sentences.", bad: "Average Per Visit.", good: "Average per visit" },
   { id: "exclamacion", title: "Exclamations", body: "Only for wins and in the client's booking. One per message.", bad: "Appointment booked!!", good: "Carlos's appointment is booked" },
   { id: "longitud", title: "Length", body: "One idea per sentence and 25 words max. Notice title: 40 characters. Description: one sentence, two at most.", bad: "In order for the client to receive the reminder before the appointment it is necessary that you confirm their phone number on their profile and that you turn on reminders in the settings.", good: "Confirm Carlos's phone number. That's how the reminder gets to them." },
+  { id: "sin-dato", title: "Nothing blank", body: "A cell, label or comparison with no data says why, in one sentence: «Doesn't apply: phones have no pointer». Never a lone dash, «N/A» or an empty gap: the reader (or the AI building from it) can't tell missing from nonexistent.", bad: "—", good: "Doesn't apply: the app has no tooltip" },
   { id: "emoji", title: "Emojis", body: "Not in the interface. In the barbershop's messages to its clients the barbershop decides in its template, and never in SMS.", bad: "Appointment confirmed ✅🔥", good: "Appointment confirmed" },
 ];
 
@@ -132,5 +133,6 @@ export const RULES = {
     notVerb: () => "",
     period: "A button doesn't end with a period.",
     deleteButton: "The button repeats the question's verb («Delete note»); it never says «OK».",
+    emptyValue: (found) => `«${found}» says nothing: if the data doesn't apply, say why («Doesn't apply: phones have no pointer»).`,
   },
 };

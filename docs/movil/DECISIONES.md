@@ -212,6 +212,7 @@ Ninguna frena el trabajo de hoy: cada una tiene una opción por defecto en su in
   viva en dos mitades fijas, separadas por una línea quieta (la línea que se arrastraba se probó y se
   quitó: no tenía sentido moverla). Cada lado lleva su nota dentro y el alto medido en vivo. Las fichas
   genéricas comparan su «Pruébalo» y sus primeros ejemplos; Botón trae aspectos propios. Debajo, el
-  listado en texto (`PlatformDiff`). `.vaho-movil` en `dos.css` da las medidas de la app a botón, campos,
+  listado en texto (`PlatformDiff`): las mismas cinco filas en todas las fichas (`diffRows.ts`) y ninguna
+  celda vacía; lo que no aplica dice por qué (voz › «Nada vacío», vigilado por `diffRows.test.ts`). `.vaho-movil` en `dos.css` da las medidas de la app a botón, campos,
   select, interruptor (51 × 31), casilla, radio y toggle.
 - **«Copiar import» y «Copiar para IA»** son el mismo botón con menú (`CopyMenu`): Web o Móvil (app).

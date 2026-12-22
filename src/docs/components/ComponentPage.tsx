@@ -23,6 +23,7 @@ import { LivePreview } from "../pages/dos/LivePreview";
 import { routeToHash } from "../router";
 import { SHOWCASE_COMPONENT_IDS, SHOWCASE_GROUP_LABEL, useShowcaseMode } from "../showcase";
 import { mobileInfo } from "../mobile/mobilePlatform";
+import { appChangeText } from "../mobile/diffRows";
 import { PlatformCompare, type PlatformAspect } from "../mobile/PlatformCompare";
 import { PlatformDiff, PlatformImport, PlatformViewBar, PlatformViewProvider } from "../mobile/PlatformView";
 import { diffSectionFor, MOBILE_LOOK_CLASS, usePlatformView } from "../mobile/platformViewState";
@@ -126,18 +127,19 @@ const COMPARE_EXAMPLES = 4;
 
 /** La pieza misma a los dos lados: el «Pruébalo» y los primeros ejemplos, con lo que cambia en la app. */
 function compareAspects(entry: DocEntry): PlatformAspect[] {
-  const native = NATIVE_IMPLEMENTATIONS[entry.id];
-  const appNote = (native?.notes ?? "Con las medidas de la app: 44 de alto para el dedo y letra de 17.").replace(/`/g, "");
+  const info = mobileInfo(entry.id);
+  const appNote = (info ? appChangeText(info) : "Con las medidas de la app: 44 de alto para el dedo y letra de 17.").replace(/`/g, "");
+  const webNote = (description?: string) => description ?? `${entry.name} en la web: medidas pensadas para puntero y teclado.`;
   const playgroundRender = entry.playground?.render ?? (() => null);
   const playgroundControls = entry.playground?.controls ?? {};
   const fromPlayground: PlatformAspect[] = entry.playground
-    ? [{ id: "pruebalo", label: "La pieza", measure: true, web: { node: <LivePiece render={() => playgroundRender(defaultValues(playgroundControls) as never)} />, note: "Así llega a la web." }, app: { node: <LivePiece render={() => playgroundRender(defaultValues(playgroundControls) as never)} />, note: appNote } }]
+    ? [{ id: "pruebalo", label: "La pieza", measure: true, web: { node: <LivePiece render={() => playgroundRender(defaultValues(playgroundControls) as never)} />, note: webNote() }, app: { node: <LivePiece render={() => playgroundRender(defaultValues(playgroundControls) as never)} />, note: appNote } }]
     : [];
   const fromExamples = entry.examples.slice(0, COMPARE_EXAMPLES - fromPlayground.length).map((example) => ({
     id: example.id,
     label: example.title,
     measure: true,
-    web: { node: <LivePiece render={example.render} />, note: example.description ?? "Así llega a la web." },
+    web: { node: <LivePiece render={example.render} />, note: webNote(example.description) },
     app: { node: <LivePiece render={example.render} />, note: appNote },
   }));
   return [...fromPlayground, ...fromExamples];

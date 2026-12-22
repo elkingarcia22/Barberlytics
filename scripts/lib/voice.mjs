@@ -201,6 +201,7 @@ export const GRAMMAR = [
   { id: "mayusculas", title: "Mayúsculas y puntos", body: "Mayúscula solo al inicio («Promedio por visita»). Sin punto final en títulos, botones ni etiquetas; con punto en las frases de ayuda.", bad: "Promedio Por Visita.", good: "Promedio por visita" },
   { id: "exclamacion", title: "Exclamaciones", body: "Solo en logros y en la reserva del cliente. Una por mensaje.", bad: "¡¡Cita agendada!!", good: "Cita de Carlos agendada" },
   { id: "longitud", title: "Longitud", body: "Una idea por frase y 25 palabras como máximo. Título de aviso: 40 caracteres. Descripción: una frase, dos como mucho.", bad: "Para que el cliente reciba el recordatorio antes de la cita es necesario que confirmes su número de celular en la ficha y que actives los recordatorios en la configuración.", good: "Confirma el celular de Carlos. Así le llega el recordatorio." },
+  { id: "sin-dato", title: "Nada vacío", body: "Una celda, una etiqueta o una comparación sin dato dice por qué, en una frase: «No aplica: en el teléfono no hay puntero». Nunca una raya sola, «N/A» ni el hueco en blanco: quien lee (o la IA que construye) no sabe si falta o si no existe.", bad: "—", good: "No aplica: la app no tiene tooltip" },
   { id: "emoji", title: "Emojis", body: "No en la interfaz. En los mensajes de la barbería a sus clientes los decide la barbería en su plantilla, y nunca en SMS.", bad: "Cita confirmada ✅🔥", good: "Cita confirmada" },
 ];
 
@@ -237,6 +238,8 @@ const escape = (word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const bounded = (source) => new RegExp(`(?<![\\p{L}\\p{N}])(?:${source.replace(/\\b/g, "")})(?![\\p{L}\\p{N}])`, "giu");
 
 export const BUTTON_MAX = 24;
+/** Un texto que es solo un hueco: una raya, «N/A», «No aplica» sin motivo o «Igual» sin decir a qué. */
+const EMPTY_VALUE = /^\s*(?:[—–-]+|n\/?a|no aplica|not applicable|igual|same)\.?\s*$/iu;
 const SENTENCE_MAX = 25;
 const EMOJI = /\p{Extended_Pictographic}/u;
 /** «cita(s)», «appointment(s)»: el plural va en la variante `_plural` de la clave. */
@@ -272,6 +275,7 @@ const RULES_ES = {
     notVerb: (word) => `«${word}» no es un verbo en infinitivo: «Agendar cita», no «Nueva cita».`,
     period: "Un botón no lleva punto final.",
     deleteButton: "El botón repite el verbo de la pregunta («Borrar nota»); nunca dice «Aceptar».",
+    emptyValue: (found) => `«${found}» no dice nada: si el dato no aplica, di por qué («No aplica: en el teléfono no hay puntero»).`,
   },
 };
 
@@ -341,6 +345,7 @@ export const RULE_GUIDE = {
   usted: { section: "reglas", label: "Gramática › Tú, siempre" },
   genero: { section: "reglas", label: "Gramática › Género" },
   emoji: { section: "reglas", label: "Gramática › Emojis" },
+  "sin-dato": { section: "reglas", label: "Gramática › Nada vacío" },
   exclamacion: { section: "reglas", label: "Gramática › Exclamaciones" },
   "frase-larga": { section: "reglas", label: "Gramática › Longitud" },
   "plural-a-mano": { section: "reglas", label: "Gramática › Cifras y dinero" },
@@ -416,6 +421,8 @@ export function reviewText(text, { moment, locale = "es" } = {}) {
   if (EMOJI.test(value)) add("emoji", msg.emoji, value.search(EMOJI), "error");
   for (const match of prose.matchAll(HAND_PLURAL)) add("plural-a-mano", msg.handPlural(match[0]), match.index, "aviso", match[0].length);
   if (moment !== "reserva") for (const match of prose.matchAll(rules.please)) add("palabra-vetada", msg.please(match[0]), match.index, "aviso", match[0].length);
+
+  if (EMPTY_VALUE.test(value)) add("sin-dato", msg.emptyValue(value.trim()), 0);
 
   const exclamations = value.split(rules.exclaim).length - 1;
   const momentInfo = voice.moments.find((item) => item.id === moment);

@@ -49,7 +49,8 @@ Calidez, energía y detalle, de 1 a 3.
 7. **Mayúsculas y puntos.** Mayúscula solo al inicio («Promedio por visita»). Sin punto final en títulos, botones ni etiquetas; con punto en las frases de ayuda. No: «Promedio Por Visita.». Sí: «Promedio por visita».
 8. **Exclamaciones.** Solo en logros y en la reserva del cliente. Una por mensaje. No: «¡¡Cita agendada!!». Sí: «Cita de Carlos agendada».
 9. **Longitud.** Una idea por frase y 25 palabras como máximo. Título de aviso: 40 caracteres. Descripción: una frase, dos como mucho. No: «Para que el cliente reciba el recordatorio antes de la cita es necesario que confirmes su número de celular en la ficha y que actives los recordatorios en la configuración.». Sí: «Confirma el celular de Carlos. Así le llega el recordatorio.».
-10. **Emojis.** No en la interfaz. En los mensajes de la barbería a sus clientes los decide la barbería en su plantilla, y nunca en SMS. No: «Cita confirmada ✅🔥». Sí: «Cita confirmada».
+10. **Nada vacío.** Una celda, una etiqueta o una comparación sin dato dice por qué, en una frase: «No aplica: en el teléfono no hay puntero». Nunca una raya sola, «N/A» ni el hueco en blanco: quien lee (o la IA que construye) no sabe si falta o si no existe. No: «—». Sí: «No aplica: la app no tiene tooltip».
+11. **Emojis.** No en la interfaz. En los mensajes de la barbería a sus clientes los decide la barbería en su plantilla, y nunca en SMS. No: «Cita confirmada ✅🔥». Sí: «Cita confirmada».
 
 ## Vocabulario
 
@@ -230,7 +231,8 @@ Gramática:
 7. Mayúsculas y puntos. Mayúscula solo al inicio («Promedio por visita»). Sin punto final en títulos, botones ni etiquetas; con punto en las frases de ayuda. No: «Promedio Por Visita.». Sí: «Promedio por visita».
 8. Exclamaciones. Solo en logros y en la reserva del cliente. Una por mensaje. No: «¡¡Cita agendada!!». Sí: «Cita de Carlos agendada».
 9. Longitud. Una idea por frase y 25 palabras como máximo. Título de aviso: 40 caracteres. Descripción: una frase, dos como mucho. No: «Para que el cliente reciba el recordatorio antes de la cita es necesario que confirmes su número de celular en la ficha y que actives los recordatorios en la configuración.». Sí: «Confirma el celular de Carlos. Así le llega el recordatorio.».
-10. Emojis. No en la interfaz. En los mensajes de la barbería a sus clientes los decide la barbería en su plantilla, y nunca en SMS. No: «Cita confirmada ✅🔥». Sí: «Cita confirmada».
+10. Nada vacío. Una celda, una etiqueta o una comparación sin dato dice por qué, en una frase: «No aplica: en el teléfono no hay puntero». Nunca una raya sola, «N/A» ni el hueco en blanco: quien lee (o la IA que construye) no sabe si falta o si no existe. No: «—». Sí: «No aplica: la app no tiene tooltip».
+11. Emojis. No en la interfaz. En los mensajes de la barbería a sus clientes los decide la barbería en su plantilla, y nunca en SMS. No: «Cita confirmada ✅🔥». Sí: «Cita confirmada».
 
 Vocabulario (usa la de la izquierda):
 - Borrar, no Eliminar ni Suprimir. «Quitar» saca algo de una lista sin destruirlo; «Archivar» lo oculta sin borrarlo.

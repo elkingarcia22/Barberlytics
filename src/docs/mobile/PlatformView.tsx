@@ -5,7 +5,8 @@ import { cn } from "@/lib/utils";
 
 import { ImportCard } from "../components/EntryVisuals";
 import type { DocEntry } from "../registry";
-import { CLASE_LABEL, mobileInfo, type MobileInfo } from "./mobilePlatform";
+import { mobileInfo, type MobileInfo } from "./mobilePlatform";
+import { baseDiffTexts } from "./diffRows";
 import { NATIVE_IMPLEMENTATIONS } from "./nativeImplementations";
 import { setDocsPlatform, useDocsPlatform } from "./platformPreference";
 import { MOBILE_LOOK_CLASS, PlatformViewContext, usePlatformView, type PlatformView } from "./platformViewState";
@@ -73,25 +74,19 @@ export interface DiffRow {
   visual?: boolean;
 }
 
-/** Las filas que salen solas de la matriz y de lo construido; cada ficha puede sumar las suyas delante. */
 /** `código` entre comillas invertidas, como código. */
 function withCode(text: string): React.ReactNode {
   return text.split(/`([^`]+)`/).map((part, i) => (i % 2 ? <code key={i} className="font-mono text-xs">{part}</code> : part));
 }
 
-function baseRows(info: MobileInfo, webImport: string, withNotes: boolean): DiffRow[] {
-  const native = info.native;
-  return [
-    { label: "Cómo llega", web: "La pieza de la web", app: `${CLASE_LABEL[info.clase]}. ${info.enLaApp}` },
-    {
-      label: "Estado",
-      web: "Lista",
-      app: native ? (native.status === "stable" ? "Lista en la app" : "En la app, en beta") : info.clase === "web" ? "No va a la app" : `Llega con la ola ${info.ola}`,
-    },
-    ...(withNotes && native?.notes ? [{ label: "En qué cambia", web: "—", app: withCode(native.notes) }] : []),
-    { label: "Por debajo de 1024 px", web: info.webCompacta, app: "—" },
-    { label: "Import", web: <code className="font-mono text-xs">{webImport}</code>, app: native ? <code className="font-mono text-xs">{native.importPath}</code> : "—" },
-  ];
+const asCode = (text: string) => <code className="font-mono text-xs">{text}</code>;
+
+function baseRows(info: MobileInfo, webImport: string, withChange: boolean): DiffRow[] {
+  return baseDiffTexts(info, webImport, withChange).map((row) => ({
+    label: row.label,
+    web: row.code?.web ? asCode(row.web) : withCode(row.web),
+    app: row.code?.app ? asCode(row.app) : withCode(row.app),
+  }));
 }
 
 /**
@@ -117,7 +112,6 @@ export function PlatformDiff({ id, webImport, rows = [] }: { id: string; webImpo
         ))}
       </div>
       {all.map((row, i) => {
-        const same = typeof row.web === "string" && row.web === row.app;
         return (
           <div key={row.label} className="dos-rise grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_minmax(0,1fr)] border-b border-border/40 last:border-b-0" style={{ "--i": i } as React.CSSProperties}>
             <span className="px-4 py-3 text-xs font-semibold text-text-muted">{row.label}</span>
@@ -131,7 +125,7 @@ export function PlatformDiff({ id, webImport, rows = [] }: { id: string; webImpo
                   row.visual && column === "app" && MOBILE_LOOK_CLASS,
                 )}
               >
-                {same && index === 1 ? "Igual" : row[column]}
+                {row[column]}
               </span>
             ))}
           </div>

@@ -634,7 +634,7 @@ const BUTTON_DIFF: DiffRow[] = [
   { label: "Estados", web: "Reposo, encima, foco, presionado, cargando, desactivado", app: "Reposo, pulsado, cargando, desactivado" },
   { label: "En una fila", web: "Principal al final, «⋮» a la izquierda", app: "Se apilan: principal arriba y a lo ancho; «⋮» en la cabecera" },
   { label: "Solo icono", web: "aria-label y tooltip", app: "accessibilityLabel; no hay tooltip" },
-  { label: "Solo en la app", web: "—", app: "loading con loadingLabel, haptic, fullWidth" },
+  { label: "Solo en la app", web: "No existen en la web: la carga se pinta con Spinner y el ancho, con w-full.", app: "loading con loadingLabel, haptic y fullWidth vienen en la pieza." },
 ];
 
 function PropsSection() {

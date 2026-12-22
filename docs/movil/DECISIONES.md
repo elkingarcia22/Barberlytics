@@ -124,6 +124,28 @@ abierto con un valor por defecto**. Todo se puede cambiar; nada de esto ha llega
 | `option-tile`, `radio-card-group` y `checkbox-card-group` son `CardSelection` | En una columna de teléfono son la misma fila elegible | — |
 | ColorPicker: en iOS el del sistema; en Android y la web chica, muestras y HEX, sin el área de color | Hoy el color se elige casi siempre desde el logo | Portar el área si una pantalla del teléfono la pide |
 
+## Ola D · listas (21 dic 2026)
+
+- **FlashList v2** para toda lista larga (`@shopify/flash-list`, la que instala Expo). Las secciones cortas
+  siguen siendo `View`: no hace falta reciclar diez filas.
+- **La fila entera es el botón.** `ListItem` no lleva botones dentro; lo secundario va al deslizar o al «⋮».
+- **Deslizar siempre tiene otra salida.** Cada acción de `SwipeRow` está también en las acciones de la fila
+  para el lector, y en la web en el «⋮». Deslizar del todo ejecuta la primera acción de ese lado.
+- **Orden al deslizar:** la acción peligrosa queda en el borde, la última, como en Mail.
+- **En la web la fila deslizable no se anuncia como botón doble.** El rol va solo en iOS y Android; en la
+  web haría un `<button>` dentro de otro.
+- **La búsqueda va en la cabecera del sistema** (`headerSearchBarOptions`) en iOS y Android; en la web de
+  Expo, un campo arriba de la lista.
+- **Modo selección como en Fotos y Mail:** «Seleccionar» en la cabecera; a la izquierda «Todos» (o «Los N
+  cargados» si la lista viene del servidor, para no prometer lo que no se ve); «Listo» a la derecha. En
+  Android, mantener pulsada una fila también entra. El título dice «2 seleccionados»; el lector oye
+  «2 clientes seleccionados».
+- **Las acciones en lote van en una barra abajo**, solo las marcadas `bulk` cuando hay más de una fila.
+  Al usarlas, el modo selección se cierra.
+- **Sin páginas en el teléfono:** la lista pide el siguiente tramo al llegar al final, como en la web chica.
+- **Las opciones de la cabecera se escriben completas** en cada estado; la navegación funde las opciones y
+  una clave que falta se queda como estaba. Por eso `DataList` recibe `title`.
+
 ## Preguntas abiertas de las olas E a J (para revisar)
 
 Ninguna frena el trabajo de hoy: cada una tiene una opción por defecto en su informe (`docs/movil/olas/`).

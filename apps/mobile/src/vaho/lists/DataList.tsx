@@ -5,10 +5,9 @@ import { Platform, RefreshControl, View } from "react-native";
 
 import { Button } from "~/vaho/primitives";
 import { EmptyState, SkeletonRow } from "~/vaho/feedback";
-import { Input } from "~/vaho/forms/Input";
 import { haptic } from "~/vaho/haptics/haptics";
-import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
 import { ContextMenu } from "~/vaho/overlays/ContextMenu";
+import { SearchField, useAnnounceCount, useScreenSearch } from "~/vaho/search";
 import { SelectMark } from "~/vaho/selection/SelectMark";
 import { useVahoTheme } from "~/vaho/theme";
 import { Text } from "~/vaho/typography";
@@ -160,7 +159,9 @@ export function DataList<T>({
 
   // La búsqueda va en la cabecera del sistema (UISearchController / la barra de Android). En la web
   // de Expo no existe: un campo encima de la lista.
-  const nativeSearch = Platform.OS !== "web" && Boolean(searchBy || server);
+  const searchable = Boolean(searchBy || server);
+  const { isNative: nativeSearch } = useScreenSearch({ onChangeText: setQuery, placeholder: searchPlaceholder, enabled: searchable });
+  useAnnounceCount(query, server ? server.total : visible.length, noun, nounPlural);
   const stackOptions = {
     ...(selecting
       ? {
@@ -188,32 +189,11 @@ export function DataList<T>({
               )
             : undefined,
         }),
-    ...(nativeSearch
-      ? {
-          headerSearchBarOptions: {
-            placeholder: searchPlaceholder,
-            hideWhenScrolling: false,
-            onChangeText: (event: { nativeEvent: { text: string } }) => setQuery(event.nativeEvent.text),
-          },
-        }
-      : {}),
   };
 
   const listHeader = (
     <View className="gap-3 pb-2">
-      {!nativeSearch && (searchBy || server) ? (
-        <View className="px-4 pt-3">
-          <Input
-            inputMode="search"
-            clearable
-            value={query}
-            onChangeText={setQuery}
-            placeholder={searchPlaceholder}
-            accessibilityLabel={searchPlaceholder}
-            leading={<ThemaIcon name="search" size="sm" tone="muted" />}
-          />
-        </View>
-      ) : null}
+      {!nativeSearch && searchable ? <SearchField className="px-4 pt-3" value={query} onChangeText={setQuery} placeholder={searchPlaceholder} /> : null}
       {header}
       {summary ? (
         <Text size="sm" tone="muted" className="px-4">

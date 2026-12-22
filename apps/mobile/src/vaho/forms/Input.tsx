@@ -14,7 +14,7 @@ import { useFormFocus, type EnterKeyHint } from "./FormFocusScope";
  * (`inputMode`) y el retorno lo pone el formulario: «Siguiente» hasta el último campo.
  */
 /** La instancia de TextInput (en RN 0.88 el componente y su instancia tienen tipos distintos). */
-type TextInputRef = React.ComponentRef<typeof TextInput>;
+export type TextInputRef = React.ComponentRef<typeof TextInput>;
 
 export type InputMode = "text" | "email" | "tel" | "numeric" | "decimal" | "search" | "url";
 
@@ -115,7 +115,7 @@ export const Input = React.forwardRef<TextInputRef, InputProps>(function Input(
         className,
       )}
     >
-      {leading}
+      {leading ? <View className="shrink-0">{leading}</View> : null}
       <TextInput
         ref={inputRef}
         {...MODE_DEFAULTS[inputMode]}
@@ -148,8 +148,9 @@ export const Input = React.forwardRef<TextInputRef, InputProps>(function Input(
         accessibilityState={{ disabled }}
         aria-invalid={invalid}
         aria-required={field?.required}
-        // El alto lo da la caja; la línea, la letra. En Android el relleno de serie descentra el texto.
-        style={{ flex: 1, outlineWidth: 0, paddingVertical: Platform.OS === "android" ? 0 : 10, minHeight: TOUCH_TARGET - 2 }}
+        // El alto lo da la caja; la línea, la letra. En Android el relleno de serie descentra el texto. En la
+        // web el campo tiene un ancho natural (20 letras): `minWidth: 0` le deja ceder sitio al ✕.
+        style={{ flex: 1, minWidth: 0, outlineWidth: 0, paddingVertical: Platform.OS === "android" ? 0 : 10, minHeight: TOUCH_TARGET - 2 }}
         className="font-body outline-none text-[17px] text-text-primary"
       />
       {showClear ? (

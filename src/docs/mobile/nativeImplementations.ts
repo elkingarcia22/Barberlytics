@@ -541,4 +541,11 @@ export const NATIVE_IMPLEMENTATIONS: Readonly<Record<string, NativeImplementatio
     demo: true,
     notes: "El «⋯» de la fila es el Menu de la cabecera, en la prop actions de ListItem. Va al lado de la fila, no dentro, para que el lector lo alcance.",
   },
+  "search-field": {
+    importPath: 'import { SearchField, useScreenSearch } from "~/vaho/search"',
+    sourcePath: "apps/mobile/src/vaho/search/SearchField.tsx",
+    status: "beta",
+    demo: true,
+    notes: "En una pantalla, useScreenSearch pone la búsqueda en la cabecera del sistema. En una hoja o una ficha, SearchField: tecla «Buscar», ✕ para vaciar y «Cancelar» mientras tiene el foco. El lector oye cuántos resultados quedan.",
+  },
 };

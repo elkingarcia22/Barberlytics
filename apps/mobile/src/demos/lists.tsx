@@ -8,6 +8,7 @@ import { DataList, ListItem, ListSection, NavRow, SwipeRow, type DataListServer 
 import { Chip } from "~/vaho/data-display";
 import { ScrollView } from "react-native";
 import { ContextMenu, Menu, type MenuItem } from "~/vaho/overlays";
+import { SearchField, useAnnounceCount } from "~/vaho/search";
 import { Text } from "~/vaho/typography";
 import type { DemoEntry } from "./forms";
 
@@ -204,6 +205,28 @@ function ContextMenuDemo() {
   );
 }
 
+const SERVICES = ["Corte clásico", "Corte y barba", "Barba", "Afeitado con toalla", "Diseño de cejas", "Corte infantil", "Tinte", "Mascarilla"];
+
+/** Dentro de una hoja o de una ficha no hay cabecera de pila: ahí va el campo de Vaho. */
+function SearchFieldDemo() {
+  const [query, setQuery] = React.useState("");
+  const q = query.trim().toLowerCase();
+  const found = q ? SERVICES.filter((name) => name.toLowerCase().includes(q)) : SERVICES;
+  useAnnounceCount(query, found.length, "servicio", "servicios");
+  return (
+    <View className="gap-section">
+      <SearchField value={query} onChangeText={setQuery} placeholder="Buscar un servicio" />
+      <ListSection title={q ? `${found.length} de ${SERVICES.length}` : "Servicios"}>
+        {found.length ? (
+          found.map((name) => <ListItem key={name} title={name} onPress={() => toast(`Agregar ${name}`)} />)
+        ) : (
+          <ListItem title={`Nada con «${query.trim()}»`} />
+        )}
+      </ListSection>
+    </View>
+  );
+}
+
 export const LIST_DEMOS: Readonly<Record<string, DemoEntry>> = {
   "list-item": { title: "ListItem", Demo: ListItemDemo },
   "nav-row": { title: "NavRow", Demo: ListItemDemo },
@@ -212,6 +235,7 @@ export const LIST_DEMOS: Readonly<Record<string, DemoEntry>> = {
   "context-menu": { title: "ContextMenu", Demo: ContextMenuDemo },
   "row-context-menu": { title: "ContextMenu", Demo: ContextMenuDemo },
   "row-actions-menu": { title: "Menu", Demo: ContextMenuDemo },
+  "search-field": { title: "SearchField", Demo: SearchFieldDemo },
   "data-list-block": { title: "Clientes", Demo: DataListDemo, fullScreen: true },
   "pull-to-refresh": { title: "Clientes", Demo: DataListDemo, fullScreen: true },
   "pagination-shell": { title: "Clientes", Demo: DataListDemo, fullScreen: true },

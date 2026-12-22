@@ -153,6 +153,12 @@ abierto con un valor por defecto**. Todo se puede cambiar; nada de esto ha llega
 - **El «⋯» de la fila va al lado de la parte que se toca, no dentro.** Un botón dentro de otro no lo
   alcanza VoiceOver y en la web es HTML inválido.
 - **Probar en el teléfono:** que el toque normal llegue a la fila dentro del menú contextual de SwiftUI.
+- **Búsqueda de pantalla arriba, en la cabecera**, en iOS y en Android (`useScreenSearch`). La de abajo
+  de iOS 26 queda para cuando haya barra de herramientas en la pantalla.
+- **Dentro de una hoja o una ficha, `SearchField`**: no hay cabecera de pila. Sin mayúscula inicial ni
+  autocorrector: se buscan nombres y celulares.
+- **El lector oye cuántos quedan** («3 clientes», «Sin clientes») cuando se deja de escribir. «Sin…»
+  sirve igual para palabras femeninas («Sin citas»).
 
 ## Preguntas abiertas de las olas E a J (para revisar)
 

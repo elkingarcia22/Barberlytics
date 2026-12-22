@@ -323,20 +323,23 @@ export function DataListBlock<T>({
   const remote = server && !onlySelected ? server : undefined;
   const total = remote ? remote.total : filtered.length;
 
+  // En pantalla chica no hay páginas: se carga al llegar al final, como en la app (ola D, decisión 7).
+  const compact = useCompactViewport();
+  const isLazy = config.isLazy || compact;
   const lazy = useLazyRows({
     total: filtered.length,
-    enabled: config.isLazy,
+    enabled: isLazy,
     step: pageSize,
     remote: remote && { total: remote.total, hasMore: remote.hasMore, loading: remote.loadingMore, failed: remote.loadError, onLoadMore: remote.onLoadMore },
   });
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
   const currentPage = Math.min(page, pageCount - 1);
-  const visible = config.isLazy
+  const visible = isLazy
     ? filtered.slice(0, lazy.count)
     : filtered.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
 
   // Por páginas, la que se pide puede no haber llegado: se trae sola, y mientras tanto el cuerpo es un skeleton.
-  const missingRows = !config.isLazy && Boolean(remote?.hasMore) && filtered.length < (currentPage + 1) * pageSize;
+  const missingRows = !isLazy && Boolean(remote?.hasMore) && filtered.length < (currentPage + 1) * pageSize;
   const pageFailed = missingRows && Boolean(remote?.loadError);
   const requestMore = remote?.onLoadMore;
   const shouldRequestPage = missingRows && !pageFailed && !remote?.loadingMore;
@@ -353,7 +356,6 @@ export function DataListBlock<T>({
   const isNarrow = fit && frameWidth > 0 && frameWidth < fitMinWidth;
   // Y en pantalla chica (tableta y teléfono, por debajo de 1024 px) toda lista que sabe pintarse como
   // lista lo hace: la misma decisión que la app de iOS y Android (docs/movil/olas/ola-d.md).
-  const compact = useCompactViewport();
   const asList =
     (config.view === "list" || isNarrow || compact) && Boolean(renderListItem);
   // Exactamente las columnas que se pintan: las de `config.columns` más la de
@@ -598,7 +600,7 @@ export function DataListBlock<T>({
         </>
       }
       footer={
-        config.isLazy ? (
+        isLazy ? (
           <LazyRowsSummary lazy={lazy} total={total} noun={noun} />
         ) : (
           <DataListPager page={currentPage} pageCount={pageCount} total={total} noun={noun} onPage={setPage} />
@@ -640,7 +642,7 @@ export function DataListBlock<T>({
             );
           })}
           </ListItemGroup>
-          {config.isLazy && <LazyListSentinel lazy={lazy} noun={noun} />}
+          {isLazy && <LazyListSentinel lazy={lazy} noun={noun} />}
           {totals.size > 0 && <DataListTotalsList columns={config.columns} totals={totals} />}
         </>
       ) : (
@@ -722,7 +724,7 @@ export function DataListBlock<T>({
                 </React.Fragment>
               );
             })}
-            {config.isLazy && (
+            {isLazy && (
               <LazyRowsSentinel lazy={lazy} colSpan={colSpan} noun={noun} />
             )}
           </TableBody>

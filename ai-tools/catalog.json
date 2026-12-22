@@ -1,5 +1,5 @@
 {
-  "sourceHash": "43fe1cd945a8de9b",
+  "sourceHash": "fab22700a4ba9050",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -29630,12 +29630,34 @@
         },
         {
           "kind": "change",
+          "title": "Hoja de abajo en pantalla chica",
+          "body": "Por debajo de 1024 px, el «⋮» abre una hoja de acciones con filas de 48 px, como en la app. Lo bloqueado dice por qué debajo.",
+          "pieces": [
+            {
+              "id": "row-actions-menu",
+              "name": "RowActionsMenu"
+            }
+          ]
+        },
+        {
+          "kind": "change",
           "title": "Rótulos con la voz",
           "body": "Los rótulos por defecto ahora hablan con la voz: «Pensando…», «Revisando los datos…» y «No pudimos terminar la respuesta».",
           "pieces": [
             {
               "id": "ai-loader",
               "name": "AILoader"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Sin páginas en pantalla chica",
+          "body": "Por debajo de 1024 px se carga al llegar al final, sin paginación: como en la app.",
+          "pieces": [
+            {
+              "id": "data-list-block",
+              "name": "DataListBlock"
             }
           ]
         },

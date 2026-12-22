@@ -1369,6 +1369,11 @@ export const rowActionsMenuVisual: DocVisual = {
     },
   ],
   history: [
+    {
+      date: "21 dic 2026",
+      title: "Hoja de abajo en pantalla chica",
+      body: "Por debajo de 1024 px, el «⋮» abre una hoja de acciones con filas de 48 px, como en la app. Lo bloqueado dice por qué debajo.",
+    },
     BASE_HISTORY,
     {
       date: "22 sep 2026",

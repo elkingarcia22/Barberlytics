@@ -7,7 +7,9 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { cn } from "@/lib/utils"
+import { useCompactViewport } from "@/lib/viewport"
 
 /** Las acciones declaran su icono a 20 px (el de la barra); junto a un texto pequeño se lee a 14. */
 const smallIcon = (icon: React.ReactNode): React.ReactNode =>
@@ -53,6 +55,7 @@ export interface RowActionsMenuProps {
  * />
  */
 export function RowActionsMenu({ actions, rowLabel, onOpenChange, className }: RowActionsMenuProps) {
+  const compact = useCompactViewport()
   if (actions.length === 0) return null
 
   /* Con una sola acción no hay nada que elegir: se pinta ella, sin menú de por medio.
@@ -79,6 +82,55 @@ export function RowActionsMenu({ actions, rowLabel, onOpenChange, className }: R
         {smallIcon(only.icon)}
         {only.label}
       </Button>
+    )
+  }
+
+  const triggerLabel = rowLabel ? `Acciones de ${rowLabel}` : "Acciones de la fila"
+
+  /* En pantalla chica, la hoja de acciones de abajo, como en la app (ola D): filas de 48 px al
+     alcance del pulgar en vez de un menú pequeño anclado al «⋮». */
+  if (compact) {
+    return (
+      <Sheet onOpenChange={onOpenChange}>
+        <SheetTrigger asChild>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={triggerLabel}
+            className={cn("text-text-muted hover:text-text-primary", className)}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <EllipsisVertical />
+          </Button>
+        </SheetTrigger>
+        <SheetContent side="bottom" className="gap-0 px-2 pb-[max(1rem,env(safe-area-inset-bottom))] pt-6" onClick={(event) => event.stopPropagation()}>
+          <SheetTitle className="px-3 pb-2 text-sm font-medium text-text-secondary">{rowLabel ?? "Acciones"}</SheetTitle>
+          <SheetDescription className="sr-only">Elige qué hacer con esta fila.</SheetDescription>
+          <ul className="flex flex-col">
+            {actions.map((action) => (
+              <li key={action.id}>
+                <SheetClose asChild>
+                  <button
+                    type="button"
+                    disabled={Boolean(action.blockedReason)}
+                    onClick={() => action.onSelect?.()}
+                    className={cn(
+                      "flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-left text-base transition-colors active:bg-surface-subtle disabled:opacity-50",
+                      action.tone === "danger" ? "text-destructive" : "text-text-primary"
+                    )}
+                  >
+                    {action.icon}
+                    <span className="flex flex-col">
+                      {action.label}
+                      {action.blockedReason && <span className="text-xs text-text-muted">{action.blockedReason}</span>}
+                    </span>
+                  </button>
+                </SheetClose>
+              </li>
+            ))}
+          </ul>
+        </SheetContent>
+      </Sheet>
     )
   }
 

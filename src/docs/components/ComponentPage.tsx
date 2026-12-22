@@ -24,6 +24,7 @@ import { EntryHeaderActions } from "./EntryHeaderActions";
 import { PlatformCompare, type PlatformAspect } from "../mobile/PlatformCompare";
 import { PlatformDiff, PlatformImport, PlatformViewBar, PlatformViewProvider } from "../mobile/PlatformView";
 import { diffSectionFor, MOBILE_LOOK_CLASS, usePlatformView } from "../mobile/platformViewState";
+import { needsFullWidth } from "../mobile/wideCompare";
 
 /**
  * La ficha de cualquier componente del registro, con el molde del diseño nuevo (el de Botón y
@@ -100,8 +101,8 @@ function aiBrief(entry: DocEntry, description: string): string {
 }
 
 /** Un ejemplo del registro pintado como caso: mismo lienzo y misma tarjeta que los bloques visuales. */
-function exampleAsCase(example: DocExample): DocVisualItem {
-  return { id: example.id, label: example.title, note: example.description, code: example.code, render: example.render };
+function exampleAsCase(entryId: string, example: DocExample): DocVisualItem {
+  return { span: needsFullWidth(entryId, example.id) ? "full" : undefined, id: example.id, label: example.title, note: example.description, code: example.code, render: example.render };
 }
 
 const COVERED_IDS = {
@@ -123,13 +124,13 @@ function compareAspects(entry: DocEntry): PlatformAspect[] {
   const playgroundRender = entry.playground?.render ?? (() => null);
   const playgroundControls = entry.playground?.controls ?? {};
   const fromPlayground: PlatformAspect[] = entry.playground
-    ? [{ id: "pruebalo", label: "La pieza", measure: true, wide: entry.playground.layout === "stretch", web: <LivePiece render={() => playgroundRender(defaultValues(playgroundControls) as never)} />, app: <LivePiece render={() => playgroundRender(defaultValues(playgroundControls) as never)} /> }]
+    ? [{ id: "pruebalo", label: "La pieza", measure: true, wide: needsFullWidth(entry.id), web: <LivePiece render={() => playgroundRender(defaultValues(playgroundControls) as never)} />, app: <LivePiece render={() => playgroundRender(defaultValues(playgroundControls) as never)} /> }]
     : [];
   const fromExamples = entry.examples.slice(0, COMPARE_EXAMPLES - fromPlayground.length).map((example) => ({
     id: example.id,
     label: example.title,
     measure: true,
-    wide: example.layout === "stretch",
+    wide: needsFullWidth(entry.id, example.id),
     web: <LivePiece render={example.render} />,
     app: <LivePiece render={example.render} />,
   }));
@@ -156,7 +157,7 @@ function useEntryGroups(entry: DocEntry): DosGroup[] {
   ]);
   // Sin controles, el primer ejemplo abre la ficha y no se repite abajo.
   const hero = playground ? undefined : examples[0];
-  const pending = examples.filter((example) => example !== hero && !covered.has(example.id)).map(exampleAsCase);
+  const pending = examples.filter((example) => example !== hero && !covered.has(example.id)).map((example) => exampleAsCase(entry.id, example));
   const cases = visual?.cases?.items ?? pending;
   const casesFromExamples = !visual?.cases;
 

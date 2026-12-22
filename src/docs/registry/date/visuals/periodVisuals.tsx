@@ -115,6 +115,7 @@ export const periodNavigatorVisual: DocVisual = {
     { id: "future", title: "Sin futuro vacío", detail: "clampToToday en tableros de lo que ya pasó.", code: "clampToToday" },
   ],
   history: [
+    { date: "22 dic 2026", title: "Cabe en una tarjeta", body: "Baja a una segunda línea cuando le falta sitio, también dentro de una tarjeta estrecha en una pantalla grande." },
     { date: "18 dic 2026", title: "Cabe en un teléfono", body: "En pantallas angostas el periodo baja a una segunda línea; antes empujaba la página de lado." },
     MOLD_HISTORY,
     { date: "30 sep 2026", title: "Nace PeriodNavigator", body: "Para la pantalla de Métricas: grano, flechas e «ir a hoy» en un grupo." }],

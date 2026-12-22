@@ -6,6 +6,7 @@ import { PlatformCompare, type PlatformAspect } from "./PlatformCompare";
 import { PlatformDiff } from "./PlatformView";
 import { ALL_ENTRIES } from "../registry";
 import { diffGroups } from "./diffGroups";
+import { needsFullWidth, WIDE_EXAMPLES, WIDE_PIECES } from "./wideCompare";
 
 function Demo() {
   const [on, setOn] = React.useState(false);
@@ -36,6 +37,22 @@ describe("comparador web y app", () => {
     expect(container.querySelector("[data-layout]")).toHaveAttribute("data-layout", "side");
     await userEvent.click(screen.getByRole("radio", { name: "tabla" }));
     expect(container.querySelector("[data-layout]")).toHaveAttribute("data-layout", "stacked");
+  });
+});
+
+describe("qué se compara a todo el ancho", () => {
+  it("un campo, una tarjeta o una gráfica van lado a lado; un tablero o una agenda, no", () => {
+    expect(["field", "textarea", "card", "line-chart", "table"].filter((id) => needsFullWidth(id))).toEqual([]);
+    expect(needsFullWidth("kanban")).toBe(true);
+    expect(needsFullWidth("metric-card")).toBe(false);
+    expect(needsFullWidth("metric-card", "pulso")).toBe(true);
+  });
+
+  it("cada pieza y cada ejemplo de la lista existe en el catálogo", () => {
+    const pieces = new Set(ALL_ENTRIES.map((entry) => entry.id));
+    const examples = new Set(ALL_ENTRIES.flatMap((entry) => entry.examples.map((example) => `${entry.id}/${example.id}`)));
+    expect([...WIDE_PIECES].filter((id) => !pieces.has(id))).toEqual([]);
+    expect([...WIDE_EXAMPLES].filter((id) => !examples.has(id))).toEqual([]);
   });
 });
 

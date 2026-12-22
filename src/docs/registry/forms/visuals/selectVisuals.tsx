@@ -443,7 +443,7 @@ export const phoneInputVisual: DocVisual = {
     items: [
       { id: "co", label: "Colombia", note: "El de siempre: +57 y «300 123 4567».", code: '<PhoneInput value={v} onValueChange={setV} defaultCountry="CO" />', render: () => <Field label="Celular" className={W}><Phone value="+573001234567" /></Field> },
       { id: "mx", label: "Otro país", note: "Cambiar el prefijo reagrupa los dígitos.", code: '<PhoneInput defaultCountry="MX" />', render: () => <Field label="Celular" className={W}><Phone value="+525512345678" /></Field> },
-      { id: "empty", label: "Vacío", note: "El placeholder enseña el formato.", code: '<PhoneInput placeholder="300 123 4567" />', render: () => <Field label="Celular" className={W}><Phone placeholder="300 123 4567" /></Field> },
+      { id: "empty", label: "Vacío", note: "El placeholder enseña el formato.", code: '<PhoneInput placeholder="300 123 4567" />', render: () => <Field label="Celular" className={cn(W, "min-w-[280px]")}><Phone placeholder="300 123 4567" /></Field> },
     ],
   },
   anatomy: {

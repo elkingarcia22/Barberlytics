@@ -17,9 +17,9 @@ const MIN_WHOLE_SCALE = 0.45;
 const MAX_GROW = 1.4;
 const GROW_STEP = 1.2;
 
-/** ¿Alguna línea de la pieza sale cortada con «…»? */
+/** ¿Alguna línea de la pieza sale cortada con «…», o lo escrito no cabe en su campo? */
 function hasClippedText(root: HTMLElement): boolean {
-  return Array.from(root.querySelectorAll<HTMLElement>("*")).some((node) => node.scrollWidth > node.clientWidth + 1 && getComputedStyle(node).textOverflow === "ellipsis");
+  return Array.from(root.querySelectorAll<HTMLElement>("*")).some((node) => node.scrollWidth > node.clientWidth + 1 && (node.tagName === "INPUT" || getComputedStyle(node).textOverflow === "ellipsis"));
 }
 
 /**
@@ -37,9 +37,11 @@ interface FitToBoxProps {
   className?: string;
   /** Avisa de la escala medida: quien la contiene puede darle más sitio si queda muy pequeña. */
   onScale?: (scale: number) => void;
+  /** `false`: solo encoge lo que desborda; el texto cortado con «…» se queda como está. */
+  widen?: boolean;
 }
 
-export function FitToBox({ children, maxHeight, className, onScale }: FitToBoxProps) {
+export function FitToBox({ children, maxHeight, className, onScale, widen = true }: FitToBoxProps) {
   const outer = React.useRef<HTMLDivElement>(null);
   const inner = React.useRef<HTMLDivElement>(null);
   const [fit, setFit] = React.useState<Fit>(FITS);
@@ -73,7 +75,7 @@ export function FitToBox({ children, maxHeight, className, onScale }: FitToBoxPr
       }, 0);
       const natural = piece.scrollWidth;
       const base = piece.clientWidth;
-      const clipped = hidden === 0 && hasClippedText(piece);
+      const clipped = widen && hidden === 0 && hasClippedText(piece);
       const height = piece.offsetHeight;
       const fitFor = (w: number) => Math.min(1, available / Math.max(w, 1), maxHeight ? maxHeight / Math.max(height, 1) : 1);
       // Si enseñarlo todo la dejaría diminuta (una tira de días, un heatmap), la pieza conserva su scroll.
@@ -96,7 +98,7 @@ export function FitToBox({ children, maxHeight, className, onScale }: FitToBoxPr
     observer.observe(box);
     observer.observe(piece);
     return () => observer.disconnect();
-  }, [maxHeight]);
+  }, [maxHeight, widen]);
 
   const shrunk = fit.scale < 1;
   return (
@@ -111,5 +113,17 @@ export function FitToBox({ children, maxHeight, className, onScale }: FitToBoxPr
         <FitContext.Provider value>{children}</FitContext.Provider>
       </div>
     </div>
+  );
+}
+
+/**
+ * La pieza a su tamaño; se encoge solo si se sale de su marco. Es la caja de la anatomía y de «En acción»,
+ * donde la pieza ya está pensada para ese sitio: las miniaturas de dentro siguen encogiéndose ellas.
+ */
+export function FitOverflow({ children }: { children: React.ReactNode }) {
+  return (
+    <FitToBox widen={false}>
+      <FitContext.Provider value={false}>{children}</FitContext.Provider>
+    </FitToBox>
   );
 }

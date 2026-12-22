@@ -480,6 +480,10 @@
 .vaho-movil [data-slot="button"][data-size="icon-lg"] {
   @apply size-[52px] rounded-xl;
 }
+/* Dentro de una cita de la agenda manda su alto: el siguiente paso no crece y la cita se lee. */
+.vaho-movil .schedule-card [data-slot="button"][data-size="xs"] {
+  @apply h-5 gap-0.5 px-1.5 text-[11px];
+}
 /* Bajo el dedo se encoge un poco, como en la app. */
 .vaho-movil [data-slot="button"]:active:not(:disabled) {
   transform: scale(0.97);
@@ -515,6 +519,14 @@
 .vaho-movil [data-slot="select-trigger"][data-slot][data-slot] {
   height: 2.75rem;
   line-height: 1.25rem;
+}
+/* Lo mismo en el campo de número: los 44 son de su caja, con los botones dentro. */
+.vaho-movil [data-slot="number-field"] > div:has(> input) {
+  min-height: 2.75rem;
+  border-radius: 0.75rem;
+}
+.vaho-movil [data-slot="number-field"] > div > input:not([type="checkbox"]):not([type="radio"]):not([data-slot]) {
+  min-height: 0;
 }
 .vaho-movil [data-slot="textarea"][data-slot] {
   border-radius: 0.75rem;

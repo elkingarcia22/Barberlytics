@@ -176,7 +176,7 @@ export function ImportCsvPanel({
 
       {/* Footer Actions */}
       {actions && (
-        <div className="px-6 py-4 bg-muted/30 border-t border-border/60 flex items-center justify-end gap-3">
+        <div className="px-6 py-4 bg-muted/30 border-t border-border/60 flex flex-wrap items-center justify-end gap-3">
           {actions}
         </div>
       )}

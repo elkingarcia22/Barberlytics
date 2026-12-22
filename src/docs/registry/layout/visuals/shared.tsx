@@ -1,6 +1,7 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import { useInsideFit } from "../../../components/fitContext";
+import { useGrownHeight } from "../../../components/useGrownHeight";
 
 /**
  * Piezas comunes a las fichas del grupo «layout»: la miniatura que encoge un componente real (los marcos
@@ -11,9 +12,10 @@ import { useInsideFit } from "../../../components/fitContext";
 export function Miniature({ width, height, scale, children, className }: { width: number; height: number; scale: number; children: React.ReactNode; className?: string }) {
   // Dentro de una caja que ya encoge (Tipos, Casos), a tamaño real: la caja la ajusta una sola vez.
   const fitted = useInsideFit();
+  const [frame, grownHeight] = useGrownHeight<HTMLDivElement>(height);
   if (fitted) {
     return (
-      <div className={cn("relative shrink-0 overflow-hidden", className)} style={{ width, height }}>
+      <div ref={frame} className={cn("relative shrink-0 overflow-hidden", className)} style={{ width, height: grownHeight }}>
         {children}
       </div>
     );

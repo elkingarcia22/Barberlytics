@@ -108,3 +108,14 @@ abierto con un valor por defecto**. Todo se puede cambiar; nada de esto ha llega
 | Al enviar con errores, foco al primero y un anuncio («Faltan corregir 2 campos. Nombre: …») | Un solo anuncio en vez de uno por campo, que se pisan | — |
 | Textarea fuera del orden de «Siguiente»: su retorno es salto de línea | Como en iOS Notas; para salir, se toca el siguiente campo o el pie | — |
 | Letra de los campos 17 (el cuerpo de iOS), no 16 | En la app el cuerpo ya es 17; el 16 es la regla de Safari para la web | — |
+
+## Preguntas abiertas de las olas E a J (para revisar)
+
+Ninguna frena el trabajo de hoy: cada una tiene una opción por defecto en su informe (`docs/movil/olas/`).
+
+- **E · agenda:** ¿se redondean los minutos con un aviso, en vez de elegir de una lista de 15? ¿El barbero abre Agenda y recepción abre Día? ¿Mover a otro barbero solo desde el menú? ¿Android usa su rango nativo?
+- **F · gráficas:** ¿se aprueba `ChartSpec`, que la web también adoptaría? ¿Dos series como máximo en el teléfono? ¿Dos cifras por fila a 375 px?
+- **G · acciones:** ¿el botón flotante es solo de Android? ¿En la web chica la selección pasa a una barra fija abajo? ¿Basta un color plano en `PanelCard` o se instala `expo-linear-gradient`?
+- **H · IA:** ¿se pasa ya a *development build* por la voz? ¿Clipper habla con el iPhone en silencio? ¿El agente va en la cabecera o como pestaña?
+- **I · teléfono:** ¿qué backend manda los avisos y qué rol recibe cuál? ¿Nombres de clientes en la pantalla bloqueada? ¿Face ID en la tableta compartida de recepción? ¿Consentimiento para fotos del corte?
+- **J · marca:** ¿hay 6 MB para el vapor en Skia?

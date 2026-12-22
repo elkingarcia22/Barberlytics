@@ -16,8 +16,8 @@ La ficha de investigación de cada pieza (`docs/movil/piezas/<id>.md`, fase 4) p
 | Clase | Piezas |
 |---|---|
 | Igual | 81 |
-| Se transforma | 108 |
-| Nativa del sistema | 18 |
+| Se transforma | 109 |
+| Nativa del sistema | 17 |
 | Solo web | 49 |
 | Solo móvil (nueva) | 16 |
 
@@ -38,6 +38,45 @@ La ficha de investigación de cada pieza (`docs/movil/piezas/<id>.md`, fase 4) p
 | núcleo | Lógica compartida (fase 2) | 1 | 1 | 0 | 0 |
 
 S: horas · M: un par de días · L: una semana o más, con investigación larga.
+
+### Sin pieza propia (32)
+
+Van a la app, pero no hay que construirlas: otra hace su papel o nadie las usa todavía.
+
+| Pieza | En la app |
+|---|---|
+| `admin-shell` | Usa `thema-mobile-tab-bar` |
+| `app-header` | Usa `screen-header` |
+| `page-shell` | Usa `module-shell` |
+| `side-panel-shell` | Usa `screen-header` |
+| `drawer-shell` | Usa `bottom-sheet` |
+| `modal-shell` | Usa `bottom-sheet` |
+| `dialog` | Usa `bottom-sheet` |
+| `sheet` | Usa `bottom-sheet` |
+| `confirm-action-popover` | Usa `alert-dialog` |
+| `company-menu` | Usa `account-menu` |
+| `tabs-nav` | Usa `segmented-control` |
+| `sonner` | Usa `thema-toaster` |
+| `empty-state-action-button` | Usa `button` |
+| `selectable-card` | Usa `card-selection` |
+| `slider` | Ninguna pantalla lo usa; se construye cuando una pantalla la pida |
+| `range-slider` | Ninguna pantalla lo usa; se construye cuando una pantalla la pida |
+| `calendar` | Usa `date-picker` |
+| `date-filter-bar` | Usa `date-range-picker` |
+| `period-selector` | Usa `date-range-picker` |
+| `month-picker` | Ninguna pantalla lo usa; se construye cuando una pantalla la pida |
+| `quarter-selector` | Ninguna pantalla lo usa; se construye cuando una pantalla la pida |
+| `donut-chart` | Usa `composition-donut` |
+| `kpi-card` | Usa `metric-card` |
+| `line-chart` | Usa `area-chart` |
+| `drawer-action-rail` | Usa `keyboard-footer` |
+| `rail-overflow-menu` | Usa `dropdown-menu` |
+| `thema-carousel` | Usa `carousel` |
+| `activity-dropdown` | Usa `accordion` |
+| `ai-loader` | Usa `ai-analyzing-state` |
+| `chat-panel` | Usa `chat-screen` |
+| `feedback-launcher` | Usa `feedback-campaign` |
+| `reveal` | Usa `enter` |
 
 ### Por alcance
 
@@ -191,7 +230,7 @@ Sin alcance que la pida todavía: `barber-glyph`.
 | PeriodSelector `period-selector` | date | Se transforma | S | plataforma | Se absorbe en los atajos de `date-range-picker` o en `select`: sin uso fuera de DateFilterBar | Como en la app | `date-range-picker` |
 | PeriodStepper `period-stepper` | date | Se transforma | M | plataforma | Flechas y deslizar sobre el contenido; absorbe a `period-navigator` | Como en la app |  |
 | QuarterSelector `quarter-selector` | date | Igual | S | plataforma | Mismos cuatro botones; sin construir hasta que una pantalla lo pida | Igual |  |
-| TimePicker `time-picker` | date | Nativa del sistema | M | plataforma, reserva | Selector de hora del sistema | El TimePicker de hoy con su lista en la hoja inferior (su ficha prohíbe `<input type="time">`) |  |
+| TimePicker `time-picker` | date | Se transforma | M | plataforma, reserva | La lista de horas de Vaho en una hoja: el selector del sistema no tiene paso ni horas bloqueadas | El TimePicker de hoy con su lista en la hoja inferior (su ficha prohíbe `<input type="time">`) |  |
 | DayStrip `day-strip` | scheduling | Igual | M | plataforma, reserva | Ya pensada para el dedo | Igual |  |
 | MonthOccupancyGrid `month-occupancy-grid` | scheduling | Se transforma | M | plataforma | Mes compacto; tocar un día abre su detalle | Como en la app |  |
 | ResourceDayGrid `resource-day-grid` | scheduling | Se transforma | L | plataforma | Un barbero por página, deslizar entre barberos con la tira de caras arriba; se entrega en dos: lectura (M) y arrastre con pulsación larga (M) | Como en la app |  |

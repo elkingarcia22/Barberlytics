@@ -33,8 +33,8 @@ Nativa, como dice la matriz. Vaho pone la etiqueta, la ayuda y el error; el cale
 - **Al tocar.** iOS abre el globo compacto. Android abre el diálogo con «Listo» y «Cancelar».
 - **Estados.** Sin valor («Elegir»), con valor, error y desactivado. No hay texto de ejemplo libre.
 - **Disposición.** Etiqueta a la izquierda y valor a la derecha; con letra grande, la etiqueta sube.
-- **Lector.** «Fecha del bloqueo, 23 de diciembre, botón». En Android, el título del diálogo dice la tarea.
-- **Solo en la app.** `clearable`, `dialogTitle` y escribir la fecha con teclado en Android.
+- **Lector.** «Fecha del bloqueo, miércoles, 23 de diciembre, botón», y el error como pista.
+- **Solo en la app.** `clearable` y escribir la fecha con teclado en Android.
 - **Solo en la web.** `placeholder`, `locale` y `className`.
 
 ## Diferencias con la matriz
@@ -44,4 +44,8 @@ Ninguna. En la web por debajo de 1024 px, `<input type="date">`, como dice `WEB_
 ## Dudas abiertas
 
 - ¿Aceptas que el orden día y mes lo ponga el teléfono? Es lo que pide Apple.
-- El diálogo de Material devuelve la fecha en UTC; hay que pasarla al día local.
+
+## Al construirla (22 dic 2026)
+
+- El selector de Expo no deja poner título al diálogo de Android: sin `dialogTitle`.
+- Expo ya pasa la fecha de Material al día local.

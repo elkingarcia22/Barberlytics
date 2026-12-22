@@ -127,11 +127,11 @@ export const SPECS_LOTE11: PieceSpecs = {
       },
       tocar: {
         web: "Clic en Día, Semana o Mes, o flechas del teclado dentro del segmentado. Las flechas del periodo dan un paso.",
-        app: "Tocar un grano cambia la vista y vibra «selección». Deslizar de lado el contenido da un paso de periodo.",
+        app: "Tocar un grano cambia la vista y vibra «selección». Con `PeriodSwipe`, deslizar el contenido da un paso.",
       },
       estados: {
         web: "Grano elegido, periodo de hoy sin «Hoy», otro periodo con «Hoy» y avance frenado por `clampToToday`.",
-        app: "Los mismos, más cargando el periodo con skeleton debajo. El deslizar rebota cuando el avance está frenado.",
+        app: "Los mismos. El deslizar rebota cuando el avance está frenado.",
       },
       disposicion: {
         web: "Una sola línea: grano, flechas y «Hoy». En un teléfono el periodo baja a una segunda línea.",
@@ -143,7 +143,7 @@ export const SPECS_LOTE11: PieceSpecs = {
       },
       soloApp: {
         web: "No existe en la web: el paso se da solo con las flechas.",
-        app: "Deslizar de lado el contenido para cambiar de periodo, con vibración en cada paso.",
+        app: "La vibración en cada paso y deslizar el contenido con `PeriodSwipe`.",
       },
       soloWeb: {
         web: "Todo en una línea desde 640 px y `className` para colocarlo en la barra de filtros.",
@@ -205,11 +205,11 @@ export const SPECS_LOTE11: PieceSpecs = {
       },
       tocar: {
         web: "Clic en las flechas da un paso. Con `picker`, clic en el periodo abre el calendario en un popover.",
-        app: "Flechas, o deslizar de lado el contenido con umbral de 25 % del ancho. Vibra «selección» en cada paso.",
+        app: "Flechas, o deslizar de lado lo que envuelva `PeriodSwipe`: basta un cuarto del ancho. Vibra «selección» en cada paso.",
       },
       estados: {
         web: "Hoy sin «Hoy», otro día con «Hoy», avance frenado con la flecha apagada y con marca de festivo.",
-        app: "Los mismos, más cargando el día con skeleton. El deslizar rebota si el avance está frenado.",
+        app: "Los mismos. El deslizar rebota si el avance está frenado.",
       },
       disposicion: {
         web: "Tres formas: `chip` en una barra, `toolbar` en la cabecera del calendario y `spread` a lo ancho.",
@@ -221,7 +221,7 @@ export const SPECS_LOTE11: PieceSpecs = {
       },
       soloApp: {
         web: "No existe en la web: el paso se da solo con clic en las flechas.",
-        app: "`swipe`, activo por defecto. El gesto empieza a 24 pt del borde para no pisar el «atrás» del sistema.",
+        app: "`PeriodSwipe`. El gesto empieza a 24 pt del borde para no pisar el «atrás» del sistema.",
       },
       soloWeb: {
         web: "`variant` con tres formas y el calendario de `picker` en un popover.",
@@ -322,7 +322,7 @@ export const SPECS_LOTE11: PieceSpecs = {
       },
       tocar: {
         web: "Escribir la hora, o clic en el reloj para abrir la lista. Flechas para moverse e Intro para elegir.",
-        app: "Un toque abre la hoja, ya situada en la hora actual. Tocar una hora elige, vibra «selección» y cierra.",
+        app: "Un toque abre la hoja, ya situada en la hora elegida. Tocar una hora elige, vibra «selección» y cierra.",
       },
       estados: {
         web: "Vacío, escrito, abierto, hora bloqueada tachada, fuera de `min` y `max`, sin horas y desactivado.",
@@ -330,15 +330,15 @@ export const SPECS_LOTE11: PieceSpecs = {
       },
       disposicion: {
         web: "Campo en el formulario y lista flotante debajo, del ancho del campo.",
-        app: "Campo en la columna del formulario. La lista va en la hoja de abajo, a media altura.",
+        app: "Campo en la columna del formulario. La lista va en una hoja, por mañana, tarde y noche.",
       },
       lector: {
         web: "`combobox` con `aria-activedescendant` sobre una `listbox`. Las horas bloqueadas llevan `aria-disabled`.",
-        app: "El campo se lee «Apertura, 9:00, botón». Cada fila dice su hora y «no disponible» si está bloqueada.",
+        app: "El campo se lee «Apertura, 9:00, botón». Cada fila dice su hora y, si está bloqueada, el motivo.",
       },
       soloApp: {
         web: "No existe en la web: la lista se cierra con Esc o con clic fuera.",
-        app: "La hoja situada en la hora actual y la vibración al elegir. El formato de 12 o 24 horas sigue al teléfono.",
+        app: "El motivo de una hora bloqueada, la hoja situada en la elegida y la vibración al elegir.",
       },
       soloWeb: {
         web: "Escribir la hora a mano, `size=\"sm\"` y `placeholder`.",

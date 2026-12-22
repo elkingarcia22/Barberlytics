@@ -149,7 +149,7 @@ export const CLASIFICACION = [
   ["period-stepper", "transforma", "E", "M", "p", "Flechas y deslizar sobre el contenido; absorbe a `period-navigator`"],
   ["quarter-selector", "igual", "E", "S", "p", "Mismos cuatro botones; sin construir hasta que una pantalla lo pida"],
   ["range-slider", "transforma", "C", "M", "p", "Dos pulgares grandes con háptico en cada paso", ["haptics"]],
-  ["time-picker", "nativa", "E", "M", "pr", "Selector de hora del sistema"],
+  ["time-picker", "transforma", "E", "M", "pr", "La lista de horas de Vaho en una hoja: el selector del sistema no tiene paso ni horas bloqueadas"],
   ["date-utils", "igual", "núcleo", "S", "pr", "Funciones puras: se comparten tal cual"],
 
   // ── feedback ────────────────────────────────────────────────────────────────
@@ -448,4 +448,50 @@ export const WEB_COMPACTA = {
   "camera-capture": "`<input type=\"file\" capture>`",
   "home-widget": "No existe en la web",
   "live-activity": "No existe en la web",
+};
+
+/**
+ * Lo que va a la app pero **sin pieza propia**, para no contarlo como trabajo pendiente:
+ * - `en`: otra pieza hace su papel (su id). Se usa esa, esté ya construida o no.
+ * - `espera`: nadie la usa; se construye cuando una pantalla la pida. Dice por qué.
+ */
+/** @type {Readonly<Record<string, { en: string } | { espera: string }>>} */
+export const SIN_PIEZA_PROPIA = {
+  // Esqueleto
+  "admin-shell": { en: "thema-mobile-tab-bar" },
+  "app-header": { en: "screen-header" },
+  "page-shell": { en: "module-shell" },
+  "side-panel-shell": { en: "screen-header" },
+  "drawer-shell": { en: "bottom-sheet" },
+  "modal-shell": { en: "bottom-sheet" },
+  dialog: { en: "bottom-sheet" },
+  sheet: { en: "bottom-sheet" },
+  "confirm-action-popover": { en: "alert-dialog" },
+  "company-menu": { en: "account-menu" },
+  "tabs-nav": { en: "segmented-control" },
+  // Primitivos y formularios
+  sonner: { en: "thema-toaster" },
+  "empty-state-action-button": { en: "button" },
+  "selectable-card": { en: "card-selection" },
+  slider: { espera: "Ninguna pantalla lo usa" },
+  "range-slider": { espera: "Ninguna pantalla lo usa" },
+  // Fechas
+  calendar: { en: "date-picker" },
+  "date-filter-bar": { en: "date-range-picker" },
+  "period-selector": { en: "date-range-picker" },
+  "month-picker": { espera: "Ninguna pantalla lo usa" },
+  "quarter-selector": { espera: "Ninguna pantalla lo usa" },
+  // Datos y paneles
+  "donut-chart": { en: "composition-donut" },
+  "kpi-card": { en: "metric-card" },
+  "line-chart": { en: "area-chart" },
+  "drawer-action-rail": { en: "keyboard-footer" },
+  "rail-overflow-menu": { en: "dropdown-menu" },
+  "thema-carousel": { en: "carousel" },
+  "activity-dropdown": { en: "accordion" },
+  // Chat, avisos y atmósfera
+  "ai-loader": { en: "ai-analyzing-state" },
+  "chat-panel": { en: "chat-screen" },
+  "feedback-launcher": { en: "feedback-campaign" },
+  reveal: { en: "enter" },
 };

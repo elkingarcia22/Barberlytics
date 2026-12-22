@@ -21,6 +21,10 @@ describe("piezas nativas", () => {
     expect(missing).toEqual([]);
   });
 
+  it("una pieza construida no figura como sin pieza propia", () => {
+    expect(allMobileInfo().filter((info) => info.native && (info.absorbedBy || info.onHold)).map((info) => info.id)).toEqual([]);
+  });
+
   it("la matriz no repite piezas", () => {
     const ids = allMobileInfo().map((info) => info.id);
     expect(new Set(ids).size).toBe(ids.length);

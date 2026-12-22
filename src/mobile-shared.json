@@ -20,7 +20,10 @@
     "docs/mobile/nativeImplementations.ts",
     "components/forms/phoneCountries.ts",
     "lib/search/personSearch.ts",
-    "lib/number/parseNumber.ts"
+    "lib/number/parseNumber.ts",
+    "components/date/periodRange.ts",
+    "components/date/timeUtils.ts",
+    "components/scheduling/scheduleUtils.ts"
   ],
   "packages": [
     "zod",
@@ -28,7 +31,8 @@
     "date-fns"
   ],
   "typeOnlyPackages": [
-    "@hugeicons/react"
+    "@hugeicons/react",
+    "react"
   ],
   "browserApiExceptions": {
     "themes/fonts.ts": "ensureFontLoaded y fontStylesheetUrl cargan la fuente en el navegador; la app no las llama (carga las fuentes con expo-font)",

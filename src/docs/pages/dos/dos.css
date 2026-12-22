@@ -539,6 +539,14 @@
   width: 1rem;
   height: 1rem;
 }
+.vaho-movil [data-slot="day-strip"] > button {
+  width: 4rem;
+  height: 5rem;
+}
+.vaho-movil [data-slot="time-slot-groups"] button {
+  height: 2.75rem;
+  min-width: 5.5rem;
+}
 .vaho-movil [data-slot="toggle"][data-slot],
 .vaho-movil [data-slot="toggle-group-item"][data-slot] {
   min-height: 2.25rem;

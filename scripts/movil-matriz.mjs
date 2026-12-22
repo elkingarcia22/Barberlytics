@@ -13,7 +13,7 @@ import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { CLASIFICACION, SOLO_MOVIL, WEB_COMPACTA } from "./lib/movilClasificacion.mjs";
+import { CLASIFICACION, SIN_PIEZA_PROPIA, SOLO_MOVIL, WEB_COMPACTA } from "./lib/movilClasificacion.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "docs/movil/MATRIZ.md");
@@ -64,6 +64,13 @@ function validate() {
     if (!nota) errors.push(`«${id}»: falta decir cómo es en móvil`);
     if ((clase === "web") !== (ola === "—")) errors.push(`«${id}»: solo web va en la ola «—», y la ola «—» es solo para solo web`);
     for (const dep of deps) if (!known.has(dep)) errors.push(`«${id}» depende de «${dep}», que no existe`);
+  }
+  for (const [id, none] of Object.entries(SIN_PIEZA_PROPIA)) {
+    const row = rows.find((r) => r[0] === id);
+    if (!row || row[1] === "web") errors.push(`SIN_PIEZA_PROPIA tiene «${id}», que no va a la app`);
+    if (!("en" in none)) continue;
+    const target = rows.find((r) => r[0] === none.en);
+    if (!target || target[1] === "web" || none.en in SIN_PIEZA_PROPIA) errors.push(`«${id}» se apoya en «${none.en}», que no tiene pieza en la app`);
   }
   for (const [id] of CLASIFICACION) if (!byId.has(id)) errors.push(`«${id}» está clasificada pero ya no está en el catálogo`);
   for (const id of Object.keys(WEB_COMPACTA)) if (!seen.has(id)) errors.push(`WEB_COMPACTA tiene «${id}», que no está clasificada`);
@@ -117,6 +124,10 @@ function render() {
     push(`| ${ola} | ${label} | ${rows.length} | ${e.S ?? 0} | ${e.M ?? 0} | ${e.L ?? 0} |`);
   }
   push("", "S: horas · M: un par de días · L: una semana o más, con investigación larga.");
+
+  const withoutPiece = Object.entries(SIN_PIEZA_PROPIA);
+  push("", `### Sin pieza propia (${withoutPiece.length})`, "", "Van a la app, pero no hay que construirlas: otra hace su papel o nadie las usa todavía.", "", "| Pieza | En la app |", "|---|---|");
+  for (const [id, none] of withoutPiece) push(`| \`${id}\` | ${"en" in none ? `Usa \`${none.en}\`` : `${none.espera}; se construye cuando una pantalla la pida`} |`);
 
   push("", "### Por alcance", "", "Plataforma: la app de todos los roles. Reserva: la del cliente (hoy `src/booking-app`).", "", "| Alcance | Piezas | Solo ese |", "|---|---|---|");
   for (const [k, label] of Object.entries(APPS)) {

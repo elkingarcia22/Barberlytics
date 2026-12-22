@@ -31,19 +31,20 @@ Sin versión nativa todavía. Está decidida en la ola E.
 
 Se transforma, como dice la matriz. Una hoja con los atajos arriba y «Desde» y «Hasta» debajo.
 
-- **Medidas.** Chip de 36 pt (44 de toque) o fila de campo de 44. Atajos en filas de 56 con marca.
-- **Al tocar.** El chip abre la hoja. Un atajo la cierra con `selection`. En Android, «Elegir fechas»
-  abre el rango de Material.
-- **Estados.** Atajo puesto, rango a mano, sin rango, error y desactivado. En iOS no hay rango a medias.
+- **Medidas.** Chip de 32 pt (44 de toque), como los demás chips, o fila de campo de 44. Atajos en filas de 56 con marca.
+- **Al tocar.** El chip abre la hoja. Un atajo la cierra con `selection`. «Desde» y «Hasta» abren
+  cada una el selector del sistema.
+- **Estados.** Atajo puesto, rango a mano, sin rango, error y desactivado. Puede quedar un solo lado («Desde 2 dic»).
 - **Disposición.** Hoja de abajo de altura justa; con letra grande, alta.
 - **Lector.** Los atajos son opciones con «seleccionada». Al cerrar, el chip dice «del 2 al 9 de diciembre».
-- **Solo en la app.** `variant` (`chip` o `field`) y el rango nativo de Android.
+- **Solo en la app.** `variant` (`chip` o `field`) y quitar un solo lado.
 - **Solo en la web.** Dos meses a la vista, `size="sm"`, `locale` y `placeholder`.
 
 ## Diferencias con la matriz
 
 Ninguna. En la web chica, el `DateRangePicker` de hoy en la hoja de abajo y con un solo mes.
 
-## Dudas abiertas
+## Al construirla (22 dic 2026)
 
-- ¿Android usa su rango nativo o las dos filas de iOS, por igualdad? Recomiendo el nativo.
+- Android usa las dos filas, como iOS, y no el rango de Material: un solo camino, con «quitar» en cada lado.
+  Si en el teléfono se siente lento, se cambia solo ahí.

@@ -1,5 +1,5 @@
 // La matriz móvil vive en scripts/ porque la genera un script de Node; la doc la lee de ahí.
-import { CLASIFICACION, SOLO_MOVIL, WEB_COMPACTA, type Clase } from "../../../scripts/lib/movilClasificacion.mjs";
+import { CLASIFICACION, SIN_PIEZA_PROPIA, SOLO_MOVIL, WEB_COMPACTA, type Clase } from "../../../scripts/lib/movilClasificacion.mjs";
 import { NATIVE_IMPLEMENTATIONS, type NativeImplementation } from "./nativeImplementations";
 
 export type { Clase };
@@ -41,9 +41,14 @@ export interface MobileInfo {
   webCompacta: string;
   deps: readonly string[];
   native?: NativeImplementation;
+  /** La pieza que hace su papel en la app, si no tiene una propia. */
+  absorbedBy?: string;
+  /** Por qué no se construye todavía. */
+  onHold?: string;
 }
 
 function toInfo([id, clase, ola, esfuerzo, alcance, nota, deps = []]: (typeof CLASIFICACION)[number]): MobileInfo {
+  const none = SIN_PIEZA_PROPIA[id];
   return {
     id,
     clase,
@@ -54,6 +59,8 @@ function toInfo([id, clase, ola, esfuerzo, alcance, nota, deps = []]: (typeof CL
     webCompacta: WEB_COMPACTA[id] ?? (clase === "igual" ? "Igual" : "Como en la app, con las piezas de la web"),
     deps,
     native: NATIVE_IMPLEMENTATIONS[id],
+    absorbedBy: none && "en" in none ? none.en : undefined,
+    onHold: none && "espera" in none ? none.espera : undefined,
   };
 }
 
@@ -74,6 +81,32 @@ export function mobileOnlyInfo(): readonly MobileInfo[] {
 
 /** ¿Va a la app nativa? Las «solo web» no. */
 export const goesToApp = (info: MobileInfo | undefined): boolean => Boolean(info && info.clase !== "web");
+
+export type AppState = "stable" | "beta" | "pending" | "absorbed" | "hold" | "web";
+
+/** En qué está la pieza en la app. Solo «pending» es trabajo por hacer. */
+export function appState(info: MobileInfo): AppState {
+  if (info.clase === "web") return "web";
+  if (info.native) return info.native.status;
+  if (info.absorbedBy) return "absorbed";
+  return info.onHold ? "hold" : "pending";
+}
+
+/** Por qué una pieza no está en la app, en una frase; `undefined` si ya está. */
+export function notInAppText(info: MobileInfo): string | undefined {
+  switch (appState(info)) {
+    case "web":
+      return "No va a la app: es solo de la web.";
+    case "absorbed":
+      return `No tiene pieza propia en la app: usa \`${info.absorbedBy}\`.`;
+    case "hold":
+      return `Aún no se construye: ${info.onHold?.replace(/^./, (c) => c.toLowerCase())}.`;
+    case "pending":
+      return `Aún no está en la app: llega con la ola ${info.ola}${OLA_LABEL[info.ola] ? ` (${OLA_LABEL[info.ola]})` : ""}.`;
+    default:
+      return undefined;
+  }
+}
 
 /** Dónde está la investigación de su ola. */
 export function researchPath(ola: string): string | undefined {

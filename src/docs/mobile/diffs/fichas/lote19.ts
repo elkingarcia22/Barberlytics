@@ -359,6 +359,45 @@ export const SPECS_LOTE19: PieceSpecs = {
     ],
   },
 
+  haptics: {
+    aspects: {
+      medidas: {
+        web: "Patrones cortos en milisegundos: 6 al cambiar una opción y 12, 60, 18 cuando algo sale bien.",
+        app: "No se mide: cada momento pide un háptico del sistema, con la fuerza que tenga el teléfono.",
+      },
+      tocar: {
+        web: "`navigator.vibrate`, solo después de que la persona toque la página.",
+        app: "`haptic(\"selection\")` al elegir, `press` al dejar pulsado y `success` cuando algo se guardó.",
+      },
+      estados: {
+        web: "Seis momentos en Android. En iPhone la web no vibra y no pasa nada.",
+        app: "Los mismos seis. Con el modo de bajo consumo de iOS no vibra, y la pantalla dice lo mismo.",
+      },
+      disposicion: {
+        web: "No pinta nada: vive en `src/lib/haptics`.",
+        app: "No pinta nada: los controles de Vaho ya lo llevan y la pantalla solo lo pide al terminar una tarea.",
+      },
+      lector: {
+        web: "No se anuncia: el aviso está en el texto.",
+        app: "No sustituye al anuncio: un error vibra, se ve y se lee.",
+      },
+      soloApp: {
+        web: "No existe en la web: no hay hápticos del sistema, solo duración.",
+        app: "Los hápticos del sistema de iOS y de Android, sin pedir permiso para vibrar.",
+      },
+      soloWeb: {
+        web: "El patrón en milisegundos de cada momento.",
+        app: "No existe en la app: la fuerza y la duración las pone el sistema.",
+      },
+    },
+    references: [
+      { system: "Apple HIG", how: "Siempre con el mismo significado, sin abusar, y la app debe funcionar sin ellos.", url: `${HIG}/playing-haptics` },
+      { system: "Android", how: "Mejor un toque claro que un zumbido; lo que se repite mucho, muy sutil.", url: "https://developer.android.com/develop/ui/views/haptics/haptics-principles" },
+      { system: "Expo", how: "En Android usa los del sistema; en iOS no suenan con el modo de bajo consumo.", url: "https://docs.expo.dev/versions/v58.0.0/sdk/haptics/" },
+      { system: "MDN", how: "La web solo vibra después de un toque de la persona.", url: "https://developer.mozilla.org/en-US/docs/Web/API/Navigator/vibrate" },
+    ],
+  },
+
   "keyboard-footer": {
     aspects: {
       medidas: {

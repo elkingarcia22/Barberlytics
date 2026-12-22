@@ -32,10 +32,10 @@ Se transforma (M), como corrigió la ola E. Una forma, a lo ancho, con deslizar 
 
 - **Medidas.** Flechas de 44 pt (48 dp), rótulo de 17, «Hoy» de 36 tocable en 44.
 - **Al tocar.** Flechas o deslizar con umbral del 25 %; vibra «selección» en cada paso.
-- **Estados.** Hoy, otro día con «Hoy», avance frenado (rebote), festivo y cargando.
+- **Estados.** Hoy, otro día con «Hoy», avance frenado (rebote), y festivo.
 - **Disposición.** En la cabecera del contenido, flechas en los extremos.
 - **Lector.** Flechas con su periodo; el rótulo es botón si hay `picker`; cada paso se anuncia.
-- **Solo en la app.** `swipe`, que empieza a 24 pt del borde para no pisar el «atrás».
+- **Solo en la app.** `PeriodSwipe`, que envuelve el contenido y empieza a 24 pt del borde para no pisar el «atrás».
 - **Solo en la web.** `variant` y el calendario en popover.
 
 ## Diferencias con la matriz

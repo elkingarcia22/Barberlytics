@@ -253,7 +253,7 @@ export const SPECS_LOTE18: PieceSpecs = {
       },
       estados: {
         web: "Cargando con chips de carga, día sin horas (`emptyDay`), día cerrado y hora tachada.",
-        app: "Los mismos, más sin conexión: el día se queda con lo último que llegó y un aviso.",
+        app: "Los mismos. La hora ya elegida sigue a la vista aunque se ocupe.",
       },
       disposicion: {
         web: "El mes con flechas, la rejilla de siete días y las franjas debajo.",
@@ -265,7 +265,7 @@ export const SPECS_LOTE18: PieceSpecs = {
       },
       soloApp: {
         web: "No existen en la web: no se anuncia el número de horas ni hay modo sin conexión.",
-        app: "El anuncio de las horas libres y el modo sin conexión.",
+        app: "El anuncio de las horas libres al cambiar de día.",
       },
       soloWeb: {
         web: "Páginas de siete días con flechas, `size` y `locale` propio.",

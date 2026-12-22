@@ -1,6 +1,6 @@
 import { CopyMenu, type CopyOption } from "../pages/dos/DosDocLayout";
 import { mobileMarkdown, nativeAiOrPending } from "../mobile/mobileMarkdown";
-import { mobileInfo } from "../mobile/mobilePlatform";
+import { mobileInfo, notInAppText } from "../mobile/mobilePlatform";
 import { NATIVE_IMPLEMENTATIONS } from "../mobile/nativeImplementations";
 
 /**
@@ -17,8 +17,7 @@ interface EntryHeaderActionsProps {
 
 const NOT_YET = (id: string) => {
   const info = mobileInfo(id);
-  if (!info) return undefined;
-  return info.clase === "web" ? "No va a la app: es solo de la web." : `Aún no está en la app: llega con la ola ${info.ola}.`;
+  return info && notInAppText(info);
 };
 
 async function webMarkdown(id: string): Promise<string> {

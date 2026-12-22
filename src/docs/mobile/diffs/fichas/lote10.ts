@@ -330,11 +330,11 @@ export const SPECS_LOTE10: PieceSpecs = {
       },
       lector: {
         web: "Botón con `aria-haspopup=\"dialog\"`, `aria-expanded`, etiqueta y descripción enlazadas.",
-        app: "«Fecha del bloqueo, 23 de diciembre, botón». En Android, el título del diálogo dice la tarea.",
+        app: "«Fecha del bloqueo, miércoles, 23 de diciembre, botón», y el error como pista.",
       },
       soloApp: {
         web: "No existen en la web: no hay botón para quitar la fecha ni entrada con teclado.",
-        app: "`clearable`, `dialogTitle` y escribir la fecha con teclado en Android.",
+        app: "`clearable` y escribir la fecha con teclado en Android.",
       },
       soloWeb: {
         web: "`placeholder`, `locale` y `className`.",
@@ -352,15 +352,15 @@ export const SPECS_LOTE10: PieceSpecs = {
     aspects: {
       medidas: {
         web: "Botón de 40 px (32 con `size=\"sm\"`). Dos meses con celdas de 40 y atajos en una columna de 160.",
-        app: "Chip de 36 pt (44 de toque) o fila de campo de 44. Atajos en filas de 56 con marca.",
+        app: "Chip de 32 pt (44 de toque) o campo de 44. Atajos en filas con marca.",
       },
       tocar: {
         web: "Clic en el inicio y en el fin, y se cierra. Un atajo cierra al elegirlo.",
-        app: "El chip abre la hoja; un atajo la cierra con `selection`. En Android, «Elegir fechas» abre el rango de Material.",
+        app: "El chip abre la hoja; un atajo la cierra. «Desde» y «Hasta» abren cada una el selector del sistema.",
       },
       estados: {
         web: "Atajo puesto, rango a mano, solo inicio, sin rango, error y desactivado.",
-        app: "Atajo puesto, rango a mano, sin rango, error y desactivado. En iOS no hay rango a medias.",
+        app: "Atajo puesto, rango a mano, solo un lado («Desde 2 dic»), sin rango, error y desactivado.",
       },
       disposicion: {
         web: "Panel anclado al botón; los atajos a la izquierda, o arriba en pantalla chica.",
@@ -372,7 +372,7 @@ export const SPECS_LOTE10: PieceSpecs = {
       },
       soloApp: {
         web: "No existen en la web: un solo botón de campo y el calendario de Vaho.",
-        app: "`variant` en `chip` o `field`, y el rango nativo de Android.",
+        app: "`variant` en `chip` o `field`, y quitar un solo lado del rango.",
       },
       soloWeb: {
         web: "Dos meses a la vista, `size=\"sm\"`, `locale` y `placeholder`.",

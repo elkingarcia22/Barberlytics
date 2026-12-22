@@ -16,7 +16,7 @@ export interface SelectionRequest {
   onChange: (value: string | string[]) => void;
   searchPlaceholder?: string;
   emptyMessage?: string;
-  /** Forzar el buscador aunque haya pocas (searchable-select). */
+  /** `true` fuerza el buscador aunque haya pocas (searchable-select); `false` lo quita (las horas). */
   search?: boolean;
 }
 

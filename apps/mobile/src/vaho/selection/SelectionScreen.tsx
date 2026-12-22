@@ -25,13 +25,23 @@ export function SelectionScreen({ request }: { request: SelectionRequest }) {
     request.value === null ? [] : typeof request.value === "string" ? [request.value] : request.value,
   );
   const [query, setQuery] = React.useState("");
-  const withSearch = request.search || needsSearch(options.length);
+  const withSearch = request.search ?? needsSearch(options.length);
 
   const visible = React.useMemo(() => {
     const q = normalize(query);
     return q ? options.filter((o) => normalize(`${o.label} ${o.detail ?? ""}`).includes(q)) : options;
   }, [options, query]);
   const sections = React.useMemo(() => groupBySection(visible), [visible]);
+
+  // La lista abre en la elegida: con 48 horas, la de las 6 p. m. queda muy abajo.
+  const list = React.useRef<SectionList<SelectOption>>(null);
+  const placed = React.useRef(false);
+  const initial = React.useMemo(() => findOption(sections, value[0]), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const placeAtSelected = () => {
+    if (placed.current || !initial || initial.position < OFFSCREEN_FROM) return;
+    placed.current = true;
+    list.current?.scrollToLocation({ sectionIndex: initial.sectionIndex, itemIndex: initial.itemIndex + 1, viewPosition: 0.4, animated: false });
+  };
 
   const pick = (option: SelectOption) => {
     haptic("selection");
@@ -61,6 +71,10 @@ export function SelectionScreen({ request }: { request: SelectionRequest }) {
         }}
       />
       <SectionList
+        ref={list}
+        initialNumToRender={(initial?.position ?? 0) + OFFSCREEN_FROM * 2}
+        onContentSizeChange={placeAtSelected}
+        onScrollToIndexFailed={() => undefined}
         sections={sections}
         keyExtractor={(item) => item.value}
         keyboardShouldPersistTaps="handled"
@@ -121,6 +135,19 @@ function OptionRow({ option, mode, checked, last, onPress }: { option: SelectOpt
       </View>
     </VahoPressable>
   );
+}
+
+/** Desde aquí una opción puede quedar fuera de la hoja a media altura. */
+const OFFSCREEN_FROM = 8;
+
+function findOption(sections: readonly { data: readonly SelectOption[] }[], value: string | undefined) {
+  let position = 0;
+  for (const [sectionIndex, { data }] of sections.entries()) {
+    const itemIndex = value === undefined ? -1 : data.findIndex((option) => option.value === value);
+    if (itemIndex >= 0) return { sectionIndex, itemIndex, position: position + itemIndex };
+    position += data.length;
+  }
+  return undefined;
 }
 
 function normalize(text: string): string {

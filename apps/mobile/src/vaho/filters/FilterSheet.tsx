@@ -1,5 +1,4 @@
-import { router, useNavigation } from "expo-router";
-import * as React from "react";
+import type * as React from "react";
 import { View } from "react-native";
 
 import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
@@ -7,7 +6,7 @@ import { VahoPressable } from "~/vaho/primitives";
 import { MAX_SCALE, Text } from "~/vaho/typography";
 import { cn } from "~/vaho/utils";
 
-import { removeFilterSheet, setFilterSheet } from "./filterSheetStore";
+import { useLiveSheet } from "./useLiveSheet";
 
 /**
  * FilterSheet: el `filter-panel` de la web en el teléfono (ola D). Es el botón «Filtros» (con cuántos
@@ -27,21 +26,8 @@ export interface FilterSheetProps {
   children: React.ReactNode;
 }
 
-let counter = 0;
-
 export function FilterSheet({ count, resultCount, noun, nounPlural = `${noun}s`, onClear, label = "Filtros", children }: FilterSheetProps) {
-  const [id] = React.useState(() => `f${++counter}`);
-  const navigation = useNavigation();
-  // La pila congela la pantalla de abajo mientras la hoja está encima, y su contenido es el de esta
-  // pantalla: sin congelar, cada cambio en la hoja vuelve a pintar las dos.
-  React.useLayoutEffect(() => {
-    navigation.setOptions({ freezeOnBlur: false });
-  }, [navigation]);
-  // Cada render de la pantalla deja el contenido al día en la hoja abierta.
-  React.useEffect(() => {
-    setFilterSheet(id, { title: label, count, resultCount, noun, nounPlural, onClear, render: () => children });
-  });
-  React.useEffect(() => () => removeFilterSheet(id), [id]);
+  const open = useLiveSheet({ title: label, count, resultCount, noun, nounPlural, onClear, render: () => children });
 
   const spoken = count === 0 ? label : `${label}, ${count} ${count === 1 ? "puesto" : "puestos"}`;
   return (
@@ -49,7 +35,7 @@ export function FilterSheet({ count, resultCount, noun, nounPlural = `${noun}s`,
       role="button"
       accessibilityLabel={spoken}
       visualSize={{ height: 32, width: 72 }}
-      onPress={() => router.push({ pathname: "/filtros/[id]", params: { id } })}
+      onPress={open}
       className={cn("h-8 flex-row items-center gap-1.5 self-start rounded-full border px-3", count ? "border-primary bg-primary/10" : "border-border bg-card")}
       pressedClassName="active:bg-muted"
     >

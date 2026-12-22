@@ -1,6 +1,6 @@
 import { baseDiffTexts } from "./diffRows";
 import { PIECE_DIFFS, PIECE_REFERENCES } from "./diffs";
-import { mobileInfo } from "./mobilePlatform";
+import { mobileInfo, notInAppText } from "./mobilePlatform";
 import { nativeAiBrief } from "./nativeImplementations";
 
 /**
@@ -48,5 +48,5 @@ export function nativeAiOrPending(id: string, name: string): string | undefined 
   const info = mobileInfo(id);
   if (!info) return undefined;
   if (info.clase === "web") return `${name} no va a la app de Vaho: es solo de la web. ${info.enLaApp}`;
-  return `${name} aún no está en la app de Vaho: llega con la ola ${info.ola}. No la armes a mano; lo decidido para la app: ${info.enLaApp}`;
+  return `${name}. ${notInAppText(info)} No la armes a mano; lo decidido para la app: ${info.enLaApp}`;
 }

@@ -43,10 +43,14 @@ lo contrario: dar menos minutos para elegir.
 
 ## Diferencias con la matriz
 
-La matriz dice «nativa, E, M». Propongo «transforma», E, M: lista propia en hoja, en la app y en la web
+Aplicada el 22 dic. La matriz decía «nativa, E, M»; «transforma», E, M: lista propia en hoja, en la app y en la web
 chica. Si más adelante Expo admite `minuteInterval`, se puede volver a la rueda del sistema.
 
 ## Dudas abiertas
 
-- Con `step` de 15 y sin `min`/`max` salen 96 filas: ¿hace falta un salto por hora?
-- ¿El paso por defecto en la app es 15, como dice la ola E, o 30, como la web?
+- ¿Con `step` de 15 y sin `min` ni `max` cuesta encontrar la hora entre 96 filas? Se mira en el teléfono.
+
+## Al construirla (22 dic 2026)
+
+- El paso por defecto es 30, como en la web. La lista va por mañana, tarde y noche, y abre en la elegida.
+- Una hora guardada fuera del paso (9:10) también sale en la lista.

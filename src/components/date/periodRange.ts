@@ -11,15 +11,16 @@ export interface PeriodRange {
   to: Date
 }
 
-const DAY_MS = 86_400_000
-
 const atMidnight = (date: Date): Date => new Date(date.getFullYear(), date.getMonth(), date.getDate())
+
+/** Con el calendario y no sumando 24 horas: el día en que cambia la hora dura 23 o 25. */
+const plusDays = (date: Date, days: number): Date => new Date(date.getFullYear(), date.getMonth(), date.getDate() + days)
 
 /** El lunes de la semana de `date`, a medianoche. */
 function startOfWeek(date: Date): Date {
   const day = atMidnight(date)
   const offset = (day.getDay() + 6) % 7
-  return new Date(day.getTime() - offset * DAY_MS)
+  return plusDays(day, -offset)
 }
 
 /** Los días que abarca el periodo de `date`, ambos incluidos y a medianoche. */
@@ -30,7 +31,7 @@ export function periodRange(date: Date, granularity: PeriodGranularity): PeriodR
   }
   if (granularity === "week") {
     const from = startOfWeek(date)
-    return { from, to: new Date(from.getTime() + 6 * DAY_MS) }
+    return { from, to: plusDays(from, 6) }
   }
   return {
     from: new Date(date.getFullYear(), date.getMonth(), 1),
@@ -41,8 +42,8 @@ export function periodRange(date: Date, granularity: PeriodGranularity): PeriodR
 /** La misma fecha, `steps` periodos más adelante (o atrás, si es negativo). */
 export function shiftPeriod(date: Date, granularity: PeriodGranularity, steps: number): Date {
   const anchor = atMidnight(date)
-  if (granularity === "day") return new Date(anchor.getTime() + steps * DAY_MS)
-  if (granularity === "week") return new Date(anchor.getTime() + steps * 7 * DAY_MS)
+  if (granularity === "day") return plusDays(anchor, steps)
+  if (granularity === "week") return plusDays(anchor, steps * 7)
   return new Date(anchor.getFullYear(), anchor.getMonth() + steps, 1)
 }
 
@@ -65,6 +66,13 @@ export function fromIsoDate(value: string | null | undefined): Date | undefined 
   return date.getMonth() === month - 1 && date.getDate() === day ? date : undefined
 }
 
+/** «22 – 28 de sept de 2026». Los teléfonos no traen `formatRange`: allí se escriben las dos fechas. */
+function formatWeek(from: Date, to: Date, locale: string): string {
+  const format = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric" })
+  if (typeof format.formatRange === "function") return format.formatRange(from, to)
+  return `${new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" }).format(from)} – ${format.format(to)}`
+}
+
 /**
  * Cómo se lee el periodo en la barra: «lunes, 28 de septiembre», «22 – 28 de
  * septiembre de 2026», «septiembre de 2026».
@@ -76,7 +84,7 @@ export function formatPeriodLabel(date: Date, granularity: PeriodGranularity, lo
       ? new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long" }).format(from)
       : granularity === "month"
         ? new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(from)
-        : new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric" }).formatRange(from, to)
+        : formatWeek(from, to, locale)
   // Solo la primera letra: en español el mes va en minúscula y `capitalize`
   // de CSS pondría «Septiembre De 2026».
   return label.charAt(0).toLocaleUpperCase(locale) + label.slice(1)

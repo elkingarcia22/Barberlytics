@@ -229,3 +229,17 @@ Ninguna frena el trabajo de hoy: cada una tiene una opción por defecto en su in
 - Cada pieza se investigó contra Apple HIG, Material 3 y uno o dos sistemas más (Polaris, Atlassian, Ant Design Mobile, Fluent 2, Carbon), partiendo de la pieza web actual. Informe por pieza en `docs/movil/piezas/<id>.md`; fichas en `src/docs/mobile/diffs/fichas/loteNN.ts`; plan en `docs/movil/investigacion/`.
 - Las filas viejas por grupo (`diffs/primitivos.ts` y demás) se borraron. `spec.test.ts` exige investigación para toda ficha y toda pieza nativa.
 - Lo que la investigación propone cambiar en la matriz, y los fallos que vio en la web y en la app, están en `docs/movil/investigacion/HALLAZGOS.md`. Sin aplicar salvo dos arreglos: el orden de hooks de `RowActionsMenu` y el `value` de `Progress`.
+
+## Ola E · fechas y horas (22 dic 2026)
+
+- **La hora es una lista en una hoja, no la rueda del sistema.** La ola E proponía ajustar 9:10 a 9:15 al
+  soltar; la ficha de la pieza (`piezas/time-picker.md`) la corrige: esa rueda no tiene paso ni horas
+  bloqueadas y el ajuste sorprende. El paso por defecto es 30, como en la web. `isTimeDisabled` puede
+  devolver el motivo.
+- **La fecha sí es la del sistema.** Expo no deja poner título al diálogo de Android: quedó sin `dialogTitle`.
+- **El rango usa «Desde» y «Hasta» en los dos sistemas.** El rango de Material no se usa: dos caminos para lo
+  mismo y uno solo se puede probar aquí.
+- **Deslizar para cambiar de día es una pieza aparte (`PeriodSwipe`)**, porque el gesto va sobre el contenido
+  y no sobre las flechas.
+- **Sin pieza propia** (`SIN_PIEZA_PROPIA` en `movilClasificacion.mjs`): lo que otra pieza ya hace o nadie usa
+  dejó de contar como pendiente. La doc dice cuál usar en vez de prometer una ola.

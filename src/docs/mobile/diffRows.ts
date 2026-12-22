@@ -1,4 +1,4 @@
-import { CLASE_LABEL, OLA_LABEL, type MobileInfo } from "./mobilePlatform";
+import { CLASE_LABEL, notInAppText, type MobileInfo } from "./mobilePlatform";
 
 /**
  * Las filas de «Diferencias con la web / con la app» que salen solas de la matriz móvil y de lo ya
@@ -20,12 +20,11 @@ const sentence = (text: string): string => {
   return /[.!?…»]$/.test(trimmed) ? trimmed : `${trimmed}.`;
 };
 
-const arrives = (info: MobileInfo): string => `la ola ${info.ola}${OLA_LABEL[info.ola] ? ` (${OLA_LABEL[info.ola]})` : ""}`;
-
 /** Qué cambia en la app, en una frase: lo construido manda; si aún no está, lo que se decidió. */
 export function appChangeText(info: MobileInfo): string {
   if (info.native?.notes) return sentence(info.native.notes);
   if (info.clase === "web") return `No aplica: en la app no existe. ${sentence(info.enLaApp)}`;
+  if (info.absorbedBy) return `${notInAppText(info)} ${sentence(info.enLaApp)}`;
   if (info.clase === "igual") return "Lo mismo que en la web, con las medidas del dedo: 44 de alto y letra de 17.";
   return `Aún no está construida. Lo decidido: ${sentence(info.enLaApp).replace(/^./, (c) => c.toLowerCase())}`;
 }
@@ -40,7 +39,7 @@ function compactText(info: MobileInfo): string {
 function stateText(info: MobileInfo): string {
   if (info.native) return info.native.status === "stable" ? "Lista en la app." : "En la app, en beta: se puede usar y aún puede cambiar.";
   if (info.clase === "web") return NOT_IN_APP;
-  return `Aún no está en la app: llega con ${arrives(info)}.`;
+  return notInAppText(info) ?? "";
 }
 
 export function baseDiffTexts(info: MobileInfo, webImport: string, withChange = true): DiffText[] {
@@ -61,7 +60,7 @@ export function baseDiffTexts(info: MobileInfo, webImport: string, withChange = 
     {
       label: "Import",
       web: webImport,
-      app: native ? native.importPath : info.clase === "web" ? NOT_IN_APP : `Aún no hay: llega con ${arrives(info)}.`,
+      app: native ? native.importPath : info.clase === "web" ? NOT_IN_APP : (notInAppText(info) ?? ""),
       code: { web: true, app: Boolean(native) },
     },
   ];

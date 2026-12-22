@@ -53,7 +53,7 @@ describe("ThemaIcon", () => {
   });
 
   test("un nombre desconocido usa el icono de respaldo en vez de romper", () => {
-    const { container } = render(<ThemaIcon name={"rocket" as IconName} />);
+    const { container } = render(<ThemaIcon name={"patineta" as IconName} />);
     expect(container.querySelector("svg path")).not.toBeNull();
   });
 });

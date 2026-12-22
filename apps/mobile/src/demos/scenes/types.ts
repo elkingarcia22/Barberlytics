@@ -2,9 +2,9 @@ import type * as React from "react";
 
 /**
  * Las secciones de la ficha que enseñan la pieza. Un ejemplo sin sección propia va en «casos». «anatomia» es una
- * sola escena, `pieza`, con sus `parts`.
+ * sola escena, `pieza`, con sus `parts`. «ejemplos» son los de «Código»: enteros, para copiar.
  */
-export type SceneSection = "tipos" | "casos" | "estados" | "tamanos" | "anatomia";
+export type SceneSection = "tipos" | "casos" | "estados" | "tamanos" | "anatomia" | "ejemplos";
 
 /** Una parte numerada de la anatomía. */
 export interface ScenePart {

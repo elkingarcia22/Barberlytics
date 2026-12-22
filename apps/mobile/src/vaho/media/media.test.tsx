@@ -7,6 +7,7 @@ import { fileFacts, FilePreview } from "~/vaho/upload";
 
 import { Carousel } from "./Carousel";
 import { ImageGrid } from "./ImageGrid";
+import { PreviewCard } from "./PreviewCard";
 
 const ITEMS = [
   { id: "a", src: "https://example.com/a.jpg", alt: "Corte bajo" },
@@ -15,6 +16,14 @@ const ITEMS = [
 
 describe("fotos y archivos", () => {
   beforeEach(() => jest.clearAllMocks());
+
+  test("PreviewCard sin nada que hacer al tocarla no se anuncia como botón", async () => {
+    const view = await renderVaho(<PreviewCard title="Corte y barba" meta="45 min" />);
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.getByLabelText("Corte y barba, 45 min")).toBeTruthy();
+    await view.rerender(<PreviewCard title="Corte y barba" meta="45 min" onPress={() => undefined} />);
+    expect(screen.getByRole("button", { name: "Corte y barba, 45 min" })).toBeTruthy();
+  });
 
   test("tocar una foto abre el visor", async () => {
     await renderVaho(<ImageGrid items={ITEMS} />);

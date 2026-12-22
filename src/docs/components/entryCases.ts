@@ -24,7 +24,10 @@ export function pendingExamples(entry: DocEntry): DocVisualItem[] {
   return examples.filter((example) => example !== hero && !covered.has(example.id)).map((example) => exampleAsCase(entry.id, example));
 }
 
+/** Los de «Código › Ejemplos»: con «Casos» propios, los ejemplos no salen en «Uso» y van ahí, enteros. */
+export const codeExamples = (entry: DocEntry): DocVisualItem[] => (entry.visual?.cases ? pendingExamples(entry) : []);
+
 /** Las muestras de la web de cada sección, con las que se emparejan las de la app por id. */
-export function entrySamples(entry: DocEntry): Readonly<Record<"tipos" | "casos" | "estados" | "tamanos" | "anatomia", DocVisualItem[]>> {
-  return { tipos: entry.visual?.variants?.items ?? [], casos: entry.visual?.cases?.items ?? pendingExamples(entry), estados: entry.visual?.states?.items ?? [], tamanos: entry.visual?.sizes?.items ?? [], anatomia: entry.visual?.anatomy ? [{ id: "pieza", label: "Anatomía", render: entry.visual.anatomy.render }] : [] };
+export function entrySamples(entry: DocEntry): Readonly<Record<"tipos" | "casos" | "estados" | "tamanos" | "anatomia" | "ejemplos", DocVisualItem[]>> {
+  return { tipos: entry.visual?.variants?.items ?? [], casos: entry.visual?.cases?.items ?? pendingExamples(entry), estados: entry.visual?.states?.items ?? [], tamanos: entry.visual?.sizes?.items ?? [], anatomia: entry.visual?.anatomy ? [{ id: "pieza", label: "Anatomía", render: entry.visual.anatomy.render }] : [], ejemplos: codeExamples(entry) };
 }

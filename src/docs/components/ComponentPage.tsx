@@ -28,8 +28,8 @@ import { NativePiece } from "../mobile/NativePiece";
 import { NativePlayground } from "../mobile/NativePlayground";
 import { nativeDemoId } from "../mobile/nativePreview";
 import { nativeLead } from "../mobile/nativeScenes";
-import { nativeSections } from "../mobile/nativeSections";
-import { pendingExamples } from "./entryCases";
+import { nativeExamples, nativeSections } from "../mobile/nativeSections";
+import { codeExamples, pendingExamples } from "./entryCases";
 import { needsFullWidth } from "../mobile/wideCompare";
 
 /**
@@ -152,6 +152,7 @@ function useEntryGroups(entry: DocEntry): DosGroup[] {
   const pending = pendingExamples(entry);
   const cases = visual?.cases?.items ?? pending;
   const casesFromExamples = !visual?.cases;
+  const inCode = codeExamples(entry);
 
   const uso = [
     ...(playground ? [{ id: "pruebalo", title: "Pruébalo", content: <PlaygroundCard playground={playground} compact /> }] : []),
@@ -229,7 +230,7 @@ function useEntryGroups(entry: DocEntry): DosGroup[] {
     sections: [
       { id: "importar", title: "Importar", content: <PlatformImport entry={entry} /> },
       // Con «Casos» propios, los ejemplos del registro no salen en Uso: van aquí, enteros y con su código.
-      ...(!casesFromExamples && pending.length ? [{ id: "ejemplos", title: "Ejemplos", lead: "Completos, para copiar y partir de ahí.", content: <CasesGrid items={pending} wide /> }] : []),
+      ...(inCode.length ? [{ id: "ejemplos", title: "Ejemplos", lead: "Completos, para copiar y partir de ahí.", content: (view === "movil" && demo && nativeExamples(entry, demo)) || <CasesGrid items={inCode} wide /> }] : []),
       ...(recipes.length ? [{ id: "datos-reales", title: "Con datos reales", lead: "Guardar, esperar y deshacer. Enciende «Que falle» para ver qué pasa cuando el servidor dice que no.", content: <div className="space-y-6">{recipes.map((recipe) => <RecipeCard key={recipe.id} recipe={recipe} />)}</div> }] : []),
       ...(props?.length ? [{ id: "props", title: "Props", content: <PropsByGroup groups={groupProps(entry)} /> }] : []),
     ],

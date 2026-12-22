@@ -1,11 +1,12 @@
 import * as React from "react";
-import { Alert, View } from "react-native";
+import { View } from "react-native";
 
 import type { DeltaTone } from "@/components/charts/chartMath";
 import type { IconName } from "@/icons/iconTypes";
 import type { ChartTone } from "@/lib/charts/spec";
 import { Skeleton } from "~/vaho/feedback/Skeleton";
 import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
+import { notify } from "~/vaho/overlays/confirm";
 import { TOUCH_TARGET, VahoPressable } from "~/vaho/primitives/VahoPressable";
 import { LARGE_TEXT_SCALE, MAX_SCALE, Text, useFontScale } from "~/vaho/typography";
 import { cn } from "~/vaho/utils";
@@ -122,7 +123,7 @@ export function MetricCard({ label, value, delta, deltaLabel, deltaTone, caption
         <VahoPressable
           role="button"
           accessibilityLabel={`Qué mide ${label}`}
-          onPress={() => Alert.alert(label, hint)}
+          onPress={() => notify(label, hint)}
           className="absolute right-0 top-0 items-center justify-center"
           style={{ width: TOUCH_TARGET, height: TOUCH_TARGET }}
           pressedClassName="active:opacity-60"

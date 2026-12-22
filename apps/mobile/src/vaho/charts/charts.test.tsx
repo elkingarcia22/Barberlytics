@@ -4,6 +4,7 @@ import { Alert } from "react-native";
 import type { ChartSpec } from "@/lib/charts/spec";
 import { DetailDrawerScreen, MetricRow, useDetailDrawer, type DetailDrawerProps } from "~/vaho/blocks";
 import { JourneyLoop } from "~/vaho/data-display";
+import { Text } from "~/vaho/typography";
 import { renderVaho } from "~/test/render";
 
 import { BarChart, BarList, CartesianChart, ChartCard, ChartLegend, ChartShell, CompositionDonut, DistributionBar, HeatmapChart, MetricCard } from ".";
@@ -188,6 +189,15 @@ describe("DetailDrawer", () => {
     expect(screen.getByText("Nada por aquí")).toBeTruthy();
     await update({ title: "Citas", hero: { eyebrow: "Citas", value: "19" }, tabs });
     expect(screen.getByText("19")).toBeTruthy();
+  });
+  test("al volver de una persona sigue en la pestaña en la que estaba", async () => {
+    const tabs = [{ id: "a", label: "Van tarde", count: 1, body: <Text>Ana</Text> }, { id: "b", label: "Se perdieron hace más de tres meses", count: 1, body: <Text>Carlos</Text> }];
+    const update = await show({ title: "Clientes", tabs });
+    await fireEvent.press(screen.getByRole("tab", { name: /Se perdieron/ }));
+    await update({ title: "Clientes", tabs, subpage: { title: "Carlos", onBack: () => undefined, content: <Text>Su ficha</Text> } });
+    expect(screen.getByText("Su ficha")).toBeTruthy();
+    await update({ title: "Clientes", tabs });
+    expect(screen.getByText("Carlos")).toBeTruthy();
   });
   test("ir a otra pantalla cierra antes la hoja", async () => {
     const order: string[] = [];

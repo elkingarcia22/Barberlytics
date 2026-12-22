@@ -117,9 +117,9 @@ export const themaIconEntry = defineEntry({
       id: "fallback",
       title: "Nombre desconocido",
       description: "Un nombre que no esté en el registro cae en `IconFallback`, un triángulo de alerta. Así se nota en revisión en vez de dejar un hueco. TypeScript lo impide en tiempo de compilación.",
-      code: `// @ts-expect-error: "rocket" no existe en IconName
-<ThemaIcon name="rocket" tone="warning" />`,
-      render: () => <ThemaIcon name={"rocket" as IconName} tone="warning" />,
+      code: `// @ts-expect-error: "patineta" no existe en IconName
+<ThemaIcon name="patineta" tone="warning" />`,
+      render: () => <ThemaIcon name={"patineta" as IconName} tone="warning" />,
     },
     {
       id: "catalog",

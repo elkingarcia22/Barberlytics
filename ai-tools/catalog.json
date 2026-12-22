@@ -1,5 +1,5 @@
 {
-  "sourceHash": "1c8954c3914dfc70",
+  "sourceHash": "900f89eedbeefa08",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -15709,7 +15709,7 @@
           "id": "fallback",
           "title": "Nombre desconocido",
           "description": "Un nombre que no esté en el registro cae en `IconFallback`, un triángulo de alerta. Así se nota en revisión en vez de dejar un hueco. TypeScript lo impide en tiempo de compilación.",
-          "code": "// @ts-expect-error: \"rocket\" no existe en IconName\n<ThemaIcon name=\"rocket\" tone=\"warning\" />"
+          "code": "// @ts-expect-error: \"patineta\" no existe en IconName\n<ThemaIcon name=\"patineta\" tone=\"warning\" />"
         },
         {
           "id": "catalog",

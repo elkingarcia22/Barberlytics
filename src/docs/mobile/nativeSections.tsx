@@ -1,10 +1,10 @@
 import * as React from "react";
 
-import { entrySamples } from "../components/entryCases";
+import { codeExamples, entrySamples } from "../components/entryCases";
 import { FitOverflow } from "../components/FitToBox";
 import { CasesGrid, SizesRuler, StatesCycler, VariantsGallery } from "../components/EntryVisuals";
 import { findEntry } from "../registry";
-import type { DocVisual, DocVisualItem } from "../registry/types";
+import type { DocEntry, DocVisual, DocVisualItem } from "../registry/types";
 import { NativeScene } from "./NativeScene";
 import { NativeAnatomy } from "./NativeAnatomy";
 import { nativeAnatomy, nativeSceneItems, type NativeSceneItem, type NativeSceneSection } from "./nativeScenes";
@@ -13,6 +13,16 @@ type Layout = NonNullable<DocVisual["variants"]>["layout"];
 
 /** Una pieza de lado a lado no se lee en una tarjeta chica: pide la ancha. */
 const layoutFor = (items: readonly NativeSceneItem[], web: Layout): Layout => (web === "showcase" || items.every((item) => item.hug) ? web : (web === "wide" || items.length > 1 ? "wide" : web));
+
+/**
+ * «Código › Ejemplos» con las muestras de la app. Una ficha que en la app es otra pieza (la confirmación de la barra es una
+ * alerta) guarda las suyas en esa pieza, con los ids de su ficha.
+ */
+export function nativeExamples(entry: DocEntry, piece: string): React.ReactNode {
+  const web = codeExamples(entry);
+  const items = web.length ? nativeSceneItems(piece, "ejemplos", web) : undefined;
+  return items && <CasesGrid items={items.map((item) => ({ ...item, render: () => <NativeScene piece={piece} scene={item.scene} hug={item.hug} title={`${entry.name}: ${item.label}`} /> }))} wide />;
+}
 
 /**
  * Tipos, Anatomía, Tamaños, Casos y Estados con las muestras de la app, en las mismas tarjetas de la web. Solo trae las secciones

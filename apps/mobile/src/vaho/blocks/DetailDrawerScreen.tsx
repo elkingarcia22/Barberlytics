@@ -44,15 +44,14 @@ function Hero({ eyebrow, value, lead, trend, stats = [] }: DetailHero) {
   );
 }
 
-function Tabs({ tabs, empty }: { tabs: readonly DetailTab[]; empty: string }) {
+function Tabs({ tabs, empty, picked, onPick }: { tabs: readonly DetailTab[]; empty: string; picked: string | null; onPick: (id: string) => void }) {
   const filled = tabs.filter((tab) => tab.count > 0);
-  const [picked, setPicked] = React.useState<string | null>(null);
   // Si la pestaña elegida se vacía mientras se mira, se pasa a la primera que tenga algo.
   const current = filled.find((tab) => tab.id === picked) ?? filled[0];
   if (!current) return <Text tone="muted">{empty}</Text>;
   return (
     <View className="gap-3">
-      <ThemaTabs tabs={filled.map(({ id, label, count }) => ({ id, label, count }))} activeTabId={current.id} onTabChange={setPicked} />
+      <ThemaTabs tabs={filled.map(({ id, label, count }) => ({ id, label, count }))} activeTabId={current.id} onTabChange={onPick} />
       {current.body}
     </View>
   );
@@ -74,6 +73,8 @@ export function DetailDrawerScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { bottom } = useSafeAreaInsets();
   const entry = useDetailEntry(id);
+  // Aquí y no en las pestañas: al volver de una persona siguen donde estaban.
+  const [tab, setTab] = React.useState<string | null>(null);
   const onBack = entry?.subpage?.onBack;
   // El atrás de Android sale primero de la subpágina y después de la hoja.
   React.useEffect(() => {
@@ -135,7 +136,7 @@ export function DetailDrawerScreen() {
             {hero ? <Hero {...hero} /> : null}
             {chart}
             {children}
-            {tabs ? <Tabs tabs={tabs} empty={empty} /> : null}
+            {tabs ? <Tabs tabs={tabs} empty={empty} picked={tab} onPick={setTab} /> : null}
           </>
         )}
       </ScrollView>

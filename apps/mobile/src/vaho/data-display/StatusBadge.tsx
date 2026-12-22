@@ -1,9 +1,10 @@
 import * as React from "react";
-import { AccessibilityInfo, Alert as NativeAlert, Platform, Pressable, View } from "react-native";
+import { AccessibilityInfo, Platform, Pressable, View } from "react-native";
 import Animated, { FadeIn, useReducedMotion } from "react-native-reanimated";
 
 import type { IconName } from "@/icons/iconTypes";
 import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
+import { notify } from "~/vaho/overlays/confirm";
 import { Spinner } from "~/vaho/primitives/Spinner";
 
 import { Badge, type BadgeVariant } from "./Badge";
@@ -92,7 +93,7 @@ export function StatusBadge<V extends string = StatusType>({ status, vocabulary,
   );
   if (!help) return badge;
   return (
-    <Pressable role="button" accessibilityLabel={text} accessibilityHint={help} hitSlop={10} onPress={() => NativeAlert.alert(text, help)} className="self-start">
+    <Pressable role="button" accessibilityLabel={text} accessibilityHint={help} hitSlop={10} onPress={() => notify(text, help)} className="self-start">
       {badge}
     </Pressable>
   );

@@ -38,17 +38,8 @@ export function PreviewCard({ title, meta, src, onPress, onSelectedChange, selec
       }
     : onPress;
   const label = [title, meta].filter(Boolean).join(", ");
-  const card = (
-    <VahoPressable
-      onPress={press}
-      disabled={disabled}
-      accessibilityRole={selectable ? "checkbox" : "button"}
-      aria-checked={selectable ? selected : undefined}
-      accessibilityState={{ checked: selectable ? selected : undefined, disabled }}
-      accessibilityLabel={label}
-      className="gap-3"
-      pressedClassName="active:opacity-80"
-    >
+  const body = (
+    <>
       <View style={{ aspectRatio: 16 / 9 }} className="items-center justify-center overflow-hidden bg-muted">
         {src && status !== "failed" ? (
           <Image source={{ uri: src }} style={StyleSheet.absoluteFill} contentFit="cover" onLoad={() => setState({ src, status: "ready" })} onError={() => setState({ src, status: "failed" })} accessible={false} />
@@ -70,6 +61,25 @@ export function PreviewCard({ title, meta, src, onPress, onSelectedChange, selec
           </Text>
         ) : null}
       </View>
+    </>
+  );
+  // Sin nada que hacer al tocarla solo informa: el lector no la anuncia como botón ni se atenúa.
+  const card = !press && !actions && !disabled ? (
+    <View accessible accessibilityLabel={label} className="gap-3">
+      {body}
+    </View>
+  ) : (
+    <VahoPressable
+      onPress={press}
+      disabled={disabled}
+      accessibilityRole={selectable ? "checkbox" : "button"}
+      aria-checked={selectable ? selected : undefined}
+      accessibilityState={{ checked: selectable ? selected : undefined, disabled }}
+      accessibilityLabel={label}
+      className="gap-3"
+      pressedClassName="active:opacity-80"
+    >
+      {body}
     </VahoPressable>
   );
   return (

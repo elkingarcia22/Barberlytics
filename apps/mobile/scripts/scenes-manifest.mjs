@@ -15,6 +15,12 @@ const WITHOUT_CODE = new Set(["tamanos", "anatomia"]);
 
 const nameOf = (prop) => (ts.isIdentifier(prop.name) || ts.isStringLiteral(prop.name) ? prop.name.text : undefined);
 
+/** En «Código» se copia el uso entero: con las constantes y funciones del archivo que nombra. */
+const WHOLE_CODE = new Set(["ejemplos"]);
+
+/** Las fotos de muestra son dibujos largos: el código las nombra y avisa de que van las de quien copia. */
+const SAMPLE_PHOTO = /_PHOTO$/;
+
 /** Quita la sangría común: la primera línea ya viene sin ella. */
 function dedent(text) {
   const [first, ...rest] = text.split("\n");
@@ -25,12 +31,16 @@ function dedent(text) {
 export function readScenes(path) {
   const source = ts.createSourceFile(path, readFileSync(path, "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const functions = new Map();
+  /** Lo que el archivo declara arriba, en su orden: nombre → instrucción. */
+  const declared = new Map();
   let root;
   source.forEachChild((node) => {
     if (ts.isFunctionDeclaration(node) && node.name) functions.set(node.name.text, node);
+    if ((ts.isFunctionDeclaration(node) || ts.isInterfaceDeclaration(node) || ts.isTypeAliasDeclaration(node)) && node.name) declared.set(node.name.text, node);
     if (!ts.isVariableStatement(node)) return;
     for (const item of node.declarationList.declarations) {
       const value = item.initializer;
+      if (ts.isIdentifier(item.name)) declared.set(item.name.text, node);
       if (value && ts.isCallExpression(value) && value.expression.getText() === "defineScenes") root = value.arguments[0];
       else if (value && ts.isArrowFunction(value)) functions.set(item.name.getText(), value);
     }
@@ -59,6 +69,25 @@ export function readScenes(path) {
     }
     return dedent(body.getText());
   };
+  /** Las declaraciones del archivo que usa un nodo, y las que usan ellas. */
+  const usedBy = (node, found = new Set()) => {
+    const visit = (child) => {
+      const used = ts.isIdentifier(child) && !(ts.isPropertyAccessExpression(child.parent) && child.parent.name === child) && !((ts.isPropertyAssignment(child.parent) || ts.isJsxAttribute(child.parent)) && child.parent.name === child) ? declared.get(child.text) : undefined;
+      if (used && !SAMPLE_PHOTO.test(child.text) && !found.has(used)) {
+        found.add(used);
+        usedBy(used, found);
+      }
+      child.forEachChild(visit);
+    };
+    visit(node);
+    return found;
+  };
+  const wholeCodeOf = (node) => {
+    const main = codeOf(node);
+    const parts = [...usedBy(node)].sort((a, b) => a.pos - b.pos).map((item) => dedent(item.getText())).filter((text) => text !== main);
+    const code = [...parts, main].join("\n\n");
+    return /\b[A-Z_]+_PHOTO\b/.test(code) ? `// Las constantes _PHOTO son las direcciones de tus fotos.\n${code}` : code;
+  };
   const valueOf = (node, where) => {
     if (ts.isStringLiteralLike(node)) return node.text;
     if (ts.isArrayLiteralExpression(node)) return node.elements.map((item) => valueOf(item, where));
@@ -75,7 +104,7 @@ export function readScenes(path) {
         objectOf(scenes, `${piece}.${section}`).map(([id, scene]) => {
           const where = `${piece}.${section}.${id}`;
           const fields = objectOf(scene, where).filter(([key]) => key !== "render" || !WITHOUT_CODE.has(section));
-          return { id, ...Object.fromEntries(fields.map(([key, value]) => (key === "render" ? ["code", withoutHeader(codeOf(value))] : [key, valueOf(value, where)]))) };
+          return { id, ...Object.fromEntries(fields.map(([key, value]) => (key === "render" ? ["code", withoutHeader(WHOLE_CODE.has(section) ? wholeCodeOf(value) : codeOf(value))] : [key, valueOf(value, where)]))) };
         }),
       ]),
     ),

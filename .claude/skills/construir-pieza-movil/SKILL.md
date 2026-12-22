@@ -21,7 +21,7 @@ La investigación ya está hecha, una por pieza. No sale en la ficha de la doc: 
    la tabla «Diferencias» de la ficha sale de ahí.
 6. **Regístrala** en `src/docs/mobile/nativeImplementations.ts` y, si la pieza cambia de medidas, en las reglas
    `.vaho-movil` de `src/docs/pages/dos/dos.css`: con ellas el comparador de la ficha la enseña como es en la app.
-7. **Que se vea en la ficha**: suma su demo a `apps/mobile/src/demos/`, sus escenas de Tipos, Casos, Estados, Tamaños y Anatomía a
+7. **Que se vea en la ficha**: suma su demo a `apps/mobile/src/demos/`, sus escenas de Tipos, Casos, Estados, Tamaños, Anatomía y Ejemplos a
    `apps/mobile/src/demos/scenes/<familia>.tsx`, ponle `demo: true` y corre `npm run docs:export`
    en `apps/mobile`. Compila las piezas a `public/vaho-app` (se sube): es lo que enseña la pestaña «Móvil».
 8. **Cierra** con `npm run verify` en `apps/mobile`, `npm run movil:matriz`, `npm run check` y las pruebas de

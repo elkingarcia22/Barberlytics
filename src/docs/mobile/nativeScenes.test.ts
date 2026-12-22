@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { entrySamples } from "../components/entryCases";
+import { codeExamples, entrySamples } from "../components/entryCases";
 import { ALL_ENTRIES } from "../registry";
 import { nativeDemoId } from "./nativePreview";
 import { NATIVE_SCENES, nativeSceneItems, type NativeSceneSection } from "./nativeScenes";
@@ -8,6 +8,12 @@ import { NATIVE_SCENES, nativeSceneItems, type NativeSceneSection } from "./nati
 const SECTIONS: readonly NativeSceneSection[] = ["tipos", "casos", "estados", "tamanos", "anatomia"];
 /** La ficha del Botón es una página aparte y pide sus escenas por nombre. */
 const own = ALL_ENTRIES.filter((entry) => entry.id !== "button" && nativeDemoId(entry.id) === entry.id);
+
+/** Una pieza de la app puede guardar los ejemplos de varias fichas. */
+const examples = ALL_ENTRIES.flatMap((entry) => {
+  const piece = nativeDemoId(entry.id);
+  return piece ? codeExamples(entry).map((item) => ({ piece, id: item.id, entry: entry.id })) : [];
+});
 
 describe("las muestras de la app en la ficha", () => {
   // Una muestra nueva en la web pide la suya en `apps/mobile/src/demos/scenes`, o el motivo por el que no va.
@@ -25,6 +31,12 @@ describe("las muestras de la app en la ficha", () => {
       SECTIONS.flatMap((section) => (NATIVE_SCENES[entry.id]?.[section] ?? []).filter((scene) => !scene.skip && !scene.label && !entrySamples(entry)[section].some((item) => item.id === scene.id)).map((scene) => `${entry.id}.${section}.${scene.id}`))
     );
     expect(nameless).toEqual([]);
+  });
+
+  it("cada ejemplo de «Código» tiene su escena o su motivo, y ninguna sobra", () => {
+    const missing = examples.filter(({ piece, id }) => !NATIVE_SCENES[piece]?.ejemplos?.some((scene) => scene.id === id)).map(({ entry, id }) => `${entry}.${id}`);
+    const extra = Object.entries(NATIVE_SCENES).flatMap(([piece, sections]) => (sections.ejemplos ?? []).filter((scene) => !scene.label && !scene.skip && !examples.some((item) => item.piece === piece && item.id === scene.id)).map((scene) => `${piece}.${scene.id}`));
+    expect({ missing, extra }).toEqual({ missing: [], extra: [] });
   });
 
   it("la anatomía dice sus partes, y ninguna repetida", () => {

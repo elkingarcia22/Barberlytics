@@ -1,7 +1,7 @@
 import type { DocVisualItem } from "../registry/types";
 import manifest from "./nativeScenes.json";
 
-export type NativeSceneSection = "tipos" | "casos" | "estados" | "tamanos" | "anatomia";
+export type NativeSceneSection = "tipos" | "casos" | "estados" | "tamanos" | "anatomia" | "ejemplos";
 
 /** Una parte de la anatomía: qué dice la lista y dónde está en la pieza (`locatePartIn`). */
 export interface NativeScenePart {

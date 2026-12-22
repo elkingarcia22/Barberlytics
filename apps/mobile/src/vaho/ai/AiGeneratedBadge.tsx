@@ -1,5 +1,6 @@
-import { Alert, Pressable } from "react-native";
+import { Pressable } from "react-native";
 
+import { notify } from "~/vaho/overlays/confirm";
 import { hitSlopFor } from "~/vaho/primitives";
 import { LARGE_TEXT_SCALE, Text, useFontScale } from "~/vaho/typography";
 
@@ -21,7 +22,7 @@ export function AiGeneratedBadge({ note = AI_GENERATED_NOTE }: { note?: string }
       accessibilityLabel={AI_GENERATED_LABEL}
       accessibilityHint="Muestra de dónde sale"
       hitSlop={hitSlopFor(SIZE)}
-      onPress={() => Alert.alert(AI_GENERATED_LABEL, note)}
+      onPress={() => notify(AI_GENERATED_LABEL, note)}
       className="flex-row items-center gap-1 self-start"
     >
       <ClipperOrb size={SIZE} />

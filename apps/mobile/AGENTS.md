@@ -69,6 +69,8 @@ las demos de `src/demos/` compiladas para la web con `npm run docs:export` (medi
 - **Anatomía y Tamaños** van en `<familia>.parts.tsx`. La anatomía es una sola escena, `pieza`, con sus `parts`: qué dice la
   lista (`mark`) y dónde está (`at`: un texto que se lee, o `css:` y un selector; ` ^2` sube dos cajas). Si cambias un texto que
   una parte usa, su número desaparece de la ficha: `e2e/anatomy.spec.ts` lo avisa.
+- **Código › Ejemplos** va en `<familia>.examples.tsx`, sección `ejemplos`: usos enteros, con el código que se copia. Si la
+  ficha web es otra pieza en la app (`nativeDemoId`), sus ejemplos van en esa pieza, con los ids de la ficha.
 - `Animated.View` y `Skeleton` no toman tamaño ni relleno por clase: usa `width`/`height` o una `View` por dentro.
 - `src/embed/` une las dos: toma el tema de la doc y le dice cuánto mide la pieza. Fuera de la doc no hace nada.
 - Los iconos se piden uno a uno (`babel.config.js`): importar la librería entera sumaba 7 MB.

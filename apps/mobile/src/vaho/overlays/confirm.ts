@@ -34,3 +34,12 @@ export function confirm({ title, message, confirmLabel, cancelLabel = "Cancelar"
     );
   });
 }
+
+/** Una explicación corta que se cierra con «Entendido» (qué mide una cifra, de dónde sale un texto). */
+export function notify(title: string, message?: string): void {
+  if (Platform.OS === "web") {
+    if (typeof window !== "undefined") window.alert([title, message].filter(Boolean).join("\n\n"));
+    return;
+  }
+  Alert.alert(title, message);
+}

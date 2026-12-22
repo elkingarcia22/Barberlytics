@@ -7,6 +7,7 @@ import { IconTile } from "~/vaho/data-display";
 import { DataList, ListItem, ListSection, NavRow, SwipeRow, type DataListServer } from "~/vaho/lists";
 import { Chip } from "~/vaho/data-display";
 import { ScrollView } from "react-native";
+import { ContextMenu, Menu, type MenuItem } from "~/vaho/overlays";
 import { Text } from "~/vaho/typography";
 import type { DemoEntry } from "./forms";
 
@@ -172,11 +173,45 @@ function DataListDemo() {
   );
 }
 
+const APPOINTMENT_MENU: readonly MenuItem[] = [
+  { id: "reschedule", label: "Reagendar" },
+  { id: "checkin", label: "Marcar llegada" },
+  { id: "notify", label: "Avisar", children: [{ id: "sms", label: "Por SMS" }, { id: "email", label: "Por correo" }] },
+  { id: "cancel", label: "Cancelar la cita", destructive: true },
+];
+
+function ContextMenuDemo() {
+  const choose = (client: string) => (id: string) => {
+    const label = APPOINTMENT_MENU.flatMap((i) => [i, ...(i.children ?? [])]).find((i) => i.id === id)?.label;
+    toast(`${label} · ${client}`);
+  };
+  return (
+    <View className="gap-section">
+      <ListSection title="Mantén pulsada una cita" footer="Es un atajo: las mismas acciones están en el «⋯» de cada fila.">
+        {APPOINTMENTS.map((a) => (
+          <ContextMenu key={a.id} title={a.client} items={APPOINTMENT_MENU} onSelect={choose(a.client)}>
+            <ListItem
+              leading={<Avatar name={a.client} size="md" />}
+              title={a.client}
+              description={`${a.time} · ${a.service}`}
+              actions={<Menu items={APPOINTMENT_MENU} title={a.client} accessibilityLabel={`Acciones de ${a.client}`} onSelect={choose(a.client)} />}
+              onPress={() => toast(`Abrir la cita de ${a.client}`)}
+            />
+          </ContextMenu>
+        ))}
+      </ListSection>
+    </View>
+  );
+}
+
 export const LIST_DEMOS: Readonly<Record<string, DemoEntry>> = {
   "list-item": { title: "ListItem", Demo: ListItemDemo },
   "nav-row": { title: "NavRow", Demo: ListItemDemo },
   "table-shell": { title: "ListSection", Demo: ListItemDemo },
   "swipe-row": { title: "SwipeRow", Demo: SwipeRowDemo },
+  "context-menu": { title: "ContextMenu", Demo: ContextMenuDemo },
+  "row-context-menu": { title: "ContextMenu", Demo: ContextMenuDemo },
+  "row-actions-menu": { title: "Menu", Demo: ContextMenuDemo },
   "data-list-block": { title: "Clientes", Demo: DataListDemo, fullScreen: true },
   "pull-to-refresh": { title: "Clientes", Demo: DataListDemo, fullScreen: true },
   "pagination-shell": { title: "Clientes", Demo: DataListDemo, fullScreen: true },

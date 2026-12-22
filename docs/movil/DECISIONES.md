@@ -145,6 +145,14 @@ abierto con un valor por defecto**. Todo se puede cambiar; nada de esto ha llega
 - **Sin páginas en el teléfono:** la lista pide el siguiente tramo al llegar al final, como en la web chica.
 - **Las opciones de la cabecera se escriben completas** en cada estado; la navegación funde las opciones y
   una clave que falta se queda como estaba. Por eso `DataList` recibe `title`.
+- **Mantener pulsada una fila abre sus acciones.** En iOS, el menú contextual del sistema; en Android y
+  en la web, la hoja de acciones con el nombre de la fila. En una lista con selección, en Android la
+  pulsación larga selecciona (Material) y no abre menú.
+- **Vista previa del menú contextual: la propia fila**, que el sistema agranda. La mini ficha queda para
+  después (`preview` ya existe).
+- **El «⋯» de la fila va al lado de la parte que se toca, no dentro.** Un botón dentro de otro no lo
+  alcanza VoiceOver y en la web es HTML inválido.
+- **Probar en el teléfono:** que el toque normal llegue a la fila dentro del menú contextual de SwiftUI.
 
 ## Preguntas abiertas de las olas E a J (para revisar)
 

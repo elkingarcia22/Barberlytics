@@ -520,4 +520,25 @@ export const NATIVE_IMPLEMENTATIONS: Readonly<Record<string, NativeImplementatio
     demo: true,
     notes: "«Seleccionar» en la cabecera abre el modo selección; «Todos» o «Los N cargados» a la izquierda y «Listo» a la derecha.",
   },
+  "context-menu": {
+    importPath: 'import { ContextMenu } from "~/vaho/overlays"',
+    sourcePath: "apps/mobile/src/vaho/overlays/ContextMenu.tsx",
+    status: "beta",
+    demo: true,
+    notes: "En iOS, el menú contextual del sistema, con vista previa opcional. En Android y en la web, la pulsación larga abre la hoja de acciones. Es un atajo: las acciones deben estar también a la vista.",
+  },
+  "row-context-menu": {
+    importPath: 'import { ContextMenu } from "~/vaho/overlays"',
+    sourcePath: "apps/mobile/src/vaho/overlays/ContextMenu.tsx",
+    status: "beta",
+    demo: true,
+    notes: "DataList lo pone en cada fila con sus acciones. En Android, si la lista selecciona, la pulsación larga selecciona y las acciones van al deslizar y en la barra.",
+  },
+  "row-actions-menu": {
+    importPath: 'import { Menu } from "~/vaho/overlays"',
+    sourcePath: "apps/mobile/src/vaho/overlays/Menu.tsx",
+    status: "beta",
+    demo: true,
+    notes: "El «⋯» de la fila es el Menu de la cabecera, en la prop actions de ListItem. Va al lado de la fila, no dentro, para que el lector lo alcance.",
+  },
 };

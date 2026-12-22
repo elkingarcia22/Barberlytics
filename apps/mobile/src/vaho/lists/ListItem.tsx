@@ -53,53 +53,91 @@ export function ListItem({
   className,
 }: ListItemProps) {
   const label = accessibilityLabel ?? [title, description, meta].filter(Boolean).join(", ");
+  const rowHeight = size === "sm" ? "min-h-11 py-2" : "min-h-14 py-2.5";
+  const rule = separator && "border-b border-border/60";
+  const trailing = (
+    <>
+      {badge}
+      {meta ? (
+        <Text tabular tone="secondary">
+          {meta}
+        </Text>
+      ) : null}
+    </>
+  );
+  const marks = (
+    <>
+      {accessory === "chevron" ? <ThemaIcon name="chevronRight" size="sm" tone="muted" /> : null}
+      {accessory === "check" && selected ? <ThemaIcon name="check" size="sm" tone="primary" /> : null}
+    </>
+  );
+  const texts = (
+    <View className="flex-1 gap-0.5">
+      <Text weight="medium" numberOfLines={1}>
+        {title}
+      </Text>
+      {description ? (
+        <Text size="sm" tone="muted" numberOfLines={1}>
+          {description}
+        </Text>
+      ) : null}
+    </View>
+  );
+  const leadingView = leading ? <View importantForAccessibility="no-hide-descendants">{leading}</View> : null;
+  const box = cn("flex-row items-center gap-3 pl-4", selected ? "bg-primary/10" : "bg-card", disabled && "opacity-50", className);
+  const isPressable = Boolean(onPress || onLongPress);
+  const pressableProps = {
+    onPress,
+    onLongPress,
+    disabled,
+    accessibilityRole: "button" as const,
+    accessibilityLabel: label,
+    accessibilityHint,
+    accessibilityState: { selected, disabled },
+    pressedClassName: "active:bg-muted",
+  };
+
+  // Con botones propios (`actions`), la parte que se toca y los botones van lado a lado: un botón
+  // dentro de otro no se puede tocar con VoiceOver y en la web es HTML inválido.
+  if (actions && isPressable) {
+    return (
+      <View className={cn("flex-row items-stretch", selected ? "bg-primary/10" : "bg-card", disabled && "opacity-50", className)}>
+        <VahoPressable {...pressableProps} className="flex-1 flex-row items-center gap-3 pl-4">
+          {leadingView}
+          <View className={cn("flex-1 flex-row items-center gap-3 self-stretch", rowHeight, rule)}>
+            {texts}
+            {trailing}
+          </View>
+        </VahoPressable>
+        <View className={cn("flex-row items-center gap-1 pr-2", rule)}>
+          {actions}
+          {marks}
+        </View>
+      </View>
+    );
+  }
+
   const body = (
     <>
-      {leading ? <View importantForAccessibility="no-hide-descendants">{leading}</View> : null}
-      <View className={cn("flex-1 flex-row items-center gap-3 pr-4", size === "sm" ? "min-h-11 py-2" : "min-h-14 py-2.5", separator && "border-b border-border/60")}>
-        <View className="flex-1 gap-0.5">
-          <Text weight="medium" numberOfLines={1}>
-            {title}
-          </Text>
-          {description ? (
-            <Text size="sm" tone="muted" numberOfLines={1}>
-              {description}
-            </Text>
-          ) : null}
-        </View>
-        {badge}
-        {meta ? (
-          <Text tabular tone="secondary">
-            {meta}
-          </Text>
-        ) : null}
+      {leadingView}
+      <View className={cn("flex-1 flex-row items-center gap-3 pr-4", rowHeight, rule)}>
+        {texts}
+        {trailing}
         {actions}
-        {accessory === "chevron" ? <ThemaIcon name="chevronRight" size="sm" tone="muted" /> : null}
-        {accessory === "check" && selected ? <ThemaIcon name="check" size="sm" tone="primary" /> : null}
+        {marks}
       </View>
     </>
   );
-  const box = cn("flex-row items-center gap-3 pl-4", selected ? "bg-primary/10" : "bg-card", disabled && "opacity-50", className);
 
-  if (!onPress && !onLongPress) {
+  if (!isPressable) {
     return (
-      <View className={box} accessible accessibilityLabel={label}>
+      <View className={box} accessible={!actions} accessibilityLabel={actions ? undefined : label}>
         {body}
       </View>
     );
   }
   return (
-    <VahoPressable
-      onPress={onPress}
-      onLongPress={onLongPress}
-      disabled={disabled}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityHint={accessibilityHint}
-      accessibilityState={{ selected, disabled }}
-      pressedClassName="active:bg-muted"
-      className={box}
-    >
+    <VahoPressable {...pressableProps} className={box}>
       {body}
     </VahoPressable>
   );

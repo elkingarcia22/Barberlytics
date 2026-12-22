@@ -8,6 +8,7 @@ import { EmptyState, SkeletonRow } from "~/vaho/feedback";
 import { Input } from "~/vaho/forms/Input";
 import { haptic } from "~/vaho/haptics/haptics";
 import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
+import { ContextMenu } from "~/vaho/overlays/ContextMenu";
 import { SelectMark } from "~/vaho/selection/SelectMark";
 import { useVahoTheme } from "~/vaho/theme";
 import { Text } from "~/vaho/typography";
@@ -296,12 +297,27 @@ export function DataList<T>({
               onLongPress={selectable && !selecting && Platform.OS === "android" ? () => enterSelection(id) : undefined}
             />
           );
+          if (selecting) return listItem;
+          // Mantener pulsado: todas las acciones de la fila. En Android, si la lista selecciona, la
+          // pulsación larga ya es «seleccionar» (Material) y las acciones quedan al deslizar y en la barra.
+          const withMenu =
+            actions.length > 0 && (Platform.OS === "ios" || !selectable) ? (
+              <ContextMenu
+                title={spec.title}
+                items={actions.map((a) => ({ id: a.id, label: a.label, destructive: a.tone === "danger" }))}
+                onSelect={(actionId) => actions.find((a) => a.id === actionId)?.onPress([row])}
+              >
+                {listItem}
+              </ContextMenu>
+            ) : (
+              listItem
+            );
           const leading = swipeFor(row, "leading");
           const trailing = swipeFor(row, "trailing");
-          if (selecting || (leading.length === 0 && trailing.length === 0)) return listItem;
+          if (leading.length === 0 && trailing.length === 0) return withMenu;
           return (
             <SwipeRow rowLabel={spec.accessibilityLabel ?? [spec.title, spec.description].filter(Boolean).join(", ")} leading={leading} trailing={trailing} onPress={onRowPress ? () => onRowPress(row) : undefined}>
-              {listItem}
+              {withMenu}
             </SwipeRow>
           );
         }}

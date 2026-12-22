@@ -67,3 +67,11 @@ Lo que cada lote propone cambiar en la matriz y lo que queda por decidir. El det
 - `tree`: solo web. En `WEB_COMPACTA` las filas de 32 px deben llegar a 44 de toque.
 - `table-shell`: a `ListSection` nativa le faltan `loading` y `empty`.
 - `date-utils`: el idioma por defecto es `en-US`; la app siempre pasa el de i18n. El selector de Android devuelve milisegundos UTC que hay que pasar al día local.
+
+## lote11 (fechas y avisos)
+- `time-picker`: de «nativa» a «se transforma». El selector de Expo no tiene `minuteInterval` ni horas apagadas; la app usa la lista de Vaho en hoja, con `step` y horas bloqueadas.
+- `quarter-selector`: de «igual» a «se transforma»: segmentado T1–T4 con el año, en hoja.
+- `month-picker`: corregir la nota; Expo no tiene rueda de mes. Rejilla de 3 × 4 en hoja, como la ola E.
+- `dual-date-range-picker`: corregir `WEB_COMPACTA`; es hoja con atajos y Desde/Hasta, no pantalla completa.
+- `period-selector`: se absorbe, esfuerzo cero.
+- Fallos de la web: `AttentionAction` se toca en 32 px (botón sin `data-slot`); `pointer: coarse` no cubre `[role="slider"]` y el pulgar de `RangeSlider` mide 16 px; `PeriodStepper` con `picker` no anuncia el cambio (`aria-live`); `DualDateRangePicker` tiene «Borrar» y «Aplicar» sin `t()` y «Borrar» no llega a 44 px.

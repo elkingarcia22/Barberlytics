@@ -150,3 +150,13 @@ Lo que cada lote propone cambiar en la matriz y lo que queda por decidir. El det
 - `month-occupancy-grid`: la web chica abre la franja del día al tocar, como la app.
 - `checkbox-card-group`: alias de `CardSelection` con `mode="multiple"`.
 - Fallos de la web: pastillas de `TimeSlotGroups` 36 px y cuadros de `ShiftWeekCompact` 32 (sin el blanco de 44); chips de `TimeSlotPicker` de ~26 con 6 px de aire. `useScheduleDrag` descarta `touch`: en tableta no se mueve una cita con el dedo, y el menú de clic derecho de `ResourceDayGrid` no tiene par táctil. `TimeSlotGroups` marca la hora elegida con `disabled` y `aria-pressed`. `CheckboxCardGroup` con dos controles por tarjeta. `CardSelection` sin `radiogroup`. `MonthOccupancyGrid` con `role="grid"` sin flechas y «Lleno» solo en color. Texto que solo se lee con puntero (títulos con `truncate`, cierres en `title`). `badge` a 10 px. `InlineList` con scroll dentro del scroll de la hoja.
+
+## lote19 (selección y piezas solo de móvil)
+- `radio-card-group`: de «igual» a «se transforma»; en la app ya es `CardSelection` en una columna.
+- `selectable-card`: de «igual» a «se transforma»; en la app es `SelectableRow`. Sin usos: no construirla.
+- `pull-to-refresh` (`WEB_COMPACTA`): el gesto del navegador no ocurre (el marco hace scroll por dentro y `refetchOnWindowFocus` está apagado). Nota: «No hay gesto; la web chica renueva al volver a la pestaña».
+- `action-sheet` y `keyboard-footer` (`WEB_COMPACTA`): describen cosas que no existen; no hay `compact="action-sheet"` ni `visualViewport`, y `PanelFooter` no sube con el teclado.
+- `bottom-sheet` (`WEB_COMPACTA`): una sola altura en la web.
+- `selectable-row`: tamaños `default`/`sm` en las dos.
+- Fallos de la web: `segmented-control` de 32 y 26 px de alto, con el `::after` de 44 probablemente recortado por `overflow-x-auto`, un tabulador por segmento y icono más texto mezclados. `selectable-card` `single` con la marca vacía solo en hover y `role="radio"` sin `radiogroup`. `template-tile` con la flecha solo en hover y `meta` oculto bajo 640. `panel-field` bloqueado es un `div` sin rol. El teclado del teléfono probablemente tapa «Guardar» en las hojas de formulario.
+- Fallos de la app: `accessibilityLabel` no llega al segmentado nativo; en `action-sheet` las opciones apagadas desaparecen, Android no tiene «Cancelar» y no hay ancla en iPad; a `sheet.ts` le falta `dirty`; `pull-to-refresh` no avisa con `toastError` si falla y no renueva al volver al frente.

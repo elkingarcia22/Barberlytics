@@ -160,3 +160,8 @@ Lo que cada lote propone cambiar en la matriz y lo que queda por decidir. El det
 - `selectable-row`: tamaños `default`/`sm` en las dos.
 - Fallos de la web: `segmented-control` de 32 y 26 px de alto, con el `::after` de 44 probablemente recortado por `overflow-x-auto`, un tabulador por segmento y icono más texto mezclados. `selectable-card` `single` con la marca vacía solo en hover y `role="radio"` sin `radiogroup`. `template-tile` con la flecha solo en hover y `meta` oculto bajo 640. `panel-field` bloqueado es un `div` sin rol. El teclado del teléfono probablemente tapa «Guardar» en las hojas de formulario.
 - Fallos de la app: `accessibilityLabel` no llega al segmentado nativo; en `action-sheet` las opciones apagadas desaparecen, Android no tiene «Cancelar» y no hay ancla en iPad; a `sheet.ts` le falta `dirty`; `pull-to-refresh` no avisa con `toastError` si falla y no renueva al volver al frente.
+
+## lote25 (utilidades)
+- `section-header`: la nota «igual» debe decir que `actions` (varias) pasa a `action` (una) en la app.
+- Fallos de la web: la ✕ de `Tag` mide 12 px sin `data-slot` ni rol, sin anillo de foco, y el foco se pierde al quitar; dice «Eliminar {label}» (la app dice «Quitar», que es lo correcto). `PageHeader` corta la descripción a una línea bajo 1024 px y el tooltip no abre con el dedo (la ola A pidió dos líneas). `SectionHeader` no baja las acciones a 375 px y su `h3` fijo rompe el orden de encabezados en los cajones.
+- Fallos de la app: `IconTile` guarda el fallo de la foto en un booleano que no se reinicia al cambiar `src` (en una lista reciclada la fila se queda sin foto); iconos de 16 y 24 frente a 18 y 28 en la web.

@@ -23,3 +23,14 @@ Lo que cada lote propone cambiar en la matriz y lo que queda por decidir. El det
 - `enter`: 300 ms en la app frente a 500 ms en la web (Material 250–350, Atlassian 150–400).
 - `halo` y `grain`: se apagan también con el texto de alto contraste de Android.
 - Por revisar: `FadeInUp` de Reanimated entra desde arriba; `Enter` puede necesitar un `Keyframe` propio. Rendimiento de 32 hebras SVG en Android de gama baja.
+
+## lote03 (IA y chat)
+- `ai-loader`: de «se transforma» a «se absorbe» en `ai-analyzing-state` (una forma de indicador por tipo de espera, como Material).
+- `chat-panel`: «se absorbe» en `chat-screen`; en la web el corte debería ser 1023 px, no 768.
+- Fallos de la web (sin arreglar):
+  1. `AIButton` lleva `overflow-hidden` y recorta el `::after` de 44 px: `xs` y `sm` se tocan en 28 y 32 px.
+  2. El botón de enviar de `ChatComposer` es un `<button>` de 36 px sin `data-slot="button"`: no gana los 44 px con dedo.
+  3. `ChatQuestionCard` simple se anuncia como «Pulsa el número de la opción» en vez de nombrar la pregunta.
+  4. El tooltip de `AiGeneratedBadge` no sale con teclado: el `span` no recibe foco.
+  5. `AIInsightCard` tiene textos de tipo y confianza fuera de `i18n`.
+- Decididas sin fuente: `AIButton` `xs`/`sm` a 36 pt, orbe del badge a 16 pt, anuncios de `ai-analyzing-state` cada 3 s.

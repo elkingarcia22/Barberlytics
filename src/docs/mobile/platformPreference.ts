@@ -1,21 +1,19 @@
 import * as React from "react";
 
 /**
- * La plataforma que mira quien lee la doc: «web», «móvil» o «todas». Filtra el menú y ordena las
- * fichas (con «móvil», cada sección muestra la pieza en el teléfono). Se recuerda en el navegador.
+ * Cómo mira las fichas quien lee la doc: en «web» o en «móvil». Se elige debajo del encabezado de
+ * cada ficha y se recuerda en el navegador, así la siguiente ficha abre igual.
  */
-export type DocsPlatform = "todas" | "web" | "movil";
+export type DocsPlatform = "web" | "movil";
 
 const KEY = "vaho.docs.platform";
 const EVENT = "vaho:docs-platform";
-const VALUES: readonly DocsPlatform[] = ["todas", "web", "movil"];
 
 function read(): DocsPlatform {
   try {
-    const stored = window.localStorage.getItem(KEY);
-    return VALUES.includes(stored as DocsPlatform) ? (stored as DocsPlatform) : "todas";
+    return window.localStorage.getItem(KEY) === "movil" ? "movil" : "web";
   } catch {
-    return "todas";
+    return "web";
   }
 }
 
@@ -38,5 +36,5 @@ function subscribe(onChange: () => void) {
 }
 
 export function useDocsPlatform(): DocsPlatform {
-  return React.useSyncExternalStore(subscribe, read, () => "todas");
+  return React.useSyncExternalStore(subscribe, read, () => "web");
 }

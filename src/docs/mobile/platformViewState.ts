@@ -10,11 +10,9 @@ export type PlatformView = "web" | "movil";
 interface PlatformViewContextValue {
   view: PlatformView;
   setView: (view: PlatformView) => void;
-  /** Cierto cuando la plataforma de la doc ya decide la vista: el selector de la ficha sobra. */
-  fixed: boolean;
 }
 
-export const PlatformViewContext = React.createContext<PlatformViewContextValue>({ view: "web", setView: () => undefined, fixed: false });
+export const PlatformViewContext = React.createContext<PlatformViewContextValue>({ view: "web", setView: () => undefined });
 
 export function usePlatformView(): PlatformViewContextValue {
   return React.useContext(PlatformViewContext);

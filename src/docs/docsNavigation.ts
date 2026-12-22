@@ -7,8 +7,6 @@
  * y un id con prefijo para poder ir y volver entre ruta y nodo.
  */
 
-import { goesToApp, mobileInfo } from "./mobile/mobilePlatform";
-import type { DocsPlatform } from "./mobile/platformPreference";
 import type { GlyphIcon } from "@/icons/glyphs";
 import { Blocks } from "@/icons/glyphs/Blocks";
 import { BookOpen } from "@/icons/glyphs/BookOpen";
@@ -279,10 +277,8 @@ function buildShowcaseNavigation(locale: LocaleId): readonly NavEntry[] {
  * resumen, que de otro modo quedaría sin puerta de entrada: en este modelo
  * una raíz con hijos despliega en vez de navegar.
  */
-export function buildDocsNavigation(locale: LocaleId, options: { showcase?: boolean; platform?: DocsPlatform } = {}): readonly NavEntry[] {
+export function buildDocsNavigation(locale: LocaleId, options: { showcase?: boolean } = {}): readonly NavEntry[] {
   if (options.showcase) return buildShowcaseNavigation(locale);
-  // Con «Móvil», el menú solo enseña las piezas que van a la app.
-  const visible = (id: string) => options.platform !== "movil" || goesToApp(mobileInfo(id));
   const tr = <T,>(value: Parameters<typeof resolveLocalized<T>>[0]) => resolveLocalized(value, locale);
   return [
     { kind: "item", id: HOME_NAV_ID, label: tr(NAV_LABELS.home), icon: Armchair, path: routeToHash({ kind: "home" }) },
@@ -306,7 +302,7 @@ export function buildDocsNavigation(locale: LocaleId, options: { showcase?: bool
 
     { kind: "group", label: tr(NAV_LABELS.components) },
     ...DOC_GROUPS.flatMap<NavEntry>((group) => {
-      const entries = entriesByGroup(group.id).filter((entry) => visible(entry.id));
+      const entries = entriesByGroup(group.id);
       if (entries.length === 0) return [];
 
       const subcategories = GROUP_SUBCATEGORIES[group.id];

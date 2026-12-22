@@ -199,6 +199,9 @@ Ninguna frena el trabajo de hoy: cada una tiene una opción por defecto en su in
 - **Ya no hay pestaña «Móvil».** Era solo texto y el teléfono aparecía únicamente con un servidor de Expo
   aparte. Ahora la ficha tiene vista Web o Móvil: la manda el selector de la cabecera de la doc
   (Todas · Web · Móvil) y, con «Todas», un selector Web · Móvil en la propia ficha.
+  **Corregido el mismo día a pedido del usuario:** se quita el selector global de la cabecera (y el
+  filtro del menú que traía); queda uno solo, Web · Móvil, debajo del encabezado de cada ficha, que se
+  recuerda de una ficha a otra. En la fila de acciones se veía desordenado.
 - **Con «Móvil»**, «Uso» abre con «En el teléfono» (qué es en la app, qué hace la web por debajo de
   1024 px, de qué depende, la investigación). «Pruébalo» muestra la demo nativa entera en un teléfono,
   y las secciones que la demo sabe pintar (`sections` en `nativeImplementations.ts`: tipos, tamaños,

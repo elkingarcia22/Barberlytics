@@ -81,8 +81,9 @@ catálogo, el script falla hasta que se clasifica.
   (`sections` en `nativeImplementations.ts`) la muestra viva en un teléfono. Antes: cómo es en la app, qué hace la web por
   debajo de 1024 px, de qué depende, su ola de investigación y, si ya está hecha, el import nativo.
   Sale de la matriz y de `nativeImplementations.ts`; nada se escribe a mano en la ficha.
-- **Selector Todas · Web · Móvil** en la cabecera: con «Móvil» el menú solo enseña lo que va a la
-  app y las fichas se ven en el teléfono; con «Todas», cada ficha trae su selector Web · Móvil. Se recuerda en el navegador.
+- **Selector Web · Móvil debajo del encabezado de cada ficha** (desde el 2026-12-21 ya no hay uno global
+  en la cabecera de la doc, ni filtro del menú): cambia todas las secciones a la vez y se recuerda en el
+  navegador, así la siguiente ficha abre igual.
 - **Fundamentos › Móvil** (`#/foundations/mobile`) y **Empezar › Paridad web y móvil** (`#/guides/paridad`).
 - La demo nativa dentro de la ficha aparece cuando `VITE_NATIVE_DEMO_URL` apunta a la app de piezas
   en Expo web (`npx expo start --web`), y la pieza tiene `demo: true`.

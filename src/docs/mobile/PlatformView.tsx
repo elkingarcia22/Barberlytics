@@ -4,20 +4,17 @@ import { SegmentedControl } from "@/components/selection";
 import { useTheme } from "@/themes/themeContext";
 
 import { NATIVE_IMPLEMENTATIONS } from "./nativeImplementations";
-import { useDocsPlatform } from "./platformPreference";
+import { setDocsPlatform, useDocsPlatform } from "./platformPreference";
 import { BUILT_DEMO_MARKER, hasNativeDemo, LIVE_DEMO_URL, nativeDemoSrc, PlatformViewContext, usePlatformView, type PlatformView } from "./platformViewState";
 
 /**
- * Web y móvil en la misma ficha. Un selector en la cabecera cambia todas las secciones a la vez:
- * con «Móvil», cada sección que tiene demo nativa muestra el teléfono con esa parte de la pieza viva.
- * La plataforma elegida arriba en la doc manda; con «Todas», decide el selector de la ficha.
+ * Web y móvil en la misma ficha. El selector va debajo del encabezado y cambia todas las secciones a
+ * la vez: con «Móvil», cada sección que tiene demo nativa muestra esa parte de la pieza viva en un
+ * teléfono. La elección se recuerda: la siguiente ficha abre igual.
  */
 export function PlatformViewProvider({ children }: { children: React.ReactNode }) {
-  const platform = useDocsPlatform();
-  // Con «Web» o «Móvil» arriba manda esa; con «Todas», la elige el selector de la ficha.
-  const [chosen, setView] = React.useState<PlatformView>("web");
-  const view: PlatformView = platform === "todas" ? chosen : platform;
-  const value = React.useMemo(() => ({ view, setView, fixed: platform !== "todas" }), [view, platform]);
+  const view = useDocsPlatform();
+  const value = React.useMemo(() => ({ view, setView: setDocsPlatform }), [view]);
   return <PlatformViewContext.Provider value={value}>{children}</PlatformViewContext.Provider>;
 }
 
@@ -26,18 +23,29 @@ const VIEW_OPTIONS = [
   { value: "movil", label: "Móvil" },
 ];
 
-export function PlatformViewToggle() {
-  const { view, setView, fixed } = usePlatformView();
-  if (fixed) return null;
+const VIEW_HINT: Readonly<Record<PlatformView, string>> = {
+  web: "En el navegador, de 1024 px en adelante.",
+  movil: "En la app de iOS y Android, y en la web por debajo de 1024 px.",
+};
+
+/** La barra debajo del encabezado de la ficha: dónde se está mirando la pieza. */
+export function PlatformViewBar() {
+  const { view, setView } = usePlatformView();
   return (
-    <SegmentedControl
-      size="sm"
-      variant="solid"
-      ariaLabel="Ver la ficha en"
-      options={VIEW_OPTIONS}
-      value={view}
-      onChange={(next) => setView(next === "movil" ? "movil" : "web")}
-    />
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:flex-nowrap">
+      <div className="w-44 shrink-0">
+        <SegmentedControl
+          size="sm"
+          variant="solid"
+          fullWidth
+          ariaLabel="Ver la ficha en"
+          options={VIEW_OPTIONS}
+          value={view}
+          onChange={(next) => setView(next === "movil" ? "movil" : "web")}
+        />
+      </div>
+      <p className="min-w-0 text-sm text-text-muted">{VIEW_HINT[view]}</p>
+    </div>
   );
 }
 

@@ -38,6 +38,8 @@ export interface DosDocLayoutProps {
   chips?: React.ReactNode;
   /** A la derecha de la cabecera. */
   actions?: React.ReactNode;
+  /** Debajo de la descripción, cerrando el encabezado: lo que cambia cómo se lee toda la ficha (Web · Móvil). */
+  toolbar?: React.ReactNode;
   groups: DosGroup[];
 }
 
@@ -67,7 +69,7 @@ function useActiveSection(ids: string[]): string | undefined {
   return state.key === key ? state.id : ids[0];
 }
 
-export function DosDocLayout({ title, lead, chips, actions, groups }: DosDocLayoutProps) {
+export function DosDocLayout({ title, lead, chips, actions, toolbar, groups }: DosDocLayoutProps) {
   const [groupId, setGroupId] = React.useState(groups[0]?.id);
   const group = groups.find((item) => item.id === groupId) ?? groups[0];
   const active = useActiveSection(group.sections.map((section) => section.id));
@@ -135,6 +137,11 @@ export function DosDocLayout({ title, lead, chips, actions, groups }: DosDocLayo
         <p className="dos-rise mt-4 max-w-3xl text-pretty text-base leading-relaxed text-text-secondary" style={{ "--i": 2 } as React.CSSProperties}>
           {lead}
         </p>
+        {toolbar && (
+          <div className="dos-rise mt-6" style={{ "--i": 3 } as React.CSSProperties}>
+            {toolbar}
+          </div>
+        )}
       </header>
 
       <div ref={top} className="scroll-mt-24" />

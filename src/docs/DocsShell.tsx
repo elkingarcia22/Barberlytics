@@ -16,8 +16,6 @@ import { GUIDE_SECTIONS, findGuide } from "./guidePages";
 import { buildDocsNavigation, hashFromNavId, navIdFromRoute } from "./docsNavigation";
 import { routeToHash, useHashRoute, type DocsRoute } from "./router";
 import { docsSearchDestinations, docsSearchObjects } from "./docsSearchIndex";
-import { PlatformSelector } from "./mobile/PlatformSelector";
-import { useDocsPlatform } from "./mobile/platformPreference";
 import { SHOWCASE_GROUP_LABEL, isEmbedded, useShowcaseMode } from "./showcase";
 
 
@@ -111,7 +109,6 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
   const { t, locale } = useLocale();
   const isCompact = useIsCompact();
   const showcase = useShowcaseMode();
-  const platform = useDocsPlatform();
   // En 390px las tres migas de un componente se metían por debajo de las
   // acciones del header, así que ahí solo se muestra el último tramo.
   const allCrumbs = breadcrumb(route, locale, showcase);
@@ -127,7 +124,7 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
           full: <VahoLogo variant="wordmark" height={34} animated tagline={VAHO_TAGLINE} title="Vaho, sistema de diseño" />,
         },
       },
-      navigation: buildDocsNavigation(locale, { showcase, platform }),
+      navigation: buildDocsNavigation(locale, { showcase }),
       // La portada ya lleva su vapor detrás del buscador: el halo de página encima se veía doble.
       ...(route.kind === "home" ? { backdrop: null } : {}),
       activeNavId: navIdFromRoute(route),
@@ -145,7 +142,6 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
       },
       headerActions: (
         <>
-          {!showcase && <PlatformSelector />}
           <ThemeSelector />
           <LanguageSelector />
           <ThemeModeToggle />
@@ -189,7 +185,7 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
       isDark: resolvedMode === "dark",
       onToggleDark: (isDark) => setMode(isDark ? "dark" : "light"),
     }),
-    [route, resolvedMode, setMode, t, locale, showcase, platform]
+    [route, resolvedMode, setMode, t, locale, showcase]
   );
 
   return (

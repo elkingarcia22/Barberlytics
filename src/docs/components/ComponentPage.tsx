@@ -24,7 +24,7 @@ import { SHOWCASE_COMPONENT_IDS, SHOWCASE_GROUP_LABEL, useShowcaseMode } from ".
 import { mobileSummarySection } from "../mobile/mobileGroup";
 import { mobileInfo } from "../mobile/mobilePlatform";
 import { withMobileSections } from "../mobile/mobileGroup";
-import { PlatformViewProvider, PlatformViewToggle, WithNativeImport } from "../mobile/PlatformView";
+import { PlatformViewBar, PlatformViewProvider, WithNativeImport } from "../mobile/PlatformView";
 import { usePlatformView } from "../mobile/platformViewState";
 
 /**
@@ -287,7 +287,6 @@ function EntryPage({ entry }: { entry: DocEntry }) {
       }
       actions={
         <>
-          {!showcase && mobileInfo(entry.id) && <PlatformViewToggle />}
           <CopyAction text={entry.importPath} label="Copiar import" />
           <CopyAction text={aiBrief(entry, description)} label="Copiar para IA" variant="ghost" />
           <Tooltip>
@@ -302,6 +301,7 @@ function EntryPage({ entry }: { entry: DocEntry }) {
           </Tooltip>
         </>
       }
+      toolbar={!showcase && mobileInfo(entry.id) ? <PlatformViewBar /> : undefined}
       groups={groups}
     />
   );

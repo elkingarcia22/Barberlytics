@@ -20,7 +20,7 @@ import { DosCompare } from "./DosCompare";
 import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "./DosDocLayout";
 import { mobileSummarySection } from "../../mobile/mobileGroup";
 import { mobileInfo } from "../../mobile/mobilePlatform";
-import { PlatformViewProvider, PlatformViewToggle, WithMobile, WithNativeImport } from "../../mobile/PlatformView";
+import { PlatformViewBar, PlatformViewProvider, WithMobile, WithNativeImport } from "../../mobile/PlatformView";
 import { usePlatformView } from "../../mobile/platformViewState";
 import { GlowCard } from "./DosBits";
 
@@ -605,11 +605,11 @@ function DosButtonPage() {
       }
       actions={
         <>
-          <PlatformViewToggle />
           <CopyAction text='import { Button } from "@/components/ui/button"' label="Copiar import" />
           <CopyAction text={`Usa <Button> de @/components/ui/button. Variantes: default (una por pantalla), outline, secondary, ghost, destructive (borrar, con ConfirmDialog), link. Tamaños xs, sm, default, lg e icon-*. Etiquetas de 24 caracteres como máximo.`} label="Copiar para IA" variant="ghost" />
         </>
       }
+      toolbar={<PlatformViewBar />}
       groups={groups}
     />
   );

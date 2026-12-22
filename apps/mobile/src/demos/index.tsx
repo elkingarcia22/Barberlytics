@@ -9,6 +9,7 @@ import { Accordion, Avatar, Badge, Card, Chip, Collapsible, IconTile, ProgressRi
 import { ModuleScreen, ThemaTabs } from "~/vaho/navigation";
 import { SegmentedControl } from "~/vaho/selection";
 import { ATMOSPHERE_DEMOS } from "./atmosphere";
+import { BASIC_DEMOS } from "./basics";
 import { CHART_DEMOS } from "./charts";
 import { CHAT_DEMOS } from "./chat";
 import { LOOSE_DEMOS } from "./loose";
@@ -516,6 +517,10 @@ export const DEMOS: Readonly<Record<string, { title: string; Demo: () => React.R
   "module-shell": { title: "Clientes", Demo: ModuleScreenDemo, fullScreen: true },
   "page-header": { title: "Nómina", Demo: ForbiddenDemo, fullScreen: true },
   "keyboard-footer": { title: "Pie con teclado", Demo: KeyboardFooterDemo, fullScreen: true },
+  "alert-dialog": { title: "Confirmar", Demo: ConfirmDemo },
+  "screen-header": { title: "Clientes", Demo: ModuleScreenDemo, fullScreen: true },
+  "rail-selection-chip": LIST_DEMOS["data-list-block"],
+  ...BASIC_DEMOS,
   ...FORM_DEMOS,
   ...LIST_DEMOS,
   ...DATE_DEMOS,

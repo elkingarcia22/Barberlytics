@@ -54,3 +54,13 @@ completo está en la skill `construir-pieza-movil` (`.claude/skills/construir-pi
 - `ios/` y `android/` no se crean ni se editan a mano: se generan (`app.json` y config plugins).
 - Lo que tiene código nativo necesita una development build (`npx expo run:ios|android` o EAS).
 - Colores, radios y espacios salen de `src/vaho/theme` (los mismos `buildTokens` de la web); nada suelto.
+
+## La pieza en la ficha de la doc
+
+La pestaña «Móvil» de cada ficha enseña la pieza de esta app, viva, no una copia. Sale de `public/vaho-app`:
+las demos de `src/demos/` compiladas para la web con `npm run docs:export` (medio minuto, Node 22).
+
+- **Córrelo al cambiar una pieza, su demo o un token, y sube la carpeta.** No se edita a mano.
+- Toda pieza construida tiene su demo en `src/demos/` (`demos.test.ts`) y sale compilada (`nativePreview.test.ts`, en la web).
+- `src/embed/` une las dos: toma el tema de la doc y le dice cuánto mide la pieza. Fuera de la doc no hace nada.
+- Los iconos se piden uno a uno (`babel.config.js`): importar la librería entera sumaba 7 MB.

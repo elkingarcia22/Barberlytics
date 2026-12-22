@@ -24,6 +24,9 @@ import { EntryHeaderActions } from "./EntryHeaderActions";
 import { PlatformCompare, type PlatformAspect } from "../mobile/PlatformCompare";
 import { PlatformDiff, PlatformImport, PlatformViewBar, PlatformViewProvider } from "../mobile/PlatformView";
 import { diffSectionFor, MOBILE_LOOK_CLASS, usePlatformView } from "../mobile/platformViewState";
+import { NativePiece } from "../mobile/NativePiece";
+import { NativePlayground } from "../mobile/NativePlayground";
+import { nativeDemoId } from "../mobile/nativePreview";
 import { needsFullWidth } from "../mobile/wideCompare";
 
 /**
@@ -119,20 +122,22 @@ function LivePiece({ render }: { render: () => React.ReactNode }) {
 /** Cuántos ejemplos entran al comparador Web ↔ App: los primeros, que son los que más se usan. */
 const COMPARE_EXAMPLES = 4;
 
-/** La pieza misma a los dos lados: el «Pruébalo» y los primeros ejemplos. */
+/** La pieza misma a los dos lados: el «Pruébalo» (del lado de la app, la pieza real) y los primeros ejemplos. */
 function compareAspects(entry: DocEntry): PlatformAspect[] {
   const playgroundRender = entry.playground?.render ?? (() => null);
   const playgroundControls = entry.playground?.controls ?? {};
+  const demo = nativeDemoId(entry.id);
+  const real = demo ? <NativePiece id={demo} name={entry.name} /> : undefined;
   const fromPlayground: PlatformAspect[] = entry.playground
-    ? [{ id: "pruebalo", label: "La pieza", measure: true, wide: needsFullWidth(entry.id), web: <LivePiece render={() => playgroundRender(defaultValues(playgroundControls) as never)} />, app: <LivePiece render={() => playgroundRender(defaultValues(playgroundControls) as never)} /> }]
+    ? [{ id: "pruebalo", label: "La pieza", measure: true, wide: needsFullWidth(entry.id), web: <LivePiece render={() => playgroundRender(defaultValues(playgroundControls) as never)} />, app: real ?? <LivePiece render={() => playgroundRender(defaultValues(playgroundControls) as never)} /> }]
     : [];
-  const fromExamples = entry.examples.slice(0, COMPARE_EXAMPLES - fromPlayground.length).map((example) => ({
+  const fromExamples = entry.examples.slice(0, COMPARE_EXAMPLES - fromPlayground.length).map((example, index) => ({
     id: example.id,
     label: example.title,
     measure: true,
     wide: needsFullWidth(entry.id, example.id),
     web: <LivePiece render={example.render} />,
-    app: <LivePiece render={example.render} />,
+    app: !entry.playground && index === 0 && real ? real : <LivePiece render={example.render} />,
   }));
   return [...fromPlayground, ...fromExamples];
 }
@@ -179,7 +184,15 @@ function useEntryGroups(entry: DocEntry): DosGroup[] {
   // Con la vista «Móvil», «Uso» conserva su diseño y sus piezas toman las medidas de la app; lo que
   // cambia en el teléfono lo cuenta «Código › Importar».
   const info = showcase ? undefined : mobileInfo(entry.id);
-  const looked = view === "movil" && info ? uso.map((section) => ({ ...section, content: <div className={MOBILE_LOOK_CLASS}>{section.content}</div> })) : uso;
+  // «Pruébalo» es la pieza de la app, no una copia de la web.
+  const demo = info && nativeDemoId(entry.id);
+  const looked = view === "movil" && info
+    ? uso.map((section) =>
+        section.id === "pruebalo" && demo
+          ? { ...section, title: "Pruébalo", content: <NativePlayground id={demo} name={entry.name} /> }
+          : { ...section, content: <div className={MOBILE_LOOK_CLASS}>{section.content}</div> }
+      )
+    : uso;
   // «Diferencias con la web / con la app», detrás de «Estados» (o al final de «Uso» si no hay).
   const diff = info
     ? [

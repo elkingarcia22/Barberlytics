@@ -17,6 +17,23 @@
       "port": 5195
     },
     {
+      "name": "vaho-movil",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "PATH=/Users/ub-col-pro-lf4/.nvm/versions/node/v22.24.0/bin:/usr/bin:/bin:/usr/sbin:/sbin",
+        "npm",
+        "--prefix",
+        "apps/mobile",
+        "run",
+        "web",
+        "--",
+        "--port",
+        "8090"
+      ],
+      "port": 8090,
+      "autoPort": false
+    },
+    {
       "name": "thema-rapido",
       "runtimeExecutable": "npm",
       "runtimeArgs": [

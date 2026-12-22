@@ -3,7 +3,7 @@ import * as React from "react";
 import { useColorScheme, View } from "react-native";
 
 import type { DensityScale, RadiusScale, ResolvedMode } from "@/themes/buildTokens";
-import { DEFAULT_THEME_ID, findPreset } from "@/themes/presets";
+import { DEFAULT_THEME_ID, findPreset, type ThemePreset } from "@/themes/presets";
 
 import { buildNativeTheme, type NativeTheme } from "./nativeTheme";
 
@@ -11,6 +11,8 @@ export type ModePreference = "system" | ResolvedMode;
 
 export interface ThemeSettings {
   presetId: string;
+  /** Un tema que no está en la lista (el «Personalizado» de la barbería): manda sobre `presetId`. */
+  preset?: ThemePreset;
   mode: ModePreference;
   radius: RadiusScale;
   density: DensityScale;
@@ -28,6 +30,8 @@ interface VahoThemeProviderProps {
   children: React.ReactNode;
   /** Valores de partida; los mismos ajustes que Personalización en la web. */
   initial?: Partial<ThemeSettings>;
+  /** Sin fondo propio: dentro de la ficha de la doc, el fondo es el de la ficha. */
+  transparent?: boolean;
 }
 
 /**
@@ -35,10 +39,11 @@ interface VahoThemeProviderProps {
  * variables que usa NativeWind en la raíz y da el tema resuelto a quien lo necesite en JS
  * (pestañas nativas, barras del sistema, gráficas).
  */
-export function VahoThemeProvider({ children, initial }: VahoThemeProviderProps) {
+export function VahoThemeProvider({ children, initial, transparent = false }: VahoThemeProviderProps) {
   const system = useColorScheme();
   const [settings, setAll] = React.useState<ThemeSettings>({
     presetId: initial?.presetId ?? DEFAULT_THEME_ID,
+    preset: initial?.preset,
     mode: initial?.mode ?? "system",
     radius: initial?.radius ?? "md",
     density: initial?.density ?? "normal",
@@ -48,12 +53,12 @@ export function VahoThemeProvider({ children, initial }: VahoThemeProviderProps)
   const theme = React.useMemo(
     () =>
       buildNativeTheme({
-        preset: findPreset(settings.presetId),
+        preset: settings.preset ?? findPreset(settings.presetId),
         mode: resolvedMode,
         radius: settings.radius,
         density: settings.density,
       }),
-    [settings.presetId, settings.radius, settings.density, resolvedMode],
+    [settings.preset, settings.presetId, settings.radius, settings.density, resolvedMode],
   );
 
   const setSettings = React.useCallback((next: Partial<ThemeSettings>) => setAll((prev) => ({ ...prev, ...next })), []);
@@ -62,7 +67,7 @@ export function VahoThemeProvider({ children, initial }: VahoThemeProviderProps)
 
   return (
     <VahoThemeContext.Provider value={value}>
-      <View style={[{ flex: 1, backgroundColor: theme.colors.background }, rootStyle]}>{children}</View>
+      <View style={[{ flex: 1, backgroundColor: transparent ? "transparent" : theme.colors.background }, rootStyle]}>{children}</View>
     </VahoThemeContext.Provider>
   );
 }

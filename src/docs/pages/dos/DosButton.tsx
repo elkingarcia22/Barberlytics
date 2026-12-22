@@ -21,6 +21,8 @@ import { DosCompare } from "./DosCompare";
 import { DosChip, DosDocLayout, type DosGroup, type DosSection } from "./DosDocLayout";
 import { PlatformDiff, PlatformImport, PlatformViewBar, PlatformViewProvider } from "../../mobile/PlatformView";
 import { PlatformCompare, type PlatformAspect } from "../../mobile/PlatformCompare";
+import { NativePiece } from "../../mobile/NativePiece";
+import { NativePlayground } from "../../mobile/NativePlayground";
 import { diffSectionFor, MOBILE_LOOK_CLASS, usePlatformView } from "../../mobile/platformViewState";
 import { GlowCard } from "./DosBits";
 import { EntryHeaderActions } from "../../components/EntryHeaderActions";
@@ -659,6 +661,7 @@ function DiffOnlyApp({ mobile }: { mobile: boolean }) {
 
 /** Lo que cambia, para verlo: la misma pieza en los dos lados. */
 const BUTTON_ASPECTS: PlatformAspect[] = [
+  { id: "pieza", label: "La pieza", web: <VisionRow />, app: <NativePiece id="button" name="Botón" /> },
   { id: "alturas", label: "Alturas", web: <DiffSizes heights={[24, 28, 32, 36]} />, app: <DiffSizes heights={[28, 36, 44, 52]} /> },
   { id: "fila", label: "En una fila", web: <DiffRowLayout stacked={false} />, app: <DiffRowLayout stacked /> },
   { id: "estados", label: "Estados", web: <DiffStates mobile={false} />, app: <DiffStates mobile /> },
@@ -777,7 +780,7 @@ export function DosButton() {
 /** Lo que dice cada sección cuando se mira en el teléfono: el dedo en vez del puntero. */
 /** Lo que dice cada sección con la vista «Móvil»: el mismo diseño, contando lo que cambia en la app. */
 const MOBILE_LEADS: Readonly<Record<string, string>> = {
-  playground: "Mueve los controles: el botón toma las medidas de la app. El código es el mismo, con onPress en vez de onClick.",
+  playground: "El botón de la app, vivo: tócalo. Trae sus variantes, sus tamaños y cómo carga.",
   tipos: "Las mismas seis variantes y el mismo peso. En el teléfono el principal suele ir abajo y a lo ancho. Toca uno.",
   "en-una-fila": "En el teléfono no van en fila: se apilan, con el principal arriba y a lo ancho, al alcance del pulgar.",
   tamanos: "Cuatro alturas: el normal mide 44 pt, el mínimo para el dedo. Los chicos no crecen, pero su zona de toque sí.",
@@ -791,7 +794,7 @@ function asMobile(section: DosSection): DosSection {
   return {
     ...section,
     lead: MOBILE_LEADS[section.id] ?? section.lead,
-    content: <div className={MOBILE_LOOK_CLASS}>{section.content}</div>,
+    content: section.id === "playground" ? <NativePlayground id="button" name="Botón" /> : <div className={MOBILE_LOOK_CLASS}>{section.content}</div>,
   };
 }
 

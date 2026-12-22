@@ -1,12 +1,14 @@
 import "../global.css";
 
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, usePathname } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import * as React from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 
 import { AgentProvider } from "~/agent/AgentProvider";
+import { isEmbedded } from "~/embed/embed";
+import { EmbedBridge } from "~/embed/EmbedBridge";
 import { SessionProvider, useSession } from "~/session/SessionProvider";
 import { SystemProvider } from "~/system/SystemProvider";
 import { screenHeaderOptions } from "~/vaho/navigation";
@@ -21,6 +23,8 @@ SplashScreen.preventAutoHideAsync().catch(() => {
 
 function NavigationTheme({ children }: { children: React.ReactNode }) {
   const { theme } = useVahoTheme();
+  // En la ficha de la doc, la pieza va sobre el fondo de la ficha; lo que abre, sobre el suyo.
+  const isClear = usePathname().startsWith("/piezas/") && isEmbedded;
   const base = theme.mode === "dark" ? DarkTheme : DefaultTheme;
   const navTheme = React.useMemo(
     () => ({
@@ -28,14 +32,14 @@ function NavigationTheme({ children }: { children: React.ReactNode }) {
       colors: {
         ...base.colors,
         primary: theme.colors.primary,
-        background: theme.colors.background,
+        background: isClear ? "transparent" : theme.colors.background,
         card: theme.colors.surface,
         text: theme.colors.textPrimary,
         border: theme.colors.border,
         notification: theme.colors.destructive,
       },
     }),
-    [base, theme],
+    [base, theme, isClear],
   );
   return <ThemeProvider value={navTheme}>{children}</ThemeProvider>;
 }
@@ -121,12 +125,13 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <KeyboardProvider>
-        <VahoThemeProvider>
+        <VahoThemeProvider transparent={isEmbedded}>
           <NavigationTheme>
             <SessionProvider>
               <ActionSheetProvider>
                 <AgentProvider>
                   <SystemProvider>
+                    <EmbedBridge />
                     <RootStack />
                   </SystemProvider>
                 </AgentProvider>

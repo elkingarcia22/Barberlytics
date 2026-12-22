@@ -280,7 +280,7 @@ export function CasesGrid({ items, wide = false }: { items: DocVisualItem[]; wid
 type Values = Record<string, ControlValue>;
 
 /** La barra del pie: el código cerrado hasta que se pide, para que lo primero sea la pieza. */
-function CodeDrawerRow({ code }: { code: string }) {
+export function CodeDrawerRow({ code }: { code: string }) {
   const [open, setOpen] = React.useState(false);
   return (
     <>

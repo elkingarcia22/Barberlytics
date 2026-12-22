@@ -57,6 +57,7 @@ export const NATIVE_IMPLEMENTATIONS: Readonly<Record<string, NativeImplementatio
     importPath: 'import { Separator } from "~/vaho/data-display"',
     sourcePath: "apps/mobile/src/vaho/data-display/Card.tsx",
     status: "beta",
+    demo: true,
   },
   avatar: {
     importPath: 'import { Avatar } from "~/vaho/data-display"',
@@ -188,6 +189,7 @@ export const NATIVE_IMPLEMENTATIONS: Readonly<Record<string, NativeImplementatio
     importPath: 'import { sheetScreenOptions } from "~/vaho/overlays"',
     sourcePath: "apps/mobile/src/vaho/overlays/sheet.ts",
     status: "beta",
+    demo: true,
     notes: "En el teléfono no hay globo (Apple lo pide así): el contenido va en una ruta con `sheetScreenOptions({ detents: [\"fitToContents\"] })` y un título. El globo anclado queda para iPad.",
   },
   "module-shell": {
@@ -285,14 +287,14 @@ export const NATIVE_IMPLEMENTATIONS: Readonly<Record<string, NativeImplementatio
     importPath: 'import { Select } from "~/vaho/selection"',
     sourcePath: "apps/mobile/src/vaho/selection/Select.tsx",
     status: "beta",
-    demo: false,
+    demo: true,
     notes: "En móvil es `Select`: las dos pieles acaban en el mismo menú. El buscador sale solo con más de 10 opciones.",
   },
   "searchable-select": {
     importPath: 'import { Select } from "~/vaho/selection"',
     sourcePath: "apps/mobile/src/vaho/selection/Select.tsx",
     status: "beta",
-    demo: false,
+    demo: true,
     notes: "Es `Select` con `searchable`: siempre la pantalla de selección, con el buscador enfocado al abrir.",
   },
   "multi-select": {
@@ -306,7 +308,7 @@ export const NATIVE_IMPLEMENTATIONS: Readonly<Record<string, NativeImplementatio
     importPath: 'import { openSelection } from "~/vaho/selection"',
     sourcePath: "apps/mobile/src/vaho/selection/SelectionScreen.tsx",
     status: "beta",
-    demo: false,
+    demo: true,
     notes: "Una ruta de la pila (`/seleccion/[id]`, o `/seleccion-hoja/[id]` si ya se está en una hoja). Las opciones viajan por `openSelection`, no por la URL.",
   },
   "number-field": {
@@ -362,14 +364,14 @@ export const NATIVE_IMPLEMENTATIONS: Readonly<Record<string, NativeImplementatio
     importPath: 'import { CardSelection } from "~/vaho/selection"',
     sourcePath: "apps/mobile/src/vaho/selection/CardSelection.tsx",
     status: "beta",
-    demo: false,
+    demo: true,
     notes: "En móvil es CardSelection con una sola opción elegida.",
   },
   "checkbox-card-group": {
     importPath: 'import { CardSelection } from "~/vaho/selection"',
     sourcePath: "apps/mobile/src/vaho/selection/CardSelection.tsx",
     status: "beta",
-    demo: false,
+    demo: true,
     notes: "En móvil es CardSelection con `mode` «multiple».",
   },
   rating: {
@@ -411,6 +413,7 @@ export const NATIVE_IMPLEMENTATIONS: Readonly<Record<string, NativeImplementatio
     importPath: 'import { router } from "expo-router"; router.push("/cuenta")',
     sourcePath: "apps/mobile/src/app/cuenta.tsx",
     status: "beta",
+    demo: true,
     notes: "Una hoja (media y completa), no un menú: la persona, la sucursal, el rol y «Cerrar sesión» con confirmación. Cambiar de sucursal o de rol vuelve a montar la app. Se abre desde «Más».",
   },
   spinner: {
@@ -424,18 +427,21 @@ export const NATIVE_IMPLEMENTATIONS: Readonly<Record<string, NativeImplementatio
     importPath: 'import { mobileTabsFor } from "@/features/access/mobileTabs"',
     sourcePath: "apps/mobile/src/app/(tabs)/_layout.tsx",
     status: "beta",
+    demo: true,
     notes: "Las pestañas del sistema (UITabBar, Material). Cada rol tiene las suyas, como máximo cinco con «Más» al final; se calculan al entrar y cambiar de rol vuelve a montar la app.",
   },
   "screen-header": {
     importPath: 'import { screenHeaderOptions } from "~/vaho/navigation"',
     sourcePath: "apps/mobile/src/vaho/navigation/screenHeader.ts",
     status: "beta",
+    demo: true,
     notes: "La cabecera del sistema: título grande que se pliega en iOS, barra pequeña de Material en Android. Vaho pone color y letra.",
   },
   "bottom-sheet": {
     importPath: 'import { sheetScreenOptions } from "~/vaho/overlays"',
     sourcePath: "apps/mobile/src/vaho/overlays/sheet.ts",
     status: "beta",
+    demo: true,
     notes: "Una ruta con la hoja del sistema (formSheet): alturas, asa y deslizar para cerrar. Falta probarla en un teléfono (Más › Prueba de la hoja).",
   },
   "action-sheet": {
@@ -456,12 +462,14 @@ export const NATIVE_IMPLEMENTATIONS: Readonly<Record<string, NativeImplementatio
     importPath: 'import { confirm } from "~/vaho/overlays"',
     sourcePath: "apps/mobile/src/vaho/overlays/confirm.ts",
     status: "beta",
+    demo: true,
     notes: "Es la misma alerta del sistema que confirm-dialog.",
   },
   "thema-icon": {
     importPath: 'import { ThemaIcon } from "~/vaho/icons/ThemaIcon"',
     sourcePath: "apps/mobile/src/vaho/icons/ThemaIcon.tsx",
     status: "beta",
+    demo: true,
     notes: "El mismo registro concepto → icono y las mismas tallas que en web; el color sale del tema nativo. «sparkles» aún no es el orbe de Clipper.",
   },
   "list-item": {
@@ -1315,12 +1323,14 @@ export const NATIVE_IMPLEMENTATIONS: Readonly<Record<string, NativeImplementatio
     importPath: 'import { haptic } from "~/vaho/haptics/haptics"',
     sourcePath: "apps/mobile/src/vaho/haptics/haptics.ts",
     status: "beta",
+    demo: true,
     notes: "`haptic(\"success\")` y los otros cinco momentos. En Android usa los del sistema, sin pedir permiso.",
   },
   "date-utils": {
     importPath: 'import { shortDate, longDate, shortRange } from "~/vaho/date/dateText"',
     sourcePath: "apps/mobile/src/vaho/date/dateText.ts",
     status: "beta",
+    demo: true,
     notes: "Las cuentas de periodos y horas son las de la web (`@/components/date/periodRange` y `timeUtils`). Aquí solo está cómo se escriben: «9 dic», «2 – 9 dic».",
   },
 };

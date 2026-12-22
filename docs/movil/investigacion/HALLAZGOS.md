@@ -85,3 +85,18 @@ Lo que cada lote propone cambiar en la matriz y lo que queda por decidir. El det
 - `feedback-dialog`: Expo 58 solo documenta `captureRef`; se usa sobre la vista raíz.
 - `color-picker`: bajar prioridad; el tema «Personalizado» se guarda por navegador y el teléfono no tiene dónde guardarlo.
 - `field`: la web debe anunciar el error al aparecer y usar la etiqueta en peso medio, como la app.
+
+## lote16 (medios, navegación y búsqueda)
+- `media-preview`: partirla. La vista previa en línea queda «igual»; el visor a pantalla completa con zoom es pieza nueva (esfuerzo L).
+- `scrollspy`: corregir `WEB_COMPACTA`: «Se oculta: los títulos del artículo son encabezados para el lector».
+- `gallery` e `image-grid`: la web baja a una columna bajo 640 px; debe ir a tres, como la app.
+- `breadcrumbs`: bajo 640 px la web solo deja el título, sin «Atrás»: no se puede subir un nivel.
+- `pagination-shell`: al pie de `DataList` nativa le falta «son todos».
+- Fallos de la web:
+  - Lector en inglés: `aria-label="Breadcrumb"`; en `ui/pagination.tsx` «pagination», «Go to previous page», «Go to next page», «More pages».
+  - Toque bajo 44 px: puntos del carrusel (6 px), ✕ de `SearchField` (24), enlaces de Scrollspy (~32), migas entre 640 y 1024 (~16 de alto), pasos tocables de Stepper.
+  - La marca de selección de `ImageGrid` y `PreviewCard` solo sale con `group-hover`: con dedo nunca se ve. Metadatos de `PreviewCard` a 10 px.
+  - Stepper: «Hecho» y «error» solo en icono `aria-hidden`; no se adapta a 375 px; falta `aria-current="page"` en la miga actual.
+  - GlobalSearch bajo 1024 px: diálogo flotante en vez de pantalla completa, pie de atajos de teclado visible, `role="tab"` sin `tablist`, recuento sin anunciar.
+  - SearchField sin `enterkeyhint="search"` ni «Cancelar».
+  - ThemaCarousel oculta las flechas bajo 768 px, no bajo 1024.

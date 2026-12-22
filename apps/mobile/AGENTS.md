@@ -71,6 +71,9 @@ las demos de `src/demos/` compiladas para la web con `npm run docs:export` (medi
   una parte usa, su número desaparece de la ficha: `e2e/anatomy.spec.ts` lo avisa.
 - **Código › Ejemplos** va en `<familia>.examples.tsx`, sección `ejemplos`: usos enteros, con el código que se copia. Si la
   ficha web es otra pieza en la app (`nativeDemoId`), sus ejemplos van en esa pieza, con los ids de la ficha.
+- **Con datos reales** va en `recipes.tsx`, sección `datos`: guardar, esperar y deshacer, dentro de `RecipeStage` («Que falle»).
+  La pieza recibe por prop la función que guarda; `source` es el componente que se copia y `points`, en qué fijarse. Los
+  fallos se avisan con `toastError`. `recipes.test.tsx` y `e2e/recipes.spec.ts` prueban lo que pasa si el servidor dice que no.
 - `Animated.View` y `Skeleton` no toman tamaño ni relleno por clase: usa `width`/`height` o una `View` por dentro.
 - `src/embed/` une las dos: toma el tema de la doc y le dice cuánto mide la pieza. Fuera de la doc no hace nada.
 - Los iconos se piden uno a uno (`babel.config.js`): importar la librería entera sumaba 7 MB.

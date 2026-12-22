@@ -3,9 +3,9 @@ import { describe, expect, it } from "vitest";
 import { codeExamples, entrySamples } from "../components/entryCases";
 import { ALL_ENTRIES } from "../registry";
 import { nativeDemoId } from "./nativePreview";
-import { NATIVE_SCENES, nativeSceneItems, type NativeSceneSection } from "./nativeScenes";
+import { NATIVE_SCENES, nativeSceneItems, type NativeSampleSection } from "./nativeScenes";
 
-const SECTIONS: readonly NativeSceneSection[] = ["tipos", "casos", "estados", "tamanos", "anatomia"];
+const SECTIONS: readonly NativeSampleSection[] = ["tipos", "casos", "estados", "tamanos", "anatomia"];
 /** La ficha del Botón es una página aparte y pide sus escenas por nombre. */
 const own = ALL_ENTRIES.filter((entry) => entry.id !== "button" && nativeDemoId(entry.id) === entry.id);
 
@@ -37,6 +37,22 @@ describe("las muestras de la app en la ficha", () => {
     const missing = examples.filter(({ piece, id }) => !NATIVE_SCENES[piece]?.ejemplos?.some((scene) => scene.id === id)).map(({ entry, id }) => `${entry}.${id}`);
     const extra = Object.entries(NATIVE_SCENES).flatMap(([piece, sections]) => (sections.ejemplos ?? []).filter((scene) => !scene.label && !scene.skip && !examples.some((item) => item.piece === piece && item.id === scene.id)).map((scene) => `${piece}.${scene.id}`));
     expect({ missing, extra }).toEqual({ missing: [], extra: [] });
+  });
+
+  it("cada receta de «Con datos reales» tiene su escena, con su código y en qué fijarse, y ninguna sobra", () => {
+    const wanted = ALL_ENTRIES.flatMap((entry) => {
+      const piece = nativeDemoId(entry.id);
+      return piece ? (entry.recipes ?? []).map((recipe) => `${piece}.${recipe.id}`) : [];
+    });
+    const scenes = Object.entries(NATIVE_SCENES).flatMap(([piece, { datos = [] }]) => datos.map((scene) => ({ name: `${piece}.${scene.id}`, ...scene })));
+    // La que solo está en la app (subir fotos) trae su nombre.
+    expect(scenes.filter((scene) => !scene.label).map((scene) => scene.name).sort()).toEqual([...wanted].sort());
+    for (const scene of scenes.filter((item) => !item.skip)) {
+      expect(scene.points?.length, scene.name).toBeGreaterThan(0);
+      // El código de la app, no el de la web ni el marco de la muestra.
+      expect(scene.code, scene.name).toContain("await");
+      expect(scene.code, scene.name).not.toMatch(/useMutation|RecipeStage/);
+    }
   });
 
   it("la anatomía dice sus partes, y ninguna repetida", () => {

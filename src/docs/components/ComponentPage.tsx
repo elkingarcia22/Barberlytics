@@ -28,7 +28,7 @@ import { NativePiece } from "../mobile/NativePiece";
 import { NativePlayground } from "../mobile/NativePlayground";
 import { nativeDemoId } from "../mobile/nativePreview";
 import { nativeLead } from "../mobile/nativeScenes";
-import { nativeExamples, nativeSections } from "../mobile/nativeSections";
+import { nativeExamples, nativeRecipes, nativeSections } from "../mobile/nativeSections";
 import { codeExamples, pendingExamples } from "./entryCases";
 import { needsFullWidth } from "../mobile/wideCompare";
 
@@ -224,6 +224,7 @@ function useEntryGroups(entry: DocEntry): DosGroup[] {
     });
   }
 
+  const shownRecipes = view === "movil" && demo ? nativeRecipes(entry, demo) : recipes;
   groups.push({
     id: "codigo",
     label: "Código",
@@ -231,7 +232,7 @@ function useEntryGroups(entry: DocEntry): DosGroup[] {
       { id: "importar", title: "Importar", content: <PlatformImport entry={entry} /> },
       // Con «Casos» propios, los ejemplos del registro no salen en Uso: van aquí, enteros y con su código.
       ...(inCode.length ? [{ id: "ejemplos", title: "Ejemplos", lead: "Completos, para copiar y partir de ahí.", content: (view === "movil" && demo && nativeExamples(entry, demo)) || <CasesGrid items={inCode} wide /> }] : []),
-      ...(recipes.length ? [{ id: "datos-reales", title: "Con datos reales", lead: "Guardar, esperar y deshacer. Enciende «Que falle» para ver qué pasa cuando el servidor dice que no.", content: <div className="space-y-6">{recipes.map((recipe) => <RecipeCard key={recipe.id} recipe={recipe} />)}</div> }] : []),
+      ...(shownRecipes.length ? [{ id: "datos-reales", title: "Con datos reales", lead: "Guardar, esperar y deshacer. Enciende «Que falle» para ver qué pasa cuando el servidor dice que no.", content: <div className="space-y-6">{shownRecipes.map((recipe) => <RecipeCard key={recipe.id} recipe={recipe} />)}</div> }] : []),
       ...(props?.length ? [{ id: "props", title: "Props", content: <PropsByGroup groups={groupProps(entry)} /> }] : []),
     ],
   });

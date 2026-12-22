@@ -16,7 +16,7 @@ const WITHOUT_CODE = new Set(["tamanos", "anatomia"]);
 const nameOf = (prop) => (ts.isIdentifier(prop.name) || ts.isStringLiteral(prop.name) ? prop.name.text : undefined);
 
 /** En «Código» se copia el uso entero: con las constantes y funciones del archivo que nombra. */
-const WHOLE_CODE = new Set(["ejemplos"]);
+const WHOLE_CODE = new Set(["ejemplos", "datos"]);
 
 /** Las fotos de muestra son dibujos largos: el código las nombra y avisa de que van las de quien copia. */
 const SAMPLE_PHOTO = /_PHOTO$/;
@@ -103,8 +103,11 @@ export function readScenes(path) {
         section,
         objectOf(scenes, `${piece}.${section}`).map(([id, scene]) => {
           const where = `${piece}.${section}.${id}`;
-          const fields = objectOf(scene, where).filter(([key]) => key !== "render" || !WITHOUT_CODE.has(section));
-          return { id, ...Object.fromEntries(fields.map(([key, value]) => (key === "render" ? ["code", withoutHeader(WHOLE_CODE.has(section) ? wholeCodeOf(value) : codeOf(value))] : [key, valueOf(value, where)]))) };
+          const all = objectOf(scene, where);
+          // Una receta va dentro de su marco («Que falle»): lo que se copia es el componente de `source`.
+          const hasSource = all.some(([key]) => key === "source");
+          const fields = all.filter(([key]) => key !== "render" || !(hasSource || WITHOUT_CODE.has(section)));
+          return { id, ...Object.fromEntries(fields.map(([key, value]) => (key === "render" || key === "source" ? ["code", withoutHeader(WHOLE_CODE.has(section) ? wholeCodeOf(value) : codeOf(value))] : [key, valueOf(value, where)]))) };
         }),
       ]),
     ),

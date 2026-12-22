@@ -1887,6 +1887,19 @@
     "full": true,
     "code": "<FormSheet title=\"Crear cliente\" submitLabel=\"Crear cliente\" onSubmit={NOOP}>\n  <Field label=\"Nombre\" required><Input value=\"Andrés Gómez\" /></Field>\n  <Field label=\"Celular\" error=\"Escribe el celular con 10 dígitos\"><PhoneInput value=\"+5730012345\" /></Field>\n</FormSheet>"
    }
+  ],
+  "datos": [
+   {
+    "id": "guardar",
+    "note": "Escribe una nota y guárdala. Con «Que falle», la hoja sigue abierta y la nota sigue escrita.",
+    "points": [
+     "La hoja es una ruta con `sheetScreenOptions`: se abre con `router.push`.",
+     "`pending` bloquea el botón y el cierre mientras guarda: no hay doble envío.",
+     "`router.back` solo se llama si salió bien. Si falla, la persona no vuelve a escribir.",
+     "Con `dirty`, cerrar a mitad pregunta antes de perder la nota."
+    ],
+    "code": "export function NoteSheet({ saveNote }: { saveNote: (note: string) => Promise<unknown> }) {\n  const [note, setNote] = React.useState(\"\");\n  const [status, setStatus] = React.useState<\"editing\" | \"saving\" | \"saved\">(\"editing\");\n\n  // Se cierra en el render siguiente, cuando la hoja ya no cuida lo escrito.\n  React.useEffect(() => {\n    if (status === \"saved\") router.back();\n  }, [status]);\n\n  const save = async () => {\n    setStatus(\"saving\");\n    try {\n      await saveNote(note);\n      toast.success(\"Nota guardada\");\n      setStatus(\"saved\");\n    } catch (error) {\n      setStatus(\"editing\");\n      toastError(error);\n      throw error;\n    }\n  };\n\n  return (\n    <FormSheet title=\"Agregar nota\" description=\"Julián Torres\" submitLabel=\"Guardar nota\" disabled={!note.trim()} dirty={status === \"editing\" && note !== \"\"} pending={status === \"saving\"} onSubmit={save}>\n      <Field label=\"Nota\" required>\n        <Textarea value={note} onChangeText={setNote} placeholder=\"Prefiere la máquina al 2\" />\n      </Field>\n    </FormSheet>\n  );\n}"
+   }
   ]
  },
  "settings-drawer": {
@@ -2368,6 +2381,18 @@
     "note": "El botón gira y la hoja no se cierra a la mitad.",
     "code": "<FormSheet title=\"Borrar la sucursal\" tone=\"danger\" submitLabel=\"Borrar la sucursal\" pending onSubmit={NOOP}>\n  <Field label=\"Escribe «Sucursal Norte» para confirmar\">\n    <Input value=\"Sucursal Norte\" />\n  </Field>\n</FormSheet>"
    }
+  ],
+  "datos": [
+   {
+    "id": "eliminar",
+    "note": "La alerta del teléfono se cierra al tocar «Borrar». La espera se ve en el botón que la abrió.",
+    "points": [
+     "`confirm` devuelve si la persona aceptó; borrar empieza después.",
+     "El aviso de que se borró sale cuando contesta el servidor, no al tocar.",
+     "Si falla, el botón vuelve a responder. Si se puede deshacer, no preguntes: ofrece «Deshacer»."
+    ],
+    "code": "function DeleteCoupon({ deleteCoupon }: { deleteCoupon: (id: string) => Promise<unknown> }) {\n  const [pending, setPending] = React.useState(false);\n\n  const remove = async () => {\n    const accepted = await confirm({\n      title: \"¿Borrar el cupón BARBA20?\",\n      message: \"Quien lo tenga guardado ya no podrá usarlo. No se puede deshacer.\",\n      confirmLabel: \"Borrar\",\n      destructive: true,\n    });\n    if (!accepted) return;\n    setPending(true);\n    try {\n      await deleteCoupon(\"barba20\");\n      toast.success(\"Cupón borrado\");\n    } catch (error) {\n      toastError(error);\n    } finally {\n      setPending(false);\n    }\n  };\n\n  return (\n    <Button variant=\"outline\" loading={pending} onPress={remove}>\n      Borrar cupón\n    </Button>\n  );\n}"
+   }
   ]
  },
  "drawer-section": {
@@ -2694,6 +2719,19 @@
     "id": "empty",
     "full": true,
     "code": "<>\n  <DataList title=\"Clientes\" noun=\"cliente\" rows={[]} getRowId={clientId} item={clientItem} />\n</>"
+   }
+  ],
+  "datos": [
+   {
+    "id": "archivar",
+    "full": true,
+    "note": "Desliza un cupón a la izquierda y toca «Archivar». Con «Que falle», la fila vuelve sola.",
+    "points": [
+     "Se guarda qué filas están archivadas, no una copia de la lista: dos a la vez no se pisan al deshacer.",
+     "Se puede deshacer, así que no pregunta antes: actúa y lo ofrece en el aviso.",
+     "En una pantalla real, «Deshacer» llama también al servidor."
+    ],
+    "code": "interface Coupon {\n  id: string;\n  code: string;\n  uses: number;\n}\n\nconst COUPONS: Coupon[] = [\n  { id: \"barba20\", code: \"BARBA20\", uses: 34 },\n  { id: \"amigo\", code: \"AMIGO\", uses: 12 },\n  { id: \"vuelve\", code: \"VUELVE10\", uses: 7 },\n];\n\nfunction CouponList({ archiveCoupon }: { archiveCoupon: (id: string) => Promise<unknown> }) {\n  const [archivedIds, setArchivedIds] = React.useState<readonly string[]>([]);\n  const restore = (id: string) => setArchivedIds((ids) => ids.filter((other) => other !== id));\n\n  const archive = async ({ id, code }: Coupon) => {\n    setArchivedIds((ids) => [...ids, id]);\n    try {\n      await archiveCoupon(id);\n      toast.success(\"Cupón archivado\", { description: code, action: { label: \"Deshacer\", onClick: () => restore(id) } });\n    } catch (error) {\n      restore(id);\n      toastError(error);\n    }\n  };\n\n  return (\n    <DataList\n      title=\"Cupones\"\n      noun=\"cupón\"\n      nounPlural=\"cupones\"\n      rows={COUPONS.filter(({ id }) => !archivedIds.includes(id))}\n      getRowId={({ id }) => id}\n      item={({ code, uses }) => ({ title: code, description: `${uses} usos` })}\n      actions={[{ id: \"archive\", label: \"Archivar\", icon: \"folderAdd\", swipe: \"trailing\", onPress: ([coupon]) => void archive(coupon) }]}\n    />\n  );\n}"
    }
   ]
  },
@@ -5098,6 +5136,19 @@
     "note": "editing en falso: el orden se ve, pero no se cambia.",
     "code": "<View className=\"overflow-hidden rounded-2xl border border-border/60\">\n  <Sortable items={TEAM_NAMES} getId={(name) => name} getLabel={(name) => name} editing={false} onReorder={() => undefined} renderItem={(name) => <ListItem title={name} />} />\n</View>"
    }
+  ],
+  "datos": [
+   {
+    "id": "guardar-orden",
+    "note": "Arrastra un servicio desde su asa. Con «Que falle», la lista vuelve sola al orden anterior.",
+    "points": [
+     "La lista cambia antes de que conteste el servidor, para que la fila no salte de vuelta.",
+     "Si `onReorder` falla, `Sortable` devuelve las filas a su sitio y avisa.",
+     "Las asas se van mientras guarda: dos cambios seguidos no se cruzan.",
+     "Manda la lista completa: un «sube uno» se descuadra si alguien más la movió."
+    ],
+    "code": "const MENU = [\"Corte clásico\", \"Degradado\", \"Barba\", \"Cejas\"];\n\nfunction ServiceOrder({ saveOrder }: { saveOrder: (services: string[]) => Promise<unknown> }) {\n  const [services, setServices] = React.useState(MENU);\n  const [pending, setPending] = React.useState(false);\n\n  const reorder = async (next: string[]) => {\n    const previous = services;\n    setServices(next);\n    setPending(true);\n    try {\n      await saveOrder(next);\n      toast.success(\"Orden guardado\");\n    } catch (error) {\n      setServices(previous);\n      // `Sortable` lo recibe, devuelve las filas a su sitio y da el aviso.\n      throw error;\n    } finally {\n      setPending(false);\n    }\n  };\n\n  return (\n    <View className=\"overflow-hidden rounded-2xl border border-border/60\">\n      <Sortable items={services} getId={(service) => service} getLabel={(service) => service} editing={!pending} onReorder={reorder} renderItem={(service) => <ListItem title={service} />} />\n    </View>\n  );\n}"
+   }
   ]
  },
  "progress-ring": {
@@ -6552,6 +6603,19 @@
     "id": "disabled",
     "code": "<FileUpload accept=\"document\" files={[CONTRACT]} onFilesChange={noop} disabled />"
    }
+  ],
+  "datos": [
+   {
+    "id": "subir",
+    "label": "Subir con avance y reintento",
+    "note": "Elige una foto y súbela. Con «Que falle», las fotos siguen elegidas y sale «Intentar de nuevo».",
+    "points": [
+     "`FileUpload` solo elige las fotos; subirlas y enseñar el avance es de la pantalla.",
+     "La lista se vacía cuando subieron: si falla, nadie vuelve a buscar las fotos.",
+     "Cambiar las fotos borra el error anterior."
+    ],
+    "code": "type UploadPhotos = (photos: readonly FileItem[], onProgress: (percent: number) => void) => Promise<unknown>;\n\nfunction PhotoUpload({ uploadPhotos }: { uploadPhotos: UploadPhotos }) {\n  const [photos, setPhotos] = React.useState<FileItem[]>([]);\n  const [status, setStatus] = React.useState<\"idle\" | \"uploading\" | \"error\">(\"idle\");\n  const [percent, setPercent] = React.useState(0);\n\n  const choose = (next: FileItem[]) => {\n    setPhotos(next);\n    setStatus(\"idle\");\n  };\n\n  const upload = async () => {\n    setPercent(0);\n    setStatus(\"uploading\");\n    try {\n      await uploadPhotos(photos, setPercent);\n      toast.success(photos.length === 1 ? \"1 foto subida\" : `${photos.length} fotos subidas`);\n      choose([]);\n    } catch {\n      setStatus(\"error\");\n    }\n  };\n\n  return (\n    <View className=\"gap-4\">\n      <FileUpload files={photos} onFilesChange={choose} label=\"Elegir fotos\" hint=\"Hasta 6 imágenes de 5 MB.\" multiple maxFiles={6} maxSizeMB={5} disabled={status === \"uploading\"} />\n      <UploadProgress value={percent} status={status} label=\"Subiendo las fotos\" error=\"No se subieron. Siguen aquí para intentarlo de nuevo.\" onRetry={upload} />\n      {status === \"error\" ? null : (\n        <Button fullWidth disabled={photos.length === 0} loading={status === \"uploading\"} onPress={upload}>\n          Subir fotos\n        </Button>\n      )}\n    </View>\n  );\n}"
+   }
   ]
  },
  "file-preview": {
@@ -7648,6 +7712,18 @@
     "id": "disabled",
     "code": "<Field label=\"Código de referido\" disabled description=\"Lo pone la campaña.\"><Input defaultValue=\"CORTE10\" /></Field>"
    }
+  ],
+  "datos": [
+   {
+    "id": "validacion",
+    "points": [
+     "El esquema de Zod valida antes de enviar: lo que se puede saber aquí no se le pregunta al servidor.",
+     "El error de un campo que manda la API (`fieldErrors`) se pinta en ese campo, no en un aviso suelto.",
+     "`useFocusFirstError` lleva al primer error y el lector dice cuántos hay.",
+     "Si falla, lo escrito se queda; solo se limpia cuando sale bien."
+    ],
+    "code": "const clientSchema = z.object({\n  name: z.string().trim().min(2, \"Escribe el nombre.\"),\n  email: z.email(\"Escribe un correo válido.\"),\n});\n\ntype ClientInput = z.infer<typeof clientSchema>;\n\ntype ClientErrors = Partial<Record<keyof ClientInput, string[]>>;\n\nconst EMPTY_CLIENT: ClientInput = { name: \"\", email: \"\" };\n\nfunction ClientFields({ createClient }: { createClient: (client: ClientInput) => Promise<ClientInput> }) {\n  const [client, setClient] = React.useState(EMPTY_CLIENT);\n  const [errors, setErrors] = React.useState<ClientErrors>({});\n  const [pending, setPending] = React.useState(false);\n  const focusFirstError = useFocusFirstError();\n\n  const showErrors = (next: ClientErrors) => {\n    setErrors(next);\n    // El error se pinta en el siguiente render; el foco va después.\n    requestAnimationFrame(() => focusFirstError());\n  };\n\n  const save = async () => {\n    const parsed = clientSchema.safeParse(client);\n    if (!parsed.success) return showErrors(z.flattenError(parsed.error).fieldErrors);\n    setErrors({});\n    setPending(true);\n    try {\n      const { name } = await createClient(parsed.data);\n      toast.success(\"Cliente creado\", { description: name });\n      setClient(EMPTY_CLIENT);\n    } catch (error) {\n      const rejected = isApiError(error) ? error.fieldErrors : undefined;\n      if (rejected) showErrors(rejected);\n      else toastError(error);\n    } finally {\n      setPending(false);\n    }\n  };\n\n  return (\n    <View className=\"gap-4\">\n      <Field label=\"Nombre\" required error={errors.name?.[0]}>\n        <Input value={client.name} onChangeText={(name) => setClient((current) => ({ ...current, name }))} autoCapitalize=\"words\" />\n      </Field>\n      <Field label=\"Correo\" required error={errors.email?.[0]}>\n        <Input value={client.email} onChangeText={(email) => setClient((current) => ({ ...current, email }))} inputMode=\"email\" />\n      </Field>\n      <Button fullWidth loading={pending} onPress={save}>\n        Crear cliente\n      </Button>\n    </View>\n  );\n}\n\nfunction ClientForm({ createClient }: { createClient: (client: ClientInput) => Promise<ClientInput> }) {\n  return (\n    <FormFocusScope>\n      <ClientFields createClient={createClient} />\n    </FormFocusScope>\n  );\n}"
+   }
   ]
  },
  "filter-bar": {
@@ -7859,6 +7935,18 @@
    {
     "id": "disabled",
     "code": "<Field label=\"Servicios\"><MultiSelect disabled options={SERVICES} value={[\"cut\"]} onValueChange={() => undefined} /></Field>"
+   }
+  ],
+  "datos": [
+   {
+    "id": "borrador",
+    "note": "Cambia los servicios: se encienden «Guardar» y «Descartar». Si falla, tu elección se queda para intentarlo de nuevo.",
+    "points": [
+     "Lo guardado y lo que se está editando son dos estados: descartar es volver al primero.",
+     "`saved` solo cambia si salió bien, así que el botón no se apaga cuando falla.",
+     "Guardar cada toque por separado mandaría una petición por opción."
+    ],
+    "code": "const BARBER_SERVICES = [\"Corte clásico\", \"Degradado\", \"Barba\", \"Cejas\", \"Afeitado con toalla\"].map((label) => ({ value: label, label }));\n\nfunction BarberServices({ saveServices }: { saveServices: (services: string[]) => Promise<unknown> }) {\n  const [saved, setSaved] = React.useState([\"Corte clásico\", \"Barba\"]);\n  const [draft, setDraft] = React.useState(saved);\n  const [pending, setPending] = React.useState(false);\n  const isDirty = draft.join() !== saved.join();\n\n  const save = async () => {\n    setPending(true);\n    try {\n      await saveServices(draft);\n      setSaved(draft);\n      toast.success(\"Servicios guardados\");\n    } catch (error) {\n      toastError(error);\n    } finally {\n      setPending(false);\n    }\n  };\n\n  return (\n    <View className=\"gap-4\">\n      <Field label=\"Servicios de Mateo\" error={draft.length === 0 ? \"Elige al menos un servicio.\" : undefined}>\n        <MultiSelect options={BARBER_SERVICES} value={draft} onValueChange={setDraft} disabled={pending} />\n      </Field>\n      <Button fullWidth disabled={!isDirty || draft.length === 0} loading={pending} onPress={save}>\n        Guardar servicios\n      </Button>\n      <Button fullWidth variant=\"ghost\" disabled={!isDirty || pending} onPress={() => setDraft(saved)}>\n        Descartar\n      </Button>\n    </View>\n  );\n}"
    }
   ]
  },
@@ -10439,6 +10527,201 @@
    }
   ]
  },
+ "switch": {
+  "datos": [
+   {
+    "id": "al-instante",
+    "points": [
+     "Se mueve antes de que conteste el servidor: se siente inmediato.",
+     "El `catch` lo devuelve. Sin eso, la pantalla diría algo que no se guardó.",
+     "`pending` lo bloquea mientras guarda, para que dos respuestas no se crucen."
+    ],
+    "code": "function ReminderSwitch({ saveReminders }: { saveReminders: (enabled: boolean) => Promise<unknown> }) {\n  const [enabled, setEnabled] = React.useState(true);\n  const [pending, setPending] = React.useState(false);\n\n  const change = async (next: boolean) => {\n    setEnabled(next);\n    setPending(true);\n    try {\n      await saveReminders(next);\n    } catch (error) {\n      setEnabled(!next);\n      toastError(error);\n    } finally {\n      setPending(false);\n    }\n  };\n\n  return <Switch label=\"Recordatorios por mensaje\" checked={enabled} pending={pending} onCheckedChange={change} />;\n}"
+   }
+  ],
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "El interruptor del teléfono con el color de la marca; la etiqueta nombra el ajuste.",
+    "parts": [
+     {
+      "mark": "La pista: del color de la marca encendida, gris apagada.",
+      "at": "css:div:has(> [role=switch]) > div"
+     },
+     {
+      "mark": "El tirador: se desliza solo, con el movimiento del sistema.",
+      "at": "css:div:has(> [role=switch]) > div:nth-of-type(2)"
+     },
+     {
+      "mark": "label: el nombre de lo que se enciende, no «Sí/No». Tocarlo también lo cambia.",
+      "at": "Agenda en línea"
+     },
+     {
+      "mark": "La descripción (opcional), debajo de la etiqueta.",
+      "at": "Tus clientes reservan sin llamarte."
+     }
+    ]
+   }
+  ],
+  "tamanos": [
+   {
+    "id": "sm",
+    "skip": "En la app el interruptor es el del sistema y tiene un solo tamaño."
+   },
+   {
+    "id": "default",
+    "hug": true,
+    "note": "Lo que mide lo pone el teléfono"
+   }
+  ],
+  "tipos": [
+   {
+    "id": "inline",
+    "note": "El nombre a la izquierda y el interruptor al final.",
+    "code": "<Switch label=\"Agenda en línea\" checked onCheckedChange={noop} />"
+   },
+   {
+    "id": "row",
+    "note": "En Configuración: el nombre, su ayuda y el interruptor al final.",
+    "code": "<SettingsBlock title=\"Mensajes\"><SettingsSwitch label=\"Recordatorio\" hint=\"24 horas antes de la cita\" checked onCheckedChange={noop} /></SettingsBlock>"
+   },
+   {
+    "id": "table",
+    "label": "En una lista",
+    "note": "Sin label, con accessibilityLabel que dice de qué fila es.",
+    "code": "<ListSection><ListItem title=\"Corte clásico\" description=\"45 min · US$ 25\" actions={<Switch accessibilityLabel=\"Activar Corte clásico\" checked onCheckedChange={noop} />} /></ListSection>"
+   }
+  ],
+  "casos": [
+   {
+    "id": "labelled",
+    "note": "Tocar el texto también cambia el interruptor.",
+    "code": "function OnlineSwitch() {\n  const [isOnline, setIsOnline] = React.useState(true);\n  return <Switch label=\"Agenda en línea\" description=\"Tus clientes reservan sin llamarte.\" checked={isOnline} onCheckedChange={setIsOnline} />;\n}"
+   },
+   {
+    "id": "settings",
+    "note": "Nombre, ayuda e interruptor al final. La fila entera se toca.",
+    "code": "function PreferenceList() {\n  const [reminder, setReminder] = React.useState(true);\n  const [promos, setPromos] = React.useState(false);\n  return (\n    <SettingsBlock title=\"Mensajes\">\n      <SettingsSwitch label=\"Recordatorio de cita\" hint=\"24 horas antes, por SMS\" checked={reminder} onCheckedChange={setReminder} />\n      <SettingsSwitch label=\"Promociones\" hint=\"Como mucho una al mes\" checked={promos} onCheckedChange={setPromos} />\n    </SettingsBlock>\n  );\n}"
+   },
+   {
+    "id": "compact",
+    "skip": "En la app el interruptor es el del sistema y tiene un solo tamaño."
+   }
+  ],
+  "estados": [
+   {
+    "id": "off",
+    "code": "<Switch label=\"Agenda en línea\" checked={false} onCheckedChange={noop} />"
+   },
+   {
+    "id": "on",
+    "note": "Con el color de la marca: está funcionando.",
+    "code": "<Switch label=\"Agenda en línea\" checked onCheckedChange={noop} />"
+   },
+   {
+    "id": "disabled",
+    "code": "<Switch label=\"Agenda en línea\" checked={false} disabled onCheckedChange={noop} />"
+   }
+  ]
+ },
+ "time-picker": {
+  "datos": [
+   {
+    "id": "horario",
+    "points": [
+     "`TimePicker` trae su etiqueta y su error: no hace falta envolverlo en `Field`.",
+     "«HH:mm» de 24 horas se compara como texto: `closes > opens` basta.",
+     "Cambiar una hora quita el error; se vuelve a revisar al guardar."
+    ],
+    "code": "const scheduleSchema = z\n.object({ opens: z.string().min(1, \"Elige la hora.\"), closes: z.string().min(1, \"Elige la hora.\") })\n.refine(({ opens, closes }) => closes > opens, { path: [\"closes\"], message: \"Tiene que cerrar después de abrir.\" });\n\ntype Schedule = z.infer<typeof scheduleSchema>;\n\nfunction ScheduleForm({ saveSchedule }: { saveSchedule: (schedule: Schedule) => Promise<unknown> }) {\n  const [schedule, setSchedule] = React.useState<Schedule>({ opens: \"09:00\", closes: \"08:00\" });\n  const [errors, setErrors] = React.useState<Partial<Record<keyof Schedule, string[]>>>({});\n  const [pending, setPending] = React.useState(false);\n\n  const change = (next: Partial<Schedule>) => {\n    setSchedule((current) => ({ ...current, ...next }));\n    setErrors({});\n  };\n\n  const save = async () => {\n    const parsed = scheduleSchema.safeParse(schedule);\n    if (!parsed.success) return setErrors(z.flattenError(parsed.error).fieldErrors);\n    setPending(true);\n    try {\n      await saveSchedule(parsed.data);\n      toast.success(\"Horario guardado\");\n    } catch (error) {\n      toastError(error);\n    } finally {\n      setPending(false);\n    }\n  };\n\n  return (\n    <View className=\"gap-4\">\n      <TimePicker label=\"Abre\" value={schedule.opens} onChange={(opens) => change({ opens })} error={errors.opens?.[0]} disabled={pending} />\n      <TimePicker label=\"Cierra\" value={schedule.closes} onChange={(closes) => change({ closes })} error={errors.closes?.[0]} disabled={pending} />\n      <Button fullWidth loading={pending} onPress={save}>\n        Guardar horario\n      </Button>\n    </View>\n  );\n}"
+   }
+  ],
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Un campo que abre la lista de horas en una hoja. La etiqueta va en la misma pieza.",
+    "parts": [
+     {
+      "mark": "La etiqueta: también es el título de la hoja.",
+      "at": "Abre"
+     },
+     {
+      "mark": "La hora elegida. No se teclea: tocar el campo abre la lista, ya situada en ella.",
+      "at": "css:[role=combobox]"
+     },
+     {
+      "mark": "La flecha dice que se abre una lista.",
+      "at": "css:[role=combobox] svg"
+     },
+     {
+      "mark": "La ayuda o, si hay, el error en su lugar.",
+      "at": "Cada 30 minutos."
+     }
+    ]
+   }
+  ],
+  "tamanos": [
+   {
+    "id": "default",
+    "note": "44 de alto, a todo el ancho. En Android, 48"
+   },
+   {
+    "id": "sm",
+    "skip": "En la app hay un solo tamaño: más bajo no se acierta con el dedo."
+   }
+  ],
+  "tipos": [
+   {
+    "id": "half",
+    "note": "Lo normal en un horario. La lista se abre en una hoja, ya en la hora elegida.",
+    "code": "<TimePicker label=\"Abre\" value=\"09:00\" onChange={ignore} />"
+   },
+   {
+    "id": "quarter",
+    "code": "<TimePicker step={15} label=\"Empieza el turno\" description=\"Cada 15 minutos\" value=\"09:15\" onChange={ignore} />"
+   },
+   {
+    "id": "bounds",
+    "code": "<TimePicker min=\"08:00\" max=\"12:00\" label=\"Cita de la mañana\" description=\"De 8:00 a. m. a 12:00 p. m.\" value=\"08:00\" onChange={ignore} />"
+   },
+   {
+    "id": "taken",
+    "note": "En la lista salen apagadas, con el porqué debajo de la hora.",
+    "code": "<TimePicker label=\"Hora de la cita\" description=\"Las ocupadas no se pueden elegir.\" isTimeDisabled={(hour) => (TAKEN_HOURS.includes(hour) ? \"Ya tiene cita\" : false)} value=\"09:30\" onChange={ignore} />"
+   }
+  ],
+  "casos": [
+   {
+    "id": "basic",
+    "note": "La etiqueta, la ayuda y el error van en la misma pieza.",
+    "code": "function OpeningTime() {\n  const [open, setOpen] = React.useState<string | null>(\"09:30\");\n  return <TimePicker label=\"Abre\" value={open} onChange={setOpen} />;\n}"
+   },
+   {
+    "id": "taken",
+    "note": "Abre la lista: las 9:00 y las 10:30 están apagadas y dicen por qué.",
+    "code": "function FreeTime() {\n  const [time, setTime] = React.useState<string | null>(null);\n  return (\n    <TimePicker\n      label=\"Hora de la cita\"\n      min=\"08:00\"\n      max=\"12:00\"\n      isTimeDisabled={(hour) => (TAKEN_HOURS.includes(hour) ? \"Ya tiene cita\" : false)}\n      value={time}\n      onChange={setTime}\n    />\n  );\n}"
+   }
+  ],
+  "estados": [
+   {
+    "id": "filled",
+    "code": "<TimePicker label=\"Abre\" value=\"09:30\" onChange={ignore} />"
+   },
+   {
+    "id": "empty",
+    "code": "<TimePicker label=\"Abre\" value={null} onChange={ignore} />"
+   },
+   {
+    "id": "error",
+    "note": "Borde de error y el mensaje debajo.",
+    "code": "<TimePicker label=\"Cierra\" error=\"Elige una hora después de la de abrir.\" value=\"08:00\" onChange={ignore} />"
+   },
+   {
+    "id": "disabled",
+    "code": "<TimePicker disabled label=\"Abre\" value=\"09:30\" onChange={ignore} />"
+   }
+  ]
+ },
  "card-selection": {
   "anatomia": [
    {
@@ -11308,93 +11591,6 @@
    {
     "id": "disabled",
     "code": "<DatePicker disabled label=\"Fecha de ingreso\" value={TODAY} onChange={ignore} />"
-   }
-  ]
- },
- "time-picker": {
-  "anatomia": [
-   {
-    "id": "pieza",
-    "lead": "Un campo que abre la lista de horas en una hoja. La etiqueta va en la misma pieza.",
-    "parts": [
-     {
-      "mark": "La etiqueta: también es el título de la hoja.",
-      "at": "Abre"
-     },
-     {
-      "mark": "La hora elegida. No se teclea: tocar el campo abre la lista, ya situada en ella.",
-      "at": "css:[role=combobox]"
-     },
-     {
-      "mark": "La flecha dice que se abre una lista.",
-      "at": "css:[role=combobox] svg"
-     },
-     {
-      "mark": "La ayuda o, si hay, el error en su lugar.",
-      "at": "Cada 30 minutos."
-     }
-    ]
-   }
-  ],
-  "tamanos": [
-   {
-    "id": "default",
-    "note": "44 de alto, a todo el ancho. En Android, 48"
-   },
-   {
-    "id": "sm",
-    "skip": "En la app hay un solo tamaño: más bajo no se acierta con el dedo."
-   }
-  ],
-  "tipos": [
-   {
-    "id": "half",
-    "note": "Lo normal en un horario. La lista se abre en una hoja, ya en la hora elegida.",
-    "code": "<TimePicker label=\"Abre\" value=\"09:00\" onChange={ignore} />"
-   },
-   {
-    "id": "quarter",
-    "code": "<TimePicker step={15} label=\"Empieza el turno\" description=\"Cada 15 minutos\" value=\"09:15\" onChange={ignore} />"
-   },
-   {
-    "id": "bounds",
-    "code": "<TimePicker min=\"08:00\" max=\"12:00\" label=\"Cita de la mañana\" description=\"De 8:00 a. m. a 12:00 p. m.\" value=\"08:00\" onChange={ignore} />"
-   },
-   {
-    "id": "taken",
-    "note": "En la lista salen apagadas, con el porqué debajo de la hora.",
-    "code": "<TimePicker label=\"Hora de la cita\" description=\"Las ocupadas no se pueden elegir.\" isTimeDisabled={(hour) => (TAKEN_HOURS.includes(hour) ? \"Ya tiene cita\" : false)} value=\"09:30\" onChange={ignore} />"
-   }
-  ],
-  "casos": [
-   {
-    "id": "basic",
-    "note": "La etiqueta, la ayuda y el error van en la misma pieza.",
-    "code": "function OpeningTime() {\n  const [open, setOpen] = React.useState<string | null>(\"09:30\");\n  return <TimePicker label=\"Abre\" value={open} onChange={setOpen} />;\n}"
-   },
-   {
-    "id": "taken",
-    "note": "Abre la lista: las 9:00 y las 10:30 están apagadas y dicen por qué.",
-    "code": "function FreeTime() {\n  const [time, setTime] = React.useState<string | null>(null);\n  return (\n    <TimePicker\n      label=\"Hora de la cita\"\n      min=\"08:00\"\n      max=\"12:00\"\n      isTimeDisabled={(hour) => (TAKEN_HOURS.includes(hour) ? \"Ya tiene cita\" : false)}\n      value={time}\n      onChange={setTime}\n    />\n  );\n}"
-   }
-  ],
-  "estados": [
-   {
-    "id": "filled",
-    "code": "<TimePicker label=\"Abre\" value=\"09:30\" onChange={ignore} />"
-   },
-   {
-    "id": "empty",
-    "code": "<TimePicker label=\"Abre\" value={null} onChange={ignore} />"
-   },
-   {
-    "id": "error",
-    "note": "Borde de error y el mensaje debajo.",
-    "code": "<TimePicker label=\"Cierra\" error=\"Elige una hora después de la de abrir.\" value=\"08:00\" onChange={ignore} />"
-   },
-   {
-    "id": "disabled",
-    "code": "<TimePicker disabled label=\"Abre\" value=\"09:30\" onChange={ignore} />"
    }
   ]
  },
@@ -12842,92 +13038,6 @@
    {
     "id": "skeleton-ready",
     "code": "<View><ClientRow /><ClientRow /><ClientRow /></View>"
-   }
-  ]
- },
- "switch": {
-  "anatomia": [
-   {
-    "id": "pieza",
-    "lead": "El interruptor del teléfono con el color de la marca; la etiqueta nombra el ajuste.",
-    "parts": [
-     {
-      "mark": "La pista: del color de la marca encendida, gris apagada.",
-      "at": "css:div:has(> [role=switch]) > div"
-     },
-     {
-      "mark": "El tirador: se desliza solo, con el movimiento del sistema.",
-      "at": "css:div:has(> [role=switch]) > div:nth-of-type(2)"
-     },
-     {
-      "mark": "label: el nombre de lo que se enciende, no «Sí/No». Tocarlo también lo cambia.",
-      "at": "Agenda en línea"
-     },
-     {
-      "mark": "La descripción (opcional), debajo de la etiqueta.",
-      "at": "Tus clientes reservan sin llamarte."
-     }
-    ]
-   }
-  ],
-  "tamanos": [
-   {
-    "id": "sm",
-    "skip": "En la app el interruptor es el del sistema y tiene un solo tamaño."
-   },
-   {
-    "id": "default",
-    "hug": true,
-    "note": "Lo que mide lo pone el teléfono"
-   }
-  ],
-  "tipos": [
-   {
-    "id": "inline",
-    "note": "El nombre a la izquierda y el interruptor al final.",
-    "code": "<Switch label=\"Agenda en línea\" checked onCheckedChange={noop} />"
-   },
-   {
-    "id": "row",
-    "note": "En Configuración: el nombre, su ayuda y el interruptor al final.",
-    "code": "<SettingsBlock title=\"Mensajes\"><SettingsSwitch label=\"Recordatorio\" hint=\"24 horas antes de la cita\" checked onCheckedChange={noop} /></SettingsBlock>"
-   },
-   {
-    "id": "table",
-    "label": "En una lista",
-    "note": "Sin label, con accessibilityLabel que dice de qué fila es.",
-    "code": "<ListSection><ListItem title=\"Corte clásico\" description=\"45 min · US$ 25\" actions={<Switch accessibilityLabel=\"Activar Corte clásico\" checked onCheckedChange={noop} />} /></ListSection>"
-   }
-  ],
-  "casos": [
-   {
-    "id": "labelled",
-    "note": "Tocar el texto también cambia el interruptor.",
-    "code": "function OnlineSwitch() {\n  const [isOnline, setIsOnline] = React.useState(true);\n  return <Switch label=\"Agenda en línea\" description=\"Tus clientes reservan sin llamarte.\" checked={isOnline} onCheckedChange={setIsOnline} />;\n}"
-   },
-   {
-    "id": "settings",
-    "note": "Nombre, ayuda e interruptor al final. La fila entera se toca.",
-    "code": "function PreferenceList() {\n  const [reminder, setReminder] = React.useState(true);\n  const [promos, setPromos] = React.useState(false);\n  return (\n    <SettingsBlock title=\"Mensajes\">\n      <SettingsSwitch label=\"Recordatorio de cita\" hint=\"24 horas antes, por SMS\" checked={reminder} onCheckedChange={setReminder} />\n      <SettingsSwitch label=\"Promociones\" hint=\"Como mucho una al mes\" checked={promos} onCheckedChange={setPromos} />\n    </SettingsBlock>\n  );\n}"
-   },
-   {
-    "id": "compact",
-    "skip": "En la app el interruptor es el del sistema y tiene un solo tamaño."
-   }
-  ],
-  "estados": [
-   {
-    "id": "off",
-    "code": "<Switch label=\"Agenda en línea\" checked={false} onCheckedChange={noop} />"
-   },
-   {
-    "id": "on",
-    "note": "Con el color de la marca: está funcionando.",
-    "code": "<Switch label=\"Agenda en línea\" checked onCheckedChange={noop} />"
-   },
-   {
-    "id": "disabled",
-    "code": "<Switch label=\"Agenda en línea\" checked={false} disabled onCheckedChange={noop} />"
    }
   ]
  },

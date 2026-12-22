@@ -2,9 +2,10 @@ import type * as React from "react";
 
 /**
  * Las secciones de la ficha que enseñan la pieza. Un ejemplo sin sección propia va en «casos». «anatomia» es una
- * sola escena, `pieza`, con sus `parts`. «ejemplos» son los de «Código»: enteros, para copiar.
+ * sola escena, `pieza`, con sus `parts`. «ejemplos» son los de «Código»: enteros, para copiar. «datos» son las
+ * recetas de «Con datos reales».
  */
-export type SceneSection = "tipos" | "casos" | "estados" | "tamanos" | "anatomia" | "ejemplos";
+export type SceneSection = "tipos" | "casos" | "estados" | "tamanos" | "anatomia" | "ejemplos" | "datos";
 
 /** Una parte numerada de la anatomía. */
 export interface ScenePart {
@@ -32,6 +33,10 @@ interface LiveScene {
   lead?: string;
   /** Solo en «anatomia». */
   parts?: readonly ScenePart[];
+  /** Solo en «datos»: en qué fijarse. */
+  points?: readonly string[];
+  /** Solo en «datos»: el componente cuyo código se copia, sin el marco de la receta. */
+  source?: (props: never) => React.ReactElement;
 }
 
 /** Lo que en la app no existe (pasar por encima, el foco del teclado): se dice por qué y la ficha no lo enseña. */

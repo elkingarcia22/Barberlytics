@@ -4,10 +4,10 @@ import { codeExamples, entrySamples } from "../components/entryCases";
 import { FitOverflow } from "../components/FitToBox";
 import { CasesGrid, SizesRuler, StatesCycler, VariantsGallery } from "../components/EntryVisuals";
 import { findEntry } from "../registry";
-import type { DocEntry, DocVisual, DocVisualItem } from "../registry/types";
+import type { DocEntry, DocRecipe, DocVisual, DocVisualItem } from "../registry/types";
 import { NativeScene } from "./NativeScene";
 import { NativeAnatomy } from "./NativeAnatomy";
-import { nativeAnatomy, nativeSceneItems, type NativeSceneItem, type NativeSceneSection } from "./nativeScenes";
+import { NATIVE_SCENES, nativeAnatomy, nativeSceneItems, type NativeSceneItem, type NativeSampleSection, type NativeSceneInfo } from "./nativeScenes";
 
 type Layout = NonNullable<DocVisual["variants"]>["layout"];
 
@@ -25,17 +25,41 @@ export function nativeExamples(entry: DocEntry, piece: string): React.ReactNode 
 }
 
 /**
+ * «Con datos reales» con la pieza de la app: la misma tarjeta, con su código y en qué fijarse. La que la app no tiene se
+ * queda con la de la web, y al final van las que solo existen en la app (subir fotos, que en la web es de `upload-zone`).
+ */
+export function nativeRecipes(entry: DocEntry, piece: string): readonly DocRecipe[] {
+  const web = entry.recipes ?? [];
+  const scenes = (NATIVE_SCENES[piece]?.datos ?? []).filter((scene) => !scene.skip);
+  const toRecipe = (scene: NativeSceneInfo): DocRecipe => {
+    const source = web.find((recipe) => recipe.id === scene.id);
+    const title = scene.label ?? source?.title ?? scene.id;
+    return {
+      id: scene.id,
+      title,
+      description: scene.note ?? source?.description,
+      points: scene.points ?? [],
+      code: scene.code ?? "",
+      render: () => <FitOverflow><NativeScene piece={piece} scene={`datos.${scene.id}`} title={`${entry.name}: ${title}`} /></FitOverflow>,
+    };
+  };
+  const inApp = new Map(scenes.map((scene) => [scene.id, toRecipe(scene)]));
+  const extra = piece === entry.id ? [...inApp.values()].filter(({ id }) => !web.some((recipe) => recipe.id === id)) : [];
+  return [...web.map((recipe) => inApp.get(recipe.id) ?? recipe), ...extra];
+}
+
+/**
  * Tipos, Anatomía, Tamaños, Casos y Estados con las muestras de la app, en las mismas tarjetas de la web. Solo trae las secciones
  * que la app tiene; las demás se quedan como están.
  */
-export function nativeSections(piece: string): Partial<Record<NativeSceneSection, React.ReactNode>> {
+export function nativeSections(piece: string): Partial<Record<NativeSampleSection, React.ReactNode>> {
   const entry = findEntry(piece);
   if (!entry) return {};
   const samples = entrySamples(entry);
-  const itemsOf = (section: NativeSceneSection) =>
+  const itemsOf = (section: NativeSampleSection) =>
     nativeSceneItems(piece, section, samples[section])?.map((item) => ({ ...item, render: () => <NativeScene piece={piece} scene={item.scene} hug={item.hug} title={`${entry.name}: ${item.label}`} /> }));
   /** Un solo marco para toda la sección: al elegir otra, cambia de escena sin recargar. */
-  const stageOf = (section: NativeSceneSection) => (item: DocVisualItem) => <NativeScene piece={piece} scene={`${section}.${item.id}`} title={`${entry.name} en la app`} />;
+  const stageOf = (section: NativeSampleSection) => (item: DocVisualItem) => <NativeScene piece={piece} scene={`${section}.${item.id}`} title={`${entry.name} en la app`} />;
 
   const tipos = itemsOf("tipos");
   const casos = itemsOf("casos");

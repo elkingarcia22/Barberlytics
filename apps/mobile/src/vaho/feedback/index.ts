@@ -4,6 +4,7 @@ export { Progress } from "./Progress";
 export { Skeleton, SkeletonRow, type SkeletonProps } from "./Skeleton";
 export { ThemaToaster } from "./ThemaToaster";
 export { toast } from "./toast";
+export { toastError } from "./toastError";
 export { AttentionAction, AttentionStrip, type AttentionActionProps, type AttentionStripProps } from "./AttentionStrip";
 export { AttentionCenter, type AttentionCenterProps } from "./AttentionCenter";
 export type { AttentionCase, AttentionCaseAction, AttentionTopic } from "./attentionStore";

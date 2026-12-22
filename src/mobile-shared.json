@@ -16,6 +16,7 @@
     "features/access/access.ts",
     "icons/stroke.ts",
     "lib/haptics/haptics.ts",
+    "lib/api/errors.ts",
     "features/access/mobileTabs.ts",
     "docs/mobile/nativeImplementations.ts",
     "components/forms/phoneCountries.ts",

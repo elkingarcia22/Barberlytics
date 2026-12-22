@@ -1,7 +1,10 @@
 import type { DocVisualItem } from "../registry/types";
 import manifest from "./nativeScenes.json";
 
-export type NativeSceneSection = "tipos" | "casos" | "estados" | "tamanos" | "anatomia" | "ejemplos";
+export type NativeSceneSection = "tipos" | "casos" | "estados" | "tamanos" | "anatomia" | "ejemplos" | "datos";
+
+/** Las secciones que se pintan como muestras. Las recetas («datos») llevan su propia tarjeta. */
+export type NativeSampleSection = Exclude<NativeSceneSection, "datos">;
 
 /** Una parte de la anatomía: qué dice la lista y dónde está en la pieza (`locatePartIn`). */
 export interface NativeScenePart {
@@ -20,6 +23,8 @@ export interface NativeSceneInfo {
   /** La entradilla de la sección, cuando la de la web ya no es cierta en la app. */
   lead?: string;
   parts?: readonly NativeScenePart[];
+  /** En las recetas de «Con datos reales», en qué fijarse. */
+  points?: readonly string[];
   /** Por qué en la app no existe. */
   skip?: string;
 }

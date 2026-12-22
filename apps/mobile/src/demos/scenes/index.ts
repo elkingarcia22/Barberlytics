@@ -6,6 +6,7 @@ import { DATA_SCENES } from "./data";
 import { FEEDBACK_SCENES } from "./feedback";
 import { FORMS_SCENES } from "./forms";
 import { LAYOUT_SCENES } from "./layout";
+import { RECIPE_SCENES } from "./recipes";
 import { SELECTION_SCENES } from "./selection";
 import { BLOCKS_EXAMPLES } from "./blocks.examples";
 import { DATA_EXAMPLES } from "./data.examples";
@@ -26,7 +27,7 @@ import type { PieceScenes, Scene, SceneSection } from "./types";
 import { UI_SCENES } from "./ui";
 import { UTILITY_SCENES } from "./utility";
 
-/** Las secciones de una pieza se reparten en archivos: sus muestras, su anatomía con sus tamaños (`.parts`) y los ejemplos de «Código» (`.examples`). */
+/** Las secciones de una pieza se reparten en archivos: sus muestras, su anatomía con sus tamaños (`.parts`) y los ejemplos de «Código» (`.examples`). Las recetas de «Con datos reales» van juntas en `recipes`. */
 function merge(families: readonly Readonly<Record<string, PieceScenes>>[]): Readonly<Record<string, PieceScenes>> {
   return families.reduce<Record<string, PieceScenes>>((all, family) => Object.entries(family).reduce((next, [id, sections]) => ({ ...next, [id]: { ...next[id], ...sections } }), all), {});
 }
@@ -59,6 +60,7 @@ export const SCENES = merge([
   DATA_EXAMPLES,
   LAYOUT_EXAMPLES,
   BLOCKS_EXAMPLES,
+  RECIPE_SCENES,
 ]);
 
 /** «tipos.cifra» de una pieza; `undefined` si no hay o en la app no existe. */

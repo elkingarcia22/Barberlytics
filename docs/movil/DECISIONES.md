@@ -43,7 +43,7 @@ abierto con un valor por defecto**. Todo se puede cambiar; nada de esto ha llega
 ## Lo que necesita un teléfono (queda para el final)
 
 - La prueba de la hoja en iOS y Android (alturas, teclado, pie fijo).
-- Si `react-native-keyboard-controller` funciona en Expo Go o hace falta un *development build*.
+- Confirmar en el teléfono que `react-native-keyboard-controller` corre en Expo Go, como dice la referencia del SDK 58 (ver «Pantallas de módulo y teclado»).
 - La letra grande de Android 14 (escala no lineal) y el corte de los controles segmentados en un iPhone SE.
 - Fresha, Booksy y Square: no los pude mirar sin teléfono; ninguna decisión se apoya en ellos.
 
@@ -103,3 +103,8 @@ abierto con un valor por defecto**. Todo se puede cambiar; nada de esto ha llega
 | Decisión | Por qué | Revisar |
 | --- | --- | --- |
 | Una regla global en `globals.css`: por debajo de 1024 px todo campo mide al menos 16 px | Son unos 100 campos (buscadores, comandos, grupos); uno por uno se escapaba alguno y Safari hace zoom | — |
+| La etiqueta visible se oculta al lector; el nombre («Correo, obligatorio») y el error van en el control | Así se oye una vez y en orden: nombre, valor, error | — |
+| `FormFocusScope` ordena los campos de texto por montaje: retorno «Siguiente» y en el último `done` | El teclado no baja entre campos (`submitBehavior="submit"`) | Si un formulario monta campos tarde, el orden puede fallar: medir |
+| Al enviar con errores, foco al primero y un anuncio («Faltan corregir 2 campos. Nombre: …») | Un solo anuncio en vez de uno por campo, que se pisan | — |
+| Textarea fuera del orden de «Siguiente»: su retorno es salto de línea | Como en iOS Notas; para salir, se toca el siguiente campo o el pie | — |
+| Letra de los campos 17 (el cuerpo de iOS), no 16 | En la app el cuerpo ya es 17; el 16 es la regla de Safari para la web | — |

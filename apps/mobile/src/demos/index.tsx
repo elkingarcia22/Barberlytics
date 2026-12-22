@@ -8,6 +8,7 @@ import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
 import { Accordion, Avatar, Badge, Card, Chip, Collapsible, IconTile, ProgressRing, SectionHeader, Separator, StatusBadge, Tag, type BadgeVariant } from "~/vaho/data-display";
 import { ModuleScreen, ThemaTabs } from "~/vaho/navigation";
 import { SegmentedControl } from "~/vaho/selection";
+import { FORM_DEMOS } from "./forms";
 import { Alert, EmptyState, Progress, Skeleton, SkeletonRow, toast } from "~/vaho/feedback";
 
 /** Las demos de la app de piezas, por id de ficha. La doc las incrusta en la pestaña Móvil. */
@@ -507,4 +508,5 @@ export const DEMOS: Readonly<Record<string, { title: string; Demo: () => React.R
   "module-shell": { title: "Clientes", Demo: ModuleScreenDemo, fullScreen: true },
   "page-header": { title: "Nómina", Demo: ForbiddenDemo, fullScreen: true },
   "keyboard-footer": { title: "Pie con teclado", Demo: KeyboardFooterDemo, fullScreen: true },
+  ...FORM_DEMOS,
 };

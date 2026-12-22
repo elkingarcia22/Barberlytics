@@ -113,3 +113,31 @@ Lo que cada lote propone cambiar en la matriz y lo que queda por decidir. El det
   - A 375 px: TabsNav con `px-8` fijo y sin scroll; ThemaProductHeader sin versión estrecha ni `truncate`; tarjeta destacada de TemplateCatalogDrawer con escena de 188 px y dos botones en fila.
   - `ConfirmDialog` dice «Confirmar» por defecto; Apple pide el verbo de lo que pasa. Etiquetas de 10–12 px.
 - App: a `confirm.ts` le faltan las dos excepciones de la ola A (`confirmationText` y tres salidas con una destructiva).
+
+## lote13 (formularios y selección)
+- `settings`: quitar `variant` y `layout` en la app; en el teléfono hay un solo molde.
+- `single-select`: sumar `meta` a las opciones de la app (hoy una cifra va en `detail` y manda incluso tres opciones a pantalla).
+- `multi-select`: portar `onCreate` y subir arriba lo elegido, como Polaris.
+- `searchable-select`: faltan `keywords` y la búsqueda en servidor en la app.
+- `phone-input`: la web deja `autoComplete` encendido; la ola C lo apagó en la plataforma.
+- `input-otp`: la web también a un solo `input` con celdas pintadas (web.dev); el lector oye un campo, no seis.
+- `filter-panel`: en la web chica, «Ver N» con `resultCount` en vez de «Listo».
+- Fallos de la web: ✕ de chips en FilterBar y MultiSelect a 16 px; botones de NumberField `inline` a 32 (24 en `sm`); estrellas de Rating a 20 (mitades a 10); filas `card` de SettingsRow a 40. Búsquedas a 14 px que hacen zoom en iOS (SingleSelect, MultiSelect, SearchableSelect, NumberField). Los selects siguen en popover bajo 1024 px. El ✕ del chip de MultiSelect es un `div role="button"` sin nombre dentro de otro botón. `CardTitle` de FormSection no es encabezado. InputOtp se lee como seis campos y no tiene error. «Filtros 2» sin «puestos». «Remover filtro» (el glosario dice «Quitar»), «...» en vez de «…», «Limpiar» en la web frente a «Borrar» en la app.
+
+## lote14 (marco y menús)
+- `company-menu`: a «solo web», sin ola; sin uso, la cuenta hace su trabajo.
+- `agent-view` y `header`: retirarlas de la web (maqueta sin uso; la sustituye `ChatScreen`).
+- `app-sidebar`: «Más» abre este mismo cajón; debe abrir una lista en hoja, como la app.
+- `admin-shell` / `app-header`: en pantalla chica «Menú» y «Más» abren lo mismo; quitar «Menú».
+- `account-menu`: dos entradas en la app, la foto de la cabecera y «Más».
+- `glass-icon`: el `EmptyState` nativo debería usar GlassIcon.
+- Fallos de la web: toques bajo 44 (chip de AccountMenu 40, iconos de AppHeader 32, botones de AgentView 40, filas del menú lateral ~36). `ThemaIcon` sin `label` se lee «<name> icon». Textos fuera de `useT` en AgentView, CompanyMenu y AppHeader. El cajón del menú lateral no cierra con Escape, no atrapa el foco ni lleva `aria-modal`. Placeholder de AgentView «¿Cuéntame como te puedo ayudar?». Popover de avisos de 340 px a 375.
+
+## lote15 (marco y paneles)
+- `process-center`: bajo 640 px el botón no existe (`max-sm:hidden`) y entre 640 y 1024 abre popover; la ola I pide hoja.
+- `resizable`: `WEB_COMPACTA` = «La pantalla pasa a lista y detalle; el grupo no se monta bajo 1024 px».
+- `sidebar-icon-rail`: hoy la web chica abre el menú completo en cajón de 240 px; `ThemaMobileTabBar` solo existe en la doc.
+- `workspace-menu`: en la web chica sigue el desplegable con submenús; no cabe a 375 (240 + 280).
+- `panel-card`: esfuerzo de M a S (fondo plano al 10 %).
+- `nav-row`: a la nativa le falta `icon`; `NavRowLink` es el `action` de `SectionHeader` en la app.
+- Fallos de la web: toques bajo 44 (ProcessCenter 32, NavRowLink ~20, asa de Resizable 8, rail 28). `aria-label="Workspace"` y textos de EmptyGalleryState sin `t()` e impersonales. Título de PanelQuestion sin encabezado; PanelSubpage no anuncia el título; el tono de PanelCard solo es color; el `aria-live` de ProcessCenter habla en cada cambio. `PageShell` con `transition-all` y 24 px de relleno fijo.

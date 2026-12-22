@@ -10,6 +10,8 @@ import { Field } from "~/vaho/forms";
 import { RadioGroup, Select, Switch } from "~/vaho/selection";
 import { ContextMenu, Menu, type MenuItem } from "~/vaho/overlays";
 import { SearchField, useAnnounceCount } from "~/vaho/search";
+import { Sortable } from "~/vaho/sortable";
+import { Button } from "~/vaho/primitives";
 import { Text } from "~/vaho/typography";
 import type { DemoEntry } from "./forms";
 
@@ -285,6 +287,51 @@ function SearchFieldDemo() {
   );
 }
 
+const TEAM = ["Daniela Osorio", "Julián Restrepo", "Camilo Henao", "Santiago Ríos", "Tomás Pérez", "Esteban Lara"];
+const SAVE_DELAY_MS = 400;
+
+/** El orden del equipo en la reserva: se cambia de vez en cuando, por eso va tras «Editar orden». */
+function SortableDemo() {
+  const [team, setTeam] = React.useState<readonly string[]>(TEAM);
+  const [editing, setEditing] = React.useState(false);
+  const [failNext, setFailNext] = React.useState(false);
+  const save = (next: string[]) => {
+    const previous = team;
+    setTeam(next);
+    return new Promise<void>((resolve, reject) =>
+      setTimeout(() => {
+        if (failNext) {
+          setTeam(previous);
+          reject(new Error("demo"));
+        } else resolve();
+      }, SAVE_DELAY_MS),
+    );
+  };
+  return (
+    <View className="gap-section">
+      <View className="flex-row items-center justify-between">
+        <Text tone="muted" size="sm">
+          Así salen en la reserva en línea.
+        </Text>
+        <Button variant={editing ? "default" : "outline"} size="sm" onPress={() => setEditing((e) => !e)}>
+          {editing ? "Listo" : "Editar orden"}
+        </Button>
+      </View>
+      <View className="overflow-hidden rounded-2xl border border-border/60">
+        <Sortable
+          items={team}
+          getId={(name) => name}
+          getLabel={(name) => name}
+          editing={editing}
+          onReorder={save}
+          renderItem={(name) => <ListItem leading={<Avatar name={name} size="md" />} title={name} description={`Puesto ${team.indexOf(name) + 1}`} />}
+        />
+      </View>
+      <Switch label="Que el próximo guardado falle" checked={failNext} onCheckedChange={setFailNext} />
+    </View>
+  );
+}
+
 export const LIST_DEMOS: Readonly<Record<string, DemoEntry>> = {
   "list-item": { title: "ListItem", Demo: ListItemDemo },
   "nav-row": { title: "NavRow", Demo: ListItemDemo },
@@ -297,6 +344,7 @@ export const LIST_DEMOS: Readonly<Record<string, DemoEntry>> = {
   "filter-panel": { title: "Clientes", Demo: DataListDemo, fullScreen: true },
   "filter-bar": { title: "Clientes", Demo: DataListDemo, fullScreen: true },
   "filter-tiles": { title: "Clientes", Demo: DataListDemo, fullScreen: true },
+  sortable: { title: "Orden del equipo", Demo: SortableDemo },
   "data-list-block": { title: "Clientes", Demo: DataListDemo, fullScreen: true },
   "pull-to-refresh": { title: "Clientes", Demo: DataListDemo, fullScreen: true },
   "pagination-shell": { title: "Clientes", Demo: DataListDemo, fullScreen: true },

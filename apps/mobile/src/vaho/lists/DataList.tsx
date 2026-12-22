@@ -1,7 +1,7 @@
 import { FlashList } from "@shopify/flash-list";
 import { Stack } from "expo-router";
 import * as React from "react";
-import { Platform, RefreshControl, View } from "react-native";
+import { AccessibilityInfo, Platform, RefreshControl, View } from "react-native";
 
 import { Button } from "~/vaho/primitives";
 import { EmptyState, SkeletonRow } from "~/vaho/feedback";
@@ -156,6 +156,10 @@ export function DataList<T>({
   // En la cabecera cabe poco entre «Todos» y «Listo»: «2 seleccionados». El lector oye el sustantivo.
   const countLabel = `${selected.size} ${selected.size === 1 ? "seleccionado" : "seleccionados"}`;
   const countSpoken = `${selected.size} ${selected.size === 1 ? noun : nounPlural} ${selected.size === 1 ? "seleccionado" : "seleccionados"}`;
+  // El número marcado va en el título (el `rail-selection-chip` de la web); el lector lo oye al cambiar.
+  React.useEffect(() => {
+    if (selecting && selected.size > 0) AccessibilityInfo.announceForAccessibility(countSpoken);
+  }, [selecting, selected.size, countSpoken]);
 
   // La búsqueda va en la cabecera del sistema (UISearchController / la barra de Android). En la web
   // de Expo no existe: un campo encima de la lista.

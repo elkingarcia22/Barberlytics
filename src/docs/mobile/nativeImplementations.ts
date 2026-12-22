@@ -569,4 +569,18 @@ export const NATIVE_IMPLEMENTATIONS: Readonly<Record<string, NativeImplementatio
     demo: true,
     notes: "Chips de una sola elección con su cifra, en fila con scroll. La primera quita el filtro. Sin acciones ni pista: van al «⋯» y al resumen de la lista.",
   },
+  "rail-selection-chip": {
+    importPath: 'import { DataList } from "~/vaho/lists"',
+    sourcePath: "apps/mobile/src/vaho/lists/DataList.tsx",
+    status: "beta",
+    demo: true,
+    notes: "No es una pieza: en modo selección el título dice «2 seleccionados» y el lector oye «2 clientes seleccionados» al cambiar. «Listo» sale de la selección.",
+  },
+  sortable: {
+    importPath: 'import { Sortable } from "~/vaho/sortable"',
+    sourcePath: "apps/mobile/src/vaho/sortable/Sortable.tsx",
+    status: "beta",
+    demo: true,
+    notes: "Con «Editar orden» aparecen asas y se arrastra desde ellas; vibra al levantar y al cruzar cada fila. El lector tiene «Subir» y «Bajar». Si guardar falla, vuelve al orden de antes con aviso. Para listas cortas, con filas del mismo alto.",
+  },
 };

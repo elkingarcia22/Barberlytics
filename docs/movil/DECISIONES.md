@@ -168,6 +168,9 @@ abierto con un valor por defecto**. Todo se puede cambiar; nada de esto ha llega
 - **Trampa: el React Compiler (Expo 58) recuerda lo que se lee de un almacén del módulo.** Un hook que
   devuelve `mapa.get(id)` aparte de `useSyncExternalStore` se queda con el primer valor. La foto del
   almacén debe ser el dato mismo.
+- **Reordenar va tras «Editar orden»**, con asas, nunca con pulsación larga en la lista normal (ya es menú
+  contextual o selección). Sin librería: Gesture Handler 3 + Reanimated bastan para listas de menos de
+  30, con filas del mismo alto y sin desplazamiento al arrastrar cerca del borde.
 
 ## Preguntas abiertas de las olas E a J (para revisar)
 

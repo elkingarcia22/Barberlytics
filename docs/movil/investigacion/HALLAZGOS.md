@@ -175,3 +175,11 @@ Lo que cada lote propone cambiar en la matriz y lo que queda por decidir. El det
 - **Arreglado (2026-12-22):** `RowActionsMenu.tsx` llamaba a `useT()` después de dos `return`; al pasar una fila de una acción a dos, React rompía por el orden de los hooks.
 - Fallos de la web: disparador de Accordion ~40 px; `SelectItem` 36; Badge con `h-5` fijo que corta el texto al agrandar la letra. `Alert` siempre con `role="alert"` (anuncia como nuevo lo que ya estaba) y la acción no baja bajo 640 px. `AvatarImage` no exige `alt`. En pantalla chica el título de `PageHeader` desaparece al bajar y nadie lo recoge.
 - Fallos de la app: `SelectionScreen` solo enfoca la búsqueda con `searchable` y no tiene carga, error ni sin conexión; `SwipeRow` no cierra la fila abierta anterior; `Avatar` usa `Image` de RN, no `expo-image`; en la vista web de Expo `confirm()` cae en `window.confirm` («Aceptar»).
+
+## lote24 (toggles, tooltip y subida de archivos)
+- `toggle-group`: sumar `chip` a sus dependencias; en la app `multiple` se pinta con `Chip` y en la web chica como segmentado (desajuste).
+- `attachment-list`: esfuerzo de M a S.
+- `import-csv-panel`: en la web chica la vista previa debe ser tarjetas por fila; hoy la tabla se sale a 375 px.
+- `upload-zone`: bajo 1024 px decir «Toca para elegir», sin hablar de arrastrar.
+- `tooltip`: revisar sus 29 usos; lo que no repita el nombre del icono debe ir escrito, porque Radix no abre el tooltip al tocar.
+- Fallos de la web: el `::after` de 44 no cubre `toggle-group-item` (ítems de 28 px en `FollowUpMomentDetail`); equis de `FilePreview` (16 y 28), `FileUpload` (20) y `UploadZone` (12) sin `data-slot`. Textos en inglés: `FileUpload` («Choose file», «Add more», «Invalid file selection»), `UploadZone` («Drag and drop files here or click to browse», «Drop files here...»), `UploadProgress` («Upload progress», «An error occurred»), tipo crudo en `FilePreview`; `ImportCsvPanel` no pasa `idleText` y sus textos van fuera de `useT` con Mayúsculas En Cada Palabra. `FileUpload` con `label` sin ligar al botón; `UploadProgress` sin `aria-live`; `ActionTile` junta título y pista en el nombre.

@@ -7,7 +7,7 @@ import { RuleStrips } from "./como-usar/RuleStrips";
 import { RulesHero } from "./como-usar/RulesHero";
 import { RULES_TEXT } from "./como-usar/rules";
 import { ZoneLanes } from "./como-usar/ZoneLanes";
-import { GuideNext, GuidePart } from "./trabajo/GuidePart";
+import { GuideMobilePart, GuideNext, GuidePart } from "./trabajo/GuidePart";
 
 /**
  * «Cómo usar el sistema», la primera página que abre alguien nuevo (persona o IA). No sigue el molde
@@ -47,6 +47,8 @@ export function ComoUsarPage() {
       <GuidePart id="antes" n="04 — Antes de entregar" title="Seis preguntas" lead="Las reglas vueltas pregunta: si las seis dicen que sí, a main.">
         <ReadyChecklist />
       </GuidePart>
+
+      <GuideMobilePart n="05" />
 
       <GuideNext
         links={[

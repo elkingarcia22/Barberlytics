@@ -1,15 +1,18 @@
 import * as React from "react";
 import { ClipperIcon } from "@/components/ai-interaction";
 import { Clock } from "@/icons/glyphs/Clock";
-import { CornerDownLeft } from "@/icons/glyphs/CornerDownLeft";
 import { FileText } from "@/icons/glyphs/FileText";
 import { ListTree } from "@/icons/glyphs/ListTree";
 import { Search } from "@/icons/glyphs/Search";
-import { Zap } from "@/icons/glyphs/Zap";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n";
+import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandShortcut } from "@/components/ui/command";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandList } from "@/components/ui/command";
+import { EngineExamples, EngineResults } from "./EngineResults";
+import type { SearchEngine } from "./searchEngine";
+import { ActionRow, AskTile, SearchRow, Tile } from "./SearchRows";
+import { useSearchEngine } from "./useSearchEngine";
 import { readSearchActions, type SearchActionItem } from "./searchActions";
 import { pushRecent, readRecents, type SearchRecent } from "./searchRecents";
 
@@ -39,9 +42,19 @@ export interface SearchNavigateItem {
 
 export type SearchScope = "all" | "actions" | "navigate" | "objects" | "ask";
 
+interface ScopeOption {
+  id: string;
+  label: string;
+}
+
 export interface GlobalSearchProps {
   objects?: readonly SearchObjectItem[];
   navigate?: readonly SearchNavigateItem[];
+  /**
+   * Un buscador propio en vez de filtrar `objects` y `navigate` por palabras: entiende preguntas,
+   * trae la frase que responde y corrige lo mal escrito. Lo usa la documentación.
+   */
+  engine?: SearchEngine;
   /** Habilita preguntar al agente con lo escrito; sin esto, no hay grupo de preguntas. */
   onAsk?: (question: string) => void;
   /** Una línea que explica qué hará la pregunta y dónde responde. */
@@ -131,6 +144,7 @@ const MAX_HOME_ACTIONS = 4;
 export function GlobalSearch({
   objects = [],
   navigate = [],
+  engine,
   onAsk,
   askHint,
   askSuggestions = NO_SUGGESTIONS,
@@ -147,7 +161,7 @@ export function GlobalSearch({
   const searchLabel = placeholder ?? t("shell.search");
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
-  const [activeScope, setActiveScope] = React.useState<SearchScope>("all");
+  const [activeScope, setActiveScope] = React.useState<string>("all");
   // Lo que depende del momento de abrir: qué ofrece la pantalla que hay debajo
   // y qué se buscó la última vez. Se toma entonces, no mientras está cerrada.
   const [screenActions, setScreenActions] = React.useState<readonly SearchActionItem[]>(NO_ACTIONS);
@@ -176,6 +190,7 @@ export function GlobalSearch({
   }, [prepare]);
 
   const trimmed = query.trim();
+  const found = useSearchEngine(engine, open, trimmed);
   const canAsk = Boolean(onAsk) && trimmed.length > 0;
 
   const foundObjects = React.useMemo(
@@ -196,6 +211,10 @@ export function GlobalSearch({
   const recentRows = React.useMemo(
     () =>
       recents.flatMap((recent) => {
+        if (engine) {
+          const hit = found.isReady ? engine.find(recent.id) : undefined;
+          return hit ? [{ key: `hit-${hit.id}`, title: hit.title, secondary: hit.path?.join(" › "), label: [...(hit.path ?? []), hit.title].join(", "), action: hit.actionLabel ?? "Abrir", recent, onSelect: hit.onSelect }] : [];
+        }
         if (recent.kind === "object") {
           const item = objects.find((candidate) => candidate.id === recent.id);
           return item ? [{ key: `object-${item.id}`, title: item.title, secondary: item.meta?.join(" · "), label: [item.title, ...(item.meta ?? [])].join(", "), action: item.actionLabel ?? "Abrir", recent, onSelect: item.onSelect }] : [];
@@ -205,7 +224,7 @@ export function GlobalSearch({
         const title = item.path[item.path.length - 1] ?? "";
         return [{ key: `navigate-${item.id}`, title, secondary: item.path.slice(0, -1).join(" › "), label: item.path.join(", "), action: item.actionLabel ?? "Navegar", recent, onSelect: item.onSelect }];
       }),
-    [recents, objects, navigate]
+    [recents, objects, navigate, engine, found.isReady]
   );
 
   const suggestions = onAsk ? askSuggestions.slice(0, MAX_SUGGESTIONS) : NO_SUGGESTIONS;
@@ -215,22 +234,22 @@ export function GlobalSearch({
    * sobre ella y lo último que se abrió. Si no hay nada de eso —la
    * documentación, una app sin acciones—, se queda el índice de siempre.
    */
-  const isHome = trimmed.length === 0 && (allActions.length > 0 || suggestions.length > 0 || recentRows.length > 0);
+  const isHome = trimmed.length === 0 && (Boolean(engine) || allActions.length > 0 || suggestions.length > 0 || recentRows.length > 0);
 
-  const scopes = React.useMemo<readonly SearchScope[]>(() => {
-    const available: SearchScope[] = ["all"];
-    if (allActions.length) available.push("actions");
-    if (navigate.length) available.push("navigate");
-    if (objects.length) available.push("objects");
-    if (onAsk) available.push("ask");
-    return available;
-  }, [allActions.length, navigate.length, objects.length, onAsk]);
+  const scopes = React.useMemo<readonly ScopeOption[]>(() => {
+    const option = (id: SearchScope): ScopeOption => ({ id, label: SCOPE_LABELS[id] });
+    if (engine) return [option("all"), ...found.outcome.groups.map(({ id, label }) => ({ id, label }))];
+    return [option("all"), ...(allActions.length ? [option("actions")] : []), ...(navigate.length ? [option("navigate")] : []), ...(objects.length ? [option("objects")] : []), ...(onAsk ? [option("ask")] : [])];
+  }, [allActions.length, navigate.length, objects.length, onAsk, engine, found.outcome]);
+  // Al seguir escribiendo, el grupo elegido puede quedarse sin resultados: se vuelve a «Todo».
+  const currentScope = scopes.some((item) => item.id === activeScope) ? activeScope : "all";
 
-  const showAsk = canAsk && (activeScope === "all" || activeScope === "ask");
-  const showObjects = foundObjects.length > 0 && (activeScope === "all" || activeScope === "objects");
-  const showNavigate = foundNavigate.length > 0 && (activeScope === "all" || activeScope === "navigate");
-  const showActions = foundActions.length > 0 && (activeScope === "all" || activeScope === "actions");
-  const count = (showAsk ? 1 : 0) + (showActions ? foundActions.length : 0) + (showObjects ? foundObjects.length : 0) + (showNavigate ? foundNavigate.length : 0);
+  const showAsk = canAsk && (currentScope === "all" || currentScope === "ask");
+  const showObjects = !engine && foundObjects.length > 0 && (currentScope === "all" || currentScope === "objects");
+  const showNavigate = !engine && foundNavigate.length > 0 && (currentScope === "all" || currentScope === "navigate");
+  const showActions = foundActions.length > 0 && (currentScope === "all" || currentScope === "actions");
+  const engineCount = found.outcome.groups.filter((group) => currentScope === "all" || group.id === currentScope).reduce((sum, group) => sum + group.hits.length, 0);
+  const count = engine ? engineCount : (showAsk ? 1 : 0) + (showActions ? foundActions.length : 0) + (showObjects ? foundObjects.length : 0) + (showNavigate ? foundNavigate.length : 0);
 
   const openSearch = () => {
     prepare();
@@ -253,9 +272,9 @@ export function GlobalSearch({
   const onCommandKeyDown = (event: React.KeyboardEvent) => {
     if (event.key !== "Tab" || scopes.length < 2 || isHome) return;
     event.preventDefault();
-    const index = scopes.indexOf(activeScope);
+    const index = scopes.findIndex((item) => item.id === currentScope);
     const next = event.shiftKey ? index - 1 + scopes.length : index + 1;
-    setActiveScope(scopes[next % scopes.length]);
+    setActiveScope(scopes[next % scopes.length].id);
   };
 
   return (
@@ -278,14 +297,15 @@ export function GlobalSearch({
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
           showCloseButton={false}
-          className="top-[12%] w-[calc(100vw-2rem)] translate-y-0 gap-0 overflow-hidden rounded-2xl p-0 sm:max-w-2xl"
+          /* Bajo 1024 px es la pantalla entera, como en la app: con el teclado abierto, una ventana flotante no cabe. */
+          className="top-[12%] w-[calc(100vw-2rem)] translate-y-0 gap-0 overflow-hidden rounded-2xl p-0 max-lg:inset-0 max-lg:flex max-lg:h-dvh max-lg:max-h-none max-lg:w-full max-lg:max-w-none max-lg:translate-x-0 max-lg:flex-col max-lg:rounded-none sm:max-w-none lg:max-w-2xl"
         >
           <DialogTitle className="sr-only">Búsqueda general</DialogTitle>
           <DialogDescription className="sr-only">
             Busca registros, navega a una pantalla o pregunta al agente.
           </DialogDescription>
 
-          <Command shouldFilter={false} loop onKeyDown={onCommandKeyDown} className="rounded-none bg-transparent p-0">
+          <Command shouldFilter={false} loop onKeyDown={onCommandKeyDown} className="rounded-none bg-transparent p-0 max-lg:min-h-0 max-lg:flex-1">
             <div className="flex items-center gap-2.5 border-b border-border/60 px-3 py-2.5">
               {/* La marca dice de qué va esta búsqueda: con agente lleva el
                   gradiente de IA y su chispa; sin él, el de marca y la lupa. */}
@@ -298,41 +318,48 @@ export function GlobalSearch({
                 {mark ?? (onAsk ? <ClipperIcon className="size-4" /> : <Search className="size-4" strokeWidth={2.5} />)}
               </span>
               <div className="min-w-0 flex-1">
-                <CommandInput value={query} onValueChange={setQuery} placeholder={searchLabel} />
+                <CommandInput className="pl-2" value={query} onValueChange={setQuery} placeholder={searchLabel} />
               </div>
-              <kbd className="hidden shrink-0 rounded border border-border/70 bg-surface-muted px-1.5 py-0.5 font-sans text-[10px] font-semibold text-text-muted sm:inline">
+              <kbd className="hidden shrink-0 rounded border border-border/70 bg-surface-muted px-1.5 py-0.5 font-sans text-[10px] font-semibold text-text-muted lg:inline">
                 esc
               </kbd>
+              <Button variant="ghost" size="sm" className="lg:hidden" onClick={() => setOpen(false)}>
+                Cancelar
+              </Button>
             </div>
 
             {!isHome && (
-            <div className="flex items-center gap-1 border-b border-border/60 px-3 py-2">
-              {scopes.map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  role="tab"
-                  aria-selected={activeScope === item}
-                  onClick={() => setActiveScope(item)}
-                  className={cn(
-                    "rounded-md px-2.5 py-1 text-[12.5px] font-medium transition-colors",
-                    activeScope === item
-                      ? "bg-primary text-primary-foreground"
-                      : "text-text-secondary hover:bg-surface-muted hover:text-text-primary"
-                  )}
-                >
-                  {SCOPE_LABELS[item]}
-                </button>
-              ))}
-              <span className="ml-auto shrink-0 text-[11px] text-text-muted">
+            <div className="flex items-center gap-2 border-b border-border/60 px-3 py-2">
+              <div role="tablist" aria-label="Dónde buscar" className="flex min-w-0 items-center gap-1 overflow-x-auto [scrollbar-width:none]">
+                {scopes.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={currentScope === item.id}
+                    onClick={() => setActiveScope(item.id)}
+                    className={cn(
+                      "shrink-0 rounded-md px-2.5 py-1 text-[12.5px] font-medium transition-colors",
+                      currentScope === item.id
+                        ? "bg-primary text-primary-foreground"
+                        : "text-text-secondary hover:bg-surface-muted hover:text-text-primary"
+                    )}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+              <span role="status" className="ml-auto shrink-0 text-[11px] text-text-muted">
                 {count} {count === 1 ? "resultado" : "resultados"}
               </span>
             </div>
             )}
 
-            <CommandList className="max-h-[min(60vh,26rem)] [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:text-[10.5px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.12em] [&_[cmdk-group-heading]]:text-text-muted">
+            <CommandList className="max-h-[min(60vh,26rem)] max-lg:max-h-none max-lg:flex-1 [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:text-[10.5px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.12em] [&_[cmdk-group-heading]]:text-text-muted">
               {isHome ? (
                 <>
+                  {engine?.examples && <EngineExamples examples={engine.examples} onPick={setQuery} />}
+
                   {allActions.length > 0 && (
                     <CommandGroup heading={contextLabel ? `Acciones rápidas · ${contextLabel}` : "Acciones rápidas"}>
                       {allActions.slice(0, MAX_HOME_ACTIONS).map((item) => (
@@ -377,7 +404,18 @@ export function GlobalSearch({
                 </>
               ) : (
                 <>
-                  {count === 0 && (
+                  {engine && (
+                    <EngineResults
+                      outcome={found.outcome}
+                      isReady={found.isReady}
+                      query={trimmed}
+                      scope={currentScope}
+                      onOpen={(hit) => closeAndRemember({ kind: "object", id: hit.id }, hit.onSelect)}
+                      onMore={setActiveScope}
+                    />
+                  )}
+
+                  {count === 0 && !engine && (
                     <CommandEmpty className="px-3 py-8 text-[13px] text-text-muted">
                       {trimmed ? `Nada que coincida con «${trimmed}».` : "Escribe para buscar."}
                     </CommandEmpty>
@@ -442,7 +480,7 @@ export function GlobalSearch({
               )}
             </CommandList>
 
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border/60 px-3 py-2 text-[11px] text-text-muted">
+            <div className="hidden flex-wrap items-center gap-x-4 gap-y-1 border-t border-border/60 px-3 py-2 text-[11px] text-text-muted lg:flex">
               <Hint keys="↑↓" label="moverse" />
               <Hint keys="↵" label={onAsk ? "abrir o preguntar" : "abrir"} />
               {scopes.length > 1 && !isHome && <Hint keys="⇥" label="cambiar de grupo" />}
@@ -456,88 +494,5 @@ export function GlobalSearch({
         </DialogContent>
       </Dialog>
     </>
-  );
-}
-
-/** El recuadro del icono: da a todas las filas el mismo arranque, traigan el icono que traigan. */
-function Tile({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-surface-muted text-text-secondary [&_svg]:size-4">
-      {children}
-    </span>
-  );
-}
-
-function AskTile() {
-  return (
-    <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-surface-muted [&_svg]:size-5">
-      <ClipperIcon />
-    </span>
-  );
-}
-
-/** Una acción de la pantalla. Bloqueada sigue a la vista, apagada y con su motivo. */
-function ActionRow({ item, onSelect }: { item: SearchActionItem; onSelect: () => void }) {
-  const secondary = item.blockedReason ?? item.hint;
-  return (
-    <SearchRow
-      value={`action-${item.id}`}
-      icon={<Tile>{item.icon ?? <Zap />}</Tile>}
-      title={item.label}
-      secondary={secondary}
-      ariaLabel={secondary ? `${item.label}, ${secondary}` : item.label}
-      action="Ejecutar"
-      disabled={Boolean(item.blockedReason)}
-      onSelect={onSelect}
-    />
-  );
-}
-
-/**
- * Una fila de resultado: icono, título y, debajo, su contexto. La acción solo
- * se enseña en la fila activa: diez «Abrir» apilados no dicen nada, y uno al
- * lado de lo que se va a abrir sí.
- */
-function SearchRow({
-  value,
-  icon,
-  title,
-  secondary,
-  action,
-  ariaLabel,
-  disabled,
-  onSelect,
-}: {
-  value: string;
-  icon?: React.ReactNode;
-  title: string;
-  /** La segunda línea: el contexto, la ruta o qué pasa al elegirla. */
-  secondary?: string;
-  action?: string;
-  /**
-   * Etiqueta explícita: los «·» y «›» que separan las partes son decorativos,
-   * así que sin esto un lector de pantalla leía "Analista de datosvacante"
-   * todo junto. Con comas hace las pausas donde toca.
-   */
-  ariaLabel: string;
-  disabled?: boolean;
-  onSelect: () => void;
-}) {
-  return (
-    <CommandItem value={value} aria-label={ariaLabel} disabled={disabled} onSelect={onSelect} className="mx-1 items-center gap-3 px-2 py-2">
-      {icon}
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-[13.5px] font-medium text-text-primary">{title}</span>
-        {secondary && <span className="block truncate text-[12.5px] leading-snug text-text-secondary">{secondary}</span>}
-      </span>
-      {action && (
-        <CommandShortcut className="flex shrink-0 items-center gap-1.5 text-[12.5px] font-medium tracking-normal opacity-0 group-data-selected/command-item:opacity-100">
-          {action}
-          <kbd className="grid h-5 w-6 place-items-center rounded-md border border-border/70 bg-surface">
-            <CornerDownLeft className="size-3" />
-          </kbd>
-        </CommandShortcut>
-      )}
-    </CommandItem>
   );
 }

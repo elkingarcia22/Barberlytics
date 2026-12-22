@@ -108,6 +108,7 @@ export const globalSearchEntry = defineEntry({
   props: [
     { name: "objects", type: "SearchObjectItem[]", description: "Registros del producto. Cada uno con `title`, `meta` visible, `keywords` invisibles y su `onSelect`." },
     { name: "navigate", type: "SearchNavigateItem[]", description: "Destinos. `path` es la ruta legible completa: se pinta como migas y se busca por cualquier tramo." },
+    { name: "engine", type: "SearchEngine", description: "Un buscador propio en lugar del filtro por palabras: `search(query)` devuelve la respuesta, los grupos y lo corregido. `load` prepara el índice al abrir y `examples` son las búsquedas de muestra. Lo usa la documentación." },
     { name: "onAsk", type: "(question: string) => void", description: "Habilita preguntar al agente con lo escrito. Sin esto no hay grupo de preguntas." },
     { name: "askHint", type: "string", description: "Una línea que explica dónde responde la pregunta." },
     { name: "askSuggestions", type: "string[]", description: "Preguntas que se ofrecen antes de escribir (hasta dos). Pásale las de la pantalla en la que se está." },
@@ -125,7 +126,7 @@ export const globalSearchEntry = defineEntry({
       { need: "Se filtra una lista que ya se ve", use: "search-field" },
       { need: "Se elige un valor en un formulario", use: "searchable-select" },
     ],
-    pitfalls: ["Filtra en el navegador: con más de unos cientos de registros, filtra en el servidor y pasa el resultado."],
+    pitfalls: ["Filtra en el navegador: con más de unos cientos de registros, filtra en el servidor y pasa el resultado.", "Con `engine`, `objects` y `navigate` no se usan: todo lo que se encuentra lo da el motor."],
   },
   guidelines: {
     do: [

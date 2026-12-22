@@ -1594,6 +1594,8 @@ Cliente de API, consultas y utilidades sin interfaz.
 ### search
 
 - **personSearch.ts** — Buscar a una persona —cliente, barbero, usuario— como se pregunta en el mostrador: por su nombre, por su celu… · `SearchablePerson`, `normalizeSearch`, `matchesSearchText`, `matchesPerson`, `personSearchText`
+- **textSearch.ts** — Un buscador de texto en memoria: raíces de palabras, sinónimos, principio de palabra, errores al teclear y pe… · `TextDoc`, `TextHit`, `TextQuery`, `TextResult`, `TextIndex`, `createTextIndex`, `bestPassage`
+- **textStem.ts** — Las palabras de un texto, sin tildes ni signos; `ThemaTabs` da también «thema» y «tabs». · `stem`, `wordsOf`, `editDistance`
 
 ### time
 

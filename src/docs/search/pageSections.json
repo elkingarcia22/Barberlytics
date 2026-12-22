@@ -1,0 +1,5527 @@
+[
+ {
+  "kind": "guide",
+  "id": "como-usar",
+  "sections": [
+   {
+    "id": "reglas",
+    "title": "Una por una",
+    "lead": "Abre una franja: la regla, cumplida en vivo.",
+    "text": [
+     "Las seis reglas",
+     "Todo sale del sistema",
+     "¿Cada pieza viene de @/components?",
+     "Ver los componentes",
+     "Iconos del registro",
+     "Se piden por concepto con ThemaIcon. Nada de SVG pegados ni iconos de Figma.",
+     "¿Los iconos son ThemaIcon con un nombre del registro?",
+     "Ver iconos",
+     "Colores y letra del tema",
+     "Solo clases del tema (bg-primary, text-text-secondary) y la escala de Heading y Text. Nunca un hex ni un bg-blue-500.",
+     "¿Ningún hex, ningún color de la paleta de Tailwind?",
+     "Ver color",
+     "Las piezas se ven como vienen",
+     "¿className solo acomoda, no pinta?",
+     "Ver botones",
+     "Se cierra con la validación",
+     "¿npm run check y npm run verify en verde?",
+     "Ver el flujo",
+     "La IA sigue las mismas reglas",
+     "Claude, Cursor, Codex y Gemini leen AGENTS.md y el catálogo. Se le pide la pantalla por lo que se ve.",
+     "¿Lo que hizo la IA pasa las mismas cinco preguntas?",
+     "Trabajar con la IA",
+     "Andrés Gómez",
+     "Corte clásico · 10:30 · con Mateo Ruiz",
+     "Y la letra con",
+     ": nunca un hex,",
+     "ni un tamaño fijado.",
+     "La acción",
+     "Cobrar a Carlos Rojas",
+     "Corte clásico + barba · $45.000",
+     "Cobrar $45.000",
+     "sin className",
+     "Ancho, márgenes y orden sí. Color, borde y esquinas no: ya los trae.",
+     "npm run check",
+     "Revisando librerías, colores e iconos…",
+     "Revisando archivos protegidos contra main…",
+     "Comparando el catálogo con el registro…",
+     "✓ Sin problemas. Ahora npm run verify.",
+     "Correr otra vez",
+     "«Una lista de los clientes que no vuelven hace dos meses, con filtro por barbero»",
+     "Lee AGENTS.md y ai-tools/CATALOG.md, elige:",
+     "Otra vez"
+    ]
+   },
+   {
+    "id": "romper",
+    "title": "¿Qué pasa si no?",
+    "lead": "Rompe una regla y mira cómo se daña la pantalla y qué dice la validación.",
+    "text": [
+     "Romper todo",
+     "Todo sale del sistema",
+     "¿Cada pieza viene de @/components?",
+     "Ver los componentes",
+     "Iconos del registro",
+     "Se piden por concepto con ThemaIcon. Nada de SVG pegados ni iconos de Figma.",
+     "¿Los iconos son ThemaIcon con un nombre del registro?",
+     "Ver iconos",
+     "Colores y letra del tema",
+     "Solo clases del tema (bg-primary, text-text-secondary) y la escala de Heading y Text. Nunca un hex ni un bg-blue-500.",
+     "¿Ningún hex, ningún color de la paleta de Tailwind?",
+     "Ver color",
+     "Las piezas se ven como vienen",
+     "¿className solo acomoda, no pinta?",
+     "Ver botones",
+     "Se cierra con la validación",
+     "¿npm run check y npm run verify en verde?",
+     "Ver el flujo",
+     "La IA sigue las mismas reglas",
+     "Claude, Cursor, Codex y Gemini leen AGENTS.md y el catálogo. Se le pide la pantalla por lo que se ve.",
+     "¿Lo que hizo la IA pasa las mismas cinco preguntas?",
+     "Trabajar con la IA",
+     "Andrés Gómez",
+     "Corte clásico · 10:30 · con Mateo Ruiz",
+     "Y la letra con",
+     ": nunca un hex,",
+     "ni un tamaño fijado.",
+     "La acción",
+     "Cobrar a Carlos Rojas",
+     "Corte clásico + barba · $45.000",
+     "Cobrar $45.000",
+     "sin className",
+     "Ancho, márgenes y orden sí. Color, borde y esquinas no: ya los trae.",
+     "npm run check",
+     "Revisando librerías, colores e iconos…",
+     "Revisando archivos protegidos contra main…",
+     "Comparando el catálogo con el registro…",
+     "✓ Sin problemas. Ahora npm run verify.",
+     "Correr otra vez",
+     "«Una lista de los clientes que no vuelven hace dos meses, con filtro por barbero»",
+     "Lee AGENTS.md y ai-tools/CATALOG.md, elige:",
+     "Otra vez",
+     "Corte clásico · 10:30",
+     "Ofrécele barba",
+     "Cobrar $30.000",
+     "sin revisar · «en mi copia funciona»",
+     "npm run check · verify en verde",
+     "✓ Sin problemas. Lista para main.",
+     "▲ L21 [color-a-mano] text-blue-500 no es del tema: usa text-primary.",
+     "▲ L27 [className-pinta] className cambia color y esquinas del Button.",
+     "✕ Se entregó sin correr npm run check ni npm run verify.",
+     "▲ L33 [fuera-del-catalogo] La IA dibujó un div en vez de una pieza."
+    ]
+   },
+   {
+    "id": "donde",
+    "title": "Tres carriles",
+    "lead": "De lo que se toca sin pedir permiso a lo que aprueba ingeniería.",
+    "text": [
+     "Se crea y se edita sin pedir permiso.",
+     "Un dominio por carpeta: clientes, calendario, nómina… Aquí vive tu pantalla.",
+     "La página, sus consultas, sus tipos y sus pruebas.",
+     "Con cuidado",
+     "Se toca solo para sumar una pantalla.",
+     "El menú lateral: una entrada por pantalla nueva.",
+     "Las rutas: una línea por pantalla, dentro de AppLayout.",
+     "Las páginas en diferido, para que el primer render solo traiga el marco.",
+     "La base de todo: la validación avisa si se tocó.",
+     "Tokens, el mapa semántico y la atmósfera. Cambiar uno repinta todo el producto.",
+     "Los presets de tema, «Personalizado» y el ThemeProvider.",
+     "El marco: AdminShell, cabecera, menú y el ancho del contenido.",
+     "La validación, el catálogo y el mapa del código."
+    ]
+   },
+   {
+    "id": "antes",
+    "title": "Seis preguntas",
+    "lead": "Las reglas vueltas pregunta: si las seis dicen que sí, a main.",
+    "text": [
+     "Lista para subir a main",
+     "Marca cada regla que tu pantalla ya cumple.",
+     "Todo sale del sistema",
+     "¿Cada pieza viene de @/components?",
+     "Ver los componentes",
+     "Iconos del registro",
+     "Se piden por concepto con ThemaIcon. Nada de SVG pegados ni iconos de Figma.",
+     "¿Los iconos son ThemaIcon con un nombre del registro?",
+     "Ver iconos",
+     "Colores y letra del tema",
+     "Solo clases del tema (bg-primary, text-text-secondary) y la escala de Heading y Text. Nunca un hex ni un bg-blue-500.",
+     "¿Ningún hex, ningún color de la paleta de Tailwind?",
+     "Ver color",
+     "Las piezas se ven como vienen",
+     "¿className solo acomoda, no pinta?",
+     "Ver botones",
+     "Se cierra con la validación",
+     "¿npm run check y npm run verify en verde?",
+     "Ver el flujo",
+     "La IA sigue las mismas reglas",
+     "Claude, Cursor, Codex y Gemini leen AGENTS.md y el catálogo. Se le pide la pantalla por lo que se ve.",
+     "¿Lo que hizo la IA pasa las mismas cinco preguntas?",
+     "Trabajar con la IA",
+     "Andrés Gómez",
+     "Corte clásico · 10:30 · con Mateo Ruiz",
+     "Y la letra con",
+     ": nunca un hex,",
+     "ni un tamaño fijado.",
+     "La acción",
+     "Cobrar a Carlos Rojas",
+     "Corte clásico + barba · $45.000",
+     "Cobrar $45.000",
+     "sin className",
+     "Ancho, márgenes y orden sí. Color, borde y esquinas no: ya los trae.",
+     "npm run check",
+     "Revisando librerías, colores e iconos…",
+     "Revisando archivos protegidos contra main…",
+     "Comparando el catálogo con el registro…",
+     "✓ Sin problemas. Ahora npm run verify.",
+     "Correr otra vez",
+     "«Una lista de los clientes que no vuelven hace dos meses, con filtro por barbero»",
+     "Lee AGENTS.md y ai-tools/CATALOG.md, elige:",
+     "Otra vez"
+    ]
+   }
+  ]
+ },
+ {
+  "kind": "guide",
+  "id": "flujo-de-trabajo",
+  "sections": [
+   {
+    "id": "validar",
+    "title": "Tres luces",
+    "lead": "Si una se pone en rojo, se arregla; no se apaga. Toca una para correrla.",
+    "text": [
+     "Copiar el comando",
+     "npm run check",
+     "Las reglas del sistema",
+     "Revisando src/features/reminders…",
+     "▲ L42 [color-a-mano] Usa una clase del tema.",
+     "Arreglado y otra vez:",
+     "✓ Sin problemas.",
+     "npm run verify",
+     "Lint, tipos, pruebas y build",
+     "lint ✓",
+     "test ✓",
+     "build ✓",
+     "npm run e2e",
+     "Los recorridos críticos",
+     "login › entra con la sesión de desarrollo ✓",
+     "calendario › crea una cita para Andrés Gómez ✓",
+     "caja › cobra un corte clásico de $30.000 ✓"
+    ]
+   },
+   {
+    "id": "entregar",
+    "title": "El camino a main",
+    "lead": "main es la única fuente de verdad: lo que no llega ahí no lo ve nadie.",
+    "text": [
+     "Tu copia",
+     "Cada sesión trabaja en su copia, que nace de main.",
+     "Todo en verde",
+     "En claro, en oscuro y a 375 px.",
+     "En tu rama, con conventional commits: feat:, fix:, docs:…",
+     "main y push",
+     "Fusiona en main (fast-forward) y git push origin main.",
+     "Trae main cada 30 s: lo que subes, se ve. Se revisa ahí, con enlace."
+    ]
+   },
+   {
+    "id": "revisar",
+    "title": "Claro, oscuro y angosto",
+    "lead": "Cambia el ancho y marca lo que ya revisaste.",
+    "text": [
+     "Andrés Gómez",
+     "SMS · 24 h antes",
+     "Carlos Rojas",
+     "Correo · 2 h antes",
+     "Julián Mora",
+     "SMS · 2 h antes",
+     "375 px",
+     "Lista para entregar.",
+     "Con piezas y clases del tema casi siempre sale solo. Revísalo igual: con el navegador integrado, resize_window a 375.",
+     "Modo claro",
+     "Modo oscuro",
+     "Celular, 375 px",
+     "Sin desbordes ni textos cortados"
+    ]
+   },
+   {
+    "id": "haz",
+    "title": "Haz y evita",
+    "lead": "Arrastra la línea o toca «Ver cómo se hace».",
+    "text": [
+     "Línea entre el error y cómo se hace",
+     "Se ve cómo se hace",
+     "Se ve el error",
+     "Ver el error",
+     "Ver cómo se hace",
+     "Entregar el trabajo",
+     "«Así quedó, está en mi copia»",
+     "Una captura o una pantalla compartida: nadie puede tocarla, y si no está en main la siguiente sesión no la ve.",
+     "fusionado en main y subido",
+     "Un enlace a la versión publicada. El 5195 trae main cada 30 s: lo que subes, se ve.",
+     "El ancho de la pantalla",
+     "Cada pantalla con su propio max-w: unas más anchas que otras. El check lo marca.",
+     "contentWidth del marco: normal · 1140",
+     "El ancho lo pone AdminShell: narrow 720, normal 1140, wide 1600 o full. La pantalla solo llena."
+    ]
+   }
+  ]
+ },
+ {
+  "kind": "guide",
+  "id": "trabajar-con-ia",
+  "sections": [
+   {
+    "id": "lee",
+    "title": "Seis capas antes de tocar nada",
+    "lead": "Abajo lo que vale siempre; arriba, tu pedido. Nada se adivina: todo está en el repo.",
+    "text": [
+     "Las reglas",
+     "Qué librería, qué iconos, qué colores, qué no se toca y cómo se entrega. La leen las cuatro IA.",
+     "El mapa",
+     "CLAUDE.md · CODEMAP.md",
+     "Dónde está cada cosa, las trampas conocidas y qué exporta cada archivo.",
+     "El catálogo",
+     "Una línea por componente: para qué sirve y de dónde se importa. Lo único que lee entero.",
+     "Las fichas",
+     "Solo las que usa",
+     "Los procedimientos",
+     "Según el pedido",
+     "Elegir componentes, nueva pantalla, revisar contra el sistema, documentar. Se activan solos.",
+     "Tu pedido",
+     "«lo que se ve»",
+     "Cada vez",
+     "La tarea en español. Encima de todo lo anterior: por eso no hace falta repetir las reglas.",
+     "rotateX(60deg) rotateZ(-30deg)"
+    ]
+   },
+   {
+    "id": "pedir",
+    "title": "Haz y evita",
+    "lead": "Arrastra la línea o toca «Ver cómo se hace».",
+    "text": [
+     "Línea entre el error y cómo se hace",
+     "Se ve cómo se hace",
+     "Se ve el error",
+     "Ver el error",
+     "Ver cómo se hace",
+     "Pedir por lo que se ve",
+     "Hazme un div con fondo azul, un modal con tres inputs y un botón verde que guarde",
+     "Por piezas y colores: la IA obedece y dibuja a mano lo que el sistema ya tiene. Sale un modal donde tocaba un drawer y colores fuera del tema.",
+     "Que recepción pueda cambiar el horario de Santiago Pérez sin salir de la agenda",
+     "Por la tarea y lo que se ve. La IA busca en el catálogo y elige la pieza que lo resuelve, con su color y su comportamiento.",
+     "Decir lo que importa",
+     "Mejora la pantalla de clientes",
+     "Sin qué ni para quién: cambia lo que le parece y lo que no se pidió.",
+     "En Clientes, que Carlos Rojas se vea arriba si lleva más de 45 días sin venir, y deja el resto igual",
+     "Qué cambia, para quién y qué no se toca. Así el cambio es pequeño y se revisa en un momento."
+    ]
+   },
+   {
+    "id": "sola",
+    "title": "Procedimientos",
+    "lead": "Se activan según lo que pidas: no hay que nombrarlos.",
+    "text": [
+     "Se activa .claude/skills/",
+     "Una lista de los barberos con su comisión",
+     "Al maquetar cualquier pantalla. Es obligatoria.",
+     "Busca en el catálogo qué pieza resuelve cada cosa",
+     "Abre su ficha antes de escribir nada",
+     "Si no existe, pregunta en vez de inventarla",
+     "Una pantalla de recordatorios por SMS y correo",
+     "Cuando pides «una pantalla de…», «un módulo de…».",
+     "Dominio en src/features",
+     "Datos con Zod, TanStack Query y el mock de MSW",
+     "Ruta y menú",
+     "Revisa la pantalla de caja",
+     "Antes de entregar, o cuando pides «revisa esto».",
+     "Busca lo dibujado a mano que podía salir del sistema",
+     "Marca lo que rompe las reglas",
+     "Propone la pieza que va",
+     "Añade al sistema la tarjeta de turno del barbero",
+     "Al crear una pieza nueva reutilizable.",
+     "Su entrada en el registro: playground, ejemplos, props y guías",
+     "Su prueba",
+     "npm run catalog"
+    ]
+   },
+   {
+    "id": "avisos",
+    "title": "No depende de que se acuerde",
+    "lead": "Hooks de Claude Code en .claude/settings.json.",
+    "text": [
+     "Al abrir la sesión",
+     "Avisa si otras copias tienen trabajo que main no tiene.",
+     "En cada pedido",
+     "AGENTS.md y CLAUDE.md le recuerdan que toda la interfaz sale del sistema y que los colores son tokens del tema.",
+     "AGENTS.md · CLAUDE.md",
+     "Antes de escribir un archivo",
+     "Bloquea la escritura si aparece otra librería de interfaz o de iconos. También si ve la paleta cruda de Tailwind, un hex o un tamaño de letra fijado en una pantalla.",
+     "Al terminar"
+    ]
+   },
+   {
+    "id": "fuera",
+    "title": "Usar Vaho desde fuera",
+    "lead": "Dos puertas al mismo catálogo: una con archivos y otra con preguntas.",
+    "text": [
+     "Preguntar (MCP)",
+     "Leer (llms.txt)",
+     "claude mcp add vaho -- node \"/ruta/a/este/repo/scripts/mcp-server.mjs\"",
+     "Le dices lo que hay que resolver y propone la pieza.",
+     "Cuándo usarla, props, guías y ejemplos.",
+     "Señala colores a mano, librerías ajenas, iconos y valores que no existen.",
+     "Qué es nuevo y qué obliga a tocar código.",
+     "Revisa un texto contra la voz: vocabulario, tono del momento y largo.",
+     "La portada: las reglas y el enlace a cada ficha.",
+     "Una ficha por componente, en Markdown.",
+     "Los cambios del sistema, por día.",
+     "La voz de los textos, con el prompt para una IA.",
+     "La misma voz en inglés, con su propio prompt."
+    ]
+   }
+  ]
+ },
+ {
+  "kind": "guide",
+  "id": "cambios",
+  "sections": [
+   {
+    "id": "dia-",
+    "title": "d 'de' MMMM",
+    "lead": "",
+    "text": [
+     "Qué hacer:"
+    ]
+   }
+  ]
+ },
+ {
+  "kind": "guide",
+  "id": "paridad",
+  "sections": [
+   {
+    "id": "lista",
+    "title": "Cada pieza, en los dos",
+    "lead": "Cómo llega cada pieza al teléfono y si ya está hecha. La ficha de cada una lo enseña con la vista «Móvil».",
+    "text": [
+     "La hace otra",
+     "Sin construir",
+     "No va"
+    ]
+   }
+  ]
+ },
+ {
+  "kind": "guide",
+  "id": "botones",
+  "sections": [
+   {
+    "id": "que-boton",
+    "title": "¿Qué botón es?",
+    "lead": "Cada nivel responde a cuánta atención merece la acción. Elige una situación de la barbería.",
+    "text": [
+     "Guardar la cita de Andrés Gómez",
+     "Es la acción que cierra la tarea. Uno por pantalla, por tarjeta o por diálogo, y siempre al final del grupo.",
+     "Guardar cita",
+     "Salir del formulario sin guardar",
+     "Acompaña al primario y va a su izquierda: cancelar, exportar, ver el detalle. «Cancelar» siempre es secundario.",
+     "Ver solo las citas de Mateo Ruiz",
+     "Relleno gris",
+     "Selecciones y filtros activos. No tiene color, así que no compite con el primario.",
+     "Mateo Ruiz",
+     "Editar una cita desde su fila",
+     "Poco peso dentro de tablas, tarjetas y barras. Los botones de solo icono son terciarios y llevan aria-label.",
+     "Editar cita",
+     "Ir a todas las citas de hoy",
+     "Para navegar dentro de un texto o al final de una lista: «Ver todo», enlaces legales. Nunca para algo que cambia datos.",
+     "Ver todo",
+     "Borrar el servicio «Corte clásico»",
+     "Solo para borrar o suspender, y siempre después de pedir confirmación con ConfirmDialog.",
+     "Que la IA sugiera un horario",
+     "Sugerir horario"
+    ]
+   },
+   {
+    "id": "peso",
+    "title": "El peso en la pantalla",
+    "lead": "Con los ojos entrecerrados solo debe quedar una cosa por hacer. Compara las dos versiones.",
+    "text": [
+     "Cómo se reparten los botones",
+     "Entrecerrar los ojos",
+     "Carlos Rojas · 10:30",
+     "Corte clásico + barba · con Santiago Pérez",
+     "Ver historial",
+     "Enviar recordatorio",
+     "Cobrar $45.000",
+     "Todo pesa igual: no se sabe qué tocar",
+     "Solo se distingue «Cobrar»",
+     "Activa «Entrecerrar los ojos»",
+     "Con jerarquía",
+     "Todo primario"
+    ]
+   },
+   {
+    "id": "pie-formulario",
+    "title": "Pie de un formulario",
+    "lead": "Cancelar como secundario, el primario al final y lo demás en «⋮».",
+    "text": [
+     "Tipo de pie",
+     "¿Borrar «Corte clásico»?",
+     "Editar servicio",
+     "Deja de aparecer en la agenda y en la reserva en línea.",
+     "Corte clásico · $30.000 · 45 min",
+     "Cancelar como secundario y el primario al final.",
+     "Con más acciones",
+     "Lo que no cabe va en «⋮», terciario y a la izquierda del grupo.",
+     "Confirmar un borrado",
+     "En la confirmación, el que borra es el principal y va en peligro.",
+     "Más acciones",
+     "Eliminar servicio",
+     "Guardar cambios"
+    ]
+   },
+   {
+    "id": "fila-tabla",
+    "title": "Fila de una tabla",
+    "lead": "Acciones de la fila en terciario, de solo icono y con nombre.",
+    "text": [
+     "Editar cita",
+     "Más acciones",
+     "Reagendar, enviar recordatorio, cancelar…",
+     "Ver todas las citas",
+     "Las acciones de la fila son terciarias y de solo icono, con",
+     "y tooltip. Al pie de la lista, un enlace para navegar. Pasa por encima o toca uno.",
+     "Andrés Gómez",
+     "Corte clásico",
+     "Mateo Ruiz",
+     "Carlos Rojas",
+     "Corte + barba",
+     "Santiago Pérez",
+     "Julián Mora",
+     "Daniela Osorio"
+    ]
+   },
+   {
+    "id": "tamano",
+    "title": "Tamaño según el lugar",
+    "lead": "Por defecto 32 px. sm y xs en tablas y barras densas; lg solo en portadas y vacíos.",
+    "text": [
+     "Lugar del botón",
+     "Fila densa",
+     "xs (24 px): dentro de chips y filas apretadas.",
+     "Tabla o tarjeta",
+     "sm (28 px): tablas, tarjetas y barras.",
+     "Por defecto (32 px): lo normal del producto.",
+     "Portada o vacío",
+     "lg (36 px): solo en portadas, vacíos y pies de drawer.",
+     "Recordatorio por SMS · Andrés Gómez · 9:00",
+     "Daniela Osorio",
+     "6 citas hoy · primera a las 9:00",
+     "Ver agenda",
+     "Martes · 14 citas",
+     "Nueva cita",
+     "Aún no hay servicios",
+     "Crea el primero para que aparezca en la agenda y en la reserva.",
+     "Crear servicio"
+    ]
+   },
+   {
+    "id": "icono",
+    "title": "Dónde va el icono",
+    "lead": "A la izquierda salvo que indique dirección. Solo, necesita nombre.",
+    "text": [
+     "Posición del icono",
+     "El sitio de siempre: el icono refuerza el verbo.",
+     "Solo cuando indica dirección: lleva a otra pantalla.",
+     "Solo icono",
+     "Terciario, con aria-label y tooltip, siempre. Pasa por encima.",
+     "Con peligro",
+     "Nueva cita",
+     "Ver agenda",
+     "Descargar recibo"
+    ]
+   },
+   {
+    "id": "boton-ia",
+    "title": "El botón de IA",
+    "lead": "Significa «esto lo hace la IA». Lleva la identidad del tema; nunca se pinta a mano.",
+    "text": [
+     "Julián Mora",
+     "12 visitas · última hace 3 semanas",
+     "Viene cada tres semanas con Mateo Ruiz. Casi siempre pide corte clásico ($30.000) y, una de cada dos veces, barba ($15.000).",
+     "La IA está leyendo sus visitas…",
+     "Pide un resumen de sus visitas.",
+     "Volver a empezar",
+     "Resumir visitas",
+     "Toca «Resumir visitas»",
+     "para la acción de IA de la pantalla o de la tarjeta.",
+     "AIButton secondary",
+     "cuando la IA ayuda pero no es lo principal.",
+     "Terciario con la chispa",
+     "dentro de una fila o una cabecera, donde no cabe más peso."
+    ]
+   },
+   {
+    "id": "haz-y-evita",
+    "title": "Haz y evita",
+    "lead": "Primero el error; enseguida entra cómo se hace.",
+    "text": [
+     "Línea entre el error y cómo se hace",
+     "Se ve cómo se hace",
+     "Se ve el error",
+     "Ver el error",
+     "Ver cómo se hace",
+     "Un solo primario, al final del grupo",
+     "Tres primarios juntos: ninguno manda.",
+     "Cobrar $45.000",
+     "Un primario por pantalla, no por tarjeta",
+     "Un primario por cada tarjeta de la rejilla: la pantalla grita.",
+     "«Cancelar» siempre es secundario",
+     "Guardar cita",
+     "Dos botones iguales: salir pesa lo mismo que guardar.",
+     "Cancelar en contorno, a la izquierda del primario.",
+     "Un verbo en el texto",
+     "«OK» o «Encuesta» no dicen qué va a pasar.",
+     "Verbo y objeto: se lee lo que hace.",
+     "24 caracteres como máximo",
+     "Una frase en el disparador de un filtro. npm run check avisa (boton-largo).",
+     "Fecha de contacto",
+     "Una etiqueta. Lo que sobre va en el tooltip o en la descripción.",
+     "Borrar se ve rojo y pregunta",
+     "Eliminar servicio",
+     "En ghost u outline, borrar parece una acción más.",
+     "El color lo pone la variante",
+     "Ver historial",
+     "Un color por className: si no existe la variante, no existe el caso.",
+     "La variante sigue al tema y al modo oscuro.",
+     "Enlace solo para navegar",
+     "Reagendar la cita",
+     "Un enlace que cambia datos: parece que solo lleva a otra pantalla.",
+     "El gradiente de IA, solo para la IA",
+     "Exportar agenda",
+     "Exportar no llama a la IA: el gradiente miente.",
+     "Sugerir horario",
+     "La identidad de IA solo en lo que hace la IA, con AIButton.",
+     "Equipo de hoy",
+     "Nueva cita",
+     "4 huecos libres",
+     "Mateo Ruiz",
+     "Daniela Osorio",
+     "Santiago Pérez"
+    ]
+   },
+   {
+    "id": "lo-que-revisa",
+    "title": "Lo que revisa npm run check",
+    "lead": "Dos reglas no dependen de la memoria: las vigila el script del sistema.",
+    "text": [
+     "Un texto de más de 24 caracteres en un botón o en el disparador de un filtro."
+    ]
+   }
+  ]
+ },
+ {
+  "kind": "guide",
+  "id": "ventanas",
+  "sections": [
+   {
+    "id": "cual-usar",
+    "title": "¿Cuál uso?",
+    "lead": "La misma pregunta cada vez: ¿la persona necesita seguir viendo la página de fondo? Elige una situación.",
+    "text": [
+     "Ver la ficha",
+     "Ver la ficha de Andrés Gómez",
+     "Ver o editar un registro, filtrar una lista o llenar un formulario largo sin perder la página de fondo.",
+     "Cobrar mirando la agenda",
+     "Crear una etiqueta (2 campos)",
+     "Decidir o completar algo corto que no puede esperar: 2 o 3 campos, anunciar algo nuevo.",
+     "Borrar el servicio «Corte clásico»",
+     "Lo que no se puede dejar a medias: borrar, salir sin guardar, sesión por expirar. Sin X y no se cierra afuera.",
+     "Quitar 3 citas marcadas desde la barra",
+     "El sí o no de una acción de la barra, pegado al botón que la pide: no tapa la tabla que explica la decisión.",
+     "Contar que salió el recordatorio",
+     "toast (ThemaToaster)",
+     "Solo hay que contar que algo pasó y no hay nada que decidir: «Recordatorio enviado por SMS».",
+     "Que la IA redacte el SMS",
+     "El trabajo es sobre lo que ya está abierto y lo hace la IA: un campo, una selección, un dato.",
+     "Andrés Gómez",
+     "Cobrar · $45.000",
+     "Nueva etiqueta",
+     "¿Borrar «Corte clásico»?",
+     "3 marcadas",
+     "¿Quitar 3 citas?",
+     "Recordatorio enviado por SMS",
+     "Agente IA"
+    ]
+   },
+   {
+    "id": "en-vivo",
+    "title": "En vivo",
+    "lead": "Las piezas del sistema tal como vienen, con su código. Ábrelas.",
+    "text": [
+     "Esc, clic afuera o la X lo cierran. El principal, a la derecha del pie.",
+     "Sin X ni clic afuera. Para confirmar, escribe «Corte clásico».",
+     "Abrir ficha de Andrés",
+     "Andrés Gómez",
+     "Cliente desde marzo · 14 visitas",
+     "Nueva cita",
+     "Viene cada tres semanas con Mateo Ruiz. Su servicio de siempre es el corte clásico ($30.000).",
+     "Última visita: corte clásico + barba, $45.000, con Mateo Ruiz.",
+     "Nueva etiqueta",
+     "Se aplica a los 3 clientes seleccionados.",
+     "Etiqueta creada",
+     "Opcional. La ve todo el equipo.",
+     "Eliminar servicio",
+     "¿Borrar «Corte clásico»?",
+     "Deja de aparecer en la agenda y en la reserva en línea. No se puede deshacer.",
+     "Corte clásico",
+     "Servicio eliminado",
+     "Recordatorio enviado",
+     "Carlos Rojas · SMS · mañana 10:30",
+     "Enviar recordatorio"
+    ]
+   },
+   {
+    "id": "al-lado-o-encima",
+    "title": "Al lado o encima",
+    "lead": "Los dos llevan lo mismo dentro. Cambia si hace falta ver la pantalla de atrás.",
+    "text": [
+     "Cuando hay que seguir viendo lo de atrás: la cita con la agenda al lado. Empuja la pantalla, sin velo, y la agenda se sigue usando.",
+     "Cuando el detalle se lee solo: la ficha de un cliente, un caso de Seguimiento. Entra por encima, con velo.",
+     "Los dos suben desde abajo y ocupan casi toda la pantalla."
+    ]
+   },
+   {
+    "id": "panel",
+    "title": "El panel de un registro",
+    "lead": "Arriba, en qué momento está; debajo, sus datos. Cambiar uno abre la lista ahí mismo y reagendar es otra página.",
+    "text": [
+     "Mateo Ruiz",
+     "Abrir la cita de Julián",
+     "Julián Mora",
+     "Viernes 18 de diciembre",
+     "Julián Mora ya ingresó",
+     "Próxima cita",
+     "Fade · 45 minutos · $40.000",
+     "Con quién",
+     "Elegir barbero",
+     "Toca para cambiarlo",
+     "Daniela Osorio",
+     "Camilo Peña"
+    ]
+   },
+   {
+    "id": "vistazo",
+    "title": "El vistazo",
+    "lead": "Toca un cliente y recorre la lista con las flechas, sin cerrar. La ficha entera se abre desde el pie.",
+    "text": [
+     "Cliente anterior",
+     "Cliente siguiente",
+     "Abriría la ficha completa",
+     "Abrir ficha completa",
+     "Andrés Gómez",
+     "Julián Mora",
+     "Carlos Rojas",
+     "Santiago Pérez",
+     "Felipe Moreno",
+     "Nicolás Herrera",
+     "Daniel Vargas",
+     "Tomás Mejía",
+     "Camilo Ortiz",
+     "David Salazar",
+     "Sebastián Castro",
+     "Alejandro Ríos",
+     "Mateo Ruiz",
+     "Daniela Osorio",
+     "Camilo Peña",
+     "al año",
+     "Al día",
+     "Van tarde",
+     "Se perdieron"
+    ]
+   },
+   {
+    "id": "anchos",
+    "title": "Anchos",
+    "lead": "Los tamaños reales de ModalShell y DrawerShell sobre una pantalla de 1440 px.",
+    "text": [
+     "px de",
+     "Una pregunta",
+     "Dos o tres campos",
+     "Una vista previa",
+     "Vista previa amplia",
+     "Lo normal (por defecto)",
+     "Ficha con pestañas",
+     "Formulario largo"
+    ]
+   },
+   {
+    "id": "cierre",
+    "title": "Cómo se cierra cada una",
+    "lead": "Lo que cierra y lo que no. La alerta obliga a decidir.",
+    "text": [
+     "Clic afuera",
+     "Derecha para detalle y formularios, izquierda para navegar, abajo para acciones rápidas en celular.",
+     "Título que se entiende solo y una o dos líneas de descripción.",
+     "Ventana de alerta",
+     "Panel lateral",
+     "No atrapa el foco ni pone velo: la página sigue usable, así que tocarla no lo cierra."
+    ]
+   },
+   {
+    "id": "haz-y-evita",
+    "title": "Haz y evita",
+    "lead": "Primero el error; enseguida entra cómo se hace.",
+    "text": [
+     "Línea entre el error y cómo se hace",
+     "Se ve cómo se hace",
+     "Se ve el error",
+     "Ver el error",
+     "Ver cómo se hace",
+     "Un modal no se abre encima de otro",
+     "Editar servicio",
+     "Elegir barbero",
+     "Dos ventanas apiladas: nadie sabe cuál cierra qué.",
+     "Si hace falta un segundo nivel, es un drawer y el nivel va dentro.",
+     "Un formulario largo va en drawer",
+     "Nuevo cliente",
+     "Seis campos en un modal: tapa la página y se queda sin sitio.",
+     "El drawer da altura y deja ver la página de fondo.",
+     "La ventana de alerta no tiene X",
+     "¿Borrar «Corte clásico»?",
+     "Con X o clic afuera, se sale sin decidir por accidente.",
+     "Hay que elegir un botón. Para borrar algo con nombre, se pide escribirlo.",
+     "El título se entiende solo",
+     "«Confirmación» y «Aceptar»: no dice qué va a pasar.",
+     "¿Mover 3 citas a mañana?",
+     "Mover citas",
+     "Un solo primario en el pie, a la derecha",
+     "Bloquear horario",
+     "Dos primarios y Cancelar al final: se toca el que no es.",
+     "Después del éxito, un toast",
+     "Otra ventana solo para decir que salió bien: un clic de más.",
+     "Horario bloqueado",
+     "En un panel, el formulario es una página",
+     "Cita · Julián Mora",
+     "Un modal encima del panel de la cita tapa la agenda que hacía falta ver.",
+     "Reagendar o enviar un recibo es otra página del mismo panel, con un único botón principal.",
+     "Nada se abre solo al cargar",
+     "Conoce la nueva agenda",
+     "Una ventana que nadie pidió, encima de lo que se venía a hacer.",
+     "Se abre cuando la persona lo pide. La única excepción: la sesión por expirar."
+    ]
+   }
+  ]
+ },
+ {
+  "kind": "guide",
+  "id": "estados",
+  "sections": [
+   {
+    "id": "decidir",
+    "title": "Cuál usar",
+    "lead": "Elige la situación y mira la pieza que la resuelve. Ningún estado se dibuja a mano.",
+    "text": [
+     "Ver la ficha",
+     "nadie creó nada todavía",
+     "EmptyState con el botón primario para crear el primero",
+     "Todavía no hay servicios",
+     "Crea el primero —por ejemplo, Corte clásico a $30.000— y aparecerá en la agenda.",
+     "Crear servicio",
+     "hay datos, pero el filtro o la búsqueda los dejó fuera",
+     "EmptyState con «Limpiar filtros»",
+     "Sin clientes para «Andrés Gomes»",
+     "Revisa la ortografía o quita alguno de los 2 filtros activos.",
+     "Limpiar filtros",
+     "algo falló del lado del sistema",
+     "ErrorState con reintento (lo pone QueryBoundary)",
+     "el contenido existe pero no es para esta persona",
+     "EmptyState sin acción: explica a quién pedirlo",
+     "No tienes acceso a la nómina",
+     "Pide a quien administra la barbería que te habilite el módulo de Nómina.",
+     "algo está cargando y ya sabemos su forma",
+     "Skeleton con la silueta del contenido",
+     "algo pasó y no hay nada que decidir",
+     "Cobro registrado",
+     "Corte clásico · $30.000 · Efectivo",
+     "hay que avisar dentro de una sección y que se quede",
+     "Alert (info, success, warning, destructive)",
+     "Quedan 3 citas sin cobrar",
+     "El turno de Daniela Osorio cierra en 2 horas.",
+     "hay temas por atender arriba de la pantalla, cada uno con sus casos",
+     "Citas sin cobrar",
+     "Clientes que no vuelven",
+     "un aviso con su decisión (aplicar o descartar una propuesta)",
+     "Mover a Julián Mora a las 12:00",
+     "Así Santiago Pérez no queda con dos citas a la vez.",
+     "Agenda de hoy",
+     "Sede Centro",
+     "Se perdió la conexión"
+    ]
+   },
+   {
+    "id": "vacios",
+    "title": "Estados vacíos",
+    "lead": "Cuatro motivos para no tener nada que mostrar. Cada uno cuenta qué pasó y ofrece su salida.",
+    "text": [
+     "Motivos de un vacío",
+     "Primera vez",
+     "Crear el primero",
+     "Todavía no hay citas",
+     "Cuando agendes la primera aparecerá aquí con su barbero, su hora y su precio.",
+     "Nueva cita",
+     "Sin resultados",
+     "Aflojar el filtro",
+     "Sin resultados para «Rojs»",
+     "Revisa la ortografía o quita alguno de los 2 filtros activos.",
+     "Limpiar filtros",
+     "No cargó",
+     "No pudimos cargar la lista",
+     "Se perdió la conexión con el servidor. Inténtalo de nuevo en unos segundos.",
+     "Intentar de nuevo",
+     "Sin acceso",
+     "Decir a quién pedirlo",
+     "No tienes acceso a este reporte",
+     "Pide a quien administra la barbería que te habilite el módulo de Métricas."
+    ]
+   },
+   {
+    "id": "carga",
+    "title": "Carga, error y datos",
+    "lead": "La pantalla no decide qué pintar: QueryBoundary lo hace según la consulta. Se recorren solos; elige uno o reintenta.",
+    "text": [
+     "Hoy no hay citas",
+     "Cuando alguien reserve aparecerá aquí.",
+     "Recorriendo los estados…",
+     "Elige un estado o toca «Intentar de nuevo»",
+     "Estado de la consulta",
+     "El skeleton copia la silueta: al llegar los datos nada salta.",
+     "Dice qué pasó y ofrece la salida.",
+     "Lo que la pantalla quería enseñar.",
+     "Agenda de hoy",
+     "Sede Centro",
+     "Se perdió la conexión",
+     "Andrés Gómez",
+     "Corte clásico",
+     "Mateo Ruiz",
+     "Carlos Rojas",
+     "Arreglo de barba",
+     "Daniela Osorio",
+     "Julián Mora",
+     "Corte + barba",
+     "Santiago Pérez"
+    ]
+   },
+   {
+    "id": "toast",
+    "title": "Lo que ya pasó",
+    "lead": "Un toast: aparece, informa y se va. Si algo falló, trae su reintento.",
+    "text": [
+     "Recordatorio enviado a Carlos Rojas",
+     "SMS · mañana 10:30 con Daniela Osorio",
+     "No pudimos enviar el SMS",
+     "Vuelve a intentarlo en unos segundos.",
+     "Carlos Rojas",
+     "Mañana 10:30",
+     "Arreglo de barba · Daniela Osorio · $15.000",
+     "Simular un fallo",
+     "Recordar por SMS",
+     "Toca un botón: el aviso sale abajo"
+    ]
+   },
+   {
+    "id": "alert",
+    "title": "Lo que se queda",
+    "lead": "Un Alert, dentro de la sección, mientras siga siendo cierto. Toca una variante.",
+    "text": [
+     "Variantes de Alert",
+     "Clientes · 1.240 en total",
+     "Se importaron 234 de 300 clientes",
+     "Los 66 restantes tienen el celular mal escrito. Descarga el detalle para corregirlos.",
+     "La agenda de mañana está completa",
+     "Mateo Ruiz, Daniela Osorio y Santiago Pérez no tienen huecos libres.",
+     "Quedan 3 citas sin cobrar",
+     "El turno de Daniela Osorio cierra en 2 horas.",
+     "3 recordatorios por SMS no salieron",
+     "Revisa el saldo de mensajes en Configuración › Notificaciones."
+    ]
+   },
+   {
+    "id": "atender",
+    "title": "Lo que hay que atender",
+    "lead": "AttentionCenter, arriba de la pantalla, por temas y en orden de prioridad. Abre un tema para ver sus casos.",
+    "text": [
+     "Lo que hay por atender hoy",
+     "Todo al día",
+     "Ninguna cita necesita nada.",
+     "Citas sin cobrar",
+     "Atendidas hoy y todavía sin pago registrado.",
+     "Andrés Gómez",
+     "Corte clásico · Mateo Ruiz · $30.000",
+     "Cobro registrado",
+     "Andrés Gómez · $30.000",
+     "Abriría la cita",
+     "Julián Mora",
+     "Corte + barba · Santiago Pérez · $45.000",
+     "Recordatorios sin confirmar",
+     "Citas de mañana cuyo cliente no respondió el SMS ni el correo.",
+     "Llevaría a las citas de mañana",
+     "Clientes que no vuelven",
+     "Pasaron más de 60 días desde su última visita.",
+     "Llevaría a Clientes › Seguimiento"
+    ]
+   },
+   {
+    "id": "confirmar",
+    "title": "Antes de lo que no se deshace",
+    "lead": "ConfirmDialog dice qué se pierde y a quién afecta. El botón repite el verbo.",
+    "text": [
+     "Julián Mora",
+     "Hoy 11:15 · Corte + barba · Santiago Pérez",
+     "Volver a empezar",
+     "Cancelar cita",
+     "¿Cancelar la cita de Julián Mora?",
+     "Se libera el turno de las 11:15 con Santiago Pérez y le avisamos por SMS. No se puede deshacer.",
+     "Cita cancelada",
+     "Le avisamos a Julián Mora por SMS.",
+     "Toca «Cancelar cita»"
+    ]
+   },
+   {
+    "id": "vocabulario",
+    "title": "Un nombre para cada estado",
+    "lead": "Cada módulo declara los suyos una vez: nombre, color, icono y qué significa. Así una cita por cobrar se ve igual en la tabla, en el panel y en la agenda.",
+    "text": [
+     "Estado de la cita",
+     "Qué significa",
+     "Qué sigue",
+     "Tiene hora y todavía no llega.",
+     "Ingresar al cliente",
+     "Pasaron diez minutos de su hora.",
+     "Llamarlo o reagendar",
+     "Ya se atendió y falta el pago.",
+     "Atendida y pagada.",
+     "Nada más",
+     "Pasó la hora y nadie llegó.",
+     "Ofrecerle otra hora",
+     "Tiene hora y todavía no llega",
+     "Va tarde",
+     "Pasaron diez minutos de su hora",
+     "Por cobrar",
+     "Ya se atendió y falta el pago",
+     "Atendida y pagada",
+     "No vino",
+     "Pasó la hora y nadie llegó"
+    ]
+   },
+   {
+    "id": "codigo-vocabulario",
+    "title": "Cómo se declara",
+    "lead": "",
+    "text": []
+   },
+   {
+    "id": "haz-y-evita",
+    "title": "Haz y evita",
+    "lead": "Primero el error; enseguida entra cómo se hace.",
+    "text": [
+     "Línea entre el error y cómo se hace",
+     "Se ve cómo se hace",
+     "Se ve el error",
+     "Ver el error",
+     "Ver cómo se hace",
+     "Mientras carga, la silueta",
+     "Un spinner a pantalla completa: no dice qué viene y todo salta al llegar.",
+     "Agenda de hoy",
+     "Un vacío con salida",
+     "«No hay datos» dibujado a mano: no dice por qué ni qué hacer.",
+     "No hay datos",
+     "EmptyState cuenta qué pasó y ofrece la salida que corresponde.",
+     "Sin clientes para «Rojs»",
+     "Revisa la ortografía o quita alguno de los 2 filtros activos.",
+     "Limpiar filtros",
+     "El error no culpa",
+     "Un código técnico que suena a culpa de la persona, y sin salida.",
+     "Error 400",
+     "Se perdió la conexión",
+     "Un éxito es un toast",
+     "Una ventana que hay que cerrar para algo que ya salió bien.",
+     "Cita guardada",
+     "Andrés Gómez · mañana 9:00",
+     "Un aviso por causa",
+     "Tres avisos por lo mismo: ninguno se lee.",
+     "No salieron los recordatorios",
+     "Saldo de SMS agotado",
+     "Error al enviar SMS",
+     "Un solo Alert que junta la causa y la salida.",
+     "3 recordatorios por SMS no salieron",
+     "Se acabó el saldo de mensajes. Recárgalo en Configuración › Notificaciones.",
+     "Alert solo si requiere atención",
+     "Un Alert fijo para algo que ya pasó y no pide nada.",
+     "Guardaste el servicio Corte clásico",
+     "Se quedará aquí hasta que recargues.",
+     "El Alert se reserva para lo que se queda y hay que leer.",
+     "Corte clásico no tiene barbero asignado",
+     "Nadie podrá reservarlo en línea hasta que asignes uno."
+    ]
+   },
+   {
+    "id": "codigo-vacios",
+    "title": "Vacíos",
+    "lead": "",
+    "text": []
+   },
+   {
+    "id": "codigo-carga",
+    "title": "Carga y error",
+    "lead": "QueryBoundary decide; las piezas traen su propio loading.",
+    "text": []
+   },
+   {
+    "id": "codigo-toast",
+    "title": "Toasts",
+    "lead": "",
+    "text": []
+   },
+   {
+    "id": "codigo-confirmar",
+    "title": "Confirmar",
+    "lead": "",
+    "text": []
+   }
+  ]
+ },
+ {
+  "kind": "guide",
+  "id": "formularios",
+  "sections": [
+   {
+    "id": "anatomia",
+    "title": "Cómo se arma un campo",
+    "lead": "Etiqueta arriba, campo y debajo la ayuda o el error, nunca los dos. Enciende y apaga cada parte.",
+    "text": [
+     "Celular del cliente",
+     "dato no válido",
+     "campo de texto",
+     "Etiqueta, arriba. Con asterisco si es obligatoria.",
+     "El campo, enlazado a su etiqueta.",
+     "El error reemplaza a la ayuda y dice cómo arreglarlo.",
+     "La ayuda explica qué esperamos.",
+     "Partes del campo",
+     "Lo que oye un lector de pantalla:",
+     "Field lo arma solo: enlaza la etiqueta, pone aria-describedby a la ayuda o al error y aria-invalid cuando hay error.",
+     "Diez dígitos, sin espacios. Ahí le llega el recordatorio por SMS.",
+     "Con ayuda",
+     "Con error"
+    ]
+   },
+   {
+    "id": "orientacion",
+    "title": "Orientación y estados",
+    "lead": "Vertical por defecto. Horizontal solo para interruptores y casillas, donde la etiqueta es corta y el control pequeño.",
+    "text": [
+     "Ya elegí barbero (Mateo Ruiz)",
+     "Mateo Ruiz atiende en las sillas 1 y 2.",
+     "Se habilita al elegir un barbero.",
+     "Silla 1",
+     "Código de la cita",
+     "Lo genera el sistema, no se edita.",
+     "Recordatorio por SMS",
+     "Un día antes, al celular del cliente.",
+     "Recordatorio por correo",
+     "Con el resumen del servicio y el precio.",
+     "Reserva en línea",
+     "Los clientes pueden agendar con este barbero."
+    ]
+   },
+   {
+    "id": "agrupar",
+    "title": "Agrupar campos",
+    "lead": "Lo que responde a la misma pregunta va junto bajo un título: FormSection para el bloque, RadioGroup para opciones excluyentes.",
+    "text": [
+     "Cómo recordarle la cita a Andrés Gómez",
+     "Puedes cambiarlo después desde su ficha.",
+     "Por SMS",
+     "Un mensaje al celular un día antes.",
+     "Por correo",
+     "Con el resumen del servicio y el precio.",
+     "No recordar",
+     "El cliente prefiere no recibir avisos."
+    ]
+   },
+   {
+    "id": "validar",
+    "title": "Validación",
+    "lead": "Zod es el contrato, react-hook-form lo aplica y Field muestra el error. Se valida al salir del campo y al enviar.",
+    "text": [
+     "Ya puedes agendarle su primera cita.",
+     "Con error",
+     "Sin tocar",
+     "Nuevo cliente",
+     "Andrés Gómez",
+     "Ahí le llega el recordatorio por SMS.",
+     "Guardar cliente",
+     "Escribe, sal del campo o toca «Guardar»",
+     "Mientras escribe la primera vez, no se valida.",
+     "Al salir del campo, se valida y el error aparece debajo.",
+     "Desde ahí, el error se va en cuanto queda bien.",
+     "Al enviar, se valida todo y el foco va al primer error.",
+     "Con al menos 3 letras se entiende mejor.",
+     "El celular lleva 10 dígitos, sin espacios.",
+     "Revisa el correo: parece que le falta algo."
+    ]
+   },
+   {
+    "id": "estructura",
+    "title": "Qué estructura elegir",
+    "lead": "Según el tamaño y las dependencias. Elige la situación para ver el molde.",
+    "text": [
+     "Tamaños de formulario",
+     "Ver la ficha",
+     "el formulario tiene hasta 6 u 8 campos",
+     "Una sola columna, en un drawer o en la página (ancho narrow, 720 px)",
+     "Nuevo servicio",
+     "tiene más de 8 campos con temas distintos",
+     "FormSection por tema, en la misma página",
+     "Datos del barbero",
+     "los pasos dependen entre sí o hay que revisar antes de enviar",
+     "Stepper, un paso por pantalla y un resumen al final",
+     "Agendar cita",
+     "un campo solo aplica si se eligió algo",
+     "Cita recurrente",
+     "elegir entre menos de 8 opciones",
+     "Select o RadioGroup",
+     "Mateo Ruiz",
+     "Daniela Osorio",
+     "Santiago Pérez",
+     "elegir entre muchas opciones",
+     "SearchableSelect o MultiSelect",
+     "Carlos Rojas",
+     "Carlos Andrés Mora"
+    ]
+   },
+   {
+    "id": "por-pasos",
+    "title": "Por pasos, con resumen",
+    "lead": "Un paso por pantalla y un resumen antes de enviar. Se vuelve atrás tocando un paso ya hecho.",
+    "text": [
+     "Corte clásico",
+     "Mateo Ruiz",
+     "Mañana 9:00",
+     "Cita agendada",
+     "Agendar cita a Carlos Rojas",
+     "Revisa antes de enviar: al agendar le llega un SMS al cliente.",
+     "Agendar cita",
+     "45 min · $30.000",
+     "30 min · $15.000",
+     "75 min · $45.000",
+     "Libre desde las 9:00",
+     "Libre desde las 10:30",
+     "Libre desde las 11:15",
+     "Primera hora",
+     "Media mañana"
+    ]
+   },
+   {
+    "id": "dependientes",
+    "title": "Campos que aparecen",
+    "lead": "Un campo que solo aplica si se eligió algo aparece debajo de lo que lo activa; no se deshabilita.",
+    "text": [
+     "Corte clásico · Andrés Gómez",
+     "Repetir la cita",
+     "Viene siempre con Mateo Ruiz.",
+     "Cada cuánto",
+     "Cada 2 semanas",
+     "Cada 3 semanas",
+     "Cada mes",
+     "Apareció debajo del interruptor que lo activa",
+     "Activa «Repetir la cita»"
+    ]
+   },
+   {
+    "id": "filas",
+    "title": "Un formulario de ajustes",
+    "lead": "Cuando solo se enciende, se apaga o se elige: la etiqueta a la izquierda y el control a la derecha. Lo que depende de un interruptor aparece debajo.",
+    "text": [
+     "Lo que recibe el cliente antes de su cita.",
+     "Enviar recordatorio",
+     "Por SMS y correo.",
+     "Cuándo se envía",
+     "Pedir confirmación",
+     "El cliente responde si viene.",
+     "2 horas antes",
+     "Un día antes",
+     "Dos días antes"
+    ]
+   },
+   {
+    "id": "codigo-ajustes",
+    "title": "Cómo se arma",
+    "lead": "",
+    "text": []
+   },
+   {
+    "id": "haz-y-evita",
+    "title": "Haz y evita",
+    "lead": "Primero el error; enseguida entra cómo se hace.",
+    "text": [
+     "Línea entre el error y cómo se hace",
+     "Se ve cómo se hace",
+     "Se ve el error",
+     "Ver el error",
+     "Ver cómo se hace",
+     "Siempre con Field",
+     "Label e Input sueltos: se pierde el enlace, la ayuda y el error accesible.",
+     "Field enlaza etiqueta, campo, ayuda y error (aria-describedby).",
+     "El error dice cómo arreglarlo",
+     "Un mensaje que ayuda a corregir, sin culpar.",
+     "Con al menos 3 letras se entiende mejor.",
+     "Marca la excepción, no todo",
+     "Asteriscos en cada campo: la pantalla se llena de ruido.",
+     "Si casi todo es obligatorio, marca lo opcional en la ayuda.",
+     "Ayuda o error, nunca los dos",
+     "Ayuda y error a la vez: dos mensajes compitiendo debajo del campo.",
+     "Ahí le llega el recibo del cobro.",
+     "Revisa el correo: parece que le falta algo.",
+     "Cuando hay error, el error reemplaza a la ayuda. Field lo hace solo.",
+     "Vertical por defecto",
+     "Etiquetas a la izquierda en campos de texto: se desalinean y no caben en el celular.",
+     "Nombre del cliente",
+     "Correo electrónico",
+     "El primario va al final",
+     "El primario primero y Cancelar con el mismo peso: no se sabe cuál cierra.",
+     "Pie a la derecha: Cancelar en contorno y el primario al final."
+    ]
+   },
+   {
+    "id": "codigo-campo",
+    "title": "Un campo",
+    "lead": "",
+    "text": []
+   },
+   {
+    "id": "codigo-formulario",
+    "title": "Un formulario con validación",
+    "lead": "",
+    "text": []
+   },
+   {
+    "id": "codigo-ventana",
+    "title": "En un cajón o un modal",
+    "lead": "El bloque pone el pie, el envío con Enter y el bloqueo mientras guarda.",
+    "text": []
+   },
+   {
+    "id": "codigo-pasos",
+    "title": "Por pasos",
+    "lead": "",
+    "text": []
+   }
+  ]
+ },
+ {
+  "kind": "guide",
+  "id": "modulo",
+  "sections": [
+   {
+    "id": "cual-usar",
+    "title": "Qué control para cada cambio",
+    "lead": "Depende de cuánto cambia en la pantalla.",
+    "text": [
+     "Qué cambia",
+     "Ver la ficha",
+     "Cambia toda la pantalla del módulo",
+     "Pestañas de página, una ruta por pestaña.",
+     "Cambia lo que muestra un panel o un cajón",
+     "Pestañas de vista, con su conteo.",
+     "Es la misma tabla con otro recorte",
+     "Las vistas de la tabla, en su cabecera.",
+     "Es la misma gráfica con otra medida",
+     "Un segmentado pequeño en la cabecera de la gráfica.",
+     "Se abre un registro de la lista",
+     "Un cajón, no otra pestaña.",
+     "Va tarde",
+     "Julián Mora",
+     "Por hacer",
+     "Qué se mide"
+    ]
+   },
+   {
+    "id": "en-vivo",
+    "title": "Un módulo en vivo",
+    "lead": "Elige un barbero y cambia de pestaña. Fíjate en la dirección: guarda lo que se ve y lo lleva contigo.",
+    "text": [
+     "Quién viene, quién va tarde y a quién llamar.",
+     "Nuevo cliente",
+     "Todos los barberos",
+     "Toda la barbería",
+     "El barbero elegido vino contigo desde la otra pestaña",
+     "Andrés Gómez",
+     "Julián Mora",
+     "Carlos Rojas",
+     "Santiago Pérez",
+     "Felipe Moreno",
+     "Nicolás Herrera",
+     "Daniel Vargas",
+     "Tomás Mejía",
+     "Camilo Ortiz",
+     "David Salazar",
+     "Sebastián Castro",
+     "Alejandro Ríos",
+     "Mateo Ruiz",
+     "Daniela Osorio",
+     "Camilo Peña",
+     "al año"
+    ]
+   },
+   {
+    "id": "anatomia",
+    "title": "De qué se compone",
+    "lead": "",
+    "text": [
+     "Partes del módulo",
+     "Dónde estás. Las pone el marco de la app.",
+     "Título y descripción",
+     "El nombre del módulo y una línea. No cambian con la pestaña.",
+     "Lo que se crea o configura del módulo entero.",
+     "Pestañas de página",
+     "De dos a cinco. La primera es lo que se hace cada día.",
+     "La pestaña"
+    ]
+   },
+   {
+    "id": "nombres",
+    "title": "Nombres en la dirección",
+    "lead": "Los mismos en todo el producto. Así una vista se comparte con un enlace y «atrás» funciona.",
+    "text": [
+     "desde · hasta",
+     "El periodo, como fecha.",
+     "barbero · sede · servicio",
+     "Los filtros que comparten los módulos. Con el mismo nombre, un enlace los lleva de uno a otro.",
+     "Cuál recorte de la tabla está puesto.",
+     "ver · caso",
+     "El registro abierto en un cajón. Al cerrarlo se quita.",
+     "No se escribe. Una dirección corta es la pantalla tal como abre."
+    ]
+   },
+   {
+    "id": "haz-y-evita",
+    "title": "Haz y evita",
+    "lead": "Primero el error; enseguida entra cómo se hace.",
+    "text": [
+     "Línea entre el error y cómo se hace",
+     "Se ve cómo se hace",
+     "Se ve el error",
+     "Ver el error",
+     "Ver cómo se hace",
+     "Una sola tira de pestañas",
+     "Pestañas dentro de pestañas: no se sabe cuál manda.",
+     "Dentro de la pestaña, un segmentado pequeño en la tarjeta que cambia.",
+     "Clientela por mes",
+     "Qué se mide",
+     "El registro no es una pestaña",
+     "Una pestaña por cliente abierto: la tira crece y tapa el módulo.",
+     "Va tarde",
+     "Julián Mora"
+    ]
+   },
+   {
+    "id": "codigo-modulo",
+    "title": "Pestañas y dirección",
+    "lead": "",
+    "text": []
+   }
+  ]
+ },
+ {
+  "kind": "guide",
+  "id": "filtrar",
+  "sections": [
+   {
+    "id": "cual-usar",
+    "title": "Qué filtro usar",
+    "lead": "Son cuatro niveles, y la búsqueda aparte.",
+    "text": [
+     "Qué se necesita",
+     "Ver la ficha",
+     "Filtrar por un dato que ya es columna",
+     "El filtro en el título de la columna.",
+     "Combinar tres criterios o más",
+     "El botón «Filtros» con su panel.",
+     "Armar un segmento que se guarda: «al menos 5 visitas y sin cita»",
+     "Las condiciones, en un cajón.",
+     "Decidir de qué salen las cifras de un tablero",
+     "La barra de alcance, arriba y siempre a la vista.",
+     "Encontrar a alguien por su nombre",
+     "El buscador de la lista.",
+     "Van tarde",
+     "Al día",
+     "Se perdieron",
+     "Mateo Ruiz",
+     "Solo los que van tarde",
+     "Pasaron su ritmo de siempre",
+     "Daniela Osorio",
+     "Camilo Peña",
+     "Últimos 30 días",
+     "Últimos 90 días",
+     "Todos los barberos",
+     "Buscar cliente"
+    ]
+   },
+   {
+    "id": "lista",
+    "title": "En una lista",
+    "lead": "Busca, abre «Filtros» y quita un chip. Si no queda nadie, la salida es limpiar.",
+    "text": [
+     "Mateo Ruiz",
+     "Buscar cliente",
+     "Buscar cliente en la lista",
+     "Solo los que van tarde",
+     "Pasaron su ritmo de siempre",
+     "Ningún cliente coincide",
+     "Limpiar filtros",
+     "Andrés Gómez",
+     "Julián Mora",
+     "Carlos Rojas",
+     "Santiago Pérez",
+     "Felipe Moreno",
+     "Nicolás Herrera",
+     "Daniel Vargas",
+     "Tomás Mejía",
+     "Camilo Ortiz",
+     "David Salazar",
+     "Sebastián Castro",
+     "Alejandro Ríos",
+     "Daniela Osorio",
+     "Camilo Peña",
+     "al año"
+    ]
+   },
+   {
+    "id": "tablero",
+    "title": "En un tablero",
+    "lead": "La barra decide de qué salen todas las cifras, y lo dice.",
+    "text": [
+     "Periodo de las cifras",
+     "Barbero de las cifras",
+     "Vinieron en el periodo",
+     "Lo que dejan al año",
+     "si siguen viniendo",
+     "Andrés Gómez",
+     "Julián Mora",
+     "Carlos Rojas",
+     "Santiago Pérez",
+     "Felipe Moreno",
+     "Nicolás Herrera",
+     "Daniel Vargas",
+     "Tomás Mejía",
+     "Camilo Ortiz",
+     "David Salazar",
+     "Sebastián Castro",
+     "Alejandro Ríos",
+     "Mateo Ruiz",
+     "Daniela Osorio",
+     "Camilo Peña",
+     "Últimos 30 días",
+     "Últimos 90 días",
+     "Todos los barberos"
+    ]
+   },
+   {
+    "id": "buscar",
+    "title": "Qué buscador va dónde",
+    "lead": "",
+    "text": [
+     "⌘K. Lleva a un cliente, una cita o una pantalla desde cualquier sitio.",
+     "El buscador de DataListBlock: se enciende con searchBy y va en la cabecera.",
+     "SearchField pequeño, encima de la lista. Solo si hay más de ocho filas.",
+     "Por nombre, celular o correo en el mismo campo. No se pide elegir por cuál."
+    ]
+   },
+   {
+    "id": "haz-y-evita",
+    "title": "Haz y evita",
+    "lead": "Primero el error; enseguida entra cómo se hace.",
+    "text": [
+     "Línea entre el error y cómo se hace",
+     "Se ve cómo se hace",
+     "Se ve el error",
+     "Ver el error",
+     "Ver cómo se hace",
+     "Lo filtrado se ve sin abrir nada",
+     "Faltan clientes y nada dice por qué.",
+     "El conteo en el botón, un chip por criterio y «Limpiar» al final.",
+     "Filtros · 2",
+     "Buscar no es filtrar",
+     "La búsqueda escondida en el panel: dos toques para lo más usado.",
+     "El buscador siempre a la vista, junto al botón de filtros.",
+     "Buscar cliente"
+    ]
+   },
+   {
+    "id": "codigo-filtrar",
+    "title": "Lista y tablero",
+    "lead": "",
+    "text": []
+   }
+  ]
+ },
+ {
+  "kind": "guide",
+  "id": "tableros",
+  "sections": [
+   {
+    "id": "anatomia",
+    "title": "De qué se compone",
+    "lead": "De arriba abajo: de qué se habla, cómo va y por qué.",
+    "text": [
+     "Partes del tablero",
+     "Periodo, sede y barbero. Manda sobre todo lo de abajo.",
+     "Tres o cuatro. Responden «¿vamos bien?» antes de bajar.",
+     "La gráfica principal",
+     "Ocho columnas para lo que cambia con el tiempo.",
+     "Su vecina",
+     "Cuatro columnas y otra forma: un reparto, un ranking.",
+     "El detalle por grupo",
+     "Filas que suman doce: 7 + 5, 6 + 6 o 4 + 4 + 4."
+    ]
+   },
+   {
+    "id": "reticula",
+    "title": "La retícula",
+    "lead": "Doce columnas en pantalla grande, una en el celular. Elige un reparto.",
+    "text": [
+     "Reparto de la fila",
+     "Visitas por semana",
+     "De 62 a 88 en dos meses",
+     "Visitas por semana, de 62 a 88",
+     "Servicios más pedidos",
+     "Corte clásico",
+     "Corte y barba",
+     "Cómo reservaron",
+     "En línea",
+     "Por teléfono",
+     "Sin cita"
+    ]
+   },
+   {
+    "id": "cifras",
+    "title": "Las cifras",
+    "lead": "El color dice si el número es bueno o malo. Si no es ni lo uno ni lo otro, va neutra.",
+    "text": [
+     "Clientes al día",
+     "+6 puntos",
+     "frente al mes pasado",
+     "Van tarde",
+     "12 % más",
+     "Visitas del mes",
+     "lo normal para diciembre"
+    ]
+   },
+   {
+    "id": "filtra",
+    "title": "La gráfica que filtra",
+    "lead": "Tocar una parte deja solo esa. Tocarla otra vez, o quitar el chip, vuelve a todo.",
+    "text": [
+     "Cómo está la clientela",
+     "Toca una parte",
+     "Quiénes son",
+     "Andrés Gómez",
+     "Julián Mora",
+     "Carlos Rojas",
+     "Santiago Pérez",
+     "Felipe Moreno",
+     "Nicolás Herrera",
+     "Daniel Vargas",
+     "Tomás Mejía",
+     "Camilo Ortiz",
+     "David Salazar",
+     "Sebastián Castro",
+     "Alejandro Ríos",
+     "Mateo Ruiz",
+     "Daniela Osorio",
+     "Camilo Peña",
+     "Al día",
+     "Van tarde",
+     "Se perdieron",
+     "al año"
+    ]
+   },
+   {
+    "id": "formas",
+    "title": "Qué forma para qué pregunta",
+    "lead": "",
+    "text": [
+     "Línea o área. Si es solo la tendencia, una mini gráfica dentro de la cifra.",
+     "Barras horizontales con el nombre completo.",
+     "Anillo, con cinco partes como mucho. Con más, barras.",
+     "Mapa de calor: día por hora, estrellas por mes.",
+     "MetricCard. Una gráfica de un dato no dice más que el dato."
+    ]
+   },
+   {
+    "id": "haz-y-evita",
+    "title": "Haz y evita",
+    "lead": "Primero el error; enseguida entra cómo se hace.",
+    "text": [
+     "Línea entre el error y cómo se hace",
+     "Se ve cómo se hace",
+     "Se ve el error",
+     "Ver el error",
+     "Ver cómo se hace",
+     "Cada vecina, otra forma",
+     "Dos rankings iguales: parecen la misma gráfica.",
+     "Días con más visitas",
+     "El tono dice si va bien o mal",
+     "Un color por tarjeta para adornar: el rojo ya no avisa de nada.",
+     "Van tarde",
+     "Una tarjeta, un mensaje",
+     "Tarjetas dentro de una tarjeta: cuatro bordes para dos datos.",
+     "Al día",
+     "Los datos van sueltos dentro de la tarjeta.",
+     "Corte clásico",
+     "Corte y barba",
+     "Cómo reservaron",
+     "En línea",
+     "Por teléfono",
+     "Sin cita"
+    ]
+   },
+   {
+    "id": "codigo-tablero",
+    "title": "Un tablero",
+    "lead": "",
+    "text": []
+   }
+  ]
+ },
+ {
+  "kind": "guide",
+  "id": "detalle",
+  "sections": [
+   {
+    "id": "en-vivo",
+    "title": "Tócalo",
+    "lead": "Toca la cifra o un barbero. En el cajón, abre una persona y vuelve.",
+    "text": [
+     "Se están alejando",
+     "12 % más",
+     "frente al mes pasado",
+     "Ver quiénes se están alejando",
+     "Con quién se cortaban",
+     "Toca un barbero",
+     "Toda la barbería · diciembre",
+     "Pasaron su ritmo de siempre",
+     "Dejan al año",
+     "Promedio sin venir",
+     "Van tarde",
+     "Se perdieron",
+     "Nadie se está alejando",
+     "Ver en Seguimiento",
+     "Abriría Seguimiento con el mismo barbero y periodo",
+     "Andrés Gómez",
+     "Julián Mora",
+     "Carlos Rojas",
+     "Santiago Pérez",
+     "Felipe Moreno",
+     "Nicolás Herrera",
+     "Daniel Vargas",
+     "Tomás Mejía",
+     "Camilo Ortiz",
+     "David Salazar",
+     "Sebastián Castro",
+     "Alejandro Ríos",
+     "Mateo Ruiz",
+     "Daniela Osorio",
+     "Camilo Peña",
+     "al año",
+     "Sin venir",
+     "Qué deja al año",
+     ", si vuelve a su ritmo de siempre."
+    ]
+   },
+   {
+    "id": "anatomia",
+    "title": "De qué se compone el cajón",
+    "lead": "",
+    "text": [
+     "Partes del cajón",
+     "Título y de dónde sale",
+     "Lo mismo que decía la tarjeta, con su periodo y su recorte.",
+     "La cifra",
+     "La misma que se tocó, hacia dónde va y de dos a cuatro números que la explican.",
+     "Pestañas con conteo",
+     "Una por parte. Las vacías no salen y con una sola no hay pestañas.",
+     "Quiénes son",
+     "Personas o casos. Tocar uno abre su página en el mismo cajón.",
+     "Un solo botón",
+     "A la pantalla donde eso se trabaja, con los mismos filtros."
+    ]
+   },
+   {
+    "id": "principios",
+    "title": "Lo que siempre se cumple",
+    "lead": "",
+    "text": [
+     "Tocar un dato no saca de la pantalla. Se mira, se cierra y se sigue donde se estaba.",
+     "Lo que se abre desde una fila es una página del mismo cajón, con su flecha para volver.",
+     "Va a la pantalla donde se trabaja. Si lo mismo vive en otra pantalla más, esa va en el menú «⋮» (moreDestinations). Dentro de una página del cajón no sale.",
+     "Si la tarjeta dice 6, en el cajón hay 6. Salen del mismo cálculo.",
+     "Si se abrió desde Mateo en diciembre, Seguimiento abre con Mateo y diciembre."
+    ]
+   },
+   {
+    "id": "haz-y-evita",
+    "title": "Haz y evita",
+    "lead": "Primero el error; enseguida entra cómo se hace.",
+    "text": [
+     "Línea entre el error y cómo se hace",
+     "Se ve cómo se hace",
+     "Se ve el error",
+     "Ver el error",
+     "Ver cómo se hace",
+     "El segundo nivel va dentro",
+     "Un cajón encima de otro: hay que cerrar dos para volver.",
+     "Se están alejando",
+     "Julián Mora",
+     "El mismo cajón cambia de página y la flecha devuelve a la lista.",
+     "← Se están alejando",
+     "Un destino, no tres",
+     "Tres botones iguales al pie: ninguno dice qué sigue.",
+     "Ver lista",
+     "Uno, con el nombre de la pantalla a la que lleva.",
+     "Ver en Seguimiento"
+    ]
+   },
+   {
+    "id": "codigo-detalle",
+    "title": "Una cifra y su cajón",
+    "lead": "",
+    "text": []
+   }
+  ]
+ },
+ {
+  "kind": "guide",
+  "id": "seguimiento",
+  "sections": [
+   {
+    "id": "en-vivo",
+    "title": "El molde en vivo",
+    "lead": "Toca a una persona y resuelve su caso: pasa de «Por hacer» a «Resultados» y las cifras cambian.",
+    "text": [
+     "Cita agendada",
+     "Queda anotado que no contestó",
+     "No contestaron y toca insistir",
+     "Pasaron tres días desde la última llamada.",
+     "Por hacer",
+     "personas a quienes contactar",
+     "Por recuperar",
+     "al año",
+     "de los que contactaste",
+     "Por atender en Seguimiento",
+     "Nada urgente",
+     "Sigue con la lista de abajo.",
+     "A quién llamar, del que más deja al que menos",
+     "En qué terminó cada llamada",
+     "Empezar de nuevo",
+     "No contestó",
+     "Cómo contactarlo",
+     "Su barbero",
+     "Andrés Gómez",
+     "Julián Mora",
+     "Carlos Rojas",
+     "Santiago Pérez",
+     "Felipe Moreno",
+     "Nicolás Herrera",
+     "Daniel Vargas",
+     "Tomás Mejía",
+     "Camilo Ortiz",
+     "David Salazar",
+     "Sebastián Castro",
+     "Alejandro Ríos",
+     "Mateo Ruiz",
+     "Daniela Osorio",
+     "Camilo Peña",
+     "Sin venir",
+     "Qué sigue",
+     "Al año",
+     "Pasó su ritmo y nadie le ha escrito",
+     "Volver a llamar",
+     "No contestó la última vez",
+     "Dijo que sí: falta la hora",
+     "Toca llamar",
+     "Toca volver a llamar",
+     "Toca agendar"
+    ]
+   },
+   {
+    "id": "anatomia",
+    "title": "De qué se compone",
+    "lead": "El orden no cambia de un módulo a otro.",
+    "text": [
+     "Partes del seguimiento",
+     "Tres cifras",
+     "Cuánto hay por hacer, cuánto vale y qué se logró.",
+     "Por atender",
+     "Lo que no puede esperar, por temas. Debajo de las cifras y encima de la lista.",
+     "Por hacer y Resultados",
+     "Dos vistas de la misma tabla. Un caso resuelto pasa solo a la segunda.",
+     "La lista",
+     "Un caso por persona, del que más importa al que menos, con lo que sigue.",
+     "El caso",
+     "Un cajón con lo necesario para actuar y el botón que lo resuelve."
+    ]
+   },
+   {
+    "id": "entrar",
+    "title": "Qué merece estar en «Por atender»",
+    "lead": "Si todo está ahí, nada lo está.",
+    "text": [
+     "Tiene una acción: llamar, cobrar, aprobar. Si solo informa, es una cifra.",
+     "Se pierde dinero, una cita o un cliente. Si puede esperar, ya está en la lista.",
+     "Qué pasó y a cuántos. El detalle aparece al abrir el tema.",
+     "Abre sus propios casos. La tabla de abajo se queda como estaba.",
+     "Lo dice en una línea tranquila. No desaparece ni deja un hueco."
+    ]
+   },
+   {
+    "id": "haz-y-evita",
+    "title": "Haz y evita",
+    "lead": "Primero el error; enseguida entra cómo se hace.",
+    "text": [
+     "Línea entre el error y cómo se hace",
+     "Se ve cómo se hace",
+     "Se ve el error",
+     "Ver el error",
+     "Ver cómo se hace",
+     "Los avisos, agrupados por tema",
+     "Un aviso por persona: cinco franjas antes de llegar a la lista.",
+     "no contestó",
+     "Por atender",
+     "No contestaron",
+     "Toca insistir",
+     "Se dice qué sigue",
+     "«Abierto» en todas las filas: hay que entrar en cada una.",
+     "La fila ya dice qué hacer con esa persona.",
+     "Resultados, no un archivo",
+     "El caso resuelto desaparece: nadie sabe si sirvió llamar.",
+     "Por hacer · 0",
+     "Pasa a Resultados con su desenlace.",
+     "Resultados · 2",
+     "Julián Mora",
+     "Lo llamó Daniela",
+     "Carlos Rojas",
+     "Lo llamó Mateo",
+     "Andrés Gómez",
+     "Santiago Pérez",
+     "Felipe Moreno",
+     "Nicolás Herrera",
+     "Daniel Vargas",
+     "Tomás Mejía",
+     "Camilo Ortiz",
+     "David Salazar",
+     "Sebastián Castro",
+     "Alejandro Ríos",
+     "Mateo Ruiz",
+     "Daniela Osorio",
+     "Camilo Peña",
+     "No contestó",
+     "Pasó su ritmo y nadie le ha escrito",
+     "Volver a llamar",
+     "No contestó la última vez",
+     "Dijo que sí: falta la hora"
+    ]
+   },
+   {
+    "id": "codigo-seguimiento",
+    "title": "La pantalla",
+    "lead": "",
+    "text": []
+   }
+  ]
+ },
+ {
+  "kind": "guide",
+  "id": "ia-operacion",
+  "sections": [
+   {
+    "id": "propuesta",
+    "title": "La propuesta fantasma",
+    "lead": "Toca «Cerrar huecos». La propuesta aparece en la agenda, en discontinuo, y espera.",
+    "text": [
+     "Propuesta de Clipper",
+     "Mover 2 citas cierra dos huecos",
+     "Julián a las 10:00 y Felipe a las 10:15. Nadie ha sido avisado.",
+     "2 citas movidas",
+     "Agenda sin huecos. Falta avisar a los dos clientes.",
+     "Hay huecos entre citas que nadie va a tomar.",
+     "Volver a empezar",
+     "Cerrar huecos",
+     "Andrés Gómez",
+     "Corte y barba",
+     "Julián Mora",
+     "Carlos Rojas",
+     "Corte clásico",
+     "Felipe Moreno"
+    ]
+   },
+   {
+    "id": "borrador",
+    "title": "El borrador para aprobar",
+    "lead": "Clipper escribe, la persona lo cambia si quiere y lo envía.",
+    "text": [
+     "Mensaje para Julián Mora",
+     "Otra versión",
+     "Escribiendo el borrador",
+     "Escribe el mensaje o pide un borrador",
+     "Escribir borrador",
+     "Mensaje enviado",
+     "Aprobar y enviar",
+     "Hola, Julián. Hace seis semanas que no te vemos. Mateo tiene el viernes a las 10:00. ¿Te lo aparto?"
+    ]
+   },
+   {
+    "id": "cual",
+    "title": "Cuál de las formas",
+    "lead": "",
+    "text": [
+     "Propuesta fantasma, pintada en su sitio: mover citas, llenar un hueco, repartir turnos.",
+     "Borrador que se edita y se aprueba: un mensaje, una respuesta a una reseña.",
+     "Un aviso con su acción, en Por atender. Si sale de una regla, no se marca como IA.",
+     "El chat de Clipper, en su panel al lado. No se mete en medio de la pantalla."
+    ]
+   },
+   {
+    "id": "principios",
+    "title": "Lo que siempre se cumple",
+    "lead": "",
+    "text": [
+     "Nada cambia ni sale hacia un cliente hasta que una persona lo acepta.",
+     "Borde discontinuo y translúcido. Lo que se movería se apaga, no desaparece.",
+     "Cuántas citas, a qué hora y si alguien fue avisado. No «optimicé tu agenda».",
+     "Los dos botones juntos y sin pedir motivos.",
+     "El orbe de Clipper junto a lo que escribió la IA, aunque después se edite."
+    ]
+   },
+   {
+    "id": "haz-y-evita",
+    "title": "Haz y evita",
+    "lead": "Primero el error; enseguida entra cómo se hace.",
+    "text": [
+     "Línea entre el error y cómo se hace",
+     "Se ve cómo se hace",
+     "Se ve el error",
+     "Ver el error",
+     "Ver cómo se hace",
+     "Primero se propone",
+     "La cita ya se movió y parece una más: nadie sabe qué tocó la IA.",
+     "Se dice qué cambia",
+     "Promete sin contar qué va a pasar.",
+     "¡Agenda optimizada con IA!",
+     "Mejoramos tu día.",
+     "Cuántas, a qué hora y qué falta.",
+     "Mover 2 citas cierra dos huecos",
+     "Nadie ha sido avisado todavía.",
+     "10:00 · Andrés Gómez",
+     "11:00 · Julián Mora"
+    ]
+   },
+   {
+    "id": "codigo-ia",
+    "title": "Propuesta y borrador",
+    "lead": "",
+    "text": []
+   }
+  ]
+ },
+ {
+  "kind": "foundation",
+  "id": "vaho",
+  "sections": [
+   {
+    "id": "vaho",
+    "title": "La marca",
+    "lead": "El sistema de diseño tiene nombre y marca propios. Así entra.",
+    "text": [
+     "El sistema de diseño de Barberlytics: los tokens, los componentes, los patrones y esta doc. Lo que se construye con él sube a la pantalla como el vaho al espejo.",
+     "Ver la entrada otra vez"
+    ]
+   },
+   {
+    "id": "nombre",
+    "title": "El nombre",
+    "lead": "Por qué se llama así.",
+    "text": [
+     "Vapor tenue que despide un cuerpo tibio y empaña el vidrio.",
+     "En la barbería aparece con la toalla caliente: el espejo se empaña justo cuando te están cuidando. Es el momento de la casa, el que no se ve en otro sitio.",
+     "Un sistema de diseño hace lo mismo: no se nota, pero está en cada pantalla. Son cuatro letras, es una palabra nuestra y se dice de un golpe."
+    ]
+   },
+   {
+    "id": "personalidad",
+    "title": "Personalidad",
+    "lead": "Cómo es y cómo no es. Sirve para decidir cualquier pieza nueva.",
+    "text": [
+     "Vaho es",
+     "Vaho no es",
+     "Como la toalla caliente: cuida, no impresiona.",
+     "Un trazo, un grosor, una regla. Nada a mano.",
+     "Se nota poco: deja que la pantalla hable.",
+     "De la casa",
+     "Sale de la barbería, no de una plantilla.",
+     "No es una herramienta técnica sin gente detrás.",
+     "Nada de humo por todas partes ni brillos de adorno.",
+     "No es «otro shadcn»: tiene su vaho.",
+     "No se anima en bucle ni pide atención."
+    ]
+   },
+   {
+    "id": "dos-marcas",
+    "title": "Dos marcas",
+    "lead": "Barberlytics es la empresa; Vaho, cómo se construye. Cada una tiene su sitio.",
+    "text": [
+     "La empresa · el producto",
+     "Lo que ven barberos y clientes. Va en la app, la reserva en línea, el kiosco, los correos y los SMS. Cada barbería puede poner su isologo encima.",
+     "Ver la marca Barberlytics",
+     "El sistema de diseño",
+     "Lo que ven quienes diseñan y programan. Va en esta doc, el repositorio, el catálogo para IA y las herramientas internas. Nunca en una pantalla del producto.",
+     "Nunca se juntan en una pieza."
+    ]
+   },
+   {
+    "id": "isotipo",
+    "title": "El isotipo",
+    "lead": "Una sola línea que nace firme y se evapora. Pasa por cada parte para ver qué representa.",
+    "text": [
+     "Parte del isotipo",
+     "El vértice",
+     "Abajo, firme y en el tono más hondo. Es la base: color, letra, espacio y movimiento.",
+     "Los brazos",
+     "Componentes y patrones",
+     "Suben rectos desde la base. Es lo que se construye encima: botones, tablas, pantallas.",
+     "Las volutas",
+     "Lo que ve la gente",
+     "Se rizan y se apagan. Es el vaho: el sistema ya no se nota, solo queda la pantalla."
+    ]
+   },
+   {
+    "id": "construccion",
+    "title": "Construcción",
+    "lead": "Una retícula de 8 y un solo trazo. Enciende las capas y prueba otro grosor.",
+    "text": [
+     "Retícula de 8",
+     "Esqueleto del trazo",
+     "Puntos de control",
+     "Prueba otro grosor",
+     "Grosor del trazo",
+     "Volver a 6,5",
+     "Muy fino: a 16 px los rizos desaparecen y queda una raya.",
+     "Muy grueso: las volutas se pegan y deja de leerse el rizo.",
+     "6,5: una décima del lienzo. Se lee a 16 px y no se empasta a 160.",
+     "Aguanta, pero el de la marca es 6,5."
+    ]
+   },
+   {
+    "id": "versiones",
+    "title": "Versiones",
+    "lead": "Isotipo, logotipo, una tinta y sobre el primario.",
+    "text": [
+     "Cuadros pequeños: favicon, rail plegado, avatar.",
+     "La forma completa: cabecera de la doc, portadas.",
+     "Una tinta",
+     "Cuando el degradado no se puede: impresión, sellos.",
+     "Sobre el primario",
+     "En el color de texto del botón primario."
+    ]
+   },
+   {
+    "id": "tamano-y-aire",
+    "title": "Tamaño y aire",
+    "lead": "Achícalo hasta que deje de servir: ahí está el mínimo.",
+    "text": [
+     "Versión del logo",
+     "Alto del logo",
+     "los rizos se pierden",
+     "la palabra no se lee",
+     "Usa el isotipo solo.",
+     "No se usa más pequeño.",
+     "Alrededor, libre, media altura del isotipo por cada lado. Ni texto, ni bordes, ni otro logo dentro."
+    ]
+   },
+   {
+    "id": "usos-incorrectos",
+    "title": "Usos incorrectos",
+    "lead": "Arrastra la línea para comparar.",
+    "text": [
+     "Línea entre el error y cómo se hace",
+     "Se ve cómo se hace",
+     "Se ve el error",
+     "Ver el error",
+     "Ver cómo se hace",
+     "No se deforma",
+     "Estirado para llenar un hueco: la V deja de ser V.",
+     "Contraste sobre color",
+     "El degradado sobre el primario se pierde.",
+     "Sobre el primario va en su color de texto.",
+     "Una marca por pieza",
+     "Las dos juntas como si fueran un logo.",
+     "Sistema de diseño de Barberlytics",
+     "La palabra, en minúsculas",
+     "Minúsculas, seminegrita y apretada: tranquila."
+    ]
+   },
+   {
+    "id": "la-palabra",
+    "title": "La palabra",
+    "lead": "«vaho», escrita siempre igual. Escribe otra y verás las mismas reglas.",
+    "text": [
+     "Escribe para probar la palabra",
+     "vaho iconos",
+     "vaho temas",
+     "vaho doc",
+     "Tipografía de títulos",
+     "La del tema (font-heading).",
+     "600, nunca negrita."
+    ]
+   },
+   {
+    "id": "pareja",
+    "title": "Pareja tipográfica",
+    "lead": "Títulos y texto: las dos fuentes del tema activo.",
+    "text": [
+     "Títulos ·",
+     "El espejo se empaña con la toalla",
+     "Para la marca, los títulos de la doc y las portadas.",
+     "Texto ·",
+     "Las fichas, las reglas y el código se leen en la tipografía de texto, sin adornos.",
+     "Las dos las pone el tema: si cambia el tema, cambian aquí."
+    ]
+   },
+   {
+    "id": "degradado",
+    "title": "El degradado",
+    "lead": "Tres tintas del tema, de lo hondo a lo que se apaga.",
+    "text": [
+     "Tintas del degradado",
+     "Lo firme: la base.",
+     "Lo que se construye.",
+     "Lo que se ve, y se apaga.",
+     "Recorrer el gradiente de marca"
+    ]
+   },
+   {
+    "id": "en-los-temas",
+    "title": "En los diez temas",
+    "lead": "Elige un tema: la marca se pinta con él, en claro y en oscuro.",
+    "text": [
+     "Vaho no tiene un color fijo, a propósito: se pinta con el degradado de marca del tema, igual que la app de cada barbería."
+    ]
+   },
+   {
+    "id": "sobre-fondos",
+    "title": "Sobre fondos",
+    "lead": "Los cuatro suelos donde se pone la marca.",
+    "text": [
+     "El color de Vaho es el degradado de marca del tema: cambia el tema en la cabecera y la marca cambia con él. No tiene un color fijo propio, a propósito: el sistema se pinta con lo que elija cada barbería."
+    ]
+   },
+   {
+    "id": "entrada",
+    "title": "La entrada",
+    "lead": "El humo cuaja en la V, sale el nombre y llega lo demás. Una vez, y se queda quieta.",
+    "text": [
+     "A mano",
+     "Cuánto ha cuajado el humo",
+     "Solo una vez, al aparecer. Nunca en bucle. Con «reducir movimiento» la marca sale ya entera, y donde no cabe el humo (un logo pequeño) basta el recorte de abajo arriba de",
+     "El humo cuaja",
+     "Una nube sin forma se va juntando hasta ser la V, en el centro. Es un shader: no mueve la página.",
+     "Sale el nombre",
+     "La V hace sitio y «vaho» sale de ella hacia la derecha, con un recorte y 900 ms de ease-out.",
+     "Llega lo demás",
+     "desde 2,9 s",
+     "Entra el vapor de fondo y, con él, el contenido. A partir de aquí la marca se queda quieta."
+    ]
+   },
+   {
+    "id": "trazo",
+    "title": "Trazo",
+    "lead": "Solo la V, lo más sencillo: el trazo sube desde el vértice.",
+    "text": [
+     "Vaho, movimiento Trazo",
+     "Solo el isotipo y lo más sencillo: sirve en pequeño, desde",
+     "A mano",
+     "Nace en el vértice",
+     "Una luz suave marca la base, de donde sale todo.",
+     "Sube el trazo",
+     "Los dos brazos se dibujan a la vez hasta las volutas, con un punto de luz en cada punta.",
+     "Se apaga arriba",
+     "Las puntas pierden fuerza y queda el logo, quieto."
+    ]
+   },
+   {
+    "id": "reticula",
+    "title": "Retícula",
+    "lead": "Solo la V: se construye sobre la cuadrícula del sistema, que luego se va en humo.",
+    "text": [
+     "Vaho, movimiento Retícula",
+     "Solo el isotipo. Para presentar el sistema a quien diseña o programa. Enseña que la marca está construida con sus propias reglas, y que la regla desaparece cuando ya hizo su trabajo.",
+     "A mano",
+     "Aparece la retícula",
+     "La cuadrícula de 8 sale del centro hacia los bordes: el suelo sobre el que se dibuja todo el sistema.",
+     "Se construye la V",
+     "Se marcan los cinco nodos y los tiradores de las curvas, una guía fina los une y el trazo coge su grosor.",
+     "La retícula se va en humo",
+     "La cuadrícula y los nodos se deshacen hacia arriba como vaho. Queda solo la marca."
+    ]
+   },
+   {
+    "id": "bocanada",
+    "title": "Bocanada",
+    "lead": "Solo la V, que ya está: se calienta y suelta humo por las volutas.",
+    "text": [
+     "Vaho, movimiento Bocanada",
+     "Solo el isotipo, que ya está en pantalla. Para celebrar algo que salió bien (una publicación, un tema guardado): la marca suelta humo y sigue donde estaba.",
+     "A mano",
+     "La V se calienta",
+     "La base se enciende y un brillo recorre los dos brazos hacia arriba. La V respira un poco.",
+     "Sale la bocanada",
+     "De cada voluta sube una columna de humo que se ensancha y se riza con el aire.",
+     "Se disuelve",
+     "El humo se pierde hacia arriba. La V no se ha movido de su sitio."
+    ]
+   },
+   {
+    "id": "condensa",
+    "title": "Condensa",
+    "lead": "Logo completo: el vapor suelto cuaja en la V y después en el nombre.",
+    "text": [
+     "Vaho, movimiento Condensa",
+     "Logo completo. Para la portada de una presentación o el inicio de un video: es la más larga y pide el escenario para ella sola.",
+     "A mano",
+     "Vapor suelto",
+     "Gotas de todos los tamaños flotan por el escenario, sin forma.",
+     "Cuaja en la V",
+     "Las gotas giran hacia el centro y se funden unas con otras, como el agua, hasta ser el trazo.",
+     "Condensa el nombre",
+     "La V hace sitio y «vaho» sale letra a letra de una neblina, de borrosa a nítida."
+    ]
+   },
+   {
+    "id": "fondos-de-vapor",
+    "title": "Fondos de vapor",
+    "lead": "El vaho de verdad, detrás de la marca. Elige una forma.",
+    "text": [
+     "Forma del vaho",
+     "El humo es el componente",
+     ": se pinta con los colores del tema y se para fuera de pantalla. Un vaho por página, nunca dentro de una tarjeta pequeña.",
+     "El vaho entero, detrás de la marca. Solo en la portada de la doc.",
+     "Se queda a un lado: deja el título limpio.",
+     "Sube desde abajo, como del lavabo.",
+     "Un rastro en una esquina: para tarjetas grandes.",
+     "Casi nada: el fondo de una página larga."
+    ]
+   },
+   {
+    "id": "superficies",
+    "title": "Vidrio, grano y halo",
+    "lead": "Lo que va encima del vaho.",
+    "text": [
+     "Tarjeta translúcida sobre el vaho: se ve el humo detrás, desenfocado.",
+     "Una textura de ruido: el fondo deja de ser plano.",
+     "Un resplandor del primario desde abajo, donde nace la V."
+    ]
+   },
+   {
+    "id": "en-3d",
+    "title": "En 3D",
+    "lead": "La V con profundidad y la pila que representa.",
+    "text": [
+     "Mueve el puntero encima",
+     "Lo que la V cuenta, en capas: abajo lo firme, arriba lo que llega a la pantalla.",
+     "El volumen es para portadas, presentaciones y piezas grandes. El logo de todos los días es plano: a 32 px el volumen se convierte en ruido.",
+     "La V de Vaho en volumen",
+     "relative flex h-16 w-56 items-center justify-center rounded-2xl border border-primary/50 text-sm font-semibold text-text-primary [transform:rotateX(58deg)_rotateZ(-38deg)]"
+    ]
+   },
+   {
+    "id": "armados",
+    "title": "Armados",
+    "lead": "Cómo se combinan la V, la palabra y la línea.",
+    "text": [
+     "La forma principal: cabeceras y el panel de la doc.",
+     "Para cuadros: portadas cuadradas, pegatinas, pantallas de carga.",
+     "Con línea",
+     "La versión con lo que es: en la doc y en el repositorio.",
+     "Sistema de diseño · v0.1",
+     "Con la empresa",
+     "Cuando hay que decir de quién es: la relación va en texto, debajo.",
+     "El sistema de diseño de Barberlytics"
+    ]
+   },
+   {
+    "id": "aplicaciones",
+    "title": "Aplicaciones",
+    "lead": "Dónde vive: pestaña, panel, icono y portadas.",
+    "text": [
+     "Pestaña del navegador",
+     "Vaho — Sistema de diseño",
+     "Panel de la doc",
+     "Sistema de diseño · v0.1",
+     "Icono de app",
+     "Portada de presentación",
+     "Novedades del sistema · diciembre 2026"
+    ]
+   },
+   {
+    "id": "en-codigo",
+    "title": "En código",
+    "lead": "Un componente, seis props.",
+    "text": [
+     "Para qué",
+     "El trazo vive en",
+     ": es la fuente única del componente y de las descargas. Vaho no se usa en",
+     "ni en",
+     ": ahí va Barberlytics.",
+     "Solo la V o la V con «vaho».",
+     "Degradado del tema, una tinta o sobre el primario.",
+     "La entrada de una vez.",
+     "La línea bajo la palabra.",
+     "Nombre accesible. Sin él, decorativo."
+    ]
+   },
+   {
+    "id": "descargas",
+    "title": "Descargas",
+    "lead": "El isotipo en SVG.",
+    "text": [
+     "Isotipo a color",
+     "Con los colores del tema activo.",
+     "Una tinta, oscura",
+     "Para fondos claros e impresión.",
+     "Una tinta, clara",
+     "Para fondos oscuros."
+    ]
+   },
+   {
+    "id": "exploracion",
+    "title": "Exploración",
+    "lead": "Las siete rondas hasta la V con voluta.",
+    "text": [
+     "La inicial de Vaho en cinco versiones. De aquí salió la marca: la V con voluta.",
+     "Los nodos solos, sin humo. El árbol fue finalista.",
+     "La pila simplificada: capa firme, con opacidad y solo línea.",
+     "Capas que se evaporan una tras otra.",
+     "La retícula que se evapora, con cristal, píxeles, 3D, monolínea y empañado.",
+     "Vapor y piezas de sistema, en versión simple.",
+     "Solo vapor, sin nada de sistema.",
+     "Primera ronda",
+     "Segunda ronda",
+     "La retícula que se evapora",
+     "Capas que se evaporan",
+     "Tres capas",
+     "La V que se evapora",
+     "La elegida",
+     "Una raíz firme y dos ramas más pequeñas y claras. Lo mínimo: tres nodos y dos uniones.",
+     "Raíz firme, dos nodos con opacidad y cuatro hojas que ya son solo contorno. Cada nivel se evapora un poco más, como las capas.",
+     "Los nodos dibujan la V de Vaho: firme en el vértice y en contorno en las puntas. Junta los dos conceptos.",
+     "Cuatro nodos en rombo: abajo firmes, arriba la unión punteada y el último nodo solo en contorno. Cerrado y equilibrado.",
+     "Los nodos como anillos, la raíz con su centro, y arriba dos anillos punteados que ya se van. El más técnico.",
+     "Un solo trazo grueso que se apaga hacia las puntas. La más simple: una letra y un degradado.",
+     "Tres chevrones: el de abajo firme, el del medio con opacidad y el de arriba solo línea. La V y las tres capas en una.",
+     "Monolínea: cada brazo acaba en un rizo corto, el vapor reducido a un gesto. Elegante y con carácter.",
+     "La V calada en una placa del primario, que se pierde hacia arriba. Pensada para icono de app y avatar.",
+     "Igual, sin el canto: tres rombos. Más plana y más limpia en tamaños pequeños, menos volumen.",
+     "La de arriba en línea continua en vez de punteada: más firme a 16 px, aunque se pierde un poco el «se está yendo».",
+     "La misma pila en vidrio con brillo: abajo nítida, arriba cada vez más borrosa, como un espejo que se empaña de abajo arriba.",
+     "Cada capa se separa más de la de abajo, se ladea y se aclara al irse, como si el vapor se las llevara. La que más movimiento tiene.",
+     "Barras planas: la de abajo entera y la siguiente rota por la punta. La otra queda a medias y la última ya son solo piezas en el aire.",
+     "Una retícula de 3×3 firme abajo que, hacia la esquina, se parte en piezas cada vez más pequeñas que salen volando. Es la más digital.",
+     "Cuatro cubos en isométrico, con luz en la tapa y sombra en los lados. El de atrás ya no está: sube como vapor. Se lee como construcción.",
+     "Monolínea: la cuarta celda empieza igual que las otras y, a media vuelta, se suelta hacia arriba. Los puntos marcan la retícula. La más elegante.",
+     "La cuarta pieza sigue ahí, pero detrás de un vidrio con vaho: el dedo limpia una franja y resbalan gotas. Junta el espejo de la barbería y el sistema.",
+     "Dos capas firmes, como los tokens y los componentes, y encima la que ya es vapor: la interfaz que se ve.",
+     "Las llaves del código con el vapor dentro: el sistema es código, y lo que guarda es la atmósfera de la casa.",
+     "Un árbol de componentes: una raíz y dos ramas, y de cada rama sale vapor. Todo nace de la misma base.",
+     "El espejo de la barbería con el vaho que sube. Lo más literal: se entiende al primer vistazo.",
+     "Solo el vapor, en tres trazos que suben a distinto ritmo. Abstracto y muy limpio en tamaños pequeños.",
+     "La inicial del nombre, con los brazos que se deshacen en vapor. Funciona como monograma."
+    ]
+   }
+  ]
+ },
+ {
+  "kind": "foundation",
+  "id": "brand",
+  "sections": [
+   {
+    "id": "capas",
+    "title": "Se arma por capas",
+    "lead": "El aire, el oficio, la lectura y el pulso. Pasa por una capa para levantarla.",
+    "text": [
+     "translateY(90px) scale(0.82) rotateX(58deg) rotateZ(-14deg)",
+     "Pasa por una capa para levantarla.",
+     "Armar el logo",
+     "Ver las capas",
+     "El aire",
+     "Media altura del logo libre por cada lado. Nada lo toca.",
+     "El oficio. Va en la tinta del texto: es la parte que no cambia.",
+     "La lectura: los datos que dicen cómo va el negocio.",
+     "La flecha",
+     "Un pulso: baja antes de subir y termina por encima de donde empezó. No se gira ni se invierte."
+    ]
+   },
+   {
+    "id": "versiones",
+    "title": "Versiones",
+    "lead": "Tres tintas sobre los dos suelos del producto. Toca una para abrirla.",
+    "text": [
+     "Versiones del logo",
+     "La de siempre: «lytics» y la flecha con el gradiente del tema.",
+     "Solo en superficies de IA: lleva la gradación de la IA, no la de la marca.",
+     "Una tinta",
+     "Cuando no hay gradiente: grabado, una tinta, un icono de sistema."
+    ]
+   },
+   {
+    "id": "medidas",
+    "title": "Medidas",
+    "lead": "Todo se mide en «x», la altura de la «B». El logo mide 8,9 x por 2 x; la flecha sola, 2,5 x por 1,7 x.",
+    "text": [
+     "Qué medir",
+     "Anatomía del logotipo: altura de mayúscula, altura de las minúsculas, línea base y fondo del pulso",
+     "mayúsculas · x",
+     "minúsculas · punta de la flecha",
+     "línea base",
+     "fondo del pulso · −1 x",
+     "Espacio de respeto alrededor del logotipo",
+     "La punta llega",
+     "La flecha termina a la altura de la «a» y la «c»: remata el nombre sin competir con la «B» ni con la «l».",
+     "El pulso baja",
+     "por debajo de la línea base, más que el descendente de la «y». Arranca bajo la «i»: por eso el logo necesita aire abajo.",
+     "Espacio de respeto",
+     "por cada lado, libre de texto, iconos y bordes. En el componente equivale a 0,5 × height."
+    ]
+   },
+   {
+    "id": "tamanos",
+    "title": "Tamaños",
+    "lead": "Arrastra la altura y mira hasta dónde se puede achicar.",
+    "text": [
+     "Altura del logo",
+     "Por debajo de 16 px ni la flecha se lee.",
+     "Menos de 20 px: va la flecha sola.",
+     "Desde 20 px va el logotipo completo."
+    ]
+   },
+   {
+    "id": "temas",
+    "title": "En los diez temas",
+    "lead": "Toca un color: el logo se pinta con ese tema, en claro y en oscuro.",
+    "text": [
+     "Una tinta"
+    ]
+   },
+   {
+    "id": "tipografia",
+    "title": "Tipografía del logo",
+    "lead": "La letra con la que está dibujado el logo. Escribe para probarla.",
+    "text": [
+     "Corte clásico $30.000",
+     "Escribe para probar la fuente",
+     "Escribe algo…",
+     "'Nunito', system-ui, sans-serif",
+     "Nunito ExtraBlack",
+     "Peso 1000",
+     "Licencia libre (SIL OFL)",
+     "Google Fonts"
+    ]
+   },
+   {
+    "id": "logo-y-texto",
+    "title": "Logo o texto",
+    "lead": "Cuándo va el dibujo y cuándo el nombre escrito.",
+    "text": [
+     "El logo es un dibujo",
+     "No cambia con la letra del tema. Va solo, nunca dentro de una frase.",
+     "El nombre es texto",
+     "En un título, un correo o una miga se escribe con la letra del tema, como cualquier palabra."
+    ]
+   },
+   {
+    "id": "favicon",
+    "title": "Favicon e icono de app",
+    "lead": "La flecha sobre su propio cuadro. Mírala en la pestaña y a cada tamaño.",
+    "text": [
+     "No se pudo generar el PNG",
+     "En la pestaña del navegador",
+     "Modo de la pestaña",
+     "Tamaño del icono",
+     "Copiar SVG",
+     "Con el tema",
+     "Barberlytics · Agenda",
+     "El de la app va en el champán de Premium con la flecha carbón: no cambia con el tema de cada persona.",
+     "La flecha ocupa el 72 % del cuadro y las esquinas redondean al 22 %, como los iconos de iOS y Android.",
+     "Safari e iOS piden un PNG de 180 × 180 para la pantalla de inicio: es el mismo icono.",
+     "El cuadro trae su propio fondo: se lee igual en pestañas claras y oscuras."
+    ]
+   },
+   {
+    "id": "marca-de-cada-barberia",
+    "title": "La marca de cada barbería",
+    "lead": "Cada barbería trabaja con su isologo y su nombre. Elige un caso y míralo en el menú.",
+    "text": [
+     "Caso de isologo",
+     "Sin isologo propio",
+     "La flecha de Barberlytics con el mismo formato: el menú nunca queda vacío.",
+     "Con versión oscura",
+     "Cada modo usa la suya.",
+     "Solo para fondos claros",
+     "En oscuro va sobre una placa blanca para no desaparecer.",
+     "Logotipo horizontal",
+     "No cabe en 32 px: se muestra la inicial sobre el primario y el ajuste avisa.",
+     "El símbolo solo, cuadrado, con fondo transparente y sin aire sobrante alrededor.",
+     "El nombre viaja como texto: el isologo no tiene que llevarlo."
+    ]
+   },
+   {
+    "id": "crece",
+    "title": "Crece",
+    "lead": "La animación grande del logo: el negocio sube y se vuelve la marca. Dale a Reproducir o llévala a mano.",
+    "text": [
+     "Barberlytics, movimiento Crece",
+     "Logo completo. Para el arranque de la app, la portada de una presentación o el inicio de un video.",
+     "A mano",
+     "Suben las barras",
+     "Una tras otra, cada una más alta que la anterior.",
+     "La línea remonta",
+     "La tendencia pasa sobre las barras contando el crecimiento.",
+     "Se vuelve el logo",
+     "La gráfica se recoge en la flecha, que remonta con chispas, y entra el nombre."
+    ]
+   },
+   {
+    "id": "sencillas",
+    "title": "Más sencillas",
+    "lead": "Cuatro gestos cortos para el día a día. Toca uno para repetirlo.",
+    "text": [
+     "Algo está vivo o pide atención.",
+     "Mientras la pantalla espera datos.",
+     "El logo aparece en una cabecera.",
+     "Un logro o un momento premium."
+    ]
+   },
+   {
+    "id": "piezas",
+    "title": "Las piezas del oficio",
+    "lead": "Quince piezas de la barbería, cada una con su gesto.",
+    "text": []
+   },
+   {
+    "id": "en-accion",
+    "title": "En transiciones y acciones",
+    "lead": "Las mismas piezas puestas a trabajar. Toca una para repetirla.",
+    "text": [
+     "Cambiar de pantalla.",
+     "Pasar al siguiente paso.",
+     "Borrar o limpiar una fila.",
+     "Cargar o mostrar avance.",
+     "Guardar o confirmar.",
+     "Ordenar o filtrar una lista."
+    ]
+   },
+   {
+    "id": "haz-y-evita",
+    "title": "Haz y evita",
+    "lead": "Primero el error; enseguida entra cómo se hace.",
+    "text": [
+     "Línea entre el error y cómo se hace",
+     "Se ve cómo se hace",
+     "Se ve el error",
+     "Ver el error",
+     "Ver cómo se hace",
+     "Tal cual, sobre la superficie o sobre el cromo, con su aire.",
+     "No se deforma",
+     "Estirado deja de ser la marca.",
+     "No se gira",
+     "Inclinado parece un error de imprenta.",
+     "No se le cambia el color",
+     "Otro color no sigue al tema ni a la marca.",
+     "Sin sombras ni efectos",
+     "Los efectos lo ensucian y no se leen en oscuro."
+    ]
+   },
+   {
+    "id": "mas-reglas",
+    "title": "Más reglas",
+    "lead": "Lo que conviene y lo que no, en una línea cada una.",
+    "text": [
+     "Deja alrededor, como mínimo, el alto de la «B» (0,5 × la altura del logo).",
+     "Usa el logotipo completo a partir de 20 px de alto y la flecha sola a partir de 16 px.",
+     "En el cromo oscuro (rail, cabecera) usa el contenedor con `text-nav-foreground`."
+    ]
+   },
+   {
+    "id": "pruebalo",
+    "title": "Pruébalo",
+    "lead": "Mueve los controles: el código se escribe solo.",
+    "text": []
+   },
+   {
+    "id": "importar",
+    "title": "Importar",
+    "lead": "",
+    "text": []
+   },
+   {
+    "id": "usos",
+    "title": "Dónde va",
+    "lead": "Elige un uso: se pinta y debajo va su código.",
+    "text": [
+     "Uso del logo",
+     "Cromo oscuro",
+     "Solo la flecha",
+     "Superficie de IA"
+    ]
+   },
+   {
+    "id": "props",
+    "title": "Props",
+    "lead": "",
+    "text": []
+   },
+   {
+    "id": "archivos",
+    "title": "Archivos",
+    "lead": "Arma la versión que necesitas y bájala en PNG o SVG. O llévate todo el kit.",
+    "text": [
+     "No se pudo generar el PNG",
+     "Kit de marca descargado",
+     "No se pudo generar el kit",
+     "· marca oficial",
+     "Para fondo",
+     "Ancho del PNG",
+     "Todo el kit",
+     "SVG del tema",
+     ", en un .zip.",
+     "Descargar todo",
+     "El logo completo, con el espacio de respeto (1 x) alrededor. Para cabeceras, documentos, presentaciones y firmas.",
+     "La flecha sola en un lienzo cuadrado, sobre el fondo que le pongas. Para piezas impresas, redes y firmas.",
+     "Icono de app",
+     "La flecha sobre su propio cuadro redondeado, con las esquinas transparentes. Para pantalla de inicio, tiendas de apps, avatar y favicon.",
+     "Con fondo",
+     "Una tinta",
+     "Error desconocido.",
+     "16px 16px"
+    ]
+   }
+  ]
+ },
+ {
+  "kind": "foundation",
+  "id": "themes",
+  "sections": [
+   {
+    "id": "estudio",
+    "title": "Elige un tema",
+    "lead": "Toca un color y mira el tema armarse por capas sobre la tarjeta de un barbero. Solo afecta a la vista previa.",
+    "text": [
+     "Armar la tarjeta",
+     "Ver las capas",
+     "Modo de la vista previa",
+     "Personalizado se arma en el selector de tema de la cabecera",
+     "Se elige en la cabecera",
+     "En uso",
+     "Usar en la app",
+     "Copiar CSS",
+     "translateY(70px) scale(0.9) rotateX(46deg) rotateZ(-20deg)",
+     "· 212 cortes",
+     "Próximo cupo",
+     "Hoy, 10:30"
+    ]
+   },
+   {
+    "id": "todos",
+    "title": "Todos a la vez",
+    "lead": "La misma tarjeta en los diez temas y en «Personalizado». Pasa por una para verla en el otro modo.",
+    "text": [
+     "4,9 · Hoy, 10:30"
+    ]
+   },
+   {
+    "id": "derivacion",
+    "title": "De un color a un tema",
+    "lead": "Se escribe un primario por modo. Lo demás sale solo: toca una franja para ver qué es.",
+    "text": [
+     "Tema de partida",
+     "No cambian con el tema:",
+     "Lo único que se escribe: un color por modo.",
+     "Sale solo: el primario al pasar el cursor.",
+     "Sale solo: el primario mientras se pulsa.",
+     "Sale solo: neutro teñido con el matiz del primario, o gris.",
+     "Sale solo: tarjetas y paneles.",
+     "Sale solo: el gradiente de IA arranca cerca del primario.",
+     "Sale solo: 120° más allá, o el que diga el tema."
+    ]
+   },
+   {
+    "id": "forma",
+    "title": "Radio y densidad",
+    "lead": "La misma cita con otra esquina y otro aire. El radio redondea; la densidad abre o aprieta el espacio.",
+    "text": [
+     "En silla",
+     "Carlos Rojas",
+     "Corte + barba · con Mateo",
+     "Cobrar $45.000"
+    ]
+   },
+   {
+    "id": "personalizado",
+    "title": "Personalizado",
+    "lead": "Empieza gris y toma los colores de cada barbería. Elige un par o cambia cada color a mano.",
+    "text": [
+     "Pasa 4,5:1",
+     "No llega a 4,5:1",
+     "En silla",
+     "Carlos Rojas",
+     "Corte + barba · con Mateo",
+     "Cobrar $45.000"
+    ]
+   },
+   {
+    "id": "haz-y-evita",
+    "title": "Haz y evita",
+    "lead": "Primero el error; enseguida entra cómo se hace.",
+    "text": [
+     "Línea entre el error y cómo se hace",
+     "Se ve cómo se hace",
+     "Se ve el error",
+     "Ver el error",
+     "Ver cómo se hace",
+     "Colores del tema, nunca hex",
+     "Es el oro de Premium escrito a mano: en Esmeralda o en oscuro sigue siendo oro.",
+     "Sigue al tema y al modo sin tocar nada.",
+     "El estado no es el primario",
+     "En Rojo, una cita pagada se lee como un error.",
+     "Positivo, negativo, aviso e info son iguales en todos los temas.",
+     "Forzar sin pisar la preferencia",
+     "Guarda el tema de la barbería en el navegador de quien mira: al volver a la app sigue en Rojo.",
+     "Se aplica mientras la pantalla está montada y se suelta al salir."
+    ]
+   },
+   {
+    "id": "mas-reglas",
+    "title": "Más reglas",
+    "lead": "Lo que conviene y lo que no, en una línea cada una.",
+    "text": [
+     "Pinta con tokens (`bg-primary`, `bg-surface`, `text-text-secondary`): siguen al tema y al modo.",
+     "Usa `success`, `destructive`, `warning` e `info` para los estados: no cambian con el tema.",
+     "Revisa cada pantalla en claro y en oscuro, y al menos en dos temas.",
+     "No escribas un hex ni un color de la paleta de Tailwind (`bg-amber-500`).",
+     "No uses el primario para decir «pagada» o «error»: en Rojo se lee al revés.",
+     "No llames a `setPreset` para vestir una pantalla: cambia la preferencia de la persona.",
+     "No fijes radios ni espacios a mano (`rounded-[14px]`, `p-[18px]`): dejan de seguir el radio y la densidad."
+    ]
+   },
+   {
+    "id": "pruebalo",
+    "title": "Pruébalo",
+    "lead": "Mueve los controles: el código se escribe solo.",
+    "text": [
+     "En silla",
+     "Carlos Rojas",
+     "Corte + barba · con Mateo",
+     "Cobrar $45.000"
+    ]
+   },
+   {
+    "id": "importar",
+    "title": "Importar",
+    "lead": "",
+    "text": []
+   },
+   {
+    "id": "uso",
+    "title": "Montarlo",
+    "lead": "Un provider arriba, el selector en la cabecera y useTheme donde haga falta.",
+    "text": []
+   },
+   {
+    "id": "props",
+    "title": "Props",
+    "lead": "Lo que devuelve useTheme.",
+    "text": [
+     "El tema en uso, con su nombre y sus primarios.",
+     "Cambia el tema de quien mira. Se guarda en su navegador.",
+     "Lo que eligió la persona.",
+     "Claro, oscuro o seguir al sistema.",
+     "Recto, suave, normal o amplio: multiplica los siete radios.",
+     "Escala la unidad de espacio de 4 px.",
+     "Las variables que el provider aplica ahora mismo al documento."
+    ]
+   },
+   {
+    "id": "tema-nuevo",
+    "title": "Un tema nuevo",
+    "lead": "Es una entrada en presets.ts. Solo el primario es obligatorio.",
+    "text": [
+     "Con lo que se pide: setPreset(\"coral\").",
+     "El nombre que se ve en el selector.",
+     "Lo único obligatorio de color: un primario por modo.",
+     "La letra que sugiere el tema. Se carga solo al elegirlo.",
+     "El gradiente de IA, si no debe salir del primario.",
+     "Enciende los acabados de premium.css (filo de luz, barniz).",
+     "Oscuro al carbón y bordes finos."
+    ]
+   },
+   {
+    "id": "forzar",
+    "title": "Forzar una pantalla",
+    "lead": "Para que una pantalla se vea con un tema fijo sin tocar lo que eligió quien mira.",
+    "text": []
+   },
+   {
+    "id": "detalles",
+    "title": "Lo que conviene saber",
+    "lead": "",
+    "text": [
+     "Se guarda en el navegador",
+     "La preferencia vive en",
+     ", no en la barbería.",
+     "Modo Sistema",
+     "Sigue a",
+     "y cambia solo con el sistema operativo.",
+     "Letra a demanda",
+     "Un preset sugiere su letra con",
+     "Gradiente de IA",
+     "enciende premium.css (filo de luz, barniz) y",
+     "hunde el oscuro al carbón."
+    ]
+   },
+   {
+    "id": "exportar",
+    "title": "Exportar el tema activo",
+    "lead": "Pégalo después de tokens.css en cualquier proyecto con estos componentes.",
+    "text": [
+     "Tema activo:",
+     "claro y"
+    ]
+   },
+   {
+    "id": "tokens",
+    "title": "Tokens en vivo",
+    "lead": "Lo que el provider está aplicando ahora mismo al documento.",
+    "text": [
+     "Filtrar tokens",
+     "tokens · modo"
+    ]
+   }
+  ]
+ },
+ {
+  "kind": "foundation",
+  "id": "colors",
+  "sections": [
+   {
+    "id": "marca",
+    "title": "Marca",
+    "lead": "El primario del tema, sus estados y lo que lo acompaña. Toca un color para abrirlo y copiarlo; recorre el gradiente para leer cualquier punto.",
+    "text": [
+     "Colores de marca",
+     "Botón principal, enlaces, lo elegido y lo activo.",
+     "El primario cuando el puntero pasa por encima.",
+     "El primario mientras se pulsa.",
+     "Texto e iconos encima del primario.",
+     "El contorno de lo que tiene el foco del teclado.",
+     "Recorrer el gradiente de marca",
+     "Prueba otro tema:"
+    ]
+   },
+   {
+    "id": "superficies",
+    "title": "Superficies",
+    "lead": "Cuatro capas, de la más honda a la más cercana. Pasa por encima para separarlas.",
+    "text": [
+     "La pantalla base.",
+     "Tarjetas y paneles.",
+     "Bloques de apoyo.",
+     "Zonas hundidas, código."
+    ]
+   },
+   {
+    "id": "texto",
+    "title": "Texto",
+    "lead": "Tres tintas, medidas en vivo sobre la superficie que elijas. Pasa por cada una para ver su contraste.",
+    "text": [
+     "tintas pasan AA sobre",
+     "Medido en vivo, con el tema y el vidrio de esta página. «Muted» solo para lo que se puede saltar.",
+     "Corte clásico",
+     "Títulos y lo que se lee primero.",
+     "45 min · con Daniela",
+     "El detalle que acompaña.",
+     "Última visita hace 3 semanas",
+     "Metadatos y ayudas.",
+     "La pantalla base.",
+     "Tarjetas y paneles.",
+     "Bloques de apoyo.",
+     "Zonas hundidas, código."
+    ]
+   },
+   {
+    "id": "estado",
+    "title": "Estado",
+    "lead": "Cuatro colores que avisan, puestos a trabajar en la agenda. Se turnan solos; pasa por encima para pararlos.",
+    "text": [
+     "Juan Pablo Ríos",
+     "Corte + barba · con Mateo",
+     "Juan confirmó por SMS",
+     "No vino",
+     "Se liberó la silla 2",
+     "Llega tarde",
+     "Avisó: llega en 10 min",
+     "Primera visita",
+     "Ficha nueva creada",
+     "Santiago Pérez",
+     "Corte clásico · con Mateo",
+     "Andrés Molina",
+     "Barba · con Mateo"
+    ]
+   },
+   {
+    "id": "ia",
+    "title": "IA",
+    "lead": "Un gradiente propio para lo que hace la inteligencia artificial, apartado de la marca. Abre una parada para ver su valor y copiarlo.",
+    "text": [
+     "Lo que hace la IA, se ve.",
+     "Un gradiente propio, apartado de la marca.",
+     "Cinco paradas, separadas de la marca",
+     "Así nadie confunde una sugerencia con una acción suya. Abre una para ver su valor."
+    ]
+   },
+   {
+    "id": "anatomia",
+    "title": "Dónde vive cada token",
+    "lead": "Una tarjeta de cita real, desarmada en capas: una por token. Pasa por un token para levantar su capa; tócalo para copiarlo.",
+    "text": [
+     "Vista de la tarjeta",
+     "Lo que hay detrás de todo.",
+     "El cuerpo de la tarjeta.",
+     "Separa sin pesar.",
+     "Lo que va aparte: la nota.",
+     "Avisa cómo va la cita.",
+     "La única acción que manda.",
+     "rotateX(54deg) rotateZ(-14deg) translateY(56px)",
+     "Corte + barba",
+     "Hoy · 10:30 · Silla 2",
+     "Nota del barbero",
+     "Degradado bajo, dejar volumen arriba."
+    ]
+   },
+   {
+    "id": "haz-y-evita",
+    "title": "Haz y evita",
+    "lead": "",
+    "text": [
+     "Línea entre el error y cómo se hace",
+     "Se ve cómo se hace",
+     "Se ve el error",
+     "Ver el error",
+     "Ver cómo se hace",
+     "El color dice algo",
+     "Verde porque está bien.",
+     "Corte clásico",
+     "Verde porque sí: ya no avisa.",
+     "Tokens, nunca hex",
+     "Cambia con el tema y el modo.",
+     "Queda azul en el tema Oro.",
+     "Una sola tinta de marca por bloque",
+     "El primario manda en un solo sitio.",
+     "Todo es primario: nada destaca."
+    ]
+   },
+   {
+    "id": "contraste",
+    "title": "Contraste",
+    "lead": "La cita se separa en fondo y tinta, y cada hilo mide un texto en vivo. La tinta pierde fuerza sola: mira cuándo deja de pasar, o llévala tú.",
+    "text": [
+     "pasan AA",
+     "Opacidad de la tinta",
+     "rotateX(56deg) rotateZ(-16deg) translateY(30px)",
+     "Santiago Pérez",
+     "Corte + barba · Mateo",
+     "Vista de la tarjeta"
+    ]
+   },
+   {
+    "id": "vision",
+    "title": "Visión del color",
+    "lead": "Pasa el lente por las métricas: dentro se ven como las ve una de cada doce personas.",
+    "text": [
+     "La flecha y el signo dicen lo mismo dentro y fuera del lente.",
+     "Visión del color",
+     "72 % de la meta del mes",
+     "72 % de la meta",
+     "18 % de las citas de hoy",
+     "18 % de las citas",
+     "−4 pp",
+     "De las sillas, esta semana",
+     "82 % de ocupación"
+    ]
+   },
+   {
+    "id": "foco",
+    "title": "Foco",
+    "lead": "Pulsa la tecla (o Tab dentro de la barra) y sigue el anillo.",
+    "text": [
+     "Sin foco",
+     "pide 3 : 1",
+     "Día anterior",
+     "Día siguiente",
+     "Nueva cita"
+    ]
+   }
+  ]
+ },
+ {
+  "kind": "foundation",
+  "id": "typography",
+  "sections": [
+   {
+    "id": "especimen",
+    "title": "Espécimen",
+    "lead": "La pareja en uso. Prueba otra aquí sin cambiar la app y escribe lo que quieras ver.",
+    "text": [
+     "Corte clásico con Mateo Ruiz",
+     "(prueba, la app sigue igual)",
+     "Escribe algo abajo",
+     "Texto de la muestra",
+     "Las mismas de Personalización",
+     "Ver todas las letras",
+     "Volver a la que está en uso",
+     "Para cambiarla en toda la app, usa Personalización o el selector de tema de la cabecera: cuerpo y títulos se leen de --font-body y --font-heading.",
+     "block truncate text-text-primary",
+     "En uso"
+    ]
+   },
+   {
+    "id": "parejas",
+    "title": "Cinco para la barbería",
+    "lead": "Las que cada barbería puede elegir en Personalización. Todas se leen a 12 px y sus precios cuadran en columna.",
+    "text": [
+     "Corte clásico con Mateo Ruiz",
+     "Volver a la del tema",
+     "Probar en toda la app",
+     "Corte + barba",
+     "Afeitado clásico"
+    ]
+   },
+   {
+    "id": "tamanos",
+    "title": "Tamaños",
+    "lead": "La interfaz vive en 13 y 14 px; los títulos rara vez pasan de 24. Elige un tamaño y mídelo contra la regla.",
+    "text": [
+     "Tamaños de la escala",
+     "Recordatorio por SMS",
+     "Ampliado ×2. La franja es la caja de línea: lo que el texto ocupa de verdad.",
+     "Caja de línea",
+     "Etiquetas de tooltip, contadores",
+     "Eyebrows en mayúsculas, meta",
+     "Badges, pistas, tablas densas",
+     "Cuerpo de UI: inputs, pestañas, celdas",
+     "Botones, cuerpo de tarjeta",
+     "Párrafos largos",
+     "Títulos de tarjeta",
+     "Título de pantalla",
+     "Portada de documentación"
+    ]
+   },
+   {
+    "id": "jerarquia",
+    "title": "Jerarquía",
+    "lead": "Seis niveles de título. Pasa por uno para aislarlo; cambia entre el componente y la etiqueta sola.",
+    "text": [
+     "Qué escala mirar",
+     "Agenda de Santiago Pérez",
+     "Etiqueta sola",
+     "48 px desde lg",
+     "Título de página (lo pone PageHeader)",
+     "Cabecera de un panel",
+     "Tarjeta, cajón",
+     "Título de pantalla",
+     "Sección principal",
+     "Encabezado de bloque",
+     "Etiqueta / eyebrow"
+    ]
+   },
+   {
+    "id": "pesos",
+    "title": "Pesos",
+    "lead": "Cuatro voces y ninguna más. Arrastra para oírlas.",
+    "text": [
+     "En el producto, font-black y font-extrabold se aplanan a 700 y 600: no hay más de cuatro voces.",
+     "Botones, etiquetas",
+     "Títulos pequeños, pestaña activa",
+     "Títulos (con tracking -0.01em)"
+    ]
+   },
+   {
+    "id": "anatomia",
+    "title": "Una cita, texto a texto",
+    "lead": "La tarjeta se separa en capas, una por texto de la escala. Pasa por una para levantarla.",
+    "text": [
+     "translateY(120px) scale(0.8) rotateX(60deg) rotateZ(-14deg)",
+     "Pasa por una capa para levantarla.",
+     "Armar la tarjeta",
+     "Ver las capas",
+     "La superficie, el estado y la línea: lo que no es texto.",
+     "18 / 26 px, semibold. El nombre que se busca con los ojos.",
+     "14 / 20 px, el tamaño por defecto de la interfaz.",
+     "12 px: el mínimo legible para algo que se lee.",
+     "20 px con cifras de ancho fijo: no baila al cambiar.",
+     "Próxima cita · 10:30",
+     "Andrés Gómez",
+     "Corte clásico y barba con Mateo Ruiz",
+     "Recordatorio enviado por SMS ayer"
+    ]
+   },
+   {
+    "id": "tabulares",
+    "title": "Cifras que cuadran",
+    "lead": "La caja del día de Mateo Ruiz. Apaga las cifras tabulares y mira la columna.",
+    "text": [
+     "Cifras tabulares",
+     "Apágalo y mira la columna: el 1 es más estrecho que el 0 y los totales dejan de alinearse. Toda cifra que se compara (cobros, nómina, métricas) lleva tabular.",
+     "Andrés Gómez",
+     "Corte clásico",
+     "Carlos Rojas",
+     "Julián Mora",
+     "Corte y barba",
+     "Total del día",
+     "3 cobros"
+    ]
+   },
+   {
+    "id": "largo",
+    "title": "Largo de línea",
+    "lead": "Estira el párrafo y mira cuántos caracteres caben por línea.",
+    "text": [
+     "Ancho del párrafo",
+     "caracteres por línea",
+     "Entre 45 y 80 caracteres. Para eso existe el ancho «Angosto» del marco (720 px) en formularios y textos largos.",
+     "Si un cliente no confirma su cita dos horas antes, el sistema le manda un segundo recordatorio por SMS. Si tampoco responde, la cita queda marcada como en riesgo y el barbero lo ve en su agenda. Así puede ofrecer el hueco a quien está en la lista de espera."
+    ]
+   },
+   {
+    "id": "haz-y-evita",
+    "title": "Haz y evita",
+    "lead": "Primero el error; enseguida entra cómo se hace.",
+    "text": [
+     "Línea entre el error y cómo se hace",
+     "Se ve cómo se hace",
+     "Se ve el error",
+     "Ver el error",
+     "Ver cómo se hace",
+     "La escala, no tamaños a mano",
+     "Daniela Osorio",
+     "6 citas hoy · 2 libres",
+     "19 px y 11,5 px no existen: npm run check lo marca en src/features y src/app.",
+     "Títulos de producto hasta 24 px",
+     "Agenda de hoy",
+     "24 px basta para el título de una pantalla.",
+     "48 px es de portada o marketing: en una pantalla de trabajo grita.",
+     "Mayúsculas con aire",
+     "11 px y tracking de 0.12–0.16em: se lee como rótulo.",
+     "Mayúsculas apretadas y grandes: un bloque difícil de leer.",
+     "Dos familias como máximo",
+     "Corte clásico",
+     "$30.000 · 45 min",
+     "Una para títulos y otra para el cuerpo, las del tema.",
+     "Serif, mono y la del tema en una tarjeta: tres voces peleando."
+    ]
+   },
+   {
+    "id": "mas-reglas",
+    "title": "Más reglas",
+    "lead": "Lo que conviene y lo que no, en una línea cada una.",
+    "text": [
+     "Pon `tabular` en precios, horas y totales que se comparan en columna.",
+     "Deja el color al `tone`: `muted` para metadatos, `secondary` para el detalle.",
+     "No escribas `text-[19px]` en una pantalla: `npm run check` lo marca.",
+     "No uses 10 u 11 px fuera del marco: son de la barra lateral, el pie y los menús.",
+     "No pases de 24 px en un título de producto: lo grande es de portada.",
+     "No mezcles una tercera familia en la misma tarjeta."
+    ]
+   },
+   {
+    "id": "pruebalo",
+    "title": "Pruébalo",
+    "lead": "Mueve los controles: el código se escribe solo.",
+    "text": []
+   },
+   {
+    "id": "importar",
+    "title": "Importar",
+    "lead": "",
+    "text": []
+   },
+   {
+    "id": "uso",
+    "title": "En una pantalla",
+    "lead": "La escala como componentes. En las pantallas no se escriben tamaños a mano.",
+    "text": []
+   },
+   {
+    "id": "props-text",
+    "title": "Props de Text",
+    "lead": "",
+    "text": []
+   },
+   {
+    "id": "props-heading",
+    "title": "Props de Heading",
+    "lead": "",
+    "text": []
+   },
+   {
+    "id": "marco",
+    "title": "El marco tiene su propia escala",
+    "lead": "La barra lateral, el pie y los menús flotantes usan 10, 11 y 13 px. Es cromo, no contenido.",
+    "text": []
+   },
+   {
+    "id": "base",
+    "title": "Reglas de base",
+    "lead": "Lo que globals.css fija para todo el documento: familias, tracking e interlínea.",
+    "text": []
+   }
+  ]
+ },
+ {
+  "kind": "foundation",
+  "id": "radius",
+  "sections": [
+   {
+    "id": "escala",
+    "title": "La escala",
+    "lead": "Siete radios. Cada franja tiene el suyo; abre una y mide su esquina.",
+    "text": [
+     "Escala de radios de la muestra",
+     "sobre la base",
+     "Pasos de radio",
+     "Casillas, código en línea, marcas de 20 px",
+     "Badges, chips, avatares cuadrados",
+     "Botones, campos, filas: el radio de la cabecera",
+     "Baldosas, filas de lista, celdas",
+     "Tarjetas dentro de un panel",
+     "Paneles y contenedores: el radio del aside",
+     "Cajones, diálogos, barra de acciones flotante"
+    ]
+   },
+   {
+    "id": "capas",
+    "title": "De fuera hacia dentro",
+    "lead": "Un panel de cobro por capas, cada una con su radio. Invierte los radios para ver el error.",
+    "text": [
+     "La tarjeta es más redonda que su panel y el botón es una píldora: las curvas chocan.",
+     "Cada capa un poco menos redonda que la de fuera: las curvas se acompañan.",
+     "Armar el panel",
+     "Ver las capas",
+     "Invertir los radios",
+     "translateY(96px) scale(0.8) rotateX(52deg) rotateZ(-14deg)",
+     "Cobro de la cita",
+     "Julián Mora",
+     "Corte y barba"
+    ]
+   },
+   {
+    "id": "temas",
+    "title": "Cuatro escalas",
+    "lead": "La misma cita en cada escala del tema. Toca una y la app entera cambia.",
+    "text": [
+     "Escala de radios de la app",
+     "Tu tema",
+     "En silla",
+     "Carlos Rojas",
+     "Corte + barba · con Mateo",
+     "Cobrar $45.000"
+    ]
+   },
+   {
+    "id": "elevaciones",
+    "title": "Elevaciones",
+    "lead": "Seis sombras con nombre. Elige una y la cita sube a su altura; mírala en oscuro y sin borde.",
+    "text": [
+     "Carlos Rojas",
+     "Barba con Daniela Osorio · 11:15",
+     "Modo de la muestra",
+     "Con borde",
+     "Tarjetas en reposo. Casi imperceptible: el borde hace el trabajo.",
+     "Cajones y popovers.",
+     "La barra de acciones flotante: lo único que flota sobre contenido vivo.",
+     "Superficies destacadas, muy difusa.",
+     "Botones y tarjetas de IA: sombra teñida por el gradiente.",
+     "Lo elegido o destacado con el color del tema: el plan activo, el sello."
+    ]
+   },
+   {
+    "id": "bordes",
+    "title": "Bordes",
+    "lead": "Delimitar con un borde sutil antes que con sombra. Estas tres tarjetas no llevan ninguna.",
+    "text": [
+     "Tarjetas y paneles. Al 60 % para no pesar.",
+     "Campos y controles: el borde completo.",
+     "Al pasar sobre superficies interactivas neutras."
+    ]
+   },
+   {
+    "id": "haz-y-evita",
+    "title": "Haz y evita",
+    "lead": "Primero el error; enseguida entra cómo se hace.",
+    "text": [
+     "Línea entre el error y cómo se hace",
+     "Se ve cómo se hace",
+     "Se ve el error",
+     "Ver el error",
+     "Ver cómo se hace",
+     "Solo la escala",
+     "rounded-xl y el md del botón: escalan con el tema.",
+     "13 y 5 px a mano: el tema «Recto» o «Amplio» ya no llega.",
+     "El borde delimita antes que la sombra",
+     "Borde al 60 % y shadow-card, casi imperceptible.",
+     "Una sombra negra fuerte para separar una tarjeta: pesa y en oscuro desaparece.",
+     "Lo de dentro, menos redondo",
+     "Panel 3xl, tarjeta xl: las curvas se acompañan.",
+     "Tarjeta más redonda que su panel: las esquinas chocan.",
+     "Una sombra fuerte solo en lo que flota",
+     "2 seleccionadas · Cobrar",
+     "La tarjeta en reposo y, encima, la barra flotante con shadow-rail.",
+     "Cada tarjeta con la sombra de la barra: si todo flota, nada flota.",
+     "Corte clásico",
+     "45 min",
+     "$30.000 · Mateo Ruiz"
+    ]
+   },
+   {
+    "id": "mas-reglas",
+    "title": "Más reglas",
+    "lead": "Lo que conviene y lo que no, en una línea cada una.",
+    "text": [
+     "Usa la escala: `rounded-md` para lo que se pulsa, `rounded-xl` para la tarjeta, `rounded-2xl` o `3xl` para el panel.",
+     "Baja el radio hacia dentro: cada capa un poco menos redonda que la que la contiene.",
+     "Delimita con `border-border/60` antes que con sombra.",
+     "Reserva `shadow-rail` para la barra flotante y `shadow-glow-brand` para lo elegido.",
+     "No escribas `rounded-[13px]`: el tema «Recto» o «Amplio» ya no llega.",
+     "No pongas una píldora (`rounded-full`) dentro de una tarjeta recta.",
+     "No separes con `shadow-2xl` ni sombras negras: en oscuro desaparecen.",
+     "No sumes sombra y borde fuerte a la vez en una tarjeta en reposo."
+    ]
+   },
+   {
+    "id": "uso",
+    "title": "En una pantalla",
+    "lead": "Panel, tarjeta y botón: la escala y una sombra con nombre.",
+    "text": []
+   },
+   {
+    "id": "tokens-radio",
+    "title": "Los radios",
+    "lead": "La base que multiplica el tema.",
+    "text": []
+   },
+   {
+    "id": "factor",
+    "title": "El factor del tema",
+    "lead": "Cómo se calcula cada escala y cómo se cambia desde código.",
+    "text": []
+   },
+   {
+    "id": "tokens-sombra",
+    "title": "Las sombras",
+    "lead": "Cómo se usan y qué sabe tailwind-merge de ellas.",
+    "text": []
+   },
+   {
+    "id": "tokens",
+    "title": "Tokens",
+    "lead": "Los valores de ahora: los radios de tu escala y las sombras de tu modo.",
+    "text": [
+     "Tarjetas en reposo. Casi imperceptible: el borde hace el trabajo.",
+     "Cajones y popovers.",
+     "La barra de acciones flotante: lo único que flota sobre contenido vivo.",
+     "Superficies destacadas, muy difusa.",
+     "Botones y tarjetas de IA: sombra teñida por el gradiente.",
+     "Lo elegido o destacado con el color del tema: el plan activo, el sello.",
+     "Casillas, código en línea, marcas de 20 px",
+     "Badges, chips, avatares cuadrados",
+     "Botones, campos, filas: el radio de la cabecera",
+     "Baldosas, filas de lista, celdas",
+     "Tarjetas dentro de un panel",
+     "Paneles y contenedores: el radio del aside",
+     "Cajones, diálogos, barra de acciones flotante"
+    ]
+   }
+  ]
+ },
+ {
+  "kind": "foundation",
+  "id": "spacing",
+  "sections": [
+   {
+    "id": "pasos",
+    "title": "Diez pasos",
+    "lead": "Una unidad de 4 px multiplicada. Abre un paso y mide su hueco; cambia la densidad y se mueve toda la escala.",
+    "text": [
+     "Densidad de la muestra",
+     "Pasos de espaciado",
+     "Paneles densos y portátiles pequeños.",
+     "La de siempre.",
+     "Pantallas de lectura o kioscos."
+    ]
+   },
+   {
+    "id": "alias",
+    "title": "Cinco alias, por capas",
+    "lead": "Una agenda separada en láminas: cada una pinta solo el aire de su alias. Pasa por uno para levantarlo.",
+    "text": [
+     "Lo pintado en cada lámina es el aire que pone ese alias.",
+     "Armar la pantalla",
+     "Ver las capas",
+     "Entre elementos de una fila: icono y texto, chips, botones de una barra.",
+     "Entre elementos apilados: campos de un formulario, filas de una lista.",
+     "Margen lateral del contenido de página. Es el que usa el marco.",
+     "Aire entre secciones de una pantalla. Sin él la pantalla se lee apelmazada.",
+     "translateY(110px) scale(0.78) rotateX(54deg) rotateZ(-14deg)",
+     "Agenda de hoy",
+     "Martes · 3 barberos",
+     "SMS enviado",
+     "Andrés Gómez",
+     "Corte clásico · Mateo Ruiz",
+     "Carlos Rojas",
+     "Barba · Daniela Osorio"
+    ]
+   },
+   {
+    "id": "ritmo",
+    "title": "Ritmo dentro de un bloque",
+    "lead": "Las tres separaciones que más se repiten, con la cota pintada.",
+    "text": [
+     "px ·",
+     "Un título y su bajada",
+     "Cabecera de página, tarjetas, filas de lista, menús y campos.",
+     "Corte clásico",
+     "45 min · $30.000",
+     "Un icono (hasta 20 px) y su texto",
+     "Filas de menú, casillas y dos acciones vecinas.",
+     "Recordatorio enviado",
+     "Un avatar o una baldosa (24 px o más) y su texto",
+     "Barra lateral, tarjeta de barbería, menú de perfil, filas con foto.",
+     "Daniela Osorio",
+     "Barbera · 6 citas"
+    ]
+   },
+   {
+    "id": "comparar",
+    "title": "La misma agenda, tres densidades",
+    "lead": "Solo cambian los alias; la altura se mide en vivo. Toca una y la app entera cambia.",
+    "text": [
+     "Densidad de la app",
+     "Paneles densos y portátiles pequeños.",
+     "La de siempre.",
+     "Pantallas de lectura o kioscos.",
+     "tu tema",
+     "Andrés Gómez",
+     "Corte clásico · $30.000",
+     "Mateo Ruiz",
+     "Carlos Rojas",
+     "Barba · $15.000",
+     "Daniela Osorio",
+     "Julián Mora",
+     "Corte y barba · $45.000",
+     "Santiago Pérez"
+    ]
+   },
+   {
+    "id": "contenedores",
+    "title": "Anchos de contenido",
+    "lead": "Tres anchos y el lienzo entero, siempre centrados. Elige uno y míralo en un monitor.",
+    "text": [
+     "Toda la ventana",
+     "Ventana de",
+     "px con la barra lateral a la izquierda. La franja es la página.",
+     "El ancho lo pone el marco (",
+     "), no cada pantalla:",
+     "marca cualquier",
+     "de página en src/features y src/app.",
+     "Formularios y asistentes por pasos.",
+     "La mayoría de las pantallas. Es el ancho por defecto.",
+     "Tableros densos con muchas columnas.",
+     "Lienzo entero: el calendario y los editores."
+    ]
+   },
+   {
+    "id": "haz-y-evita",
+    "title": "Haz y evita",
+    "lead": "Primero el error; enseguida entra cómo se hace.",
+    "text": [
+     "Línea entre el error y cómo se hace",
+     "Se ve cómo se hace",
+     "Se ve el error",
+     "Ver el error",
+     "Ver cómo se hace",
+     "Nombra la intención, no el número",
+     "Andrés Gómez",
+     "Corte clásico · 10:30",
+     "Carlos Rojas",
+     "Barba · 11:15",
+     "p-card y space-y-stack: siguen a la densidad que elija cada barbería.",
+     "22, 14, 9 y 13 px a mano: cada fila respira distinto y la densidad no llega.",
+     "Las secciones se separan más que las filas",
+     "3 citas · $90.000",
+     "5 citas · $150.000",
+     "4 px dentro del bloque, section entre bloques: se ven dos grupos.",
+     "El mismo aire en todo: no se sabe qué va con qué.",
+     "Acciones vecinas, a 8 px",
+     "SMS enviado",
+     "40 px entre botones: parecen de sitios distintos."
+    ]
+   },
+   {
+    "id": "mas-reglas",
+    "title": "Más reglas",
+    "lead": "Lo que conviene y lo que no, en una línea cada una.",
+    "text": [
+     "Usa los alias (`gap-inline`, `space-y-stack`, `p-card`, `px-page`, `mt-section`) para el aire que respira.",
+     "Separa más las secciones que las filas, y más las filas que un título de su bajada.",
+     "Deja la escala numérica (`p-4`, `w-64`) para medidas fijas: anchos de barra, alturas de control.",
+     "Deja que el marco ponga el ancho de la página con `contentWidth`.",
+     "No escribas `p-[22px]` ni `gap-[9px]`: la densidad del tema no llega.",
+     "No uses el mismo aire en todo: sin diferencia no se ve qué va con qué.",
+     "No pongas un `max-w-` propio en una pantalla: falla el check.",
+     "No compenses con margen negativo un padding que sobra: quita el padding."
+    ]
+   },
+   {
+    "id": "uso",
+    "title": "En una pantalla",
+    "lead": "Los alias para el aire que respira; la escala numérica para medidas fijas.",
+    "text": []
+   },
+   {
+    "id": "densidad-codigo",
+    "title": "La densidad",
+    "lead": "Cómo se calcula cada escala y cómo se cambia desde código.",
+    "text": []
+   },
+   {
+    "id": "calculo",
+    "title": "Unidad y factor",
+    "lead": "Lo que escribe el tema en <html>.",
+    "text": []
+   },
+   {
+    "id": "marco",
+    "title": "El ancho lo pone el marco",
+    "lead": "Una sola vez, en la configuración del AdminShell.",
+    "text": []
+   },
+   {
+    "id": "tokens",
+    "title": "Tokens",
+    "lead": "Los valores de ahora: la escala y los alias de tu densidad, y los anchos.",
+    "text": [
+     "Formularios y asistentes por pasos.",
+     "La mayoría de las pantallas. Es el ancho por defecto.",
+     "Tableros densos con muchas columnas.",
+     "Lienzo entero: el calendario y los editores.",
+     "Entre elementos de una fila: icono y texto, chips, botones de una barra.",
+     "Entre elementos apilados: campos de un formulario, filas de una lista.",
+     "Margen lateral del contenido de página. Es el que usa el marco.",
+     "Aire entre secciones de una pantalla. Sin él la pantalla se lee apelmazada."
+    ]
+   }
+  ]
+ },
+ {
+  "kind": "foundation",
+  "id": "icons",
+  "sections": [
+   {
+    "id": "galeria",
+    "title": "Galería",
+    "lead": "Todo el registro de interfaz (Hugeicons, trazo 1.5). Busca en inglés o en español y toca uno para verlo de cerca.",
+    "text": [
+     "Buscar iconos",
+     "Ningún icono coincide con «",
+     "». Si hace falta uno nuevo, se añade al registro, no a la pantalla.",
+     "cita agenda reserva",
+     "calendario fecha día",
+     "nueva cita agendar",
+     "silla barbero puesto",
+     "bigote equipo barberos",
+     "tijeras corte servicios",
+     "champú productos cuidado",
+     "caja cobro transacciones",
+     "billetera pago mi pago",
+     "gasto recibo",
+     "nómina sueldo",
+     "fidelización corona",
+     "clientes fieles cartera",
+     "barbería tienda inicio",
+     "clientes personas equipo",
+     "nuevo cliente alta",
+     "sms código mensaje",
+     "correo email",
+     "celular teléfono",
+     "aviso campana recordatorio",
+     "hora reloj espera",
+     "ia inteligencia clipper",
+     "ia varita sugerencia",
+     "listo pagada correcto",
+     "error cancelada",
+     "alerta advertencia",
+     "buscar lupa",
+     "ajustes configuración",
+     "cerrar quitar",
+     "listo marcar",
+     "editar lápiz",
+     "sube crece",
+     "baja cae",
+     "estrella reseña",
+     "chat conversación",
+     "Hugeicons · trazo 1.5",
+     "Copiar uso",
+     "Chips y etiquetas pequeñas",
+     "Botones, campos y menús, si hay que fijarlo",
+     "Tiles y cabeceras (por defecto)",
+     "Estados vacíos",
+     "Portadas y vacíos grandes"
+    ]
+   },
+   {
+    "id": "tamanos",
+    "title": "Tamaños",
+    "lead": "Cinco tallas, cada una con su lugar. Elige una: «» se pone en su contexto.",
+    "text": [
+     "Talla del icono",
+     "Dentro de botones, campos y menús el icono hereda la talla: no lleve",
+     "Chips y etiquetas pequeñas",
+     "Botones, campos y menús, si hay que fijarlo",
+     "Tiles y cabeceras (por defecto)",
+     "Estados vacíos",
+     "Portadas y vacíos grandes",
+     "Corte clásico",
+     "Agendar cita",
+     "Citas de hoy · 18",
+     "Mateo Ruiz no tiene citas mañana",
+     "Comparte su enlace de reserva por SMS."
+    ]
+   },
+   {
+    "id": "tonos",
+    "title": "Tonos",
+    "lead": "Los tonos apuntan a los tokens semánticos: siguen al tema y al modo.",
+    "text": [
+     "Agenda de hoy",
+     "Sin notas",
+     "Agendar cita",
+     "Por confirmar",
+     "Recordatorio enviado",
+     "Sobre el primario"
+    ]
+   },
+   {
+    "id": "libreria-hugeicons",
+    "title": "Toda la librería",
+    "lead": "El set completo de Hugeicons, para cuando el registro no tiene el icono que buscas. El punto verde marca los que ya tienen nombre en Vaho; los demás traen las líneas para sumarlos al registro.",
+    "text": []
+   },
+   {
+    "id": "ilustraciones",
+    "title": "Ilustraciones",
+    "lead": "Para atajos, indicadores y estados vacíos, siempre con texto al lado. Cambia el tamaño y el tono.",
+    "text": [
+     "Tamaño de las ilustraciones",
+     "Tono de las ilustraciones",
+     "Ocho tonos (",
+     "sigue al gradiente de marca del tema) y tres tamaños: 48, 64 y 96 px. Toca una para copiar su uso.",
+     "18 citas hoy",
+     "$540.000 cobrados",
+     "2 nuevos esta semana",
+     "3 barberos en turno",
+     "Corte clásico $30.000",
+     "Cera mate y aceite",
+     "Andrés Gómez sube de nivel",
+     "12 por SMS hoy"
+    ]
+   },
+   {
+    "id": "glass-codigo",
+    "title": "Cómo se usa",
+    "lead": "",
+    "text": []
+   },
+   {
+    "id": "menu",
+    "title": "El menú de la barbería",
+    "lead": "Cada módulo con un objeto de la barbería: silla, caja, champú, bigote.",
+    "text": [
+     "Menú de ejemplo",
+     "El menú pide el concepto, no el dibujo. Si mañana cambia el glifo de",
+     ", cambia en el registro y en toda la app a la vez."
+    ]
+   },
+   {
+    "id": "haz-y-evita",
+    "title": "Haz y evita",
+    "lead": "Primero el error; enseguida entra cómo se hace.",
+    "text": [
+     "Línea entre el error y cómo se hace",
+     "Se ve cómo se hace",
+     "Se ve el error",
+     "Ver el error",
+     "Ver cómo se hace",
+     "Un botón de solo icono lleva nombre",
+     "Sin aria-label ni tooltip: nadie sabe si envía un SMS o abre el chat.",
+     "Enviar recordatorio por SMS",
+     "aria-label y tooltip con las mismas palabras.",
+     "Un concepto, un icono",
+     "Tres pantallas, tres dibujos para «cita»: parecen cosas distintas.",
+     "Glass ilustra, no es un botón",
+     "La ilustración dentro de un botón pesa más que la acción.",
+     "$540.000 cobrados hoy",
+     "Junto a un título, en un atajo o un estado vacío. En los botones va ThemaIcon.",
+     "Del registro, no de otra librería"
+    ]
+   },
+   {
+    "id": "uso",
+    "title": "Uso",
+    "lead": "ThemaIcon para la interfaz; iconComponent para las piezas que reciben el icono como componente.",
+    "text": []
+   },
+   {
+    "id": "registro-archivo",
+    "title": "El registro",
+    "lead": "Un solo archivo conoce al proveedor. Cambiar de set no toca ninguna pantalla.",
+    "text": []
+   },
+   {
+    "id": "lector",
+    "title": "Lo que oye un lector",
+    "lead": "Por defecto un icono es decorativo. Elige un caso y escucha qué se lee.",
+    "text": [
+     "Agendar cita",
+     "Enviar recordatorio por SMS",
+     "El lector dice",
+     "Con texto al lado",
+     "«Agendar cita, botón»",
+     "El icono es decorativo (lo es por defecto): aria-hidden, el lector lee el texto.",
+     "Solo el icono, con nombre",
+     "«Enviar recordatorio por SMS, botón»",
+     "El botón lleva aria-label y un tooltip con las mismas palabras.",
+     "Icono con significado",
+     "«Pagada, imagen»",
+     "Solo el icono, sin nombre",
+     "Así no: el lector no sabe qué hace. Nunca un botón de solo icono sin nombre."
+    ]
+   }
+  ]
+ },
+ {
+  "kind": "foundation",
+  "id": "motion",
+  "sections": [
+   {
+    "id": "duraciones",
+    "title": "Duraciones",
+    "lead": "Cuatro tiempos con nombre. Abre uno y míralo correr.",
+    "text": [
+     "Hover y foco",
+     "Toggles, chips, tooltips",
+     "Diálogos, velos, cascadas",
+     "Drawers que recorren la pantalla",
+     "Salir y cambiar de estado",
+     "×4 más lento"
+    ]
+   },
+   {
+    "id": "curvas",
+    "title": "Curvas",
+    "lead": "Una para entrar, una para cambiar y una para irse. Mismo recorrido y mismo tiempo: cambia cómo llegan.",
+    "text": [
+     "Salir y cambiar de estado"
+    ]
+   },
+   {
+    "id": "capas",
+    "title": "Capas",
+    "lead": "Una pantalla desarmada: la página abajo y, encima, cada pieza que flota en su capa. Pasa por una para levantarla.",
+    "text": [
+     "Armar la pantalla",
+     "Ver las capas",
+     "Cabeceras pegajosas dentro de una tarjeta o tabla.",
+     "Barras pegajosas de página.",
+     "La barra de acciones flotante.",
+     "La barra lateral del marco.",
+     "La cabecera del marco.",
+     "Paneles laterales, como el de la cita.",
+     "El velo de drawers y diálogos.",
+     "Diálogos centrados, como confirmar un cobro.",
+     "Menús, tooltips y la búsqueda ⌘K.",
+     "translateY(190px) scale(0.72) rotateX(54deg) rotateZ(-10deg)"
+    ]
+   },
+   {
+    "id": "cascada",
+    "title": "Cascada de entrada",
+    "lead": "El día de la barbería al abrir la pantalla: .cascade-enter escalona los hijos directos. Cada pantalla, pestaña o paso nuevo la usa.",
+    "text": [
+     "Citas de hoy",
+     "En la silla",
+     "Clientes nuevos",
+     "Sugerencias de la IA"
+    ]
+   },
+   {
+    "id": "filas",
+    "title": "Filas de tabla",
+    "lead": "La agenda de la mañana. Las filas de cualquier tabla entran solas: opacidad y 10px de ascenso, sin escala.",
+    "text": [
+     "Andrés Gómez",
+     "Corte clásico",
+     "Mateo Ruiz",
+     "Carlos Rojas",
+     "Daniela Osorio",
+     "En la silla",
+     "Julián Mora",
+     "Corte y barba",
+     "Santiago Pérez",
+     "Por confirmar"
+    ]
+   },
+   {
+    "id": "framer",
+    "title": "Con Framer Motion",
+    "lead": "Para listas que el CSS no alcanza, como el detalle de un cobro: el contenedor escalona y cada fila hereda la variante.",
+    "text": [
+     "Cobrar otra vez",
+     "Corte clásico · $30.000",
+     "Barba · $15.000",
+     "Propina · $5.000",
+     "Total · $50.000",
+     "Recibo por correo a Julián Mora"
+    ]
+   },
+   {
+    "id": "hover",
+    "title": "Hover de tarjeta",
+    "lead": "Dos capas que entran juntas: un lavado en el primario y 1px de elevación. Pasa por encima.",
+    "text": [
+     "Barrido y elevación",
+     "Solo barrido",
+     "Solo elevación"
+    ]
+   },
+   {
+    "id": "animaciones",
+    "title": "Animaciones a mano",
+    "lead": "Lo que el sistema deja listo, por archivo, cada una con su muestra. Toca una para copiar su nombre.",
+    "text": [
+     "Origen de la animación",
+     "Ver la familia Atmósfera y marca",
+     "Velo de drawers y diálogos: solo opacidad, 300/380ms.",
+     "Diálogo centrado: fade + scale 0.96→1.",
+     "Paneles flotantes del shell: clip-path circular desde --reveal-x/--reveal-y.",
+     "Acordeones y colapsables: 200ms, expo-out al abrir y estándar al cerrar.",
+     "Fila recién creada: un azul que se apaga en 3s.",
+     "Haz que recorre el borde (BorderBeam), dura --duration s.",
+     "Gradiente que se desplaza en bucle, para fondos de IA.",
+     "Igual, pero espera 280ms a que el drawer termine de deslizarse.",
+     "Las filas de cualquier tabla entran en cascada (55ms) hasta la fila 20.",
+     "Ítems de menús y selects: pasos de 26ms con tope en el noveno.",
+     "Hover de tarjeta: lavado radial en el primario y 1px de elevación.",
+     "Reflejo que cruza una superficie, para estados de IA pensando.",
+     "Aparición al entrar en pantalla y entrada de portada: 14px de ascenso y opacidad. Los ponen Reveal y Enter.",
+     "Lámina dorada sobre una palabra: barrido de luz cada 7s en --color-brand. Lo pone Foil.",
+     "El poste girando (translateY en bucle) y la rueda vista desde arriba (una vuelta cada 80s).",
+     "El sello: el texto gira en 28s, la corona al revés en 44s y el centro late.",
+     "El zumbido de la máquina de cortar en BarberPiece.",
+     "El corte de tijera: clip-path sobre la línea y transform hasta --cut-w. Lo pone CutLine.",
+     "Fondos con material: ruido, bordes hundidos y resplandor del primario. Sin coste de scroll.",
+     "Acabados de panel: borde con gradiente de marca, filo de luz y la diagonal del poste. Los botones no llevan brillo: son planos.",
+     "circle(0% at 85% 15%)",
+     "circle(150% at 85% 15%)"
+    ]
+   },
+   {
+    "id": "haz-y-evita",
+    "title": "Haz y evita",
+    "lead": "Primero el error; enseguida entra cómo se hace.",
+    "text": [
+     "Línea entre el error y cómo se hace",
+     "Se ve cómo se hace",
+     "Se ve el error",
+     "Ver el error",
+     "Ver cómo se hace",
+     "Las filas suben, no crecen",
+     "Andrés Gómez",
+     "Una fila ocupa todo el ancho: un scale() se lee como un salto de lado a lado.",
+     "Solo opacidad y 10px de ascenso: entra sin mover nada a los lados.",
+     "Tokens, nunca valores a mano",
+     "Cada pantalla inventa su ritmo y nada se siente de la misma familia.",
+     "Una duración y una curva con nombre: se cambian en un solo sitio.",
+     "Mueve con transform, no con el tamaño",
+     "Animar width, height, top o margin recalcula la página en cada cuadro y da tirones.",
+     "transform, opacity y clip-path van por la tarjeta gráfica: fluidos incluso en un celular.",
+     "Una cascada, no un parpadeo",
+     "Carlos Rojas",
+     "Julián Mora",
+     "Todo aparece a la vez: se lee como un destello y el ojo no sabe por dónde empezar.",
+     "Cada pieza entra un poco después de la anterior: el orden de lectura queda claro."
+    ]
+   },
+   {
+    "id": "mas-reglas",
+    "title": "Más reglas",
+    "lead": "Lo que conviene y lo que no, en una línea cada una.",
+    "text": [
+     "Usa las duraciones con nombre: `duration-fast` para un toggle, `duration-normal` para un diálogo.",
+     "Escalona las entradas con `.cascade-enter` o `cascadeContainer`.",
+     "Elige una capa (`z-drawer`, `z-popover`…) para todo lo que flota.",
+     "No escribas `duration-[340ms]` ni curvas a mano.",
+     "No animes `width`, `height`, `top` ni `margin`: da tirones.",
+     "No escribas `z-[999]`: el check lo marca y rompe el orden de las capas.",
+     "No olvides el movimiento reducido: `motion-reduce:` o `useReducedMotion()`."
+    ]
+   },
+   {
+    "id": "reducido",
+    "title": "Movimiento reducido",
+    "lead": "El mismo momento dos veces: se abre el día y entra el panel de la cita. Con menos movimiento queda el cambio, no el recorrido.",
+    "text": [
+     "Menos movimiento",
+     "Con movimiento",
+     "Tu sistema ya pide menos movimiento: las dos escenas van quietas.",
+     "Se repite solo. Mira cómo a la derecha queda el cambio, no el recorrido.",
+     "Andrés Gómez",
+     "Corte clásico · 10:30",
+     "Citas de hoy",
+     "En la silla",
+     "Drawers y diálogos",
+     "Recorren su camino en 300–500 ms.",
+     "Aparecen en 1 ms: Radix sigue esperando el final para desmontar.",
+     "Cascadas y filas",
+     "Entran escalonadas, 90 ms una tras otra.",
+     "Aparecen de una vez.",
+     "Hover de tarjeta",
+     "Sube 1 px con un lavado del primario.",
+     "Solo cambia el color, sin elevación."
+    ]
+   },
+   {
+    "id": "tokens-css",
+    "title": "Los tokens",
+    "lead": "Tiempo, curvas y capas, en un solo sitio.",
+    "text": []
+   },
+   {
+    "id": "clases",
+    "title": "En clases",
+    "lead": "Duración, curva y capa con nombre; la cascada con una clase.",
+    "text": []
+   },
+   {
+    "id": "framer-codigo",
+    "title": "Con Framer Motion",
+    "lead": "Para listas que el CSS no alcanza.",
+    "text": []
+   },
+   {
+    "id": "reducido-codigo",
+    "title": "Movimiento reducido",
+    "lead": "El hook para JavaScript y la variante para clases.",
+    "text": []
+   },
+   {
+    "id": "reducido-css",
+    "title": "Lo que hace el CSS",
+    "lead": "Los overlays en 1 ms; cascadas y hover, anulados.",
+    "text": []
+   },
+   {
+    "id": "tokens",
+    "title": "Tokens",
+    "lead": "Los valores de ahora, leídos del tema.",
+    "text": [
+     "Hover y foco",
+     "Toggles, chips, tooltips",
+     "Diálogos, velos, cascadas",
+     "Drawers que recorren la pantalla",
+     "Salir y cambiar de estado",
+     "Cabeceras pegajosas dentro de una tarjeta o tabla.",
+     "Barras pegajosas de página.",
+     "La barra de acciones flotante.",
+     "La barra lateral del marco.",
+     "La cabecera del marco.",
+     "Paneles laterales, como el de la cita.",
+     "El velo de drawers y diálogos.",
+     "Diálogos centrados, como confirmar un cobro.",
+     "Menús, tooltips y la búsqueda ⌘K."
+    ]
+   }
+  ]
+ },
+ {
+  "kind": "foundation",
+  "id": "cursors",
+  "sections": [
+   {
+    "id": "en-uso",
+    "title": "Los del sistema que usamos",
+    "lead": "Pasa el ratón por cada tarjeta para verlo. El dibujo es una guía: cada equipo pinta el suyo.",
+    "text": [
+     "Es el de reposo.",
+     "Cifras, tarjetas sin acción y las opciones de los menús y listas desplegables",
+     "Un clic activa algo.",
+     "Botones, enlaces y filas que abren su ficha",
+     "El navegador elige: flecha, texto o mano.",
+     "Todo lo que no pide un puntero propio",
+     "Aquí no se puede, y al lado se dice por qué.",
+     "Se puede escribir o seleccionar.",
+     "Campos, buscadores y párrafos",
+     "Marca un punto o un área exacta.",
+     "Comentarios, recorte de captura y selector de color",
+     "Se puede arrastrar a otro sitio.",
+     "Citas sin cobrar, tableros, columnas y listas que se ordenan",
+     "Lo tienes agarrado.",
+     "Mientras dura el arrastre",
+     "Estira hacia arriba o hacia abajo.",
+     "Borde de abajo de una cita: cambia la duración",
+     "Ensancha o estrecha.",
+     "Columnas de las tablas y de la agenda, y paneles lado a lado",
+     "Sube o baja la división.",
+     "Paneles uno encima del otro",
+     "El clic derecho abre un menú.",
+     "Hay una explicación.",
+     "Algo trabaja y puedes seguir.",
+     "Nada responde hasta que termine.",
+     "El puntero desaparece.",
+     "Se seleccionan celdas, como en una hoja de cálculo.",
+     "Se selecciona texto escrito de arriba abajo.",
+     "Se mueve en cualquier dirección.",
+     "Al soltar queda una copia.",
+     "Al soltar se crea un atajo.",
+     "Aquí no se puede soltar.",
+     "Se recorre en todas las direcciones.",
+     "Estira hacia los lados.",
+     "Estira desde arriba.",
+     "Estira desde abajo.",
+     "Estira desde la derecha.",
+     "Estira desde la izquierda.",
+     "Estira desde esa esquina.",
+     "Estira por dos esquinas opuestas.",
+     "Un clic agranda.",
+     "Fotos de los barberos, de la sucursal y del chat de la reserva",
+     "Un clic reduce.",
+     "Nada se estira desde un solo lado: los bordes llevan la flecha doble.",
+     "Ninguna pieza se estira por la esquina."
+    ]
+   },
+   {
+    "id": "barberia",
+    "title": "El de la barbería",
+    "lead": "El único que dibuja Vaho, con la misma tinta y contorno que los demás.",
+    "text": [
+     "Un clic abre una cita nueva en ese espacio.",
+     "Huecos libres y sugeridos del calendario. Si no se pueden pintar, sale la mano.",
+     "Copiar clase"
+    ]
+   },
+   {
+    "id": "sin-uso",
+    "title": "Los que existen y no usamos",
+    "lead": "El navegador los ofrece. Aquí está qué dicen y qué va en su lugar.",
+    "text": [
+     "Leer y activar",
+     "Avisos y espera",
+     "Escribir y marcar",
+     "Mover y soltar",
+     "Cambiar el tamaño",
+     "Acercar y alejar",
+     "Es el de reposo.",
+     "Cifras, tarjetas sin acción y las opciones de los menús y listas desplegables",
+     "Un clic activa algo.",
+     "Botones, enlaces y filas que abren su ficha",
+     "El navegador elige: flecha, texto o mano.",
+     "Todo lo que no pide un puntero propio",
+     "Aquí no se puede, y al lado se dice por qué.",
+     "Se puede escribir o seleccionar.",
+     "Campos, buscadores y párrafos",
+     "Marca un punto o un área exacta.",
+     "Comentarios, recorte de captura y selector de color",
+     "Se puede arrastrar a otro sitio.",
+     "Citas sin cobrar, tableros, columnas y listas que se ordenan",
+     "Lo tienes agarrado.",
+     "Mientras dura el arrastre",
+     "Estira hacia arriba o hacia abajo.",
+     "Borde de abajo de una cita: cambia la duración",
+     "Ensancha o estrecha.",
+     "Columnas de las tablas y de la agenda, y paneles lado a lado",
+     "Sube o baja la división.",
+     "Paneles uno encima del otro",
+     "El clic derecho abre un menú.",
+     "Hay una explicación.",
+     "Algo trabaja y puedes seguir.",
+     "Nada responde hasta que termine.",
+     "El puntero desaparece.",
+     "Se seleccionan celdas, como en una hoja de cálculo.",
+     "Se selecciona texto escrito de arriba abajo.",
+     "Se mueve en cualquier dirección.",
+     "Al soltar queda una copia.",
+     "Al soltar se crea un atajo.",
+     "Aquí no se puede soltar.",
+     "Se recorre en todas las direcciones.",
+     "Estira hacia los lados.",
+     "Estira desde arriba.",
+     "Estira desde abajo.",
+     "Estira desde la derecha.",
+     "Estira desde la izquierda.",
+     "Estira desde esa esquina.",
+     "Estira por dos esquinas opuestas.",
+     "Un clic agranda.",
+     "Fotos de los barberos, de la sucursal y del chat de la reserva",
+     "Un clic reduce.",
+     "Nada se estira desde un solo lado: los bordes llevan la flecha doble.",
+     "Ninguna pieza se estira por la esquina."
+    ]
+   },
+   {
+    "id": "agenda",
+    "title": "Pruébalo en la agenda",
+    "lead": "La agenda del producto en pequeño: cada zona avisa lo que va a pasar.",
+    "text": [
+     "Pasa por un hueco, por una cita y por su borde de abajo.",
+     "Se acepta el reacomodo.",
+     "Carlos Rojas",
+     "Mateo Díaz",
+     "Arrástrala o estírala",
+     "Samuel Ortiz",
+     "Felipe Castro",
+     "Se corre 30 min"
+    ]
+   },
+   {
+    "id": "tabla",
+    "title": "Qué puntero va con qué acción",
+    "lead": "Pasa por una fila para verlo.",
+    "text": [
+     "Si la persona va a…",
+     "Mano con dedo",
+     "Mano abierta y cerrada",
+     "Flecha doble vertical",
+     "Reserva en línea",
+     "Ancho de columna",
+     "Tablas y calendario",
+     "Todos los formularios",
+     "Tableros y tablas",
+     "Menús y listas",
+     "Todos los botones"
+    ]
+   },
+   {
+    "id": "haz-y-evita",
+    "title": "Haz y evita",
+    "lead": "Primero el error; enseguida entra cómo se hace.",
+    "text": [
+     "Línea entre el error y cómo se hace",
+     "Se ve cómo se hace",
+     "Se ve el error",
+     "Ver el error",
+     "Ver cómo se hace",
+     "Las tijeras, solo para agendar",
+     "Guardar cambios",
+     "Guardar no es cortar. Con tijeras en todos los botones dejan de avisar algo.",
+     "10:30 · Agendar",
+     "Un hueco de la agenda: las tijeras dicen que ahí se toma.",
+     "La mano abierta no miente",
+     "Carlos Rojas",
+     "Una cita cobrada no se mueve: la mano abierta promete algo que no pasa.",
+     "Solo se puede abrir, y eso es lo que dice la mano con dedo.",
+     "El puntero acompaña, no explica solo",
+     "Sin nada a la vista, quien usa el dedo o el teclado no se entera."
+    ]
+   },
+   {
+    "id": "mas-reglas",
+    "title": "Más reglas",
+    "lead": "Lo que conviene y lo que no, en una línea cada una.",
+    "text": [
+     "Pon `cursor-grab` únicamente en lo que de verdad se arrastra, y `cursor-grabbing` mientras dura.",
+     "Con `cursor-not-allowed`, di al lado por qué no se puede.",
+     "Si un botón cubre una tarjeta, ponle `cursor-inherit` para que no tape el puntero de la tarjeta.",
+     "No cambies la mano de los botones: guardar, cobrar y borrar van con la de siempre.",
+     "No escondas el puntero con `cursor-none` en una pantalla de trabajo.",
+     "No uses el puntero para decir «cargando»: para eso están el skeleton y el estado del botón."
+    ]
+   },
+   {
+    "id": "para-todos",
+    "title": "Nunca la única señal",
+    "lead": "En un celular no hay puntero, y con teclado tampoco.",
+    "text": [
+     "Cada zona con puntero propio también tiene nombre para el lector de pantalla y foco visible.",
+     "El dibujo lleva tinta oscura y contorno claro: se lee en claro y en oscuro.",
+     "El punto que hace clic cae en la punta o en el centro del dibujo, donde la persona mira."
+    ]
+   },
+   {
+    "id": "contraste",
+    "title": "Más contraste",
+    "lead": "Quien lo pide en su equipo se queda con los punteros de su sistema.",
+    "text": []
+   },
+   {
+    "id": "clases",
+    "title": "En clases",
+    "lead": "Una clase por acción.",
+    "text": []
+   },
+   {
+    "id": "agenda-codigo",
+    "title": "En la agenda",
+    "lead": "La rejilla y la tarjeta eligen el puntero; solo el hueco sugerido dice el suyo.",
+    "text": []
+   },
+   {
+    "id": "nuevo",
+    "title": "Uno nuevo",
+    "lead": "Solo si la acción es del oficio y ninguno de los de siempre la dice.",
+    "text": []
+   }
+  ]
+ },
+ {
+  "kind": "foundation",
+  "id": "language",
+  "sections": [
+   {
+    "id": "capas",
+    "title": "Dos capas",
+    "lead": "Una pantalla de cobro separada en lo que traduce el sistema y lo que traduce la app. Cambia el idioma y mira cuál cambia sola.",
+    "text": [
+     "Idioma de la muestra",
+     "La app traduce lo suyo",
+     "A medio traducir: el sistema habla inglés y la app sigue en español.",
+     "Todo en español, la lengua fuente.",
+     "Armar la pantalla",
+     "Ver las capas",
+     "translateY(70px) scale(0.82) rotateX(52deg) rotateZ(-14deg)",
+     "Lo traduce cada app",
+     "Las trae Vaho: t()",
+     "Sistema · t()",
+     "Cobrar a Andrés Gómez",
+     "Corte clásico",
+     "Método de pago"
+    ]
+   },
+   {
+    "id": "probar",
+    "title": "Pruébalo",
+    "lead": "El mismo selector de la cabecera: cambia el idioma de toda la doc.",
+    "text": [
+     "Idioma activo"
+    ]
+   },
+   {
+    "id": "faltantes",
+    "title": "Si falta una traducción",
+    "lead": "El idioma pedido cae al inglés y el inglés al español. Apaga traducciones y mira qué se ve.",
+    "text": [
+     "sin la clave",
+     "Se ve",
+     "Nunca la clave cruda ni un hueco: por eso un idioma nuevo puede abrir con veinte cadenas y crecer desde ahí.",
+     "El respaldo",
+     "La lengua fuente: siempre está"
+    ]
+   },
+   {
+    "id": "intl",
+    "title": "Se formatean, no se traducen",
+    "lead": "Cinco formatos. Abre uno y míralo en los dos idiomas.",
+    "text": [
+     "Cierre de caja",
+     "formatNumber · moneda",
+     "Corte clásico",
+     "Fecha de la cita",
+     "formatDate · hora",
+     "Hora de la cita",
+     "Última visita"
+    ]
+   },
+   {
+    "id": "etiquetas",
+    "title": "Etiquetas de 24 caracteres",
+    "lead": "Un botón dice su acción en 24 caracteres. Escribe y mira cómo queda en el celular.",
+    "text": [
+     "Hoy · 10:30",
+     "Andrés Gómez",
+     "Corte clásico con Mateo Ruiz",
+     "No cabe",
+     "Texto del botón",
+     "Enviar recordatorio por SMS al cliente",
+     "Enviar recordatorio",
+     "Fecha de contacto",
+     "Guardar los cambios de la cita",
+     "Guardar cambios"
+    ]
+   },
+   {
+    "id": "mensajes",
+    "title": "Un mensaje en tres partes",
+    "lead": "Qué pasó, con qué y qué hacer. Apaga «Como lo dice Vaho» para ver cómo lo diría la máquina.",
+    "text": [
+     "Clase de mensaje",
+     "Como lo dice Vaho",
+     "Habla la máquina: no dice qué pasó, con qué, ni qué hacer.",
+     "No pudimos guardar",
+     "la cita de Carlos Rojas.",
+     "Inténtalo de nuevo en un momento.",
+     "Aún no hay citas",
+     "para Mateo Ruiz este martes.",
+     "Crea la primera desde «Nueva cita».",
+     "Listo, cobrado",
+     "el corte de Andrés Gómez por $ 30.000.",
+     "El recibo salió por SMS.",
+     "En palabras de quien atiende, no del servidor.",
+     "La cita, el cliente o el cobro con su nombre.",
+     "Una salida: intentar de nuevo, revisar, esperar."
+    ]
+   },
+   {
+    "id": "voz",
+    "title": "Cómo suena",
+    "lead": "La personalidad, el tono de cada momento y las palabras que van tienen su propia página.",
+    "text": [
+     "Voz y tono",
+     "Personalidad, tono por momento, gramática, vocabulario y un probador de textos."
+    ]
+   },
+   {
+    "id": "haz-y-evita",
+    "title": "Haz y evita",
+    "lead": "Primero el error; enseguida entra cómo se hace.",
+    "text": [
+     "Línea entre el error y cómo se hace",
+     "Se ve cómo se hace",
+     "Se ve el error",
+     "Ver el error",
+     "Ver cómo se hace",
+     "Las cadenas del sistema, con t()",
+     "«Cancelar» escrito a mano no cambia con el idioma: el diálogo queda mitad y mitad.",
+     "t(\"common.cancel\") y t(\"common.confirm\"): un solo interruptor para los dos.",
+     "El plural lo pone el catálogo",
+     "Con una fila marcada dice «1 seleccionados».",
+     "El catálogo trae singular y plural: «1 seleccionado», «3 seleccionados».",
+     "Números y fechas se formatean",
+     "Formato a mano: en es-CO el punto separa los miles y la coma, los decimales.",
+     "formatNumber con el idioma activo: Intl sabe la convención de cada país.",
+     "Etiquetas cortas",
+     "Enviar recordatorio",
+     "Claro, sin jerga",
+     "Error 500: request failed (POST /appointments)",
+     "Habla la máquina: quien atiende la caja no sabe qué pasó ni qué hacer.",
+     "No pudimos guardar la cita de Carlos Rojas. Inténtalo de nuevo.",
+     "Qué pasó, con qué, y qué hacer ahora. En español de todos los días."
+    ]
+   },
+   {
+    "id": "mas-reglas",
+    "title": "Más reglas",
+    "lead": "Lo que conviene y lo que no, en una línea cada una.",
+    "text": [
+     "Pide las cadenas del sistema con `t()`: un solo interruptor cambia toda la interfaz.",
+     "Traduce el contenido de tu app con el idioma de `useLocale()`.",
+     "Formatea números, dinero y fechas con `formatNumber` y `formatDate`.",
+     "Escribe etiquetas de 24 caracteres como máximo, en español de todos los días.",
+     "No escribas «Cancelar» a mano en un botón del sistema.",
+     "No armes plurales sumando textos: el catálogo trae singular y plural.",
+     "No pongas puntos y comas de miles a mano: cada país tiene su convención.",
+     "No enseñes errores de máquina (códigos, rutas, inglés técnico) a quien atiende la caja."
+    ]
+   },
+   {
+    "id": "proveedor",
+    "title": "El proveedor",
+    "lead": "Una vez, arriba del árbol, igual que el tema.",
+    "text": []
+   },
+   {
+    "id": "uso",
+    "title": "En una pantalla",
+    "lead": "Un hook donde haga falta.",
+    "text": []
+   },
+   {
+    "id": "carga",
+    "title": "Cada idioma se descarga cuando hace falta",
+    "lead": "Solo el español viaja con la app; el resto llega antes del primer render.",
+    "text": []
+   },
+   {
+    "id": "localized",
+    "title": "Textos junto a lo que describen",
+    "lead": "Localized acepta la cadena o un objeto por idioma.",
+    "text": []
+   },
+   {
+    "id": "catalogo",
+    "title": "El catálogo",
+    "lead": "Algunas claves del sistema con su texto en cada idioma.",
+    "text": []
+   }
+  ]
+ },
+ {
+  "kind": "foundation",
+  "id": "voice",
+  "sections": [
+   {
+    "id": "rasgos",
+    "title": "Cuatro rasgos",
+    "lead": "Una sola voz para toda la plataforma, y Clipper es esa misma voz en primera persona. Mira cómo cambia un mensaje con cada rasgo.",
+    "text": [
+     "Rasgos de la voz",
+     "Prueba rápida.",
+     "Sin el rasgo",
+     "No es:"
+    ]
+   },
+   {
+    "id": "momentos",
+    "title": "La voz no cambia, el tono sí",
+    "lead": "Elige un momento: lo ves en la pieza donde aparece, primero como no va y enseguida como sí.",
+    "text": [
+     "Ver el texto",
+     "Admite una exclamación",
+     "Sin «!»",
+     "Sin «¡!»",
+     "El revisor no encuentra palabras sueltas: falla la fórmula.",
+     "Estado vacío",
+     "Reserva en el celular",
+     "Hoy · 10:30 · Andrés Gómez"
+    ]
+   },
+   {
+    "id": "referencias",
+    "title": "Textos para imitar",
+    "lead": "Textos reales del catálogo que ya suenan a la voz. Antes de escribir uno nuevo, mira cómo se resolvió el mismo momento.",
+    "text": [
+     "Momento de la referencia"
+    ]
+   },
+   {
+    "id": "probador",
+    "title": "Pruébalo",
+    "lead": "Escribe un texto, di dónde va y mira qué reglas rompe. Es la misma revisión que hace el MCP.",
+    "text": [
+     "Dónde va el texto",
+     "Cualquier momento",
+     "Texto para revisar",
+     "Escribe el texto tal como lo leerá la persona",
+     "Cómo no va",
+     "Cómo sí va",
+     "Así lo lee el revisor",
+     "Escribe algo",
+     "Suena a Barberlytics",
+     "cosa por cambiar",
+     "cosas por cambiar",
+     "El revisor mira mientras escribes.",
+     "Ninguna regla rota.",
+     "Pasa sobre cada una para ver dónde está.",
+     "Ver la regla"
+    ]
+   },
+   {
+    "id": "reglas",
+    "title": "Diez reglas",
+    "lead": "Valen igual para dueños, barberos y clientes. Abre una y mírala en un texto.",
+    "text": [
+     "Reglas de gramática"
+    ]
+   },
+   {
+    "id": "vocabulario-todo",
+    "title": "Las palabras de Barberlytics",
+    "lead": "Qué significa cada palabra, qué verbo lleva cada botón y qué no se escribe, una pestaña a la vez. Si un catálogo usa otra palabra, el check avisa.",
+    "text": [
+     "Verbos de botón",
+     "Una palabra para cada cosa",
+     "Lo que no se escribe",
+     "Ninguna palabra con «",
+     "». Si hace falta, súmala en",
+     "y en su gemelo en inglés.",
+     "Toca cada palabra que no va",
+     "Así suena Barberlytics",
+     "palabras subrayadas.",
+     "Otra frase",
+     "de la",
+     "y deja tu",
+     "no vino",
+     "que dejó.",
+     "promedio por visita",
+     "subió: el",
+     "más citas.",
+     "try again",
+     "average per visit"
+    ]
+   },
+   {
+    "id": "como-se-revisa",
+    "title": "Cómo se revisa",
+    "lead": "El check del sistema lee cada texto de la plataforma y de la doc, en español y en inglés, con estas mismas reglas. El MCP hace lo mismo con «revisar_texto».",
+    "text": [
+     "Bloquea el commit",
+     "Lo que no tiene discusión:",
+     "sale con error.",
+     "Solo avisa",
+     "Pide criterio: el aviso dice qué cambiar y dónde lo explica esta página.",
+     "El momento sale de la clave",
+     "Así cada texto del catálogo se revisa como lo que es. Toca una clave.",
+     "Clave de ejemplo",
+     "ningún momento: solo las reglas de siempre",
+     "Excepciones con nombre",
+     "Una palabra que la voz no usa, admitida solo en unas claves y por una razón. Nunca se apaga una regla entera.",
+     "«Usted», «ingrese», «seleccione»",
+     "Un botón que dice «Aceptar», «Sí» u «OK»",
+     "Un botón de más de 24 caracteres",
+     "Un emoji en la interfaz"
+    ]
+   }
+  ]
+ },
+ {
+  "kind": "foundation",
+  "id": "mobile",
+  "sections": [
+   {
+    "id": "transforma",
+    "title": "Una pieza, dos formas",
+    "lead": "La misma pieza en la web y en la app. Las dos funcionan: úsalas.",
+    "text": [
+     "Qué se transforma",
+     "Por qué cambia.",
+     "En 375 puntos no caben cinco columnas. Queda lo que sirve para reconocer la fila y, a la derecha, la cifra.",
+     "El centro de la pantalla queda lejos del pulgar. La hoja trae los botones a la mano y se cierra tirando de ella.",
+     "Lista de opciones",
+     "Hasta siete opciones, un menú. Desde ocho, una pantalla con buscador: con el teclado abierto, un desplegable no cabe.",
+     "La gente lo usa en todas sus apps y ya viene con su idioma, su letra y su lector.",
+     "La hoja tapa la lista. Por eso el pie dice cuántos quedan antes de cerrarla.",
+     "Si los nombres caben, el control del sistema. Si no, una tira que se desliza, sin cortar palabras.",
+     "El dedo taparía el globo. La cifra sale arriba y cambia mientras lo mueves.",
+     "Ver ficha"
+    ]
+   },
+   {
+    "id": "principios",
+    "title": "Es el mismo Vaho",
+    "lead": "Vaho llega a iPhone y Android con React Native y Expo. No es otro sistema: es este, en el teléfono.",
+    "text": [
+     "Una sola app",
+     "Dueños, recepción y barberos usan la misma. Cambia lo que cada rol puede ver y hacer, como en la web.",
+     "Los mismos fundamentos",
+     "Color, letra, esquinas, espacio y tiempos salen de los archivos de la web. Un tema nuevo llega a las dos.",
+     "Del sistema donde importa",
+     "Pestañas, hojas, menús y fechas son los del teléfono: la gente ya sabe usarlos y respetan sus ajustes.",
+     "Una decisión, dos lugares",
+     "Lo que hace una pieza en la app lo hace también la web por debajo de 1024 px."
+    ]
+   },
+   {
+    "id": "clases",
+    "title": "Cinco maneras de llegar",
+    "lead": "Cada pieza tiene una. El ancho de cada franja es cuántas piezas la usan.",
+    "text": [
+     "Maneras de llegar",
+     "Se ve y se comporta igual en los dos sitios. En la app se escribe con React Native.",
+     "La misma intención con otra forma: el modal es una hoja que sube y la tabla, una lista.",
+     "La pinta el teléfono y Vaho le pone su tema: fecha, menú, alerta y pestañas.",
+     "Nace para el teléfono: deslizar una fila, la cámara, el widget, la vibración.",
+     "En un teléfono no hace falta. En la web chica se esconde o se resume."
+    ]
+   },
+   {
+    "id": "dedo",
+    "title": "El tamaño del dedo",
+    "lead": "Lo que se ve puede ser pequeño. Lo que se toca, no.",
+    "text": [
+     "Se dibuja",
+     "Tamaño que se dibuja",
+     "Se toca",
+     "Falta por lado",
+     "Toca alrededor del botón: lo punteado también cuenta.",
+     "Acertaste en el botón.",
+     "Fuera del dibujo y aun así responde: es el blanco invisible.",
+     "Aquí ya no responde. Si pasa seguido, separa más las piezas."
+    ]
+   },
+   {
+    "id": "pulgar",
+    "title": "Hasta dónde llega el pulgar",
+    "lead": "Casi siempre se usa con una mano. Lo importante va donde no hay que estirarse.",
+    "text": [
+     "Mano derecha",
+     "Mano izquierda",
+     "Lo de todos los días: las pestañas, el botón principal, el pie de una hoja.",
+     "Lo que se lee y se toca de vez en cuando: las filas de la lista, un filtro.",
+     "Lo que casi no se toca o conviene pensar: «Atrás», el título, «Cancelar»."
+    ]
+   },
+   {
+    "id": "roles",
+    "title": "Pestañas para cada rol",
+    "lead": "El menú lateral se vuelve de cuatro a cinco pestañas, con lo que esa persona hace cada día.",
+    "text": [
+     "Aquí van la cuenta y la ayuda: lo demás ya tiene pestaña.",
+     "Es donde aterriza al abrir la app.",
+     "Un toque y está aquí."
+    ]
+   },
+   {
+    "id": "ancho",
+    "title": "La web también se adapta",
+    "lead": "Por debajo de 1024 px, la web decide lo mismo que la app. Mueve el ancho y mira qué cambia.",
+    "text": [
+     "Ancho de la ventana",
+     "Hace 3 semanas",
+     "Andrés B.",
+     "Andrés Gómez",
+     "Carlos Rojas",
+     "Julián Mora",
+     "Mateo Vargas",
+     "Justo antes",
+     "El corte",
+     "Pestañas abajo",
+     "Barra lateral",
+     "Lista de filas",
+     "Cajón y modal",
+     "Hoja de abajo",
+     "A la derecha o al centro",
+     "Letra de un campo",
+     "16 px",
+     "13 px",
+     "Arriba al centro",
+     "Arriba a la derecha"
+    ]
+   },
+   {
+    "id": "gestos",
+    "title": "Los gestos y el movimiento",
+    "lead": "Deslizar, arrastrar, vibrar: es lo que más cambia al pasar al teléfono.",
+    "text": [
+     "Ver Gestos"
+    ]
+   },
+   {
+    "id": "piezas",
+    "title": "Todas las piezas",
+    "lead": "Un cuadro por pieza, con el color de su manera de llegar. Toca uno para saber qué cambia.",
+    "text": [
+     "Buscar una pieza",
+     "Cómo llega",
+     "Ninguna pieza coincide.",
+     "Se ve y se comporta igual en los dos sitios. En la app se escribe con React Native.",
+     "La misma intención con otra forma: el modal es una hoja que sube y la tabla, una lista.",
+     "La pinta el teléfono y Vaho le pone su tema: fecha, menú, alerta y pestañas.",
+     "Nace para el teléfono: deslizar una fila, la cámara, el widget, la vibración.",
+     "En un teléfono no hace falta. En la web chica se esconde o se resume.",
+     "En la app.",
+     "En la web chica.",
+     "La misma pieza, a lo ancho.",
+     "Ver ficha"
+    ]
+   },
+   {
+    "id": "paginas",
+    "title": "Qué cambia en cada página",
+    "lead": "Cada fundamento y cada guía tiene su parte «En móvil». Desde aquí llegas a todas.",
+    "text": [
+     "Vaho · el sistema",
+     "La marca del sistema de diseño: concepto, logo, tipografía, color, movimiento, vapor, 3D e implementación.",
+     "Barberlytics · la empresa",
+     "La marca del producto que ven barberos y clientes. El logotipo: qué dice, cómo está construido y cómo sigue al tema.",
+     "Diez presets, el personalizado y cómo se arma uno nuevo.",
+     "Colores y tokens",
+     "La escala semántica y de dónde sale cada color.",
+     "La escala como componentes, sin tamaños a mano.",
+     "Radios y sombras",
+     "Las cuatro curvas y los tres niveles de elevación.",
+     "El ritmo de la página y las tres densidades.",
+     "El registro semántico: pides un concepto, no un archivo.",
+     "Un interruptor para toda la interfaz, y dónde acaba el sistema y empieza tu app.",
+     "Voz y tono",
+     "Cómo habla Barberlytics: un colega de oficio que lleva bien las cuentas.",
+     "Duraciones, curvas y cómo se respeta reducir movimiento.",
+     "Vaho en iOS y Android: una app para todos los roles y la web en pantalla chica.",
+     "Lo que hace el dedo, cuándo vibra y cómo se mueve la pieza al soltarla.",
+     "Qué puntero va con cada acción, y las tijeras de la agenda.",
+     "Si es tu primera vez, arranca por aquí.",
+     "Cómo se combinan las piezas para resolver lo que se repite.",
+     "Cómo usar el sistema",
+     "Las cinco reglas y dónde está cada cosa.",
+     "Flujo de trabajo",
+     "Cómo se suma una pantalla nueva, del archivo al enlace publicado.",
+     "Trabajar con la IA",
+     "Qué sabe la IA de este proyecto y de dónde lo saca.",
+     "Paridad web y móvil",
+     "En qué está cada pieza en la web y en la app.",
+     "Qué piezas nacieron, cuáles cambiaron y qué obliga a tocar código.",
+     "Jerarquía, combinaciones y el botón de IA.",
+     "Modales y drawers",
+     "Cuándo una ventana, cuándo un panel, cuándo un aviso.",
+     "Estados y avisos",
+     "Vacíos, carga, avisos, confirmaciones y errores.",
+     "Anatomía del campo, validación y formularios largos.",
+     "Módulo y sus pestañas",
+     "Qué control cambia cada cosa y qué se guarda en la dirección.",
+     "Filtrar y buscar",
+     "Columna, panel o barra de alcance, y la búsqueda.",
+     "Tableros y cifras",
+     "Las cifras, la retícula y la forma de cada gráfica.",
+     "Del dato al detalle",
+     "Tocar una cifra o una gráfica abre lo que hay detrás.",
+     "El molde de una pantalla donde hay que actuar.",
+     "IA en la operación"
+    ]
+   },
+   {
+    "id": "haz-y-evita",
+    "title": "Haz y evita",
+    "lead": "",
+    "text": [
+     "Línea entre el error y cómo se hace",
+     "Se ve cómo se hace",
+     "Se ve el error",
+     "Ver el error",
+     "Ver cómo se hace",
+     "La acción, donde llega el pulgar",
+     "Cobrar cita",
+     "El botón está arriba, en la esquina más lejana de la mano.",
+     "Cobrar $45.000",
+     "Abajo, a lo ancho y con lo que va a pasar escrito.",
+     "Una fila, no una tabla",
+     "Última visita",
+     "Carlos Pérez",
+     "3 de diciembre",
+     "Andrés B.",
+     "Hay que desplazarse de lado para leer una sola persona.",
+     "Hace 3 semanas",
+     "Quién es, un dato para reconocerlo y la cifra. El resto está en su ficha."
+    ]
+   },
+   {
+    "id": "mas-reglas",
+    "title": "Más reglas",
+    "lead": "",
+    "text": [
+     "Usa la hoja, el menú y la fecha del sistema antes de dibujar los tuyos.",
+     "Deja las acciones al alcance del pulgar: abajo, no en la cabecera.",
+     "Vibra solo cuando algo pasó de verdad: guardar, fallar, elegir.",
+     "Di qué falta cuando no hay conexión y deja ver lo ya cargado.",
+     "No copies un archivo de la web a la app: léelo de `src/` o súmalo a `mobile-shared.json`.",
+     "No abras un modal centrado: sube una hoja.",
+     "No preguntes por el ancho en una pantalla: la pieza ya se adapta por dentro.",
+     "No pongas la atmósfera de marca detrás de los datos del día."
+    ]
+   },
+   {
+    "id": "letra-grande",
+    "title": "La letra de cada persona",
+    "lead": "Quien la necesita grande ya la puso en su teléfono. La app la respeta.",
+    "text": [
+     "Tamaño de letra del teléfono",
+     "Carlos Pérez, corte clásico y arreglo de barba",
+     "Cobrar cita",
+     "Sin tope",
+     "Lo que iba en una línea pasa a dos.",
+     "Lo largo se corta con «…».",
+     "Muy grande"
+    ]
+   },
+   {
+    "id": "antes-de-entregar",
+    "title": "Antes de entregar",
+    "lead": "",
+    "text": [
+     "Lista para probar en un teléfono de verdad.",
+     "Todo se toca con 44 o más",
+     "Lo pequeño lleva su blanco invisible y no se monta con el del vecino.",
+     "Se lee con la letra más grande",
+     "El lector lo cuenta en orden",
+     "Cada fila se oye en una frase y sus acciones están aparte.",
+     "Hay un botón para cada gesto",
+     "Deslizar, mantener o arrastrar nunca son la única manera.",
+     "Respeta «Reducir movimiento»",
+     "Nada queda bajo la cámara",
+     "Ni bajo la barra de inicio, ni detrás del teclado."
+    ]
+   },
+   {
+    "id": "tokens",
+    "title": "Los tokens",
+    "lead": "La app lee el CSS de la web convertido a JSON y lo resuelve por tema y modo.",
+    "text": []
+   },
+   {
+    "id": "compartido",
+    "title": "Lo que se comparte",
+    "lead": "Solo archivos sin interfaz. Lo visual se escribe para cada plataforma.",
+    "text": []
+   },
+   {
+    "id": "pantalla-chica",
+    "title": "La web en pantalla chica",
+    "lead": "El corte se decide en un solo sitio.",
+    "text": []
+   }
+  ]
+ },
+ {
+  "kind": "foundation",
+  "id": "gestures",
+  "sections": [
+   {
+    "id": "todos",
+    "title": "Todo lo que hace el dedo",
+    "lead": "Elige un gesto y pruébalo: la pieza es la de la app, viva.",
+    "text": [
+     "Toca una vez y suelta.",
+     "Toca cualquiera de los botones.",
+     "Blanco en iPhone",
+     "Blanco en Android",
+     "Es el gesto base: teclado externo y lector de pantalla lo hacen igual.",
+     "Un clic, `Intro` o la barra espaciadora.",
+     "Deja el dedo quieto sobre una fila o una tarjeta.",
+     "Mantén oprimida la fila.",
+     "En la agenda",
+     "al abrirse el menú",
+     "El «⋯» de la fila abre las mismas acciones.",
+     "Clic derecho, o el «⋯» de la fila.",
+     "Arrastra la fila hacia un lado.",
+     "Asoman hasta dos acciones por lado. Si la deslizas del todo, se ejecuta la primera.",
+     "Desliza una cita a la izquierda y suéltala. Luego otra, hasta el final.",
+     "Cada acción",
+     "Queda abierta desde",
+     "Se ejecuta desde",
+     "Acciones por lado",
+     "al cruzar el punto donde ya se ejecuta",
+     "El «⋯» de la fila y las acciones del lector de pantalla.",
+     "Las acciones salen al pasar el puntero o en el «⋯».",
+     "Desliza el contenido de lado.",
+     "Pasa al día, la semana o el mes de al lado. El contenido acompaña al dedo solo un poco.",
+     "Desliza el contenido de lado, o usa las flechas.",
+     "O un tirón de",
+     "Borde reservado",
+     "Acompaña al dedo",
+     "al pasar de periodo",
+     "Las flechas de la cabecera.",
+     "Toca el asa de una fila y arrástrala arriba o abajo.",
+     "La fila se levanta y las demás le abren paso.",
+     "Toca «Editar orden» y arrastra un asa.",
+     "Se levanta",
+     "Alto de fila",
+     "en cada puesto que gana o pierde",
+     "«Subir» y «Bajar» con el lector de pantalla.",
+     "Arrastrar el asa. Con teclado, espacio la levanta y las flechas la mueven.",
+     "Tira de la hoja hacia abajo.",
+     "La hoja se cierra. Si tiene dos alturas, primero baja a la mitad.",
+     "Abre la hoja y ciérrala. En el teléfono, además, se tira de ella.",
+     "En la web chica, cierra desde",
+     "Que baje al menos",
+     "El botón «Cerrar» y, en Android, el gesto de atrás.",
+     "Por debajo de 1024 px también se arrastra, desde el asa.",
+     "Separa dos dedos, o toca dos veces.",
+     "La foto crece. Si la bajas con el dedo, se cierra.",
+     "Abre la foto y tócala dos veces.",
+     "Doble toque",
+     "Cierra al bajar",
+     "Vuelve a su sitio en",
+     "El botón «Cerrar» y el doble toque, que no pide dos dedos.",
+     "Pon el dedo en la gráfica y muévelo de lado.",
+     "La cifra de arriba cambia al punto que tienes debajo.",
+     "Arrastra el dedo por la gráfica, de lado a lado.",
+     "La toma con",
+     "La suelta con",
+     "en cada punto",
+     "Tocar un punto, o el resumen que lee el lector de pantalla.",
+     "Pasar el puntero por encima.",
+     "Mantén oprimida la cita y muévela sin soltar.",
+     "La cita cambia de hora. Si solo la mantienes, abre sus acciones.",
+     "Mantén oprimida una cita y arrástrala a otra hora.",
+     "Se toma a los",
+     "«Reagendar», en las acciones de la cita.",
+     "Arrastrar la tarjeta, o «Reagendar» en el panel.",
+     "Deja el dedo en «más» o en «menos».",
+     "El número avanza solo hasta que sueltas.",
+     "Mantén oprimido el «más».",
+     "Empieza a los",
+     "Avanza cada",
+     "Escribir el número.",
+     "Mantener el clic, las flechas del teclado o escribir.",
+     "Baja la lista cuando ya está arriba del todo.",
+     "Vuelve a pedir los datos y la lista no se vacía mientras llegan.",
+     "En el navegador no se puede jalar: pruébalo en el teléfono.",
+     "Quién lo pinta",
+     "Volver a entrar a la pantalla también actualiza.",
+     "Un botón «Actualizar» donde haga falta.",
+     "Sin el gesto",
+     "En la web",
+     "Ver ficha de"
+    ]
+   },
+   {
+    "id": "cuanto",
+    "title": "Cuánto hay que mover",
+    "lead": "Las marcas son las de la app. Arrastra, suelta y mira qué pasaría.",
+    "text": [
+     "Qué se arrastra",
+     "Queda abierta con sus acciones a la vista.",
+     "Se ejecuta la primera acción, sin tocarla.",
+     "Vuelve a su sitio: el dedo no llegó a la primera marca.",
+     "Pasa al día de al lado.",
+     "Se queda en el mismo día: ni lejos ni rápido.",
+     "La hoja se cierra.",
+     "La hoja vuelve arriba.",
+     "Arrastra la ficha y suéltala donde quieras.",
+     ": llegó por rápido, no por lejos.",
+     "Quedarse corto",
+     "Llegar lejos",
+     "Dar un tirón"
+    ]
+   },
+   {
+    "id": "quien-gana",
+    "title": "Quién se queda con el dedo",
+    "lead": "La página y la pieza quieren el mismo dedo. Decide hacia dónde se movió primero.",
+    "text": [
+     "Todavía nadie: el movimiento es muy corto.",
+     "Apoya el dedo en el centro y muévelo.",
+     "La página: fue vertical, así que se desplaza.",
+     "Qué hay debajo del dedo",
+     "pt de lado ·",
+     "pt en vertical",
+     "La gráfica: el dedo recorre los puntos.",
+     "El periodo: el día se mueve de lado.",
+     "La página"
+    ]
+   },
+   {
+    "id": "tres-momentos",
+    "title": "Los tres momentos",
+    "lead": "Tira del asa despacio y luego suéltala: cada momento tiene su respuesta.",
+    "text": [
+     "Agenda de hoy",
+     "9:00 · Andrés Gómez",
+     "9:45 · Carlos Rojas",
+     "10:30 · Julián Mora",
+     "Abrir otra vez",
+     "Andrés Gómez",
+     "Corte clásico · 9:00 a. m.",
+     "Cerrar la hoja",
+     "Al instante",
+     "Algo cambia apenas se apoya el dedo: el fondo, el asa. Si no responde, la persona vuelve a tocar.",
+     "1 a 1, sin curva",
+     "La pieza va pegada al dedo. Una duración aquí se siente como arrastrar con una cuerda.",
+     "Con resorte",
+     "Termina el camino o vuelve a su sitio, con la velocidad que traía. Nunca se queda a medias."
+    ]
+   },
+   {
+    "id": "resortes",
+    "title": "Resorte o duración",
+    "lead": "Lo que sueltas sigue con un resorte; lo que entra solo, con una curva.",
+    "text": [
+     "El resorte sigue con la velocidad que traía el dedo. Por eso lo arrastrado se suelta con resorte y lo que entra solo, con curva.",
+     "Soltar las tres",
+     "Curva de la web",
+     "Lo que se mueve solo, sin que nadie lo suelte: una hoja que entra.",
+     "Lo que arrastraste vuelve a su sitio: el periodo.",
+     "Abrir paso",
+     "Las filas se apartan para la que llevas en el dedo."
+    ]
+   },
+   {
+    "id": "entradas",
+    "title": "Cómo entra cada pantalla",
+    "lead": "De dónde viene una pantalla dice cómo se vuelve.",
+    "text": [
+     "Andrés Gómez",
+     "Carlos Rojas",
+     "Julián Mora",
+     "Ficha de Andrés",
+     "Bajas un nivel: de la lista a la ficha.",
+     "Se vuelve con «Atrás» o deslizando desde el borde.",
+     "Cobrar cita",
+     "Una tarea corta sin perder de vista dónde estabas.",
+     "Se vuelve bajándola o con «Cerrar».",
+     "Hablar con Clipper",
+     "Algo que pide toda la atención: la voz, la cámara.",
+     "Se vuelve solo con «Cerrar»: aquí no hay gesto.",
+     "Foto del corte",
+     "Una foto que sale de la que tocaste.",
+     "Se vuelve bajándola con el dedo.",
+     "Vas a otra parte de la app, al mismo nivel.",
+     "No hay vuelta: tocas la otra pestaña."
+    ]
+   },
+   {
+    "id": "momentos",
+    "title": "Seis momentos",
+    "lead": "La vibración acompaña algo que ya se ve. Nunca es el único aviso.",
+    "text": [
+     "Tócalos con el teléfono en la mano.",
+     "Aquí se ven. Para sentirlos, abre esta página en un Android: en iPhone solo vibra la app, no la web.",
+     "Cobro hecho",
+     "Al terminar algo que la persona esperaba: una cita creada, un cobro.",
+     "En cada guardado automático.",
+     "Ya hay una cita a esa hora",
+     "Cuando hay que mirar algo antes de seguir.",
+     "Para llamar la atención sobre una novedad.",
+     "No se pudo cobrar",
+     "Cuando algo falló y hay que hacer algo.",
+     "Mientras la persona todavía escribe.",
+     "Martes 23",
+     "Al cambiar de opción: un día, un chip, un punto de la gráfica.",
+     "Al desplazarse por una lista.",
+     "Un toque leve que cambia algo en su sitio.",
+     "En todos los botones: por defecto no vibran.",
+     "Cita en el aire",
+     "Al reconocer que mantienes el dedo: ya puedes arrastrar.",
+     "Sin que nada se levante en la pantalla."
+    ]
+   },
+   {
+    "id": "haz-y-evita",
+    "title": "Haz y evita",
+    "lead": "Primero el error; enseguida entra cómo se hace.",
+    "text": [
+     "Línea entre el error y cómo se hace",
+     "Se ve cómo se hace",
+     "Se ve el error",
+     "Ver el error",
+     "Ver cómo se hace",
+     "El gesto es un atajo",
+     "Carlos Pérez · 10:30",
+     "Cancelar solo está al deslizar y nada lo dice: quien no lo descubre, no puede.",
+     "Las mismas acciones están en el «⋯». Deslizar solo ahorra un toque.",
+     "Lo que se ejecuta solo, se deshace",
+     "Carlos Pérez",
+     "Un deslizar largo cancela la cita y no hay vuelta atrás.",
+     "Cita de Carlos cancelada",
+     "Se ejecuta y enseguida ofrece «Deshacer». Si no se puede deshacer, no se ejecuta al deslizar.",
+     "Una vibración por resultado",
+     "Vibra al tocar, al cargar y al terminar.",
+     "Tres avisos para un cobro: la mano deja de hacerles caso.",
+     "Vibra una vez, cuando sale «Cobro hecho».",
+     "La vibración y lo que se ve dicen lo mismo, a la vez."
+    ]
+   },
+   {
+    "id": "mas-reglas",
+    "title": "Más reglas",
+    "lead": "",
+    "text": [
+     "Pon la acción más usada primero: es la que se ejecuta al deslizar del todo.",
+     "Deja libres los 24 puntos del borde: ahí vive «Atrás».",
+     "Haz que la pieza siga al dedo desde el primer punto.",
+     "Prueba cada gesto con una mano y con el pulgar.",
+     "No pongas dos gestos de lado en el mismo sitio.",
+     "No pidas dos dedos sin ofrecer una forma con uno.",
+     "No vibres al desplazarse, al cargar ni al escribir.",
+     "No cambies lo que hace el borde de la pantalla."
+    ]
+   },
+   {
+    "id": "sin-el-gesto",
+    "title": "Sin el gesto",
+    "lead": "Todo lo que hace un gesto se puede hacer también así.",
+    "text": [
+     "Toca una vez y suelta.",
+     "Toca cualquiera de los botones.",
+     "Blanco en iPhone",
+     "Blanco en Android",
+     "Es el gesto base: teclado externo y lector de pantalla lo hacen igual.",
+     "Un clic, `Intro` o la barra espaciadora.",
+     "Deja el dedo quieto sobre una fila o una tarjeta.",
+     "Mantén oprimida la fila.",
+     "En la agenda",
+     "al abrirse el menú",
+     "El «⋯» de la fila abre las mismas acciones.",
+     "Clic derecho, o el «⋯» de la fila.",
+     "Arrastra la fila hacia un lado.",
+     "Asoman hasta dos acciones por lado. Si la deslizas del todo, se ejecuta la primera.",
+     "Desliza una cita a la izquierda y suéltala. Luego otra, hasta el final.",
+     "Cada acción",
+     "Queda abierta desde",
+     "Se ejecuta desde",
+     "Acciones por lado",
+     "al cruzar el punto donde ya se ejecuta",
+     "El «⋯» de la fila y las acciones del lector de pantalla.",
+     "Las acciones salen al pasar el puntero o en el «⋯».",
+     "Desliza el contenido de lado.",
+     "Pasa al día, la semana o el mes de al lado. El contenido acompaña al dedo solo un poco.",
+     "Desliza el contenido de lado, o usa las flechas.",
+     "O un tirón de",
+     "Borde reservado",
+     "Acompaña al dedo",
+     "al pasar de periodo",
+     "Las flechas de la cabecera.",
+     "Toca el asa de una fila y arrástrala arriba o abajo.",
+     "La fila se levanta y las demás le abren paso.",
+     "Toca «Editar orden» y arrastra un asa.",
+     "Se levanta",
+     "Alto de fila",
+     "en cada puesto que gana o pierde",
+     "«Subir» y «Bajar» con el lector de pantalla.",
+     "Arrastrar el asa. Con teclado, espacio la levanta y las flechas la mueven.",
+     "Tira de la hoja hacia abajo.",
+     "La hoja se cierra. Si tiene dos alturas, primero baja a la mitad.",
+     "Abre la hoja y ciérrala. En el teléfono, además, se tira de ella.",
+     "En la web chica, cierra desde",
+     "Que baje al menos",
+     "El botón «Cerrar» y, en Android, el gesto de atrás.",
+     "Por debajo de 1024 px también se arrastra, desde el asa.",
+     "Separa dos dedos, o toca dos veces.",
+     "La foto crece. Si la bajas con el dedo, se cierra.",
+     "Abre la foto y tócala dos veces.",
+     "Doble toque",
+     "Cierra al bajar",
+     "Vuelve a su sitio en",
+     "El botón «Cerrar» y el doble toque, que no pide dos dedos.",
+     "Pon el dedo en la gráfica y muévelo de lado.",
+     "La cifra de arriba cambia al punto que tienes debajo.",
+     "Arrastra el dedo por la gráfica, de lado a lado.",
+     "La toma con",
+     "La suelta con",
+     "en cada punto",
+     "Tocar un punto, o el resumen que lee el lector de pantalla.",
+     "Pasar el puntero por encima.",
+     "Mantén oprimida la cita y muévela sin soltar.",
+     "La cita cambia de hora. Si solo la mantienes, abre sus acciones.",
+     "Mantén oprimida una cita y arrástrala a otra hora.",
+     "Se toma a los",
+     "«Reagendar», en las acciones de la cita.",
+     "Arrastrar la tarjeta, o «Reagendar» en el panel.",
+     "Deja el dedo en «más» o en «menos».",
+     "El número avanza solo hasta que sueltas.",
+     "Mantén oprimido el «más».",
+     "Empieza a los",
+     "Avanza cada",
+     "Escribir el número.",
+     "Mantener el clic, las flechas del teclado o escribir.",
+     "Baja la lista cuando ya está arriba del todo.",
+     "Vuelve a pedir los datos y la lista no se vacía mientras llegan.",
+     "En el navegador no se puede jalar: pruébalo en el teléfono.",
+     "Quién lo pinta",
+     "Volver a entrar a la pantalla también actualiza.",
+     "Un botón «Actualizar» donde haga falta."
+    ]
+   },
+   {
+    "id": "antes-de-entregar",
+    "title": "Antes de entregar",
+    "lead": "Repásalo en el teléfono, no solo en el navegador.",
+    "text": [
+     "Los gestos de esta pantalla funcionan para todos.",
+     "Cada gesto tiene otra forma",
+     "Un botón o un menú hace lo mismo con un solo toque.",
+     "Se puede con un dedo",
+     "Lo que pide dos, como ampliar, también sale con doble toque.",
+     "El lector ofrece las acciones",
+     "Deslizar y reordenar van como acciones de la fila.",
+     "Se decide al soltar",
+     "Si te arrepientes, vuelves atrás sin levantar el dedo.",
+     "Respeta «Reducir movimiento»",
+     "La vibración no va sola",
+     "Quien la tenga apagada se entera por lo que ve o por lo que oye."
+    ]
+   },
+   {
+    "id": "deslizar-codigo",
+    "title": "Una fila que se desliza",
+    "lead": "Las acciones van una vez y salen al deslizar y en el lector de pantalla.",
+    "text": []
+   },
+   {
+    "id": "vibrar-codigo",
+    "title": "Vibrar",
+    "lead": "Por momento, no por fuerza: cada sistema pone la suya.",
+    "text": []
+   },
+   {
+    "id": "resorte-codigo",
+    "title": "Seguir y soltar",
+    "lead": "Mientras hay dedo, sin animación; al soltar, resorte.",
+    "text": []
+   },
+   {
+    "id": "limites-codigo",
+    "title": "Convivir con el scroll",
+    "lead": "Los dos límites que deciden quién se queda con el dedo.",
+    "text": []
+   }
+  ]
+ },
+ {
+  "kind": "component",
+  "id": "button",
+  "sections": [
+   {
+    "id": "playground",
+    "title": "Pruébalo",
+    "lead": "Mueve los controles: el código se escribe solo.",
+    "text": []
+   },
+   {
+    "id": "tipos",
+    "title": "Tipos",
+    "lead": "De más a menos peso: cada uno dice cuánta atención merece la acción. Toca uno.",
+    "text": [
+     "Tipos de botón",
+     "Nueva cita",
+     "La acción que cierra la tarea. Una por pantalla.",
+     "Acompaña a la primaria: cancelar, exportar, volver.",
+     "Ver más",
+     "Acciones de apoyo dentro de una tarjeta o fila.",
+     "Herramientas de barra: no compiten por la vista.",
+     "Borrar o quitar. Siempre pide confirmación.",
+     "Ver todo",
+     "Navegar a otra pantalla, en medio de un texto.",
+     "Abajo y a lo ancho, al alcance del pulgar. Uno por pantalla.",
+     "Debajo del principal, nunca a la par: en el teléfono no caben dos de igual peso.",
+     "Dentro de una tarjeta o una fila, como apoyo.",
+     "En la barra de arriba: salir u omitir sin hacer nada.",
+     "Lejos del principal, para no tocarlo por error. Pide confirmar en una hoja de abajo.",
+     "Dentro del texto, para ir a otra pantalla."
+    ]
+   },
+   {
+    "id": "en-una-fila",
+    "title": "En una fila",
+    "lead": "Cuando van juntos, cada uno tiene su lugar y siempre el mismo.",
+    "text": [
+     "«⋮» con lo demás, a la izquierda del grupo",
+     "Las secundarias, en contorno",
+     "La principal, siempre al final",
+     "Editar servicio",
+     "Corte clásico · 45 min",
+     "Más acciones",
+     "La principal, arriba y a lo ancho",
+     "La secundaria, debajo y en contorno",
+     "«⋮» con lo demás, en la cabecera de la pantalla"
+    ]
+   },
+   {
+    "id": "tamanos",
+    "title": "Tamaños",
+    "lead": "Cuatro alturas para interfaces densas. Pasa por encima para medirlas.",
+    "text": [
+     "Lo normal: el mínimo para el dedo",
+     "La acción de toda la pantalla",
+     "Dentro de chips y filas densas",
+     "Tarjetas y tablas",
+     "Lo normal del producto",
+     "Pies de drawer y portadas"
+    ]
+   },
+   {
+    "id": "con-icono",
+    "title": "Con icono",
+    "lead": "El icono acompaña al verbo; solo, necesita nombre.",
+    "text": [
+     "Icono delante",
+     "Refuerza el verbo.",
+     "Nueva cita",
+     "Icono detrás",
+     "Indica que lleva a otro sitio.",
+     "Ver agenda",
+     "Solo icono",
+     "Con aria-label, siempre: en el teléfono no hay tooltip.",
+     "Con aria-label y tooltip, siempre.",
+     "Descargar recibo"
+    ]
+   },
+   {
+    "id": "de-ia",
+    "title": "De IA",
+    "lead": "Cuando la acción la hace la IA, el botón lo dice con su propia identidad.",
+    "text": [
+     "Sugerir horario",
+     "Resumir visitas"
+    ]
+   },
+   {
+    "id": "estados",
+    "title": "Estados",
+    "lead": "Lo que pasa cuando alguien lo toca. Se recorren solos; elige uno para fijarlo.",
+    "text": [
+     "Guardar cita",
+     "Recorriendo los estados…",
+     "Elige un estado"
+    ]
+   },
+   {
+    "id": "en-accion",
+    "title": "En acción",
+    "lead": "El botón en su tarea real: cobrar una cita.",
+    "text": [
+     "Cobro registrado",
+     "Corte + barba · $45.000 · Efectivo",
+     "Cobrar a Andrés Gómez",
+     "Corte clásico",
+     "Arreglo de barba",
+     "Cobrar $45.000",
+     "Toca «Cobrar»"
+    ]
+   },
+   {
+    "id": "haz-y-evita",
+    "title": "Haz y evita",
+    "lead": "Primero el error; enseguida entra cómo se hace.",
+    "text": [
+     "Línea entre el error y cómo se hace",
+     "Se ve cómo se hace",
+     "Se ve el error",
+     "Ver el error",
+     "Ver cómo se hace",
+     "Una primaria por pantalla",
+     "La vista sabe a dónde ir.",
+     "Tres primarias: ninguna manda.",
+     "Etiquetas de 24 caracteres o menos",
+     "Agendar cita",
+     "Un verbo y su objeto.",
+     "Borrar es rojo y pregunta",
+     "Eliminar cita",
+     "Abre un ConfirmDialog que dice qué se pierde.",
+     "Parece una acción más y borra al primer clic.",
+     "El color lo pone la variante",
+     "Ver historial",
+     "Sigue al tema y al modo oscuro.",
+     "Un color a mano no cambia con el tema."
+    ]
+   },
+   {
+    "id": "mas-reglas",
+    "title": "Más reglas",
+    "lead": "Lo que conviene y lo que no, en una línea cada una.",
+    "text": []
+   },
+   {
+    "id": "importar",
+    "title": "Importar",
+    "lead": "",
+    "text": []
+   },
+   {
+    "id": "props",
+    "title": "Props",
+    "lead": "",
+    "text": []
+   },
+   {
+    "id": "contraste",
+    "title": "Contraste",
+    "lead": "Cada variante se separa en fondo y tinta, y cada hilo mide un texto en vivo. Cambia de variante arriba a la derecha.",
+    "text": [
+     "La acción que cierra la tarea. Una por pantalla.",
+     "Acompaña a la primaria: cancelar, exportar, volver.",
+     "Ver más",
+     "Acciones de apoyo dentro de una tarjeta o fila.",
+     "Herramientas de barra: no compiten por la vista.",
+     "Borrar o quitar. Siempre pide confirmación.",
+     "Ver todo",
+     "Navegar a otra pantalla, en medio de un texto."
+    ]
+   },
+   {
+    "id": "vision",
+    "title": "Visión del color",
+    "lead": "Pasa el lente por los botones: dentro se ven como los ve una de cada doce personas.",
+    "text": [
+     "La etiqueta dice lo mismo dentro y fuera del lente: el color nunca va solo.",
+     "La flecha y el signo dicen lo mismo dentro y fuera del lente.",
+     "Visión del color",
+     "72 % de la meta del mes",
+     "72 % de la meta",
+     "18 % de las citas de hoy",
+     "18 % de las citas",
+     "−4 pp",
+     "De las sillas, esta semana",
+     "82 % de ocupación",
+     "La acción que cierra la tarea. Una por pantalla.",
+     "Acompaña a la primaria: cancelar, exportar, volver.",
+     "Ver más",
+     "Acciones de apoyo dentro de una tarjeta o fila.",
+     "Herramientas de barra: no compiten por la vista.",
+     "Borrar o quitar. Siempre pide confirmación.",
+     "Ver todo",
+     "Navegar a otra pantalla, en medio de un texto."
+    ]
+   },
+   {
+    "id": "foco",
+    "title": "Foco",
+    "lead": "Pulsa la tecla (o Tab dentro) y sigue el anillo.",
+    "text": [
+     "mueve el foco",
+     "también activa"
+    ]
+   },
+   {
+    "id": "lista",
+    "title": "Antes de entregar",
+    "lead": "Repásalo en la pantalla que vas a entregar y márcalo.",
+    "text": [
+     "El botón se lee, se entiende y se usa sin ratón.",
+     "Es un botón de verdad",
+     "Solo icono, con nombre",
+     "aria-label con la acción, no con el dibujo.",
+     "El foco se ve",
+     "El anillo de foco nunca se quita.",
+     "Cargando dice qué hace",
+     "Se deshabilita y cambia el texto.",
+     "Deshabilitado con motivo",
+     "Di por qué al lado o en un tooltip.",
+     "Contraste de 4,5:1 o más",
+     "Mídelo arriba con el tema del producto."
+    ]
+   },
+   {
+    "id": "cambios",
+    "title": "Cambios",
+    "lead": "Lo que ha cambiado y por qué.",
+    "text": [
+     "22 dic 2026",
+     "Las diferencias se tocan",
+     "La pieza de la web y la de la app funcionan las dos, cada una por su cuenta y sin notas debajo. El detalle escrito llega plegado en tres grupos.",
+     "21 dic 2026",
+     "Web y móvil en la misma ficha",
+     "Debajo del encabezado se elige Web o Móvil. Con Móvil, cada sección conserva su diseño y el botón toma las medidas de la app (28 · 36 · 44 · 52), con sus estados y su forma de apilarse. «Copiar import» y «Copiar para IA» dan la versión de cada una.",
+     "21 oct 2026",
+     "Planos en todos los temas",
+     "7 oct 2026",
+     "El icono toma el color del texto",
+     "Un icono dentro de un botón ya no trae color propio: hereda el del texto de la variante.",
+     "22 sep 2026",
+     "Escala compacta",
+     "Tamaños xs a lg y los cuatro de solo icono, pensados para interfaces densas.",
+     "20 sep 2026",
+     "Nace el botón",
+     "Base shadcn con cva y Slot de Radix, sobre los tokens de Vaho."
+    ]
+   }
+  ]
+ }
+]

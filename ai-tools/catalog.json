@@ -1,5 +1,5 @@
 {
-  "sourceHash": "a35f74981bd26dfc",
+  "sourceHash": "1c8954c3914dfc70",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -18331,6 +18331,12 @@
           "description": "Destinos. `path` es la ruta legible completa: se pinta como migas y se busca por cualquier tramo."
         },
         {
+          "name": "engine",
+          "type": "SearchEngine",
+          "default": null,
+          "description": "Un buscador propio en lugar del filtro por palabras: `search(query)` devuelve la respuesta, los grupos y lo corregido. `load` prepara el índice al abrir y `examples` son las búsquedas de muestra. Lo usa la documentación."
+        },
+        {
           "name": "onAsk",
           "type": "(question: string) => void",
           "default": null,
@@ -18406,7 +18412,8 @@
           }
         ],
         "pitfalls": [
-          "Filtra en el navegador: con más de unos cientos de registros, filtra en el servidor y pasa el resultado."
+          "Filtra en el navegador: con más de unos cientos de registros, filtra en el servidor y pasa el resultado.",
+          "Con `engine`, `objects` y `navigate` no se usan: todo lo que se encuentra lo da el motor."
         ]
       },
       "guidelines": {
@@ -28992,6 +28999,11 @@
       "docs": "/docs#/foundations/mobile"
     },
     {
+      "id": "gestures",
+      "label": "Gestos",
+      "docs": "/docs#/foundations/gestures"
+    },
+    {
       "id": "cursors",
       "label": "Punteros",
       "docs": "/docs#/foundations/cursors"
@@ -29603,6 +29615,17 @@
             {
               "id": "phone-input",
               "name": "PhoneInput"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Admite un motor propio y llena la pantalla en el teléfono",
+          "body": "Con `engine`, la búsqueda responde preguntas, enseña la frase donde aparece lo buscado y corrige lo mal escrito. Por debajo de 1024 px ocupa la pantalla entera y se cierra con «Cancelar».",
+          "pieces": [
+            {
+              "id": "global-search",
+              "name": "GlobalSearch"
             }
           ]
         },

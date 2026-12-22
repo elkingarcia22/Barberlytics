@@ -8,7 +8,7 @@ import { AiHero } from "./trabajo/AiHero";
 import { ASKS } from "./trabajo/aiAsks";
 import { FromOutside } from "./trabajo/FromOutside";
 import { HooksTimeline, SkillsPicker } from "./trabajo/AiScenes";
-import { GuideNext, GuidePart } from "./trabajo/GuidePart";
+import { GuideMobilePart, GuideNext, GuidePart } from "./trabajo/GuidePart";
 
 /**
  * «Trabajar con la IA»: qué sabe la IA del proyecto, de dónde lo saca y cómo pedirle una pantalla.
@@ -89,6 +89,8 @@ export function TrabajarConIaPage() {
       <GuidePart id="fuera" n="05 — Desde otro proyecto" title="Usar Vaho desde fuera" lead="Dos puertas al mismo catálogo: una con archivos y otra con preguntas.">
         <FromOutside />
       </GuidePart>
+
+      <GuideMobilePart n="06" />
 
       <GuideNext
         links={[

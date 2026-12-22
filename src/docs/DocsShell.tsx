@@ -14,8 +14,8 @@ import { ALL_ENTRIES, DOC_GROUPS } from "./registry";
 import { FOUNDATION_PAGES } from "./foundationPages";
 import { GUIDE_SECTIONS, findGuide } from "./guidePages";
 import { buildDocsNavigation, hashFromNavId, navIdFromRoute } from "./docsNavigation";
-import { routeToHash, useHashRoute, type DocsRoute } from "./router";
-import { docsSearchDestinations, docsSearchObjects } from "./docsSearchIndex";
+import { pageHash, useHashRoute, type DocsRoute } from "./router";
+import { useDocsEngine } from "./search/useDocsSearch";
 import { SHOWCASE_GROUP_LABEL, isEmbedded, useShowcaseMode } from "./showcase";
 
 
@@ -109,6 +109,7 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
   const { t, locale } = useLocale();
   const isCompact = useIsCompact();
   const showcase = useShowcaseMode();
+  const engine = useDocsEngine(locale, showcase);
   // En 390px las tres migas de un componente se metían por debajo de las
   // acciones del header, así que ahí solo se muestra el último tramo.
   const allCrumbs = breadcrumb(route, locale, showcase);
@@ -134,8 +135,8 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
       // La búsqueda ya la monta la cabecera del shell; aquí solo se le pasa
       // el índice de la doc.
       search: {
-        objects: docsSearchObjects(locale, showcase),
-        navigate: docsSearchDestinations(locale, showcase),
+        engine,
+        recentsKey: "vaho.docs.recents",
         placeholder: t("docs.searchPlaceholder"),
         triggerLabel: t("docs.searchTrigger"),
         scope: "Vaho · Sistema de diseño",
@@ -185,7 +186,7 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
       isDark: resolvedMode === "dark",
       onToggleDark: (isDark) => setMode(isDark ? "dark" : "light"),
     }),
-    [route, resolvedMode, setMode, t, locale, showcase]
+    [route, resolvedMode, setMode, t, locale, engine, showcase]
   );
 
   return (
@@ -193,7 +194,7 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
       <ShellHeaderSlot>
         <Breadcrumbs items={crumbs} className="min-w-0 max-w-[45vw] overflow-hidden whitespace-nowrap sm:max-w-none" />
       </ShellHeaderSlot>
-      <ScrollToTop signal={routeToHash(route)} />
+      <ScrollToTop signal={pageHash(route)} />
       {children}
       <NavPreview />
     </AdminShell>

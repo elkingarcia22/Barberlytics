@@ -14,6 +14,7 @@ npm run serve:built         # main compilado, como lo ve un usuario (es el que u
 npm run check               # reglas del sistema de diseño (scripts/check-design-system.mjs)
 npm run verify              # lint + type-check + test + build
 npm run catalog             # regenera el catálogo de componentes en ai-tools/ desde el registry
+npm run docs:index          # regenera el índice del buscador de la doc (lo corre también `catalog`)
 npm run codemap             # regenera ai-tools/CODEMAP.md (rutas, endpoints, exports) desde src/
 npm run mcp                 # servidor MCP de Vaho (lo arranca la IA de otro proyecto, no tú)
 npm run e2e                 # Playwright (antes: npm run e2e:install)
@@ -79,6 +80,14 @@ aquella» va ahí, no en `guidelines.dont`. Es obligatorio en selección, formul
 bloques. `registryProps.test.ts` compara las props contadas con los tipos: una prop nueva sin contar falla. Un grupo nuevo se declara en `registry/types.ts` (`DocGroupId` +
 `DOC_GROUPS`), en `registry/index.ts` y en `docsNavigation.ts` (`GROUP_ICONS`). Luego `npm run catalog`.
 Las páginas de guía viven en `docs/guidePages.ts` + `pages/guides/`.
+
+**El buscador de la doc** (`src/docs/search/`) lee hasta el último párrafo: las fichas y las notas de móvil
+salen de sus datos; el texto de las páginas, de `pageSections.json` (`npm run docs:index`; una prueba falla si
+está viejo). Cuando una búsqueda razonable no encuentra algo, suma el sinónimo o el nombre corriente en
+`concepts.ts`; `answers.ts` es solo para respuestas repartidas entre varias páginas. El motor es genérico y
+vive en `src/lib/search/textSearch.ts`.
+**Lo de móvil** de un fundamento o una guía va en `src/docs/mobileNotes/` y sale solo como sección «En
+móvil»; los gestos, en `#/foundations/gestures`. Una sección se enlaza con `#/foundations/<id>/<sección>`.
 
 **Un cambio se anota en el `visual.history` de la ficha** (`{ date: "18 dic 2026", title, body }`); si obliga a
 tocar el código que ya usaba la pieza, lleva `breaking: "qué hacer"`. Al retirar una pieza, suma una línea a

@@ -243,7 +243,7 @@ export const es = {
   "docs.guides": "Guías",
   "docs.overview": "Resumen",
   "docs.home": "Inicio",
-  "docs.searchPlaceholder": "Busca un componente o un fundamento",
+  "docs.searchPlaceholder": "Busca o pregunta algo",
   "docs.searchTrigger": "Buscar en el sistema…",
   "docs.openApp": "Aplicación",
   "docs.openAppTitle": "Abrir la aplicación de ejemplo: Inicio y Personas",

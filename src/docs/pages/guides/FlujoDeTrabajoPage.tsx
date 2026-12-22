@@ -9,7 +9,7 @@ import { DosCompare, type DosCase } from "../dos/DosCompare";
 import { CopyAction } from "../dos/DosDocLayout";
 import { FlowHero } from "./trabajo/FlowHero";
 import { CommandLights, MainTrack } from "./trabajo/FlowParts";
-import { GuideNext, GuidePart } from "./trabajo/GuidePart";
+import { GuideMobilePart, GuideNext, GuidePart } from "./trabajo/GuidePart";
 import { CHECK_CODE } from "./trabajo/flowCode";
 
 /**
@@ -169,6 +169,8 @@ export function FlujoDeTrabajoPage() {
       <GuidePart id="haz" n="04 — Lo que se cuela" title="Haz y evita" lead="Arrastra la línea o toca «Ver cómo se hace».">
         <DosCompare cases={CASES} />
       </GuidePart>
+
+      <GuideMobilePart n="05" />
 
       <GuideNext
         links={[

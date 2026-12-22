@@ -40,6 +40,7 @@ Este archivo es el índice: sirve para elegir la pieza. Antes de usarla, abre su
 - Voz y tono → `/docs#/foundations/voice`
 - Motion → `/docs#/foundations/motion`
 - Móvil → `/docs#/foundations/mobile`
+- Gestos → `/docs#/foundations/gestures`
 - Punteros → `/docs#/foundations/cursors`
 
 ## Primitivos · 46

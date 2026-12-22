@@ -41,7 +41,7 @@ export const SPECS_LOTE16: PieceSpecs = {
       },
       soloWeb: {
         web: "`columns`, `variant` (`cards`, `compact`, `bento`) y la acción del `SectionHeader` en la misma fila.",
-        app: "No existen en la app: las columnas son fijas y la acción de la sección va al «⋯» de la cabecera.",
+        app: "No existen en la app: las columnas son fijas y la acción va junto al título de la sección.",
       },
     },
     references: [
@@ -72,7 +72,7 @@ export const SPECS_LOTE16: PieceSpecs = {
       },
       lector: {
         web: "Si es seleccionable, `checkbox` con `aria-checked`. La imagen usa `alt` o el título.",
-        app: "`imagebutton` con el `alt`; en modo selección, `checkbox` con su estado. El cambio de cuenta se anuncia.",
+        app: "`imagebutton` con el `alt` y «Foto 3 de 12»; en modo selección, `checkbox` con su estado.",
       },
       soloApp: {
         web: "No existe en la web: no hay visor ni pulsación larga.",
@@ -103,11 +103,11 @@ export const SPECS_LOTE16: PieceSpecs = {
       },
       estados: {
         web: "Con imagen, sin vista previa (icono) y sin elemento (`EmptyState`).",
-        app: "Cargando, con imagen, acercada, sin vista previa y sin conexión. No hay «sin elemento»: el visor solo se abre con uno.",
+        app: "Cargando, con imagen, acercada y sin poder cargar. No hay «sin elemento»: el visor solo se abre con uno.",
       },
       disposicion: {
         web: "En línea dentro de un cajón o una ficha; las acciones bajan bajo el texto por debajo de 768 px.",
-        app: "Ruta `fullScreenModal` propia. Un toque esconde y muestra el título y las acciones.",
+        app: "Ruta propia sobre la pantalla, que se ve detrás al bajar la foto. Un toque esconde y muestra los botones.",
       },
       lector: {
         web: "La imagen lleva `alt` y el título es un `h3`. No hay región ni anuncio.",
@@ -119,7 +119,7 @@ export const SPECS_LOTE16: PieceSpecs = {
       },
       soloWeb: {
         web: "`emptyState` y `actions` en fila junto a la descripción.",
-        app: "No existen en la app: sin foto no hay visor y las acciones van al «⋯» de arriba.",
+        app: "No existen en la app: sin foto no hay visor, y su única acción es compartir.",
       },
     },
     references: [
@@ -145,7 +145,7 @@ export const SPECS_LOTE16: PieceSpecs = {
       },
       disposicion: {
         web: "Suelta, o en una rejilla de una a cuatro columnas.",
-        app: "A lo ancho en una columna, o dos por fila en tablet.",
+        app: "A lo ancho, en una columna.",
       },
       lector: {
         web: "Con `onSelect`, `checkbox` con el título como nombre. Sin él, no tiene rol.",

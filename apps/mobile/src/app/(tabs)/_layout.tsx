@@ -3,6 +3,7 @@ import { NativeTabs } from "expo-router/native-tabs";
 import { MOBILE_TABS, type MobileTabId } from "@/features/access/mobileTabs";
 import { tr } from "~/i18n";
 import { useSession } from "~/session/SessionProvider";
+import { useTabBarHidden } from "~/vaho/navigation";
 import { FONT_FAMILY, useVahoTheme } from "~/vaho/theme";
 
 const ALL_TABS = Object.values(MOBILE_TABS);
@@ -15,12 +16,14 @@ const ALL_TABS = Object.values(MOBILE_TABS);
 export default function TabsLayout() {
   const { theme } = useVahoTheme();
   const { tabs } = useSession();
+  const hidden = useTabBarHidden();
   const visible = new Set<MobileTabId>(tabs.map((tab) => tab.id));
   // El orden de la barra es el del rol: primero las suyas, en su orden; las ocultas no se ven.
   const ordered = [...tabs, ...ALL_TABS.filter((tab) => !visible.has(tab.id))];
 
   return (
     <NativeTabs
+      hidden={hidden}
       backgroundColor={theme.colors.surface}
       indicatorColor={theme.colors.accent}
       iconColor={{ default: theme.colors.textMuted, selected: theme.colors.primary }}

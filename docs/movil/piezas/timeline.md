@@ -38,6 +38,12 @@ Igual, como dice la matriz. Solo la versión a la izquierda.
 
 Ninguna.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- El tono se dice en palabra solo cuando es noticia: bien, mal o pide atención.
+
 ## Dudas abiertas
 
 - El tamaño de letra sale de la escala nativa (`base` 17, `sm` 15, `xs` 13). No lo vi en otro sistema.

@@ -52,6 +52,12 @@ Ninguna en clase ni ola.
 - Por el código, el atrás del navegador no vuelve a la página anterior del panel: el estado vive en
   React, no en la URL. No lo probé en un teléfono.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- Pregunta con `usePreventRemove`, que también cubre el gesto de iOS y el botón de Android.
+
 ## Dudas abiertas
 
 - En la web chica, ¿conviene que la subpágina empuje una entrada al historial para que el gesto atrás

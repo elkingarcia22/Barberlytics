@@ -49,6 +49,12 @@ No hay versión nativa ni uso en el producto.
 
 Ninguna en clase ni ola. Igual que en `gallery`, la web compacta tiene que pasar a tres columnas.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- `selecting` enseña los círculos vacíos aunque no haya ninguna marcada.
+
 ## Dudas abiertas
 
 - Cinco columnas en tablet es una propuesta; no lo saqué de una guía.

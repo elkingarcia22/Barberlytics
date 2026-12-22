@@ -324,7 +324,7 @@ export const SPECS_LOTE14: PieceSpecs = {
       },
       estados: {
         web: "Sin foto queda el hueco; claro con la foto entera y oscuro con velo.",
-        app: "Los mismos, más cargando con `placeholder` y «Reducir movimiento», que quita el estirón.",
+        app: "Los mismos. La foto entra con un fundido sobre un fondo neutro, y «Reducir movimiento» quita el estirón.",
       },
       disposicion: {
         web: "Foto arriba y la columna de la reserva montada encima.",

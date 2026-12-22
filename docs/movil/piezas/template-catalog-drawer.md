@@ -57,6 +57,13 @@ teléfono.
 - La recomendada pone un escenario de 188 px y dos botones en fila: a 375 px el texto queda apretado.
 - Los textos de 11 px de la ficha (meta, «Para qué sirve») son chicos en el teléfono.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- Se usa con `useTemplateCatalog(props)`: `open` abre la galería y `openTemplate` cae en una ficha.
+- El buscador va dentro de la pantalla, igual en iOS y Android.
+
 ## Dudas abiertas
 
 - ¿Inicio con plantillas llega al teléfono? Si no, se queda solo web (pregunta de la ola G).

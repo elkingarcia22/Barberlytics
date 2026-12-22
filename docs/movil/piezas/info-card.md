@@ -51,6 +51,12 @@ La matriz acierta: el mismo bloque, sobre la `Card` nativa.
 
 Ninguna. Propongo que la web nombre siempre la `section` con su título, como ya hace `accent`.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- Con `onPress` no lleva `actions`: un botón dentro de otro no se alcanza con el lector.
+
 ## Dudas abiertas
 
 - ¿Cuánto vale `p-card` en el teléfono con densidad normal? Sale del mismo token, pero no lo comprobé en

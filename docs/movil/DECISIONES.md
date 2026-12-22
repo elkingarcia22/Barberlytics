@@ -260,3 +260,20 @@ Ninguna frena el trabajo de hoy: cada una tiene una opción por defecto en su in
   separan el aire entre tramos, la leyenda y la línea de lectura.
 - **Necesita un teléfono:** arrastrar sobre una gráfica dentro de una pantalla que se desplaza, las dos alturas de
   la hoja de detalle y el recorrido con VoiceOver y TalkBack.
+
+## Ola G · paneles, acciones y contenido (22 dic 2026)
+
+- **Se construyen las 33**, también las que nadie usa todavía en la web. La decisión 8 de la ola las dejaba para
+  después; el usuario pidió primero el sistema completo.
+- **La web y la app reparten igual.** Qué acción se ve y cuál va al menú (`railTiers.ts`), cómo se busca una plantilla
+  (`templateCatalog.ts`) y de qué tipo es un archivo (`fileInfo.ts`) son un solo código.
+- **La barra de selección es de Vaho** en iOS y en Android, no la del sistema. Ocupa el sitio de las pestañas y se
+  prueba una sola vez.
+- **Lo que en la web es un panel con hijos, aquí es un hook.** `useSettingsDrawer`, `useTaskPanel` y
+  `useTemplateCatalog` devuelven la función que abre: el estado sigue en la pantalla y el modal lo lee vivo.
+- **Salir con cambios siempre pregunta**, con la alerta del sistema. Cubre el gesto, «Atrás» y «Cancelar».
+- **La acción de un caso está a la vista.** Deslizar la fila es el atajo, nunca la única forma.
+- **Compartir un archivo comparte su dirección.** Mandar el archivo pide `expo-sharing`, que no está instalado.
+- **El pie deja 12 pt abajo** en los teléfonos sin barra de inicio. Antes el botón tocaba el borde.
+- **Necesita un teléfono:** pellizcar y bajar la foto en el visor, el estirón de la portada, cerrar un modal
+  deslizando con cambios, la barra que reemplaza las pestañas y el botón flotante en Android.

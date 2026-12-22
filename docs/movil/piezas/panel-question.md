@@ -53,6 +53,12 @@ Ninguna. Igual, ola G, esfuerzo S.
 - El título no es encabezado (`h3` o `role="heading"`): el lector no puede saltar entre preguntas.
 - Truncar una pregunta a 375 px corta su sentido («¿Qué se va a ha…»).
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- Como en la decisión. La fila mide 44 pt solo si lleva `aside`.
+
 ## Dudas abiertas
 
 - ¿Qué nivel de encabezado toma en la web? Depende de dónde vive: cajón, ficha o página.

@@ -29,10 +29,11 @@ jest.mock("expo-router", () => {
       {options.headerRight?.() as never}
     </View>
   );
+  const navigation = { dispatch: jest.fn(), setOptions: jest.fn(), addListener: jest.fn(() => jest.fn()), getParent: jest.fn() };
   return {
     router: { push: jest.fn(), back: jest.fn(), replace: jest.fn() },
     Stack: { Screen },
-    useNavigation: () => ({ dispatch: jest.fn(), setOptions: jest.fn() }),
+    useNavigation: () => navigation,
     useLocalSearchParams: jest.fn(() => ({})),
     usePreventRemove: jest.fn(),
   };

@@ -50,6 +50,12 @@ foto o con más de siete opciones, la pantalla gana.
 - En la hoja de abajo, la lista de 416 px con su propio scroll queda dentro del scroll de la hoja: dos
   scrolls en una pantalla de 667.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- Es una función, `openInlineList`, sobre la pantalla de selección que ya existía. Se le sumaron una descripción y una última acción.
+
 ## Dudas abiertas
 
 - El `footer` («Crear cliente nuevo») no tiene sitio claro en la app: ¿fila al final o botón en la

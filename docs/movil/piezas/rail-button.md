@@ -35,6 +35,12 @@ un destello de color.
 
 La nota «sin háptico» es la buena (la ola G corrigió el «háptico ligero»).
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- El nombre va siempre bajo el icono, no solo con letra grande: sin puntero, un icono solo no se explica.
+
 ## Dudas abiertas
 
 - Ninguna.

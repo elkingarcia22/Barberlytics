@@ -56,6 +56,12 @@ sumar.
 
 - El tono solo se ve en el color: el lector no sabe que la cita va tarde si el texto no lo dice.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- No tiene estado de carga propio.
+
 ## Dudas abiertas
 
 - ¿El 10 % plano se lee bien en oscuro? Hay que probarlo con los diez temas.

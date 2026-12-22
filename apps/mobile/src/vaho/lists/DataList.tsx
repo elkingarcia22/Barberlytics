@@ -2,9 +2,11 @@ import { FlashList } from "@shopify/flash-list";
 import { matchesSearchText } from "@/lib/search/personSearch";
 import { Stack } from "expo-router";
 import * as React from "react";
-import { AccessibilityInfo, Platform, RefreshControl, View } from "react-native";
+import { Platform, RefreshControl, View } from "react-native";
 
+import { selectionLabel } from "@/components/action-rail/railTiers";
 import { Button } from "~/vaho/primitives";
+import { ActionFab, fabActionOf, HeaderActions, runAction, SelectionToolbar, useFabScroll, type RailAction } from "~/vaho/actions";
 import { EmptyState, SkeletonRow, toast } from "~/vaho/feedback";
 import { haptic } from "~/vaho/haptics/haptics";
 import { ContextMenu } from "~/vaho/overlays/ContextMenu";
@@ -70,6 +72,10 @@ export interface DataListProps<T> {
   emptyState?: React.ReactElement;
   noMatch?: { title?: string; onClear?: () => void };
   actions?: readonly DataListAction<T>[];
+  /** Lo que se hace en la pantalla sin marcar nada: crear, exportar. */
+  screenActions?: readonly RailAction[];
+  /** Concordancia del recuento: «3 seleccionadas» frente a «3 seleccionados». */
+  gender?: "f" | "m";
   selectable?: boolean;
   /** Lo que en la web era el total al pie: «128 clientes». */
   summary?: string;
@@ -96,6 +102,8 @@ export function DataList<T>({
   emptyState,
   noMatch,
   actions = [],
+  screenActions = [],
+  gender = "m",
   selectable = false,
   title,
   summary,
@@ -149,17 +157,21 @@ export function DataList<T>({
     : undefined;
 
   const pickedRows = visible.filter((row) => selected.has(getRowId(row)));
-  const barActions = selected.size > 1 ? actions.filter((a) => a.bulk) : actions;
+  const barActions = actions.map((action): RailAction => ({
+    id: action.id,
+    label: action.label,
+    icon: action.icon,
+    tone: action.tone === "danger" ? "danger" : "default",
+    scope: action.bulk ? ["single", "bulk"] : ["single"],
+    onSelect: () => action.onPress(pickedRows),
+  }));
+  const { extended, onScroll } = useFabScroll();
+  const fab = selecting ? undefined : fabActionOf(screenActions);
   const swipeFor = (row: T, side: "leading" | "trailing"): SwipeAction[] =>
     actions.filter((a) => a.swipe === side).map((a) => ({ ...a, onPress: () => a.onPress([row]) }));
 
-  // En la cabecera cabe poco entre «Todos» y «Listo»: «2 seleccionados». El lector oye el sustantivo.
-  const countLabel = `${selected.size} ${selected.size === 1 ? "seleccionado" : "seleccionados"}`;
-  const countSpoken = `${selected.size} ${selected.size === 1 ? noun : nounPlural} ${selected.size === 1 ? "seleccionado" : "seleccionados"}`;
-  // El número marcado va en el título (el `rail-selection-chip` de la web); el lector lo oye al cambiar.
-  React.useEffect(() => {
-    if (selecting && selected.size > 0) AccessibilityInfo.announceForAccessibility(countSpoken);
-  }, [selecting, selected.size, countSpoken]);
+  // En la cabecera cabe poco entre «Todos» y «Listo»: «2 seleccionados». El lector lo oye desde la barra.
+  const countLabel = selectionLabel(selected.size, gender);
 
   // La búsqueda va en la cabecera del sistema (UISearchController / la barra de Android). En la web
   // de Expo no existe: un campo encima de la lista.
@@ -185,13 +197,19 @@ export function DataList<T>({
           // Cada clave va explícita: la navegación funde las opciones y una que falta se queda como estaba.
           title,
           headerLeft: undefined,
-          headerRight: selectable
-            ? () => (
-                <Button variant="ghost" size="sm" onPress={() => enterSelection()}>
-                  Seleccionar
-                </Button>
-              )
-            : undefined,
+          headerRight:
+            selectable || screenActions.length > 0
+              ? () => (
+                  <View className="flex-row items-center gap-1">
+                    {selectable ? (
+                      <Button variant="ghost" size="sm" onPress={() => enterSelection()}>
+                        Seleccionar
+                      </Button>
+                    ) : null}
+                    <HeaderActions actions={screenActions} />
+                  </View>
+                )
+              : undefined,
         }),
   };
 
@@ -256,6 +274,7 @@ export function DataList<T>({
         ListHeaderComponent={listHeader}
         ListFooterComponent={footer}
         ListEmptyComponent={empty}
+        onScroll={fab ? onScroll : undefined}
         onEndReachedThreshold={0.5}
         onEndReached={() => {
           if (server?.hasMore && !server.loadingMore && !server.loadError) server.onLoadMore();
@@ -306,23 +325,8 @@ export function DataList<T>({
           );
         }}
       />
-      {selecting && selected.size > 0 && barActions.length > 0 ? (
-        <View className="flex-row flex-wrap gap-2 border-t border-border/60 bg-background px-4 pb-8 pt-3" accessibilityRole="toolbar" accessibilityLabel={countSpoken}>
-          {barActions.map((action) => (
-            <Button
-              key={action.id}
-              size="sm"
-              variant={action.tone === "danger" ? "destructive" : "outline"}
-              onPress={() => {
-                action.onPress(pickedRows);
-                exitSelection();
-              }}
-            >
-              {action.label}
-            </Button>
-          ))}
-        </View>
-      ) : null}
+      {selecting ? <SelectionToolbar actions={barActions} selectedCount={selected.size} gender={gender} onDone={exitSelection} /> : null}
+      {fab ? <ActionFab label={fab.label} icon={fab.icon} blockedReason={fab.blockedReason} extended={extended} onPress={() => void runAction(fab)} /> : null}
     </View>
   );
 }

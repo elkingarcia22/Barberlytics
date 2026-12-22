@@ -8,3 +8,4 @@ export { PhoneInput, type PhoneInputProps } from "./PhoneInput";
 export { FormSection, type FormSectionProps } from "./FormSection";
 export { FormSheet, type FormSheetProps } from "./FormSheet";
 export { Stepper, type StepperProps, type StepperStep } from "./Stepper";
+export { SettingsBlock, SettingsRow, SettingsSwitch, type SettingsBlockProps, type SettingsRowProps, type SettingsSwitchProps } from "./Settings";

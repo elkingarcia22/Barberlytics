@@ -12,8 +12,10 @@ interface LiveStore<T> {
 }
 
 export interface LiveSheet<T> {
-  /** En la pantalla: deja el contenido al día y devuelve la función que abre la hoja. */
+  /** En la pantalla: deja el contenido al día y devuelve la función que abre la hoja. Vale tal cual en un `onPress`. */
   useSheet: (entry: T) => () => void;
+  /** Lo mismo, pero se abre en un punto: lo que se le pase va a la URL (`{ topic: "vip" }`). */
+  useSheetAt: (entry: T) => (params: Record<string, string>) => void;
   /** En la hoja: lo que hay que pintar, o `undefined` si la pantalla ya no está. */
   useEntry: (id: string | undefined) => T | undefined;
 }
@@ -35,7 +37,7 @@ export function createLiveSheet<T>(name: string, pathname: string): LiveSheet<T>
     };
   };
 
-  function useSheet(entry: T): () => void {
+  function useSheetAt(entry: T): (params: Record<string, string>) => void {
     const [id] = React.useState(() => `${name}${++counter}`);
     const navigation = useNavigation();
     // La pila congela la pantalla de abajo mientras la hoja está encima, y su contenido es el de esta
@@ -49,7 +51,12 @@ export function createLiveSheet<T>(name: string, pathname: string): LiveSheet<T>
       store.listeners.forEach((notify) => notify());
     });
     React.useEffect(() => () => void store.entries.delete(id), [id]);
-    return () => router.push({ pathname, params: { id } } as Href);
+    return (params) => router.push({ pathname, params: { ...params, id } } as Href);
+  }
+
+  function useSheet(entry: T): () => void {
+    const openAt = useSheetAt(entry);
+    return () => openAt({});
   }
 
   // La foto es la entrada misma: cada cambio trae un objeto nuevo. Leerla aparte del hook no sirve: el
@@ -59,5 +66,5 @@ export function createLiveSheet<T>(name: string, pathname: string): LiveSheet<T>
     return React.useSyncExternalStore(subscribe, read, read);
   }
 
-  return { useSheet, useEntry };
+  return { useSheet, useSheetAt, useEntry };
 }

@@ -48,6 +48,12 @@ La matriz acierta: se transforma. La foto se estira al tirar hacia abajo y se pl
 Ninguna en clase ni ola. Un ajuste a la ola G: en la app no copio el vidrio del título. Un velo de
 degradado da el contraste que pide Apple sin desenfocar una foto en cada cuadro.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- Es la pantalla entera, con su propio desplazamiento. No va dentro de otra lista.
+
 ## Dudas abiertas
 
 - ¿`expo-blur` sobre la foto rinde en Android de gama baja? Sin medirlo, me quedo con el velo.

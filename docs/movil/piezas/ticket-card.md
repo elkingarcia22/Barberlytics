@@ -43,6 +43,12 @@ Igual, como dice la matriz. Es la misma entrada; solo cambia cómo se dibuja la 
 
 Ninguna.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- La silueta es un trazo en SVG, con las muescas como arcos. No hace falta pintar el fondo encima.
+
 ## Dudas abiertas
 
 - ¿Pasa a Apple Wallet o Google Wallet? La HIG lo pide solo para un pase real, no para una nota.

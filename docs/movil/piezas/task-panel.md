@@ -52,6 +52,13 @@ Es un modal, no un panel empujado: tiene principio y fin. Se conserva la tarjeta
 Ninguna en clase, ola ni esfuerzo. La matriz dice «pantalla modal de pasos»; preciso que no hay
 pasos numerados: es una tarjeta con preguntas, y cada pregunta abierta es un `push`.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- Se usa con `useTaskPanel(props)`. Comparte ruta y pila con `settings-drawer`.
+- El error de cobro sale en el aviso; el panel no tiene un estado propio de error.
+
 ## Dudas abiertas
 
 - ¿El botón `lg` de 52 o el `default` de 44? Uso 52: es la acción de dinero de la pantalla.

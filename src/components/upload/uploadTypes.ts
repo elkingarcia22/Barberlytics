@@ -4,7 +4,7 @@
 
 export type UploadFileStatus = 'idle' | 'selected' | 'error'
 
-export type FileKind = 'image' | 'pdf' | 'spreadsheet' | 'document' | 'archive' | 'audio' | 'video' | 'other'
+export type { FileKind } from './fileInfo'
 
 export interface UploadFileItem {
   id: string

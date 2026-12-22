@@ -93,11 +93,11 @@ export const SPECS_LOTE15: PieceSpecs = {
       },
       tocar: {
         web: "No se toca. Con `as=\"label\"`, un clic en la caja acciona su control.",
-        app: "No se toca. Con `as=\"label\"`, la caja es un `Pressable` que cambia su interruptor.",
+        app: "No se toca. Con `onPress` se toca entera, y con `checked` prende y apaga algo.",
       },
       estados: {
         web: "Los cuatro tonos: `default`, `subtle`, `primary` y `warning`. Sin encima ni foco propios.",
-        app: "Los cuatro tonos, pulsado en la caja `label` y letra grande, donde la acción baja bajo el título.",
+        app: "Los cuatro tonos, pulsado cuando se toca y letra grande, donde la acción baja bajo el título.",
       },
       disposicion: {
         web: "Apilada en la columna del panel, con 12 px entre cajas.",
@@ -105,11 +105,11 @@ export const SPECS_LOTE15: PieceSpecs = {
       },
       lector: {
         web: "Habla la etiqueta HTML: `ul` es una lista y `label` nombra su control.",
-        app: "`as` pasa a rol: `ul` da `role=\"list\"` y `label` junta la caja en un elemento con el rol del control.",
+        app: "Con `checked` se lee como un interruptor; con solo `onPress`, como un botón.",
       },
       soloApp: {
         web: "No existe en la web: la caja `label` no marca la pulsación.",
-        app: "El estado pulsado de la caja `label`, porque el dedo necesita ver que tocó.",
+        app: "El estado pulsado de la caja que se toca, porque el dedo necesita ver que tocó.",
       },
       soloWeb: {
         web: "`as=\"form\"` y cualquier atributo HTML.",
@@ -136,7 +136,7 @@ export const SPECS_LOTE15: PieceSpecs = {
       },
       estados: {
         web: "Cinco tonos según el momento: `primary`, `info`, `success`, `warning` y `danger`.",
-        app: "Los cinco tonos, cargando con `Skeleton` y letra grande, donde el `aside` baja bajo el título.",
+        app: "Los cinco tonos y letra grande, donde el `aside` baja bajo el título.",
       },
       disposicion: {
         web: "Arriba del panel. Bajo 640 px sangra 4 px a cada lado con `-mx-1`.",
@@ -144,11 +144,11 @@ export const SPECS_LOTE15: PieceSpecs = {
       },
       lector: {
         web: "`section` sin nombre y título `h2`. El tono solo se ve en el color.",
-        app: "El título es encabezado; se lee rótulo, título y línea. El tono se dice con palabra.",
+        app: "El título es encabezado. El tono lo dice el rótulo: «Sin confirmar», «Cobrada».",
       },
       soloApp: {
         web: "No existe en la web: el tono no llega al lector.",
-        app: "Fondo plano del tono al 10 % y el tono dicho al lector.",
+        app: "El fondo plano del tono al 10 %, sin degradado.",
       },
       soloWeb: {
         web: "El degradado del tono y el sangrado de 4 px, hechos con CSS.",
@@ -226,7 +226,7 @@ export const SPECS_LOTE15: PieceSpecs = {
       },
       soloApp: {
         web: "No existen en la web: no hay gesto de volver ni aviso de cambios sin guardar.",
-        app: "Los gestos de volver y confirmar los cambios sin guardar con `beforeRemove`.",
+        app: "Los gestos de volver y la pregunta al salir con cambios, con `usePreventRemove`.",
       },
       soloWeb: {
         web: "`onBack` y la entrada de 16 px, porque dentro de un cajón no hay pila.",

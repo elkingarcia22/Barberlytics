@@ -325,7 +325,7 @@ export const SPECS_LOTE17: PieceSpecs = {
       },
       estados: {
         web: "Primero y último con la flecha apagada, y cargando con el título «Cargando…».",
-        app: "Primero, último, cargando y sin conexión. No hay abierto ni cerrado: es una pantalla.",
+        app: "Primero y último, con su flecha apagada, y uno solo, sin flechas. No hay abierto ni cerrado: es una pantalla.",
       },
       disposicion: {
         web: "Modal sobre la lista; bajo 768 px la cabecera se apila en dos filas.",
@@ -395,7 +395,7 @@ export const SPECS_LOTE17: PieceSpecs = {
     aspects: {
       medidas: {
         web: "Cajón de 1152 px, buscador de 280, escenario de 188 en la recomendada y rejilla de hasta cuatro columnas.",
-        app: "Buscador de 44 pt en la cabecera, tarjetas de unos 160 de ancho y botón «Usar plantilla» de 48.",
+        app: "Buscador de 44 pt, tarjetas de 240 de ancho por 72 de alto y botón «Usar esta plantilla» de 52.",
       },
       tocar: {
         web: "Clic en una tarjeta abre su ficha en el mismo cajón; «Atrás» vuelve a la galería.",
@@ -415,7 +415,7 @@ export const SPECS_LOTE17: PieceSpecs = {
       },
       soloApp: {
         web: "No existe en la web: la ficha cambia dentro del mismo cajón.",
-        app: "La ficha como pantalla de la pila y el buscador en la cabecera del sistema.",
+        app: "La ficha como pantalla de la pila, con «Atrás» y su gesto.",
       },
       soloWeb: {
         web: "El segmentado de tarjetas o filas y la rejilla de cuatro columnas.",

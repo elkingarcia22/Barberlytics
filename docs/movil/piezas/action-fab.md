@@ -43,6 +43,13 @@ Ninguna en clase ni ola. Confirmo el ajuste de la ola G: en la app no es un men�
 Android. El «menú del FAB» de Material (2 a 6 acciones) no lo uso en la app: esas acciones ya están en el
 «⋯» de la cabecera.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- Solo lo pinta `ModuleScreen` (y `DataList`) con la acción marcada `create`. Una pantalla no lo pone a mano.
+- Se encoge con el desplazamiento de la lista, con 8 pt de holgura para que no parpadee.
+
 ## Dudas abiertas
 
 - ¿Te sirve que el botón de crear cambie de sitio entre iOS (arriba) y Android (abajo)?

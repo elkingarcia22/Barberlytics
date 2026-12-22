@@ -22,7 +22,7 @@ con `aria-live`. Sin usos en el producto.
 
 ## Decisión para Vaho
 
-- **Medidas.** Icono de 16 pt y letra de 13 bajo el título; «Reintentar» se toca en 44.
+- **Medidas.** Icono de 16 pt y letra de 13 bajo el título; «Intentar de nuevo» se toca en 44.
 - **Al tocar.** Solo con error, reintenta.
 - **Estados.** Guardando, guardado, error y sin conexión. En reposo no se muestra.
 - **Disposición.** Subtítulo del título de la cabecera.
@@ -33,6 +33,13 @@ con `aria-live`. Sin usos en el producto.
 ## Diferencias con la matriz
 
 Ninguna: igual, ola G, S. Se construye con la primera pantalla con autoguardado.
+
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- El botón dice «Intentar de nuevo».
+- Sin conexión solo informa. La cola todavía no existe, así que no cuenta cuántos cambios esperan.
 
 ## Dudas abiertas
 

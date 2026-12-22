@@ -208,7 +208,7 @@ export const SPECS_LOTE04: PieceSpecs = {
     aspects: {
       medidas: {
         web: "Icono de 12 px y letra de 11, en una línea de unos 16 px de alto. `compact` deja solo el icono.",
-        app: "Icono de 16 pt y letra de 13, bajo el título de la cabecera. Con error, «Intentar de nuevo» se toca en 44.",
+        app: "Icono de 16 pt y letra de 13, en una línea. Con error, «Intentar de nuevo» se toca en 44.",
       },
       tocar: {
         web: "No aplica: solo informa y no tiene nada que tocar.",
@@ -216,11 +216,11 @@ export const SPECS_LOTE04: PieceSpecs = {
       },
       estados: {
         web: "En la nube, guardando con el icono que gira, guardado con hora, error y sin conexión.",
-        app: "Guardando, guardado, error con «Intentar de nuevo» y sin conexión, que cuenta lo que espera en cola.",
+        app: "Guardando, guardado con su hora, error con «Intentar de nuevo» y sin conexión.",
       },
       disposicion: {
         web: "Donde lo pongas: junto al formulario o en la barra de la pantalla.",
-        app: "En la cabecera, como subtítulo del título de la pantalla.",
+        app: "Bajo el título de la pantalla o de la tarjeta que se guarda sola.",
       },
       lector: {
         web: "`role=\"status\"` con `aria-live`: lee cada cambio, también «Guardando…».",
@@ -228,7 +228,7 @@ export const SPECS_LOTE04: PieceSpecs = {
       },
       soloApp: {
         web: "No existe en la web: el navegador no vibra y sin conexión solo cambia el texto.",
-        app: "Vibra con `error` si falla y enlaza «sin conexión» con el aviso de la cola.",
+        app: "Vibra con `error` si falla, porque quien escribe no está mirando la línea.",
       },
       soloWeb: {
         web: "`compact` con solo el icono y el estado `idle` «En la nube».",

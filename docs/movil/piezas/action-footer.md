@@ -51,6 +51,13 @@ Pie fijo con la principal a lo ancho y una más; el resto en el «⋯».
 Ninguna en clase, ola ni esfuerzo. Un ajuste: en la hoja de acciones de iOS la destructiva va arriba,
 como pide Apple, y no al final como en el menú de la web.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- Una acción con `options` abre la hoja de acciones; dentro del menú, son un submenú.
+- Lo destructivo solo se ve si es lo principal; si no, queda de último en el menú.
+
 ## Dudas abiertas
 
 - Con `options` (elegir una variante antes), ¿la hoja de acciones lista las variantes directamente o

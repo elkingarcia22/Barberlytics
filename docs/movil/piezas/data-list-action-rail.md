@@ -37,6 +37,13 @@ Bajo 1024 px pasa a `ActionFab`. Es la pieza de la familia que más pantallas to
 
 Ninguna.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- `DataList` ya la trae: `screenActions` para la pantalla y `actions` para las filas. La pieza suelta es para pantallas con selección propia.
+- El reparto entre lo visible y el menú es el de la web (`railTiers.ts`).
+
 ## Dudas abiertas
 
 - El agente de IA (`useRailAgentAction`): ¿en el «⋯» o como botón de cabecera? Lo cierra la ola H.

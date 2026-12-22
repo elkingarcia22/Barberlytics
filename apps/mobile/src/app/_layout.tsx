@@ -86,6 +86,14 @@ function RootStack() {
           title: "Detalle",
         }}
       />
+      {/* Modales con su propia pila dentro: la hoja de Android no la admite. */}
+      <Stack.Screen name="panel/[id]" options={{ presentation: "modal", headerShown: false }} />
+      <Stack.Screen name="plantillas/[id]" options={{ presentation: "modal", headerShown: false }} />
+      <Stack.Screen name="atencion/[id]" options={{ title: "Por atender" }} />
+      <Stack.Screen
+        name="visor/[id]"
+        options={{ presentation: "transparentModal", animation: "fade", headerShown: false, contentStyle: { backgroundColor: "transparent" } }}
+      />
       <Stack.Screen
         name="cuenta"
         options={{

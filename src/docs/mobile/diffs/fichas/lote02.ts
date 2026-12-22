@@ -49,7 +49,7 @@ export const SPECS_LOTE02: PieceSpecs = {
     aspects: {
       medidas: {
         web: "Barra oscura de 56 px de alto y hasta 800 de ancho, con `rounded-3xl` y botones de 40. En vertical, 56 de ancho.",
-        app: "Barra de selección del sistema: 44 pt en iOS y barra flotante de 64 dp en Android. Cada botón se toca en 44 pt o 48 dp.",
+        app: "Barra de Vaho a lo ancho, igual en iOS y Android. Cada botón mide 48 de alto como mínimo y respeta la barra de inicio.",
       },
       tocar: {
         web: "Clic en los botones, arrastre desde el asa y doble clic para devolverla a su sitio. Teclado con Tab.",
@@ -205,7 +205,7 @@ export const SPECS_LOTE02: PieceSpecs = {
     aspects: {
       medidas: {
         web: "Botón de icono de 40 × 40 px con `rounded-xl` e icono de 20. `RailPrimaryAction` mide 40 de alto con texto de 13.",
-        app: "Ítem de la barra de selección de 44 pt en iOS y 48 dp en Android. Con letra grande, el nombre aparece bajo el icono.",
+        app: "Botón de 48 pt de alto y 64 de ancho como mínimo, con icono de 24 y el nombre siempre debajo.",
       },
       tocar: {
         web: "Clic o Intro; al pasar el puntero, el tooltip dice el nombre o el motivo del bloqueo.",
@@ -213,7 +213,7 @@ export const SPECS_LOTE02: PieceSpecs = {
       },
       estados: {
         web: "Reposo, encima, foco, pulsado (`pressed`), desactivado con motivo y peligro.",
-        app: "Reposo, pulsado, en curso con giro, desactivado con motivo y peligro. No hay encima ni `pressed`.",
+        app: "Reposo, pulsado, en curso con giro, bloqueado con motivo y peligro. No hay encima ni `pressed`.",
       },
       disposicion: {
         web: "En fila dentro de la barra flotante, o en columna con la barra en vertical.",

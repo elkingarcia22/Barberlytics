@@ -49,6 +49,12 @@ Ninguna en clase ni ola. Sumo la regla de los diez puntos (Apple) y el contador.
   nombre en español.
 - `aria-roledescription` dice «carousel» y «slide» en inglés.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- Tocar la mitad izquierda de los puntos vuelve y la derecha avanza.
+
 ## Dudas abiertas
 
 - Los puntos de 8 pt vienen de la ficha de `thema-carousel`, no de Apple: el sistema no da la medida.

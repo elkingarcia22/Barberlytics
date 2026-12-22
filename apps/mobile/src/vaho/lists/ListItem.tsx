@@ -15,6 +15,8 @@ export interface ListItemProps {
   leading?: React.ReactNode;
   title: string;
   description?: string;
+  /** Cuántas líneas puede ocupar. Con un botón al lado, una sola corta el dato. */
+  descriptionLines?: number;
   /** La cifra a la derecha: importe, duración. Dígitos tabulares. */
   meta?: string;
   /** El estado (un StatusBadge). Uno solo: el segundo va a la descripción. */
@@ -38,6 +40,7 @@ export function ListItem({
   leading,
   title,
   description,
+  descriptionLines = 1,
   meta,
   badge,
   actions,
@@ -77,7 +80,7 @@ export function ListItem({
         {title}
       </Text>
       {description ? (
-        <Text size="sm" tone="muted" numberOfLines={1}>
+        <Text size="sm" tone="muted" numberOfLines={descriptionLines}>
           {description}
         </Text>
       ) : null}

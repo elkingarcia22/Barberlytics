@@ -43,6 +43,12 @@ La matriz acierta: es la misma tarjeta pulsable.
 
 Ninguna. En la web el lector junta título y pista en un solo nombre largo; la app los separa.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- En `stacked` ocupa la mitad del ancho y crece si está sola.
+
 ## Dudas abiertas
 
 - Los 56 pt y la letra de 15 son de Vaho (ola B), no de una página concreta.

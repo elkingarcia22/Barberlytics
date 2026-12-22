@@ -50,11 +50,11 @@ export const SPECS_LOTE01: PieceSpecs = {
       },
       tocar: {
         web: "Clic en la cabecera abre el acordeón. Clic en un tema abre el cajón, que navega con «Atrás».",
-        app: "Tocar la tarjeta hace `push` a «Por atender». Cada tema y cada caso abren otra pantalla; deslizar un caso descubre su acción.",
+        app: "Tocar la tarjeta hace `push` a los temas. La acción de un caso es un botón a la vista y también sale al deslizar la fila.",
       },
       estados: {
         web: "Calma, cerrado, abierto, con «ver N más» y un solo tema.",
-        app: "Calma, con temas, un solo tema, cargando y sin conexión. No hay abierto ni «ver más»: los temas tienen pantalla propia.",
+        app: "Calma, con temas y con un solo tema, que va directo a sus casos. No hay abierto ni «ver más».",
       },
       disposicion: {
         web: "Acordeón sobre la lista del módulo, con los temas en dos columnas. Bajo 1024 px, el cajón es la hoja de abajo.",

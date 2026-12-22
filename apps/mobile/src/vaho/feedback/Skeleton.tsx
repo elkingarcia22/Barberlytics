@@ -10,7 +10,8 @@ import { cn } from "~/vaho/utils";
  */
 export interface SkeletonProps {
   width?: DimensionValue;
-  height?: number;
+  /** En puntos; `"100%"` llena lo que haya alrededor. */
+  height?: number | "100%";
   /** Redondo, para el lugar de un avatar. */
   circle?: boolean;
   className?: string;

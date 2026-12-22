@@ -57,6 +57,14 @@ Se mantiene el borrador con un solo «Guardar». En la app no hay cajón: es un 
 Ninguna en clase, ola ni esfuerzo. Matiz: «Descartar» deja de ser un botón del pie y pasa a «Cancelar»
 de la cabecera, que pregunta. Así el pie tiene un solo botón principal, como pide la ola G.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- Se usa con `useSettingsDrawer(props)`, que devuelve la función que abre. El borrador sigue en la pantalla.
+- Descartar es una alerta del sistema, como las demás confirmaciones, no una hoja.
+- Guardar no cierra: el pie pasa a «Todo guardado».
+
 ## Dudas abiertas
 
 - ¿Guardado al momento, como en Ajustes del teléfono? Recomiendo el borrador: así lo entiende la web.

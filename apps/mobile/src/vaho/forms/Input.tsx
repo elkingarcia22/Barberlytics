@@ -150,7 +150,7 @@ export const Input = React.forwardRef<TextInputRef, InputProps>(function Input(
         aria-required={field?.required}
         // El alto lo da la caja; la línea, la letra. En Android el relleno de serie descentra el texto.
         style={{ flex: 1, outlineWidth: 0, paddingVertical: Platform.OS === "android" ? 0 : 10, minHeight: TOUCH_TARGET - 2 }}
-        className="font-body text-[17px] text-text-primary"
+        className="font-body outline-none text-[17px] text-text-primary"
       />
       {showClear ? (
         <VahoPressable onPress={clear} visualSize={{ height: 24 }} hitSlop={hitSlopFor(24)} accessibilityRole="button" accessibilityLabel="Borrar">

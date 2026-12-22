@@ -125,7 +125,7 @@ export const Textarea = React.forwardRef<TextInputRef, TextareaProps>(function T
           aria-invalid={invalid}
           aria-required={field?.required}
           style={{ height, outlineWidth: 0, paddingTop: PADDING_Y, paddingBottom: PADDING_Y }}
-          className="font-body text-[17px] leading-[22px] text-text-primary"
+          className="font-body outline-none text-[17px] leading-[22px] text-text-primary"
         />
       </View>
       {showCounter ? (

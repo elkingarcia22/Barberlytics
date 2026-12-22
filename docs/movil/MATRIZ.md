@@ -11,7 +11,7 @@ La ficha de investigación de cada pieza (`docs/movil/piezas/<id>.md`, fase 4) p
 
 ## Resumen
 
-**256 piezas del catálogo** y **15 nuevas solo de móvil**.
+**256 piezas del catálogo** y **16 nuevas solo de móvil**.
 
 | Clase | Piezas |
 |---|---|
@@ -19,7 +19,7 @@ La ficha de investigación de cada pieza (`docs/movil/piezas/<id>.md`, fase 4) p
 | Se transforma | 108 |
 | Nativa del sistema | 18 |
 | Solo web | 49 |
-| Solo móvil (nueva) | 15 |
+| Solo móvil (nueva) | 16 |
 
 ### Por ola
 
@@ -27,7 +27,7 @@ La ficha de investigación de cada pieza (`docs/movil/piezas/<id>.md`, fase 4) p
 |---|---|---|---|---|---|
 | A | Esqueleto | 26 | 8 | 14 | 4 |
 | B | Primitivos | 32 | 26 | 6 | 0 |
-| C | Formularios | 32 | 20 | 12 | 0 |
+| C | Formularios | 33 | 20 | 13 | 0 |
 | D | Listas | 18 | 6 | 9 | 3 |
 | E | Fechas y agenda | 16 | 7 | 8 | 1 |
 | F | Datos y gráficas | 20 | 11 | 8 | 1 |
@@ -45,8 +45,8 @@ Plataforma: la app de todos los roles. Reserva: la del cliente (hoy `src/booking
 
 | Alcance | Piezas | Solo ese |
 |---|---|---|
-| plataforma | 216 | 113 |
-| reserva | 108 | 5 |
+| plataforma | 217 | 113 |
+| reserva | 109 | 5 |
 
 Sin alcance que la pida todavía: `barber-glyph`.
 
@@ -154,6 +154,7 @@ Sin alcance que la pida todavía: `barber-glyph`.
 | Textarea `textarea` | ui | Igual | S | plataforma, reserva | Mismo campo; crece con el texto | Igual |  |
 | Toggle `toggle` | ui | Igual | S | plataforma | Mismo botón de dos estados | Igual |  |
 | ToggleGroup `toggle-group` | ui | Se transforma | S | plataforma | Control segmentado | Como en la app | `segmented-control` |
+| **selection-screen** (nueva) | — | Solo móvil (nueva) | M | plataforma, reserva | Pantalla para elegir entre muchas: se empuja en la pila, con buscador desde 11 y «Listo (N)» en la múltiple | Hoja grande con la misma lista, con buscador desde 11 opciones |  |
 
 ## Ola D · Listas
 

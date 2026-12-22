@@ -56,6 +56,15 @@ function RootStack() {
         name="hoja-prueba"
         options={sheetScreenOptions({ detents: ["half", "full"] })}
       />
+      <Stack.Screen name="seleccion/[id]" options={{ title: "Elegir" }} />
+      <Stack.Screen
+        name="seleccion-hoja/[id]"
+        options={{
+          ...sheetScreenOptions({ detents: ["full"] }),
+          headerShown: true,
+          title: "Elegir",
+        }}
+      />
       <Stack.Screen
         name="cuenta"
         options={{

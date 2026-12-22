@@ -111,6 +111,11 @@ abierto con un valor por defecto**. Todo se puede cambiar; nada de esto ha llega
 | El interruptor es el `Switch` de React Native, no el universal de Expo UI | Es el mismo UISwitch y el de Material, sin un `Host` por fila; en ajustes con 20 cuesta | Si el tema no se ve en Android 14, pasar al de Expo UI |
 | Casilla y radio propios con `SelectMark`, en las dos plataformas | iOS no los tiene; la fila entera es el blanco | — |
 | `RadioGroup` recibe `options` y va siempre en vertical | En el teléfono las opciones en fila se cortan | — |
+| En móvil `select`, `single-select` y `searchable-select` son un solo `Select` con `options` (datos, no hijos) | En el teléfono acaban en el mismo menú o la misma pantalla | — |
+| En iOS el menú corto es un `Menu` de SwiftUI transparente encima del campo que dibuja Vaho | Se ve como la web y abre el UIMenu del sistema | **Probar en el teléfono**: que el toque llegue al menú en todo el campo |
+| En Android y en la web, el menú corto es la hoja de acciones con «✓» en la elegida | El menú anclado de Compose pide medir el campo; la hoja ya está hecha y probada | Pasar al `DropdownMenu` de Compose si se ve fuera de lugar |
+| La pantalla de selección es una ruta; opciones y `onChange` viajan en memoria con una clave en la URL | Una ruta solo recibe texto; así hay atrás, gesto y título del sistema | Si se recarga la URL, la pantalla vuelve sola |
+| En la múltiple cada toque guarda; «Listo (N)» solo vuelve | Así el gesto de atrás no pierde lo marcado | — |
 
 ## Preguntas abiertas de las olas E a J (para revisar)
 

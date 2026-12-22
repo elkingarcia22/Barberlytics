@@ -1,0 +1,138 @@
+import { router, Stack } from "expo-router";
+import * as React from "react";
+import { SectionList, View } from "react-native";
+
+import { EmptyState } from "~/vaho/feedback";
+import { Input } from "~/vaho/forms/Input";
+import { haptic } from "~/vaho/haptics/haptics";
+import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
+import { Button } from "~/vaho/primitives";
+import { VahoPressable } from "~/vaho/primitives/VahoPressable";
+import { Text } from "~/vaho/typography";
+import { cn } from "~/vaho/utils";
+import { SelectMark } from "./SelectMark";
+import type { SelectionRequest } from "./selectionStore";
+import { needsSearch, type SelectOption } from "./selectTypes";
+
+/**
+ * selection-screen: elegir entre muchas —un barbero, un servicio, un país— (ola C, solo móvil). En la
+ * simple, tocar elige y vuelve. En la múltiple, cada toque marca y guarda al momento; «Listo (3)»
+ * solo vuelve, así el gesto de atrás también guarda (como Ajustes de iOS).
+ */
+export function SelectionScreen({ request }: { request: SelectionRequest }) {
+  const { title, mode, options, onChange, searchPlaceholder = "Buscar", emptyMessage = "No hay coincidencias" } = request;
+  const [value, setValue] = React.useState<readonly string[]>(() =>
+    request.value === null ? [] : typeof request.value === "string" ? [request.value] : request.value,
+  );
+  const [query, setQuery] = React.useState("");
+  const withSearch = request.search || needsSearch(options.length);
+
+  const visible = React.useMemo(() => {
+    const q = normalize(query);
+    return q ? options.filter((o) => normalize(`${o.label} ${o.detail ?? ""}`).includes(q)) : options;
+  }, [options, query]);
+  const sections = React.useMemo(() => groupBySection(visible), [visible]);
+
+  const pick = (option: SelectOption) => {
+    haptic("selection");
+    if (mode === "single") {
+      onChange(option.value);
+      router.back();
+      return;
+    }
+    const next = value.includes(option.value) ? value.filter((v) => v !== option.value) : [...value, option.value];
+    setValue(next);
+    onChange(next);
+  };
+
+  return (
+    <View className="flex-1 bg-background">
+      <Stack.Screen
+        options={{
+          title,
+          headerRight:
+            mode === "multiple"
+              ? () => (
+                  <Button variant="ghost" size="sm" onPress={() => router.back()} accessibilityLabel={`Listo, ${value.length} elegidas`}>
+                    {value.length ? `Listo (${value.length})` : "Listo"}
+                  </Button>
+                )
+              : undefined,
+        }}
+      />
+      <SectionList
+        sections={sections}
+        keyExtractor={(item) => item.value}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        contentInsetAdjustmentBehavior="automatic"
+        stickySectionHeadersEnabled={false}
+        ListHeaderComponent={
+          withSearch ? (
+            <View className="px-4 pb-2 pt-3">
+              <Input
+                inputMode="search"
+                clearable
+                value={query}
+                onChangeText={setQuery}
+                placeholder={searchPlaceholder}
+                accessibilityLabel={searchPlaceholder}
+                autoFocus={request.search}
+                leading={<ThemaIcon name="search" size="sm" tone="muted" />}
+              />
+            </View>
+          ) : undefined
+        }
+        renderSectionHeader={({ section }) =>
+          section.title ? (
+            <Text variant="eyebrow" className="px-4 pb-1.5 pt-5">
+              {section.title}
+            </Text>
+          ) : null
+        }
+        renderItem={({ item, index, section }) => (
+          <OptionRow option={item} mode={mode} checked={value.includes(item.value)} last={index === section.data.length - 1} onPress={() => pick(item)} />
+        )}
+        ListEmptyComponent={<EmptyState icon="search" title={emptyMessage} description={query ? `Nada con «${query}».` : undefined} />}
+        contentContainerStyle={{ paddingBottom: 32 }}
+      />
+    </View>
+  );
+}
+
+function OptionRow({ option, mode, checked, last, onPress }: { option: SelectOption; mode: "single" | "multiple"; checked: boolean; last: boolean; onPress: () => void }) {
+  return (
+    <VahoPressable
+      onPress={onPress}
+      disabled={option.disabled}
+      accessibilityRole={mode === "single" ? "radio" : "checkbox"}
+      accessibilityState={{ checked, disabled: option.disabled }}
+      accessibilityLabel={option.detail ? `${option.label}, ${option.detail}` : option.label}
+      pressedClassName="active:bg-muted"
+      className={cn("min-h-12 flex-row items-center gap-3 bg-card pl-4", option.disabled && "opacity-50")}
+    >
+      {option.leading}
+      <View className={cn("min-h-12 flex-1 flex-row items-center gap-3 py-2.5 pr-4", !last && "border-b border-border/60")}>
+        <View className="flex-1 gap-0.5">
+          <Text>{option.label}</Text>
+          {option.detail ? <Text size="sm" tone="muted">{option.detail}</Text> : null}
+        </View>
+        {mode === "multiple" ? <SelectMark kind="checkbox" checked={checked} /> : checked ? <ThemaIcon name="check" size="sm" tone="primary" /> : null}
+      </View>
+    </VahoPressable>
+  );
+}
+
+function normalize(text: string): string {
+  return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
+}
+
+function groupBySection(options: readonly SelectOption[]): { title: string | undefined; data: SelectOption[] }[] {
+  const groups: { title: string | undefined; data: SelectOption[] }[] = [];
+  for (const option of options) {
+    const last = groups[groups.length - 1];
+    if (last && last.title === option.section) last.data.push(option);
+    else groups.push({ title: option.section, data: [option] });
+  }
+  return groups;
+}

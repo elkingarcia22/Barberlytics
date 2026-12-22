@@ -8,7 +8,7 @@ import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
 import { KeyboardFooter } from "~/vaho/overlays";
 import { Button } from "~/vaho/primitives";
 import { Avatar } from "~/vaho/data-display";
-import { Checkbox, RadioGroup, SelectableRow, SelectMark, Switch } from "~/vaho/selection";
+import { Checkbox, MultiSelect, RadioGroup, Select, SelectableRow, SelectMark, Switch, type SelectOption } from "~/vaho/selection";
 import { Text } from "~/vaho/typography";
 
 /** Las demos de la ola C (formularios). Se suman a DEMOS en `index.tsx`. */
@@ -232,6 +232,50 @@ function SelectMarkDemo() {
   );
 }
 
+const REASONS: SelectOption[] = [
+  { value: "late", label: "Llegó tarde" },
+  { value: "no-show", label: "No llegó" },
+  { value: "client", label: "Lo pidió el cliente" },
+  { value: "barber", label: "Faltó el barbero" },
+];
+
+const TEAM: SelectOption[] = [
+  "Daniela Osorio", "Julián Mejía", "Santiago Ríos", "Camilo Restrepo", "Mateo Vargas", "Andrés Gómez",
+  "Felipe Cárdenas", "Juan Pablo Henao", "Nicolás Duarte", "Sebastián Lara", "Tomás Quintero", "Esteban Rojas",
+].map((name, index) => ({
+  value: String(index),
+  label: name,
+  detail: index % 3 === 0 ? "Sin huecos hoy" : `Libre a las ${3 + (index % 4)}:00 p. m.`,
+  leading: <Avatar name={name} size="sm" />,
+  disabled: index % 3 === 0,
+  section: index < 6 ? "Centro" : "Norte",
+}));
+
+const BRANCHES: SelectOption[] = [
+  { value: "centro", label: "Centro" },
+  { value: "norte", label: "Norte" },
+  { value: "chapinero", label: "Chapinero" },
+];
+
+function SelectDemo() {
+  const [reason, setReason] = React.useState<string | null>(null);
+  const [barber, setBarber] = React.useState<string | null>("1");
+  const [branches, setBranches] = React.useState<string[]>(["centro"]);
+  return (
+    <View className="gap-section">
+      <Field label="Motivo de la cancelación" description="Cuatro opciones: abre el menú del sistema.">
+        <Select options={REASONS} value={reason} onValueChange={setReason} />
+      </Field>
+      <Field label="Barbero" description="Doce, con foto: abre la pantalla con buscador.">
+        <Select options={TEAM} value={barber} onValueChange={setBarber} searchPlaceholder="Buscar barbero" />
+      </Field>
+      <Field label="Sucursales del cupón">
+        <MultiSelect options={BRANCHES} value={branches} onValueChange={setBranches} allLabel="Todas las sucursales" />
+      </Field>
+    </View>
+  );
+}
+
 export const FORM_DEMOS: Readonly<Record<string, DemoEntry>> = {
   field: { title: "Field", Demo: FieldDemo },
   input: { title: "Input", Demo: InputDemo },
@@ -242,5 +286,7 @@ export const FORM_DEMOS: Readonly<Record<string, DemoEntry>> = {
   "radio-group": { title: "RadioGroup", Demo: RadioGroupDemo },
   "selectable-row": { title: "SelectableRow", Demo: SelectableRowDemo },
   "select-mark": { title: "SelectMark", Demo: SelectMarkDemo },
+  select: { title: "Select", Demo: SelectDemo },
+  "multi-select": { title: "MultiSelect", Demo: SelectDemo },
   "crear-cliente": { title: "Crear cliente", Demo: CreateClientDemo, fullScreen: true },
 };

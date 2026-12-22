@@ -7,6 +7,8 @@ import { Field, FormFocusScope, Input, Label, Textarea, useFocusFirstError } fro
 import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
 import { KeyboardFooter } from "~/vaho/overlays";
 import { Button } from "~/vaho/primitives";
+import { Avatar } from "~/vaho/data-display";
+import { Checkbox, RadioGroup, SelectableRow, SelectMark, Switch } from "~/vaho/selection";
 import { Text } from "~/vaho/typography";
 
 /** Las demos de la ola C (formularios). Se suman a DEMOS en `index.tsx`. */
@@ -135,10 +137,110 @@ function CreateClientDemo() {
   );
 }
 
+function SwitchDemo() {
+  const [reminders, setReminders] = React.useState(true);
+  const [online, setOnline] = React.useState(false);
+  const [saving, setSaving] = React.useState(false);
+  return (
+    <View className="gap-2">
+      <Switch label="Recordatorio por SMS" description="Un día antes de la cita." checked={reminders} onCheckedChange={setReminders} />
+      <Switch
+        label="Reserva en línea"
+        checked={online}
+        pending={saving}
+        onCheckedChange={(next) => {
+          setSaving(true);
+          setTimeout(() => {
+            setOnline(next);
+            setSaving(false);
+            toast.success(next ? "La reserva en línea quedó abierta" : "La reserva en línea quedó cerrada");
+          }, 900);
+        }}
+      />
+      <Switch label="Propinas en el cobro" description="Lo decide el dueño." checked disabled onCheckedChange={() => undefined} />
+    </View>
+  );
+}
+
+function CheckboxDemo() {
+  const [terms, setTerms] = React.useState(false);
+  return (
+    <View className="gap-1">
+      <Checkbox label="Acepta recibir promociones" description="Por SMS y correo; puede darse de baja." checked={terms} onCheckedChange={(c) => setTerms(c === true)} />
+      <Checkbox label="Todos los servicios" checked="indeterminate" />
+      <Checkbox label="Cliente menor de edad" disabled />
+      <Field label="Política de datos" error="Hace falta aceptarla para crear el cliente.">
+        <Checkbox label="El cliente aceptó la política de datos" />
+      </Field>
+    </View>
+  );
+}
+
+function RadioGroupDemo() {
+  const [method, setMethod] = React.useState("cash");
+  return (
+    <RadioGroup
+      aria-label="Cómo paga"
+      value={method}
+      onValueChange={setMethod}
+      options={[
+        { value: "cash", label: "Efectivo" },
+        { value: "card", label: "Tarjeta", description: "Datáfono de la sucursal." },
+        { value: "transfer", label: "Transferencia" },
+        { value: "wallet", label: "Saldo a favor", description: "Sin saldo disponible.", disabled: true },
+      ]}
+    />
+  );
+}
+
+const BARBERS = [
+  { id: "d", name: "Daniela Osorio", note: "Libre a las 3:30 p. m." },
+  { id: "j", name: "Julián Mejía", note: "Libre a las 4:00 p. m." },
+  { id: "s", name: "Santiago Ríos", note: "Sin huecos hoy" },
+];
+
+function SelectableRowDemo() {
+  const [barber, setBarber] = React.useState("d");
+  return (
+    <View className="gap-2">
+      {BARBERS.map((b) => (
+        <SelectableRow
+          key={b.id}
+          checked={barber === b.id}
+          label={b.name}
+          description={b.note}
+          leading={<Avatar name={b.name} size="md" />}
+          disabled={b.id === "s"}
+          onPress={() => setBarber(b.id)}
+          below={<Text size="sm" tone="secondary">Se le avisa por la app cuando confirmes.</Text>}
+        />
+      ))}
+    </View>
+  );
+}
+
+function SelectMarkDemo() {
+  return (
+    <View className="flex-row flex-wrap items-center gap-4">
+      <SelectMark />
+      <SelectMark checked />
+      <SelectMark kind="checkbox" />
+      <SelectMark kind="checkbox" checked />
+      <SelectMark kind="checkbox" checked="indeterminate" />
+      <SelectMark checked disabled />
+    </View>
+  );
+}
+
 export const FORM_DEMOS: Readonly<Record<string, DemoEntry>> = {
   field: { title: "Field", Demo: FieldDemo },
   input: { title: "Input", Demo: InputDemo },
   textarea: { title: "Textarea", Demo: TextareaDemo },
   label: { title: "Label", Demo: LabelDemo },
+  switch: { title: "Switch", Demo: SwitchDemo },
+  checkbox: { title: "Checkbox", Demo: CheckboxDemo },
+  "radio-group": { title: "RadioGroup", Demo: RadioGroupDemo },
+  "selectable-row": { title: "SelectableRow", Demo: SelectableRowDemo },
+  "select-mark": { title: "SelectMark", Demo: SelectMarkDemo },
   "crear-cliente": { title: "Crear cliente", Demo: CreateClientDemo, fullScreen: true },
 };

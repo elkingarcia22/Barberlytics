@@ -14,7 +14,7 @@ export const SPECS_LOTE14: PieceSpecs = {
       },
       estados: {
         web: "Solo cambia el tono, entre ocho degradados fijos. No tiene estados de interacción.",
-        app: "El tono y, con «Reducir transparencia», el blob secundario sin desenfoque.",
+        app: "Solo el tono. La mancha de atrás es un degradado radial, igual con o sin «Reducir transparencia».",
       },
       disposicion: {
         web: "Centrada sobre el título de un vacío o a la izquierda de un atajo.",
@@ -26,7 +26,7 @@ export const SPECS_LOTE14: PieceSpecs = {
       },
       soloApp: {
         web: "No existe en la web: el navegador pinta los filtros sin coste que medir.",
-        app: "El blob plano con «Reducir transparencia» y una imagen ya pintada si los filtros cuestan en Android.",
+        app: "La mancha sin filtro de desenfoque, que cuesta lo mismo en cualquier teléfono.",
       },
       soloWeb: {
         web: "`className` para colocarla y el tono `brand`, que lee variables CSS del tema.",

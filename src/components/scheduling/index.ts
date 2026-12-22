@@ -5,7 +5,7 @@ export { MonthOccupancyGrid, type MonthOccupancyGridProps, type MonthOccupancyDa
 export { TimeSlotPicker, type TimeSlotPickerProps } from "./TimeSlotPicker";
 export { DayStrip, type DayStripProps } from "./DayStrip";
 export { TimeSlotGroups, type TimeSlotGroupsProps, type TimeSlotGroup, type TimeSlotOption } from "./TimeSlotGroups";
-export { ShiftWeekGrid, weekHours, type ShiftWeekGridProps, type ShiftRow, type ShiftDay } from "./ShiftWeekGrid";
+export { ShiftWeekGrid, type ShiftWeekGridProps } from "./ShiftWeekGrid";
 export { useScheduleDrag, type DragPreview, type DragMode } from "./useScheduleDrag";
 export type {
   ScheduleResource,
@@ -24,6 +24,8 @@ export type {
   ScheduleSlot,
   ScheduleResourceAction,
   ScheduleWorkingHours,
+  ShiftDay,
+  ShiftRow,
 } from "./scheduleTypes";
 export {
   atMinutes,
@@ -41,6 +43,7 @@ export {
   findConflicts,
   layoutEvents,
   occupancyRate,
+  weekHours,
   nowPercent,
   formatClock,
   formatClockRange,

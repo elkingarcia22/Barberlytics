@@ -15,10 +15,10 @@ La ficha de investigación de cada pieza (`docs/movil/piezas/<id>.md`, fase 4) p
 
 | Clase | Piezas |
 |---|---|
-| Igual | 81 |
-| Se transforma | 109 |
+| Igual | 78 |
+| Se transforma | 111 |
 | Nativa del sistema | 17 |
-| Solo web | 49 |
+| Solo web | 50 |
 | Solo móvil (nueva) | 16 |
 
 ### Por ola
@@ -26,7 +26,7 @@ La ficha de investigación de cada pieza (`docs/movil/piezas/<id>.md`, fase 4) p
 | Ola | Qué | Piezas | S | M | L |
 |---|---|---|---|---|---|
 | A | Esqueleto | 26 | 8 | 14 | 4 |
-| B | Primitivos | 32 | 26 | 6 | 0 |
+| B | Primitivos | 31 | 25 | 6 | 0 |
 | C | Formularios | 33 | 20 | 13 | 0 |
 | D | Listas | 18 | 6 | 9 | 3 |
 | E | Fechas y agenda | 16 | 7 | 8 | 1 |
@@ -39,7 +39,7 @@ La ficha de investigación de cada pieza (`docs/movil/piezas/<id>.md`, fase 4) p
 
 S: horas · M: un par de días · L: una semana o más, con investigación larga.
 
-### Sin pieza propia (32)
+### Sin pieza propia (34)
 
 Van a la app, pero no hay que construirlas: otra hace su papel o nadie las usa todavía.
 
@@ -59,6 +59,8 @@ Van a la app, pero no hay que construirlas: otra hace su papel o nadie las usa t
 | `sonner` | Usa `thema-toaster` |
 | `empty-state-action-button` | Usa `button` |
 | `selectable-card` | Usa `card-selection` |
+| `status-badge-animated` | Usa `status-badge` |
+| `input-group` | Usa `input` |
 | `slider` | Ninguna pantalla lo usa; se construye cuando una pantalla la pida |
 | `range-slider` | Ninguna pantalla lo usa; se construye cuando una pantalla la pida |
 | `calendar` | Usa `date-picker` |
@@ -84,7 +86,7 @@ Plataforma: la app de todos los roles. Reserva: la del cliente (hoy `src/booking
 
 | Alcance | Piezas | Solo ese |
 |---|---|---|
-| plataforma | 217 | 113 |
+| plataforma | 216 | 112 |
 | reserva | 109 | 5 |
 
 Sin alcance que la pida todavía: `barber-glyph`.
@@ -128,7 +130,7 @@ Sin alcance que la pida todavía: `barber-glyph`.
 | Chip `chip` | ai | Igual | S | plataforma, reserva | Misma pastilla, con blanco táctil completo | Igual |  |
 | ProgressRing `progress-ring` | data-display | Igual | S | plataforma, reserva | Mismo anillo, en SVG nativo | Igual |  |
 | StatusBadge `status-badge` | data-display | Igual | S | plataforma, reserva | Mismo vocabulario de estado | Igual |  |
-| StatusBadge (animado) `status-badge-animated` | data-display | Igual | S | plataforma | La transición con Reanimated | Igual |  |
+| StatusBadge (animado) `status-badge-animated` | data-display | Se transforma | S | plataforma | Se absorbe en `status-badge` con `live`: el cambio entra con un fundido y se anuncia | Como en la app | `status-badge` |
 | EmptyState `empty-state` | feedback | Igual | S | plataforma, reserva | Mismo vacío | Igual |  |
 | EmptyStateActionButton `empty-state-action-button` | feedback | Igual | S | plataforma, reserva | Mismo botón | Igual |  |
 | ScreenSkeletons `screen-skeletons` | feedback | Igual | M | plataforma, reserva | Mismas siluetas, con las formas de las pantallas móviles | Igual |  |
@@ -145,7 +147,6 @@ Sin alcance que la pida todavía: `barber-glyph`.
 | Badge `badge` | ui | Igual | S | plataforma, reserva | Misma etiqueta | Igual |  |
 | BarberlyticsLogo `barberlytics-logo` | ui | Igual | S | plataforma, reserva | Mismo logo en SVG nativo | Igual |  |
 | Button `button` | ui | Igual | M | plataforma, reserva | Mismas variantes; blanco de 44 pt / 48 dp, estado pulsado y háptico ligero | Igual | `haptics` |
-| ButtonGroup `button-group` | ui | Igual | S | plataforma | Mismo grupo | Igual |  |
 | Card `card` | ui | Igual | S | plataforma, reserva | Misma superficie | Igual |  |
 | Collapsible `collapsible` | ui | Igual | S | plataforma, reserva | Mismo desplegable | Igual |  |
 | Progress `progress` | ui | Igual | S | plataforma, reserva | Misma barra | Igual |  |
@@ -184,7 +185,7 @@ Sin alcance que la pida todavía: `barber-glyph`.
 | SelectMark `select-mark` | selection | Igual | S | plataforma, reserva | Misma marca | Igual |  |
 | Checkbox `checkbox` | ui | Se transforma | S | plataforma, reserva | Casilla de 24 con blanco de 44, la misma marca (SelectMark) en iOS y Android | Como en la app |  |
 | Input `input` | ui | Igual | M | plataforma, reserva | Mismo campo; tipo de teclado, autocompletar y «Siguiente» del teclado | Igual |  |
-| InputGroup `input-group` | ui | Igual | S | plataforma | Mismo campo con complementos | Igual |  |
+| InputGroup `input-group` | ui | Se transforma | S | plataforma | Se absorbe en `input`: `prefix`, `suffix`, `leading` y `trailing` | Como en la app | `input` |
 | Label `label` | ui | Igual | S | plataforma, reserva | Misma etiqueta | Igual |  |
 | RadioGroup `radio-group` | ui | Se transforma | S | plataforma, reserva | Lista con marca de elegido en iOS; radio de Material en Android | Como en la app |  |
 | Select `select` | ui | Se transforma | M | plataforma, reserva | Menú del sistema o pantalla de selección | Como en la app | `single-select` |
@@ -233,8 +234,8 @@ Sin alcance que la pida todavía: `barber-glyph`.
 | TimePicker `time-picker` | date | Se transforma | M | plataforma, reserva | La lista de horas de Vaho en una hoja: el selector del sistema no tiene paso ni horas bloqueadas | El TimePicker de hoy con su lista en la hoja inferior (su ficha prohíbe `<input type="time">`) |  |
 | DayStrip `day-strip` | scheduling | Igual | M | plataforma, reserva | Ya pensada para el dedo | Igual |  |
 | MonthOccupancyGrid `month-occupancy-grid` | scheduling | Se transforma | M | plataforma | Mes compacto; tocar un día abre su detalle | Como en la app |  |
-| ResourceDayGrid `resource-day-grid` | scheduling | Se transforma | L | plataforma | Un barbero por página, deslizar entre barberos con la tira de caras arriba; se entrega en dos: lectura (M) y arrastre con pulsación larga (M) | Como en la app |  |
-| ShiftWeekCompact `shift-week-compact` | scheduling | Se transforma | M | plataforma | Una persona por fila con la semana en scroll horizontal | Como en la app |  |
+| ResourceDayGrid `resource-day-grid` | scheduling | Se transforma | L | plataforma | Un barbero por página, deslizar entre barberos con la tira de caras arriba. Mantener abre las acciones; mantener y mover cambia la hora | Como en la app |  |
+| ShiftWeekCompact `shift-week-compact` | scheduling | Se transforma | M | plataforma | Los días en tira arriba y una fila por persona con sus horas de ese día | Como en la app |  |
 | TimeSlotGroups `time-slot-groups` | scheduling | Igual | S | plataforma, reserva | Mismas franjas | Igual |  |
 | TimeSlotPicker `time-slot-picker` | scheduling | Igual | M | plataforma, reserva | Mismo selector de día y hora | Igual | `day-strip`, `time-slot-groups` |
 | Calendar `calendar` | ui | Se transforma | S | plataforma, reserva | Se absorbe: el mes lo dibuja el sistema dentro de `date-picker` | Como en la app | `date-picker` |
@@ -367,7 +368,7 @@ Sin alcance que la pida todavía: `barber-glyph`.
 |---|---|---|---|---|---|---|---|
 | Utilidades de fecha `date-utils` | date | Igual | S | plataforma, reserva | Funciones puras: se comparten tal cual | Igual |  |
 
-## Solo web (49)
+## Solo web (50)
 
 No tienen versión en la app nativa. Si la app la necesita, se reclasifica. En la web en pantalla chica se resuelven así:
 
@@ -410,6 +411,7 @@ No tienen versión en la app nativa. Si la app la necesita, se reclasifica. En l
 | Scrollspy `scrollspy` | navigation | Índice lateral de escritorio | Pestañas con scroll horizontal arriba |
 | ThemaProductHeader `thema-product-header` | navigation | Cabecera de producto dentro de la plataforma web | Compacta: logo y título |
 | TruncationTooltip `truncation-tooltip` | overlays | En el teléfono el texto se envuelve o se abre el detalle | El texto se envuelve |
+| ButtonGroup `button-group` | ui | En el teléfono no se juntan botones: para elegir, `segmented-control`; para actuar, uno a la vista y el resto en el menú | El mismo grupo; con el dedo cada botón se toca en 44 px |
 | Command `command` | ui | La paleta ⌘K: en el teléfono la búsqueda es una pantalla (global-search) | La pantalla de búsqueda (GlobalSearch) |
 | FluidHighlight `fluid-highlight` | ui | Sin hover en el teléfono, y los controles del sistema ya deslizan su indicador | Igual que en escritorio; con el dedo no hay hover que seguir |
 | HoverCard `hover-card` | ui | No hay hover | Se abre al tocar, como hoja |

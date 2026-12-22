@@ -53,7 +53,7 @@ export const SPECS_LOTE12: PieceSpecs = {
       },
       estados: {
         web: "Late despacio; con movimiento reducido se queda quieto.",
-        app: "Late a 900 ms o quieto con «Reducir movimiento». Si la carga no llega, pasa a «sin conexión».",
+        app: "Late o queda quieto con «Reducir movimiento». Si la carga no llega, la pantalla cambia la silueta por su aviso.",
       },
       disposicion: {
         web: "Filtros en fila; bajo 640 px se apilan a lo ancho. El cajón con pestañas va a la derecha.",
@@ -65,7 +65,7 @@ export const SPECS_LOTE12: PieceSpecs = {
       },
       soloApp: {
         web: "No existe en la web: la fila de filtros no se desliza de lado.",
-        app: "La silueta de la hoja con su asa y el scroll lateral de los chips.",
+        app: "El anuncio de «Cargando» y el scroll lateral de los chips.",
       },
       soloWeb: {
         web: "Los anchos fijos de cada filtro y la `Card` con su borde.",

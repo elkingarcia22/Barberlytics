@@ -14,7 +14,7 @@ export const SPECS_LOTE10: PieceSpecs = {
       },
       estados: {
         web: "`pending`, `failed`, `success`, `neutral` e `info`. `pending` gira cada 1,5 s.",
-        app: "Los mismos cinco. Con «Reducir movimiento», `pending` queda quieto y el cambio es directo.",
+        app: "Los mismos cinco. `busy` pone el indicador del sistema. Con «Reducir movimiento», el cambio es directo.",
       },
       disposicion: {
         web: "Suelto en una fila o una cabecera; el ancho se acomoda con `layout=\"position\"`.",
@@ -26,11 +26,11 @@ export const SPECS_LOTE10: PieceSpecs = {
       },
       soloApp: {
         web: "No existe en la web: el cambio solo se ve, no se oye ni vibra.",
-        app: "El anuncio del cambio y, al llegar a `success` o `failed`, el háptico de resultado si la pantalla lo pide.",
+        app: "El anuncio del cambio. El háptico de resultado lo pone la pantalla.",
       },
       soloWeb: {
         web: "El resorte de `framer-motion` y el texto que entra deslizando 4 px.",
-        app: "No existe en la app: el resorte va con Reanimated dentro del `StatusBadge` nativo, con la prop `live`.",
+        app: "No existe en la app: es `StatusBadge` con la prop `live`, y el cambio es un fundido, sin resorte.",
       },
     },
     references: [

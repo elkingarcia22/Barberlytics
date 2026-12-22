@@ -204,3 +204,18 @@ export interface ScheduleResourceAction {
   icon?: React.ReactNode;
   onSelect: () => void;
 }
+
+/** El turno de una persona un día; sin `range`, no trabaja. */
+export interface ShiftDay {
+  date: Date;
+  range: ScheduleWorkingHours | null;
+  /** El turno de ese día se cambió aparte del horario fijo. */
+  overridden?: boolean;
+}
+
+export interface ShiftRow {
+  id: string;
+  name: string;
+  avatarUrl?: string | null;
+  days: readonly ShiftDay[];
+}

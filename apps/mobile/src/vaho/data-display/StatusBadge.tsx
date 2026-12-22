@@ -1,8 +1,10 @@
 import * as React from "react";
-import { Alert as NativeAlert, Pressable } from "react-native";
+import { AccessibilityInfo, Alert as NativeAlert, Platform, Pressable, View } from "react-native";
+import Animated, { FadeIn, useReducedMotion } from "react-native-reanimated";
 
 import type { IconName } from "@/icons/iconTypes";
 import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
+import { Spinner } from "~/vaho/primitives/Spinner";
 
 import { Badge, type BadgeVariant } from "./Badge";
 
@@ -43,24 +45,50 @@ const ICON_TONE: Partial<Record<BadgeVariant, "positive" | "negative" | "warning
   neutral: "muted",
 };
 
+const FADE_MS = 200;
+const BUSY_TONE = "textMuted" as const;
+
 export interface StatusBadgeProps<V extends string = StatusType> {
   status: V;
   vocabulary?: StatusVocabulary<V>;
   label?: string;
   hint?: string;
+  /** Sigue un proceso (un envío, una importación): el cambio entra con un fundido y se dice en voz alta. */
+  live?: boolean;
+  /** Con `live`: gira mientras está en marcha, en lugar del icono. */
+  busy?: boolean;
   className?: string;
 }
 
-export function StatusBadge<V extends string = StatusType>({ status, vocabulary, label, hint, className }: StatusBadgeProps<V>) {
+export function StatusBadge<V extends string = StatusType>({ status, vocabulary, label, hint, live = false, busy = false, className }: StatusBadgeProps<V>) {
   const source = (vocabulary ?? DEFAULT_VOCABULARY) as Readonly<Partial<Record<string, StatusStyle | BadgeVariant>>>;
   const entry = source[status] ?? DEFAULT_VOCABULARY.neutral;
   const style: StatusStyle = typeof entry === "string" ? { variant: entry } : entry;
   const text = label || style.label || status;
   const help = hint ?? style.hint;
-  const badge = (
-    <Badge variant={style.variant} className={className} icon={style.icon ? <ThemaIcon name={style.icon} size="xs" tone={ICON_TONE[style.variant] ?? "default"} /> : undefined}>
+  const reduced = useReducedMotion();
+  const spoken = React.useRef(text);
+  React.useEffect(() => {
+    if (!live || spoken.current === text) return;
+    spoken.current = text;
+    // Android lo lee por la región viva; iOS necesita que se lo digan.
+    if (Platform.OS === "ios") AccessibilityInfo.announceForAccessibility(text);
+  }, [live, text]);
+  const icon = busy ? <Spinner size="small" tone={BUSY_TONE} label={text} /> : style.icon ? <ThemaIcon name={style.icon} size="xs" tone={ICON_TONE[style.variant] ?? "default"} /> : undefined;
+  const chip = (
+    <Badge variant={style.variant} className={className} icon={icon}>
       {text}
     </Badge>
+  );
+  // La `key` vuelve a montar el chip en cada estado: así entra el fundido (y NativeWind repinta en web).
+  const badge = live ? (
+    <View accessibilityLiveRegion="polite" className="self-start">
+      <Animated.View key={status} entering={reduced ? undefined : FadeIn.duration(FADE_MS)}>
+        {chip}
+      </Animated.View>
+    </View>
+  ) : (
+    chip
   );
   if (!help) return badge;
   return (

@@ -7,8 +7,8 @@ import { useLocale, useT } from "@/i18n";
 import { calendarLocale } from "@/components/date/calendarLocale";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import type { ScheduleResourceAction, ScheduleWorkingHours } from "./scheduleTypes";
-import { formatClock, initialsOf, parseClock } from "./scheduleUtils";
+import type { ScheduleResourceAction, ShiftDay, ShiftRow } from "./scheduleTypes";
+import { formatClock, initialsOf, parseClock, weekHours } from "./scheduleUtils";
 
 /**
  * SHIFT WEEK GRID
@@ -20,20 +20,6 @@ import { formatClock, initialsOf, parseClock } from "./scheduleUtils";
  * borrar el turno, volver al horario fijo).
  */
 
-export interface ShiftDay {
-  date: Date;
-  range: ScheduleWorkingHours | null;
-  /** El turno de ese día se cambió aparte del horario fijo. */
-  overridden?: boolean;
-}
-
-export interface ShiftRow {
-  id: string;
-  name: string;
-  avatarUrl?: string | null;
-  days: readonly ShiftDay[];
-}
-
 export interface ShiftWeekGridProps {
   days: readonly Date[];
   rows: readonly ShiftRow[];
@@ -44,12 +30,6 @@ export interface ShiftWeekGridProps {
   rowActions?: (row: ShiftRow) => readonly ScheduleResourceAction[];
   locale?: Locale;
   className?: string;
-}
-
-/** Horas de la semana de una fila, con un decimal. */
-export function weekHours(row: Pick<ShiftRow, "days">): number {
-  const minutes = row.days.reduce((sum, day) => sum + (day.range ? Math.max(0, parseClock(day.range.end) - parseClock(day.range.start)) : 0), 0);
-  return Math.round((minutes / 60) * 10) / 10;
 }
 
 export function ShiftWeekGrid({ days, rows, today, shiftActions, rowActions, locale, className }: ShiftWeekGridProps) {

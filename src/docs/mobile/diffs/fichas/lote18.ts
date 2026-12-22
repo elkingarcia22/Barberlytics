@@ -105,7 +105,7 @@ export const SPECS_LOTE18: PieceSpecs = {
       },
       lector: {
         web: "`role=\"grid\"` con encabezados y cada día con su frase, pero las flechas no recorren la rejilla.",
-        app: "Cada día dice «Martes 15, 82 % ocupado, 12 citas» y «lleno» con palabra.",
+        app: "Cada día dice «martes, 15 de diciembre, 82 % ocupado, casi lleno, 12 citas». «Lleno» va con palabra.",
       },
       soloApp: {
         web: "No existen en la web: un toque salta directo a la vista Día.",
@@ -128,11 +128,11 @@ export const SPECS_LOTE18: PieceSpecs = {
     aspects: {
       medidas: {
         web: "Columnas de 176 px por defecto y 96 como mínimo, horas de 72 a la izquierda y franjas de 56 (40 o 72).",
-        app: "Un barbero por página en iPhone y de dos a cuatro en iPad. Horas en 56 pt, franjas de 56 y tarjetas con blanco de 44.",
+        app: "Una persona por página en el teléfono y de dos a cuatro en tableta. Horas en 60 pt, franjas de 56 y blanco de 44.",
       },
       tocar: {
         web: "Clic en un hueco agenda; arrastrar mueve o estira con el ratón; clic derecho abre el menú.",
-        app: "Deslizar de lado pasa de barbero. Mantener abre el menú contextual; mantener y mover arrastra con háptico por franja.",
+        app: "Deslizar de lado pasa de persona. Mantener y soltar abre las acciones; mantener y mover arrastra, con háptico cada 15 minutos.",
       },
       estados: {
         web: "Sin jornada, ahora, pasado, enlazadas, propuesta, tarde, filtrada, arrastrando y destino rechazado.",
@@ -148,11 +148,11 @@ export const SPECS_LOTE18: PieceSpecs = {
       },
       soloApp: {
         web: "No existen en la web: todas las columnas se ven a la vez y el menú sale con clic derecho.",
-        app: "Páginas por barbero, la tira de caras, el menú contextual con vista previa y los hápticos.",
+        app: "Páginas por persona, la tira de caras, «Mover» dentro de las acciones y los hápticos.",
       },
       soloWeb: {
         web: "Ensanchar columnas, flechas de scroll lateral, densidad a mano y mover a otra columna arrastrando.",
-        app: "No existen en la app: el ancho lo da la pantalla y otro barbero se elige desde el menú.",
+        app: "No existen en la app: el ancho lo da la pantalla, y ni la duración ni la persona se cambian arrastrando.",
       },
     },
     references: [
@@ -175,7 +175,7 @@ export const SPECS_LOTE18: PieceSpecs = {
       },
       estados: {
         web: "Con turno, libre, cambiado ese día, hoy, cierre o festivo y persona no editable.",
-        app: "Los mismos, más cargando y letra grande. El cierre va como aviso sobre la lista.",
+        app: "Los mismos, más cargando. Lo cambiado se escribe bajo las horas. El cierre va como aviso sobre la lista.",
       },
       disposicion: {
         web: "La semana entera en una tabla angosta, pensada para un cajón.",
@@ -183,7 +183,7 @@ export const SPECS_LOTE18: PieceSpecs = {
       },
       lector: {
         web: "Cada cuadro lleva la frase de `cellLabel`. El cierre solo está en el `title` del encabezado.",
-        app: "Cada fila dice «Emilio, sábado, de 9 a 6». El cierre del día se anuncia al cambiar de día.",
+        app: "Cada fila dice «Emilio Rojas, sábado, 19 de diciembre, 9:00 a. m. a 6:00 p. m.».",
       },
       soloApp: {
         web: "No existen en la web: la semana va completa y la foto es pequeña.",

@@ -1,5 +1,5 @@
 import { differenceInMinutes, isSameDay, startOfDay } from "date-fns";
-import type { ScheduleEvent, ScheduleResource, ScheduleWorkingHours } from "./scheduleTypes";
+import type { ScheduleEvent, ScheduleResource, ScheduleWorkingHours, ShiftRow } from "./scheduleTypes";
 
 /**
  * Las cuentas sin JSX de la agenda: minutos del día, franjas de trabajo,
@@ -216,4 +216,10 @@ export function initialsOf(name: string): string {
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase() ?? "")
     .join("");
+}
+
+/** Horas de la semana de una fila, con un decimal. */
+export function weekHours(row: Pick<ShiftRow, "days">): number {
+  const minutes = row.days.reduce((sum, day) => sum + (day.range ? Math.max(0, parseClock(day.range.end) - parseClock(day.range.start)) : 0), 0);
+  return Math.round((minutes / 60) * 10) / 10;
 }

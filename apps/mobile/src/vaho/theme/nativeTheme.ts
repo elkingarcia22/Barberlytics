@@ -66,6 +66,16 @@ export const COLOR_VARS = {
   aiBorder: "--color-ai-border",
   aiGradientStart: "--color-ai-gradient-start",
   aiGradientEnd: "--color-ai-gradient-end",
+  aiStop1: "--color-ai-stop-1",
+  aiStop2: "--color-ai-stop-2",
+  aiStop3: "--color-ai-stop-3",
+  aiStop4: "--color-ai-stop-4",
+  aiStop5: "--color-ai-stop-5",
+  aiInk: "--color-ai-ink",
+  brandGradientFrom: "--color-brand-gradient-from",
+  brandGradientVia: "--color-brand-gradient-via",
+  brandGradientTo: "--color-brand-gradient-to",
+  indigo: "--color-indigo",
 } as const;
 
 export type ColorName = keyof typeof COLOR_VARS;
@@ -91,6 +101,8 @@ export interface NativeTheme {
     standard: readonly [number, number, number, number];
     in: readonly [number, number, number, number];
   };
+  /** La agenda: cuánto color llevan sus tarjetas (0–1) y cuánta saturación su paleta. */
+  schedule: { pastel: number; chroma: number };
   /** Para NativeWind: `--nombre` → canales «r g b», así `bg-primary/10` funciona como en web. */
   nativewindVars: Readonly<Record<string, string>>;
 }
@@ -134,6 +146,7 @@ export function buildNativeTheme(options: NativeThemeOptions): NativeTheme {
       standard: bezierOf(vars, "--ease-standard"),
       in: bezierOf(vars, "--ease-in"),
     },
+    schedule: { pastel: Number.parseFloat(vars["--schedule-pastel-strength"] ?? "16") / 100, chroma: Number(vars["--schedule-chroma"] ?? "1") },
     nativewindVars,
   };
 }

@@ -129,7 +129,7 @@ export const CLASIFICACION = [
   ["row-context-menu", "nativa", "D", "M", "p", "Pulsación larga con vista previa: el menú contextual del sistema", ["context-menu"]],
   ["sortable", "transforma", "D", "M", "p", "Reordenar con pulsación larga y háptico al soltar", ["haptics"]],
   ["status-badge", "igual", "B", "S", "pr", "Mismo vocabulario de estado"],
-  ["status-badge-animated", "igual", "B", "S", "p", "La transición con Reanimated"],
+  ["status-badge-animated", "transforma", "B", "S", "p", "Se absorbe en `status-badge` con `live`: el cambio entra con un fundido y se anuncia", ["status-badge"]],
   ["table-config", "web", "—", "", "", "En móvil no hay columnas que configurar"],
   ["table-header-controls", "transforma", "D", "S", "p", "«Seleccionar» en la cabecera abre el modo selección de la lista", ["screen-header"]],
   ["table-shell", "transforma", "D", "M", "p", "Sección de lista con título y su estado vacío", ["list-item"]],
@@ -241,8 +241,8 @@ export const CLASIFICACION = [
   // ── scheduling ──────────────────────────────────────────────────────────────
   ["day-strip", "igual", "E", "M", "pr", "Ya pensada para el dedo"],
   ["month-occupancy-grid", "transforma", "E", "M", "p", "Mes compacto; tocar un día abre su detalle"],
-  ["resource-day-grid", "transforma", "E", "L", "p", "Un barbero por página, deslizar entre barberos con la tira de caras arriba; se entrega en dos: lectura (M) y arrastre con pulsación larga (M)"],
-  ["shift-week-compact", "transforma", "E", "M", "p", "Una persona por fila con la semana en scroll horizontal"],
+  ["resource-day-grid", "transforma", "E", "L", "p", "Un barbero por página, deslizar entre barberos con la tira de caras arriba. Mantener abre las acciones; mantener y mover cambia la hora"],
+  ["shift-week-compact", "transforma", "E", "M", "p", "Los días en tira arriba y una fila por persona con sus horas de ese día"],
   ["time-slot-groups", "igual", "E", "S", "pr", "Mismas franjas"],
   ["time-slot-picker", "igual", "E", "M", "pr", "Mismo selector de día y hora", ["day-strip", "time-slot-groups"]],
 
@@ -273,7 +273,7 @@ export const CLASIFICACION = [
   ["barberlytics-logo", "igual", "B", "S", "pr", "Mismo logo en SVG nativo"],
   ["border-beam", "transforma", "J", "S", "p", "Haz en SVG + Reanimated, con medida"],
   ["button", "igual", "B", "M", "pr", "Mismas variantes; blanco de 44 pt / 48 dp, estado pulsado y háptico ligero", ["haptics"]],
-  ["button-group", "igual", "B", "S", "p", "Mismo grupo"],
+  ["button-group", "web", "—", "", "", "En el teléfono no se juntan botones: para elegir, `segmented-control`; para actuar, uno a la vista y el resto en el menú"],
   ["calendar", "transforma", "E", "S", "pr", "Se absorbe: el mes lo dibuja el sistema dentro de `date-picker`", ["date-picker"]],
   ["card", "igual", "B", "S", "pr", "Misma superficie"],
   ["carousel", "transforma", "G", "M", "r", "Paginador horizontal del sistema con puntos"],
@@ -286,7 +286,7 @@ export const CLASIFICACION = [
   ["fluid-highlight", "web", "—", "", "p", "Sin hover en el teléfono, y los controles del sistema ya deslizan su indicador"],
   ["hover-card", "web", "—", "", "", "No hay hover"],
   ["input", "igual", "C", "M", "pr", "Mismo campo; tipo de teclado, autocompletar y «Siguiente» del teclado"],
-  ["input-group", "igual", "C", "S", "p", "Mismo campo con complementos"],
+  ["input-group", "transforma", "C", "S", "p", "Se absorbe en `input`: `prefix`, `suffix`, `leading` y `trailing`", ["input"]],
   ["kbd", "web", "—", "", "", "No hay atajos de teclado"],
   ["label", "igual", "C", "S", "pr", "Misma etiqueta"],
   ["magic-card", "web", "—", "", "", "Su efecto es al pasar el cursor"],
@@ -356,6 +356,7 @@ export const SOLO_MOVIL = [
  * @type {Readonly<Record<string, string>>}
  */
 export const WEB_COMPACTA = {
+  "button-group": "El mismo grupo; con el dedo cada botón se toca en 44 px",
   // nativas en la app: en la web, lo más cercano que da el navegador o una pieza de Vaho
   "event-calendar": "No se usa en el producto; en pantalla chica, la vista Agenda del calendario",
   "kanban": "Columnas con scroll lateral; mover con el menú de la tarjeta",
@@ -473,6 +474,8 @@ export const SIN_PIEZA_PROPIA = {
   sonner: { en: "thema-toaster" },
   "empty-state-action-button": { en: "button" },
   "selectable-card": { en: "card-selection" },
+  "status-badge-animated": { en: "status-badge" },
+  "input-group": { en: "input" },
   slider: { espera: "Ninguna pantalla lo usa" },
   "range-slider": { espera: "Ninguna pantalla lo usa" },
   // Fechas

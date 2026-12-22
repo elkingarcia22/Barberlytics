@@ -63,6 +63,13 @@ Ninguna en clase ni ola. Como `Gallery` no tiene usos en el producto, va al fina
   barbería.
 - El relleno de 48 a 375 px deja la descripción en una columna de unos 270.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- Las acciones se pasan con `onTakePhoto` y `onPickPhoto`. Sin ellas, `action` recibe otra.
+- Abrir la cámara o las fotos pide `expo-image-picker`, que llega con la ola I.
+
 ## Dudas abiertas
 
 - ¿Qué texto llevan los dos botones de la app? Depende de `camera-capture` (ola I).

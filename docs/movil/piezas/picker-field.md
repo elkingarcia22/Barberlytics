@@ -59,6 +59,13 @@ la lista debajo del campo deja dos opciones a la vista. Se abre `selection-scree
 Ninguna en clase, ola ni esfuerzo. Una precisión: la pantalla lleva buscador solo con más de 10 opciones
 (`needsSearch`), no siempre. Por debajo de 1024 px, la web abre la lista en hoja grande.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- Con `ref`, `open()` abre el campo: así se encadena con `next`.
+- `summary` pone un pie con lo elegido y «Listo» en la selección múltiple.
+
 ## Dudas abiertas
 
 - ¿Encadenar cliente → servicio → barbero con `next` al crear la cita? Ahorra toques, cambia el flujo.

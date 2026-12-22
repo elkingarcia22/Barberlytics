@@ -49,6 +49,13 @@ envío), el `StatusBadge` nativo suma `live`: transición y anuncio.
 La matriz dice «igual», ola B, S. Propongo «se absorbe en `status-badge`» con una prop `live`: tiene cero
 usos y dos chips con los mismos tonos ya confunden en la web.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- No hay pieza aparte: `StatusBadge` suma `live` (fundido y anuncio) y `busy` (el indicador del sistema).
+- El estado se remonta con `key`, así que no hay animación de salida.
+
 ## Dudas abiertas
 
 - ¿Se retira la pieza de la web? Cero usos y `framer-motion` solo para un chip.

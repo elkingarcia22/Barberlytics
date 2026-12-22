@@ -36,6 +36,14 @@
 
 Ninguna en clase (igual) ni esfuerzo (S); sigue en la ola B. Arreglo pendiente en la web: el `overflow-hidden` anula el área táctil de 44 px bajo 1024 px.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- El principal no lleva orbe: el degradado ya lo dice. El orbe va en los demás.
+- Generando conserva su color. Desactivado es gris con borde, sin atenuarse encima.
+- Al pulsar se atenúa en vez de encogerse, como el `Button` de la app.
+
 ## Dudas abiertas
 
 - ¿Se quita `overflow-hidden` en la web o se mueve el recorte de las franjas a una capa interna?

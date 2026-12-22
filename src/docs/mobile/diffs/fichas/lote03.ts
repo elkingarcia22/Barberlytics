@@ -58,11 +58,11 @@ export const SPECS_LOTE03: PieceSpecs = {
       },
       tocar: {
         web: "`onClick` con el puntero, o Intro y espacio. Encima brilla un poco más y al pulsar se encoge al 95 %.",
-        app: "`onPress` con el dedo; al pulsar se encoge como el `Button`. No vibra: el resultado avisa con su toast.",
+        app: "`onPress` con el dedo; al pulsar se atenúa. No vibra salvo que se pida con `haptic`: el resultado avisa con su toast.",
       },
       estados: {
         web: "Reposo, encima, foco, pulsado, cargando con giro y «Generando…», y desactivado sin degradado.",
-        app: "Reposo, pulsado, cargando con `loadingLabel` y desactivado. No hay encima ni foco de teclado.",
+        app: "Reposo, pulsado, generando con giro y `loadingLabel` a todo color, y desactivado en gris con borde.",
       },
       disposicion: {
         web: "Suelto en la cabecera o junto a la acción que mejora, con `helperText` debajo en cursiva.",
@@ -74,7 +74,7 @@ export const SPECS_LOTE03: PieceSpecs = {
       },
       soloApp: {
         web: "No existen en la web: no tiene `haptic` ni `fullWidth`, y el ancho se pinta con `className`.",
-        app: "`haptic` y `fullWidth`, heredados del `Button` de la app, y el orbe como imagen quieta.",
+        app: "`haptic`, `fullWidth` y `loadingLabel`, y el orbe como dibujo quieto en los de contorno.",
       },
       soloWeb: {
         web: "`type=\"submit\"` en formularios y, en los de contorno, el filo con el degradado que gira.",

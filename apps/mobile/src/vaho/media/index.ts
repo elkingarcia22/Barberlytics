@@ -4,3 +4,4 @@ export { ImageGrid, type ImageGridProps } from "./ImageGrid";
 export { MediaViewer, MediaViewerScreen } from "./MediaViewer";
 export { PreviewCard, type PreviewCardProps } from "./PreviewCard";
 export { openMedia, shareUrl, type MediaItem } from "./mediaStore";
+export { EmptyGalleryState, type EmptyGalleryStateProps } from "./EmptyGalleryState";

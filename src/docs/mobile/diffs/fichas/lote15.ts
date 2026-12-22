@@ -399,11 +399,11 @@ export const SPECS_LOTE15: PieceSpecs = {
     aspects: {
       medidas: {
         web: "Caja punteada de 300 px de alto y relleno de 48. Icono de 64, título de 18 y descripción de 14.",
-        app: "Sin caja y con relleno de 24 × 40. Icono en caja de 56, título de 20 y descripción de 17.",
+        app: "Sin caja. Ilustración de vidrio de 64, título de 20 y descripción de 17.",
       },
       tocar: {
         web: "Solo se toca la acción, con clic.",
-        app: "La acción es un `Button` de 44 pt. Tocar el resto no hace nada.",
+        app: "Uno o dos `Button` de 44 pt. Tocar el resto no hace nada.",
       },
       estados: {
         web: "Vacío y nada más.",
@@ -419,7 +419,7 @@ export const SPECS_LOTE15: PieceSpecs = {
       },
       soloApp: {
         web: "No existe en la web: la acción es una sola y no abre la cámara.",
-        app: "«Tomar foto» y «Elegir de la galería», porque las fotos están en el teléfono.",
+        app: "«Tomar una foto» y «Elegir de tus fotos», porque las fotos están en el teléfono.",
       },
       soloWeb: {
         web: "El borde punteado, que sugiere soltar archivos encima.",

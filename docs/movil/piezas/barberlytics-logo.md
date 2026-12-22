@@ -41,6 +41,12 @@ La matriz acierta: es la misma pieza en `react-native-svg`. Cambia dónde aparec
 Ninguna en clase ni ola. Añado una regla de uso: en la app, el logo no va en la cabecera de las
 pantallas.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- Los trazos son los de la web (`barberlyticsLogoPaths.ts`). `title=""` lo oculta al lector.
+
 ## Dudas abiertas
 
 - ¿Qué alto lleva el logo en el login de la app? No lo vi en ninguna guía; lo decide la pantalla.

@@ -21,6 +21,10 @@ export interface SelectionRequest {
   search?: boolean;
   /** Una línea sobre la lista: qué se elige y para qué. */
   description?: string;
+  /** En la múltiple, el pie con lo que va sumando lo elegido: «2 servicios», «$ 45.000». */
+  summary?: (value: readonly string[]) => { label: string; value?: string } | null;
+  /** En la simple, lo que sigue después de elegir y volver: abrir el campo siguiente. */
+  next?: () => void;
   /** La última fila: lo que se hace si no está en la lista («Crear cliente nuevo»). */
   footerAction?: { label: string; icon?: IconName; onPress: () => void };
 }

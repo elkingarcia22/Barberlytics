@@ -1,9 +1,10 @@
 import * as React from "react";
-import { Platform, TextInput, View, type TextInputProps } from "react-native";
+import { Platform, Pressable, TextInput, View, type TextInputProps } from "react-native";
 
 import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
 import { hitSlopFor, TOUCH_TARGET, VahoPressable } from "~/vaho/primitives/VahoPressable";
 import { useVahoTheme } from "~/vaho/theme";
+import { Text } from "~/vaho/typography";
 import { cn } from "~/vaho/utils";
 import { useField } from "./Field";
 import { useFormFocus, type EnterKeyHint } from "./FormFocusScope";
@@ -31,6 +32,12 @@ export interface InputProps
   secure?: boolean;
   /** Un icono al principio (la lupa de un buscador). */
   leading?: React.ReactNode;
+  /** Texto fijo antes de lo escrito: «$», «+57». */
+  prefix?: string;
+  /** Texto fijo al final: «min», «%». */
+  suffix?: string;
+  /** Un botón propio al final (buscar, pegar). Mide 44 al tocarlo. */
+  trailing?: React.ReactNode;
   className?: string;
 }
 
@@ -45,6 +52,12 @@ const MODE_DEFAULTS: Record<InputMode, Pick<TextInputProps, "autoCapitalize" | "
   url: { autoCapitalize: "none", autoCorrect: false, autoComplete: "url" },
 };
 
+/** «Duración, en min»: la unidad se dice con el nombre porque el texto fijo no se lee. */
+function spokenName(label: string | undefined, prefix: string | undefined, suffix: string | undefined): string | undefined {
+  const unit = suffix ?? prefix;
+  return label && unit ? `${label}, en ${unit}` : label;
+}
+
 export const Input = React.forwardRef<TextInputRef, InputProps>(function Input(
   {
     disabled: disabledProp,
@@ -55,6 +68,9 @@ export const Input = React.forwardRef<TextInputRef, InputProps>(function Input(
     clearable = false,
     secure = false,
     leading,
+    prefix,
+    suffix,
+    trailing,
     className,
     value,
     defaultValue,
@@ -115,7 +131,13 @@ export const Input = React.forwardRef<TextInputRef, InputProps>(function Input(
         className,
       )}
     >
-      {leading ? <View className="shrink-0">{leading}</View> : null}
+      {leading || prefix ? (
+        // Tocar el icono o el «$» también enfoca; el lector ya tiene el campo con su nombre.
+        <Pressable accessible={false} importantForAccessibility="no-hide-descendants" aria-hidden tabIndex={-1} disabled={disabled || readOnly} onPress={() => inputRef.current?.focus()} className="shrink-0 flex-row items-center gap-2 self-stretch">
+          {leading}
+          {prefix ? <Text tone="muted">{prefix}</Text> : null}
+        </Pressable>
+      ) : null}
       <TextInput
         ref={inputRef}
         {...MODE_DEFAULTS[inputMode]}
@@ -143,7 +165,7 @@ export const Input = React.forwardRef<TextInputRef, InputProps>(function Input(
         placeholderTextColor={theme.colors.textMuted}
         selectionColor={theme.colors.primary}
         cursorColor={theme.colors.primary}
-        accessibilityLabel={accessibilityLabel ?? field?.label}
+        accessibilityLabel={accessibilityLabel ?? spokenName(field?.label, prefix, suffix)}
         accessibilityHint={accessibilityHint ?? field?.hint}
         accessibilityState={{ disabled }}
         aria-invalid={invalid}
@@ -153,6 +175,11 @@ export const Input = React.forwardRef<TextInputRef, InputProps>(function Input(
         style={{ flex: 1, minWidth: 0, outlineWidth: 0, paddingVertical: Platform.OS === "android" ? 0 : 10, minHeight: TOUCH_TARGET - 2 }}
         className="font-body outline-none text-[17px] text-text-primary"
       />
+      {suffix ? (
+        <Text tone="muted" aria-hidden importantForAccessibility="no">
+          {suffix}
+        </Text>
+      ) : null}
       {showClear ? (
         <VahoPressable onPress={clear} visualSize={{ height: 24 }} hitSlop={hitSlopFor(24)} accessibilityRole="button" accessibilityLabel="Borrar">
           <ThemaIcon name="close" size="sm" tone="muted" />
@@ -168,6 +195,7 @@ export const Input = React.forwardRef<TextInputRef, InputProps>(function Input(
           <ThemaIcon name={hidden ? "eyeOn" : "eyeOff"} size="sm" tone="muted" />
         </VahoPressable>
       ) : null}
+      {trailing}
     </View>
   );
 });

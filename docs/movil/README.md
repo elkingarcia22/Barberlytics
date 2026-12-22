@@ -5,19 +5,19 @@ Matriz: `docs/movil/MATRIZ.md` (`npm run movil:matriz`) · App: `apps/mobile`.
 
 ## Balance del 22 dic 2026: qué falta para desarrollar pantallas
 
-De las 223 piezas que van a la app (207 del catálogo y 16 solo de móvil), **143 están hechas**, todas en
-`beta`; **32 no necesitan pieza propia** (otra hace su papel o nadie las usa; la lista está en la matriz) y
-**48 están por hacer**: H 12 · I 14 · J 10, y lo que queda de B 7, C 2 y E 3. Las 262 fichas tienen su investigación. Las pestañas de la app todavía dicen «Pantalla en
+De las 222 piezas que van a la app (206 del catálogo y 16 solo de móvil), **152 están hechas**, todas en
+`beta`; **34 no necesitan pieza propia** (otra hace su papel o nadie las usa; la lista está en la matriz) y
+**36 están por hacer**: H 12 · I 14 · J 10. Las olas A a G están completas. Las 262 fichas tienen su investigación. Las pestañas de la app todavía dicen «Pantalla en
 camino»: no hay ninguna pantalla de producto.
 
 | # | Bloque | Por qué va aquí | Termina cuando |
 |---|---|---|---|
 | 1 | **Red de seguridad** (empezada el 22 dic) | La app no tenía ninguna prueba. Así llegó a `main` un `SwipeRow` cuyo deslizar completo no hacía nada. Ya hay 46 pruebas, cada una en iOS y Android, y 4 del gesto con el dedo. Todo en local: no hay CI, porque gastaba el cupo de GitHub | Cubiertos también `PhoneInput`, `InputOtp`, los filtros, la búsqueda, `Rating` y `Sortable` (22 dic). Falta mirar en un teléfono lo que las pruebas no ven |
 | 2 | **Teléfono de verdad** | Nada se ha probado en iOS ni en Android. Hojas, teclado, menús y lector solo están compilados | La lista de «Lo que necesita un teléfono» de `DECISIONES.md`, recorrida en un iPhone y un Android |
-| 3 | **Cerrar A–D** | Faltan siluetas de carga por pantalla, `glass-icon`, el logo, el botón de IA y `picker-field`; `input-group`; `AvatarGroup`; carga y error en `SelectionScreen`; «Cambios sin guardar» en las hojas | Las piezas de A–D en `stable`. Las absorbidas ya están marcadas (22 dic) |
+| 3 | **Cerrar A–D** | Las piezas están todas (22 dic). Faltan retoques: `AvatarGroup`; carga y error en `SelectionScreen`; «Cambios sin guardar» en las hojas | Las piezas de A–D en `stable`. Las absorbidas ya están marcadas (22 dic) |
 | 4 | **Datos y sesión** | La app no tiene cliente de API, caché, inicio de sesión ni inglés (`i18n` fijo en español) | Una lista real que carga, falla, reintenta y se actualiza con la sesión de cada rol |
 | 5 | **Pantalla piloto** | El plan la pide después de la ola D y no se ha hecho. Clientes es la que menos depende de lo que falta | Clientes con datos, en los cinco roles, revisada en el teléfono |
-| 6 | **Olas E, F y G** | De E están hechas las fechas, las horas y los periodos (22 dic); faltan las tres rejillas de agenda. F está completa (22 dic). G está completa (22 dic) | «Mi día» del barbero: agenda, cita y cobro |
+| 6 | **Olas E, F y G** | Las tres están completas (22 dic) | «Mi día» del barbero: agenda, cita y cobro |
 | 7 | **H, I y J** | Chat, avisos del sistema y atmósfera no frenan la primera versión | Después de la primera versión |
 
 **En la web por debajo de 1024 px**, lo que más frena: en tableta no se mueve una cita con el dedo
@@ -165,7 +165,7 @@ Investigación en `docs/movil/olas/ola-c.md`; decisiones en `DECISIONES.md` («O
 | `NumberField`, `PhoneInput` (países compartidos con la web) e `InputOtp` (autocompletar del SMS) | ✅ |
 | `ToggleGroup`, `Toggle`, `CardSelection`, `Rating`, `ColorPicker`, `FormSection`, `Stepper`, `FormSheet` | ✅ |
 | La prueba de la ola: «Crear cliente» en `/piezas/crear-cliente` | ✅ en la web; ⏳ en el teléfono |
-| `picker-field` | ⏳ ya puede hacerse: `panel-field` está listo (22 dic) |
+| `picker-field` | ✅ (22 dic) |
 | `slider` y `range-slider` | Sin uso en el producto: se hacen cuando una pantalla los pida |
 | Menú de iOS del `Select` y selector de color del sistema | ⏳ compilan; probar en el teléfono |
 

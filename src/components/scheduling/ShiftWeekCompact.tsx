@@ -3,7 +3,7 @@ import { useLocale } from "@/i18n";
 import { calendarLocale } from "@/components/date/calendarLocale";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
-import type { ShiftDay, ShiftRow } from "./ShiftWeekGrid";
+import type { ShiftDay, ShiftRow } from "./scheduleTypes";
 import { initialsOf } from "./scheduleUtils";
 
 export interface ShiftWeekCompactProps {

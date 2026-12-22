@@ -47,6 +47,12 @@ foco que subir; el grupo pegado y su separador quedan solo en la web.
   vecino. Visto en el código (`globals.css`), no probado en un teléfono.
 - `role="group"` sin nombre: nada obliga a darle `aria-label`.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- No se construye. La matriz pasa a «solo web».
+
 ## Dudas abiertas
 
 - Los 8 pt entre dos botones sueltos son de Vaho; no los vi en Apple (Material dice 12 dp).

@@ -53,6 +53,12 @@ Las mismas tres siluetas, con la forma de la pantalla del teléfono, no la de es
 Ninguna en clase ni ola. Un arreglo en la web: bajo 640 px, `SkeletonFilterRow` apila barras a lo ancho.
 Debe pintar la misma fila de chips que la app, porque los filtros reales en el teléfono van así.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- Son `SkeletonAttentionCenter`, `SkeletonFilterRow` y `SkeletonTabbedDrawer`. `LoadingRegion` dice «Cargando» una vez y sirve para las siluetas propias.
+
 ## Dudas abiertas
 
 - El alto de las pestañas de la hoja depende de `segmented-control` nativo; no lo medí.

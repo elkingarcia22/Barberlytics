@@ -1,6 +1,7 @@
 import { router, Stack } from "expo-router";
 import * as React from "react";
 import { SectionList, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { EmptyState } from "~/vaho/feedback";
 import { Input } from "~/vaho/forms/Input";
@@ -20,7 +21,7 @@ import { needsSearch, type SelectOption } from "./selectTypes";
  * solo vuelve, así el gesto de atrás también guarda (como Ajustes de iOS).
  */
 export function SelectionScreen({ request }: { request: SelectionRequest }) {
-  const { title, mode, options, onChange, searchPlaceholder = "Buscar", emptyMessage = "No hay coincidencias", description, footerAction } = request;
+  const { title, mode, options, onChange, searchPlaceholder = "Buscar", emptyMessage = "No hay coincidencias", description, footerAction, summary, next: openNext } = request;
   const [value, setValue] = React.useState<readonly string[]>(() =>
     request.value === null ? [] : typeof request.value === "string" ? [request.value] : request.value,
   );
@@ -48,12 +49,16 @@ export function SelectionScreen({ request }: { request: SelectionRequest }) {
     if (mode === "single") {
       onChange(option.value);
       router.back();
+      openNext?.();
       return;
     }
     const next = value.includes(option.value) ? value.filter((v) => v !== option.value) : [...value, option.value];
     setValue(next);
     onChange(next);
   };
+
+  const insets = useSafeAreaInsets();
+  const total = mode === "multiple" ? summary?.(value) : null;
 
   return (
     <View className="flex-1 bg-background">
@@ -138,6 +143,21 @@ export function SelectionScreen({ request }: { request: SelectionRequest }) {
         ListEmptyComponent={<EmptyState icon="search" title={emptyMessage} description={query ? `Nada con «${query}».` : undefined} />}
         contentContainerStyle={{ paddingBottom: 32 }}
       />
+      {total ? (
+        <View style={{ paddingBottom: Math.max(insets.bottom, 12) }} className="flex-row items-center gap-3 border-t border-border/60 bg-surface px-4 pt-3">
+          <View className="flex-1" accessible accessibilityLiveRegion="polite">
+            <Text size="xs" tone="muted">
+              {total.label}
+            </Text>
+            {total.value ? (
+              <Text weight="semibold" tabular>
+                {total.value}
+              </Text>
+            ) : null}
+          </View>
+          <Button onPress={() => router.back()}>Listo</Button>
+        </View>
+      ) : null}
     </View>
   );
 }

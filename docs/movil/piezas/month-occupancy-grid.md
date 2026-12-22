@@ -50,6 +50,13 @@ Ninguna en clase. Pido que la web chica también use la franja: hoy salta a la v
 - La marca de «día pesado» va fuera del botón con su propio tooltip; con el dedo no se puede leer.
 - «Lleno» solo se ve en naranja; el lector no lo dice.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- La celda muestra el porcentaje en tono de aviso desde el 80 %. De 80 a 99 se lee «casi lleno» y con 100, «lleno».
+- Deslizar pide `onStep`; las flechas las pone `PeriodStepper`.
+
 ## Dudas abiertas
 
 - ¿Se acepta el toque en dos pasos (elegir y luego «Ver el día»)? Viene de la ola E, sin respuesta.

@@ -123,11 +123,11 @@ export const SPECS_LOTE22: PieceSpecs = {
     aspects: {
       medidas: {
         web: "Caja de 32 px y `rounded-lg`; sus botones miden 24 (`xs`, `icon-xs`) o 32 (`icon-sm`). Con dedo crecen a 44 con `::after`.",
-        app: "No hay caja aparte: es `Input` de 44 pt (48 dp), con el icono inicial y los botones del final tocables en 44.",
+        app: "No hay caja aparte: es `Input` de 44 pt (48 dp), con el icono o `prefix` al inicio y `suffix` o un botón al final.",
       },
       tocar: {
         web: "Clic en un complemento enfoca el campo; clic en un botón hace su acción sin enfocar.",
-        app: "Tocar el icono inicial enfoca el campo. Borrar y ver la contraseña son botones con su propio toque.",
+        app: "Tocar el icono o el texto inicial enfoca el campo. Borrar, ver la contraseña y `trailing` son botones con su propio toque.",
       },
       estados: {
         web: "Reposo, foco del conjunto con anillo, con error y desactivado, tomados del control de dentro.",
@@ -139,11 +139,11 @@ export const SPECS_LOTE22: PieceSpecs = {
       },
       lector: {
         web: "`role=\"group\"` en la caja y en cada complemento, sin nombre propio.",
-        app: "El campo tiene su nombre y cada botón el suyo: «Borrar», «Mostrar contraseña». No hay grupo que anunciar.",
+        app: "La unidad se dice con el nombre: «Duración, en min». Cada botón tiene el suyo. No hay grupo que anunciar.",
       },
       soloApp: {
         web: "No existe en la web: `secure` y `clearable` hay que armarlos con complementos.",
-        app: "`secure` y `clearable` en la propia pieza, sin componer nada.",
+        app: "`secure`, `clearable`, `prefix`, `suffix` y `trailing` en la propia pieza, sin componer nada.",
       },
       soloWeb: {
         web: "Complementos `block-start` y `block-end`, `InputGroupTextarea` y el `Kbd` como complemento.",

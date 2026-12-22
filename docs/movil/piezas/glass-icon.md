@@ -46,6 +46,14 @@ La matriz acierta: es la misma pieza, en `react-native-svg`.
 Ninguna en clase ni ola. Un ajuste: el `EmptyState` nativo debería usar GlassIcon y no un `ThemaIcon` en
 caja, para que el vacío se vea igual en los dos lados.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- La mancha de atrás es un degradado radial, no un desenfoque: no hace falta otra versión para «Reducir transparencia» ni una imagen para Android.
+- La web y la app leen los mismos números y tonos (`src/icons/glass.ts`).
+- `EmptyState` ya la usa, como en la web.
+
 ## Dudas abiertas
 
 - El coste de `feGaussianBlur` en Android de gama baja no está medido. Lo dice la ola B; sin medir, no

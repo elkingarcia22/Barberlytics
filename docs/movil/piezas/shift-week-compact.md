@@ -50,6 +50,13 @@ idea que la agenda y deja filas de 56.
 - El cierre o festivo solo se cuenta en el `title` del encabezado; con el dedo no se lee.
 - Sin turno se pinta «—»; el lector sí oye la frase, pero se ve vacío.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- Acciones de casilla (`shiftActions`) no: tocar la fila abre el turno con `onSelect`.
+- Al pasar de semana, si el día que se miraba no está, abre en el primero.
+
 ## Dudas abiertas
 
 - ¿El dueño echa de menos ver la semana entera? Si sí, un resumen por persona («5 días, 40 h»).

@@ -1,24 +1,26 @@
 import * as React from "react";
 import { View } from "react-native";
 
-import type { IconName } from "@/icons/iconTypes";
-import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
+import type { GlassTone, IconName } from "@/icons/iconTypes";
+import { GlassIcon } from "~/vaho/icons/GlassIcon";
 import { Heading, Text } from "~/vaho/typography";
 
 /** EmptyState: qué falta y qué hacer. Una acción como mucho; centrado en el hueco que deja la lista. */
 export interface EmptyStateProps {
+  /** Se pinta en vidrio sobre el título, como en la web. */
   icon?: IconName;
+  iconTone?: GlassTone;
   title: string;
   description?: string;
   action?: React.ReactNode;
 }
 
-export function EmptyState({ icon, title, description, action }: EmptyStateProps) {
+export function EmptyState({ icon, iconTone = "brand", title, description, action }: EmptyStateProps) {
   return (
     <View className="items-center gap-3 px-6 py-10">
       {icon ? (
-        <View className="mb-1 h-14 w-14 items-center justify-center rounded-2xl border border-border/60 bg-card">
-          <ThemaIcon name={icon} size="md" tone="muted" />
+        <View className="mb-1">
+          <GlassIcon name={icon} tone={iconTone} size={64} />
         </View>
       ) : null}
       <Heading level={4} className="text-center">

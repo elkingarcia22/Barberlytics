@@ -46,6 +46,12 @@ en la app, sino props de `Input`.
 - Los dos `role="group"` (caja y complemento) no llevan nombre; el lector anuncia «grupo» sin decir cuál.
 - Botones de 24 px vecinos: el `::after` de 44 de uno pisa el del otro.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- No hay pieza aparte: `Input` suma `prefix`, `suffix` y `trailing`.
+
 ## Dudas abiertas
 
 - ¿Prefijo y sufijo de texto como props (`prefix`, `suffix`) de `Input` en la app? La ola C los nombra y

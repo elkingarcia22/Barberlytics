@@ -58,6 +58,18 @@ Ninguna. Confirmo partirla en dos entregas de esfuerzo M.
   tableta, la única vía es «Reagendar».
 - El menú de clic derecho (`eventActions`) no tiene equivalente táctil en la web.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- Las dos entregas van juntas: lectura y arrastre.
+- Un solo gesto: mantener y soltar abre las acciones, y mantener y mover arrastra. El menú del sistema en iOS no deja las dos cosas, así que sale la hoja de acciones.
+- Arrastrar solo cambia la hora, de 15 en 15 minutos. A otra persona se pasa desde «Mover», en las acciones, donde también están 15 minutos antes o después.
+- La columna de horas mide 60 pt: a 56, «12 p. m.» tocaba el borde.
+- La línea de «ahora» va detrás de las citas para no tachar su hora. El punto se ve siempre.
+- El siguiente paso de una cita («Cobrar») va en las acciones y no dentro de la tarjeta: un botón dentro de otro no se alcanza con el lector.
+- No se desplaza sola al arrastrar hasta el borde. Para una hora que no se ve, se reagenda.
+
 ## Dudas abiertas
 
 - La columna de horas a 56 pt es una propuesta mía; la ola E solo dice que se estrecha en iPhone SE.

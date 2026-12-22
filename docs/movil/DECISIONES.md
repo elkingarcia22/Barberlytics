@@ -277,3 +277,17 @@ Ninguna frena el trabajo de hoy: cada una tiene una opción por defecto en su in
 - **El pie deja 12 pt abajo** en los teléfonos sin barra de inicio. Antes el botón tocaba el borde.
 - **Necesita un teléfono:** pellizcar y bajar la foto en el visor, el estirón de la portada, cerrar un modal
   deslizando con cambios, la barra que reemplaza las pestañas y el botón flotante en Android.
+
+## Lo suelto de B, C y E (22 dic 2026)
+
+- **Tres piezas no se construyen aparte.** `status-badge-animated` es `StatusBadge` con `live`; `input-group` es
+  `Input` con `prefix`, `suffix` y `trailing`; `button-group` se queda en la web.
+- **La agenda usa un solo gesto largo.** Mantener y soltar abre las acciones; mantener y mover cambia la hora. El menú
+  contextual del sistema en iOS no deja convivir las dos cosas.
+- **Arrastrar cambia la hora y nada más.** De lado se pasa de persona, así que cambiarla va en «Mover», dentro de las
+  acciones. Estirar la cita para que dure más queda en la web.
+- **Los colores de la agenda se comparten con números** (`components/scheduling/scheduleColors.ts`), porque la app no
+  lee `schedule.css`. Una prueba vigila que sean los mismos.
+- **El vacío lleva la ilustración de vidrio**, como en la web. Antes la app ponía el icono en una caja gris.
+- **Necesita un teléfono:** arrastrar una cita dentro de la agenda que se desplaza, pasar de persona sin mover una
+  cita, el fundido del estado con VoiceOver y el degradado del botón de IA en un Android sencillo.

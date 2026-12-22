@@ -27,7 +27,7 @@ export const SPECS_LOTE07: PieceSpecs = {
       },
       estados: {
         web: "Sin elegir, elegido, abierto con el filo de marca, bloqueado con su porqué y sin resultados al buscar.",
-        app: "Sin elegir, elegido, bloqueado y desactivado. No hay «abierto»: lo abierto es otra pantalla, con su propio vacío.",
+        app: "Sin elegir, elegido y bloqueado con su motivo. No hay «abierto»: lo abierto es otra pantalla, con su propio vacío.",
       },
       disposicion: {
         web: "Los campos apilados en el panel y la lista abierta en su sitio, uno a la vez. Bajo 1024 px, en hoja grande.",
@@ -39,7 +39,7 @@ export const SPECS_LOTE07: PieceSpecs = {
       },
       soloApp: {
         web: "No existe en la web: después de elegir, el foco sigue en el mismo panel y no se encadena.",
-        app: "`next` abre el campo siguiente, el háptico al marcar y volver con el gesto, que en la múltiple guarda.",
+        app: "`next` abre el campo siguiente, el háptico al marcar, y volver con el gesto guarda en la múltiple.",
       },
       soloWeb: {
         web: "La lista abierta debajo del campo y `children` para abrir un calendario o unas notas en su sitio.",

@@ -57,6 +57,8 @@ export interface RowActionsMenuProps {
  */
 export function RowActionsMenu({ actions, rowLabel, onOpenChange, className }: RowActionsMenuProps) {
   const compact = useCompactViewport()
+  /* Los hooks van antes de cualquier `return`: si la fila pasa de una acción a dos, React no cambia de orden. */
+  const t = useT()
   if (actions.length === 0) return null
 
   /* Con una sola acción no hay nada que elegir: se pinta ella, sin menú de por medio.
@@ -86,7 +88,6 @@ export function RowActionsMenu({ actions, rowLabel, onOpenChange, className }: R
     )
   }
 
-  const t = useT()
   const triggerLabel = rowLabel ? `Acciones de ${rowLabel}` : "Acciones de la fila"
 
   /* En pantalla chica, la hoja de acciones de abajo, como en la app (ola D): filas de 48 px al

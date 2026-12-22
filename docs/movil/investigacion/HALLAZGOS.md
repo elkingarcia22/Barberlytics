@@ -165,3 +165,13 @@ Lo que cada lote propone cambiar en la matriz y lo que queda por decidir. El det
 - `section-header`: la nota «igual» debe decir que `actions` (varias) pasa a `action` (una) en la app.
 - Fallos de la web: la ✕ de `Tag` mide 12 px sin `data-slot` ni rol, sin anillo de foco, y el foco se pierde al quitar; dice «Eliminar {label}» (la app dice «Quitar», que es lo correcto). `PageHeader` corta la descripción a una línea bajo 1024 px y el tooltip no abre con el dedo (la ola A pidió dos líneas). `SectionHeader` no baja las acciones a 375 px y su `h3` fijo rompe el orden de encabezados en los cajones.
 - Fallos de la app: `IconTile` guarda el fallo de la foto en un booleano que no se reinicia al cambiar `src` (en una lista reciclada la fila se queda sin foto); iconos de 16 y 24 frente a 18 y 28 en la web.
+
+## lote20 (piezas solo de móvil y base)
+- `swipe-row` (`WEB_COMPACTA`): falso; la web no desliza. Nota: «No existe: el «⋮» de la fila abre la hoja de acciones».
+- `alert-dialog` (`WEB_COMPACTA`): «El diálogo centrado de hoy, con los botones apilados», como `confirm-dialog`.
+- `activity-dropdown`: depende de `collapsible`, no de `accordion`.
+- `avatar`: a la nativa le faltan `decorative` y el grupo solapado (`AvatarGroup` se usa en `createTime.tsx`, `AgendaLanes.tsx` y `LevelsPage.tsx`); `AvatarBadge` no se porta.
+- `badge`: el radio no coincide (6 px en la web, píldora en la app). `alert`: los tonos se llaman distinto (`success`/`destructive` frente a `positive`/`negative`).
+- **Arreglado (2026-12-22):** `RowActionsMenu.tsx` llamaba a `useT()` después de dos `return`; al pasar una fila de una acción a dos, React rompía por el orden de los hooks.
+- Fallos de la web: disparador de Accordion ~40 px; `SelectItem` 36; Badge con `h-5` fijo que corta el texto al agrandar la letra. `Alert` siempre con `role="alert"` (anuncia como nuevo lo que ya estaba) y la acción no baja bajo 640 px. `AvatarImage` no exige `alt`. En pantalla chica el título de `PageHeader` desaparece al bajar y nadie lo recoge.
+- Fallos de la app: `SelectionScreen` solo enfoca la búsqueda con `searchable` y no tiene carga, error ni sin conexión; `SwipeRow` no cierra la fila abierta anterior; `Avatar` usa `Image` de RN, no `expo-image`; en la vista web de Expo `confirm()` cae en `window.confirm` («Aceptar»).

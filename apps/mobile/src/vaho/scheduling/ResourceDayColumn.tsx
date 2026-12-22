@@ -187,29 +187,38 @@ function EventItem({ layout, height, dayStart, dayEnd, resources, slotHeight, st
   const shown = drop ? { ...event, start: drop.start, end: drop.end } : event;
   const top = drop ? ((minutesOfDay(drop.start) - dayStart) / (dayEnd - dayStart)) * height : (layout.top / 100) * height;
   const cardHeight = (layout.height / 100) * height;
+  const card = (
+    <ScheduleEventCard event={shown} height={cardHeight - 2} dragging={delta !== null ? { invalid: drop ? (validateDrop?.(event, drop) ?? null) : null } : undefined} />
+  );
   return (
     <GestureDetector gesture={pan}>
       <View
         style={{ position: "absolute", top: top + 1, height: cardHeight - 2, left: `${(column / columns) * 100}%`, width: `${100 / columns}%`, zIndex: delta !== null ? 30 : event.ghost ? 20 : block ? 5 : 10 }}
         className="px-1"
       >
-        <VahoPressable
-          disabled={!onEventPress && !items.length}
-          onPress={() => onEventPress?.(event)}
-          // Con pulsación larga propia, soltar tras mantener no cuenta como un toque.
-          onLongPress={() => undefined}
-          delayLongPress={LONG_PRESS_MS}
-          hitSlop={hitSlopFor(cardHeight, slotHeight)}
-          accessibilityRole="button"
-          accessibilityLabel={spokenEvent(shown)}
-          accessibilityHint={movable ? "Mantén pulsada para moverla o ver sus acciones" : items.length ? "Mantén pulsada para ver sus acciones" : undefined}
-          accessibilityActions={items.length ? [{ name: "menu", label: "Más acciones" }] : undefined}
-          onAccessibilityAction={() => openMenu(items, event.title)}
-          pressedClassName="active:opacity-80"
-          className="flex-1"
-        >
-          <ScheduleEventCard event={shown} height={cardHeight - 2} dragging={delta !== null ? { invalid: drop ? (validateDrop?.(event, drop) ?? null) : null } : undefined} />
-        </VahoPressable>
+        {/* Sin nada que hacer, la cita se lee y ya: deshabilitada se vería apagada. */}
+        {!onEventPress && !items.length ? (
+          <View className="flex-1" accessible accessibilityLabel={spokenEvent(shown)}>
+            {card}
+          </View>
+        ) : (
+          <VahoPressable
+            onPress={() => onEventPress?.(event)}
+            // Con pulsación larga propia, soltar tras mantener no cuenta como un toque.
+            onLongPress={() => undefined}
+            delayLongPress={LONG_PRESS_MS}
+            hitSlop={hitSlopFor(cardHeight, slotHeight)}
+            accessibilityRole="button"
+            accessibilityLabel={spokenEvent(shown)}
+            accessibilityHint={movable ? "Mantén pulsada para moverla o ver sus acciones" : items.length ? "Mantén pulsada para ver sus acciones" : undefined}
+            accessibilityActions={items.length ? [{ name: "menu", label: "Más acciones" }] : undefined}
+            onAccessibilityAction={() => openMenu(items, event.title)}
+            pressedClassName="active:opacity-80"
+            className="flex-1"
+          >
+            {card}
+          </VahoPressable>
+        )}
       </View>
     </GestureDetector>
   );

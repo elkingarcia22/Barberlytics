@@ -12,7 +12,7 @@ import { VisionLens } from "../pages/dos/DosColorLens";
 import { AnatomyStage, CasesGrid, ExampleHero, Guidelines, HistoryList, InActionStage, PlaygroundCard, RecipeCard, RulesCompare, SizesRuler, StatesCycler, VariantsGallery } from "./EntryVisuals";
 import { DosChip, DosDocLayout, type DosGroup } from "../pages/dos/DosDocLayout";
 import { A11yChecklist, type A11yCheck } from "../pages/dos/contrastKit";
-import { DOC_GROUPS, type DocEntry, type DocExample, type DocVisualItem } from "../registry/types";
+import { DOC_GROUPS, type DocEntry, type DocVisualItem } from "../registry/types";
 import { findEntry, findGroup } from "../registry";
 import { groupProps } from "../registry/propGroups";
 import { GlowCard } from "../pages/dos/DosBits";
@@ -27,6 +27,8 @@ import { diffSectionFor, MOBILE_LOOK_CLASS, usePlatformView } from "../mobile/pl
 import { NativePiece } from "../mobile/NativePiece";
 import { NativePlayground } from "../mobile/NativePlayground";
 import { nativeDemoId } from "../mobile/nativePreview";
+import { nativeSections } from "../mobile/nativeSections";
+import { pendingExamples } from "./entryCases";
 import { needsFullWidth } from "../mobile/wideCompare";
 
 /**
@@ -103,17 +105,6 @@ function aiBrief(entry: DocEntry, description: string): string {
   return lines.join("\n");
 }
 
-/** Un ejemplo del registro pintado como caso: mismo lienzo y misma tarjeta que los bloques visuales. */
-function exampleAsCase(entryId: string, example: DocExample): DocVisualItem {
-  return { span: needsFullWidth(entryId, example.id) ? "full" : undefined, id: example.id, label: example.title, note: example.description, code: example.code, render: example.render };
-}
-
-const COVERED_IDS = {
-  variants: ["variants", "variantes", "types", "tipos"],
-  sizes: ["sizes", "tamanos", "size", "scale", "escala"],
-  states: ["states", "estados"],
-} as const;
-
 /** Cada lado pinta su propia copia: un `render` con estado no se comparte entre los dos. */
 function LivePiece({ render }: { render: () => React.ReactNode }) {
   return <>{render()}</>;
@@ -155,14 +146,9 @@ function useEntryGroups(entry: DocEntry): DosGroup[] {
   const groups: DosGroup[] = [];
 
   // Casos: los que trae la entrada; si no, los ejemplos que ningún bloque visual ya cuenta.
-  const covered = new Set<string>([
-    ...(visual?.variants ? COVERED_IDS.variants : []),
-    ...(visual?.sizes ? COVERED_IDS.sizes : []),
-    ...(visual?.states ? COVERED_IDS.states : []),
-  ]);
   // Sin controles, el primer ejemplo abre la ficha y no se repite abajo.
   const hero = playground ? undefined : examples[0];
-  const pending = examples.filter((example) => example !== hero && !covered.has(example.id)).map((example) => exampleAsCase(entry.id, example));
+  const pending = pendingExamples(entry);
   const cases = visual?.cases?.items ?? pending;
   const casesFromExamples = !visual?.cases;
 
@@ -186,10 +172,12 @@ function useEntryGroups(entry: DocEntry): DosGroup[] {
   const info = showcase ? undefined : mobileInfo(entry.id);
   // «Pruébalo» es la pieza de la app, no una copia de la web.
   const demo = info && nativeDemoId(entry.id);
+  // Tipos, Casos y Estados: las muestras de la app, en las mismas tarjetas.
+  const real: Readonly<Record<string, React.ReactNode>> = view === "movil" && demo ? { pruebalo: <NativePlayground id={demo} name={entry.name} />, ...nativeSections(demo) } : {};
   const looked = view === "movil" && info
     ? uso.map((section) =>
-        section.id === "pruebalo" && demo
-          ? { ...section, title: "Pruébalo", content: <NativePlayground id={demo} name={entry.name} /> }
+        real[section.id]
+          ? { ...section, title: section.id === "pruebalo" ? "Pruébalo" : section.title, content: real[section.id] }
           : { ...section, content: <div className={MOBILE_LOOK_CLASS}>{section.content}</div> }
       )
     : uso;

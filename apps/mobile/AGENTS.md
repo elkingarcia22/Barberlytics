@@ -62,5 +62,10 @@ las demos de `src/demos/` compiladas para la web con `npm run docs:export` (medi
 
 - **Córrelo al cambiar una pieza, su demo o un token, y sube la carpeta.** No se edita a mano.
 - Toda pieza construida tiene su demo en `src/demos/` (`demos.test.ts`) y sale compilada (`nativePreview.test.ts`, en la web).
+- **Tipos, Casos y Estados** también enseñan la pieza real: una escena por muestra en `src/demos/scenes/<familia>.tsx`,
+  con el mismo id que en la ficha web. Si en la app no existe, `{ skip: "por qué" }`; si solo existe aquí, lleva `label`.
+  `nativeScenes.test.ts` (en la web) falla si falta una y `scenes.test.tsx` las pinta todas. El índice
+  `src/docs/mobile/nativeScenes.json` lo escribe `npm run docs:export`: no se edita a mano.
+- `Animated.View` y `Skeleton` no toman tamaño ni relleno por clase: usa `width`/`height` o una `View` por dentro.
 - `src/embed/` une las dos: toma el tema de la doc y le dice cuánto mide la pieza. Fuera de la doc no hace nada.
 - Los iconos se piden uno a uno (`babel.config.js`): importar la librería entera sumaba 7 MB.

@@ -31,7 +31,7 @@ export function FilterTiles<T extends string>({ items, value, onChange, label, l
     return (
       <View className="flex-row gap-2 px-4" accessibilityLabel={`${label}, cargando`}>
         {Array.from({ length: SKELETON_CHIPS }, (_, i) => (
-          <Skeleton key={i} className="h-8 w-20 rounded-full" />
+          <Skeleton key={i} width={80} height={32} className="rounded-full" />
         ))}
       </View>
     );

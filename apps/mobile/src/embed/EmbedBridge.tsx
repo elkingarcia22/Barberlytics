@@ -1,9 +1,9 @@
-import { usePathname } from "expo-router";
+import { router, usePathname } from "expo-router";
 import * as React from "react";
 
 import { useVahoTheme } from "~/vaho/theme";
 
-import { isEmbedded, onDocsTheme, tellDocs } from "./embed";
+import { isEmbedded, listenToDocs, tellDocs } from "./embed";
 
 /** Une la app con la ficha de la doc: toma su tema y avisa cuando se abre algo encima de la pieza. */
 function Bridge() {
@@ -12,7 +12,7 @@ function Bridge() {
   const away = !pathname.startsWith("/piezas/");
 
   React.useEffect(() => {
-    const stop = onDocsTheme(setSettings);
+    const stop = listenToDocs({ onTheme: setSettings, onScene: (escena) => router.setParams({ escena }) });
     tellDocs({ type: "vaho:lista" });
     return stop;
   }, [setSettings]);

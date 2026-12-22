@@ -3,7 +3,9 @@ import * as React from "react";
 import { ScrollView } from "react-native";
 
 import { DEMOS } from "~/demos";
+import { findScene } from "~/demos/scenes";
 import { isEmbedded, tellDocs } from "~/embed/embed";
+import { SceneStage } from "~/embed/SceneStage";
 import { cn } from "~/vaho/utils";
 import { Text } from "~/vaho/typography";
 
@@ -11,13 +13,22 @@ import { Text } from "~/vaho/typography";
 const EMBED_OPTIONS = { headerShown: false, contentStyle: { backgroundColor: "transparent" } };
 
 export default function PieceDemo() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, escena } = useLocalSearchParams<{ id: string; escena?: string }>();
+  const scene = findScene(id ?? "", escena);
   const demo = DEMOS[id ?? ""];
-  const fullScreen = Boolean(demo?.fullScreen);
+  const fullScreen = Boolean(demo?.fullScreen) && !scene;
   React.useEffect(() => {
     if (fullScreen) tellDocs({ type: "vaho:alto", height: 0, fullScreen: true });
   }, [fullScreen]);
 
+  if (scene) {
+    return (
+      <>
+        <Stack.Screen options={{ title: demo?.title ?? "Pieza", ...(isEmbedded ? EMBED_OPTIONS : null) }} />
+        <SceneStage key={escena} scene={scene} />
+      </>
+    );
+  }
   if (demo?.fullScreen) {
     return (
       <>

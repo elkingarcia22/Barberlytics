@@ -61,6 +61,12 @@ describe("ResourceDayGrid", () => {
     expect(screen.getByText("No trabaja este día")).toBeTruthy();
     expect(screen.queryByText("Carlos Pérez")).toBeNull();
   });
+  it("sin nada que hacer, la cita se lee pero no sale apagada ni como botón", async () => {
+    await renderVaho(<ResourceDayGrid {...props} />);
+    const card = labelled(/^Carlos Pérez, 10:00/);
+    expect(card.props.accessibilityRole).toBeUndefined();
+    expect(card.props.accessibilityState?.disabled).toBeFalsy();
+  });
   it("sin conexión solo se lee: ni huecos ni acciones", async () => {
     await renderVaho(<ResourceDayGrid {...props} offline onSlotPress={jest.fn()} onEventMove={jest.fn()} onEventPress={jest.fn()} />);
     expect(screen.getByText("Sin conexión")).toBeTruthy();

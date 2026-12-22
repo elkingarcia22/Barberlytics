@@ -45,7 +45,10 @@ export function VisualStage({ children, className }: { children: React.ReactNode
 /** Por debajo de esta escala la muestra no se lee: la galería pasa a la vitrina con pestañas. */
 const TINY_SCALE = 0.62;
 
-export function VariantsGallery({ items, label, layout = "compact" }: { items: DocVisualItem[]; label: string; layout?: NonNullable<DocVisual["variants"]>["layout"] }) {
+/** `stage` pinta la muestra elegida sin volver a montarla: la app cambia de escena en el mismo marco. */
+type StageRender = (item: DocVisualItem) => React.ReactNode;
+
+export function VariantsGallery({ items, label, layout = "compact", stage }: { items: DocVisualItem[]; label: string; layout?: NonNullable<DocVisual["variants"]>["layout"]; stage?: StageRender }) {
   const [selected, setSelected] = React.useState(items[0]?.id);
   const [tiny, setTiny] = React.useState(false);
   const wide = layout === "wide";
@@ -54,7 +57,7 @@ export function VariantsGallery({ items, label, layout = "compact" }: { items: D
   }, []);
   const current = items.find((item) => item.id === selected) ?? items[0];
   if (!current) return null;
-  if (tiny || layout === "showcase") return <VariantsShowcase items={items} label={label} />;
+  if (tiny || layout === "showcase") return <VariantsShowcase items={items} label={label} stage={stage} />;
   // Con cinco o menos caben en una fila; con más, la rejilla se reparte en tres.
   const many = items.length > 6 || wide;
   return (
@@ -151,7 +154,7 @@ export function SizesRuler({ items }: { items: DocVisualItem[] }) {
 
 /* ── Estados ───────────────────────────────────────────────────────────────────────────── */
 
-export function StatesCycler({ items }: { items: DocVisualItem[] }) {
+export function StatesCycler({ items, stage }: { items: DocVisualItem[]; stage?: StageRender }) {
   const reduced = useReducedMotion();
   const [index, setIndex] = React.useState(0);
   const [auto, setAuto] = React.useState(!reduced);
@@ -166,8 +169,8 @@ export function StatesCycler({ items }: { items: DocVisualItem[] }) {
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_260px]">
       <VisualStage className="min-h-[240px]">
-        <div key={current.id} inert className="dos-rise flex w-full justify-center">
-          <FitToBox>{current.render()}</FitToBox>
+        <div key={stage ? "app" : current.id} inert className="dos-rise flex w-full justify-center">
+          <FitToBox>{stage ? stage(current) : current.render()}</FitToBox>
         </div>
         <span className="absolute bottom-4 left-5 font-mono text-[11px] text-text-muted">{auto && !reduced ? "Recorriendo los estados…" : <RuleText text={current.note ?? "Elige un estado"} />}</span>
       </VisualStage>

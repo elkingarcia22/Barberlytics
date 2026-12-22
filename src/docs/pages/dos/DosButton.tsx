@@ -22,6 +22,7 @@ import { DosChip, DosDocLayout, type DosGroup, type DosSection } from "./DosDocL
 import { PlatformDiff, PlatformImport, PlatformViewBar, PlatformViewProvider } from "../../mobile/PlatformView";
 import { PlatformCompare, type PlatformAspect } from "../../mobile/PlatformCompare";
 import { NativePiece } from "../../mobile/NativePiece";
+import { NativeScene } from "../../mobile/NativeScene";
 import { NativePlayground } from "../../mobile/NativePlayground";
 import { diffSectionFor, MOBILE_LOOK_CLASS, usePlatformView } from "../../mobile/platformViewState";
 import { GlowCard } from "./DosBits";
@@ -40,6 +41,11 @@ function Stage({ children, className }: { children: React.ReactNode; className?:
       {children}
     </div>
   );
+}
+
+/** El botón de la app en su tarjeta: la muestra de `apps/mobile/src/demos/scenes/button.tsx`. */
+function AppButton({ scene, title }: { scene: string; title: string }) {
+  return <NativeScene piece="button" scene={scene} hug title={`Botón: ${title}`} />;
 }
 
 /* ── Uso · Tipos ───────────────────────────────────────────────────────────────────────── */
@@ -93,15 +99,19 @@ function TypesGallery() {
               style={{ "--i": i } as React.CSSProperties}
             >
               <div className="flex h-[150px] items-center justify-center bg-[radial-gradient(hsl(var(--border))_1px,transparent_1px)] p-4 [background-size:14px_14px]">
-                {isPrimary ? (
+                {view === "movil" ? (
+                  <span inert className="w-full">
+                    <FitToBox><AppButton scene={`tipos.${type.variant}`} title={type.name} /></FitToBox>
+                  </span>
+                ) : isPrimary ? (
                   // La primaria se enseña en su sitio: el pie de una tarjeta de cita.
                   <div inert className="w-full max-w-[230px] rounded-2xl border border-border/60 bg-surface p-3 shadow-card">
                     <p className="text-xs font-semibold text-text-primary">Nueva cita</p>
                     <div className="mt-2 h-2 w-3/4 rounded-full bg-surface-muted" />
                     <div className="mt-1.5 h-2 w-1/2 rounded-full bg-surface-muted" />
                     <div className="mt-3 flex justify-end gap-1.5">
-                      {view === "web" && <Button asChild size="sm" variant="outline"><span>Cancelar</span></Button>}
-                      <Button asChild size="sm" className={view === "movil" ? "w-full" : undefined}><span>Guardar</span></Button>
+                      <Button asChild size="sm" variant="outline"><span>Cancelar</span></Button>
+                      <Button asChild size="sm"><span>Guardar</span></Button>
                     </div>
                   </div>
                 ) : (
@@ -275,14 +285,16 @@ function SizesRuler() {
 /* ── Uso · Con icono ───────────────────────────────────────────────────────────────────── */
 
 function WithIcon() {
+  const { view } = usePlatformView();
   return (
     <div className="grid gap-3 md:grid-cols-3">
       {[
-        { title: "Icono delante", note: "Refuerza el verbo.", node: <Button><ThemaIcon name="plus" />Nueva cita</Button> },
-        { title: "Icono detrás", note: "Indica que lleva a otro sitio.", node: <Button variant="outline">Ver agenda<ThemaIcon name="arrowRight" /></Button> },
+        { id: "leading", title: "Icono delante", note: "Refuerza el verbo.", node: <Button><ThemaIcon name="plus" />Nueva cita</Button> },
+        { id: "trailing", title: "Icono detrás", note: "Indica que lleva a otro sitio.", node: <Button variant="outline">Ver agenda<ThemaIcon name="arrowRight" /></Button> },
         {
+          id: "only",
           title: "Solo icono",
-          note: "Con aria-label y tooltip, siempre.",
+          note: view === "movil" ? "Con aria-label, siempre: en el teléfono no hay tooltip." : "Con aria-label y tooltip, siempre.",
           node: (
             <Tooltip>
               <TooltipTrigger asChild>
@@ -296,7 +308,7 @@ function WithIcon() {
         },
       ].map((item) => (
         <GlowCard key={item.title} className="p-2">
-          <Stage className="min-h-[130px] rounded-[20px] border-0">{item.node}</Stage>
+          <Stage className="min-h-[130px] rounded-[20px] border-0">{view === "movil" ? <AppButton scene={`casos.${item.id}`} title={item.title} /> : item.node}</Stage>
           <div className="px-3 pb-2 pt-3">
             <p className="text-sm font-semibold text-text-primary">{item.title}</p>
             <p className="text-xs text-text-muted">{item.note}</p>
@@ -351,12 +363,14 @@ function StatesPlayground() {
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_260px]">
       <Stage className="min-h-[220px]">
+        {view === "movil" ? <div inert><AppButton scene={`estados.${state}`} title="estados" /></div> : (
         <div key={state} className="dos-rise">
           <Button size="lg" disabled={state === "disabled" || state === "loading"} className={cn("transition-all", STATE_LOOK[state], state === "loading" && "opacity-100")}>
             {state === "loading" && <Spinner size="sm" tone="inverse" />}
             {state === "loading" ? "Guardando…" : "Guardar cita"}
           </Button>
         </div>
+        )}
         <span className="absolute bottom-4 left-5 font-mono text-[11px] text-text-muted">{auto ? "Recorriendo los estados…" : "Elige un estado"}</span>
       </Stage>
       <div className="flex flex-col gap-1.5" role="radiogroup" aria-label="Estado">

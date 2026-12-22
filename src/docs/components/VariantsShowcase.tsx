@@ -13,7 +13,7 @@ const STAGE_MAX = 520;
  * se leen, una vitrina con una pestaña por tipo y la pieza entera, viva, debajo. Las flechas pasan
  * de un tipo al siguiente.
  */
-export function VariantsShowcase({ items, label }: { items: DocVisualItem[]; label: string }) {
+export function VariantsShowcase({ items, label, stage }: { items: DocVisualItem[]; label: string; stage?: (item: DocVisualItem) => React.ReactNode }) {
   const [index, setIndex] = React.useState(0);
   const current = items[index] ?? items[0];
   if (!current) return null;
@@ -53,8 +53,8 @@ export function VariantsShowcase({ items, label }: { items: DocVisualItem[]; lab
         </div>
       </div>
       <div role="tabpanel" aria-label={current.label} className="flex min-h-[360px] items-center justify-center bg-[radial-gradient(hsl(var(--border))_1px,transparent_1px)] p-6 [background-size:18px_18px] sm:p-8">
-        <div key={current.id} className="dos-rise w-full">
-          <FitToBox maxHeight={STAGE_MAX}>{current.render()}</FitToBox>
+        <div key={stage ? "app" : current.id} className="dos-rise w-full">
+          <FitToBox maxHeight={STAGE_MAX}>{stage ? stage(current) : current.render()}</FitToBox>
         </div>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/60 px-5 py-3.5">

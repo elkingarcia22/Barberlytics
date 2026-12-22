@@ -236,7 +236,7 @@ export function DataList<T>({
         </Button>
       </View>
     ) : server.loadingMore ? (
-      <View>
+      <View className="px-4">
         <SkeletonRow />
         <SkeletonRow />
       </View>
@@ -244,7 +244,7 @@ export function DataList<T>({
   ) : null;
 
   const empty = loading ? (
-    <View>
+    <View className="px-4">
       {Array.from({ length: SKELETON_ROWS }, (_, i) => (
         <SkeletonRow key={i} />
       ))}

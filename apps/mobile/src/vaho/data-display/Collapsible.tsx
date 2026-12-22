@@ -56,8 +56,9 @@ export function Collapsible({ title, summary, open: openProp, defaultOpen = fals
           </View>
         </VahoPressable>
         {open ? (
-          <Animated.View entering={reduced ? undefined : FadeIn.duration(ENTER_MS)} exiting={reduced ? undefined : FadeOut.duration(120)} className="pb-3">
-            {children}
+          <Animated.View entering={reduced ? undefined : FadeIn.duration(ENTER_MS)} exiting={reduced ? undefined : FadeOut.duration(120)}>
+            {/* Animated.View no recibe clases de NativeWind: el aire de abajo va en una View por dentro. */}
+            <View className="pb-3">{children}</View>
           </Animated.View>
         ) : null}
       </View>

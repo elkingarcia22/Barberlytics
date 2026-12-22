@@ -99,7 +99,7 @@ export function TimeSlotPicker({
       {loading ? (
         <View className="flex-row flex-wrap gap-2" accessible accessibilityLabel="Cargando las horas">
           {Array.from({ length: LOADING_CHIPS }, (_, index) => (
-            <Skeleton key={index} className="h-11 w-[88px] rounded-full" />
+            <Skeleton key={index} width={88} height={44} className="rounded-full" />
           ))}
         </View>
       ) : free === 0 && picked === null ? (

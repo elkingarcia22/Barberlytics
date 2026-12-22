@@ -1,0 +1,30 @@
+import { needsFullWidth } from "../mobile/wideCompare";
+import type { DocEntry, DocExample, DocVisualItem } from "../registry/types";
+
+/** Un ejemplo del registro pintado como caso: mismo lienzo y misma tarjeta que los bloques visuales. */
+function exampleAsCase(entryId: string, example: DocExample): DocVisualItem {
+  return { span: needsFullWidth(entryId, example.id) ? "full" : undefined, id: example.id, label: example.title, note: example.description, code: example.code, render: example.render };
+}
+
+const COVERED_IDS = {
+  variants: ["variants", "variantes", "types", "tipos"],
+  sizes: ["sizes", "tamanos", "size", "scale", "escala"],
+  states: ["states", "estados"],
+} as const;
+
+/** Los ejemplos que ningún bloque visual cuenta ya. Sin controles, el primero abre la ficha y no se repite. */
+export function pendingExamples(entry: DocEntry): DocVisualItem[] {
+  const { playground, examples, visual } = entry;
+  const covered = new Set<string>([
+    ...(visual?.variants ? COVERED_IDS.variants : []),
+    ...(visual?.sizes ? COVERED_IDS.sizes : []),
+    ...(visual?.states ? COVERED_IDS.states : []),
+  ]);
+  const hero = playground ? undefined : examples[0];
+  return examples.filter((example) => example !== hero && !covered.has(example.id)).map((example) => exampleAsCase(entry.id, example));
+}
+
+/** Las muestras de la web de cada sección, con las que se emparejan las de la app por id. */
+export function entrySamples(entry: DocEntry): Readonly<Record<"tipos" | "casos" | "estados", DocVisualItem[]>> {
+  return { tipos: entry.visual?.variants?.items ?? [], casos: entry.visual?.cases?.items ?? pendingExamples(entry), estados: entry.visual?.states?.items ?? [] };
+}

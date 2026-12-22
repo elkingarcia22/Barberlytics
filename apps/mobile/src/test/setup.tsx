@@ -99,3 +99,5 @@ jest.mock("expo-notifications", () => ({
   addNotificationResponseReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
 }));
 jest.mock("expo-quick-actions", () => ({ initial: undefined, setItems: jest.fn(() => Promise.resolve()), addListener: jest.fn(() => ({ remove: jest.fn() })) }));
+// La paleta de Material la calcula Android: aquí, vacía. Va por ruta porque el paquete no la exporta.
+jest.mock("../../node_modules/@expo/ui/build/jetpack-compose/ExpoUIModule", () => ({ ExpoUIModule: { getMaterialColors: () => ({}) } }));

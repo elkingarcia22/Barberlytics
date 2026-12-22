@@ -63,7 +63,9 @@ export function CoverHero({ imageUrl, title, lead, aside, children }: CoverHeroP
       />
       <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} contentInsetAdjustmentBehavior="never" contentContainerStyle={{ paddingBottom: 32 }}>
         <View style={{ height }} className="justify-end">
-          <Animated.View style={[StyleSheet.absoluteFill, photoStyle]} accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" className="bg-muted">
+          <Animated.View style={[StyleSheet.absoluteFill, photoStyle]} accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            {/* Animated.View no recibe clases de NativeWind: el color va en una View por dentro. */}
+            <View className="absolute inset-0 bg-muted" />
             {imageUrl ? <Image source={{ uri: imageUrl }} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="top" transition={reduced ? 0 : FADE_MS} accessible={false} /> : null}
             {imageUrl ? (
               <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
@@ -91,7 +93,9 @@ export function CoverHero({ imageUrl, title, lead, aside, children }: CoverHeroP
         </View>
         <View className="gap-6 bg-background p-page">{children}</View>
       </Animated.ScrollView>
-      <Animated.View pointerEvents="none" style={[{ position: "absolute", top: 0, left: 0, right: 0, height: top + HEADER_HEIGHT }, barStyle]} className="border-b border-border/60 bg-background" />
+      <Animated.View pointerEvents="none" style={[{ position: "absolute", top: 0, left: 0, right: 0, height: top + HEADER_HEIGHT }, barStyle]}>
+        <View className="flex-1 border-b border-border/60 bg-background" />
+      </Animated.View>
     </View>
   );
 }

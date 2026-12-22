@@ -1,0 +1,47 @@
+import type { DocVisualItem } from "../registry/types";
+import manifest from "./nativeScenes.json";
+
+export type NativeSceneSection = "tipos" | "casos" | "estados";
+
+/** Una muestra de la app: lo escribe `npm run docs:scenes` leyendo `apps/mobile/src/demos/scenes`. */
+export interface NativeSceneInfo {
+  id: string;
+  code?: string;
+  label?: string;
+  note?: string;
+  hug?: boolean;
+  full?: boolean;
+  /** Por qué en la app no existe. */
+  skip?: string;
+}
+
+export const NATIVE_SCENES = manifest as Readonly<Record<string, Partial<Record<NativeSceneSection, readonly NativeSceneInfo[]>>>>;
+
+/** Lo que pinta una sección con la vista «Móvil»: los mismos nombres y notas de la web, con la muestra de la app. */
+export type NativeSceneItem = Omit<DocVisualItem, "render"> & { scene: string; hug: boolean };
+
+/**
+ * Las muestras de la app para una sección, en el orden de la ficha. `undefined` si ninguna existe en la app
+ * (una alerta del sistema): la sección se queda con la pieza web.
+ */
+export function nativeSceneItems(piece: string, section: NativeSceneSection, web: readonly Omit<DocVisualItem, "render">[]): NativeSceneItem[] | undefined {
+  const scenes = NATIVE_SCENES[piece]?.[section] ?? [];
+  const order = new Map(web.map((item, index) => [item.id, index]));
+  const items = scenes
+    .filter((scene) => !scene.skip)
+    .map((scene) => {
+      const source = web.find((item) => item.id === scene.id);
+      return {
+        id: scene.id,
+        label: scene.label ?? source?.label ?? scene.id,
+        note: scene.note ?? source?.note,
+        // El código de la app, y solo donde la web también lo enseña.
+        code: source?.code ? scene.code : undefined,
+        span: source?.span,
+        scene: `${section}.${scene.id}`,
+        hug: scene.hug === true,
+      };
+    })
+    .sort((a, b) => (order.get(a.id) ?? Infinity) - (order.get(b.id) ?? Infinity));
+  return items.length ? items : undefined;
+}

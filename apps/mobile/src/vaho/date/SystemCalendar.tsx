@@ -1,23 +1,18 @@
 import * as React from "react";
 import { View } from "react-native";
 
-import { shortDate } from "./dateText";
+import { MonthGrid } from "./MonthGrid";
 import type { SystemCalendarProps } from "./pickerTypes";
-import { SystemPicker } from "./SystemPicker";
 
-/** Web (Expo web y la doc): el campo de fecha del navegador. */
+/** Web (Expo web y la doc): el mes de Vaho, a la vista. Elegir un día lo cierra, como en iOS. */
 export function SystemCalendar({ value, min, max, onPick, onClose }: SystemCalendarProps) {
   return (
     <View className="items-center">
-      <SystemPicker
+      <MonthGrid
         value={value}
         initial={value}
         min={min}
         max={max}
-        label="Ir a una fecha"
-        valueText={shortDate(value)}
-        invalid={false}
-        disabled={false}
         onPick={(date) => {
           onPick(date);
           onClose();

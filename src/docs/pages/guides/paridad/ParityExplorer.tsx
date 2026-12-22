@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { SingleSelect } from "@/components/forms/SingleSelect";
 import { SearchField } from "@/components/search";
 import { ThemaIcon, type IconName } from "@/icons";
 import { cn } from "@/lib/utils";
@@ -27,46 +28,58 @@ const FIRST_PIECE = "select";
 
 const nameOf = (info: MobileInfo): string => findEntry(info.id)?.name ?? info.id;
 const passes = (info: MobileInfo, filter: ParityFilter | null): boolean => !filter || info.clase === filter || `destino-${destinationOf(info)}` === filter;
-const filterLabel = (filter: ParityFilter): string => {
-  const destination = Object.entries(DESTINATION_LABEL).find(([id]) => `destino-${id}` === filter);
-  return destination ? destination[1] : CLASE_LABEL[filter as MobileInfo["clase"]];
-};
+
+const EVERY = "todas";
+const countWith = (filter: ParityFilter) => String(ALL.filter((info) => passes(info, filter)).length);
+const FILTER_OPTIONS = [
+  { value: EVERY, label: "Lleguen como lleguen" },
+  ...CLASSES.map(({ clase }) => ({ value: clase, label: CLASE_LABEL[clase], meta: countWith(clase) })),
+  // «Solo web» ya está arriba: son las mismas que terminan en la web.
+  ...(["app", "other", "later"] as const).map((id) => ({ value: `destino-${id}`, label: DESTINATION_LABEL[id], meta: countWith(`destino-${id}`) })),
+];
+const FAMILY_OPTIONS = [{ value: EVERY, label: "Todas las familias" }, ...OLAS.filter((ola) => ALL.some((info) => info.ola === ola)).map((ola) => ({ value: ola, label: OLA_LABEL[ola], meta: String(ALL.filter((info) => info.ola === ola).length) }))];
 
 interface ParityExplorerProps {
   filter: ParityFilter | null;
-  onClearFilter: () => void;
+  onFilter: (filter: ParityFilter | null) => void;
 }
 
-export function ParityExplorer({ filter, onClearFilter }: ParityExplorerProps) {
+export function ParityExplorer({ filter, onFilter }: ParityExplorerProps) {
   const [query, setQuery] = React.useState("");
+  const [family, setFamily] = React.useState(EVERY);
   const [pickedId, setPickedId] = React.useState(FIRST_PIECE);
   const needle = plainText(query.trim());
-  const shown = ALL.filter((info) => passes(info, filter) && (!needle || plainText(`${nameOf(info)} ${info.id} ${info.enLaApp}`).includes(needle)));
+  const shown = ALL.filter((info) => passes(info, filter) && (family === EVERY || info.ola === family) && (!needle || plainText(`${nameOf(info)} ${info.id} ${info.enLaApp}`).includes(needle)));
   const picked = shown.find((info) => info.id === pickedId) ?? shown[0];
   return (
-    <GlowCard className="grid lg:grid-cols-[17rem_minmax(0,1fr)]">
-      <div className="flex min-w-0 flex-col border-b border-border/50 lg:border-b-0 lg:border-r">
-        <div className="space-y-3 p-4 pb-2">
-          <SearchField value={query} onChange={setQuery} placeholder="Buscar una pieza" aria-label="Buscar una pieza" />
-          <div className="flex min-h-7 items-center justify-between gap-2 text-xs text-text-muted">
-            <span aria-live="polite">{shown.length === 1 ? "1 pieza" : `${shown.length} piezas`}</span>
-            {filter && (
-              <Button size="xs" variant="secondary" onClick={onClearFilter} aria-label={`Quitar el filtro «${filterLabel(filter)}»`}>
-                {filterLabel(filter)} <ThemaIcon name="close" size="xs" />
-              </Button>
-            )}
-          </div>
-        </div>
+    <GlowCard>
+      <div className="flex flex-col gap-3 border-b border-border/50 p-4 lg:flex-row lg:items-center">
+        <SearchField value={query} onChange={setQuery} placeholder="Buscar una pieza" aria-label="Buscar una pieza" className="lg:w-72" />
+        <SingleSelect
+          aria-label="Cómo llega"
+          options={FILTER_OPTIONS}
+          value={filter === "destino-web" ? "web" : (filter ?? EVERY)}
+          onValueChange={(value) => onFilter(value === EVERY ? null : (value as ParityFilter))}
+          className="lg:w-56"
+        />
+        <SingleSelect aria-label="Familia" options={FAMILY_OPTIONS} value={family} onValueChange={setFamily} className="lg:w-56" />
+        <p aria-live="polite" className="text-xs text-text-muted lg:ml-auto">
+          {shown.length === 1 ? "1 pieza" : `${shown.length} piezas`}
+        </p>
+      </div>
+      <div className="grid lg:grid-cols-[17rem_minmax(0,1fr)]">
         <PickList
           label="Piezas"
-          empty="Ninguna pieza coincide. Prueba con otro nombre o quita el filtro."
-          className="h-60 lg:h-[34rem]"
+          empty="Ninguna pieza coincide. Prueba con otro nombre o quita un filtro."
+          startsClosed
+          isSearching={Boolean(needle)}
+          className="h-60 border-b border-border/50 lg:h-[36rem] lg:border-b-0"
           selectedId={picked?.id}
           onSelect={setPickedId}
           items={shown.map((info) => ({ id: info.id, label: nameOf(info), group: OLA_LABEL[info.ola] ?? info.ola, tone: TONE.get(info.clase) ?? "", toneLabel: `${CLASE_LABEL[info.clase]}: ` }))}
         />
+        {picked && <PieceInBoth key={picked.id} info={picked} />}
       </div>
-      {picked && <PieceInBoth key={picked.id} info={picked} />}
     </GlowCard>
   );
 }
@@ -76,7 +89,7 @@ function PieceInBoth({ info }: { info: MobileInfo }) {
   const hasSheet = Boolean(findEntry(info.id));
   const demo = nativeDemoId(info.id);
   return (
-    <div className="dos-rise flex min-w-0 flex-col">
+    <div className="dos-rise flex min-w-0 flex-col lg:border-l lg:border-border/50">
       <div className="flex flex-wrap items-start justify-between gap-3 p-5">
         <div className="min-w-0 flex-1 basis-64">
           <div className="flex flex-wrap items-center gap-2">

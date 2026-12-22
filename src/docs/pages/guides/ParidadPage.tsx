@@ -17,7 +17,7 @@ export function ParidadPage() {
       </header>
 
       <GuidePart id="piezas" n="01 — Pieza a pieza" title="La misma, en los dos" lead="Elige una: está viva en la web y en la app.">
-        <ParityExplorer filter={filter} onClearFilter={() => setFilter(null)} />
+        <ParityExplorer filter={filter} onFilter={setFilter} />
       </GuidePart>
 
       <GuideNext

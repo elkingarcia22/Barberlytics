@@ -41,11 +41,12 @@ test("la hoja de horas abre en la elegida y guarda otra", async ({ page }) => {
   await expect(page.getByRole("radio", { name: /^7:30.p/ })).toBeInViewport();
 });
 
-test("elegir una fecha en el campo del navegador quita el error", async ({ page }) => {
+test("elegir un día en el calendario de Vaho quita el error", async ({ page }) => {
   await page.goto("/piezas/date-picker");
   await expect(page.getByText("Elige la fecha del bloqueo")).toBeVisible({ timeout: 30_000 });
-  const field = page.locator('input[type="date"]').first();
-  await field.fill((await field.getAttribute("min"))!);
+  await expect(page.locator('input[type="date"]')).toHaveCount(0);
+  await page.getByRole("button", { name: "Fecha del bloqueo" }).click();
+  await page.getByRole("button", { name: /, hoy$/ }).click();
   await expect(page.getByText("Elige la fecha del bloqueo")).toHaveCount(0);
 });
 

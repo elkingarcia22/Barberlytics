@@ -52,7 +52,7 @@ function walk(): { files: string[]; problems: Problem[] } {
       const withoutComments = code.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
       if (BROWSER_API.test(withoutComments)) problems.push({ file: rel, issue: "usa una API del navegador" });
     }
-    const imports = code.matchAll(/^\s*(import|export)\s+(type\s+)?[\s\S]*?\sfrom\s+["']([^"']+)["']/gm);
+    const imports = code.matchAll(/^\s*(import|export)\s+(type\s+)?[^;=]*?\sfrom\s+["']([^"']+)["']/gm);
     for (const [, , typeOnly, spec] of imports) {
       if (spec.startsWith(".") || spec.startsWith("@/")) {
         const target = resolveLocal(file, spec);

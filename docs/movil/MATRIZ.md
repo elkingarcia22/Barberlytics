@@ -65,15 +65,15 @@ Sin alcance que la pida todavía: `barber-glyph`.
 | ThemaMobileTabBar `thema-mobile-tab-bar` | navigation | Nativa del sistema | M | plataforma, reserva | Las pestañas de abajo del sistema (Expo Router Native Tabs) | ThemaMobileTabBar (ya existe) en lugar del menú lateral |  |
 | ThemaTabs `thema-tabs` | navigation | Se transforma | M | plataforma | Control segmentado nativo en iOS; pestañas superiores de Material en Android | Como en la app | `segmented-control` |
 | ConfirmDialog `confirm-dialog` | overlays | Nativa del sistema | S | plataforma, reserva | Alerta del sistema con la voz de Vaho | Hoja inferior con los botones apilados | `alert-dialog` |
-| DrawerShell `drawer-shell` | overlays | Se transforma | L | plataforma, reserva | Hoja con alturas o pantalla modal | Como en la app | `bottom-sheet` |
-| ModalShell `modal-shell` | overlays | Se transforma | M | plataforma, reserva | Hoja; pantalla completa si es un formulario largo | Como en la app | `bottom-sheet` |
-| SidePanelShell `side-panel-shell` | overlays | Se transforma | M | plataforma | Pantalla en la pila: el panel de la cita es una pantalla | Como en la app |  |
+| DrawerShell `drawer-shell` | overlays | Se transforma | L | plataforma, reserva | Hoja con alturas o pantalla modal | Hoja inferior pegada al borde, con asa para arrastrar y cerrar; el foco va a la hoja, no al primer campo | `bottom-sheet` |
+| ModalShell `modal-shell` | overlays | Se transforma | M | plataforma, reserva | Hoja; pantalla completa si es un formulario largo | Hoja inferior «fit» con asa; `full` se queda a pantalla completa | `bottom-sheet` |
+| SidePanelShell `side-panel-shell` | overlays | Se transforma | M | plataforma | Pantalla en la pila: el panel de la cita es una pantalla | Cae a DrawerShell, que en pantalla chica es la hoja inferior |  |
 | SegmentedControl `segmented-control` | selection | Nativa del sistema | S | plataforma, reserva | Control segmentado del sistema (Expo UI); como máximo cinco opciones | El SegmentedControl de hoy, a ancho completo |  |
 | AlertDialog `alert-dialog` | ui | Nativa del sistema | S | plataforma, reserva | Alerta del sistema (UIAlertController / AlertDialog) | Hoja inferior con los botones apilados |  |
 | Dialog `dialog` | ui | Se transforma | M | plataforma, reserva | Hoja inferior | Como en la app | `bottom-sheet` |
 | DropdownMenu `dropdown-menu` | ui | Nativa del sistema | M | plataforma, reserva | Menú del sistema (UIMenu / DropdownMenu de Compose) | Hoja de acciones |  |
 | Popover `popover` | ui | Se transforma | M | plataforma | Hoja pequeña o menú; en iPad, globo real | Como en la app | `bottom-sheet` |
-| Sheet `sheet` | ui | Se transforma | S | plataforma, reserva | Es la hoja inferior con alturas | Como en la app | `bottom-sheet` |
+| Sheet `sheet` | ui | Se transforma | S | plataforma, reserva | Es la hoja inferior con alturas | `side="bottom"` trae el asa que se arrastra para cerrar | `bottom-sheet` |
 | Tabs `tabs` | ui | Se transforma | M | plataforma, reserva | Control segmentado o pestañas superiores | Como en la app | `thema-tabs` |
 | PageHeader `page-header` | utility | Se transforma | M | plataforma | Cabecera grande nativa que se pliega al hacer scroll | Como en la app | `screen-header` |
 | **bottom-sheet** (nueva) | — | Solo móvil (nueva) | L | plataforma, reserva | La hoja inferior con alturas (media, completa): sustituye a modales y drawers | Hoja inferior de la web (sobre `sheet`, con alturas y gesto para cerrar) |  |

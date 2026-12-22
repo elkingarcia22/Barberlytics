@@ -4,6 +4,7 @@ import { Dialog as SheetPrimitive } from "radix-ui"
 import { cn } from "@/lib/utils"
 import { usePortalContainer } from "@/components/ui/portal-container"
 import { Button } from "@/components/ui/button"
+import { SheetGrip } from "@/components/ui/sheet-grip"
 import { XIcon } from "@/icons/glyphs/XIcon";
 
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
@@ -108,6 +109,7 @@ function SheetContent({
   modal = true,
   overlayClassName,
   overlayStyle,
+  grip,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: "top" | "right" | "bottom" | "left"
@@ -119,7 +121,11 @@ function SheetContent({
   overlayClassName?: string
   /** Para que el recorte del velo se mueva con el cajón en vez de saltar. */
   overlayStyle?: React.CSSProperties
+  /** El asa para arrastrar hacia abajo y cerrar. Por defecto, solo en la hoja de abajo. */
+  grip?: boolean
 }) {
+  const showGrip = grip ?? side === "bottom"
+  const gripCloseRef = React.useRef<HTMLButtonElement>(null)
   return (
     <SheetPortal>
       {modal ? (
@@ -153,6 +159,13 @@ function SheetContent({
         )}
         {...props}
       >
+        {showGrip && (
+          <>
+            <SheetGrip onDismiss={() => gripCloseRef.current?.click()} />
+            {/* El asa cierra por el mismo camino que el botón: Radix avisa a onOpenChange. */}
+            <SheetPrimitive.Close ref={gripCloseRef} tabIndex={-1} aria-hidden className="sr-only" />
+          </>
+        )}
         {children}
         {showCloseButton && (
           <SheetPrimitive.Close data-slot="sheet-close" asChild>

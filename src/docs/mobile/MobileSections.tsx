@@ -80,8 +80,8 @@ export function AppSection({ info }: { info: MobileInfo }) {
             className="h-[640px] w-[360px] max-w-full rounded-[32px] border-[6px] border-text-primary/80 bg-background"
           />
           <p className="max-w-sm text-center text-xs text-text-muted">
-            La pieza nativa, pintada en el navegador con React Native para web: se parece, pero los menús, las hojas y los
-            hápticos del sistema solo se ven en el teléfono.
+            La pieza nativa, pintada en el navegador con React Native para web. Se parece, pero los menús, las hojas y
+            los hápticos del sistema solo se ven en el teléfono.
           </p>
         </Panel>
       )}

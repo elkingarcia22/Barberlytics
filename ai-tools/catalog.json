@@ -1,5 +1,5 @@
 {
-  "sourceHash": "8250e775438afa61",
+  "sourceHash": "43fe1cd945a8de9b",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -29592,6 +29592,28 @@
             {
               "id": "thema-mobile-tab-bar",
               "name": "ThemaMobileTabBar"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Hoja de abajo en pantalla chica",
+          "body": "Por debajo de 1024 px el cajón sube desde abajo, pegado al borde, con un asa que se arrastra para cerrar. Al abrir no levanta el teclado: el foco va a la hoja. Con `onOpenAutoFocus` se sigue eligiendo.",
+          "pieces": [
+            {
+              "id": "drawer-shell",
+              "name": "DrawerShell"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Hoja de abajo en pantalla chica",
+          "body": "Por debajo de 1024 px el modal deja de estar centrado: sube desde abajo, a todo el ancho y con asa. `size=\"full\"` se queda igual.",
+          "pieces": [
+            {
+              "id": "modal-shell",
+              "name": "ModalShell"
             }
           ]
         },

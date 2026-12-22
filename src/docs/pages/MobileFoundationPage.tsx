@@ -132,7 +132,7 @@ export function MobileFoundationPage() {
   return (
     <DosDocLayout
       title="Móvil"
-      lead="Cómo se extiende Vaho a iOS y Android: una sola app para todos los roles, los mismos fundamentos y la misma decisión para la app y para la web en pantalla chica."
+      lead="Cómo se extiende Vaho a iOS y Android. Una sola app para todos los roles, con los mismos fundamentos. La web en pantalla chica decide igual que la app."
       chips={<DosChip>iOS · Android · web chica</DosChip>}
       groups={groups}
     />

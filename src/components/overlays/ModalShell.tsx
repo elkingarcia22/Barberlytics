@@ -11,6 +11,8 @@ import {
   DialogClose,
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
+import { SheetGrip } from "@/components/ui/sheet-grip"
+import { useCompactViewport } from "@/lib/viewport"
 import { X } from "@/icons/glyphs/X";
 import { ShellRailSlotProvider } from "@/components/app-shell/shellRailSlot"
 
@@ -57,6 +59,10 @@ const sizeClasses = {
   full: "flex h-[calc(100dvh-1.5rem)] max-h-none max-w-[calc(100%-1.5rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-[calc(100%-3rem)]",
 }
 
+/** El modal como hoja de la web chica: abajo, a todo el ancho, sube en vez de crecer. */
+const COMPACT_SHEET_CLASS =
+  "top-auto bottom-0 left-0 max-w-none translate-x-0 translate-y-0 rounded-b-none rounded-t-2xl pt-6 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:max-w-none max-h-[calc(100dvh-4rem)] data-open:zoom-in-100 data-closed:zoom-out-100 data-open:slide-in-from-bottom data-closed:slide-out-to-bottom data-open:duration-300"
+
 export function ModalShell({
   open,
   onOpenChange,
@@ -74,6 +80,10 @@ export function ModalShell({
   scroll = "body",
 }: ModalShellProps) {
   const isFull = size === "full"
+  // Por debajo de 1024 px el modal centrado es una hoja «fit» pegada abajo, con asa (ola A): Apple
+  // no quiere diálogos centrados en anchos compactos. `full` ya es una pantalla y se queda igual.
+  const compactSheet = useCompactViewport() && !isFull
+  const gripCloseRef = React.useRef<HTMLButtonElement>(null)
   // Un modal a pantalla completa es una pantalla: su barra flotante (`ShellRailSlot`) se ancla abajo del modal,
   // no en la del marco, que queda detrás del velo.
   const [railHost, setRailHost] = React.useState<HTMLElement | null>(null)
@@ -81,11 +91,17 @@ export function ModalShell({
     <Dialog open={open} onOpenChange={onOpenChange}>
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
       <DialogContent 
-        className={cn(sizeClasses[size], className)}
+        className={cn(sizeClasses[size], compactSheet && COMPACT_SHEET_CLASS, className)}
         // En `full` la X va en la cabecera, junto a sus controles, con el mismo tamaño y estilo que ellos.
         showCloseButton={showCloseButton && !isFull}
         aria-describedby={undefined}
       >
+        {compactSheet && (
+          <>
+            <SheetGrip onDismiss={() => gripCloseRef.current?.click()} />
+            <DialogClose ref={gripCloseRef} tabIndex={-1} aria-hidden className="sr-only" />
+          </>
+        )}
         {(title || description) && (
           <DialogHeader className={cn(isFull && "shrink-0 flex-col items-stretch gap-3 border-b border-border px-4 py-4 text-left sm:px-6 md:flex-row md:items-center md:justify-between md:gap-4")}>
             <div className="flex min-w-0 items-center gap-3">

@@ -322,7 +322,7 @@ export const drawerShellVisual: DocVisual = {
     { id: "forms", title: "Formularios como páginas del panel", detail: "Reagendar o enviar un recibo es una página dentro, no un modal encima.", code: "<DrawerShell>{page === 'reagendar' && …}</DrawerShell>" },
     { id: "mobile", title: "Abajo en el celular", detail: "Revísalo a 375 px: side=bottom o SidePanelShell lo hacen solo.", code: 'side="bottom"' },
   ],
-  history: [HISTORY_MOLD],
+  history: [HISTORY_MOLD, { date: "21 dic 2026", title: "Hoja de abajo en pantalla chica", body: "Por debajo de 1024 px el cajón sube desde abajo, pegado al borde, con un asa que se arrastra para cerrar. Al abrir no levanta el teclado: el foco va a la hoja. Con `onOpenAutoFocus` se sigue eligiendo." }],
 };
 
 /* ── DrawerSection ─────────────────────────────────────────────────────────────────────── */
@@ -521,7 +521,7 @@ export const modalShellVisual: DocVisual = {
     { id: "one", title: "Uno a la vez", detail: "Nunca un modal encima de otro: la segunda tarea va como página del primero.", code: "open={step === 'confirmar'}" },
     { id: "size", title: "El tamaño que pide el contenido", detail: "sm para un campo; full solo para fichas y informes.", code: 'size="sm"' },
   ],
-  history: [HISTORY_MOLD],
+  history: [HISTORY_MOLD, { date: "21 dic 2026", title: "Hoja de abajo en pantalla chica", body: "Por debajo de 1024 px el modal deja de estar centrado: sube desde abajo, a todo el ancho y con asa. `size=\"full\"` se queda igual." }],
 };
 
 /* ── RecordModal ───────────────────────────────────────────────────────────────────────── */

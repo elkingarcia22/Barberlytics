@@ -1,5 +1,6 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
+import { useCompactViewport } from "@/lib/viewport"
 import { LoadingRegion, SkeletonPanel } from "@/components/feedback/Skeletons"
 import {
   Sheet,
@@ -121,6 +122,22 @@ const sideSizeClasses = {
   },
 }
 
+/**
+ * En el teléfono, abrir la hoja no levanta el teclado: el foco va a la hoja (el lector lee su
+ * título) y no al primer campo. Quien sí lo quiera, pasa su propio `onOpenAutoFocus`.
+ */
+function focusSheetNotField(event: Event) {
+  event.preventDefault()
+  if (event.target instanceof HTMLElement) event.target.focus({ preventScroll: true })
+}
+
+/**
+ * La hoja de la web chica: pegada abajo y a los lados, esquinas de arriba redondas, deja ver 4rem
+ * de la pantalla de atrás y respeta la zona segura del iPhone.
+ */
+const COMPACT_BOTTOM_SHEET_CLASS =
+  "inset-x-0 bottom-0 max-h-[calc(100dvh-4rem)] rounded-b-none rounded-t-2xl border-x-0 border-b-0 pb-[env(safe-area-inset-bottom)]"
+
 export function DrawerShell({
   open,
   onOpenChange,
@@ -146,7 +163,12 @@ export function DrawerShell({
   contentStyle,
   overlayStyle,
 }: DrawerShellProps) {
-  const sizeClass = sideSizeClasses[side][size]
+  // Por debajo de 1024 px el cajón lateral sube desde abajo, pegado al borde, como la hoja de la
+  // app (ola A). Lo hace solo: ninguna pantalla tiene que pedirlo.
+  const compact = useCompactViewport()
+  const effectiveSide = compact && (side === "right" || side === "left") ? "bottom" : side
+  const sizeClass = sideSizeClasses[effectiveSide][size]
+  const compactSheetClass = compact && effectiveSide === "bottom" ? COMPACT_BOTTOM_SHEET_CLASS : undefined
   const [footerSlot, setFooterSlot] = usePanelFooterSlot()
 
   // Un drawer no modal tapa la página igual que uno modal, pero Radix ya no le
@@ -157,8 +179,8 @@ export function DrawerShell({
     <Sheet open={open} onOpenChange={onOpenChange} modal={modal}>
       {trigger && <SheetTrigger asChild>{trigger}</SheetTrigger>}
       <SheetContent 
-        side={side} 
-        className={cn(sizeClass, className)}
+        side={effectiveSide} 
+        className={cn(sizeClass, compactSheetClass, className)}
         showCloseButton={showCloseButton}
         modal={modal}
         style={contentStyle}
@@ -166,7 +188,7 @@ export function DrawerShell({
         overlayStyle={overlayStyle}
         aria-describedby={undefined}
         onInteractOutside={onInteractOutside}
-        onOpenAutoFocus={onOpenAutoFocus}
+        onOpenAutoFocus={compact && !onOpenAutoFocus ? focusSheetNotField : onOpenAutoFocus}
       >
         {(title || description) && (
           <SheetHeader className={cn("border-b bg-muted/30", (leading || headerActions) && "flex-row items-center gap-3")}>

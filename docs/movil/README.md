@@ -109,7 +109,7 @@ Hecho:
 
 - **ModuleScreen** (module-shell y page-header): título en la cabecera, una acción y el «⋯», pestañas
   debajo y el motivo si no hay permiso.
-- **KeyboardFooter**: el pie con «Guardar» sube con el teclado (hoy con Reanimated, para Expo Go).
+- **KeyboardFooter**: el pie con «Guardar» sube con el teclado (react-native-keyboard-controller, que viene en Expo Go).
 - **La cuenta** (`/cuenta`, desde «Más»): sucursal, rol y cerrar sesión, en una hoja.
 
 Queda para el teléfono de verdad: el arrastre de las hojas, el teclado y el menú de Android anclado.

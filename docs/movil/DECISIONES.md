@@ -89,7 +89,7 @@ abierto con un valor por defecto**. Todo se puede cambiar; nada de esto ha llega
 
 | Decisión | Por qué | Revisar |
 | --- | --- | --- |
-| `KeyboardFooter` con `useAnimatedKeyboard` de Reanimated, no con react-native-keyboard-controller | Funciona en Expo Go; keyboard-controller pide *development build*. Está encerrado en una pieza: cambiarlo no toca pantallas | Al pasar a development build (recomendado antes de las pantallas reales) |
+| `KeyboardFooter` con `KeyboardStickyView` de react-native-keyboard-controller 1.22.7 (`KeyboardProvider` en la raíz) | La referencia de Expo del SDK 58 dice «Included in Expo Go»: no hace falta *development build*. Al principio usé `useAnimatedKeyboard` (obsoleto) creyendo lo contrario | — |
 | `ModuleScreen` sirve para module-shell y page-header | En el teléfono son lo mismo: título en la cabecera, descripción y pestañas debajo | — |
 | La acción principal de la cabecera es un botón de texto («Nuevo»); el resto va al «⋯» | Apple y Material: una acción visible arriba y las demás en un menú | — |
 | ThemaTabs pasa a la tira deslizable si un nombre no cabe en su segmento | El segmentado del sistema corta el texto («Seguimi…») | Medir en un iPhone SE |

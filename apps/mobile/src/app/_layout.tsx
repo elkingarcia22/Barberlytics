@@ -4,6 +4,7 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import * as React from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { KeyboardProvider } from "react-native-keyboard-controller";
 
 import { SessionProvider, useSession } from "~/session/SessionProvider";
 import { screenHeaderOptions } from "~/vaho/navigation";
@@ -44,12 +45,24 @@ function RootStack() {
   const { theme } = useVahoTheme();
   const { sessionKey } = useSession();
   return (
-    <Stack key={sessionKey} screenOptions={screenHeaderOptions(theme, { large: false })}>
+    <Stack
+      key={sessionKey}
+      screenOptions={screenHeaderOptions(theme, { large: false })}
+    >
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="piezas/index" options={{ title: "Piezas de Vaho" }} />
       <Stack.Screen name="piezas/[id]" options={{ title: "Pieza" }} />
-      <Stack.Screen name="hoja-prueba" options={sheetScreenOptions({ detents: ["half", "full"] })} />
-      <Stack.Screen name="cuenta" options={{ ...sheetScreenOptions({ detents: ["half", "full"] }), title: "Tu cuenta" }} />
+      <Stack.Screen
+        name="hoja-prueba"
+        options={sheetScreenOptions({ detents: ["half", "full"] })}
+      />
+      <Stack.Screen
+        name="cuenta"
+        options={{
+          ...sheetScreenOptions({ detents: ["half", "full"] }),
+          title: "Tu cuenta",
+        }}
+      />
     </Stack>
   );
 }
@@ -63,16 +76,18 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <VahoThemeProvider>
-        <NavigationTheme>
-          <SessionProvider>
-            <ActionSheetProvider>
-              <RootStack />
-              <ThemaToaster />
-            </ActionSheetProvider>
-          </SessionProvider>
-        </NavigationTheme>
-      </VahoThemeProvider>
+      <KeyboardProvider>
+        <VahoThemeProvider>
+          <NavigationTheme>
+            <SessionProvider>
+              <ActionSheetProvider>
+                <RootStack />
+                <ThemaToaster />
+              </ActionSheetProvider>
+            </SessionProvider>
+          </NavigationTheme>
+        </VahoThemeProvider>
+      </KeyboardProvider>
     </GestureHandlerRootView>
   );
 }

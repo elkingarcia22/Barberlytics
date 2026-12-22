@@ -1,17 +1,15 @@
 import * as React from "react";
 import { View } from "react-native";
-import Animated, { useAnimatedKeyboard, useAnimatedStyle } from "react-native-reanimated";
+import { KeyboardStickyView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { cn } from "~/vaho/utils";
 
 /**
  * KeyboardFooter (ola A, solo móvil): el pie con la acción principal que sube con el teclado, así
- * «Guardar» se toca sin cerrarlo. Sigue al teclado cuadro a cuadro, en el hilo de la UI.
- *
- * Hoy usa `useAnimatedKeyboard` de Reanimated porque funciona en Expo Go. Está marcado como
- * obsoleto: al pasar a *development build* se cambia por `KeyboardStickyView` de
- * react-native-keyboard-controller, aquí dentro y sin tocar las pantallas (DECISIONES.md).
+ * «Guardar» se toca sin cerrarlo. Sigue al teclado cuadro a cuadro con `KeyboardStickyView` de
+ * react-native-keyboard-controller (viene en Expo Go desde el SDK 58). Necesita `KeyboardProvider`
+ * en la raíz (`app/_layout.tsx`).
  *
  * Dentro de una hoja (`sheetScreenOptions`) en iOS no hace falta: el sistema ya sube la hoja.
  */
@@ -25,17 +23,14 @@ export interface KeyboardFooterProps {
 }
 
 export function KeyboardFooter({ children, safeArea = true, offset = 0, className }: KeyboardFooterProps) {
-  const keyboard = useAnimatedKeyboard();
   const insets = useSafeAreaInsets();
   const bottomInset = safeArea ? insets.bottom : 0;
-  const lift = useAnimatedStyle(() => {
-    const covered = Math.max(0, keyboard.height.value - bottomInset - offset);
-    return { transform: [{ translateY: -covered }] };
-  });
+  // Con el teclado abierto, la zona segura ya no está a la vista: el pie baja lo que la reservaba.
   return (
-    <Animated.View style={[{ paddingBottom: bottomInset }, lift]}>
-      {/* Animated.View no recibe clases de NativeWind: van en el hijo. */}
-      <View className={cn("gap-2 border-t border-border/60 bg-background px-4 pt-3", className)}>{children}</View>
-    </Animated.View>
+    <KeyboardStickyView offset={{ closed: 0, opened: bottomInset + offset }}>
+      <View style={{ paddingBottom: bottomInset }} className={cn("gap-2 border-t border-border/60 bg-background px-4 pt-3", className)}>
+        {children}
+      </View>
+    </KeyboardStickyView>
   );
 }

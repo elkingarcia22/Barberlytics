@@ -209,7 +209,7 @@ export const NATIVE_IMPLEMENTATIONS: Readonly<Record<string, NativeImplementatio
     sourcePath: "apps/mobile/src/vaho/overlays/KeyboardFooter.tsx",
     status: "beta",
     demo: true,
-    notes: "Sigue al teclado cuadro a cuadro. Hoy con `useAnimatedKeyboard` (funciona en Expo Go); al pasar a development build se cambia por react-native-keyboard-controller sin tocar pantallas.",
+    notes: "Sigue al teclado cuadro a cuadro con `KeyboardStickyView` de react-native-keyboard-controller, que viene en Expo Go desde el SDK 58. Pide `KeyboardProvider` en la raíz.",
   },
   "account-menu": {
     importPath: 'import { router } from "expo-router"; router.push("/cuenta")',

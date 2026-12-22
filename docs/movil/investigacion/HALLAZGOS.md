@@ -60,3 +60,10 @@ Lo que cada lote propone cambiar en la matriz y lo que queda por decidir. El det
 - `progress-ring`: faltan `accessibilityValue.text` («3 de 5 visitas») y animar el arco.
 - `journey-loop`: en la web bajo `md` la lista pierde la marca del paso débil.
 - `comments-panel`: entre 768 y 1024 px sigue ocupando 384 px.
+
+## lote10 (datos y fechas)
+- `status-badge-animated`: de «igual» a «se absorbe» en `status-badge` (prop `live` en la nativa). Sin usos: retirarla de la web, que trae `framer-motion` solo por un chip.
+- `date-filter-bar`: se absorbe, de acuerdo. Sin usos: retirarla de la web.
+- `tree`: solo web. En `WEB_COMPACTA` las filas de 32 px deben llegar a 44 de toque.
+- `table-shell`: a `ListSection` nativa le faltan `loading` y `empty`.
+- `date-utils`: el idioma por defecto es `en-US`; la app siempre pasa el de i18n. El selector de Android devuelve milisegundos UTC que hay que pasar al día local.

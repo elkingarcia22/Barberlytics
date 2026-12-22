@@ -3,12 +3,14 @@ import { View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
 import { toast } from "~/vaho/feedback";
-import { Field, FormFocusScope, Input, InputOtp, Label, NumberField, PhoneInput, Textarea, useFocusFirstError } from "~/vaho/forms";
+import { router } from "expo-router";
+
+import { Field, FormFocusScope, FormSection, Input, InputOtp, Label, NumberField, PhoneInput, Stepper, Textarea, useFocusFirstError } from "~/vaho/forms";
 import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
 import { KeyboardFooter } from "~/vaho/overlays";
 import { Button } from "~/vaho/primitives";
 import { Avatar } from "~/vaho/data-display";
-import { Checkbox, MultiSelect, RadioGroup, Select, SelectableRow, SelectMark, Switch, type SelectOption } from "~/vaho/selection";
+import { CardSelection, Checkbox, ColorPicker, MultiSelect, RadioGroup, Rating, Select, SelectableRow, SelectMark, Switch, Toggle, ToggleGroup, type SelectOption } from "~/vaho/selection";
 import { Text } from "~/vaho/typography";
 
 /** Las demos de la ola C (formularios). Se suman a DEMOS en `index.tsx`. */
@@ -330,6 +332,123 @@ function InputOtpDemo() {
   );
 }
 
+function ToggleGroupDemo() {
+  const [view, setView] = React.useState("day");
+  const [days, setDays] = React.useState<string[]>(["mon", "tue", "wed", "thu", "fri"]);
+  const [pinned, setPinned] = React.useState(false);
+  return (
+    <View className="gap-section">
+      <ToggleGroup
+        type="single"
+        aria-label="Vista"
+        value={view}
+        onValueChange={setView}
+        options={[
+          { value: "day", label: "Día" },
+          { value: "week", label: "Semana" },
+          { value: "month", label: "Mes" },
+        ]}
+      />
+      <ToggleGroup
+        type="multiple"
+        aria-label="Días que abre"
+        value={days}
+        onValueChange={setDays}
+        options={["lun", "mar", "mié", "jue", "vie", "sáb", "dom"].map((label, i) => ({ value: ["mon", "tue", "wed", "thu", "fri", "sat", "sun"][i], label }))}
+      />
+      <View className="flex-row items-center gap-3">
+        <Toggle pressed={pinned} onPressedChange={setPinned} icon="flag" aria-label="Fijar la cita" />
+        <Text variant="muted">{pinned ? "Cita fijada" : "Toca para fijar la cita"}</Text>
+      </View>
+    </View>
+  );
+}
+
+function CardSelectionDemo() {
+  const [pay, setPay] = React.useState<string | null>("arrive");
+  return (
+    <CardSelection
+      aria-label="Cómo se cobra la reserva"
+      value={pay}
+      onChange={setPay}
+      options={[
+        { value: "arrive", label: "Al llegar", description: "El cliente paga en la sucursal." },
+        { value: "deposit", label: "Anticipo", description: "Un 30 % al reservar; el resto al llegar." },
+        { value: "online", label: "Todo en línea", description: "Pide tarjeta al reservar." },
+      ]}
+    />
+  );
+}
+
+function RatingDemo() {
+  const [stars, setStars] = React.useState(0);
+  return (
+    <View className="gap-section">
+      <Rating value={4.8} caption="4,8 · 120 reseñas" />
+      <Field label="¿Cómo te fue con Daniela?" description="Desliza el dedo por las estrellas.">
+        <Rating value={stars} onChange={setStars} aria-label="Tu calificación" />
+      </Field>
+    </View>
+  );
+}
+
+function ColorPickerDemo() {
+  const [color, setColor] = React.useState("#8B5E1A");
+  return (
+    <Field label="Color primario">
+      <ColorPicker
+        value={color}
+        onChange={setColor}
+        label="Color primario"
+        swatchesLabel="Del logo"
+        swatches={[{ color: "#8B5E1A", label: "Cobre" }, { color: "#1F2937", label: "Carbón" }, { color: "#B45309", label: "Ámbar" }]}
+      />
+    </Field>
+  );
+}
+
+function FormSectionDemo() {
+  const [deposit, setDeposit] = React.useState(true);
+  return (
+    <View className="gap-section">
+      <FormSection title="Reserva en línea" description="El anticipo se devuelve si cancela con 24 horas.">
+        <Switch label="Pedir anticipo" checked={deposit} onCheckedChange={setDeposit} />
+        <Field label="Porcentaje">
+          <NumberField defaultValue={30} min={0} max={100} step={5} suffix="%" unit="por ciento" />
+        </Field>
+      </FormSection>
+    </View>
+  );
+}
+
+function StepperDemo() {
+  const [step, setStep] = React.useState(1);
+  const steps = [
+    { id: "s", label: "Servicios" },
+    { id: "b", label: "Barbero" },
+    { id: "h", label: "Hora" },
+    { id: "c", label: "Confirmar" },
+  ];
+  return (
+    <View className="gap-section">
+      <Stepper steps={steps} current={step} />
+      <View className="flex-row gap-2">
+        <Button variant="outline" onPress={() => setStep((s) => Math.max(0, s - 1))}>Atrás</Button>
+        <Button onPress={() => setStep((s) => Math.min(steps.length - 1, s + 1))}>Siguiente</Button>
+      </View>
+    </View>
+  );
+}
+
+function FormSheetDemo() {
+  return (
+    <View className="gap-3">
+      <Text variant="muted">Abre un reembolso en dos pasos. Escribe algo y cierra con el gesto: pide confirmar.</Text>
+      <Button onPress={() => router.push("/formulario-prueba")}>Abrir el formulario</Button>
+    </View>
+  );
+}
+
 export const FORM_DEMOS: Readonly<Record<string, DemoEntry>> = {
   field: { title: "Field", Demo: FieldDemo },
   input: { title: "Input", Demo: InputDemo },
@@ -345,5 +464,14 @@ export const FORM_DEMOS: Readonly<Record<string, DemoEntry>> = {
   "number-field": { title: "NumberField", Demo: NumberFieldDemo },
   "phone-input": { title: "PhoneInput", Demo: PhoneInputDemo },
   "input-otp": { title: "InputOtp", Demo: InputOtpDemo },
+  "toggle-group": { title: "ToggleGroup", Demo: ToggleGroupDemo },
+  toggle: { title: "Toggle", Demo: ToggleGroupDemo },
+  "card-selection": { title: "CardSelection", Demo: CardSelectionDemo },
+  "option-tile": { title: "OptionTile", Demo: CardSelectionDemo },
+  rating: { title: "Rating", Demo: RatingDemo },
+  "color-picker": { title: "ColorPicker", Demo: ColorPickerDemo },
+  "form-section": { title: "FormSection", Demo: FormSectionDemo },
+  stepper: { title: "Stepper", Demo: StepperDemo },
+  "form-drawer": { title: "FormDrawer", Demo: FormSheetDemo },
   "crear-cliente": { title: "Crear cliente", Demo: CreateClientDemo, fullScreen: true },
 };

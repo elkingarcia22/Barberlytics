@@ -5,3 +5,6 @@ export { Textarea, type TextareaProps } from "./Textarea";
 export { InputOtp, type InputOtpProps } from "./InputOtp";
 export { NumberField, type NumberFieldProps } from "./NumberField";
 export { PhoneInput, type PhoneInputProps } from "./PhoneInput";
+export { FormSection, type FormSectionProps } from "./FormSection";
+export { FormSheet, type FormSheetProps } from "./FormSheet";
+export { Stepper, type StepperProps, type StepperStep } from "./Stepper";

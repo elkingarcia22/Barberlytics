@@ -119,6 +119,10 @@ abierto con un valor por defecto**. Todo se puede cambiar; nada de esto ha llega
 | `phoneCountries.ts` pasa a la lista de lo compartido | Así la app y la web tienen los mismos 22 países y el mismo formato | — |
 | El dinero se escribe como número normal, no como cajero (1 → 0,01) | Es lo que hace la web hoy | Pregunta abierta de la ola C |
 | El − del NumberField se dibuja con un trazo, no con un icono | El registro no tiene «menos»; sumarlo cambia el catálogo de la web | Si se suma `minus` al registro, usarlo |
+| `form-drawer` es `FormSheet`: el cuerpo de una ruta-hoja, no un componente con `open` | En la app toda hoja es una ruta (ola A); así hay gesto, atrás y confirmar al descartar | — |
+| El verbo del formulario va en el pie, sobre el teclado; Cancelar (o Atrás desde el paso 2) arriba | Zona del pulgar y cabe el verbo entero | Pregunta abierta de la ola C |
+| `option-tile`, `radio-card-group` y `checkbox-card-group` son `CardSelection` | En una columna de teléfono son la misma fila elegible | — |
+| ColorPicker: en iOS el del sistema; en Android y la web chica, muestras y HEX, sin el área de color | Hoy el color se elige casi siempre desde el logo | Portar el área si una pantalla del teléfono la pide |
 
 ## Preguntas abiertas de las olas E a J (para revisar)
 

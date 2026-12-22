@@ -548,14 +548,16 @@ function DiffRowLayout({ stacked }: { stacked: boolean }) {
   );
 }
 
-/** Los estados uno tras otro, con su nombre: en la app faltan «encima» y «foco». */
+/** Los estados se recorren solos hasta que eliges uno: en la app faltan «encima» y «foco». */
 function DiffStates({ mobile }: { mobile: boolean }) {
   const states = mobile ? MOBILE_STATES : STATES;
   const [at, setAt] = React.useState(0);
+  const [auto, setAuto] = React.useState(true);
   React.useEffect(() => {
+    if (!auto) return;
     const timer = window.setInterval(() => setAt((current) => (current + 1) % states.length), 1300);
     return () => window.clearInterval(timer);
-  }, [states]);
+  }, [auto, states]);
   const state = states[at % states.length].id;
   return (
     <span className="flex flex-col items-center gap-3">
@@ -563,56 +565,93 @@ function DiffStates({ mobile }: { mobile: boolean }) {
         {state === "loading" && <Spinner size="sm" tone="inverse" />}
         {state === "loading" ? "Guardando…" : "Guardar cita"}
       </Button>
-      <span className="flex gap-1">
+      <span role="group" aria-label="Estado" className="flex flex-wrap justify-center gap-1">
         {states.map((item, i) => (
-          <span key={item.id} className={cn("rounded-full px-2 py-0.5 text-[10px] transition-colors", i === at % states.length ? "bg-primary/15 font-semibold text-primary" : "text-text-muted")}>
+          <button
+            key={item.id}
+            type="button"
+            aria-pressed={i === at % states.length}
+            onClick={() => {
+              setAuto(false);
+              setAt(i);
+            }}
+            className={cn("rounded-full px-2 py-1 text-[11px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", i === at % states.length ? "bg-primary/15 font-semibold text-primary" : "text-text-muted hover:text-text-primary")}
+          >
             {item.label}
-          </span>
+          </button>
         ))}
       </span>
     </span>
   );
 }
 
-/** Al tocar: en la web hay puntero; en la app, el dedo y una vibración. */
+/** Al tocar: en la web responde al puntero; en la app, una onda sale de donde cae el dedo. */
 function DiffTouch({ mobile }: { mobile: boolean }) {
+  const [taps, setTaps] = React.useState(0);
+  const [ripple, setRipple] = React.useState<{ id: number; x: number; y: number } | null>(null);
+  const onPointerDown = (event: React.PointerEvent<HTMLButtonElement>) => {
+    const { left, top } = event.currentTarget.getBoundingClientRect();
+    const next = { x: event.clientX - left, y: event.clientY - top };
+    setRipple((prev) => ({ ...next, id: (prev?.id ?? 0) + 1 }));
+  };
+  const handler = mobile ? "onPress" : "onClick";
   return (
-    <span className="relative">
-      <Button size="lg" className={mobile ? "animate-pulse motion-reduce:animate-none" : undefined}>Confirmar</Button>
-      {mobile ? (
-        <span className="absolute -bottom-3 left-1/2 size-8 -translate-x-1/2 animate-ping rounded-full bg-primary/40 motion-reduce:animate-none" />
-      ) : (
-        <ThemaIcon name="pointer" className="absolute -bottom-3 right-3 size-5 text-text-primary" />
-      )}
+    <span className="flex flex-col items-center gap-3">
+      <Button size="lg" className="relative overflow-hidden" onPointerDown={mobile ? onPointerDown : undefined} onClick={() => setTaps((count) => count + 1)}>
+        Confirmar
+        {ripple && (
+          <span
+            key={ripple.id}
+            aria-hidden
+            className="pointer-events-none absolute size-16 animate-ping rounded-full bg-primary-foreground/40 [animation-fill-mode:forwards] [animation-iteration-count:1] motion-reduce:hidden"
+            style={{ left: ripple.x - 32, top: ripple.y - 32 }}
+          />
+        )}
+      </Button>
+      <span aria-live="polite" className="font-mono text-[11px] text-text-muted">{taps === 0 ? "Tócalo" : `${handler} · ${taps}`}</span>
     </span>
   );
 }
 
 function DiffIconOnly({ mobile }: { mobile: boolean }) {
+  const icon = (
+    <Button variant="outline" size="icon" aria-label="Descargar recibo">
+      <ThemaIcon name="download" />
+    </Button>
+  );
+  if (mobile) {
+    return (
+      <span className="flex flex-col items-center gap-2">
+        {icon}
+        <span className="rounded-md border border-dashed border-primary/50 px-2 py-1 font-mono text-[10px] text-primary">lector: «Descargar recibo»</span>
+      </span>
+    );
+  }
   return (
-    <span className="flex flex-col items-center gap-2">
-      {!mobile && <span className="rounded-md bg-foreground px-2 py-1 text-[11px] text-background shadow-card">Descargar recibo</span>}
-      <Button variant="outline" size="icon" aria-label="Descargar recibo">
-        <ThemaIcon name="download" />
-      </Button>
-      {mobile && <span className="rounded-md border border-dashed border-primary/50 px-2 py-1 font-mono text-[10px] text-primary">lector: «Descargar recibo»</span>}
-    </span>
+    <Tooltip>
+      <TooltipTrigger asChild>{icon}</TooltipTrigger>
+      <TooltipContent>Descargar recibo</TooltipContent>
+    </Tooltip>
   );
 }
 
+const SAVING_MS = 1300;
+
+/** Guardar de verdad: en la app la carga viene en la pieza; en la web se pinta con `Spinner`. */
 function DiffOnlyApp({ mobile }: { mobile: boolean }) {
-  return mobile ? (
-    <span className="flex w-[240px] flex-col gap-2">
-      <Button className="w-full" disabled>
-        <Spinner size="sm" tone="inverse" />
-        Guardando…
+  const [saving, setSaving] = React.useState(false);
+  React.useEffect(() => {
+    if (!saving) return;
+    const timer = window.setTimeout(() => setSaving(false), SAVING_MS);
+    return () => window.clearTimeout(timer);
+  }, [saving]);
+  return (
+    <span className={cn("flex flex-col items-center gap-2", mobile && "w-[240px]")}>
+      <Button className={mobile ? "w-full" : undefined} disabled={saving} onClick={() => setSaving(true)}>
+        {saving && <Spinner size="sm" tone="inverse" />}
+        {saving ? "Guardando…" : "Guardar"}
       </Button>
-      <Button variant="outline" className="w-full">Ancho completo</Button>
-    </span>
-  ) : (
-    <span className="flex flex-col items-center gap-2">
-      <Button variant="outline">Guardar</Button>
-      <span className="text-xs text-text-muted">Sin `fullWidth` ni vibración</span>
+      <code className="font-mono text-[11px] text-text-muted">{mobile ? "loading · fullWidth" : "disabled + Spinner"}</code>
     </span>
   );
 }
@@ -621,10 +660,10 @@ function DiffOnlyApp({ mobile }: { mobile: boolean }) {
 const BUTTON_ASPECTS: PlatformAspect[] = [
   { id: "alturas", label: "Alturas", web: { node: <DiffSizes heights={[24, 28, 32, 36]} />, note: "24 · 28 · 32 · 36 px: pensadas para el puntero." }, app: { node: <DiffSizes heights={[28, 36, 44, 52]} />, note: "28 · 36 · 44 · 52 pt: lo normal es 44, el mínimo del dedo; los chicos se tocan en 44." } },
   { id: "fila", label: "En una fila", web: { node: <DiffRowLayout stacked={false} />, note: "En una fila: la principal al final, «⋮» a la izquierda." }, app: { node: <DiffRowLayout stacked />, note: "Se apilan: la principal arriba y a lo ancho; «⋮» sube a la cabecera." } },
-  { id: "estados", label: "Estados", web: { node: <DiffStates mobile={false} />, note: "Seis estados: el puntero trae «encima» y el teclado, «foco»." }, app: { node: <DiffStates mobile />, note: "Cuatro: sin puntero ni foco a la vista. Al pulsar se encoge y vibra suave." } },
-  { id: "tocar", label: "Al tocar", web: { node: <DiffTouch mobile={false} />, note: "onClick, con el puntero encima." }, app: { node: <DiffTouch mobile />, note: "onPress y una vibración suave (haptic)." } },
-  { id: "icono", label: "Solo icono", web: { node: <DiffIconOnly mobile={false} />, note: "aria-label y un tooltip al pasar el puntero." }, app: { node: <DiffIconOnly mobile />, note: "accessibilityLabel: no hay tooltip, lo lee el lector de pantalla." } },
-  { id: "solo-app", label: "Solo en la app", web: { node: <DiffOnlyApp mobile={false} />, note: "No existen: la carga se pinta con Spinner a mano." }, app: { node: <DiffOnlyApp mobile />, note: "loading con loadingLabel, haptic y fullWidth vienen en la pieza." } },
+  { id: "estados", label: "Estados", web: { node: <DiffStates mobile={false} />, note: "Seis estados: el puntero trae «encima» y el teclado, «foco»." }, app: { node: <DiffStates mobile />, note: "Cuatro: sin puntero ni foco a la vista." } },
+  { id: "tocar", label: "Al tocar", web: { node: <DiffTouch mobile={false} />, note: "Cambia al pasar el puntero y responde con onClick, Intro o espacio." }, app: { node: <DiffTouch mobile />, note: "Se encoge bajo el dedo y responde con onPress. Vibra solo si pides haptic." } },
+  { id: "icono", label: "Solo icono", web: { node: <DiffIconOnly mobile={false} />, note: "aria-label y un tooltip: pasa el puntero." }, app: { node: <DiffIconOnly mobile />, note: "Sin tooltip: el nombre lo dice el lector de pantalla." } },
+  { id: "solo-app", label: "Solo en la app", web: { node: <DiffOnlyApp mobile={false} />, note: "La carga se arma a mano con Spinner. Toca «Guardar»." }, app: { node: <DiffOnlyApp mobile />, note: "loading con loadingLabel, haptic y fullWidth vienen en la pieza." } },
 ];
 
 
@@ -638,6 +677,7 @@ function PropsSection() {
 /* ── Historial ─────────────────────────────────────────────────────────────────────────── */
 
 const HISTORY = [
+  { date: "22 dic 2026", title: "Las diferencias se tocan", body: "La pieza de la web y la de la app funcionan las dos, cada una por su cuenta. El detalle escrito llega plegado en tres grupos." },
   { date: "21 dic 2026", title: "Web y móvil en la misma ficha", body: "Debajo del encabezado se elige Web o Móvil. Con Móvil, cada sección conserva su diseño y el botón toma las medidas de la app (28 · 36 · 44 · 52), con sus estados y su forma de apilarse. «Copiar import» y «Copiar para IA» dan la versión de cada una." },
   { date: "21 oct 2026", title: "Planos en todos los temas", body: "Fuera los degradados; cada variante tiene sus estados de color. Se retira el tema Grafito." },
   { date: "7 oct 2026", title: "El icono toma el color del texto", body: "Un icono dentro de un botón ya no trae color propio: hereda el del texto de la variante." },
@@ -765,7 +805,7 @@ function DosButtonPage() {
   const byView = view === "movil" ? GROUPS.map((group) => (group.id === "uso" || group.id === "reglas" ? { ...group, sections: group.sections.map(asMobile) } : group)) : GROUPS;
   // «Diferencias con la web / con la app», detrás de «Estados».
   const diff: DosSection = { ...diffSectionFor(view), content: (
-      <div className="space-y-5">
+      <div className="space-y-4">
         <PlatformCompare aspects={BUTTON_ASPECTS} />
         <PlatformDiff id="button" webImport={WEB_IMPORT} />
       </div>

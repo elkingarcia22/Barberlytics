@@ -8,6 +8,7 @@ import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
 import { Accordion, Avatar, Badge, Card, Chip, Collapsible, IconTile, ProgressRing, SectionHeader, Separator, StatusBadge, Tag, type BadgeVariant } from "~/vaho/data-display";
 import { ModuleScreen, ThemaTabs } from "~/vaho/navigation";
 import { SegmentedControl } from "~/vaho/selection";
+import { CHART_DEMOS } from "./charts";
 import { DATE_DEMOS } from "./dates";
 import { FORM_DEMOS } from "./forms";
 import { LIST_DEMOS } from "./lists";
@@ -513,4 +514,5 @@ export const DEMOS: Readonly<Record<string, { title: string; Demo: () => React.R
   ...FORM_DEMOS,
   ...LIST_DEMOS,
   ...DATE_DEMOS,
+  ...CHART_DEMOS,
 };

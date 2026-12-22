@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils"
+import { waffleCells } from "./chartMath"
 
 export interface WaffleSegment {
   id: string
@@ -18,26 +19,6 @@ export interface WaffleChartProps {
   onFocusChange?: (id: string | null) => void
   onSelect?: (id: string) => void
   className?: string
-}
-
-/**
- * Cuántas celdas le tocan a cada valor para que sumen justo `cells`: la parte entera de cada uno y las que sobran, a los
- * que más les faltaba (así los redondeos no dejan 99 ni 101).
- */
-export function waffleCells(values: readonly number[], cells: number): number[] {
-  const total = values.reduce((sum, value) => sum + value, 0)
-  if (total <= 0) return values.map(() => 0)
-  const exact = values.map((value) => (value / total) * cells)
-  const whole = exact.map(Math.floor)
-  const missing = cells - whole.reduce((sum, value) => sum + value, 0)
-  const winners = new Set(
-    exact
-      .map((value, index) => ({ index, rest: value - whole[index] }))
-      .sort((a, b) => b.rest - a.rest || a.index - b.index)
-      .slice(0, missing)
-      .map((item) => item.index)
-  )
-  return whole.map((value, index) => value + (winners.has(index) ? 1 : 0))
 }
 
 /**

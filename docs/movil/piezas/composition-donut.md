@@ -46,6 +46,14 @@ Mismo anillo, dibujado en SVG como `SegmentDonut`, con la leyenda siempre debajo
 
 Ninguna. «Igual» vale para la API; el dibujo cambia de `canvas` a SVG.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- Dos toques, como `chart-legend`: destacar y luego abrir desde la fila.
+- Una sola columna de leyenda; en dos, a 375, no caben nombre, cifra y porcentaje.
+- `variant="inset"` sí existe, para varios repartos en un panel.
+
 ## Dudas abiertas
 
 - ¿Anillo de 120 o más grande, ya que va solo arriba? Lo mido en un iPhone SE.

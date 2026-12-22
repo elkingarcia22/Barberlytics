@@ -1,6 +1,7 @@
 import { describe, expect, test, vi } from "vitest"
 import { fireEvent, render } from "@testing-library/react"
-import { WaffleChart, waffleCells } from "./WaffleChart"
+import { waffleCells } from "./chartMath"
+import { WaffleChart } from "./WaffleChart"
 
 describe("WaffleChart", () => {
   test("las celdas siempre suman el total aunque los porcentajes no sean redondos", () => {

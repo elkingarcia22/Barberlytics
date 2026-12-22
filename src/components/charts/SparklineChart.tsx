@@ -1,5 +1,6 @@
 import * as React from "react"
 import { EChart } from "./EChart"
+import { rollingAverage } from "./chartMath"
 import { getChartTheme } from "./theme"
 import { cn } from "@/lib/utils"
 import type { EChartsOption } from "./types"
@@ -37,16 +38,6 @@ export interface SparklineChartProps {
   rolling?: number
   /** Optional CSS classes */
   className?: string
-}
-
-/** Media móvil centrada: cada punto es el promedio de su vecindario (en los bordes, el que haya). */
-function rollingAverage(values: readonly number[], window: number): number[] {
-  if (window <= 1) return [...values]
-  const half = Math.floor(window / 2)
-  return values.map((_, index) => {
-    const slice = values.slice(Math.max(0, index - half), index + half + 1)
-    return slice.reduce((sum, value) => sum + value, 0) / slice.length
-  })
 }
 
 /** Aire arriba para que el trazo no se corte contra el borde de la tarjeta. */

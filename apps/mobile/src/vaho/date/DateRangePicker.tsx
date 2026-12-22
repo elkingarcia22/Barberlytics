@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import * as React from "react";
 import { View } from "react-native";
 
-import { useLiveSheet } from "~/vaho/filters/useLiveSheet";
+import { useFilterSheet } from "~/vaho/filters/filterSheetStore";
 import { Field } from "~/vaho/forms/Field";
 import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
 import { VahoPressable } from "~/vaho/primitives";
@@ -55,7 +55,7 @@ export function DateRangePicker({ value, onChange, label, presets = [], preset =
     onChange(next.from || next.to ? next : undefined);
   };
 
-  const open = useLiveSheet({
+  const open = useFilterSheet({
     title: label,
     count: !active && (from || to) ? 1 : 0,
     noun: "fecha",

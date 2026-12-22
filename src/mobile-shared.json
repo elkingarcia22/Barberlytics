@@ -23,7 +23,9 @@
     "lib/number/parseNumber.ts",
     "components/date/periodRange.ts",
     "components/date/timeUtils.ts",
-    "components/scheduling/scheduleUtils.ts"
+    "components/scheduling/scheduleUtils.ts",
+    "components/charts/chartMath.ts",
+    "lib/charts/spec.ts"
   ],
   "packages": [
     "zod",

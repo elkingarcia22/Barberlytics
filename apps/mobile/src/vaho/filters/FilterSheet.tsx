@@ -6,7 +6,7 @@ import { VahoPressable } from "~/vaho/primitives";
 import { MAX_SCALE, Text } from "~/vaho/typography";
 import { cn } from "~/vaho/utils";
 
-import { useLiveSheet } from "./useLiveSheet";
+import { useFilterSheet } from "./filterSheetStore";
 
 /**
  * FilterSheet: el `filter-panel` de la web en el teléfono (ola D). Es el botón «Filtros» (con cuántos
@@ -27,7 +27,7 @@ export interface FilterSheetProps {
 }
 
 export function FilterSheet({ count, resultCount, noun, nounPlural = `${noun}s`, onClear, label = "Filtros", children }: FilterSheetProps) {
-  const open = useLiveSheet({ title: label, count, resultCount, noun, nounPlural, onClear, render: () => children });
+  const open = useFilterSheet({ title: label, count, resultCount, noun, nounPlural, onClear, render: () => children });
 
   const spoken = count === 0 ? label : `${label}, ${count} ${count === 1 ? "puesto" : "puestos"}`;
   return (

@@ -8,3 +8,4 @@ export { ProgressRing, type ProgressRingColor, type ProgressRingProps, type Prog
 export { SectionHeader, type SectionHeaderProps } from "./SectionHeader";
 export { StatusBadge, type StatusBadgeProps, type StatusStyle, type StatusType, type StatusVocabulary } from "./StatusBadge";
 export { Tag, type TagProps, type TagTone } from "./Tag";
+export { JourneyLoop, type JourneyLoopProps, type JourneyLoopStep, type JourneyLoopTone } from "./JourneyLoop";

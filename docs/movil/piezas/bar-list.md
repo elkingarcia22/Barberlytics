@@ -48,6 +48,13 @@ Misma pieza y misma API. Cambian el alto de fila y dónde va la etiqueta.
 Clase «igual» confirmada: la API no cambia. Arreglo para la web chica: con dedo la fila de 24 px no
 llega a 44 de toque; sube con un área invisible, como el `Button`.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- «Ver todos» despliega ahí mismo, o llama a `onShowAll` si la pantalla prefiere una hoja.
+- Si un nombre no cabe al lado, todos van encima: así las barras empiezan en el mismo punto.
+
 ## Dudas abiertas
 
 - ¿«Ver todos» abre hoja o pantalla propia? Hoja si son menos de 20; si no, pantalla.

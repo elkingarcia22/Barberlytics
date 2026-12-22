@@ -51,6 +51,13 @@ Rejilla de dos; una por fila si la tarjeta lleva gráfica o la letra es grande. 
 Ninguna en la app. En la web chica propongo dos columnas también bajo 640 px, como en la app: hoy son
 una y obligan a bajar mucho para leer cuatro cifras.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- Relleno de 16, el de `metric-card`, y no 24: a 375 dos cifras caben mejor.
+- «$ 12.480.000» a media pantalla baja a 15; con una cifra así conviene ponerla la primera, a lo ancho.
+
 ## Dudas abiertas
 
 - ¿Caben dos cifras de dinero largas («$ 12.480.000») a 375? Hay que probarlo con datos reales; si no,

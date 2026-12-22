@@ -1,3 +1,5 @@
+import { GOLD_MIX, goldRamp, HEAT_STEPS, mixHex } from "./chartMath"
+
 /**
  * ChartTheme
  *
@@ -211,18 +213,6 @@ export function getChartTheme(): ChartTheme {
   }
 }
 
-/**
- * Los pasos de la escala dorada. No basta con aclarar contra el fondo (los pasos se confundían en oscuro): se alterna
- * claro y oscuro alrededor de la marca para que dos tramos vecinos siempre se distingan. Cada paso: con qué se mezcla
- * la marca y cuánto de la marca queda.
- */
-const GOLD_MIX: readonly { with: "white" | "black" | "surface" | null; amount: number }[] = [
-  { with: null, amount: 100 },
-  { with: "white", amount: 52 },
-  { with: "black", amount: 58 },
-  { with: "surface", amount: 32 },
-]
-
 /** El paso `index` de la escala dorada como color CSS, para lo que se pinta en el DOM (barras, puntos de leyenda). */
 export function goldCss(index: number): string {
   const step = GOLD_MIX[((index % GOLD_MIX.length) + GOLD_MIX.length) % GOLD_MIX.length]
@@ -231,36 +221,11 @@ export function goldCss(index: number): string {
   return `color-mix(in srgb, var(--color-brand) ${step.amount}%, ${base})`
 }
 
-/** Mezcla dos HEX: `amount` (0–100) de `color` sobre `base`. Sin HEX en ambos, el color con opacidad. */
-function mixHex(color: string, base: string, amount: number): string {
-  const parse = (hex: string) => /^#([0-9a-f]{6})$/i.exec(hex.trim())?.[1]
-  const a = parse(color)
-  const b = parse(base)
-  if (!a) return color
-  const channels = (hex: string) => [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16))
-  if (!b) {
-    const [r, g, bl] = channels(a)
-    return `rgba(${r}, ${g}, ${bl}, ${amount / 100})`
-  }
-  const [ca, cb] = [channels(a), channels(b)]
-  const mixed = ca.map((value, i) => Math.round((value * amount + cb[i] * (100 - amount)) / 100))
-  return `#${mixed.map((value) => value.toString(16).padStart(2, "0")).join("")}`
-}
-
-/** La escala dorada resuelta a HEX para el canvas (ECharts no entiende `color-mix`): los mismos pasos que `goldCss`. */
-export function goldRamp(brand: string, surface: string): string[] {
-  return GOLD_MIX.map((step) => {
-    if (!step.with) return brand
-    const base = step.with === "white" ? "#ffffff" : step.with === "black" ? "#000000" : surface
-    return mixHex(brand, base, step.amount)
-  })
-}
-
 /**
  * Una escala de intensidad de la marca, de casi el fondo al dorado pleno: para mapas de calor y todo lo que va de
  * «poco» a «mucho» en un solo matiz. `steps` son cuánto de la marca lleva cada nivel (0–100), de menos a más.
  */
-export function brandScale(steps: readonly number[] = [14, 34, 56, 78, 100]): string[] {
+export function brandScale(steps: readonly number[] = HEAT_STEPS): string[] {
   const css = getComputedStyle(document.documentElement)
   const brand = css.getPropertyValue("--color-brand").trim()
   const surface = css.getPropertyValue("--color-surface").trim()

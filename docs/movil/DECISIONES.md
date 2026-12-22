@@ -243,3 +243,20 @@ Ninguna frena el trabajo de hoy: cada una tiene una opción por defecto en su in
   y no sobre las flechas.
 - **Sin pieza propia** (`SIN_PIEZA_PROPIA` en `movilClasificacion.mjs`): lo que otra pieza ya hace o nadie usa
   dejó de contar como pendiente. La doc dice cuál usar en vez de prometer una ola.
+
+## Ola F · cifras y gráficas (22 dic 2026)
+
+- **`d3-shape` y `d3-array` en vez de `d3-scale`.** Solo hacen falta el trazo suave y los cortes redondos del
+  eje; la escala es una regla de tres (`charts/geometry.ts`).
+- **La web y la app comparten las cuentas**, no el dibujo: `components/charts/chartMath.ts` (dorados, reparto del
+  waffle, media móvil, cuándo una variación es plana) y `lib/charts/spec.ts`.
+- **`ChartSpec` todavía no llega a la web.** Pasar `option` a `spec` sin una pantalla que lo pida sería escribir
+  dos veces cada gráfica. Tampoco lleva dos ejes: dos medidas distintas son dos gráficas.
+- **El valor se lee en una línea encima del lienzo**, no en un globo. Guarda el alto mayor para que la gráfica no salte.
+- **Lo destacado se queda** al levantar el dedo y se quita tocándolo otra vez.
+- **Filtros y detalle usan la misma hoja viva** (`overlays/liveSheet.ts`).
+- **Por revisar: dos dorados se parecen en oscuro.** El primero y el segundo de la escala, los de dos series, se
+  separan poco (ΔE 11,6 y se recomienda 15). Es la escala de la web, así que no se cambió solo aquí. Mientras, los
+  separan el aire entre tramos, la leyenda y la línea de lectura.
+- **Necesita un teléfono:** arrastrar sobre una gráfica dentro de una pantalla que se desplaza, las dos alturas de
+  la hoja de detalle y el recorrido con VoiceOver y TalkBack.

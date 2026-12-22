@@ -46,6 +46,13 @@ Una columna; cada gráfica a todo el ancho, con el título de la sección encima
 
 Ninguna.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- Tirar para actualizar es de la pantalla, no de la sección: no hay `onRefresh`.
+- `staleLabel` y `emptyLabel` se dicen una vez para todo el grupo.
+
 ## Dudas abiertas
 
 - ¿Dos secciones seguidas sin gráfica cargada se funden en un solo vacío? Propongo que cada una diga el

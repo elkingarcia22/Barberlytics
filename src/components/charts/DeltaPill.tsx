@@ -1,23 +1,9 @@
 import { ThemaIcon } from "@/icons"
 import type { IconName } from "@/icons"
 import { cn } from "@/lib/utils"
+import { deltaDirection, deltaToneFor, type DeltaDirection, type DeltaTone } from "./chartMath"
 
-/** Hacia dónde apunta la flecha de la píldora. */
-export type DeltaDirection = "up" | "down" | "flat"
-
-/** Los tres tonos que puede tomar una variación. */
-/** `caution` (amarillo) y `warning` (naranja): una bajada que no llega a ser grave, para graduar antes del rojo. */
-export type DeltaTone = "positive" | "caution" | "warning" | "negative" | "neutral"
-
-/**
- * Por debajo de este umbral la variación se considera plana.
- *
- * Sin él, un +0,2 pp de ruido estadístico se pintaba en verde con flecha
- * arriba y se leía como una mejora. Vive dentro del componente y no en cada
- * pantalla que lo usa, así que todos los deltas del producto comparten el
- * mismo criterio de «esto no se movió».
- */
-export const DELTA_FLAT_THRESHOLD = 0.5
+export { DELTA_FLAT_THRESHOLD, type DeltaDirection, type DeltaTone } from "./chartMath"
 
 export interface DeltaPillProps {
   /** La variación con signo, en la unidad que ya trae el dato (pp, %, puntos). */
@@ -71,26 +57,6 @@ const deltaFormatter = new Intl.NumberFormat("es-ES", {
 })
 
 /**
- * Arriba, abajo o plano, con el umbral del sistema.
- *
- * Interna a propósito: la dirección y el tono son una decisión de la píldora,
- * no un cálculo que cada pantalla deba repetir. Quien necesite otro criterio
- * pasa `direction` o `tone`.
- */
-function resolveDirection(value: number): DeltaDirection {
-  if (value > DELTA_FLAT_THRESHOLD) return "up"
-  if (value < -DELTA_FLAT_THRESHOLD) return "down"
-  return "flat"
-}
-
-/** El tono que le toca a una variación cuando subir es bueno. */
-function resolveTone(direction: DeltaDirection): DeltaTone {
-  if (direction === "up") return "positive"
-  if (direction === "down") return "negative"
-  return "neutral"
-}
-
-/**
  * DeltaPill
  *
  * La variación de una métrica frente a su periodo anterior, como píldora
@@ -117,8 +83,8 @@ export function DeltaPill({
   size = "sm",
   className,
 }: DeltaPillProps) {
-  const resolvedDirection = direction ?? resolveDirection(value)
-  const resolvedTone = tone ?? resolveTone(resolveDirection(value))
+  const resolvedDirection = direction ?? deltaDirection(value)
+  const resolvedTone = tone ?? deltaToneFor(deltaDirection(value))
   const text = label ?? deltaFormatter.format(value)
 
   return (

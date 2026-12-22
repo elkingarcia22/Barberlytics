@@ -108,15 +108,15 @@ export const SPECS_LOTE08: PieceSpecs = {
       },
       disposicion: {
         web: "A lo ancho de la tarjeta, sin barra de escala; la escala se lee en el globo.",
-        app: "Días arriba y franjas a la izquierda. Con más de 7 columnas, la rejilla se gira con `transpose`.",
+        app: "Días arriba y franjas a la izquierda. Con más de 7 columnas, la rejilla se gira sola. Debajo, la escala de menos a más.",
       },
       lector: {
         web: "Un `role=\"img\"` con el título; las celdas del canvas no se leen.",
-        app: "Un elemento ajustable que recorre las celdas con valor: «Sábado, mañana, 6 visitas».",
+        app: "Un elemento ajustable que recorre las celdas con valor: «Sáb, 8–10, Citas: 6».",
       },
       soloApp: {
         web: "No existe en la web: la rejilla no se gira y el valor solo vive en el globo.",
-        app: "`transpose`, `onCellSelect` y la celda marcada, porque el dedo necesita un valor que no desaparezca.",
+        app: "Girarse sola, la escala a la vista y la celda marcada, porque el dedo necesita un valor que no desaparezca.",
       },
       soloWeb: {
         web: "El globo al pasar el ratón y cualquier tamaño de rejilla dentro de 300 px.",
@@ -334,7 +334,7 @@ export const SPECS_LOTE08: PieceSpecs = {
       },
       tocar: {
         web: "Pasar el ratón destaca la porción y el clic la elige.",
-        app: "Tocar una porción la destaca y cambia el centro. Tocar otra vez o fuera la suelta. Vibra «selección».",
+        app: "Tocar una porción la destaca y cambia el centro. Tocar otra vez, o el centro, la suelta. Vibra «selección».",
       },
       estados: {
         web: "Porción destacada al pasar, porciones en cero que no se pintan y medio anillo.",
@@ -350,7 +350,7 @@ export const SPECS_LOTE08: PieceSpecs = {
       },
       soloApp: {
         web: "No existe en la web: la porción se suelta al sacar el ratón.",
-        app: "La vibración al destacar y soltar al tocar fuera, porque el dedo no sale de la porción.",
+        app: "La vibración al destacar y soltar al tocar otra vez, porque el dedo no sale de la porción.",
       },
       soloWeb: {
         web: "Destacar al pasar el ratón y colores con `color-mix` o `goldCss`.",
@@ -385,11 +385,11 @@ export const SPECS_LOTE08: PieceSpecs = {
       },
       lector: {
         web: "`role=\"img\"` con `ariaLabel`, que por defecto dice «Tendencia».",
-        app: "Oculta dentro de una tarjeta, que ya dice la tendencia. Suelta, `role=\"img\"` con `ariaLabel`.",
+        app: "Siempre oculta: la cifra de al lado ya dice la tendencia.",
       },
       soloApp: {
         web: "No existe en la web: la línea siempre se lee, aunque la tarjeta ya lo diga.",
-        app: "Esconderse sola al lector dentro de una tarjeta, para no repetir la tendencia.",
+        app: "Esconderse sola al lector, para no repetir la tendencia, y `width` para ir junto a la cifra.",
       },
       soloWeb: {
         web: "`showTooltip` y `empty`, que escribe un aviso en 32 px.",
@@ -424,11 +424,11 @@ export const SPECS_LOTE08: PieceSpecs = {
       },
       lector: {
         web: "La rejilla va `aria-hidden`; la leyenda de la pantalla es la que se lee.",
-        app: "Oculta. La leyenda se lee parte por parte: «Contentos, 72 de cada 100».",
+        app: "Oculta. La leyenda se lee parte por parte: «Completadas, 72 %».",
       },
       soloApp: {
         web: "No existe en la web: la rejilla aparece de golpe.",
-        app: "Las celdas se llenan una vez al aparecer, para enseñar a leerla, salvo con «Reducir movimiento».",
+        app: "La cuadrícula aparece una vez, suave, salvo con «Reducir movimiento».",
       },
       soloWeb: {
         web: "Destacar al pasar el ratón y la leyenda al lado de la rejilla.",

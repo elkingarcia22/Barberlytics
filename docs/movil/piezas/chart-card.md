@@ -49,6 +49,14 @@ Tarjeta a lo ancho que se lee sin tocar. Los datos pasan de `option` a `ChartSpe
 Ninguna: la matriz ya la tiene en L por el paso a `ChartSpec`. `filters` no viaja: en la app, el periodo
 va arriba de la pantalla, no en cada tarjeta.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- Abre solo «Ver detalle»; el título no, porque nada decía que se tocaba.
+- Dos series como máximo. Una tercera no se pinta y en desarrollo avisa.
+- `ChartSpec` vive en `src/lib/charts/spec.ts`. La web sigue con `option` hasta que un módulo pase al teléfono.
+
 ## Dudas abiertas
 
 - ¿Se aprueba `ChartSpec` también en la web? Sin eso, cada gráfica se escribe dos veces.

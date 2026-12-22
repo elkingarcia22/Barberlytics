@@ -49,6 +49,12 @@ con filas de teléfono.
 Ninguna en clase ni ola. Un ajuste a la web: bajo `md` la lista pierde la marca del paso débil (solo el
 dibujo pinta `weakTransition`). La web chica debería ponerla en la fila, como la app.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- La hoja de una etapa la decide la pantalla con `onSelect`.
+
 ## Dudas abiertas
 
 - ¿La hoja de una etapa muestra la lista entera o las 20 primeras con «Ver todas»?

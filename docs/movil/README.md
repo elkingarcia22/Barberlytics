@@ -5,9 +5,9 @@ Matriz: `docs/movil/MATRIZ.md` (`npm run movil:matriz`) · App: `apps/mobile`.
 
 ## Balance del 22 dic 2026: qué falta para desarrollar pantallas
 
-De las 223 piezas que van a la app (207 del catálogo y 16 solo de móvil), **93 están hechas**, todas en
+De las 223 piezas que van a la app (207 del catálogo y 16 solo de móvil), **110 están hechas**, todas en
 `beta`; **32 no necesitan pieza propia** (otra hace su papel o nadie las usa; la lista está en la matriz) y
-**98 están por hacer**: F 17 · G 33 · H 12 · I 14 · J 10, y lo que queda de B 7, C 2 y E 3. Las 262 fichas tienen su investigación. Las pestañas de la app todavía dicen «Pantalla en
+**81 están por hacer**: G 33 · H 12 · I 14 · J 10, y lo que queda de B 7, C 2 y E 3. Las 262 fichas tienen su investigación. Las pestañas de la app todavía dicen «Pantalla en
 camino»: no hay ninguna pantalla de producto.
 
 | # | Bloque | Por qué va aquí | Termina cuando |
@@ -17,7 +17,7 @@ camino»: no hay ninguna pantalla de producto.
 | 3 | **Cerrar A–D** | Faltan siluetas de carga por pantalla, `glass-icon`, el logo, el botón de IA y `picker-field`; `input-group`; `AvatarGroup`; carga y error en `SelectionScreen`; «Cambios sin guardar» en las hojas | Las piezas de A–D en `stable`. Las absorbidas ya están marcadas (22 dic) |
 | 4 | **Datos y sesión** | La app no tiene cliente de API, caché, inicio de sesión ni inglés (`i18n` fijo en español) | Una lista real que carga, falla, reintenta y se actualiza con la sesión de cada rol |
 | 5 | **Pantalla piloto** | El plan la pide después de la ola D y no se ha hecho. Clientes es la que menos depende de lo que falta | Clientes con datos, en los cinco roles, revisada en el teléfono |
-| 6 | **Olas E, F y G** | De E están hechas las fechas, las horas y los periodos (22 dic); faltan las tres rejillas de agenda. F y G, sin empezar | «Mi día» del barbero: agenda, cita y cobro |
+| 6 | **Olas E, F y G** | De E están hechas las fechas, las horas y los periodos (22 dic); faltan las tres rejillas de agenda. F está completa (22 dic). G, sin empezar | «Mi día» del barbero: agenda, cita y cobro |
 | 7 | **H, I y J** | Chat, avisos del sistema y atmósfera no frenan la primera versión | Después de la primera versión |
 
 **En la web por debajo de 1024 px**, lo que más frena: en tableta no se mueve una cita con el dedo

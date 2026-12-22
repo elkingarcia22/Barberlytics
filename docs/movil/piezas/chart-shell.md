@@ -42,6 +42,13 @@ Los mismos cuatro estados y el mismo orden. Además pone el elemento ajustable a
 
 Ninguna. «Igual» es correcto en estados; el lector cambia mucho, y por eso esta pieza lo concentra.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- El elemento ajustable vive en cada gráfica (`ChartReader`) y no en el marco: el marco no conoce los puntos.
+- Sin «Ver como tabla»: con el lector ya se recorre punto por punto.
+
 ## Dudas abiertas
 
 - ¿Un botón «Ver como tabla» en el detalle, como propone Carbon, para quien no lee gráficas?

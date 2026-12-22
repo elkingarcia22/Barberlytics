@@ -98,7 +98,7 @@ export const CLASIFICACION = [
   ["area-chart", "transforma", "F", "M", "p", "`CartesianChart` en SVG (kind area); tocar y arrastrar muestra el valor en una línea fija", ["chart-card"]],
   ["bar-chart", "transforma", "F", "M", "p", "`CartesianChart` en SVG (kind bar); tocar una barra la destaca", ["chart-card"]],
   ["bar-list", "igual", "F", "S", "p", "Mismo ranking"],
-  ["chart-card", "transforma", "F", "L", "p", "Tarjeta a ancho completo; tocarla abre su detalle en hoja", ["detail-drawer", "chart-shell"]],
+  ["chart-card", "transforma", "F", "L", "p", "Tarjeta a ancho completo; «Ver detalle» abre su hoja", ["detail-drawer", "chart-shell"]],
   ["chart-legend", "transforma", "F", "S", "p", "Tocar destaca la parte (no pasar el cursor)"],
   ["chart-shell", "igual", "F", "M", "p", "Mismos cuatro estados"],
   ["composition-donut", "igual", "F", "M", "p", "Mismo anillo, en SVG; la leyenda debajo"],

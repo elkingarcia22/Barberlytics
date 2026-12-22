@@ -1527,6 +1527,10 @@ Cliente de API, consultas y utilidades sin interfaz.
 - **utils.ts** — «lunes 3» → «Lunes 3»: las fechas en español salen en minúscula. · `cn`, `capitalize`
 - **zip.ts** — Un `.zip` sin compresión (método "store"), para empaquetar descargas que ya vienen comprimidas, como PNG. · `ZipEntry`, `crc32`, `createZip`
 
+### charts
+
+- **spec.ts** — Lo que dice una gráfica, sin cómo se dibuja (ola F, decisión 3). · `ChartTone`, `ChartSeries`, `ChartSpec`
+
 ### chat
 
 - **agentFocus.ts** — De qué está hablando el agente cuando una pantalla lo abre con algo en la mano: una cita, un cliente. · `AgentFocus`, `agentFocus`, `withAgentFocus`

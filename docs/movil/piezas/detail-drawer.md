@@ -51,6 +51,14 @@ Una ruta en hoja con dos alturas: a media altura la cifra; arriba, las pestañas
 
 Ninguna.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- Se abre con `useDetailDrawer`, sobre la misma hoja viva que los filtros (`overlays/liveSheet.ts`).
+- La gráfica va debajo de la cifra: a media altura asoma y al subir se ve entera.
+- El destino cierra la hoja antes de abrir la otra pantalla. El atrás de Android sale primero de la subpágina.
+
 ## Dudas abiertas
 
 - ¿A media altura se ve la gráfica grande o solo la cifra? Propongo solo la cifra; la gráfica al subir.

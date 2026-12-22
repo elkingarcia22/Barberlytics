@@ -249,7 +249,7 @@ Sin alcance que la pida todavía: `barber-glyph`.
 | AreaChart `area-chart` | charts | Se transforma | M | plataforma | `CartesianChart` en SVG (kind area); tocar y arrastrar muestra el valor en una línea fija | Como en la app | `chart-card` |
 | BarChart `bar-chart` | charts | Se transforma | M | plataforma | `CartesianChart` en SVG (kind bar); tocar una barra la destaca | Como en la app | `chart-card` |
 | BarList `bar-list` | charts | Igual | S | plataforma | Mismo ranking | Igual |  |
-| ChartCard `chart-card` | charts | Se transforma | L | plataforma | Tarjeta a ancho completo; tocarla abre su detalle en hoja | Como en la app | `detail-drawer`, `chart-shell` |
+| ChartCard `chart-card` | charts | Se transforma | L | plataforma | Tarjeta a ancho completo; «Ver detalle» abre su hoja | Como en la app | `detail-drawer`, `chart-shell` |
 | ChartLegend `chart-legend` | charts | Se transforma | S | plataforma | Tocar destaca la parte (no pasar el cursor) | Como en la app |  |
 | ChartShell `chart-shell` | charts | Igual | M | plataforma | Mismos cuatro estados | Igual |  |
 | CompositionDonut `composition-donut` | charts | Igual | M | plataforma | Mismo anillo, en SVG; la leyenda debajo | Igual |  |

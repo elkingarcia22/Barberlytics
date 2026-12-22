@@ -8,6 +8,9 @@ const shared = {
   moduleNameMapper: {
     "^@/(.*)$": path.resolve(__dirname, "../../src/$1"),
     "^~/(.*)$": "<rootDir>/src/$1",
+    // d3 trae su versión CommonJS, que es la que entiende Jest.
+    "^(d3-(?:array|shape|path))$": "<rootDir>/node_modules/$1/dist/$1.js",
+    "^internmap$": "<rootDir>/node_modules/internmap/dist/internmap.js",
   },
   // Un paquete pedido desde un archivo de la web se busca en la app, igual que en metro.config.js.
   modulePaths: ["<rootDir>/node_modules"],

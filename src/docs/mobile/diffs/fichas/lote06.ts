@@ -205,27 +205,27 @@ export const SPECS_LOTE06: PieceSpecs = {
       },
       tocar: {
         web: "La sección no responde: solo sus `actions` y sus tarjetas.",
-        app: "Tampoco responde; la pantalla se actualiza al tirar hacia abajo.",
+        app: "Tampoco responde: solo su acción y sus tarjetas.",
       },
       estados: {
         web: "Cargando con siluetas, que se anuncia una vez, y con datos.",
-        app: "Cargando, con datos, vacío con su motivo y sin conexión con «Actualizado hace 2 h».",
+        app: "Cargando, con datos, vacío con su motivo y sin conexión con «Cifras de hace 2 h».",
       },
       disposicion: {
         web: "Rejilla de 12 columnas desde `lg`; una columna debajo.",
-        app: "Una columna con cada gráfica a lo ancho; dos en iPad. Un filtro de `actions` baja como chip.",
+        app: "Una columna con cada gráfica a lo ancho; dos en iPad. La acción va a la derecha del título.",
       },
       lector: {
         web: "`section` con `aria-label`; el título es un encabezado de la página.",
         app: "El título es encabezado y el rotor de VoiceOver salta de sección en sección.",
       },
       soloApp: {
-        web: "No existe en la web: la página no se actualiza al tirar de ella.",
-        app: "`onRefresh` de la pantalla y `sectionId` para llegar con un scroll programado.",
+        web: "No existen en la web: cada tarjeta dice por su cuenta que está vacía o vieja.",
+        app: "`staleLabel` y `emptyLabel`, que lo dicen una vez para toda la sección.",
       },
       soloWeb: {
         web: "`id` con ancla en la URL y varios controles en `actions`.",
-        app: "No existen en la app: no hay anclas y `actions` admite un solo control.",
+        app: "No existen en la app: no hay anclas (`sectionId` marca el sitio) y `action` admite un solo control.",
       },
     },
     references: [
@@ -259,11 +259,11 @@ export const SPECS_LOTE06: PieceSpecs = {
       },
       soloApp: {
         web: "No existe en la web: la gráfica grande la pasa quien lo usa como hijo.",
-        app: "`chart` con la misma `ChartSpec` de la tarjeta en grande, y las dos alturas.",
+        app: "`chart`, la gráfica en grande debajo de la cifra, y las dos alturas.",
       },
       soloWeb: {
         web: "`open` y `onClose` para abrirlo y cerrarlo desde la pantalla.",
-        app: "No existen en la app: la abre `router.push` y se cierra con el gesto.",
+        app: "No existen en la app: la abre la función que devuelve `useDetailDrawer` y se cierra con el gesto.",
       },
     },
     references: [
@@ -355,7 +355,7 @@ export const SPECS_LOTE06: PieceSpecs = {
     aspects: {
       medidas: {
         web: "Tarjetas con 24 px de relleno, título de 14, cifra de 26 y 12 px entre ellas.",
-        app: "24 pt de relleno, título de 15 y cifra de 28 que baja sola si no cabe. La que abre detalle se toca entera.",
+        app: "16 pt de relleno, título de 15 y cifra de 28 que baja sola si no cabe. La que abre detalle se toca entera.",
       },
       tocar: {
         web: "Clic en la tarjeta que abre su detalle.",

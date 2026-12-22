@@ -48,6 +48,13 @@ La misma barra, un poco más gruesa, con un separador entre tramos y un mínimo 
 Clase «igual» confirmada en datos y API. Sí cambia el tacto: en la web no se toca y en la app destaca.
 Además reemplaza al embudo en el teléfono (ola F).
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- Se toca la fila y no la barra: 8 pt no es una zona de toque.
+- `onSegmentPress` abre el detalle con el segundo toque.
+
 ## Dudas abiertas
 
 - ¿Destacar sirve sin abrir nada? Si la pantalla tiene detalle, añadir `onSegmentPress`.

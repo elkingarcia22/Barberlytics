@@ -47,6 +47,14 @@ Se transforma en una rejilla SVG propia que cabe a 375 sin desplazarse.
 Ninguna en clase ni ola. La duda de la ola F (escala verde a rojo) ya está resuelta en la web: la pieza
 usa un solo matiz. La app usa el mismo.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- Se gira sola con más de siete columnas; no hay `transpose` ni `onCellSelect`.
+- El número no se escribe en la celda: va arriba, y debajo queda la escala con su mínimo y su máximo.
+- Con letra grande los rótulos crecen hasta un 10 % en vez de pasar a una letra: «M» sería martes y miércoles.
+
 ## Dudas abiertas
 
 - ¿Se escribe el número dentro de la celda cuando cabe, para no leer solo el color?

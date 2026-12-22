@@ -48,6 +48,14 @@ Es `CartesianChart` con series `kind: "bar"`. El dato clave va escrito arriba; t
 
 Ninguna. Si es un ranking (de mayor a menor), la app usa `bar-list`: se lee mejor en el teléfono.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- Horizontal solo si algún nombre pasa de nueve letras, y se pinta con `BarList`. Con negativos, siempre de pie.
+- Agrupar por semana le toca a la pantalla: la gráfica no sabe qué suma y qué promedia.
+- Apiladas sí, con dos series.
+
 ## Dudas abiertas
 
 - ¿Apiladas en el teléfono? Con dos series se leen; con tres, recomiendo `distribution-bar` por fila.

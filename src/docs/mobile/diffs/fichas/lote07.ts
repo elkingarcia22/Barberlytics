@@ -178,7 +178,7 @@ export const SPECS_LOTE07: PieceSpecs = {
     aspects: {
       medidas: {
         web: "Lienzo de 300 px; el ancho de cada barra lo calcula ECharts según las categorías.",
-        app: "Lienzo de 200 pt (300 en iPad), radio de 4 arriba y 4 de hueco mínimo. En horizontal, 28 pt por barra.",
+        app: "Lienzo de 200 pt (300 en iPad), radio de 4 arriba y 4 de hueco mínimo. En horizontal, las filas de `BarList`.",
       },
       tocar: {
         web: "Pasar el cursor sobre una barra abre su globo.",
@@ -190,7 +190,7 @@ export const SPECS_LOTE07: PieceSpecs = {
       },
       disposicion: {
         web: "Vertical salvo que pidas `horizontal`; los rótulos se aprietan o se saltan solos.",
-        app: "Vertical hasta seis categorías cortas; si no, horizontal. Con más de 12 se agrupan por semana.",
+        app: "Vertical con nombres cortos; con largos, horizontal. Con más de siete se escriben cuatro rótulos; más de 12 las agrupa la pantalla.",
       },
       lector: {
         web: "Se lee como imagen con `ariaLabel`; las barras no se recorren.",
@@ -198,7 +198,7 @@ export const SPECS_LOTE07: PieceSpecs = {
       },
       soloApp: {
         web: "No existe en la web: la orientación no cambia sola y nada se atenúa.",
-        app: "El paso a horizontal por número de categorías, atenuar el resto al marcar y el háptico.",
+        app: "El paso a horizontal cuando los nombres no caben, atenuar el resto al marcar y el háptico.",
       },
       soloWeb: {
         web: "El globo flotante, la animación de entrada de ECharts y `onChartReady`.",
@@ -260,11 +260,11 @@ export const SPECS_LOTE07: PieceSpecs = {
       },
       tocar: {
         web: "El globo sale al pasar el cursor. Abrir el cajón al tocar lo cablea cada pantalla.",
-        app: "Arrastrar sobre el lienzo lee valores. El título o «Ver detalle» abre la hoja; el lienzo nunca abre.",
+        app: "Arrastrar sobre el lienzo lee valores. «Ver detalle» abre la hoja; el lienzo nunca abre.",
       },
       estados: {
         web: "Datos, cargando con silueta, vacío y error con el mensaje dentro de la tarjeta.",
-        app: "Datos, cargando, vacío con su motivo, error con «Intentar de nuevo», punto marcado y sin conexión.",
+        app: "Datos, cargando, vacío con su motivo, error con «Reintentar», punto marcado y sin conexión.",
       },
       disposicion: {
         web: "Ocupa su celda del tablero; las acciones y `filters` van en la cabecera.",
@@ -376,19 +376,19 @@ export const SPECS_LOTE07: PieceSpecs = {
       },
       tocar: {
         web: "Con `onSliceClick`, clic en la porción o en su fila abre el detalle; pasar el cursor la resalta.",
-        app: "Tocar una porción o su fila abre el detalle en hoja; la porción crece 4 pt mientras el dedo sigue.",
+        app: "El primer toque destaca la parte y el centro dice su cifra. El segundo, en su fila, abre el detalle.",
       },
       estados: {
         web: "Con partes, una sola, vacío con `emptyLabel`, cifra larga y porción resaltada.",
-        app: "Con partes, una sola, vacío sin anillo gris y cifra larga. Sin resaltado al pasar.",
+        app: "Con partes, una sola, vacío sin anillo gris, cifra larga y parte destacada, que se queda al soltar.",
       },
       disposicion: {
         web: "Leyenda al lado o debajo según quepa (`layout=\"auto\"`).",
-        app: "Anillo arriba y leyenda debajo, siempre; con más de seis partes, en dos columnas.",
+        app: "Anillo arriba y leyenda debajo, siempre en una columna: en dos, a 375, el nombre y la cifra no caben.",
       },
       lector: {
         web: "El anillo es imagen con su etiqueta; con `onSliceClick`, la leyenda son botones.",
-        app: "El anillo va oculto: se lee el centro («369 citas») y luego cada parte con su porcentaje.",
+        app: "El anillo va oculto: se lee el centro («369 ventas») y luego cada parte con su porcentaje.",
       },
       soloApp: {
         web: "No existe en la web: el anillo se lee como imagen, sin el centro primero.",
@@ -396,7 +396,7 @@ export const SPECS_LOTE07: PieceSpecs = {
       },
       soloWeb: {
         web: "`layout=\"side\"` y `auto`, que eligen según el ancho, y `variant=\"inset\"`.",
-        app: "No existen en la app: al lado no cabe y la tarjeta siempre es la misma.",
+        app: "`layout` no existe en la app: al lado no cabe. `variant=\"inset\"` sí, para varios repartos en un panel.",
       },
     },
     references: [
@@ -415,7 +415,7 @@ export const SPECS_LOTE07: PieceSpecs = {
       },
       tocar: {
         web: "No se toca: el tramo baja de opacidad al pasar y muestra su `title`.",
-        app: "Tocar un tramo o su fila lo destaca y atenúa el resto al 40 %, con `selection`.",
+        app: "Tocar su fila en la leyenda lo destaca y atenúa el resto al 40 %, con `selection`. La barra, de 8 pt, no se toca.",
       },
       estados: {
         web: "Con tramos, todo en cero con `emptyLabel` y el encima de cada tramo.",

@@ -10,6 +10,7 @@ import { SessionProvider, useSession } from "~/session/SessionProvider";
 import { screenHeaderOptions } from "~/vaho/navigation";
 import { ActionSheetProvider, sheetScreenOptions } from "~/vaho/overlays";
 import { ThemaToaster } from "~/vaho/feedback";
+import { LARGE_TEXT_SCALE, useFontScale } from "~/vaho/typography";
 import { useVahoFonts, useVahoTheme, VahoThemeProvider } from "~/vaho/theme";
 
 SplashScreen.preventAutoHideAsync().catch(() => {
@@ -44,6 +45,7 @@ function NavigationTheme({ children }: { children: React.ReactNode }) {
 function RootStack() {
   const { theme } = useVahoTheme();
   const { sessionKey } = useSession();
+  const largeText = useFontScale() >= LARGE_TEXT_SCALE;
   return (
     <Stack
       key={sessionKey}
@@ -73,6 +75,15 @@ function RootStack() {
           ...sheetScreenOptions({ detents: ["half", "full"] }),
           headerShown: true,
           title: "Filtros",
+        }}
+      />
+      <Stack.Screen
+        name="detalle/[id]"
+        options={{
+          // Con letra grande la cifra no cabe a media altura: se abre completa.
+          ...sheetScreenOptions({ detents: ["half", "full"], initialDetent: largeText ? 1 : 0 }),
+          headerShown: true,
+          title: "Detalle",
         }}
       />
       <Stack.Screen

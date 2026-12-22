@@ -45,6 +45,13 @@ Se porta casi línea a línea con `react-native-svg`, como `ProgressRing`.
 
 Ninguna. En la app los colores llegan resueltos del tema, porque RN no tiene `color-mix`.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- La suelta tocar la misma porción o el centro. Fuera de la pieza no: no se entera de esos toques.
+- El grosor cambia sin transición.
+
 ## Dudas abiertas
 
 - Con «Reducir movimiento», ¿el grosor de la destacada cambia sin transición? Parece lo correcto.

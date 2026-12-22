@@ -46,6 +46,13 @@ Sin cursor, destacar pasa al primer toque y abrir al segundo. En columna siempre
 
 Ninguna. Preciso la nota: no es «tocar destaca» a secas, son dos toques.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- Dos toques. Sin `onSelect`, el segundo suelta la parte.
+- Lo destacado se quita tocándolo otra vez, no tocando fuera.
+
 ## Dudas abiertas
 
 - ¿Dos toques o uno que abre? Dos es más lento, pero deja leer la gráfica sin salir.

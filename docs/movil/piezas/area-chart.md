@@ -53,6 +53,13 @@ Cambia cómo se lee el valor: en una línea fija arriba, no en un globo.
 
 Ninguna. La nota ya dice SVG y tocar y arrastrar (la ola F corrigió «Victory Native»).
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- El gesto horizontal gana a los 8 pt y el vertical se suelta a la pantalla a los 12.
+- El punto se quita tocándolo otra vez.
+
 ## Dudas abiertas
 
 - ¿Arrastrar empieza al tocar o tras mantener pulsado? Al tocar choca con el desplazamiento vertical de la

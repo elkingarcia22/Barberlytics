@@ -53,6 +53,13 @@ En la web de pantalla chica es la misma; con dedo, el tooltip se abre al tocar e
 Ninguna en clase ni ola. Un ajuste: el botón de información de la web mide 14 px y con dedo necesita el
 `::after` de 44 que ya usa `Button`.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- La cifra mide lo que quepa entre 28 y 15, según el ancho de la tarjeta.
+- El `hint` se queda como aviso del sistema: también lo usan tarjetas sin detalle.
+
 ## Dudas abiertas
 
 - ¿El `hint` cabe en la hoja de detalle y sobra la alerta?

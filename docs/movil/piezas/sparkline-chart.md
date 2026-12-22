@@ -44,6 +44,13 @@ Se conserva la línea, dibujada con un `Path` de `d3-shape` y el color del tono.
 
 Ninguna en clase. Un arreglo en la web: la etiqueta por defecto debe estar en español o ser obligatoria.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- Va siempre oculta al lector, también suelta: necesita al lado una cifra que diga lo mismo.
+- `width` la deja junto a la cifra.
+
 ## Dudas abiertas
 
 - ¿Se quita `showTooltip` también en la web? Recorrer 32 px con el ratón no da nada que el detalle no dé.

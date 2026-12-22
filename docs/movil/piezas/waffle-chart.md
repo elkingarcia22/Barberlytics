@@ -43,6 +43,12 @@ Se conserva la cuadrícula, en cien `Rect` de SVG.
 
 Ninguna.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- La cuadrícula aparece entera y suave; llenarla celda a celda cansa con varias seguidas.
+
 ## Dudas abiertas
 
 - ¿La animación de entrada vale la pena en una lista con tres cuadrículas seguidas?

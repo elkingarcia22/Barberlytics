@@ -1,3 +1,4 @@
+import { signIn } from "./session";
 import { expect, test, type Page } from "@playwright/test";
 
 const PIECES = ["upload-progress", "file-upload", "image-cropper", "camera-capture", "share-sheet", "offline-banner", "feedback-dialog", "feedback-campaign", "process-center", "notification-prompt", "biometric-gate", "quick-actions", "home-widget", "live-activity"];
@@ -32,6 +33,7 @@ test("un archivo que no es se rechaza diciendo por qué", async ({ page }, info)
 });
 
 test("contar algo desde «Más» pide un mínimo, avisa y vuelve", async ({ page }, info) => {
+  await signIn(page);
   await page.goto("/mas");
   await page.getByText("Contar algo").click(FIRST);
   const send = page.getByRole("button", { name: "Enviar" });

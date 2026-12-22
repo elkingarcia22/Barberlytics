@@ -39,12 +39,12 @@ export default function MoreScreen() {
   return (
     <ScrollView className="flex-1 bg-background" contentContainerClassName="gap-section p-page" contentInsetAdjustmentBehavior="automatic">
       <Link href="/cuenta" asChild>
-        <Pressable accessibilityRole="button" accessibilityLabel={`Tu cuenta: ${user.name}, ${ROLE_LABEL[access.role]}, ${branch.name}`} className="flex-row items-center gap-3 rounded-2xl bg-card p-card active:bg-muted">
-          <Avatar name={user.name} />
+        <Pressable accessibilityRole="button" accessibilityLabel={`Tu cuenta: ${user.name}, ${[ROLE_LABEL[access.role], branch?.name].filter(Boolean).join(", ")}`} className="flex-row items-center gap-3 rounded-2xl bg-card p-card active:bg-muted">
+          <Avatar name={user.name} src={user.avatarUrl} />
           <View className="flex-1 gap-0.5">
             <Text className="font-body-semibold text-[17px] text-text-primary">{user.name}</Text>
             <Text className="font-body text-[15px] text-text-muted">
-              {ROLE_LABEL[access.role]} · {branch.name}
+              {[ROLE_LABEL[access.role], branch?.name].filter(Boolean).join(" · ")}
             </Text>
           </View>
           <ThemaIcon name="chevronRight" size="sm" tone="muted" />

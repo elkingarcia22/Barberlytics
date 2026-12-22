@@ -14,6 +14,7 @@ const store = () => (Platform.OS === "web" ? null : loadStore());
 
 const ENABLED_KEY = "vaho.biometria";
 const OFFERED_KEY = "vaho.biometria.ofrecida";
+const OWNER_KEY = "vaho.biometria.persona";
 
 /** Cómo llama el teléfono a su desbloqueo: «Face ID», «Touch ID», «huella», «desbloqueo facial». */
 export type BiometricName = "Face ID" | "Touch ID" | "tu huella" | "desbloqueo facial";
@@ -58,6 +59,14 @@ export async function isBiometricOn(): Promise<boolean> {
 export async function setBiometric(on: boolean): Promise<void> {
   if (on) await store()?.setItemAsync(ENABLED_KEY, "1");
   else await store()?.deleteItemAsync(ENABLED_KEY);
+}
+
+/** Al entrar con el código: si la última en entrar fue otra persona, lo que ella eligió no vale para esta. */
+export async function claimBiometrics(personId: string): Promise<void> {
+  const vault = store();
+  if (!vault || (await vault.getItemAsync(OWNER_KEY)) === personId) return;
+  await Promise.all([vault.deleteItemAsync(ENABLED_KEY), vault.deleteItemAsync(OFFERED_KEY)]);
+  await vault.setItemAsync(OWNER_KEY, personId);
 }
 
 /** Tras el primer inicio de sesión, una vez. Se activa solo si la persona lo prueba y funciona. */

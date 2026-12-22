@@ -4,13 +4,12 @@ import * as React from "react";
 import { createDemoBackend } from "@/lib/chat/demoBackend";
 import type { ChatAction } from "@/lib/chat/types";
 import { useSession } from "~/session/SessionProvider";
-import { ChatProvider, createDeviceChatStore, type ChatIdea } from "~/vaho/chat";
+import { ChatProvider, chatStorageKey, createDeviceChatStore, type ChatIdea } from "~/vaho/chat";
 
 /**
- * El agente de la app: un solo almacén y quien contesta. Hoy responde la demo de la web; cuando haya
+ * El agente de la app: el almacén de quien entró y quien contesta. Hoy responde la demo de la web; cuando haya
  * servidor, aquí se cambia el `backend` y quien aplica los cambios.
  */
-const store = createDeviceChatStore();
 const backend = createDemoBackend();
 
 const IDEAS: readonly ChatIdea[] = [
@@ -32,7 +31,10 @@ const leaveTo = (href: string) => {
 };
 
 export function AgentProvider({ children }: { children: React.ReactNode }) {
-  const { user } = useSession();
+  const { user, sessionKey } = useSession();
+  const signedIn = sessionKey.startsWith("in:");
+  // Al salir se borra lo guardado: quien vuelve a entrar empieza con otro almacén, no con el de memoria.
+  const store = React.useMemo(() => createDeviceChatStore(chatStorageKey(signedIn ? user.id : "demo")), [user.id, signedIn]);
   return (
     <ChatProvider userName={user.name.split(" ")[0]} store={store} backend={backend} ideas={IDEAS} onAction={applyInDemo} onNavigate={leaveTo}>
       {children}

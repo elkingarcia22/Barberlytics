@@ -316,7 +316,7 @@ Ninguna frena el trabajo de hoy: cada una tiene una opción por defecto en su in
 - **Sin conexión, unas cosas esperan y otras no se pueden.** Notas y comentarios van a una cola. Cobrar o mover
   una cita se bloquea y dice por qué.
 - **Face ID es opcional** y siempre queda el código. Si el almacén seguro no contesta, se cierra. En el teléfono de
-  la sucursal va apagado. La pieza no está puesta en la app: falta el inicio de sesión.
+  la sucursal va apagado. Desde «Sesión y datos» está puesta en la app.
 - **El widget y la cita en curso solo dicen el nombre de pila.** En la pantalla bloqueada, el widget ni eso.
 - **Los atajos llevan a su pestaña.** «Nueva cita», «Cobrar» y «Bloquear horario» abrirán su hoja cuando existan
   esas pantallas (`?accion=`).
@@ -332,8 +332,8 @@ Ninguna frena el trabajo de hoy: cada una tiene una opción por defecto en su in
   unos 6 MB para una sola pantalla.
 - **En las pantallas de trabajo, solo un halo arriba.** Lo pone `ModuleScreen` en todas. Va muy suave (6 % en claro,
   10 % en oscuro) porque encima hay texto pequeño.
-- **Vapor, viñeta, grano y logo que late son del inicio de sesión.** Hoy se ven en la demo «Entrada a la app»: la
-  pantalla real todavía no existe.
+- **Vapor, viñeta, grano y logo que late son del inicio de sesión.** Se ven en la entrada
+  de la app y en la demo «Entrada a la app».
 - **El haz de IA corre solo mientras Clipper piensa.** En reposo es un borde quieto y al escribir manda el foco.
 - **Los fondos se apagan** con «Aumentar contraste» y «Reducir transparencia» en iOS, y con el texto de alto
   contraste en Android.
@@ -344,3 +344,22 @@ Ninguna frena el trabajo de hoy: cada una tiene una opción por defecto en su in
   4,5. Pasa sin halo y viene de los tokens, que aprueba ingeniería.
 - **Un arreglo para ingeniería:** los colores de pelo pasaron de `HairBurst.tsx` a `hairStrands.ts`, para que la app
   los use. La excepción de `scripts/check-design-system.mjs` nombra el archivo viejo y salen dos avisos.
+
+## Sesión y datos (22 dic 2026)
+
+- **El backend de demo va aparte, no dentro de la app.** `npm run api` sirve en Node los mismos manejadores de la
+  web. Meterlos en la app sumaba 339 archivos y piezas del navegador. Así, además, la app habla por red de verdad:
+  apagar el servidor es quedarse sin conexión.
+- **La dirección de la API** sale de `EXPO_PUBLIC_API_URL` al compilar. En desarrollo, sin ella, es el equipo que
+  sirve el código.
+- **El token vive en el llavero del teléfono**, no en el almacenamiento normal, y no pasa a otro teléfono. Al
+  reinstalar la app en iOS se borra: el llavero sobrevive a la app.
+- **La app abre sin conexión** con la sesión guardada y la confirma después. Solo un 401 la cierra.
+- **Los datos de clientes no se guardan en el disco.** Se piden al abrir. Al salir se borran la caché y las
+  conversaciones con Clipper, que ahora son de cada persona.
+- **Sin sesión no se abre nada de la barbería**, tampoco con un enlace. Las piezas sí, y la doc sigue sin pedirla.
+- **«Ver la app como» es solo para mirar**, con los roles que permite el de cada quien, igual que en la web.
+- **Entrar con otro número o crear la cuenta** se hace en la web. La entrada lo dice.
+- **Antes de conectar comentarios y búsqueda:** la cola de comentarios y los recientes de la búsqueda todavía no
+  separan por persona. Hoy el envío es simulado y la búsqueda usa datos de ejemplo.
+- **Necesita un teléfono:** el llavero, Face ID al volver y el código que el teclado propone.

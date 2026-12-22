@@ -120,7 +120,7 @@ export function createApiClient({ baseUrl, auth, fetchImpl, recoverTransport }: 
 
   async function request<T>(method: string, path: string, body: unknown, options: RequestOptions<T> = {}): Promise<T> {
     const controller = new AbortController();
-    const timeout = window.setTimeout(() => controller.abort(), options.timeoutMs ?? DEFAULT_TIMEOUT_MS);
+    const timeout = setTimeout(() => controller.abort(), options.timeoutMs ?? DEFAULT_TIMEOUT_MS);
     options.signal?.addEventListener("abort", () => controller.abort(), { once: true });
 
     const headers: Record<string, string> = { Accept: "application/json", ...options.headers };
@@ -147,7 +147,7 @@ export function createApiClient({ baseUrl, auth, fetchImpl, recoverTransport }: 
         credentials: "same-origin",
       });
     } catch (error) {
-      window.clearTimeout(timeout);
+      clearTimeout(timeout);
       if (error instanceof Error && error.name === "AbortError") {
         throw new ApiError({ status: 0, code: "timeout", message: "El servidor tardó demasiado en responder. Inténtalo de nuevo." });
       }
@@ -155,7 +155,7 @@ export function createApiClient({ baseUrl, auth, fetchImpl, recoverTransport }: 
       if (retried !== undefined) return retried;
       throw new ApiError({ status: 0, code: "network", message: "No se pudo conectar con el servidor." });
     }
-    window.clearTimeout(timeout);
+    clearTimeout(timeout);
     // La API contesta JSON. Si llega la página de la app o un 404 sin cuerpo, la petición se saltó el backend.
     if (bypassedApi(response)) {
       const retried = await retryAfterRecovery();
@@ -165,7 +165,8 @@ export function createApiClient({ baseUrl, auth, fetchImpl, recoverTransport }: 
     const parsed = await parseBody(response);
     if (!response.ok) {
       const apiError = toApiError(response.status, parsed);
-      if (apiError.code === "unauthorized") auth?.onUnauthorized?.();
+      // Una respuesta que llega tarde es de la sesión anterior: no cierra la de quien acaba de entrar.
+      if (apiError.code === "unauthorized" && token === auth?.getToken()) auth?.onUnauthorized?.();
       // Lo sensible: se confirma la identidad y se repite una sola vez.
       if (apiError.code === "step_up_required" && !options.retriedStepUp && auth?.onStepUpRequired && (await auth.onStepUpRequired())) {
         return request(method, path, body, { ...options, retriedStepUp: true });

@@ -5,7 +5,7 @@ import { MOBILE_TABS } from "@/features/access/mobileTabs";
 import { tr } from "~/i18n";
 import { useSession } from "~/session/SessionProvider";
 import { useProcessNotices } from "~/vaho/app-shell";
-import { createOfflineQueue, useNotificationLinks, useQuickActions } from "~/vaho/device";
+import { createOfflineQueue, offerBiometrics, useNotificationLinks, useQuickActions } from "~/vaho/device";
 import { FeedbackProvider, type FeedbackValues } from "~/vaho/feedback-loop";
 
 const SEND_MS = 500;
@@ -14,15 +14,25 @@ const SEND_MS = 500;
 const feedbackQueue = createOfflineQueue<{ values: FeedbackValues; context?: string }>("comentarios", () => new Promise((resolve) => setTimeout(resolve, SEND_MS)));
 
 /**
- * Lo que la app engancha al teléfono una sola vez, dentro de la sesión: los avisos, los atajos del icono, el
- * final de los procesos y las puertas para contar algo.
+ * Lo que abre pantallas o pregunta algo a quien ya entró. Va junto a la navegación y dentro del cierre con
+ * cara o huella: un aviso tocado con la app cerrada espera a que se abra.
  */
-export function SystemProvider({ children }: { children: React.ReactNode }) {
-  const { access, tabs } = useSession();
-  const pathname = usePathname();
+export function SignedInSystem() {
+  const { justSignedIn } = useSession();
   useNotificationLinks();
-  useQuickActions(access.role);
   useProcessNotices();
+  React.useEffect(() => {
+    if (justSignedIn) void offerBiometrics();
+  }, [justSignedIn]);
+  return null;
+}
+
+/** Lo que la app engancha al teléfono una sola vez: los atajos del icono, lo que espera enviarse y las puertas para contar algo. */
+export function SystemProvider({ children }: { children: React.ReactNode }) {
+  const { status, access, tabs } = useSession();
+  const pathname = usePathname();
+  // Sin sesión, los atajos del icono se quitan: son de la persona, no del teléfono.
+  useQuickActions(status === "authenticated" ? access.role : null);
   React.useEffect(() => feedbackQueue.start(), []);
 
   const sections = React.useMemo(() => tabs.filter((tab) => tab.id !== "mas").map((tab) => ({ value: tab.id, label: tr(tab.label) })), [tabs]);

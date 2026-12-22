@@ -1,5 +1,6 @@
 import "../global.css";
 
+import { QueryClientProvider } from "@tanstack/react-query";
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, usePathname } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import * as React from "react";
@@ -9,8 +10,10 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 import { AgentProvider } from "~/agent/AgentProvider";
 import { isEmbedded } from "~/embed/embed";
 import { EmbedBridge } from "~/embed/EmbedBridge";
+import { connectQueryClient, queryClient } from "~/data/queryClient";
 import { SessionProvider, useSession } from "~/session/SessionProvider";
-import { SystemProvider } from "~/system/SystemProvider";
+import { SignedInSystem, SystemProvider } from "~/system/SystemProvider";
+import { BiometricGate } from "~/vaho/device";
 import { screenHeaderOptions } from "~/vaho/navigation";
 import { ActionSheetProvider, sheetScreenOptions } from "~/vaho/overlays";
 import { ThemaToaster } from "~/vaho/feedback";
@@ -45,19 +48,26 @@ function NavigationTheme({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * La pila raíz: las pestañas por rol y, encima, lo que se abre sobre ellas (hojas, la app de piezas).
+ * La pila raíz: las pestañas por rol y, encima, lo que se abre sobre ellas (hojas, la app de piezas). Lo que
+ * enseña datos de la barbería solo existe con la sesión abierta; sin ella, un enlace a eso lleva a la entrada.
  * `key` vuelve a montar la navegación al cambiar de rol: las pestañas nativas no cambian en caliente.
  */
 function RootStack() {
   const { theme } = useVahoTheme();
-  const { sessionKey } = useSession();
+  const { status, sessionKey } = useSession();
+  const isOpen = status === "authenticated" || status === "demo";
   const largeText = useFontScale() >= LARGE_TEXT_SCALE;
   return (
     <Stack
       key={sessionKey}
       screenOptions={screenHeaderOptions(theme, { large: false })}
     >
-      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="index" options={{ headerShown: false, title: "Entrar" }} />
+      <Stack.Protected guard={isOpen}>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="agente" options={{ presentation: "modal", headerShown: false }} />
+        <Stack.Screen name="cuenta" options={{ ...sheetScreenOptions({ detents: ["half", "full"] }), title: "Tu cuenta" }} />
+      </Stack.Protected>
       <Stack.Screen name="piezas/index" options={{ title: "Piezas de Vaho" }} />
       <Stack.Screen name="piezas/[id]" options={{ title: "Pieza" }} />
       <Stack.Screen
@@ -95,7 +105,6 @@ function RootStack() {
       />
       {/* Modales con su propia pila dentro: la hoja de Android no la admite. */}
       <Stack.Screen name="panel/[id]" options={{ presentation: "modal", headerShown: false }} />
-      <Stack.Screen name="agente" options={{ presentation: "modal", headerShown: false }} />
       <Stack.Screen name="plantillas/[id]" options={{ presentation: "modal", headerShown: false }} />
       <Stack.Screen name="atencion/[id]" options={{ title: "Por atender" }} />
       <Stack.Screen
@@ -105,22 +114,30 @@ function RootStack() {
       <Stack.Screen name="comentario/[id]" options={sheetScreenOptions({ detents: ["full"] })} />
       <Stack.Screen name="avisos/[topic]" options={sheetScreenOptions({ detents: ["fit"] })} />
       <Stack.Screen name="procesos" options={{ ...sheetScreenOptions({ detents: ["half", "full"] }), headerShown: true, title: "Procesos" }} />
-      <Stack.Screen
-        name="cuenta"
-        options={{
-          ...sheetScreenOptions({ detents: ["half", "full"] }),
-          title: "Tu cuenta",
-        }}
-      />
     </Stack>
+  );
+}
+
+/** Lo de la sesión, detrás de la cara o la huella si la persona las activó. */
+function SessionGate() {
+  const { status, justSignedIn, signOut } = useSession();
+  // La portada se queda hasta saber si hay sesión: así no se ve la entrada un instante.
+  React.useEffect(() => {
+    if (status !== "loading") SplashScreen.hideAsync().catch(() => undefined);
+  }, [status]);
+  if (status === "loading") return null;
+  if (status !== "authenticated") return <RootStack />;
+  return (
+    <BiometricGate startOpen={justSignedIn} onUseCode={() => signOut({ keepPhone: true })}>
+      <RootStack />
+      <SignedInSystem />
+    </BiometricGate>
   );
 }
 
 export default function RootLayout() {
   const fontsReady = useVahoFonts();
-  React.useEffect(() => {
-    if (fontsReady) SplashScreen.hideAsync().catch(() => undefined);
-  }, [fontsReady]);
+  React.useEffect(connectQueryClient, []);
   if (!fontsReady) return null;
 
   return (
@@ -128,17 +145,19 @@ export default function RootLayout() {
       <KeyboardProvider>
         <VahoThemeProvider transparent={isEmbedded}>
           <NavigationTheme>
-            <SessionProvider>
-              <ActionSheetProvider>
-                <AgentProvider>
-                  <SystemProvider>
-                    <EmbedBridge />
-                    <RootStack />
-                  </SystemProvider>
-                </AgentProvider>
-                <ThemaToaster />
-              </ActionSheetProvider>
-            </SessionProvider>
+            <QueryClientProvider client={queryClient}>
+              <SessionProvider>
+                <ActionSheetProvider>
+                  <AgentProvider>
+                    <SystemProvider>
+                      <EmbedBridge />
+                      <SessionGate />
+                    </SystemProvider>
+                  </AgentProvider>
+                  <ThemaToaster />
+                </ActionSheetProvider>
+              </SessionProvider>
+            </QueryClientProvider>
           </NavigationTheme>
         </VahoThemeProvider>
       </KeyboardProvider>

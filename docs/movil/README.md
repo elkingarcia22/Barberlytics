@@ -7,15 +7,15 @@ Matriz: `docs/movil/MATRIZ.md` (`npm run movil:matriz`) · App: `apps/mobile`.
 
 De las 222 piezas que van a la app (206 del catálogo y 16 solo de móvil), **188 están hechas**, todas en
 `beta`, y **34 no necesitan pieza propia** (otra hace su papel o nadie las usa; la lista está en la matriz).
-**No queda ninguna por hacer**: las olas A a J están completas. Las 270 fichas tienen su investigación. Las pestañas de la app todavía dicen «Pantalla en
-camino»: no hay ninguna pantalla de producto.
+**No queda ninguna por hacer**: las olas A a J están completas. Las 270 fichas tienen su investigación. «Clientes» y «Mi cartera» ya
+enseñan su lista con datos; las demás pestañas todavía dicen «Pantalla en camino».
 
 | # | Bloque | Por qué va aquí | Termina cuando |
 |---|---|---|---|
 | 1 | **Red de seguridad** (empezada el 22 dic) | La app no tenía ninguna prueba. Así llegó a `main` un `SwipeRow` cuyo deslizar completo no hacía nada. Ya hay 46 pruebas, cada una en iOS y Android, y 4 del gesto con el dedo. Todo en local: no hay CI, porque gastaba el cupo de GitHub | Cubiertos también `PhoneInput`, `InputOtp`, los filtros, la búsqueda, `Rating` y `Sortable` (22 dic). Falta mirar en un teléfono lo que las pruebas no ven |
 | 2 | **Teléfono de verdad** | Nada se ha probado en iOS ni en Android. Hojas, teclado, menús y lector solo están compilados | La lista de «Lo que necesita un teléfono» de `DECISIONES.md`, recorrida en un iPhone y un Android |
 | 3 | **Cerrar A–D** | Las piezas están todas (22 dic). Faltan retoques: `AvatarGroup`; carga y error en `SelectionScreen`; «Cambios sin guardar» en las hojas | Las piezas de A–D en `stable`. Las absorbidas ya están marcadas (22 dic) |
-| 4 | **Datos y sesión** | La app no tiene cliente de API, caché, inicio de sesión ni inglés (`i18n` fijo en español) | Una lista real que carga, falla, reintenta y se actualiza con la sesión de cada rol |
+| 4 | **Datos y sesión** | **Hecho el 22 dic**: se entra con el código, la sesión se guarda en el teléfono y Clientes sale del mismo contrato que la web. Sigue en español: el inglés llega cuando lo tengan las piezas | Falta mirar en un teléfono el llavero, Face ID y el código que propone el teclado |
 | 5 | **Pantalla piloto** | El plan la pide después de la ola D y no se ha hecho. Clientes es la que menos depende de lo que falta | Clientes con datos, en los cinco roles, revisada en el teléfono |
 | 6 | **Olas E, F y G** | Las tres están completas (22 dic) | «Mi día» del barbero: agenda, cita y cobro |
 | 7 | **H, I y J** | Las tres están completas (22 dic) | Chat, avisos y atmósfera, probados en un teléfono |

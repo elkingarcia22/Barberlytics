@@ -44,6 +44,13 @@ Confirmo la ola J: se transforma en un `Rect` de SVG con `strokeDasharray` anima
   global lo para. Con «Reducir movimiento» el haz sigue girando.
 - El `div` decorativo no lleva `aria-hidden`. Está vacío, así que no se lee, pero conviene marcarlo.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- Doce trozos seguidos con distinta opacidad hacen el fundido del haz. Con ocho se notaban los escalones.
+- Una vuelta en 8 s y colores de marca por defecto. La web trae 15 s y naranja a violeta.
+
 ## Dudas abiertas
 
 - ¿El trazo corre a la misma velocidad que en la web (8 s por vuelta en la reserva)? Lo dice la prueba

@@ -6,7 +6,7 @@
 `feTurbulence`, a opacidad 0,4 y con mezcla `soft-light`. `scope` lo fija al contenedor o a la ventana.
 Va en el inicio de sesión (dos veces), la reserva y el sitio de demo. No se toca y es `aria-hidden`.
 
-En la app no existe todavía. Está decidida en la ola J.
+En la app, `apps/mobile/src/vaho/atmosphere`.
 
 ## Cómo lo resuelven otros
 
@@ -46,6 +46,14 @@ En la app no existe todavía. Está decidida en la ola J.
 
 Ninguna: la matriz ya dice PNG en mosaico y sin Skia.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- Tres tamaños del mismo ruido (128 pt a 1x, 2x y 3x). El color lo pone el tema.
+- La opacidad es de 0,06 porque el ruido ya trae su propia transparencia. A simple vista equivale al 3 o 4 % decidido.
+- Sin `scope`: cubre a su padre.
+
 ## Dudas abiertas
 
-- En OLED y a 3 % el grano casi no se ve. Hay que mirarlo en un teléfono real antes de construirlo.
+- En OLED y a 3 % el grano casi no se ve. Hay que mirarlo en un teléfono real.

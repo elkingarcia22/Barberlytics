@@ -6,7 +6,7 @@
 `relative`. Por defecto mide `52rem 28rem` (832 × 448 px), centrado en `50% 22%`, con `strength` 0,18. El
 inicio de sesión pone tres (fuerza 0,42, 0,2 y 0,14). También en la reserva y el sitio de demo.
 
-En la app no existe todavía. Está decidida en la ola J.
+En la app, `apps/mobile/src/vaho/atmosphere`.
 
 ## Cómo lo resuelven otros
 
@@ -48,6 +48,14 @@ Es el fondo de la app.
 ## Diferencias con la matriz
 
 Ninguna. Suma al apagado el texto de alto contraste de Android, que la ola J no nombra.
+
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- Detrás de la cabecera va a 0,06 en claro y 0,1 en oscuro, no a 0,16. Con 0,16 el texto tenue bajaba de 4,5 de contraste. Suelto, 0,16 y 0,2.
+- Lo pone `ModuleScreen`, así sale en todas las pantallas de módulo. La descripción de la pantalla pasa a texto secundario.
+- `haloContrast.test.ts` mide los diez temas. En oscuro, el texto tenue ya queda por debajo de 4,5 sin halo: viene del tema.
 
 ## Dudas abiertas
 

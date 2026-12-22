@@ -50,6 +50,12 @@ Ninguna.
   `reducedMotion` en la app web.
 - El `svg` decorativo no lleva `aria-hidden`.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- En la caja del chat, quieto en reposo y corriendo mientras Clipper contesta. Al escribir desaparece y manda el borde del foco.
+
 ## Dudas abiertas
 
 - ¿La web también debería correr solo mientras la IA piensa? Lo dejo a la ola H.

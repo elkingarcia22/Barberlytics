@@ -3,6 +3,7 @@ import * as React from "react";
 import { ScrollView, View } from "react-native";
 
 import { ActionFab, fabActionOf, HeaderActions, runAction, useFabScroll, type RailAction } from "~/vaho/actions";
+import { Halo } from "~/vaho/atmosphere";
 import { EmptyState } from "~/vaho/feedback";
 import { Menu, type MenuItem } from "~/vaho/overlays";
 import { Button } from "~/vaho/primitives";
@@ -72,7 +73,7 @@ export function ModuleScreen({ title, description, meta, actions = [], primaryAc
     <View className={cn("gap-3 px-4 pt-2", (description || meta || tabs) && "pb-3")}>
       {description || meta ? (
         <View className="gap-1">
-          {description ? <Text variant="muted">{description}</Text> : null}
+          {description ? <Text size="sm" tone="secondary">{description}</Text> : null}
           {meta}
         </View>
       ) : null}
@@ -82,6 +83,7 @@ export function ModuleScreen({ title, description, meta, actions = [], primaryAc
   if (!scroll) {
     return (
       <View className="flex-1 bg-background">
+        <Halo placement="header" />
         {header}
         {top}
         {children}
@@ -98,6 +100,7 @@ export function ModuleScreen({ title, description, meta, actions = [], primaryAc
       onScroll={fab ? onScroll : undefined}
       scrollEventThrottle={32}
     >
+      <Halo placement="header" />
       {header}
       {top}
       <View className="px-4">{children}</View>

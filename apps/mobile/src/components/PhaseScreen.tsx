@@ -1,5 +1,7 @@
 import { Platform, ScrollView, Text, View } from "react-native";
 
+import { Halo } from "~/vaho/atmosphere";
+
 interface PhaseScreenProps {
   title: string;
   body: string;
@@ -11,6 +13,7 @@ const PLATFORM_LABEL: Record<string, string> = { ios: "iOS", android: "Android",
 export function PhaseScreen({ title, body }: PhaseScreenProps) {
   return (
     <ScrollView className="flex-1 bg-background" contentContainerClassName="p-page" contentInsetAdjustmentBehavior="automatic">
+      <Halo placement="header" />
       <View className="gap-stack rounded-2xl border border-border bg-card p-card">
         <Text className="font-body-semibold text-[13px] text-primary">Vaho móvil</Text>
         <Text className="font-body-semibold text-[20px] text-text-primary">{title}</Text>

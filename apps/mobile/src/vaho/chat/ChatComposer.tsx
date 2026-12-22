@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { IconName } from "@/icons/iconTypes";
 import type { TextInputRef } from "~/vaho/forms/Input";
 import { haptic } from "~/vaho/haptics/haptics";
+import { MovingBorderBeam } from "~/vaho/atmosphere";
 import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
 import { Button, VahoPressable } from "~/vaho/primitives";
 import { useVahoTheme } from "~/vaho/theme";
@@ -105,26 +106,30 @@ export function ChatComposer({ value, onChangeText, onSend, busy = false, onStop
             </View>
           ) : null}
           <View className="flex-row items-end gap-2">
-            <View className={cn("flex-1 rounded-[22px] border bg-surface px-4", focused ? "border-ring" : "border-input")}>
-              <TextInput
-                ref={input}
-                multiline
-                numberOfLines={Platform.OS === "web" ? Math.min(MAX_LINES, linesOf(value)) : undefined}
-                value={value}
-                onChangeText={onChangeText}
-                onFocus={() => setFocused(true)}
-                onBlur={() => setFocused(false)}
-                autoFocus={autoFocus}
-                submitBehavior="newline"
-                returnKeyType="default"
-                placeholder={placeholder}
-                placeholderTextColor={theme.colors.textMuted}
-                selectionColor={theme.colors.primary}
-                cursorColor={theme.colors.primary}
-                accessibilityLabel="Pregunta a Clipper"
-                style={{ minHeight: 42, maxHeight: line * MAX_LINES + PADDING_Y * 2, paddingTop: PADDING_Y - 1, paddingBottom: PADDING_Y - 1, outlineWidth: 0, textAlignVertical: "center" }}
-                className="font-body text-[17px] leading-[22px] text-text-primary"
-              />
+            <View className="flex-1">
+              <View className={cn("rounded-[22px] border bg-surface px-4", focused ? "border-ring" : "border-input")}>
+                <TextInput
+                  ref={input}
+                  multiline
+                  numberOfLines={Platform.OS === "web" ? Math.min(MAX_LINES, linesOf(value)) : undefined}
+                  value={value}
+                  onChangeText={onChangeText}
+                  onFocus={() => setFocused(true)}
+                  onBlur={() => setFocused(false)}
+                  autoFocus={autoFocus}
+                  submitBehavior="newline"
+                  returnKeyType="default"
+                  placeholder={placeholder}
+                  placeholderTextColor={theme.colors.textMuted}
+                  selectionColor={theme.colors.primary}
+                  cursorColor={theme.colors.primary}
+                  accessibilityLabel="Pregunta a Clipper"
+                  style={{ minHeight: 42, maxHeight: line * MAX_LINES + PADDING_Y * 2, paddingTop: PADDING_Y - 1, paddingBottom: PADDING_Y - 1, outlineWidth: 0, textAlignVertical: "center" }}
+                  className="font-body text-[17px] leading-[22px] text-text-primary"
+                />
+              </View>
+              {/* El borde de IA: corre mientras Clipper piensa. Al escribir manda el del foco. */}
+              {busy || !focused ? <MovingBorderBeam radius={22} active={busy} /> : null}
             </View>
             <VahoPressable
               // La `key` lo vuelve a pintar en la web cuando cambia de color.

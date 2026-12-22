@@ -84,7 +84,7 @@ export const SPECS_LOTE06: PieceSpecs = {
     aspects: {
       medidas: {
         web: "Un `canvas` a todo el contenedor, a 1,25 de densidad y 30 cuadros por defecto.",
-        app: "Toda la pantalla de entrada: un degradado quieto, o un shader de Skia con 30 cuadros de tope.",
+        app: "Toda la pantalla de entrada: cuatro nubes de degradado en SVG, quietas.",
       },
       tocar: {
         web: "El cursor remueve el humo; la forma `hair` suelta cabello al moverlo.",
@@ -92,11 +92,11 @@ export const SPECS_LOTE06: PieceSpecs = {
       },
       estados: {
         web: "Animado, un cuadro quieto con «reducir movimiento», parado fuera de pantalla y degradado sin WebGL.",
-        app: "Quieto por defecto. Animado solo con Skia, y parado en segundo plano o en bajo consumo.",
+        app: "Uno, quieto. Apagado con «Aumentar contraste» o «Reducir transparencia».",
       },
       disposicion: {
         web: "Detrás de `AdminShell` y de las portadas, con diez formas (`shape`).",
-        app: "Solo detrás del formulario de entrada, con la forma `full`; ninguna pantalla de producto lo lleva.",
+        app: "Solo detrás del formulario de entrada; ninguna pantalla de producto lo lleva.",
       },
       lector: {
         web: "Es `aria-hidden`.",
@@ -104,7 +104,7 @@ export const SPECS_LOTE06: PieceSpecs = {
       },
       soloApp: {
         web: "No existe en la web: el navegador no avisa del modo de bajo consumo.",
-        app: "Se para con el modo de bajo consumo y al pasar a segundo plano.",
+        app: "Se apaga con los ajustes de contraste y transparencia del sistema.",
       },
       soloWeb: {
         web: "Nueve formas más, `maxDpr`, `fps` y el humo que sigue al cursor.",

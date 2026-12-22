@@ -6,7 +6,7 @@
 la flecha (56 px), entrada y brillo sobre el logotipo (34 px). `loop` repite; `label` lo vuelve
 `role="img"`. Con «reducir movimiento», el logo final. Hoy no lo usa ninguna pantalla del producto.
 
-En la app no existe todavía. Está decidida en la ola J.
+En la app, `apps/mobile/src/vaho/atmosphere`.
 
 ## Cómo lo resuelven otros
 
@@ -39,6 +39,13 @@ En la app no existe todavía. Está decidida en la ola J.
 ## Diferencias con la matriz
 
 Ninguna: esfuerzo S, solo el latido.
+
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- Los tiempos del latido son los de la web.
+- Con `loop={false}` late una vez y se queda quieto.
 
 ## Dudas abiertas
 

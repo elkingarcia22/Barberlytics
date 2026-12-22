@@ -284,7 +284,7 @@ export const SPECS_LOTE22: PieceSpecs = {
       },
       estados: {
         web: "Siempre corriendo mientras se ve en pantalla. No se para con «reducir movimiento».",
-        app: "Corre solo con `active`: mientras la IA piensa. Con «Reducir movimiento» queda quieto, como borde degradado.",
+        app: "Corre solo con `active`: mientras la IA piensa. Al escribir no se ve. Con «Reducir movimiento» queda quieto, como borde degradado.",
       },
       disposicion: {
         web: "Capa absoluta sobre el borde del campo del chat, de Ayuda y de la vista del agente.",

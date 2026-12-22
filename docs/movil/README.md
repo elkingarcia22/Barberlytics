@@ -5,9 +5,9 @@ Matriz: `docs/movil/MATRIZ.md` (`npm run movil:matriz`) · App: `apps/mobile`.
 
 ## Balance del 22 dic 2026: qué falta para desarrollar pantallas
 
-De las 222 piezas que van a la app (206 del catálogo y 16 solo de móvil), **178 están hechas**, todas en
-`beta`; **34 no necesitan pieza propia** (otra hace su papel o nadie las usa; la lista está en la matriz) y
-**10 están por hacer**: J 10, la atmósfera. Las olas A a I están completas. Las 270 fichas tienen su investigación. Las pestañas de la app todavía dicen «Pantalla en
+De las 222 piezas que van a la app (206 del catálogo y 16 solo de móvil), **188 están hechas**, todas en
+`beta`, y **34 no necesitan pieza propia** (otra hace su papel o nadie las usa; la lista está en la matriz).
+**No queda ninguna por hacer**: las olas A a J están completas. Las 270 fichas tienen su investigación. Las pestañas de la app todavía dicen «Pantalla en
 camino»: no hay ninguna pantalla de producto.
 
 | # | Bloque | Por qué va aquí | Termina cuando |
@@ -18,7 +18,7 @@ camino»: no hay ninguna pantalla de producto.
 | 4 | **Datos y sesión** | La app no tiene cliente de API, caché, inicio de sesión ni inglés (`i18n` fijo en español) | Una lista real que carga, falla, reintenta y se actualiza con la sesión de cada rol |
 | 5 | **Pantalla piloto** | El plan la pide después de la ola D y no se ha hecho. Clientes es la que menos depende de lo que falta | Clientes con datos, en los cinco roles, revisada en el teléfono |
 | 6 | **Olas E, F y G** | Las tres están completas (22 dic) | «Mi día» del barbero: agenda, cita y cobro |
-| 7 | **H, I y J** | H e I están completas (22 dic). La atmósfera no frena la primera versión | Después de la primera versión |
+| 7 | **H, I y J** | Las tres están completas (22 dic) | Chat, avisos y atmósfera, probados en un teléfono |
 
 **En la web por debajo de 1024 px**, lo que más frena: en tableta no se mueve una cita con el dedo
 (`useScheduleDrag` descarta `touch`), once archivos de `src/features` arman `Table` a mano en vez de usar la lista, y el

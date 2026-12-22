@@ -38,6 +38,13 @@ producto lo usa; sí `BarberScene` y las páginas de marca.
 
 Ninguna en clase (se transforma, J, S). Confirmo la corrección de la ola J: SVG, no Skia.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- La web y la app leen los mismos trazos (`barberGlyphPaths.ts`).
+- Va encima del título del vacío, no detrás del texto: cruzado con el botón ensuciaba.
+
 ## Dudas abiertas
 
 - ¿Otros estados vacíos además de «sin citas hoy»?

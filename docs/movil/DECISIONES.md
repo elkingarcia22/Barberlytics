@@ -325,3 +325,22 @@ Ninguna frena el trabajo de hoy: cada una tiene una opción por defecto en su in
   atajos. `expo-quick-actions` todavía no declara compatibilidad con Expo 58.
 - **Por decidir:** si la captura de un comentario puede llevar datos de clientes, y el consentimiento para guardar
   la foto del corte.
+
+## Ola J · la atmósfera (22 dic 2026)
+
+- **Sin Skia.** Todo va en SVG y Reanimated, así que la app no pesa más. El vapor queda quieto: un shader pediría
+  unos 6 MB para una sola pantalla.
+- **En las pantallas de trabajo, solo un halo arriba.** Lo pone `ModuleScreen` en todas. Va muy suave (6 % en claro,
+  10 % en oscuro) porque encima hay texto pequeño.
+- **Vapor, viñeta, grano y logo que late son del inicio de sesión.** Hoy se ven en la demo «Entrada a la app»: la
+  pantalla real todavía no existe.
+- **El haz de IA corre solo mientras Clipper piensa.** En reposo es un borde quieto y al escribir manda el foco.
+- **Los fondos se apagan** con «Aumentar contraste» y «Reducir transparencia» en iOS, y con el texto de alto
+  contraste en Android.
+- **El pelo de la reserva ya está construido**, aunque la reserva del cliente todavía es web.
+- **Necesita un teléfono:** el halo bajo la cabecera de vidrio de iOS 26, el grano en una pantalla OLED, y los haces
+  y el pelo en un Android sencillo.
+- **Por decidir:** en oscuro, el texto tenue queda entre 3,7 y 4,3 de contraste en los diez temas, por debajo de
+  4,5. Pasa sin halo y viene de los tokens, que aprueba ingeniería.
+- **Un arreglo para ingeniería:** los colores de pelo pasaron de `HairBurst.tsx` a `hairStrands.ts`, para que la app
+  los use. La excepción de `scripts/check-design-system.mjs` nombra el archivo viejo y salen dos avisos.

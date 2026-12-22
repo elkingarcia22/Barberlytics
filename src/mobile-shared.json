@@ -36,6 +36,8 @@
     "components/upload/uploadTypes.ts",
     "components/upload/uploadUtils.ts",
     "components/feedback-loop/feedbackText.ts",
+    "components/atmosphere/barberGlyphPaths.ts",
+    "components/atmosphere/hairStrands.ts",
     "lib/help/text.ts",
     "lib/chat/types.ts",
     "lib/chat/store.ts",

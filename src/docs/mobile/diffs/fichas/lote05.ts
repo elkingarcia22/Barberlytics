@@ -19,7 +19,7 @@ export const SPECS_LOTE05: PieceSpecs = {
     aspects: {
       medidas: {
         web: "Sube 14 px en 500 ms con `ease-out-expo` y ocupa lo que su contenido. No tiene área táctil propia.",
-        app: "Sube 14 pt en 300 ms con la curva de entrada de Material. El área táctil es la de su hijo.",
+        app: "Sube 14 pt en 300 ms con la curva de entrada de Vaho. El área táctil es la de su hijo.",
       },
       tocar: {
         web: "No se toca: el clic va al contenido, activo desde el primer cuadro.",
@@ -27,7 +27,7 @@ export const SPECS_LOTE05: PieceSpecs = {
       },
       estados: {
         web: "Entrando y visible; vuelve a animar en cada montaje. Con «reducir movimiento», visible desde el principio.",
-        app: "Entrando, visible y ya visto: al volver a la pantalla no anima otra vez. Con «Reducir movimiento», aparece quieto.",
+        app: "Entrando y visible. Al volver atrás no anima otra vez. Con «Reducir movimiento», aparece quieto.",
       },
       disposicion: {
         web: "Envuelve bloques sobre el pliegue; en el inicio de sesión escalona logo, titular y texto a 0, 80, 140 y 200 ms.",
@@ -39,7 +39,7 @@ export const SPECS_LOTE05: PieceSpecs = {
       },
       soloApp: {
         web: "No existen en la web: el ascenso es fijo y la entrada se repite en cada montaje.",
-        app: "`distance` para el ascenso y la memoria de pantalla ya vista.",
+        app: "`distance` para el ascenso.",
       },
       soloWeb: {
         web: "Las props de `div`, como `className`, y una animación de CSS que no espera al JavaScript.",
@@ -126,7 +126,7 @@ export const SPECS_LOTE05: PieceSpecs = {
     aspects: {
       medidas: {
         web: "Mosaico de 160 px con `feTurbulence`, opacidad 0,4 y mezcla `soft-light`. No tiene área táctil.",
-        app: "PNG de ruido de 128 pt en mosaico, a 3 o 4 % de opacidad, a toda la pantalla.",
+        app: "PNG de ruido de 128 pt en mosaico, al 6 % de opacidad, a toda la pantalla.",
       },
       tocar: {
         web: "No se toca: `pointer-events: none` deja pasar el clic.",
@@ -138,7 +138,7 @@ export const SPECS_LOTE05: PieceSpecs = {
       },
       disposicion: {
         web: "Capa de fondo con `scope` en `container` o `page`: inicio de sesión, reserva y sitio de demo.",
-        app: "Solo detrás del inicio de sesión, con `scope=\"page\"`. Ninguna pantalla de trabajo lleva grano.",
+        app: "Solo detrás del inicio de sesión. Cubre a su padre. Ninguna pantalla de trabajo lleva grano.",
       },
       lector: {
         web: "`aria-hidden`: el lector no lo encuentra.",
@@ -233,7 +233,7 @@ export const SPECS_LOTE05: PieceSpecs = {
     aspects: {
       medidas: {
         web: "Elipse de `52rem 28rem` (832 × 448 px) en `50% 22%`, con `strength` 0,18. No tiene área táctil.",
-        app: "Elipse a todo el ancho y unos 320 pt de alto detrás de la cabecera, con `strength` 0,16.",
+        app: "Elipse a todo el ancho detrás de la cabecera, que se apaga a los 224 pt. `strength` 0,06 en claro y 0,1 en oscuro.",
       },
       tocar: {
         web: "No se toca: `pointer-events: none` deja pasar el clic.",

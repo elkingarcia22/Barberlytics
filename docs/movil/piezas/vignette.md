@@ -48,6 +48,12 @@ Se transforma en SVG, solo en el inicio de sesión.
 
 Ninguna. La ola J ya corrigió el cómo: SVG, no Skia.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- El óvalo es una caja de 240 × 190 % con un degradado redondo que se estira. Así se ve igual en iOS, Android y la vista previa web.
+
 ## Dudas abiertas
 
 - ¿La reserva en línea dentro de la app (si llega) la quiere también? Hoy solo el inicio de sesión.

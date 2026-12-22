@@ -38,7 +38,7 @@ describe("Fondos y acabados", () => {
     );
     const [comb, razor] = container.querySelectorAll<SVGSVGElement>('[data-slot="barber-glyph"]');
     expect(comb.dataset.kind).toBe("comb");
-    expect(comb.querySelectorAll("line").length).toBeGreaterThan(20);
+    expect(comb.querySelectorAll("path").length).toBeGreaterThan(20);
     expect(comb.style.transform).toBe("rotate(-8deg)");
     expect(razor).toHaveClass("float-slow");
     expect(razor.style.getPropertyValue("--float-rot")).toBe("4deg");

@@ -246,7 +246,7 @@ export const SPECS_LOTE04: PieceSpecs = {
     aspects: {
       medidas: {
         web: "Ancho que pone el padre, como `w-[40rem]`; trazo de 2 o 2,5 en el `viewBox` y opacidad muy baja.",
-        app: "Hasta el 80 % del ancho de la pantalla, detrás del estado vacío, con opacidad de 0,06. No tiene área táctil.",
+        app: "Hasta el 80 % del ancho de la pantalla, sobre el título del vacío, con opacidad de 0,06 a 0,1. No tiene área táctil.",
       },
       tocar: {
         web: "No aplica: es textura de fondo y lleva `pointer-events` apagado en la escena.",

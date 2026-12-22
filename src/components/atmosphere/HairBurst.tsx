@@ -3,6 +3,7 @@ import * as React from "react";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { cn } from "@/lib/utils";
 import { CuttingScissors, type CuttingScissorsHandle } from "./CuttingScissors";
+import { HAIR_ON_DARK, HAIR_ON_LIGHT, pickHairColor, strandPoints, taperAt, type StrandPoints } from "./hairStrands";
 import { cutPointAt, openingAt, scissorsAt, snipTimes, SWEEP_MS } from "./scissorsPath";
 import { createSnipPlayer } from "./scissorSnipSound";
 
@@ -24,19 +25,6 @@ const CUT_FADE_START_MS = SWEEP_MS + 2500;
 const CUT_SPREAD_MS = 90;
 /** Un fotograma de referencia (60 fps): la física se escala al tiempo real transcurrido. */
 const FRAME_MS = 1000 / 60;
-/** Puntos con que se traza cada pelo; con más, la curva sale lisa. */
-const STRAND_POINTS = 12;
-/** Desde qué parte del largo el pelo empieza a afinarse hacia la punta. */
-const TAPER_FROM = 0.55;
-
-/*
- * Colores de pelo de verdad (negro, castaños, alguna cana), no los del tema: es material, como
- * una foto. Sobre fondo oscuro van algo más claros, como el pelo bajo la luz del local, para que
- * se vean. El último de cada lista sale poco: son las canas.
- */
-const HAIR_ON_LIGHT = ["#16110e", "#231a15", "#33261e", "#4a382b", "#6b6460"] as const;
-const HAIR_ON_DARK = ["#5b4a3e", "#6e5848", "#816a58", "#9a8370", "#b9b2ab"] as const;
-const GREY_SHARE = 0.08;
 
 interface Clipping {
   x: number;
@@ -53,7 +41,7 @@ interface Clipping {
   angle: number;
   spin: number;
   /** El trazo del pelo en su propio sistema, centrado en el origen. */
-  points: ReadonlyArray<readonly [number, number]>;
+  points: StrandPoints;
   /** Grosor en el extremo cortado; la punta se afina. */
   width: number;
   sway: number;
@@ -69,27 +57,6 @@ function isDarkBackground(): boolean {
   const triplet = getComputedStyle(document.documentElement).getPropertyValue("--background").trim();
   const lightness = Number.parseFloat(triplet.split(/\s+/)[2] ?? "100");
   return lightness < 50;
-}
-
-function pickColor(palette: readonly string[]): string {
-  if (Math.random() < GREY_SHARE) return palette[palette.length - 1];
-  return palette[Math.floor(Math.random() * (palette.length - 1))];
-}
-
-/** Recentra el trazo en su punto medio, para que gire sobre sí mismo. */
-function centered(points: Array<[number, number]>): Array<[number, number]> {
-  const [cx, cy] = points[Math.floor(points.length / 2)];
-  return points.map(([x, y]) => [x - cx, y - cy]);
-}
-
-/** Un pelo fino y largo, muestreado en `STRAND_POINTS` puntos: casi siempre una C suave, a veces una S. */
-function strandPoints(): Array<[number, number]> {
-  const steps = Array.from({ length: STRAND_POINTS }, (_, i) => i / (STRAND_POINTS - 1));
-  const isWave = Math.random() < 0.35;
-  const length = 16 + Math.random() * 20;
-  const amplitude = isWave ? 1.5 + Math.random() * 2 : (Math.random() - 0.5) * 6;
-  const wavelength = isWave ? 2 : 1;
-  return centered(steps.map((t) => [t * length, Math.sin(Math.PI * wavelength * t) * amplitude]));
 }
 
 /** Lo que cae más rápido en una pantalla alta, para cruzarla en el mismo tiempo que un celular. */
@@ -116,7 +83,7 @@ function spawnClipping(width: number, fallScale: number, palette: readonly strin
     swaySpeed: 0.03 + Math.random() * 0.08,
     flutter: 0.3 + Math.random() * 1,
     alpha: 0.8 + Math.random() * 0.2,
-    color: pickColor(palette),
+    color: pickHairColor(palette),
   };
 }
 
@@ -165,11 +132,10 @@ function drawStrand(context: CanvasRenderingContext2D, points: Clipping["points"
   const last = points.length - 1;
   for (let i = 0; i < last; i++) {
     const t = i / last;
-    const taper = t < TAPER_FROM ? 1 : 1 - 0.85 * ((t - TAPER_FROM) / (1 - TAPER_FROM));
     context.beginPath();
     context.moveTo(points[i][0], points[i][1]);
     context.lineTo(points[i + 1][0], points[i + 1][1]);
-    context.lineWidth = width * taper;
+    context.lineWidth = width * taperAt(t);
     context.stroke();
   }
 }

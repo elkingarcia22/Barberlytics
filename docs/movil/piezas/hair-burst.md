@@ -44,6 +44,15 @@ Solo se construye si la reserva del cliente pasa a ser nativa.
 
 Ninguna. El alcance «r» está bien: en la plataforma nada lo usa.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- Se construye ya, aunque la reserva del cliente todavía es web: así el sistema queda completo.
+- SVG y Reanimated, sin Skia. Cada pelo sigue una cuenta directa a partir de un solo reloj.
+- Con «Reducir movimiento» también vibra: el háptico no mueve nada.
+- Los colores y la forma del pelo son los de la web (`hairStrands.ts`).
+
 ## Dudas abiertas
 
 - ¿SVG con Reanimated basta para 32 rutas en Android de gama baja, o hace falta Skia de la ola F?

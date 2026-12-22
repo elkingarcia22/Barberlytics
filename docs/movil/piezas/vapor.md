@@ -54,6 +54,14 @@ Cambio el esfuerzo: de L a S. Lo que se entrega primero es el degradado quieto c
 vapor. El shader en Skia solo entra si la ola F ya trae Skia; 6 MB para una pantalla no valen la pena.
 La clase («transforma») y la ola (J) no cambian.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- Quieto y sin Skia: cuatro nubes de degradado con el tono claro de la marca y el primario. El tono oscuro de la marca, a media opacidad, se veía gris.
+- `shape` no existe: solo hay una forma. Quedan `veil` y `fade`.
+- Como no se mueve, no hace falta pararlo en segundo plano ni en bajo consumo.
+
 ## Dudas abiertas
 
 - Si la ola F trae Skia, ¿el humo animado mejora el inicio de sesión lo bastante para el coste de

@@ -7,7 +7,7 @@ y aparece en 500 ms (`--duration-slow`, `--ease-out-expo`) al montarse, con `del
 CSS puro: el estado final es visible aunque el JavaScript llegue tarde. Se usa en `auth/LoginPage`
 (logo, antetítulo, titular y texto, a 0, 80, 140 y 200 ms) y en `customers2/FollowUpMomentDetail`.
 
-En la app no existe todavía. Está decidida en la ola J.
+En la app, `apps/mobile/src/vaho/atmosphere`.
 
 ## Cómo lo resuelven otros
 
@@ -52,8 +52,13 @@ En la app no existe todavía. Está decidida en la ola J.
 
 Ninguna en clase, ola ni esfuerzo. Un ajuste: la duración baja de 500 a 300 ms en la app.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- `FadeInUp` de Reanimated baja desde arriba. Se hizo un `Keyframe` propio que sube desde +14.
+- No guarda memoria de «ya visto»: anima al montarse, y al volver atrás la pantalla sigue montada.
+
 ## Dudas abiertas
 
-- La fuente de Reanimated describe `FadeInUp` partiendo de `translateY: -25`. Hay que comprobar el
-  sentido; si baja en vez de subir, se hace con un `Keyframe` propio desde +14.
-- ¿«Ya visto» se guarda por pantalla o por sesión?
+Ninguna.

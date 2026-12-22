@@ -65,6 +65,14 @@ Ninguna en clase, ola ni esfuerzo. Dos ajustes a la API de la ola G:
 - La duda de la ola G (resolver un caso deslizando) la cierro a favor: es lo que hacen Mail y Gmail con
   una acción por fila, y ya existe `swipe-row`. El botón se queda visible para quien no desliza.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- Los temas, los casos y el detalle son la misma ruta con más parámetros.
+- La acción de un caso está a la vista; deslizar es el atajo.
+- No tiene estado de carga: mientras tanto va un `Skeleton` en su lugar.
+
 ## Dudas abiertas
 
 - ¿La tarjeta muestra en la app el tema más urgente como fila tocable, para ahorrar un paso?

@@ -54,6 +54,13 @@ Ajustes tiene un solo molde y la letra grande ya decide cuándo apilar.
   Material lo ponen siempre al final de la fila. `SettingsSwitch` debería forzar `inline` ahí.
 - Área táctil: la fila `card` mide 40 px; con dedo cuenta el `::after` del `Switch`.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- Un solo molde: sin `variant` ni `layout`.
+- Con `pending` la fila no se atenúa: el giro ya lo dice.
+
 ## Dudas abiertas
 
 - ¿El grupo va con sangría y esquinas en Android, o en lista plana como pide la ola G? Hoy `FormSection`

@@ -81,7 +81,7 @@ describe("CartesianChart", () => {
 test("ChartShell: el error manda sobre cargando y vacío, y se puede reintentar", async () => {
   const onRetry = jest.fn();
   const view = await renderVaho(<ChartShell error="Sin conexión" loading empty onRetry={onRetry} />);
-  await fireEvent.press(screen.getByText("Reintentar"));
+  await fireEvent.press(screen.getByText("Intentar de nuevo"));
   expect(onRetry).toHaveBeenCalledTimes(1);
   await view.rerender(<ChartShell loading empty />);
   expect(screen.getByLabelText("Cargando la gráfica")).toBeTruthy();

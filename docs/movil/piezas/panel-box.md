@@ -49,6 +49,12 @@ Igual, con las mismas props. Lo que cambia es la etiqueta: `as` pasa a un rol de
 
 Ninguna. Igual, ola G, esfuerzo S.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- `as` pasa a `onPress` y `checked`. En nativo no hay `label` ni `form`.
+
 ## Dudas abiertas
 
 - ¿Relleno de 16 o de 12 en la app? Con letra de 17, el 12 de la web se ve apretado. Lo decido a ojo,

@@ -25,7 +25,10 @@
     "components/date/timeUtils.ts",
     "components/scheduling/scheduleUtils.ts",
     "components/charts/chartMath.ts",
-    "lib/charts/spec.ts"
+    "lib/charts/spec.ts",
+    "components/action-rail/railTiers.ts",
+    "components/templates/templateCatalog.ts",
+    "components/upload/fileInfo.ts"
   ],
   "packages": [
     "zod",

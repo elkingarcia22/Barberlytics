@@ -48,6 +48,12 @@ La matriz acierta: es la misma colección.
 Ninguna en clase y ola. Bajaría el esfuerzo a S: es una `FlatList` de `FilePreview`. No se construye
 hasta que una pantalla lo pida.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- En `grid`, lo que no es foto sale debajo en filas, con su nombre.
+
 ## Dudas abiertas
 
 - El alto de 56 pt y las 3 columnas son de Vaho (ola D), no los vi en una página para este caso.

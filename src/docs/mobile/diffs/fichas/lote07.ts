@@ -63,7 +63,7 @@ export const SPECS_LOTE07: PieceSpecs = {
       },
       tocar: {
         web: "Clic en una fila abre la página de la regla en el mismo cajón. Esc o la equis cierran y preguntan si hay cambios.",
-        app: "Tocar una regla hace `push`; volver es el gesto. Con cambios, deslizar no cierra y «Cancelar» abre «Descartar cambios».",
+        app: "Tocar una regla hace `push`; volver es el gesto. Con cambios, cerrar o deslizar pregunta «¿Descartar los cambios?».",
       },
       estados: {
         web: "Cargando, error al traer, todo guardado, con cambios, no válido y guardando, con los botones apagados sin cambios.",
@@ -71,7 +71,7 @@ export const SPECS_LOTE07: PieceSpecs = {
       },
       disposicion: {
         web: "Cajón lateral con pestañas arriba y el pie con el estado y dos botones. Bajo 1024 px, hoja de abajo a altura completa.",
-        app: "Hoja grande con su pila en iOS y pantalla completa en Android. Pestañas como segmentado, hasta cinco, y reglas en lista agrupada.",
+        app: "Modal con su propia pila, en iOS y en Android. Pestañas como segmentado, hasta cinco, y reglas en lista agrupada.",
       },
       lector: {
         web: "El estado del borrador va en `role=\"status\"` y las pestañas son `tablist`.",
@@ -79,7 +79,7 @@ export const SPECS_LOTE07: PieceSpecs = {
       },
       soloApp: {
         web: "No existe en la web: el cajón no bloquea el cierre, pregunta con un diálogo.",
-        app: "Bloquear el gesto de cerrar con cambios, la hoja «Descartar cambios», el háptico `success` y «Guardar» sobre el teclado.",
+        app: "Preguntar al deslizar con cambios, cerrar bloqueado mientras guarda y «Guardar» sobre el teclado.",
       },
       soloWeb: {
         web: "`size`, el botón «Descartar» visible en el pie y `page` dentro del mismo cajón.",
@@ -107,11 +107,11 @@ export const SPECS_LOTE07: PieceSpecs = {
       },
       estados: {
         web: "Cargando, listo, falta algo con el botón apagado, en curso con `Spinner` y solo lectura sin botón.",
-        app: "Los mismos, más error con reintento y teclado abierto, que pliega el resumen a una línea.",
+        app: "Los mismos, más teclado abierto, que pliega el resumen a una línea.",
       },
       disposicion: {
         web: "Panel al lado que empuja la agenda, con la tarjeta y el botón fijo al pie. Bajo 1024 px, sube desde abajo.",
-        app: "Hoja grande con su pila en iOS y pantalla completa en Android. Tapa la agenda: es una tarea con principio y fin.",
+        app: "Modal con su propia pila, en iOS y en Android. Tapa la agenda: es una tarea con principio y fin.",
       },
       lector: {
         web: "El panel es `dialog` con su título y el botón trae el dato de lo que hace.",
@@ -264,7 +264,7 @@ export const SPECS_LOTE07: PieceSpecs = {
       },
       estados: {
         web: "Datos, cargando con silueta, vacío y error con el mensaje dentro de la tarjeta.",
-        app: "Datos, cargando, vacío con su motivo, error con «Reintentar», punto marcado y sin conexión.",
+        app: "Datos, cargando, vacío con su motivo, error con «Intentar de nuevo», punto marcado y sin conexión.",
       },
       disposicion: {
         web: "Ocupa su celda del tablero; las acciones y `filters` van en la cabecera.",

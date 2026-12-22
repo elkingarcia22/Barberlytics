@@ -49,6 +49,12 @@ pasar al anterior o al siguiente.
 
 Ninguna en clase ni ola. Sigue sin construirse hasta que se use.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- Se llama `RecordScreen`. La pantalla cambia de registro con `router.setParams`, sin apilar.
+
 ## Dudas abiertas
 
 - Los chevrones arriba y abajo los tomo de Mail en iPhone, de memoria; no lo vi en una página.

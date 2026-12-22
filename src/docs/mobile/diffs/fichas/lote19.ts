@@ -36,7 +36,7 @@ export const SPECS_LOTE19: PieceSpecs = {
       },
       soloWeb: {
         web: "`open` con el filo y el tinte de marca, y la lista abierta dentro de la hoja.",
-        app: "No existen en la app: `open` se va y `onOpen` pasa a `onPress`.",
+        app: "No existe en la app: `open` se va, porque la lista es otra pantalla.",
       },
     },
     references: [
@@ -253,11 +253,11 @@ export const SPECS_LOTE19: PieceSpecs = {
       },
       estados: {
         web: "Reposo, encima, foco y `dashed`. Con el dedo la flecha nunca aparece.",
-        app: "Reposo, pulsado y `dashed`. No hay «encima»: la flecha se ve siempre en `row` y `card`.",
+        app: "Reposo, pulsado y `dashed`. No hay «encima»: la flecha se ve siempre en `row`.",
       },
       disposicion: {
         web: "Estante de `compact` en Inicio y rejilla de `card` o lista de `row` en el catálogo.",
-        app: "Estante de `compact` con scroll horizontal; en el catálogo, `row` en una columna. `card` solo en tableta.",
+        app: "Estante de `compact` que se desliza; buscando, `row` en una columna. `card` es la recomendada, a lo ancho.",
       },
       lector: {
         web: "`button` con su texto; el `title` con nombre y medida no lo lee el lector en móvil.",

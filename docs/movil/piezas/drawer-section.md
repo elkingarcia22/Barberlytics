@@ -55,6 +55,12 @@ Ninguna en clase, ola ni esfuerzo.
 - La cabecera plegable es un `header` con `role="button"`: el `::after` de 44 px del dedo no la
   cubre. Por su tamaño no se nota, pero la ayuda de 12 px es chica en el teléfono.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- El dato (`badge`) va tras la ayuda, en la misma línea.
+
 ## Dudas abiertas
 
 - El relleno y el chip de la app (16 y 36) son propuesta mía; no salen de ninguna página que vi.

@@ -45,6 +45,14 @@ Sin versión nativa. Decidida en la ola G como `SelectionToolbar`.
 
 Ninguna. La nota de la matriz («al seleccionar filas, una barra de selección abajo») es la buena.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- La barra es de Vaho en las dos plataformas, no `Stack.Toolbar` ni la barra flotante de Material: con una sola se prueba una vez.
+- Esconde las pestañas con `useHideTabBar`, que las devuelve al salir.
+- Si solo sobra una acción, se ve también: un «Más» con una cosa dentro no ahorra nada. Es la regla de la web.
+
 ## Dudas abiertas
 
 - ¿Ocultar las pestañas nativas sin volver a montar la pantalla funciona en Expo Router? Lo prueba la ola G.

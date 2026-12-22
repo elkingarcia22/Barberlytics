@@ -47,6 +47,13 @@ La clase y la ola valen. El esfuerzo M se queda corto si además sustituye a `Ga
 Gesture Handler, varias fotos y lector ajustable. Propongo **L** si se junta con el visor de la reserva.
 También propongo partir la pieza: la vista en línea de hoy se queda «igual» y el visor es pieza nueva.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- Es un modal transparente, no `fullScreenModal`: al bajar la foto se ve la pantalla de atrás.
+- Comparte la dirección con `Share` de React Native. Compartir el archivo pide `expo-sharing`, que no está instalado.
+
 ## Dudas abiertas
 
 - El 3× de zoom sale de Ant Design Mobile; Fotos de iOS no publica su máximo.

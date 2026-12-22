@@ -27,6 +27,8 @@ export interface SwitchProps {
 
 export function Switch({ checked, onCheckedChange, disabled: disabledProp, label, description, pending = false, accessibilityLabel, className }: SwitchProps) {
   const { theme } = useVahoTheme();
+  // En oscuro, `surface` es el color de la tarjeta: el pulgar apagado no se vería.
+  const offThumb = theme.mode === "dark" ? theme.colors.textSecondary : theme.colors.surface;
   const field = useField();
   const disabled = (disabledProp ?? field?.disabled ?? false) || pending;
   const name = accessibilityLabel ?? label ?? field?.label;
@@ -39,7 +41,7 @@ export function Switch({ checked, onCheckedChange, disabled: disabledProp, label
         onValueChange={onCheckedChange}
         disabled={disabled}
         trackColor={{ false: theme.colors.borderStrong, true: theme.colors.primary }}
-        thumbColor={Platform.OS !== "ios" ? (checked ? theme.colors.primaryForeground : theme.colors.surface) : undefined}
+        thumbColor={Platform.OS !== "ios" ? (checked ? theme.colors.primaryForeground : offThumb) : undefined}
         ios_backgroundColor={theme.colors.borderStrong}
         // react-native-web pinta el pulgar encendido con su propia prop.
         {...(Platform.OS === "web" ? { activeThumbColor: theme.colors.primaryForeground } : null)}

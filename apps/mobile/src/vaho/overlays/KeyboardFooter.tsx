@@ -22,12 +22,16 @@ export interface KeyboardFooterProps {
   className?: string;
 }
 
+/** En un teléfono sin barra de inicio, el botón no se pega al borde ni al teclado. */
+const MIN_BOTTOM = 12;
+
 export function KeyboardFooter({ children, safeArea = true, offset = 0, className }: KeyboardFooterProps) {
   const insets = useSafeAreaInsets();
-  const bottomInset = safeArea ? insets.bottom : 0;
-  // Con el teclado abierto, la zona segura ya no está a la vista: el pie baja lo que la reservaba.
+  const bottomInset = safeArea ? Math.max(insets.bottom, MIN_BOTTOM) : 0;
+  // Con el teclado abierto, la zona segura ya no está a la vista: el pie baja lo que la reservaba,
+  // menos el aire que separa el botón del teclado.
   return (
-    <KeyboardStickyView offset={{ closed: 0, opened: bottomInset + offset }}>
+    <KeyboardStickyView offset={{ closed: 0, opened: Math.max(0, bottomInset - MIN_BOTTOM) + offset }}>
       <View style={{ paddingBottom: bottomInset }} className={cn("gap-2 border-t border-border/60 bg-background px-4 pt-3", className)}>
         {children}
       </View>

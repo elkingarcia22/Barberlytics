@@ -20,7 +20,7 @@ import { needsSearch, type SelectOption } from "./selectTypes";
  * solo vuelve, así el gesto de atrás también guarda (como Ajustes de iOS).
  */
 export function SelectionScreen({ request }: { request: SelectionRequest }) {
-  const { title, mode, options, onChange, searchPlaceholder = "Buscar", emptyMessage = "No hay coincidencias" } = request;
+  const { title, mode, options, onChange, searchPlaceholder = "Buscar", emptyMessage = "No hay coincidencias", description, footerAction } = request;
   const [value, setValue] = React.useState<readonly string[]>(() =>
     request.value === null ? [] : typeof request.value === "string" ? [request.value] : request.value,
   );
@@ -82,18 +82,27 @@ export function SelectionScreen({ request }: { request: SelectionRequest }) {
         contentInsetAdjustmentBehavior="automatic"
         stickySectionHeadersEnabled={false}
         ListHeaderComponent={
-          withSearch ? (
-            <View className="px-4 pb-2 pt-3">
-              <Input
-                inputMode="search"
-                clearable
-                value={query}
-                onChangeText={setQuery}
-                placeholder={searchPlaceholder}
-                accessibilityLabel={searchPlaceholder}
-                autoFocus={request.search}
-                leading={<ThemaIcon name="search" size="sm" tone="muted" />}
-              />
+          withSearch || description ? (
+            <View>
+              {description ? (
+                <Text size="sm" tone="muted" className="px-4 pb-1 pt-3">
+                  {description}
+                </Text>
+              ) : null}
+              {withSearch ? (
+                <View className="px-4 pb-2 pt-3">
+                  <Input
+                    inputMode="search"
+                    clearable
+                    value={query}
+                    onChangeText={setQuery}
+                    placeholder={searchPlaceholder}
+                    accessibilityLabel={searchPlaceholder}
+                    autoFocus={request.search}
+                    leading={<ThemaIcon name="search" size="sm" tone="muted" />}
+                  />
+                </View>
+              ) : null}
             </View>
           ) : undefined
         }
@@ -107,6 +116,25 @@ export function SelectionScreen({ request }: { request: SelectionRequest }) {
         renderItem={({ item, index, section }) => (
           <OptionRow option={item} mode={mode} checked={value.includes(item.value)} last={index === section.data.length - 1} onPress={() => pick(item)} />
         )}
+        ListFooterComponent={
+          footerAction ? (
+            <VahoPressable
+              accessibilityRole="button"
+              onPress={() => {
+                // Primero se vuelve: lo que abra la acción va sobre el panel, no sobre la lista.
+                router.back();
+                footerAction.onPress();
+              }}
+              pressedClassName="active:bg-muted"
+              className="mt-2 min-h-14 flex-row items-center gap-3 border-t border-border/60 bg-card px-4"
+            >
+              <ThemaIcon name={footerAction.icon ?? "plus"} size="sm" tone="primary" />
+              <Text weight="medium" tone="primary">
+                {footerAction.label}
+              </Text>
+            </VahoPressable>
+          ) : undefined
+        }
         ListEmptyComponent={<EmptyState icon="search" title={emptyMessage} description={query ? `Nada con «${query}».` : undefined} />}
         contentContainerStyle={{ paddingBottom: 32 }}
       />

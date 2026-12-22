@@ -9,3 +9,5 @@ export { SectionHeader, type SectionHeaderProps } from "./SectionHeader";
 export { StatusBadge, type StatusBadgeProps, type StatusStyle, type StatusType, type StatusVocabulary } from "./StatusBadge";
 export { Tag, type TagProps, type TagTone } from "./Tag";
 export { JourneyLoop, type JourneyLoopProps, type JourneyLoopStep, type JourneyLoopTone } from "./JourneyLoop";
+export { TicketCard, ticketPaths, type TicketCardProps } from "./TicketCard";
+export { Timeline, TimelineItem, type TimelineItemProps, type TimelineTone } from "./Timeline";

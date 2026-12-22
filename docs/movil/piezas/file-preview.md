@@ -47,6 +47,12 @@ La matriz acierta: es la misma ficha.
 
 Ninguna. Quick Look no viene en Expo: hasta que haga falta, la hoja de compartir lo cubre.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- Un archivo se describe con `uri`, `size` y `type`; no hay `File`. El peso lleva coma decimal.
+
 ## Dudas abiertas
 
 - ¿Hace falta un módulo propio de Quick Look? Solo si los adjuntos llegan al teléfono.

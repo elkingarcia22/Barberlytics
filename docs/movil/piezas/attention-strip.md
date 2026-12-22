@@ -42,6 +42,12 @@ Igual, con la API de la web. Cambia la forma de acomodarse y el `hint`.
 Ninguna en clase ni ola. Dos arreglos para la web: el `AttentionAction` debe crecer a 44 con dedo (sumar
 `data-slot="button"` o un `::after`), y su `hint` no se ve sin puntero.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- Las mismas medidas de la decisión. El motivo encendido se rellena con el primario.
+
 ## Dudas abiertas
 
 - La franja no se descarta deslizando, como el card nudge de Fluent: es estado, no sugerencia. ¿De acuerdo?

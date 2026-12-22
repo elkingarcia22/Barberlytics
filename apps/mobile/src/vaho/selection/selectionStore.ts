@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import * as React from "react";
 
+import type { IconName } from "@/icons/iconTypes";
 import type { SelectOption } from "./selectTypes";
 
 /**
@@ -18,6 +19,10 @@ export interface SelectionRequest {
   emptyMessage?: string;
   /** `true` fuerza el buscador aunque haya pocas (searchable-select); `false` lo quita (las horas). */
   search?: boolean;
+  /** Una línea sobre la lista: qué se elige y para qué. */
+  description?: string;
+  /** La última fila: lo que se hace si no está en la lista («Crear cliente nuevo»). */
+  footerAction?: { label: string; icon?: IconName; onPress: () => void };
 }
 
 const requests = new Map<string, SelectionRequest>();

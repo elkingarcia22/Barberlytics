@@ -43,6 +43,12 @@ Confirmo «igual»: la tarjeta es la misma, con la letra de la app.
 
 Ninguna.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- El «⋯» va al lado de la tarjeta y no dentro. Mantener pulsado repite sus acciones.
+
 ## Dudas abiertas
 
 - Dos por fila en tablet es propuesta mía; no viene de una guía.

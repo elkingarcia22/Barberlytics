@@ -2,7 +2,7 @@ import * as React from "react";
 import { EllipsisVertical } from "@/icons/glyphs/EllipsisVertical";
 import { Search } from "@/icons/glyphs/Search";
 import { X } from "@/icons/glyphs/X";
-import { AnimatedActionItem, railActionLabel, type railSelectionTiers } from "@/components/action-rail";
+import { AnimatedActionItem, railActionLabel, type RailActionSpec, type railSelectionTiers } from "@/components/action-rail";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
@@ -69,7 +69,7 @@ export function DataListSearch({ value, label, onChange }: { value: string; labe
 }
 
 /** Lo que se puede hacer con lo marcado, en iconos; lo plegado, tras el «⋮». */
-export function DataListRecordActions({ tiers, animKey, selectedCount }: { tiers: ReturnType<typeof railSelectionTiers>; animKey: React.ComponentProps<typeof AnimatedActionItem>["animKey"]; selectedCount: number }) {
+export function DataListRecordActions({ tiers, animKey, selectedCount }: { tiers: ReturnType<typeof railSelectionTiers<RailActionSpec>>; animKey: React.ComponentProps<typeof AnimatedActionItem>["animKey"]; selectedCount: number }) {
   return (
     <TooltipProvider>
       <span

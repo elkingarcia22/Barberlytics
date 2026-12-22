@@ -70,7 +70,7 @@ export function ChartShell({ height = CHART_HEIGHT, loading = false, loadingShap
       </Text>
       {onRetry ? (
         <Button variant="outline" onPress={onRetry}>
-          Reintentar
+          Intentar de nuevo
         </Button>
       ) : null}
     </View>

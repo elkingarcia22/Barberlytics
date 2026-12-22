@@ -47,6 +47,12 @@ Ninguna en clase ni ola. Una corrección a la web compacta: la matriz dice «rej
 web pone **una** columna bajo 640 px (`grid-cols-1`). Para que la web chica haga lo de la app, la rejilla
 debe pasar a `grid-cols-3` con `compact` por debajo de 640.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- La acción va junto al título de la sección, donde se ve.
+
 ## Dudas abiertas
 
 - ¿Quién pide la galería primero: fotos de cortes del barbero o fotos del local en la reserva?

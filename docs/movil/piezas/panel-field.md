@@ -61,6 +61,12 @@ Ninguna en clase ni ola. Un ajuste a la API de la ola G: `open` se va en la app 
 - Bloqueado, el campo es un `div` sin rol ni estado: el lector no dice que no se puede cambiar; solo se
   lee el motivo si está en `lockedHint`.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- `onOpen` conserva su nombre. Una persona sin foto sale con sus iniciales.
+
 ## Dudas abiertas
 
 - El tamaño de la foto en la app (40) sale de la `ListItem` de Vaho, no de una guía.

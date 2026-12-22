@@ -54,6 +54,12 @@ bajó de prioridad el catálogo: esta ficha va con él.
 - `title` no lo lee el lector en móvil ni aparece al tocar.
 - En `row` la medida se oculta bajo 640 px (`hidden sm:block`) y se pierde ese dato en el teléfono.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- `card` se usa en el teléfono para la recomendada.
+
 ## Dudas abiertas
 
 - ¿Inicio con plantillas llega al teléfono? Si no, la ficha es solo web y la app no la construye.

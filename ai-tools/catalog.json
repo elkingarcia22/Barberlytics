@@ -1,5 +1,5 @@
 {
-  "sourceHash": "dd01615516c52b8b",
+  "sourceHash": "72f69784e24432cd",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -29658,6 +29658,17 @@
             {
               "id": "ai-loader",
               "name": "AILoader"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Buscador con «Cancelar»",
+          "body": "Por debajo de 1024 px el buscador es más alto, trae «Buscar» en el teclado y «Cancelar» mientras tiene el foco.",
+          "pieces": [
+            {
+              "id": "data-list-block",
+              "name": "DataListBlock"
             }
           ]
         },

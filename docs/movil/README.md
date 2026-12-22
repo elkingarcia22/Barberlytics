@@ -159,7 +159,8 @@ Investigación en `docs/movil/olas/ola-d.md`; decisiones en `DECISIONES.md` («O
 | `FilterSheet`, `FilterChips` y `FilterTiles` | ✅ |
 | `Sortable` tras «Editar orden» | ✅ |
 | Web chica: lista siempre, carga al bajar, «⋯» en hoja, «Seleccionar» / «Listo», filtros en hoja | ✅ |
-| Web chica: buscador a todo lo ancho con «Cancelar» y vistas como select si no caben | ⏳ |
+| Web chica: buscador a todo lo ancho, más alto, con «Buscar» en el teclado y «Cancelar» | ✅ |
+| Web chica: vistas como select si no caben | ⏳ (hoy pasan con `viewsVariant="select"` por pantalla) |
 | Web chica: deslizar filas con el dedo (`pointerType === "touch"`) | ⏳ |
 | Menú contextual de iOS (que el toque normal llegue a la fila) y la búsqueda de la cabecera | ⏳ compilan; probar en el teléfono |
 

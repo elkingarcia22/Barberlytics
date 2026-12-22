@@ -534,4 +534,16 @@ describe("DataListBlock en pantalla chica", () => {
     expect(onSelectedChange).toHaveBeenLastCalledWith(new Set())
     expect(screen.queryAllByRole("checkbox")).toHaveLength(0)
   })
+
+  test("el buscador ofrece «Cancelar» mientras tiene el foco y lo vacía", async () => {
+    mockCompactViewport()
+    renderBlock({ searchBy: (row) => row.name })
+    const search = screen.getByRole("searchbox")
+    expect(search).toHaveAttribute("enterkeyhint", "search")
+    await userEvent.click(search)
+    await userEvent.type(search, "abc")
+    await userEvent.click(screen.getByRole("button", { name: "Cancelar" }))
+    expect(search).toHaveValue("")
+    expect(screen.queryByRole("button", { name: "Cancelar" })).not.toBeInTheDocument()
+  })
 })

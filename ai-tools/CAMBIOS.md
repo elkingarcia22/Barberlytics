@@ -9,6 +9,7 @@
 - Arriba al centro en pantalla chica — Por debajo de 1024 px los avisos salen arriba al centro y se descartan hacia arriba, como en la app. Con `position` se sigue fijando a mano. [ThemaToaster]
 - Hoja de abajo en pantalla chica — Por debajo de 1024 px, el «⋮» abre una hoja de acciones con filas de 48 px, como en la app. Lo bloqueado dice por qué debajo. [RowActionsMenu]
 - Rótulos con la voz — Los rótulos por defecto ahora hablan con la voz: «Pensando…», «Revisando los datos…» y «No pudimos terminar la respuesta». [AILoader]
+- Buscador con «Cancelar» — Por debajo de 1024 px el buscador es más alto, trae «Buscar» en el teclado y «Cancelar» mientras tiene el foco. [DataListBlock]
 - «Seleccionar» en pantalla chica — Por debajo de 1024 px las casillas no están siempre a la vista: «Seleccionar» las muestra y «Listo» suelta lo marcado, como en la app. [DataListBlock]
 - Sin páginas en pantalla chica — Por debajo de 1024 px se carga al llegar al final, sin paginación: como en la app. [DataListBlock]
 - Lista en pantalla chica — Por debajo de 1024 px, toda lista con `renderListItem` se lee como lista, sin `fit`: la misma decisión que la app de iOS y Android. [DataListBlock]

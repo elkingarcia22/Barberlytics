@@ -36,3 +36,59 @@ export function hasNativeDemo(id: string): boolean {
   return Boolean(NATIVE_IMPLEMENTATIONS[id]?.demo);
 }
 
+
+/* ── El canal con el teléfono ──────────────────────────────────────────────────────────── */
+
+const demoOrigin = (): string => (LIVE_DEMO_URL ? new URL(LIVE_DEMO_URL).origin : window.location.origin);
+
+export interface PhoneChannel {
+  frameRef: React.RefObject<HTMLIFrameElement | null>;
+  /** Le dice a la demo qué mostrar (`key`: variant, size, state, play). Se recuerda para cuando carga. */
+  send: (key: string, value: string) => void;
+  /** Lo vuelve a mandar todo: la demo acaba de cargar. */
+  resend: () => void;
+}
+
+/**
+ * La sección de la ficha y el teléfono se mueven juntos: la sección manda con `send` y la demo
+ * cuenta lo que pasa (`vaho:demo-event`), que llega a `onEvent`. Solo se escucha a este teléfono.
+ */
+export function usePhoneChannel(onEvent?: (name: string, value: string | undefined) => void): PhoneChannel {
+  const frameRef = React.useRef<HTMLIFrameElement | null>(null);
+  const last = React.useRef(new Map<string, string>());
+  const handler = React.useRef(onEvent);
+  React.useEffect(() => {
+    handler.current = onEvent;
+  });
+
+  const post = React.useCallback((key: string, value: string) => {
+    frameRef.current?.contentWindow?.postMessage({ type: "vaho:demo", key, value }, demoOrigin());
+  }, []);
+  const send = React.useCallback(
+    (key: string, value: string) => {
+      last.current.set(key, value);
+      post(key, value);
+    },
+    [post],
+  );
+  const resend = React.useCallback(() => {
+    last.current.forEach((value, key) => post(key, value));
+  }, [post]);
+
+  React.useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      if (event.source !== frameRef.current?.contentWindow || event.origin !== demoOrigin()) return;
+      const data = event.data as { type?: unknown; name?: unknown; value?: unknown } | null;
+      if (data?.type !== "vaho:demo-event" || typeof data.name !== "string") return;
+      if (data.name === "ready") {
+        last.current.forEach((value, key) => post(key, value));
+        return;
+      }
+      handler.current?.(data.name, typeof data.value === "string" ? data.value : undefined);
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [post]);
+
+  return React.useMemo(() => ({ frameRef, send, resend }), [send, resend]);
+}

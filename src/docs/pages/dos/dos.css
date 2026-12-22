@@ -445,3 +445,10 @@
 @media (prefers-reduced-motion: reduce) {
   .home-lockup, .home-mark, .home-name, .home-vapor, .home-smoke, .home-hero ~ * { transition: none; }
 }
+
+
+/* La barra que se llena mientras un estado espera al siguiente (Botón › Estados, vista Móvil). */
+@keyframes dos-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}

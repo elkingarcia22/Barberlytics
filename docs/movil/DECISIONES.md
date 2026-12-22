@@ -215,3 +215,11 @@ Ninguna frena el trabajo de hoy: cada una tiene una opción por defecto en su in
   (solo del mismo origen). La CSP de Vercel suma `frame-src 'self'`.
 - **Botón primero**, en su página propia (`DosButton`): sus cuatro secciones tienen demo propia. El resto de
   las fichas muestran el teléfono en «Pruébalo» y declaran sus secciones a medida que su demo las pinta.
+- **Las secciones en Móvil son tan vivas como las de la web** (pedido del usuario el mismo día: «todo
+  feo y estático»). Cada sección es el teléfono y, al lado, el mismo tipo de control que tiene la web
+  (tarjetas, regla, estados que se recorren, pasos). Se mueven juntos por `postMessage` en los dos
+  sentidos: la doc manda `vaho:demo` (`usePhoneChannel`) y la demo cuenta `vaho:demo-event`
+  (`useEmbedValue`, `sendToDoc`). Cuando la demo vibra, el marco tiembla. Botón lo tiene en
+  `DosButtonMobile.tsx` + `apps/mobile/src/demos/button/ButtonStages.tsx`; es el molde para las demás.
+- **Trampa en RN web**: una `Animated.View` con estilo animado pierde sus `className`. Lo que se ve
+  va en una vista de adentro; la animada solo pone posición, tamaño u opacidad.

@@ -75,3 +75,13 @@ Lo que cada lote propone cambiar en la matriz y lo que queda por decidir. El det
 - `dual-date-range-picker`: corregir `WEB_COMPACTA`; es hoja con atajos y Desde/Hasta, no pantalla completa.
 - `period-selector`: se absorbe, esfuerzo cero.
 - Fallos de la web: `AttentionAction` se toca en 32 px (botón sin `data-slot`); `pointer: coarse` no cubre `[role="slider"]` y el pulgar de `RangeSlider` mide 16 px; `PeriodStepper` con `picker` no anuncia el cambio (`aria-live`); `DualDateRangePicker` tiene «Borrar» y «Aplicar» sin `t()` y «Borrar» no llega a 44 px.
+
+## lote12 (avisos, opinión y formularios)
+- `empty-state-action-button`: no es pieza propia en la app; es `Button variant="outline" fullWidth` dentro de `EmptyState`.
+- `screen-skeletons`: en la web bajo 640 px `SkeletonFilterRow` apila barras; debe ser una fila de chips con scroll, como la app.
+- `spinner`: tono por defecto `default` en las dos (hoy la app usa `primary`).
+- `thema-toaster`: sin ✕ en la app (se cierra deslizando); con acción dura 6 s en las dos.
+- `guided-tour`: las fuentes chocan para la web pequeña; se sigue `WEB_COMPACTA` (no sale bajo 1024 px), aún sin hacer en el código.
+- `feedback-dialog`: Expo 58 solo documenta `captureRef`; se usa sobre la vista raíz.
+- `color-picker`: bajar prioridad; el tema «Personalizado» se guarda por navegador y el teléfono no tiene dónde guardarlo.
+- `field`: la web debe anunciar el error al aparecer y usar la etiqueta en peso medio, como la app.

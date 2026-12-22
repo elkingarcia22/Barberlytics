@@ -193,3 +193,22 @@ Lo que cada lote propone cambiar en la matriz y lo que queda por decidir. El det
 - `progress`: a la nativa le falta `color`. `input`: a la nativa le faltan prefijo y sufijo de texto.
 - **Arreglado (2026-12-22):** `progress.tsx` no le pasaba `value` a Radix; la barra no tenía `aria-valuenow` y el lector no oía el porcentaje.
 - Fallos de la web: `pagination.tsx` en inglés y con `role="navigation"` sobrante; `moving-border-beam` no respeta «reducir movimiento» y su `svg` no es `aria-hidden`; el disparador de `hover-card` en `ChatAgentMessage` es un `span` sin foco; el `:hover` de `magic-card` se queda pegado en Safari de iPhone y no pone `aria-checked`/`aria-pressed`; `popover` sin versión de pantalla chica y `PopoverTitle` sin encabezado; `input-group` mide 32 con un `Input` de 40 dentro y grupos sin nombre; «Enter para enviar» sale en tabletas; el atenuado de `label` depende de `peer`; «solo lectura» se ve editable; `fluid-highlight` anima `width` y `height`.
+
+## lote21 (piezas base, primera parte)
+- `border-beam`: alcance de `p` a `r` (solo el chat de la reserva).
+- `button-group`: de «igual» a «web»; sin usos, y en la app lo cubren el segmentado, el «⋯» de `Menu` y botones sueltos.
+- `collapsible`: de «igual» a «se transforma»; la nativa recibe `title` y `summary`.
+- `command` (`WEB_COMPACTA`): «En la búsqueda, GlobalSearch; en los selectores, su lista con buscador».
+- `dropdown-menu` y `context-menu` (`WEB_COMPACTA`): describen la meta (hoja de acciones); hoy la web sigue con el globo anclado.
+- `dialog`: sumar la dependencia de `modal-shell` (`full`).
+- `checkbox`: la fila nativa con `label` mide 44 también en Android, donde el mínimo es 48 dp.
+- Fallos de la web: `border-beam` no respeta «reducir movimiento» ni es `aria-hidden`; la ✕ de `dialog` dice «Close» y no cae a hoja bajo 1024 px; `CommandDialog` con título y descripción ocultos en inglés; carrusel con «Previous slide», «Next slide», «carousel» y «slide» en inglés, y flechas 48 px fuera que a 375 se salen; `CardTitle` es un `div`; en `button-group` vertical el `::after` pisa al vecino y el grupo no tiene nombre; nada avisa de que hay menú contextual.
+
+## lote23 (piezas base, segunda parte)
+- `skeleton`: la nativa late por bloque; mantener el latido con un valor compartido por pantalla (el barrido cuesta en listas largas).
+- `separator`: la nativa pinta 1 pt (la ola B pedía `hairlineWidth`) y siempre pone `role="separator"`.
+- `radio-group`: sin `markPosition`; el círculo delante en las dos. La lista con marca a la derecha es `selectable-row`.
+- `table` (`WEB_COMPACTA`): solo vale donde se usa el bloque; unas nueve pantallas (Nómina, Equipo, Métricas, Facturación…) arman `Table` a mano y hacen scroll lateral en el teléfono.
+- `textarea`: que crezca con su texto en la web chica (`field-sizing: content`).
+- `thema-logo` y `scroll-area`: sin uso en el producto; retirarlas de la web.
+- Fallos de la web: «Close» en `ui/sheet.tsx`; `ThemaToaster` sin `containerAriaLabel` ni `closeButtonAriaLabel` («Notifications», «Close toast») y ✕ de 28 px; el pulgar del `slider` a 16 px de toque.

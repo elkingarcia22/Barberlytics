@@ -125,17 +125,27 @@ export function Rating({
   const stars = Array.from({ length: max }, (_, index) => {
     const percent = fillPercent(index)
     return (
-      <span key={index} className={cn("relative inline-flex shrink-0", sizes.icon)}>
-        <span className="inline-flex text-text-muted">{glyph}</span>
-        <span
-          className={cn(
-            "pointer-events-none absolute inset-y-0 left-0 inline-flex items-center overflow-hidden [&_svg]:shrink-0 [&_svg]:fill-current",
-            TONES[tone]
-          )}
-          style={{ width: `${percent}%` }}
-          aria-hidden="true"
-        >
-          {glyph}
+      <span
+        key={index}
+        className={cn(
+          "relative inline-flex shrink-0 items-center justify-center",
+          sizes.icon,
+          // Con dedo cada estrella ocupa 44 px de verdad: van pegadas y una zona invisible taparía a la vecina.
+          interactive && "pointer-coarse:size-11"
+        )}
+      >
+        <span className="relative inline-flex">
+          <span className="inline-flex text-text-muted">{glyph}</span>
+          <span
+            className={cn(
+              "pointer-events-none absolute inset-y-0 left-0 inline-flex items-center overflow-hidden [&_svg]:shrink-0 [&_svg]:fill-current",
+              TONES[tone]
+            )}
+            style={{ width: `${percent}%` }}
+            aria-hidden="true"
+          >
+            {glyph}
+          </span>
         </span>
 
         {interactive
@@ -154,7 +164,7 @@ export function Rating({
                   tabIndex={optionValue === tabbableValue ? 0 : -1}
                   onClick={() => select(optionValue)}
                   className={cn(
-                    "absolute inset-y-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
+                    "absolute inset-y-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 pointer-coarse:after:content-none",
                     allowHalf ? "w-1/2" : "inset-x-0",
                     allowHalf && fraction === 0.5 && "left-0",
                     allowHalf && fraction === 1 && "right-0"
@@ -181,7 +191,7 @@ export function Rating({
         aria-describedby={ariaDescribedBy}
         aria-readonly={readOnly || undefined}
         onKeyDown={handleKeyDown}
-        className={cn("inline-flex items-center", sizes.gap, interactive ? "cursor-pointer" : "cursor-default")}
+        className={cn("inline-flex items-center", sizes.gap, interactive ? "cursor-pointer pointer-coarse:gap-0" : "cursor-default")}
       >
         {stars}
       </div>

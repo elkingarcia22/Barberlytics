@@ -26,7 +26,7 @@ import { FilterBar, type ActiveFilter } from "@/components/filters"
 | `activeFilters` | `ActiveFilter[]` | `[]` | Chips de filtros activos: `{ id, label, value?, onRemove? }`. Cada uno pinta «label: value» con su botón de quitar. |
 | `onClearFilters` | `() => void` |  | Muestra «Limpiar filtros» al final de los chips cuando hay alguno activo. |
 | `clearLabel` | `string` | `"Limpiar filtros"` | El texto del botón que quita todo. |
-| `removeLabel` | `(filter: ActiveFilter) => string` |  | Nombre accesible del botón que quita un chip. Por defecto, «Remover filtro» y su nombre. |
+| `removeLabel` | `(filter: ActiveFilter) => string` |  | Nombre accesible del botón que quita un chip. Por defecto, «Quitar filtro» y su nombre. |
 
 ### Encabezado
 

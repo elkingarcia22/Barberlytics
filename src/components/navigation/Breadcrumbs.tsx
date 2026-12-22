@@ -1,6 +1,7 @@
 import * as React from "react"
 import { ChevronRight } from "@/icons/glyphs/ChevronRight";
 import { cn } from "@/lib/utils"
+import { useT } from "@/i18n";
 
 export interface BreadcrumbItem {
   label: string
@@ -19,10 +20,12 @@ interface BreadcrumbsProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "o
 
 const Breadcrumbs = React.forwardRef<HTMLDivElement, BreadcrumbsProps>(
   ({ items, className, ...props }, ref) => {
+    const t = useT()
     return (
       <nav
         ref={ref}
-        aria-label="Breadcrumb"
+        data-slot="breadcrumbs"
+        aria-label={t("common.breadcrumb")}
         className={cn("flex min-w-0 items-center space-x-1 text-xs", className)}
         {...props}
       >
@@ -39,7 +42,8 @@ const Breadcrumbs = React.forwardRef<HTMLDivElement, BreadcrumbsProps>(
                 <button
                   type="button"
                   onClick={item.onClick}
-                  className={cn("shrink-0 rounded-sm text-text-muted transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50", ancestor)}
+                  // Con dedo crece de verdad a 44 px: una zona invisible taparía el tramo de al lado.
+                  className={cn("shrink-0 rounded-sm text-text-muted transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 pointer-coarse:min-h-11 pointer-coarse:min-w-11", ancestor)}
                 >
                   {item.label}
                 </button>

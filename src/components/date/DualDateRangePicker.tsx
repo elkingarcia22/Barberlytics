@@ -469,9 +469,9 @@ export const DualDateRangePicker = React.forwardRef<
             <button
               type="button"
               onClick={handleClear}
-              className="text-[13px] font-semibold text-text-secondary hover:text-text-primary transition-colors hover:underline focus-visible:outline-none cursor-pointer"
+              className="tap-target text-[13px] font-semibold text-text-secondary hover:text-text-primary transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm cursor-pointer"
             >
-              Borrar
+              {t("date.clear")}
             </button>
 
             <div className="flex items-center gap-3">
@@ -486,7 +486,7 @@ export const DualDateRangePicker = React.forwardRef<
                     : "opacity-40 cursor-not-allowed"
                 )}
               >
-                Aplicar
+                {t("common.apply")}
               </button>
             </div>
           </div>

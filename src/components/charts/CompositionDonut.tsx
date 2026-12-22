@@ -200,7 +200,7 @@ export function CompositionDonut({
   const legendRow = (slice: CompositionSlice, rowClass: string, content: React.ReactNode) => {
     const share = `${slice.label}: ${formatValue(slice.value)} · ${shareOf(slice)}%`
     return onSliceClick ? (
-      <button type="button" title={share} className={cn(rowClass, "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50")} onClick={() => onSliceClick(slice.id)}>
+      <button type="button" title={share} className={cn(rowClass, "pointer-coarse:min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50")} onClick={() => onSliceClick(slice.id)}>
         {content}
       </button>
     ) : (

@@ -4,6 +4,7 @@ import useEmblaCarousel, {
 } from "embla-carousel-react"
 
 import { cn } from "@/lib/utils"
+import { useT } from "@/i18n"
 import { Button } from "@/components/ui/button"
 import { ChevronLeftIcon } from "@/icons/glyphs/ChevronLeftIcon";
 import { ChevronRightIcon } from "@/icons/glyphs/ChevronRightIcon";
@@ -103,6 +104,7 @@ function Carousel({
     }
   }, [api, onSelect])
 
+  const t = useT()
   return (
     <CarouselContext.Provider
       value={{
@@ -121,7 +123,7 @@ function Carousel({
         onKeyDownCapture={handleKeyDown}
         className={cn("relative", className)}
         role="region"
-        aria-roledescription="carousel"
+        aria-roledescription={t("media.carousel")}
         data-slot="carousel"
         {...props}
       >
@@ -157,11 +159,12 @@ function CarouselContent({ className, containerClassName, ...props }: React.Comp
 
 function CarouselItem({ className, ...props }: React.ComponentProps<"div">) {
   const { orientation } = useCarousel()
+  const t = useT()
 
   return (
     <div
       role="group"
-      aria-roledescription="slide"
+      aria-roledescription={t("media.slide")}
       data-slot="carousel-item"
       className={cn(
         "min-w-0 shrink-0 grow-0 basis-full",
@@ -180,6 +183,7 @@ function CarouselPrevious({
   ...props
 }: React.ComponentProps<typeof Button>) {
   const { orientation, scrollPrev, canScrollPrev } = useCarousel()
+  const t = useT()
 
   return (
     <Button
@@ -198,7 +202,7 @@ function CarouselPrevious({
       {...props}
     >
       <ChevronLeftIcon />
-      <span className="sr-only">Previous slide</span>
+      <span className="sr-only">{t("media.previousSlide")}</span>
     </Button>
   )
 }
@@ -210,6 +214,7 @@ function CarouselNext({
   ...props
 }: React.ComponentProps<typeof Button>) {
   const { orientation, scrollNext, canScrollNext } = useCarousel()
+  const t = useT()
 
   return (
     <Button
@@ -228,7 +233,7 @@ function CarouselNext({
       {...props}
     >
       <ChevronRightIcon />
-      <span className="sr-only">Next slide</span>
+      <span className="sr-only">{t("media.nextSlide")}</span>
     </Button>
   )
 }

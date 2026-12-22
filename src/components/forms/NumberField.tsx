@@ -103,11 +103,13 @@ function StepperButton({ label, icon, disabled, bordered, sizeClass, onStep }: S
       onMouseDown={(event) => event.preventDefault()}
       onClick={onStep}
       className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-md text-text-secondary transition-colors",
+        "tap-target inline-flex shrink-0 items-center justify-center rounded-md text-text-secondary transition-colors",
         "hover:bg-surface-subtle hover:text-text-primary",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
         "disabled:pointer-events-none disabled:opacity-40",
         bordered && "border border-input bg-surface dark:bg-muted",
+        // Los de dentro van pegados: con dedo cada uno mide 44 de ancho para que su zona no pise la del otro.
+        !bordered && "pointer-coarse:w-11",
         sizeClass
       )}
     >
@@ -273,7 +275,7 @@ export function NumberField({
         ) : null}
 
         {stepper === "inline" ? (
-          <div className="flex shrink-0 items-center gap-0.5">
+          <div className="flex shrink-0 items-center gap-0.5 pointer-coarse:gap-0">
             {minusButton(false)}
             {plusButton(false)}
           </div>

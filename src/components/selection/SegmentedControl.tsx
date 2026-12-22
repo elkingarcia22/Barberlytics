@@ -59,6 +59,8 @@ export function SegmentedControl({
   const segmentBase = cn(
     'relative flex items-center justify-center transition-all duration-200 outline-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-primary',
     size === 'sm' ? 'px-3 py-1.5 text-[11px]' : 'px-4 py-2 text-xs',
+    // Con dedo crece de verdad: la pista se desplaza por dentro y recortaría la zona invisible de 44 px.
+    'pointer-coarse:min-h-11',
     // A lo ancho, cada parte puede encogerse (el texto se recorta) en vez de desbordar el contenedor.
     fullWidth ? 'flex-1 min-w-0' : 'shrink-0 min-w-[80px]'
   )

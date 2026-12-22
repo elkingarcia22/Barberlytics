@@ -130,7 +130,8 @@ export function AttentionAction({
           onClick={onClick}
           aria-pressed={active}
           className={cn(
-            "group inline-flex h-8 items-center gap-2 rounded-lg border pl-2.5 pr-1.5 text-[12px] font-semibold transition-colors duration-200",
+            // Van en fila y bajan de línea: con dedo crecen de verdad, una zona invisible taparía la de abajo.
+            "group inline-flex h-8 pointer-coarse:h-11 items-center gap-2 rounded-lg border pl-2.5 pr-1.5 text-[12px] font-semibold transition-colors duration-200",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
             active
               ? "border-primary bg-primary text-primary-foreground"

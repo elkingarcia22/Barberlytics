@@ -130,7 +130,7 @@ export function AiAgentDrawer({ open, onOpenChange, context = "dashboard", custo
                 </div>
                 <button
                   onClick={() => onOpenChange(false)}
-                  className="flex h-7 w-7 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-black/5 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+                  className="tap-target flex h-7 w-7 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-black/5 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
                   aria-label="Cerrar"
                 >
                   <X className="h-4 w-4" strokeWidth={2} />
@@ -170,14 +170,14 @@ export function AiAgentDrawer({ open, onOpenChange, context = "dashboard", custo
                   />
                   <div className="relative z-10 mt-2 flex items-center justify-between">
                     <button
-                      className="flex h-10 w-10 items-center justify-center rounded-full border border-border/70 bg-surface text-text-secondary transition-colors hover:bg-background"
+                      className="tap-target flex h-10 w-10 items-center justify-center rounded-full border border-border/70 bg-surface text-text-secondary transition-colors hover:bg-background"
                       title="Agregar contexto"
                       aria-label="Agregar contexto"
                     >
                       <Plus className="h-4 w-4" strokeWidth={2} />
                     </button>
                     <button
-                      className="flex h-10 w-10 items-center justify-center rounded-full text-white transition-all hover:brightness-110"
+                      className="tap-target flex h-10 w-10 items-center justify-center rounded-full text-white transition-all hover:brightness-110"
                       style={{ background: AI_GRADIENT }}
                       title="Enviar"
                       aria-label="Enviar"

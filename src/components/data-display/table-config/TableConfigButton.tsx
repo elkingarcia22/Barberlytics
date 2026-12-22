@@ -177,7 +177,7 @@ export function TableConfigButton({
             <button
               type="button"
               onClick={config.reset}
-              className="shrink-0 pt-0.5 text-[12px] font-medium text-primary underline-offset-2 transition-colors hover:underline"
+              className="tap-target shrink-0 pt-0.5 text-[12px] font-medium text-primary underline-offset-2 transition-colors hover:underline"
             >
               Restablecer
             </button>
@@ -191,7 +191,7 @@ export function TableConfigButton({
               <button
                 type="button"
                 onClick={config.showAllColumns}
-                className="text-[12px] font-medium text-primary underline-offset-2 transition-colors hover:underline"
+                className="tap-target text-[12px] font-medium text-primary underline-offset-2 transition-colors hover:underline"
               >
                 Mostrar todas
               </button>
@@ -237,7 +237,7 @@ export function TableConfigButton({
                     role="button"
                     tabIndex={-1}
                     aria-label={`Mover ${column.label}`}
-                    className="flex h-5 w-4 shrink-0 cursor-grab items-center justify-center text-muted-foreground/70 transition-colors hover:text-text-primary active:cursor-grabbing"
+                    className="flex h-5 w-4 pointer-coarse:h-11 pointer-coarse:w-8 shrink-0 cursor-grab items-center justify-center text-muted-foreground/70 transition-colors hover:text-text-primary active:cursor-grabbing"
                   >
                     <GripVertical className="h-3.5 w-3.5" strokeWidth={2} />
                   </span>
@@ -262,7 +262,7 @@ export function TableConfigButton({
                         : "Fijar: se queda quieta al desplazarte de lado"
                     }
                     className={cn(
-                      "flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-colors",
+                      "flex h-6 w-6 pointer-coarse:size-11 shrink-0 items-center justify-center rounded-md transition-colors",
                       isPinned
                         ? "bg-primary/10 text-primary"
                         : "text-muted-foreground hover:bg-muted hover:text-text-primary"
@@ -281,7 +281,7 @@ export function TableConfigButton({
                     aria-label={`${isHidden ? "Mostrar" : "Ocultar"} la columna ${column.label}`}
                     aria-pressed={!isHidden}
                     className={cn(
-                      "flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-colors",
+                      "flex h-6 w-6 pointer-coarse:size-11 shrink-0 items-center justify-center rounded-md transition-colors",
                       isHidden
                         ? "text-muted-foreground hover:bg-muted hover:text-text-primary"
                         : "text-primary hover:bg-primary/10"
@@ -313,7 +313,7 @@ export function TableConfigButton({
                   aria-pressed={active}
                   title={view.hint}
                   className={cn(
-                    "flex items-center gap-2 rounded-lg border px-2.5 py-2 text-left transition-colors",
+                    "flex items-center gap-2 rounded-lg border px-2.5 py-2 pointer-coarse:min-h-11 text-left transition-colors",
                     active ? "border-primary/50 bg-primary/5" : "border-border hover:border-primary/30 hover:bg-muted/40"
                   )}
                 >

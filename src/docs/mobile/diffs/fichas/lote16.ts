@@ -224,7 +224,7 @@ export const SPECS_LOTE16: PieceSpecs = {
         app: "El título en la cabecera de la pila y «Atrás» a la izquierda, con el nombre de la pantalla anterior en iOS.",
       },
       lector: {
-        web: "`nav` con `aria-label=\"Breadcrumb\"`, en inglés. La página actual no lleva `aria-current`.",
+        web: "`nav` con `aria-label` «Dónde estás». La página actual no lleva `aria-current`.",
         app: "«Atrás» es botón con el nombre de la pantalla anterior; el título es encabezado.",
       },
       soloApp: {
@@ -302,7 +302,7 @@ export const SPECS_LOTE16: PieceSpecs = {
         app: "Es el `ListFooterComponent` de `DataList`, al final de la misma lista.",
       },
       lector: {
-        web: "El `nav` y sus botones dicen «pagination», «Go to previous page» y «More pages», en inglés.",
+        web: "El `nav` y sus botones dicen «Paginación», «Anterior», «Siguiente» y «Más páginas».",
         app: "«Cargando más clientes» se anuncia; «Intentar de nuevo» es botón.",
       },
       soloApp: {

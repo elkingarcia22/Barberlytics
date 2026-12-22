@@ -192,6 +192,9 @@ export const ResizableHandle = React.forwardRef<HTMLDivElement, ResizableHandleP
           "group/handle relative flex shrink-0 touch-none select-none items-center justify-center outline-none",
           isRow ? "w-2 cursor-col-resize" : "h-2 cursor-row-resize",
           "rounded-sm focus-visible:ring-2 focus-visible:ring-ring/50",
+          // Con dedo, una franja invisible de 44 px agarra el tirador sin cambiar cómo se ve.
+          "pointer-coarse:z-10 pointer-coarse:before:absolute pointer-coarse:before:content-['']",
+          isRow ? "pointer-coarse:before:inset-y-0 pointer-coarse:before:-inset-x-[18px]" : "pointer-coarse:before:inset-x-0 pointer-coarse:before:-inset-y-[18px]",
           className
         )}
         {...props}

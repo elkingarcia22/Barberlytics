@@ -310,5 +310,10 @@ export default {
     },
   },
   darkMode: "class",
-  plugins: [tailwindAnimate],
+  plugins: [
+    tailwindAnimate,
+    // Con dedo (tableta, teléfono): agranda de verdad lo que va pegado a su vecino, donde el
+    // ::after de 44 px de globals.css taparía al de al lado.
+    ({ addVariant }) => addVariant("pointer-coarse", "@media (pointer: coarse)"),
+  ],
 }

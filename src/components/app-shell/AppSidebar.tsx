@@ -184,7 +184,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
         onClick={() => selectNode(item.id)}
         aria-current={isCurrent ? "page" : undefined}
         className={cn(
-          "relative flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm font-medium text-text-secondary transition-colors hover:bg-background hover:text-text-primary",
+          "relative flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm font-medium text-text-secondary transition-colors hover:bg-background hover:text-text-primary pointer-coarse:min-h-11",
           item.id === "inicio" && "font-semibold",
           isCurrent && "bg-surface-muted font-semibold text-primary hover:bg-surface-muted hover:text-primary"
         )}
@@ -219,7 +219,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
           // Un escalón por debajo en tamaño, pero a plena legibilidad: son los
           // destinos reales, y en gris de cuerpo competían con su propia
           // categoría en vez de colgar de ella.
-          "relative flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-[13px] font-medium text-text-primary transition-colors hover:bg-background",
+          "relative flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-[13px] font-medium text-text-primary transition-colors hover:bg-background pointer-coarse:min-h-11",
           isCurrent && "font-semibold text-primary hover:text-primary"
         )}
       >
@@ -241,7 +241,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
         className={cn(
           // Abierta, la categoría es el rótulo del grupo que tiene debajo: pesa
           // por peso tipográfico, no por color de marca (que es del ítem activo).
-          "flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm font-medium text-text-secondary transition-colors hover:bg-background hover:text-text-primary",
+          "flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm font-medium text-text-secondary transition-colors hover:bg-background hover:text-text-primary pointer-coarse:min-h-11",
           isOpen && "font-semibold text-text-primary"
         )}
       >
@@ -365,7 +365,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
               aria-label={t("shell.collapseMenu")}
               aria-expanded
               className={cn(
-                "flex h-7 w-7 items-center justify-center rounded-lg text-text-muted transition-colors",
+                "tap-target flex h-7 w-7 items-center justify-center rounded-lg text-text-muted transition-colors",
                 "hover:bg-background hover:text-text-primary",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
               )}
@@ -430,20 +430,20 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
             <button
               onClick={() => onModeChange("workspace")}
               className={cn(
-                "relative z-10 flex-1 rounded-lg py-1.5 text-[13px] font-medium text-text-muted transition-colors active:scale-95",
+                "relative z-10 flex-1 rounded-lg py-1.5 text-[13px] font-medium text-text-muted transition-colors active:scale-95 pointer-coarse:min-h-11",
                 mode === "workspace" && "font-semibold text-text-primary"
               )}
             >
-              Workspace
+              {t("shell.mode.workspace")}
             </button>
             <button
               onClick={() => onModeChange("agent")}
               className={cn(
-                "relative z-10 flex-1 rounded-lg py-1.5 text-[13px] font-medium text-text-muted transition-colors active:scale-95",
+                "relative z-10 flex-1 rounded-lg py-1.5 text-[13px] font-medium text-text-muted transition-colors active:scale-95 pointer-coarse:min-h-11",
                 mode === "agent" && "font-semibold text-white"
               )}
             >
-              Agente IA
+              {t("shell.mode.agent")}
             </button>
         </div>
       )}
@@ -458,7 +458,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                 onNewChat?.();
               }}
               className={cn(
-                "mb-2 flex w-full shrink-0 items-center justify-center gap-2 rounded-md border border-border bg-surface px-3 py-2 text-sm font-bold text-text-primary transition-colors hover:border-primary hover:bg-surface-muted hover:text-primary",
+                "mb-2 flex w-full shrink-0 items-center justify-center gap-2 rounded-md border border-border bg-surface px-3 py-2 pointer-coarse:min-h-11 text-sm font-bold text-text-primary transition-colors hover:border-primary hover:bg-surface-muted hover:text-primary",
                 currentChatId === null && "border-primary/50 text-primary"
               )}
             >
@@ -482,7 +482,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                         }}
                         aria-current={active ? "page" : undefined}
                         className={cn(
-                          "flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2 py-2 text-left text-[13px] font-medium text-text-secondary transition-colors hover:bg-background hover:text-text-primary",
+                          "flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2 py-2 text-left text-[13px] font-medium text-text-secondary pointer-coarse:min-h-11 transition-colors hover:bg-background hover:text-text-primary",
                           active && "bg-surface-muted font-semibold text-primary hover:bg-surface-muted hover:text-primary",
                           chat.status === "unread" && !active && "text-text-primary"
                         )}
@@ -503,7 +503,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                           aria-label={t("chat.deleteConversation")}
                           title={t("chat.deleteConversation")}
                           onClick={() => onRemoveChat(chat.id)}
-                          className="absolute right-1 flex size-6 items-center justify-center rounded-md text-text-muted opacity-0 transition-opacity hover:bg-surface-muted hover:text-destructive focus-visible:opacity-100 group-hover/chat:opacity-100"
+                          className="absolute right-1 flex size-6 items-center justify-center rounded-md text-text-muted opacity-0 transition-opacity hover:bg-surface-muted hover:text-destructive focus-visible:opacity-100 group-hover/chat:opacity-100 pointer-coarse:size-11 pointer-coarse:right-0 pointer-coarse:opacity-100"
                         >
                           <X className="size-3" strokeWidth={2.5} />
                         </button>
@@ -525,7 +525,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
             {/* Volver a la sección de la que se entró. */}
             <button
               onClick={popDrill}
-              className="mb-1 flex shrink-0 items-center gap-1.5 rounded-lg px-1.5 py-1 text-left text-[13px] font-medium text-text-muted transition-colors hover:bg-background hover:text-text-primary"
+              className="mb-1 flex shrink-0 items-center gap-1.5 rounded-lg px-1.5 py-1 pointer-coarse:min-h-11 text-left text-[13px] font-medium text-text-muted transition-colors hover:bg-background hover:text-text-primary"
             >
               <ChevronLeft className="size-3.5 shrink-0" strokeWidth={2.5} />
               <span className="truncate">{drillLevel.parentLabel}</span>
@@ -569,7 +569,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                 data-nav-id={leaf.id}
                 onClick={() => selectNode(leaf.id)}
                 className={cn(
-                  "relative flex w-full shrink-0 items-center rounded-lg px-2 py-2 text-left text-sm font-medium text-text-secondary transition-colors hover:bg-background hover:text-text-primary",
+                  "relative flex w-full shrink-0 items-center rounded-lg px-2 py-2 text-left text-sm font-medium text-text-secondary pointer-coarse:min-h-11 transition-colors hover:bg-background hover:text-text-primary",
                   currentNodeId === leaf.id && "bg-surface-muted font-semibold text-primary hover:bg-surface-muted hover:text-primary"
                 )}
               >

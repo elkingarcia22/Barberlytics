@@ -83,7 +83,8 @@ export function ChartLegend({ items, layout = "inline", align = "start", focusId
               data-testid={testId && `${testId}-${item.id}`}
               className={cn(
                 box,
-                "transition-colors duration-fast hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
+                // Van pegadas: con dedo crecen de verdad en vez de llevar una zona invisible.
+                "pointer-coarse:min-h-11 transition-colors duration-fast hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
                 focusId === item.id && "bg-muted/60",
                 selectedId === item.id && "bg-muted",
               )}

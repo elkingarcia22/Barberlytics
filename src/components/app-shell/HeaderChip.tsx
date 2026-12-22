@@ -41,7 +41,7 @@ export const HeaderChip = React.forwardRef<HTMLButtonElement, HeaderChipProps>(f
       aria-label={srLabel}
       title={srLabel}
       className={cn(
-        "flex h-9 shrink-0 items-center gap-2 rounded-full py-1 pl-1 pr-2.5 text-left transition-colors",
+        "tap-target flex h-9 shrink-0 items-center gap-2 rounded-full py-1 pl-1 pr-2.5 text-left transition-colors",
         meta ? "max-w-[300px]" : "max-w-[172px]",
         "hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
         "max-sm:w-9 max-sm:max-w-none max-sm:justify-center max-sm:gap-0 max-sm:p-0.5",

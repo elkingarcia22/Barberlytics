@@ -1,5 +1,5 @@
 {
-  "sourceHash": "71878c3eb0165ad7",
+  "sourceHash": "359a7c23dc47abbb",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -14018,7 +14018,7 @@
           "name": "removeLabel",
           "type": "(filter: ActiveFilter) => string",
           "default": null,
-          "description": "Nombre accesible del botón que quita un chip. Por defecto, «Remover filtro» y su nombre."
+          "description": "Nombre accesible del botón que quita un chip. Por defecto, «Quitar filtro» y su nombre."
         },
         {
           "name": "aria-label",

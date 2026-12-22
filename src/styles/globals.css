@@ -1372,12 +1372,17 @@ main:has(> [data-shell-rail]:not(:empty)) > [data-shell-scroll] {
  * Con dedo (tableta, teléfono), todo lo que se toca llega a 44 px, como en la app (ola B). No cambia
  * lo que se ve: un ::after invisible agranda la zona de toque. `:where()` deja la especificidad en 0
  * para que un botón `absolute` (la equis de un cajón) siga siéndolo.
+ *
+ * `.tap-target` es para lo que se toca y no es un `Button`: la ✕ de una etiqueta o de un archivo, el
+ * icono de información, el botón de enviar. Solo en controles sueltos: en una fila de controles
+ * pegados (estrellas, chips de hora) la zona de uno taparía la del vecino; ahí se agranda de verdad
+ * con la variante `pointer-coarse:` (`pointer-coarse:min-h-11`).
  */
 @media (pointer: coarse) {
-  :where([data-slot="button"], [data-slot="toggle"], [role="tab"], [role="checkbox"], [role="switch"], [role="radio"]) {
+  :where([data-slot="button"], [data-slot="toggle"], [role="tab"], [role="checkbox"], [role="switch"], [role="radio"], [role="slider"], .tap-target) {
     position: relative;
   }
-  :where([data-slot="button"], [data-slot="toggle"], [role="tab"], [role="checkbox"], [role="switch"], [role="radio"])::after {
+  :where([data-slot="button"], [data-slot="toggle"], [role="tab"], [role="checkbox"], [role="switch"], [role="radio"], [role="slider"], .tap-target)::after {
     content: "";
     position: absolute;
     left: 50%;
@@ -1394,12 +1399,12 @@ main:has(> [data-shell-rail]:not(:empty)) > [data-shell-scroll] {
 }
 
 /*
- * Por debajo de 1024 px todo campo de texto mide al menos 16 px: con menos, Safari del iPhone hace
- * zoom al enfocarlo (ola C). Una regla para los ~100 campos, en vez de uno por uno; el selector pesa
+ * Por debajo de 1024 px, y con dedo a cualquier ancho (el iPad pasa de 1024), todo campo de texto
+ * mide al menos 16 px: con menos, Safari hace zoom al enfocarlo (ola C). Una regla para los ~100 campos, en vez de uno por uno; el selector pesa
  * más que una clase de Tailwind (`text-xs`) sin necesitar `!important`. No se quita el zoom del
  * viewport: eso rompe la accesibilidad.
  */
-@media (max-width: 1023px) {
+@media (max-width: 1023px), (pointer: coarse) {
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
   textarea,
   select {

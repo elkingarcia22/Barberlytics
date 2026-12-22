@@ -188,7 +188,7 @@ export function HeatmapMatrix({
                             type="button"
                             onClick={() => toggle(row.id)}
                             aria-expanded={isExpanded}
-                            className="-ml-1 flex size-5 shrink-0 items-center justify-center rounded text-text-muted transition-colors hover:bg-accent hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            className="tap-target -ml-1 flex size-5 shrink-0 items-center justify-center rounded text-text-muted transition-colors hover:bg-accent hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                           >
                             <ThemaIcon name="chevronRight" size="sm" decorative className={cn("transition-transform motion-reduce:transition-none", isExpanded && "rotate-90")} />
                             <span className="sr-only">{t(isExpanded ? "heatmap.collapseRow" : "heatmap.expandRow", { label: row.label })}</span>

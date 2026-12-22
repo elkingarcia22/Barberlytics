@@ -21,7 +21,7 @@ export const SPECS_LOTE13: PieceSpecs = {
         app: "Una fila con scroll lateral bajo la cabecera. La búsqueda va a la cabecera del sistema y los selects, a la hoja de filtros.",
       },
       lector: {
-        web: "`group` con `aria-label` si se pasa. La ✕ dice «Remover filtro Sucursal» y el chip lee «Sucursal: Norte».",
+        web: "`group` con `aria-label` si se pasa. La ✕ dice «Quitar filtro Sucursal» y el chip lee «Sucursal: Norte».",
         app: "«Filtros puestos» agrupa la fila. Cada chip es un botón que dice «Quitar Sucursal Norte».",
       },
       soloApp: {

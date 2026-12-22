@@ -122,7 +122,7 @@ export function SettingsRow({ label, hint, icon: Icon, htmlFor, labelId, layout,
     );
   }
   return (
-    <div className="flex min-h-10 items-center gap-3 px-3 py-1.5" data-testid={testId}>
+    <div className="flex min-h-10 items-center gap-3 px-3 py-1.5 pointer-coarse:min-h-11" data-testid={testId}>
       {head}
       {children}
     </div>

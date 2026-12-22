@@ -78,7 +78,7 @@ export function ProcessCenter({ onOpenHistory, className }: ProcessCenterProps) 
           ref={origin.triggerRef}
           type="button"
           className={cn(
-            "relative flex h-8 w-8 items-center justify-center rounded-full border border-border/70 bg-surface text-text-muted transition-colors hover:bg-surface-muted hover:text-text-primary",
+            "tap-target relative flex h-8 w-8 items-center justify-center rounded-full border border-border/70 bg-surface text-text-muted transition-colors hover:bg-surface-muted hover:text-text-primary",
             open && "bg-surface-muted text-text-primary",
             className
           )}

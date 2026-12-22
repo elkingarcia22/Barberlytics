@@ -228,7 +228,7 @@ export const SPECS_LOTE08: PieceSpecs = {
         app: "Dos por fila; una por fila con letra grande o con la gráfica al lado.",
       },
       lector: {
-        web: "La cifra lleva el título como `aria-label` y la línea, «{título} trend» en inglés.",
+        web: "La cifra lleva el título como `aria-label` y la línea, «Tendencia de {título}».",
         app: "Una sola lectura: título, cifra, si sube o baja y si es bueno.",
       },
       soloApp: {
@@ -384,7 +384,7 @@ export const SPECS_LOTE08: PieceSpecs = {
         app: "A sangre por el borde de abajo de `MetricCard` o al lado de la cifra.",
       },
       lector: {
-        web: "`role=\"img\"` con `ariaLabel`, que por defecto dice «Sparkline chart» en inglés.",
+        web: "`role=\"img\"` con `ariaLabel`, que por defecto dice «Tendencia».",
         app: "Oculta dentro de una tarjeta, que ya dice la tendencia. Suelta, `role=\"img\"` con `ariaLabel`.",
       },
       soloApp: {

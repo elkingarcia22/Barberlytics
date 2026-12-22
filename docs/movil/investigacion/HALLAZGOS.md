@@ -212,3 +212,10 @@ Lo que cada lote propone cambiar en la matriz y lo que queda por decidir. El det
 - `textarea`: que crezca con su texto en la web chica (`field-sizing: content`).
 - `thema-logo` y `scroll-area`: sin uso en el producto; retirarlas de la web.
 - Fallos de la web: «Close» en `ui/sheet.tsx`; `ThemaToaster` sin `containerAriaLabel` ni `closeButtonAriaLabel` («Notifications», «Close toast») y ✕ de 28 px; el pulgar del `slider` a 16 px de toque.
+
+## Arreglado el 2026-12-22 (puntos 1 a 3)
+
+- **Toque a 44 px con dedo.** La regla de `globals.css` suma `[role="slider"]` y la clase `.tap-target` (para ✕, iconos de información y botones sueltos). Lo que va pegado a su vecino (estrellas, horas, segmentos, filas del menú, puntos del carrusel) crece de verdad con la variante nueva `pointer-coarse:`. Con ratón no cambia nada. Las acciones que solo salían al pasar el ratón (borrar un chat, acciones de los mensajes) se ven siempre con dedo.
+- **Lector en español.** Paginación, cierres de hoja y diálogo, buscador (`CommandDialog`), carrusel, avisos (Sonner), migas («Dónde estás»), barra inferior («Navegación principal»), chip y etiqueta («Quitar {nombre}»), filtros («Quitar filtro»), subida de archivos, gráficas de tendencia y el conmutador del menú pasan por `t()`. `ThemaIcon` sin `label` ya no dice «<nombre> icon»: se calla.
+- **Zoom en el iPhone y el iPad.** Los campos miden 16 px por debajo de 1024 px y también con dedo a cualquier ancho. Los buscadores de los selectores ya estaban cubiertos por debajo de 1024; faltaba el iPad.
+- Quedan por decidir: la ✕ que se solapa unos píxeles con su vecina en los chips de archivo que pasan de línea y en el filtro de columna; la leyenda de `CompositionDonut`, que calcula su alto con filas fijas.

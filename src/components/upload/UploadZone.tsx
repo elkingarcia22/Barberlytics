@@ -5,6 +5,7 @@ import { FileText } from "@/icons/glyphs/FileText";
 import { AlertCircle } from "@/icons/glyphs/AlertCircle";
 import { cn } from '@/lib/utils'
 import { useT } from '@/i18n'
+import { useCompactViewport } from '@/lib/viewport/compact'
 import { validateFiles } from './uploadUtils'
 
 export interface UploadZoneProps {
@@ -59,13 +60,15 @@ export function UploadZone({
   label,
   description,
   error,
-  idleText = 'Drag and drop files here or click to browse',
-  activeText = 'Drop files here...',
+  idleText,
+  activeText,
   className,
   isAI,
   validate,
 }: UploadZoneProps) {
   const t = useT()
+  // Con pantalla chica no se arrastra: se toca. El texto dice lo que de verdad se puede hacer.
+  const compact = useCompactViewport()
   const [isDragActive, setIsDragActive] = React.useState(false)
   const [localError, setLocalError] = React.useState<string | null>(null)
   const inputRef = React.useRef<HTMLInputElement>(null)
@@ -93,7 +96,7 @@ export function UploadZone({
     }, multiple ? value.length : 0)
 
     if (!validation.isValid) {
-      setLocalError(validation.error || 'Invalid file selection')
+      setLocalError(validation.error || t('upload.invalid'))
       return
     }
 
@@ -150,7 +153,7 @@ export function UploadZone({
         role="button"
         tabIndex={disabled ? -1 : 0}
         aria-disabled={disabled || undefined}
-        aria-label={label ? undefined : t('upload.dropzone')}
+        aria-label={label ? undefined : t(compact ? 'upload.dropOrTap' : 'upload.dropzone')}
         onKeyDown={(event) => {
           if (disabled || (event.key !== 'Enter' && event.key !== ' ')) return
           event.preventDefault()
@@ -196,7 +199,9 @@ isDragActive && !isAI ? 'bg-primary/5 border-primary scale-[1.01] shadow-card' :
           
           <div className="space-y-1">
             <p className="text-sm font-semibold">
-              {isDragActive ? activeText : idleText}
+              {isDragActive
+                ? (activeText ?? t('upload.dropActive'))
+                : (idleText ?? t(compact ? 'upload.dropOrTap' : 'upload.dropzone'))}
             </p>
             {description && !displayError && (
               <p className="text-xs text-muted-foreground">{description}</p>
@@ -226,7 +231,7 @@ isDragActive && !isAI ? 'bg-primary/5 border-primary scale-[1.01] shadow-card' :
                     removeFile(index)
                   }}
                   aria-label={t('upload.removeNamed', { name: file.name })}
-                  className="hover:text-destructive transition-colors ml-1 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="tap-target hover:text-destructive transition-colors ml-1 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <X className="h-3 w-3" />
                 </button>

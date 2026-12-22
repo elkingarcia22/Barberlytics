@@ -72,7 +72,7 @@ export function ShiftWeekCompact({ days, rows, today = new Date(), cellValue, ce
                   aria-label={label}
                   title={label}
                   className={cn(
-                    "relative flex h-8 items-center justify-center rounded-md text-xs font-semibold tabular-nums transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-default",
+                    "relative flex h-8 items-center justify-center rounded-md pointer-coarse:h-11 text-xs font-semibold tabular-nums transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-default",
                     value ? "bg-primary/15 text-primary enabled:hover:bg-primary/25" : "bg-surface-subtle text-text-muted enabled:hover:bg-muted"
                   )}
                   data-testid={cellTestId?.(row, day)}

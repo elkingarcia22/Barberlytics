@@ -84,7 +84,7 @@ function PendingFile({ file, onRemove }: { file: File; onRemove: () => void }) {
     return () => URL.revokeObjectURL(url);
   }, [file]);
   const remove = (
-    <button type="button" aria-label={t("chat.attachmentRemove")} onClick={onRemove} className="rounded-full p-0.5 text-text-muted hover:text-text-primary">
+    <button type="button" aria-label={t("chat.attachmentRemove")} onClick={onRemove} className="tap-target rounded-full p-0.5 text-text-muted hover:text-text-primary">
       <ThemaIcon className="text-current" name="close" size="xs" decorative />
     </button>
   );
@@ -194,7 +194,7 @@ export function ChatComposer({
                 <InlineBold text={news.text} />
               </Text>
               {news.onOpen && (
-                <button type="button" onClick={news.onOpen} className="shrink-0 text-sm font-medium text-primary hover:underline">
+                <button type="button" onClick={news.onOpen} className="tap-target shrink-0 text-sm font-medium text-primary hover:underline">
                   {t("chat.newsSeeWhatChanged")}
                 </button>
               )}
@@ -205,7 +205,7 @@ export function ChatComposer({
                   setNewsDismissed(true);
                   news.onDismiss?.();
                 }}
-                className="flex size-7 shrink-0 items-center justify-center rounded-full border border-border/70 text-text-muted transition-colors hover:bg-surface-muted hover:text-text-primary"
+                className="tap-target flex size-7 shrink-0 items-center justify-center rounded-full border border-border/70 text-text-muted transition-colors hover:bg-surface-muted hover:text-text-primary"
               >
                 <ThemaIcon className="text-current" name="close" size="xs" decorative />
               </button>
@@ -218,7 +218,7 @@ export function ChatComposer({
                 <ThemaIcon name="sparkles" size="xs" tone="primary" decorative />
                 <span className="truncate">{contextChip}</span>
                 {onRemoveContext && (
-                  <button type="button" aria-label={t("chat.contextRemove")} onClick={onRemoveContext} className="rounded-full p-0.5 text-text-muted hover:text-text-primary">
+                  <button type="button" aria-label={t("chat.contextRemove")} onClick={onRemoveContext} className="tap-target rounded-full p-0.5 text-text-muted hover:text-text-primary">
                     <ThemaIcon className="text-current" name="close" size="xs" decorative />
                   </button>
                 )}
@@ -315,7 +315,7 @@ export function ChatComposer({
                   disabled={!canSend}
                   aria-label={t("chat.send")}
                   data-testid="chat-send"
-                  className="relative flex size-9 items-center justify-center rounded-full bg-ai-gradient text-text-inverse transition-all hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-40"
+                  className="tap-target relative flex size-9 items-center justify-center rounded-full bg-ai-gradient text-text-inverse transition-all hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-40"
                 >
                   <ThemaIcon className="text-current" name="send" size="sm" decorative />
                 </button>

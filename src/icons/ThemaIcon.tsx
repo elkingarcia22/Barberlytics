@@ -59,11 +59,12 @@ export const ThemaIcon: React.FC<ThemaIconProps> = ({
   const icon = iconRegistry[name] || IconFallback;
 
   // Requisitos de accesibilidad
-  const a11yProps = decorative
+  // Sin `label` no hay nada que decir: anunciar el nombre interno («check icon») no ayuda a nadie.
+  const a11yProps = decorative || !label
     ? { 'aria-hidden': true }
     : {
         role: 'img',
-        'aria-label': label || `${name} icon`,
+        'aria-label': label,
       };
 
   return (

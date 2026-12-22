@@ -45,7 +45,7 @@ describe("dónde cayó un comentario", () => {
   });
 
   test("el módulo: la ruta del menú de la cabecera, tramo por tramo", () => {
-    mount(`<nav aria-label="Breadcrumb"><a>Configuración</a><i aria-hidden="true"></i><a>Negocio</a><i aria-hidden="true"></i><span>Reservas online</span></nav>`);
+    mount(`<nav data-slot="breadcrumbs" aria-label="Dónde estás"><a>Configuración</a><i aria-hidden="true"></i><a>Negocio</a><i aria-hidden="true"></i><span>Reservas online</span></nav>`);
     expect(describeModule()).toBe("Configuración › Negocio › Reservas online");
     document.body.innerHTML = "";
     expect(describeModule()).toBeUndefined();

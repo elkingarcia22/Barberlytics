@@ -53,7 +53,7 @@ export function FilterBar({
   summary,
   onClearFilters,
   clearLabel = "Limpiar filtros",
-  removeLabel = (filter) => `Remover filtro ${filter.label}`,
+  removeLabel = (filter) => `Quitar filtro ${filter.label}`,
   variant = "card",
   className,
   "aria-label": ariaLabel,
@@ -104,7 +104,8 @@ export function FilterBar({
             <Badge
               key={filter.id}
               variant="secondary"
-              className="flex items-center gap-1 pl-2 pr-1 py-1 h-7 border-border/60 bg-secondary/50"
+              // Con dedo la etiqueta deja ver la zona de toque de la ✕, que es más grande que ella.
+              className="flex items-center gap-1 pl-2 pr-1 py-1 h-7 border-border/60 bg-secondary/50 pointer-coarse:overflow-visible"
             >
               <span className="text-muted-foreground mr-1">{filter.label}:</span>
               <span className="font-medium">{filter.value}</span>
@@ -113,7 +114,7 @@ export function FilterBar({
                 aria-label={removeLabel(filter)}
                 title={removeLabel(filter)}
                 onClick={filter.onRemove}
-                className="ml-1 rounded-full outline-none hover:bg-muted p-0.5"
+                className="tap-target ml-1 rounded-full outline-none hover:bg-muted p-0.5"
               >
                 <X className="h-3 w-3" />
               </button>

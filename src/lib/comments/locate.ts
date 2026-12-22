@@ -127,7 +127,7 @@ export function describeSection(target: Element, root: ParentNode = document): s
 
 /** La ruta del menú que muestra la cabecera: «Configuración › Negocio › Reservas online». */
 export function describeModule(root: ParentNode = document): string | undefined {
-  const crumbs = root.querySelector('nav[aria-label="Breadcrumb"]');
+  const crumbs = root.querySelector('nav[data-slot="breadcrumbs"]');
   if (!crumbs) return undefined;
   // Cada tramo es un texto suelto (los separadores son iconos): se juntan con « › ».
   const walker = crumbs.ownerDocument.createTreeWalker(crumbs, NodeFilter.SHOW_TEXT);

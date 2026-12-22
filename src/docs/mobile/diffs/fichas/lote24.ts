@@ -214,7 +214,7 @@ export const SPECS_LOTE24: PieceSpecs = {
         app: "El botón a lo ancho y la lista debajo, en una columna.",
       },
       lector: {
-        web: "El `label` no está ligado al botón y el texto por defecto sale en inglés («Choose file»).",
+        web: "El `label` no está ligado al botón; el texto por defecto dice «Elegir archivo».",
         app: "El botón dice qué elige («Elegir foto del corte»). Cada archivo dice su nombre.",
       },
       soloApp: {
@@ -292,7 +292,7 @@ export const SPECS_LOTE24: PieceSpecs = {
         app: "El aviso va en la pantalla del módulo, donde la web tendría el botón de importar.",
       },
       lector: {
-        web: "Encabezados `h3` y `h4`, y la tabla con sus `th`. La zona sale en inglés.",
+        web: "Encabezados `h3` y `h4`, y la tabla con sus `th`. La zona dice «Arrastra un archivo o haz clic para elegirlo».",
         app: "Lee el aviso como texto normal, sin rol propio.",
       },
       soloApp: {
@@ -331,7 +331,7 @@ export const SPECS_LOTE24: PieceSpecs = {
         app: "A lo ancho, en la fila del archivo o debajo del botón de subir.",
       },
       lector: {
-        web: "Todo el bloque es `progressbar`; el nombre por defecto sale en inglés y el final no se anuncia.",
+        web: "Todo el bloque es `progressbar`; el nombre por defecto es «Avance de la carga» y el final no se anuncia.",
         app: "`role=\"progressbar\"` con `accessibilityValue`; anuncia solo el final, no cada paso.",
       },
       soloApp: {
@@ -369,7 +369,7 @@ export const SPECS_LOTE24: PieceSpecs = {
         app: "El botón a lo ancho y la lista de archivos debajo.",
       },
       lector: {
-        web: "`role=\"button\"` con `aria-label`; el texto por defecto sale en inglés.",
+        web: "`role=\"button\"` con `aria-label`; por debajo de 1024 px dice «Toca para elegir un archivo».",
         app: "El botón dice qué elige; no hay zona que anunciar.",
       },
       soloApp: {

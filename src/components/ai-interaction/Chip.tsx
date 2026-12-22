@@ -1,6 +1,7 @@
 import * as React from "react";
 import { cva } from "class-variance-authority";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n";
 import { ThemaIcon } from "@/icons/ThemaIcon";
 import type { ChipProps } from "./aiInteractionTypes";
 
@@ -67,6 +68,7 @@ export function Chip({
 }: ChipProps) {
   const isClickable = !!onClick && !disabled;
   const isAI = tone === "ai";
+  const t = useT();
 
   const handleRemove = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -103,10 +105,10 @@ export function Chip({
           type="button"
           onClick={handleRemove}
           className={cn(
-            "ml-1 -mr-1 flex h-4 w-4 items-center justify-center rounded-full transition-colors hover:bg-black/10 dark:hover:bg-white/10",
+            "tap-target ml-1 -mr-1 flex h-4 w-4 items-center justify-center rounded-full transition-colors hover:bg-black/10 dark:hover:bg-white/10",
             disabled && "pointer-events-none"
           )}
-          aria-label={`Remove ${label}`}
+          aria-label={t("common.removeNamed", { name: label })}
         >
           <ThemaIcon name="close" size="xs" className={cn(isAI && "text-ai-gradient")} />
         </button>

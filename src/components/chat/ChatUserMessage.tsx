@@ -20,7 +20,7 @@ function IconAction({ label, name, onClick }: { label: string; name: React.Compo
       aria-label={label}
       title={label}
       onClick={onClick}
-      className="flex size-7 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-surface-muted hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+      className="flex size-7 pointer-coarse:size-11 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-surface-muted hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
     >
       <ThemaIcon className="text-current" name={name} size="xs" decorative />
     </button>
@@ -92,7 +92,7 @@ export function ChatUserMessage({ message, onEdit }: ChatUserMessageProps) {
       <p aria-label={t("chat.yourMessage")} className="whitespace-pre-wrap rounded-2xl rounded-br-md bg-primary/10 px-4 py-2.5 text-sm text-text-primary">
         {message.text}
       </p>
-      <div className={cn("flex items-center gap-0.5 opacity-0 transition-opacity group-hover/user:opacity-100 focus-within:opacity-100")}>
+      <div className={cn("flex items-center gap-0.5 opacity-0 transition-opacity group-hover/user:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100")}>
         <IconAction label={copied ? t("chat.copied") : t("chat.copy")} name={copied ? "check" : "copy"} onClick={copy} />
         {onEdit && (
           <IconAction

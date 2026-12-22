@@ -156,7 +156,7 @@ export function SelectionHeaderMenu({
           type="button"
           aria-label="Opciones de selección"
           className={cn(
-            "group relative flex h-8 w-full items-center",
+            "tap-target group relative flex h-8 w-full items-center",
             align === "start" ? "justify-start" : "justify-center"
           )}
         >
@@ -199,8 +199,8 @@ export function SelectionHeaderMenu({
 export type HeaderLabelStyle = "caps" | "inherit";
 
 const SORT_BUTTON = {
-  caps: "inline-flex min-w-0 items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground transition-colors hover:text-text-primary",
-  inherit: "inline-flex min-w-0 items-center gap-1.5 transition-colors hover:text-text-primary",
+  caps: "tap-target inline-flex min-w-0 items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground transition-colors hover:text-text-primary",
+  inherit: "tap-target inline-flex min-w-0 items-center gap-1.5 transition-colors hover:text-text-primary",
 } as const;
 
 /** La flecha del orden: hacia arriba o abajo cuando la columna manda y se sabe la dirección; si no, la doble. */
@@ -281,7 +281,7 @@ export function FilterSortHeader({
             type="button"
             aria-label={`Filtrar por ${filterLabel ?? label}`}
             className={cn(
-              "flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-colors",
+              "tap-target flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-colors",
               activeCount > 0 ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted"
             )}
           >

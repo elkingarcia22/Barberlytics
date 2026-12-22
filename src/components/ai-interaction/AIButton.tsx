@@ -58,7 +58,9 @@ export function AIButton({
         aria-busy={loading}
         data-testid={testId}
         className={cn(
-          "relative overflow-hidden transition-all duration-300 font-bold rounded-full",
+          // Con dedo se suelta el recorte: si no, tapa la zona de 44 px que cuelga del botón (el fondo
+          // ya lo recorta el radio).
+          "relative overflow-hidden pointer-coarse:overflow-visible transition-all duration-300 font-bold rounded-full",
           // El principal es el poste de Clipper: el gradiente de IA con franjas que suben, como su orbe.
           isPrimary && !disabled && "ai-pole-button border-transparent hover:brightness-105 active:scale-95",
           // El filo con el gradiente de IA dando la vuelta despacio (quieto con «reducir movimiento»).

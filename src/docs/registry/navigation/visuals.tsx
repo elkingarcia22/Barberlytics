@@ -154,7 +154,7 @@ export const breadcrumbsVisual: DocVisual = {
   ],
   checks: [
     { id: "current", title: "La última es donde se está", detail: "Nunca enlace: aunque traiga onClick, no se puede tocar.", code: '"Historial de visitas"' },
-    { id: "nav", title: "Un nav con nombre", detail: "El componente ya pone aria-label; no lo envuelvas en otro nav.", code: 'aria-label="Breadcrumb"' },
+    { id: "nav", title: "Un nav con nombre", detail: "El componente ya pone aria-label; no lo envuelvas en otro nav.", code: 'aria-label={t("common.breadcrumb")} // «Dónde estás»' },
     { id: "real", title: "Tramos que existen", detail: "Solo con onClick los que tienen pantalla; los demás, string.", code: '{ label: "Clientes", onClick }' },
     { id: "mobile", title: "En el celular, solo la actual", detail: "Revísalo a 375 px: los tramos de antes se esconden.", code: "max-sm:hidden" },
   ],
@@ -758,8 +758,8 @@ export const themaMobileTabBarVisual: DocVisual = {
       "El contador sobre el icono: cuántos avisos esperan.",
     ],
     parts: [
-      'nav[aria-label="Mobile navigation"] > button[aria-current="page"]',
-      'nav[aria-label="Mobile navigation"] > button:not([aria-current])',
+      'nav[data-slot="mobile-tab-bar"] > button[aria-current="page"]',
+      'nav[data-slot="mobile-tab-bar"] > button:not([aria-current])',
       'button[aria-label="Avisos"] div.relative > span',
     ],
   },

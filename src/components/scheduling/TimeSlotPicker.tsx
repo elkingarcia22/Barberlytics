@@ -149,7 +149,8 @@ export function TimeSlotPicker({
                 aria-label={capitalize(format(item, "EEEE d 'de' MMMM", { locale: dateLocale }))}
                 onClick={() => setDay(item)}
                 className={cn(
-                  "flex flex-col items-center gap-0.5 rounded-lg border px-1",
+                  // Ya mide más de 44 de alto; con siete por fila la zona invisible pisaría al día de al lado.
+                  "flex flex-col items-center gap-0.5 rounded-lg border px-1 pointer-coarse:after:content-none",
                   isLarge ? "py-3" : "py-2",
                   "transition-colors duration-fast ease-out-expo motion-reduce:transition-none",
                   active ? "border-primary bg-primary text-primary-foreground" : "border-border bg-surface text-text-secondary hover:bg-surface-subtle",
@@ -171,7 +172,7 @@ export function TimeSlotPicker({
         {loading && (
           <div className="flex flex-wrap gap-1.5">
             {Array.from({ length: LOADING_CHIPS }, (_, index) => (
-              <Skeleton key={index} className={cn("rounded-full", isLarge ? "h-10 w-20" : "h-7 w-16")} />
+              <Skeleton key={index} className={cn("rounded-full pointer-coarse:h-11", isLarge ? "h-10 w-20" : "h-7 w-16")} />
             ))}
           </div>
         )}
@@ -201,7 +202,8 @@ export function TimeSlotPicker({
                         disabled={disabled}
                         onClick={() => onChange(date)}
                         className={cn(
-                          "rounded-full border tabular-nums",
+                          // Con dedo crecen de verdad: van pegadas y la zona invisible de 44 px taparía a la vecina.
+                          "rounded-full border tabular-nums pointer-coarse:min-h-11 pointer-coarse:after:content-none",
                           isLarge ? "px-4 py-2 text-sm" : "px-2.5 py-1 text-xs",
                           "transition-colors duration-fast ease-out-expo motion-reduce:transition-none",
                           active ? "border-primary bg-primary text-primary-foreground" : "border-border bg-surface text-text-primary hover:bg-surface-subtle",

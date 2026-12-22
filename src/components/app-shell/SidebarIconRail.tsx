@@ -55,7 +55,8 @@ export interface SidebarIconRailProps {
 /** Botón de icono del rail, con su etiqueta como tooltip a la derecha. */
 const railButtonClass = (active?: boolean) =>
   cn(
-    "relative flex size-10 shrink-0 items-center justify-center rounded-lg transition-colors",
+    // Con dedo crece de verdad: los botones del rail van pegados y el rail recorta lo que se salga.
+    "relative flex size-10 shrink-0 items-center justify-center rounded-lg transition-colors pointer-coarse:size-11",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
     active ? "bg-surface-muted text-primary" : "text-text-muted hover:bg-background hover:text-text-primary"
   );
@@ -248,7 +249,7 @@ export function SidebarIconRail({
             onClick={onExpand}
             aria-label={t("shell.expandMenu")}
             aria-expanded={false}
-            className="mb-2 flex size-7 shrink-0 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-background hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+            className="mb-2 flex size-7 shrink-0 items-center justify-center rounded-lg pointer-coarse:size-11 text-text-muted transition-colors hover:bg-background hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
           >
             <PanelLeftOpen className="size-4" strokeWidth={2} />
           </button>
@@ -268,7 +269,7 @@ export function SidebarIconRail({
               type="button"
               aria-label={brandLabel}
               data-testid="workspace-menu-trigger-rail"
-              className="mb-2 flex size-8 shrink-0 items-center justify-center rounded-lg hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+              className="mb-2 flex size-8 shrink-0 items-center justify-center rounded-lg pointer-coarse:size-11 hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
             >
               {brandMark}
             </button>
@@ -283,7 +284,7 @@ export function SidebarIconRail({
       ) : (
         <Tooltip delayDuration={0}>
           <TooltipTrigger asChild>
-            <button type="button" aria-label={brandLabel} className="mb-2 flex size-8 shrink-0 items-center justify-center rounded-lg">
+            <button type="button" aria-label={brandLabel} className="mb-2 flex size-8 shrink-0 items-center justify-center rounded-lg pointer-coarse:size-11">
               {brandMark}
             </button>
           </TooltipTrigger>
@@ -293,40 +294,40 @@ export function SidebarIconRail({
 
       {/* Workspace / Agente IA: el mismo conmutador del panel, apilado. */}
       {chrome.modeSwitch && (
-        <div className="mb-1 flex shrink-0 flex-col gap-0.5 rounded-lg border border-border/60 bg-background p-1">
+        <div className="mb-1 flex shrink-0 flex-col gap-0.5 rounded-lg border border-border/60 bg-background p-1 pointer-coarse:p-0">
           <Tooltip delayDuration={0}>
             <TooltipTrigger asChild>
               <button
                 type="button"
                 onClick={() => onModeChange("workspace")}
-                aria-label="Workspace"
+                aria-label={t("shell.mode.workspace")}
                 aria-pressed={mode === "workspace"}
                 className={cn(
-                  "flex size-7 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
+                  "flex size-7 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 pointer-coarse:size-11",
                   mode === "workspace" ? "bg-surface text-text-primary shadow-card" : "text-text-muted hover:text-text-primary"
                 )}
               >
                 <LayoutGrid className="size-3.5" strokeWidth={2} />
               </button>
             </TooltipTrigger>
-            <TooltipContent side="right">Workspace</TooltipContent>
+            <TooltipContent side="right">{t("shell.mode.workspace")}</TooltipContent>
           </Tooltip>
           <Tooltip delayDuration={0}>
             <TooltipTrigger asChild>
               <button
                 type="button"
                 onClick={() => onModeChange("agent")}
-                aria-label="Agente IA"
+                aria-label={t("shell.mode.agent")}
                 aria-pressed={mode === "agent"}
                 className={cn(
-                  "flex size-7 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
+                  "flex size-7 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 pointer-coarse:size-11",
                   mode === "agent" ? "bg-surface-muted" : "text-text-muted hover:text-text-primary"
                 )}
                               >
                 <ClipperIcon className="size-5" />
               </button>
             </TooltipTrigger>
-            <TooltipContent side="right">Agente IA</TooltipContent>
+            <TooltipContent side="right">{t("shell.mode.agent")}</TooltipContent>
           </Tooltip>
         </div>
       )}

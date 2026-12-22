@@ -39,7 +39,7 @@ describe("AdminShell", () => {
     expect(screen.getByLabelText("Notificaciones")).toBeTruthy();
     expect(screen.getByTestId("shell-avatar")).toBeTruthy();
     expect(screen.getByTestId("workspace-menu-trigger")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Workspace" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Espacio de trabajo" })).toBeTruthy();
   });
 
   test("con el cromo apagado no monta ninguna de esas piezas, pero sí el contenido", () => {
@@ -67,7 +67,7 @@ describe("AdminShell", () => {
     expect(screen.queryByTestId("shell-avatar")).toBeNull();
     expect(screen.queryByTestId("role-switch")).toBeNull();
     expect(screen.queryByTestId("workspace-menu-trigger")).toBeNull();
-    expect(screen.queryByRole("button", { name: "Workspace" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Espacio de trabajo" })).toBeNull();
     expect(screen.getByText("contenido")).toBeTruthy();
   });
 });

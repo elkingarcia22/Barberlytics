@@ -174,7 +174,7 @@ export const SPECS_LOTE21: PieceSpecs = {
         app: "Fila horizontal con los puntos centrados debajo. Las fotos de la galería van a pantalla completa.",
       },
       lector: {
-        web: "`aria-roledescription` «carousel» y «slide». Las flechas dicen «Previous slide» si no les das nombre.",
+        web: "`aria-roledescription` «Carrusel» y «Diapositiva». Las flechas dicen «Diapositiva anterior» y «Diapositiva siguiente».",
         app: "Es ajustable: deslizar arriba o abajo con VoiceOver cambia de página y anuncia «Foto 2 de 5».",
       },
       soloApp: {
@@ -289,7 +289,7 @@ export const SPECS_LOTE21: PieceSpecs = {
         app: "Pantalla propia en la ruta `/buscar`; en los selectores, `selection-screen`.",
       },
       lector: {
-        web: "`combobox` con `listbox`; el título oculto dice «Command Palette», en inglés.",
+        web: "`combobox` con `listbox`; el título oculto dice «Buscar», en el idioma de la cuenta.",
         app: "La barra del sistema se anuncia como búsqueda y cada fila dice su nombre y su tipo.",
       },
       soloApp: {
@@ -365,7 +365,7 @@ export const SPECS_LOTE21: PieceSpecs = {
         app: "Desde abajo, como una ruta de la pila. El botón principal va a lo ancho en el pie.",
       },
       lector: {
-        web: "`dialog` de Radix con su título y foco atrapado. La equis dice «Close», en inglés.",
+        web: "`dialog` de Radix con su título y foco atrapado. La equis dice «Cerrar».",
         app: "El sistema anuncia la hoja y el foco va al título. Volver al cerrar es del sistema.",
       },
       soloApp: {

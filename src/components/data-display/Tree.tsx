@@ -273,8 +273,11 @@ export function Tree({
               }
             }}
             className={cn(
-              "flex items-center rounded-lg px-2 transition-colors duration-fast ease-standard motion-reduce:transition-none",
+              // Con dedo, cada fila llega a 44 px: van pegadas y la zona de la flecha no puede invadir la de al lado.
+              "flex items-center rounded-lg px-2 pointer-coarse:min-h-11 transition-colors duration-fast ease-standard motion-reduce:transition-none",
               sizing.row,
+              // Con dedo la fila y la flecha crecen de verdad; el hueco deja sitio a la zona de la casilla.
+              "pointer-coarse:min-h-11 pointer-coarse:gap-3.5",
               node.disabled ? "cursor-not-allowed" : "cursor-pointer hover:bg-surface-subtle",
               isSelected && selectable !== "none" && "bg-primary/10 text-text-primary"
             )}
@@ -285,7 +288,7 @@ export function Tree({
                 tabIndex={-1}
                 aria-hidden
                 className={cn(
-                  "-ml-1 flex shrink-0 items-center justify-center rounded-md p-0.5 text-text-muted transition-transform duration-fast ease-out-expo motion-reduce:transition-none",
+                  "tap-target -ml-1 flex shrink-0 items-center justify-center rounded-md p-0.5 text-text-muted pointer-coarse:min-h-11 pointer-coarse:min-w-11 transition-transform duration-fast ease-out-expo motion-reduce:transition-none",
                   isExpanded && "rotate-90"
                 )}
                 onClick={(event) => {

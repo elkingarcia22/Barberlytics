@@ -86,7 +86,8 @@ export function BarList({
     rows.length === 0 ? (
       <p className="text-sm text-text-muted">{emptyLabel}</p>
     ) : (
-      <ol className="flex flex-col gap-2.5">
+      // Con dedo, las filas que se tocan llegan a 44 px y se juntan: el hueco lo pone la propia fila.
+      <ol className={cn("flex flex-col gap-2.5", onItemClick && "pointer-coarse:gap-0")}>
         {rows.map((row) => {
           const share = max > 0 ? row.value / max : 0
           return (
@@ -95,7 +96,10 @@ export function BarList({
               title={`${row.label}: ${formatValue(row.value)}${row.meta ? ` · ${row.meta}` : ""}`}
               /* La barra tiene un mínimo garantizado: en una tarjeta estrecha
                  es el nombre el que cede, nunca la barra la que desaparece. */
-              className="group/row relative -mx-2 grid grid-cols-[minmax(0,7.5rem)_minmax(3rem,1fr)_auto] items-center gap-inline rounded-md px-2 py-0.5 text-sm transition-colors duration-fast hover:bg-muted/60"
+              className={cn(
+                "group/row relative -mx-2 grid grid-cols-[minmax(0,7.5rem)_minmax(3rem,1fr)_auto] items-center gap-inline rounded-md px-2 py-0.5 text-sm transition-colors duration-fast hover:bg-muted/60",
+                onItemClick && "pointer-coarse:min-h-11"
+              )}
             >
               <span className="truncate text-text-secondary transition-colors group-hover/row:text-text-primary">{row.label}</span>
               {onItemClick && (

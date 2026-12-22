@@ -232,7 +232,7 @@ export function SortableItem({ id, children, className, ...props }: SortableItem
   const dropProps = disabled ? undefined : context.getDropTargetProps(id);
 
   const grabberClasses = cn(
-    "flex shrink-0 cursor-grab items-center justify-center rounded-md p-1 text-text-muted transition-colors duration-fast ease-standard",
+    "tap-target flex shrink-0 cursor-grab items-center justify-center rounded-md p-1 text-text-muted transition-colors duration-fast ease-standard",
     "hover:bg-surface-subtle hover:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
     "motion-reduce:transition-none active:cursor-grabbing",
     disabled && "pointer-events-none opacity-50",

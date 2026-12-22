@@ -4,6 +4,7 @@ import { ChevronsUpDown } from "@/icons/glyphs/ChevronsUpDown";
 import { Plus } from "@/icons/glyphs/Plus";
 import { X } from "@/icons/glyphs/X";
 import { cn } from "@/lib/utils"
+import { useT } from "@/i18n"
 import { matchesSearchText } from "@/lib/search/personSearch"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -70,6 +71,7 @@ export function MultiSelect({
   createLabel = (text) => `Crear «${text}»`,
   "data-testid": testId,
 }: MultiSelectProps) {
+  const t = useT()
   const [open, setOpen] = React.useState(false)
   const [search, setSearch] = React.useState("")
 
@@ -129,7 +131,8 @@ export function MultiSelect({
                     <div
                       role="button"
                       tabIndex={0}
-                      className="ml-0.5 rounded-full outline-none hover:bg-primary/10 p-0.5 transition-colors"
+                      aria-label={t("common.removeNamed", { name: String(option?.label ?? val) })}
+                      className="tap-target ml-0.5 rounded-full outline-none hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-ring p-0.5 transition-colors"
                       onKeyDown={(e) => {
                         if (e.key === "Enter" || e.key === " ") {
                           e.preventDefault()

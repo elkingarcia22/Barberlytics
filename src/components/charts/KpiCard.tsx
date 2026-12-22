@@ -2,6 +2,7 @@ import * as React from "react"
 import { Card, CardContent } from "@/components/ui/card"
 import { SparklineChart } from "./SparklineChart"
 import { cn } from "@/lib/utils"
+import { useT } from "@/i18n"
 import type { SparklineDatum } from "./SparklineChart"
 
 export interface KpiCardProps {
@@ -72,6 +73,7 @@ export function KpiCard({
   className,
   ariaLabel = title,
 }: KpiCardProps) {
+  const t = useT()
   // Color hints based on trend (for styling context only)
   const trendColorClass = {
     positive: "text-status-positive",
@@ -116,7 +118,7 @@ export function KpiCard({
               height={40}
               trend={trend}
               showTooltip={true}
-              ariaLabel={`${title} trend`}
+              ariaLabel={t("chart.trendOf", { title })}
             />
           </div>
         )}

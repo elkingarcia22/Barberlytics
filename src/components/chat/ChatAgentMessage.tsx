@@ -47,7 +47,7 @@ function ActionButton({ label, name, active, onClick }: { label: string; name: R
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "flex size-7 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-surface-muted hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
+        "flex size-7 pointer-coarse:size-11 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-surface-muted hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
         active && "bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary"
       )}
     >
@@ -197,7 +197,7 @@ export function ChatAgentMessage({ message, isLast, lang, onStop, onFinish, onPr
 
         {settled && message.status !== "error" && (
           <div
-            className={cn("flex items-center gap-0.5 transition-opacity", !isLast && "opacity-0 group-hover/agent:opacity-100 focus-within:opacity-100")}
+            className={cn("flex items-center gap-0.5 transition-opacity", !isLast && "opacity-0 group-hover/agent:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100")}
             data-testid="chat-agent-actions"
           >
             <ActionButton label={copied ? t("chat.copied") : t("chat.copy")} name={copied ? "check" : "copy"} onClick={copy} />
@@ -229,7 +229,7 @@ export function ChatAgentMessage({ message, isLast, lang, onStop, onFinish, onPr
                     type="button"
                     aria-label={t("chat.more")}
                     title={t("chat.more")}
-                    className="flex size-7 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-surface-muted hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                    className="flex size-7 pointer-coarse:size-11 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-surface-muted hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                   >
                     <ThemaIcon className="text-current" name="more" size="xs" decorative />
                   </button>

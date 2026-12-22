@@ -40,7 +40,7 @@ export function NewsMenu({ items, variant = "icon", side = "bottom", align = "en
           <button
             ref={origin.triggerRef}
             className={cn(
-              "relative flex h-8 w-8 items-center justify-center rounded-full border border-border/70 bg-surface text-text-muted transition-colors hover:bg-surface-muted hover:text-text-primary",
+              "tap-target relative flex h-8 w-8 items-center justify-center rounded-full border border-border/70 bg-surface text-text-muted transition-colors hover:bg-surface-muted hover:text-text-primary",
               open && "bg-surface-muted text-text-primary",
               className
             )}
@@ -58,7 +58,7 @@ export function NewsMenu({ items, variant = "icon", side = "bottom", align = "en
           <button
             ref={origin.triggerRef}
             className={cn(
-              "flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm font-medium text-text-muted transition-colors hover:bg-background hover:text-text-secondary",
+              "flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm font-medium text-text-muted pointer-coarse:min-h-11 transition-colors hover:bg-background hover:text-text-secondary",
               open && "bg-background text-text-secondary",
               className
             )}

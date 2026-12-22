@@ -145,7 +145,7 @@ export function Stepper({
                 onClick={() => onStepClick(index)}
                 className={cn(
                   stepClasses,
-                  "rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-not-allowed"
+                  "rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-not-allowed pointer-coarse:min-h-11"
                 )}
               >
                 {content}

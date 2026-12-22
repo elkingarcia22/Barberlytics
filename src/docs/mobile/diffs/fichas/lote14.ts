@@ -59,7 +59,7 @@ export const SPECS_LOTE14: PieceSpecs = {
         app: "Hugeicons en el contenido. Pestañas y cabecera usan SF Symbols y Material Symbols, porque son cromo del sistema.",
       },
       lector: {
-        web: "`aria-hidden` por defecto. Sin `label` y con `decorative={false}`, dice «calendar icon» en inglés.",
+        web: "`aria-hidden` por defecto. Solo se anuncia con `label`: sin él se calla, aunque pongas `decorative={false}`.",
         app: "Sin `label`, `accessible={false}`; con él, `accessibilityLabel`. Nunca inventa un nombre.",
       },
       soloApp: {
@@ -137,7 +137,7 @@ export const SPECS_LOTE14: PieceSpecs = {
         app: "Cabecera, pantalla y pestañas apiladas. Los paneles son pantallas de la pila o hojas.",
       },
       lector: {
-        web: "`header`, `nav`, `main` y `footer` como regiones. La barra de abajo se llama «Mobile navigation», en inglés.",
+        web: "`header`, `nav`, `main` y `footer` como regiones. La barra de abajo se llama «Navegación principal».",
         app: "El orden es cabecera, contenido y pestañas. Cada pestaña dice si está seleccionada.",
       },
       soloApp: {

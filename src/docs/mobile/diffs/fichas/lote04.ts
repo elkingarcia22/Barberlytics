@@ -145,7 +145,7 @@ export const SPECS_LOTE04: PieceSpecs = {
         app: "Una sola fila con desplazamiento lateral, bajo la cabecera, sin saltar de línea.",
       },
       lector: {
-        web: "Botón con `aria-pressed`; la equis se llama `Remove {label}`, en inglés.",
+        web: "Botón con `aria-pressed`; la equis se llama «Quitar {label}».",
         app: "`role` es `checkbox` o `radio` con su estado; la cifra se lee con el nombre: «Hoy, 4».",
       },
       soloApp: {

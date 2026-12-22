@@ -75,7 +75,7 @@ export function ChatHistoryList({ activeId, onSelect, onNew, onRemove, className
                   onClick={() => onSelect(conversation.id)}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2 py-2 text-left text-sm font-medium text-text-secondary transition-colors hover:bg-background hover:text-text-primary",
+                    "flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2 py-2 pointer-coarse:min-h-11 text-left text-sm font-medium text-text-secondary transition-colors hover:bg-background hover:text-text-primary",
                     active && "bg-surface-muted font-semibold text-primary hover:bg-surface-muted hover:text-primary",
                     conversation.unread && !active && "text-text-primary"
                   )}
@@ -89,7 +89,7 @@ export function ChatHistoryList({ activeId, onSelect, onNew, onRemove, className
                     aria-label={t("chat.deleteConversation")}
                     title={t("chat.deleteConversation")}
                     onClick={() => onRemove(conversation.id)}
-                    className="absolute right-1 flex size-6 items-center justify-center rounded-md text-text-muted opacity-0 transition-opacity hover:bg-surface-muted hover:text-destructive focus-visible:opacity-100 group-hover/row:opacity-100"
+                    className="absolute right-1 flex size-6 items-center justify-center rounded-md text-text-muted opacity-0 transition-opacity hover:bg-surface-muted hover:text-destructive focus-visible:opacity-100 group-hover/row:opacity-100 pointer-coarse:size-11 pointer-coarse:right-0 pointer-coarse:opacity-100"
                   >
                     <ThemaIcon className="text-current" name="close" size="xs" decorative />
                   </button>

@@ -4,6 +4,7 @@ import * as React from "react"
 import { Command as CommandPrimitive } from "cmdk"
 
 import { cn } from "@/lib/utils"
+import { useT } from "@/i18n"
 import { FluidHighlight } from "@/components/ui/fluid-highlight"
 import {
   Dialog,
@@ -36,8 +37,8 @@ function Command({
 }
 
 function CommandDialog({
-  title = "Command Palette",
-  description = "Search for a command to run...",
+  title,
+  description,
   children,
   className,
   showCloseButton = false,
@@ -48,12 +49,9 @@ function CommandDialog({
   className?: string
   showCloseButton?: boolean
 }) {
+  const t = useT()
   return (
     <Dialog {...props}>
-      <DialogHeader className="sr-only">
-        <DialogTitle>{title}</DialogTitle>
-        <DialogDescription>{description}</DialogDescription>
-      </DialogHeader>
       <DialogContent
         className={cn(
           "top-1/3 translate-y-0 overflow-hidden p-0",
@@ -61,6 +59,11 @@ function CommandDialog({
         )}
         showCloseButton={showCloseButton}
       >
+        {/* El título va dentro del contenido: así Radix lo liga al diálogo y el lector lo nombra. */}
+        <DialogHeader className="sr-only">
+          <DialogTitle>{title ?? t("shell.command.title")}</DialogTitle>
+          <DialogDescription>{description ?? t("shell.command.description")}</DialogDescription>
+        </DialogHeader>
         {/*
           El `Command` va aquí y no lo pone quien usa el diálogo: `CommandInput`
           y `CommandList` leen el store de cmdk por contexto, así que sin esta

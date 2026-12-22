@@ -50,7 +50,7 @@ export const AgentView: React.FC = () => {
           />
           <div className="relative z-10 mt-2 flex items-center justify-between">
               <button
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-border/70 bg-surface text-text-secondary transition-colors hover:bg-background"
+                className="tap-target flex h-10 w-10 items-center justify-center rounded-full border border-border/70 bg-surface text-text-secondary transition-colors hover:bg-background"
                 title="Agregar"
                 aria-label="Agregar"
               >
@@ -62,7 +62,7 @@ export const AgentView: React.FC = () => {
                   onAgentPrompt?.(prompt.trim());
                   setPrompt("");
                 }}
-                className="flex h-10 w-10 items-center justify-center rounded-full text-white transition-all hover:brightness-110"
+                className="tap-target flex h-10 w-10 items-center justify-center rounded-full text-white transition-all hover:brightness-110"
                 style={{ background: AI_GRADIENT }}
                 title="Enviar"
                 aria-label="Enviar"

@@ -60,7 +60,7 @@ export const SearchField = React.forwardRef<HTMLInputElement, SearchFieldProps>(
           type="button"
           onClick={() => (onClear ? onClear() : onChange(""))}
           aria-label={clearLabel}
-          className="absolute right-1.5 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded-md text-text-muted transition-colors hover:bg-muted hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="tap-target absolute right-1.5 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded-md text-text-muted transition-colors hover:bg-muted hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <ThemaIcon name="close" size="xs" />
         </button>

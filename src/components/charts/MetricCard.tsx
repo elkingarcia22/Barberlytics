@@ -209,7 +209,7 @@ function MetricHint({ label, hint }: { label: string; hint: string }) {
           <button
             type="button"
             aria-label={`Qué mide ${label}`}
-            className="shrink-0 rounded-sm text-text-muted transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="tap-target shrink-0 rounded-sm text-text-muted transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
           >
             <ThemaIcon name="info" size="xs" className="size-3.5 text-current" />
           </button>

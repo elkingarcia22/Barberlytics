@@ -138,7 +138,7 @@ export const SPECS_LOTE25: PieceSpecs = {
         app: "En fila que salta de línea bajo el nombre. Si son muchas, las que sobran se resumen en «+3».",
       },
       lector: {
-        web: "Es un `div` y se lee su texto. La equis es un botón «Eliminar {label}».",
+        web: "Es un `div` y se lee su texto. La equis es un botón «Quitar {label}».",
         app: "Se lee el texto. La equis es un botón «Quitar {label}», que es el verbo correcto.",
       },
       soloApp: {

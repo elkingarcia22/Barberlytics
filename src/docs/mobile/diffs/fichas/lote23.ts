@@ -254,7 +254,7 @@ export const SPECS_LOTE23: PieceSpecs = {
         app: "Arriba al centro, bajo la isla o la barra de estado. Abajo están las pestañas.",
       },
       lector: {
-        web: "La región viva de Sonner lee el mensaje, pero se llama «Notifications», en inglés.",
+        web: "La región viva de Sonner lee el mensaje, pero se llama «Avisos» y su equis, «Cerrar aviso».",
         app: "`announceForAccessibility` lee el mensaje y la descripción una sola vez.",
       },
       soloApp: {

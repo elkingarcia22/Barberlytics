@@ -46,7 +46,7 @@ export function HelpMenu({ actions, label, className }: HelpMenuProps) {
         <button
           type="button"
           className={cn(
-            "flex h-8 w-8 items-center justify-center rounded-full border border-border/70 bg-surface text-text-muted transition-colors hover:bg-surface-muted hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
+            "tap-target flex h-8 w-8 items-center justify-center rounded-full border border-border/70 bg-surface text-text-muted transition-colors hover:bg-surface-muted hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
             open && "bg-surface-muted text-text-primary",
             className
           )}

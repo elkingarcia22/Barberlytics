@@ -121,7 +121,7 @@ export function AccountMenu({
           className={cn(
             // El borde es lo que dice «esto se pulsa»: sin él el chip se leía
             // como la firma de la pantalla y nadie lo tocaba.
-            "flex h-10 max-w-[224px] shrink-0 items-center gap-2 rounded-full border border-border/70 bg-surface py-1 pl-1 pr-2.5 text-left transition-colors",
+            "tap-target flex h-10 max-w-[224px] shrink-0 items-center gap-2 rounded-full border border-border/70 bg-surface py-1 pl-1 pr-2.5 text-left transition-colors",
             "hover:border-border hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
             // En móvil el chip es el mismo —cara, contexto y rol— y solo
             // cede ancho: nunca pasa del 40% de la fila, así que su texto se

@@ -421,7 +421,7 @@ export const filterBarVisual: DocVisual = {
   ],
   checks: [
     { id: "chips", title: "Lo aplicado, a la vista", detail: "Cada filtro puesto sale como ficha con su valor; no hay que abrir el menú para saberlo.", code: "activeFilters={[{ id, label, value, onRemove }]}" },
-    { id: "remove", title: "Quitar con nombre", detail: "La × de cada ficha dice qué filtro quita.", code: 'aria-label="Remover filtro Barbero"' },
+    { id: "remove", title: "Quitar con nombre", detail: "La × de cada ficha dice qué filtro quita.", code: 'aria-label="Quitar filtro Barbero"' },
     { id: "label", title: "Cada filtro suelto, con nombre", detail: "Sin Field alrededor, el SingleSelect lleva aria-label.", code: 'aria-label="Barbero"' },
     { id: "inset", title: "inset dentro de una tarjeta", detail: "Si el panel ya es tarjeta, la barra va sin la suya.", code: 'variant="inset"' },
     { id: "empty", title: "Vacío que explica", detail: "Con filtros que no dejan nada, la lista dice por qué y cómo volver.", code: "Nada con estos filtros." },

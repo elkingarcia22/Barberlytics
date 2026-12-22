@@ -1,6 +1,7 @@
 import * as React from "react"
 import { X } from "@/icons/glyphs/X";
 import { cn } from "@/lib/utils"
+import { useT } from "@/i18n"
 
 interface TagProps extends React.HTMLAttributes<HTMLDivElement> {
   label: string
@@ -23,6 +24,7 @@ export function Tag({
   className,
   ...props
 }: TagProps) {
+  const t = useT()
   const toneClasses = {
     neutral: "bg-secondary text-secondary-foreground border-transparent",
     info: "bg-status-info/10 text-status-info border-status-info/20",
@@ -48,8 +50,8 @@ export function Tag({
             e.stopPropagation()
             onRemove?.()
           }}
-          className="hover:opacity-70 transition-opacity"
-          aria-label={`Eliminar ${label}`}
+          className="tap-target rounded-sm hover:opacity-70 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          aria-label={t("common.removeNamed", { name: String(label) })}
         >
           <X className="size-3" />
         </button>

@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n";
 import { ThemaIcon } from "@/icons";
 import type { NavigationComponentProps, NavigationItem } from "./navigationTypes";
 
@@ -11,6 +12,7 @@ export const ThemaMobileTabBar: React.FC<NavigationComponentProps<NavigationItem
 }) => {
   // Limited to max 5 items as per best practices
   const visibleItems = items.slice(0, 5);
+  const t = useT();
 
   return (
     <nav
@@ -18,7 +20,8 @@ export const ThemaMobileTabBar: React.FC<NavigationComponentProps<NavigationItem
         "flex items-center justify-around w-full h-[calc(4rem+env(safe-area-inset-bottom))] bg-surface border-t border-border px-2 pb-[env(safe-area-inset-bottom)]",
         className
       )}
-      aria-label="Mobile navigation"
+      data-slot="mobile-tab-bar"
+      aria-label={t("shell.mobileNav")}
       /* El activo se marca con color de icono y etiqueta, no con un relleno:
          cada botón ocupa todo el alto de la barra. Ver themes/premium.css. */
       data-nav-plain

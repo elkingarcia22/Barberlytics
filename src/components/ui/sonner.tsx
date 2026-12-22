@@ -1,4 +1,5 @@
 import { Toaster as Sonner, type ToasterProps } from "sonner"
+import { useT } from "@/i18n"
 import { CircleCheckIcon } from "@/icons/glyphs/CircleCheckIcon";
 import { InfoIcon } from "@/icons/glyphs/InfoIcon";
 import { TriangleAlertIcon } from "@/icons/glyphs/TriangleAlertIcon";
@@ -8,9 +9,11 @@ import { Loader2Icon } from "@/icons/glyphs/Loader2Icon";
 type ToasterTheme = "light" | "dark" | "system"
 
 const Toaster = ({ theme = "system", ...props }: ToasterProps & { theme?: ToasterTheme }) => {
+  const t = useT()
   return (
     <Sonner
       theme={theme}
+      containerAriaLabel={t("shell.toasts")}
       className={`toaster group ${props.className || ""}`}
       icons={{
         success: (
@@ -38,6 +41,7 @@ const Toaster = ({ theme = "system", ...props }: ToasterProps & { theme?: Toaste
         } as React.CSSProperties
       }
       toastOptions={{
+        closeButtonAriaLabel: t("shell.closeToast"),
         classNames: {
           toast: "group toast group-[.toaster]:bg-popover group-[.toaster]:text-popover-foreground group-[.toaster]:border-border group-[.toaster]:shadow-drawer",
           description: "group-[.toast]:text-muted-foreground",
@@ -52,9 +56,10 @@ const Toaster = ({ theme = "system", ...props }: ToasterProps & { theme?: Toaste
           // This instead flows as the last item in the toast's own row (order
           // + static position), landing fully on the card at a normal
           // icon-button size, so there's a real 28px area to aim for instead
-          // of a sliver at the rim.
+          // of a sliver at the rim. With a finger, `tap-target` grows the touch area to 44 px
+          // (relative, not static: the invisible area hangs from the button).
           closeButton:
-            "group-[.toast]:!static group-[.toast]:!order-last group-[.toast]:!left-auto group-[.toast]:!right-auto group-[.toast]:!top-auto group-[.toast]:!ml-2 group-[.toast]:!size-7 group-[.toast]:![transform:none] group-[.toast]:!rounded-md group-[.toast]:!border-transparent group-[.toast]:!bg-transparent group-[.toast]:!text-muted-foreground [&_svg]:!size-4 hover:group-[.toast]:!bg-muted hover:group-[.toast]:!text-foreground",
+            "tap-target group-[.toast]:!relative group-[.toast]:!order-last group-[.toast]:!left-auto group-[.toast]:!right-auto group-[.toast]:!top-auto group-[.toast]:!ml-2 group-[.toast]:!size-7 group-[.toast]:![transform:none] group-[.toast]:!rounded-md group-[.toast]:!border-transparent group-[.toast]:!bg-transparent group-[.toast]:!text-muted-foreground [&_svg]:!size-4 hover:group-[.toast]:!bg-muted hover:group-[.toast]:!text-foreground",
         },
       }}
       {...props}

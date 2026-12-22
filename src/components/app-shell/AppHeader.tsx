@@ -95,7 +95,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ onToggleSidebar, onSlotRef
           edge handle is out of reach. On desktop that handle takes over. */}
       <button
         onClick={onToggleSidebar}
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border/70 bg-surface text-text-muted transition-colors hover:bg-surface-muted hover:text-text-primary lg:hidden"
+        className="tap-target flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border/70 bg-surface text-text-muted transition-colors hover:bg-surface-muted hover:text-text-primary lg:hidden"
         title="Menú"
         aria-label={t("shell.menu")}
       >
@@ -137,7 +137,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ onToggleSidebar, onSlotRef
           <button
             type="button"
             onClick={onOpenHelp}
-            className="flex h-8 w-8 items-center justify-center rounded-full border border-border/70 bg-surface text-text-muted transition-colors hover:bg-surface-muted hover:text-text-primary max-sm:hidden"
+            className="tap-target flex h-8 w-8 items-center justify-center rounded-full border border-border/70 bg-surface text-text-muted transition-colors hover:bg-surface-muted hover:text-text-primary max-sm:hidden"
             title={t("shell.help")}
             aria-label={t("shell.help")}
             data-testid="shell-help"
@@ -154,7 +154,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ onToggleSidebar, onSlotRef
               <button
                 ref={notifOrigin.triggerRef}
                 className={cn(
-                  "relative flex h-8 w-8 items-center justify-center rounded-full border border-border/70 bg-surface text-text-muted transition-colors hover:bg-surface-muted hover:text-text-primary",
+                  "tap-target relative flex h-8 w-8 items-center justify-center rounded-full border border-border/70 bg-surface text-text-muted transition-colors hover:bg-surface-muted hover:text-text-primary",
                   notifOpen && "bg-surface-muted text-text-primary"
                 )}
                 title={t("shell.notifications")}
@@ -253,7 +253,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ onToggleSidebar, onSlotRef
               {/* Footer */}
               {onMarkAllNotificationsRead && unreadCount > 0 && (
                 <div className="border-t border-border/60 px-4 py-2.5">
-                  <button type="button" onClick={onMarkAllNotificationsRead} className="text-[12px] font-semibold text-primary transition-colors hover:text-primary/80" data-testid="notifications-read-all">
+                  <button type="button" onClick={onMarkAllNotificationsRead} className="tap-target text-[12px] font-semibold text-primary transition-colors hover:text-primary/80" data-testid="notifications-read-all">
                     {t("shell.notificationsReadAll")}
                   </button>
                 </div>

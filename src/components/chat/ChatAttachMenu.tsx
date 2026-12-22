@@ -54,7 +54,7 @@ export function ChatAttachMenu({ connectors, onToggleConnector, onAddConnectors,
           aria-label={t("chat.add")}
           title={t("chat.add")}
           className={cn(
-            "flex size-9 items-center justify-center rounded-full border border-border/70 bg-surface text-text-secondary transition-colors hover:bg-surface-muted hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-50",
+            "tap-target flex size-9 items-center justify-center rounded-full border border-border/70 bg-surface text-text-secondary transition-colors hover:bg-surface-muted hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-50",
             open && "border-primary/40 bg-primary/10 text-primary"
           )}
           data-testid="chat-attach"

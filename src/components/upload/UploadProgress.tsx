@@ -3,6 +3,7 @@ import { AlertCircle } from "@/icons/glyphs/AlertCircle";
 import { Loader2 } from "@/icons/glyphs/Loader2";
 import { Progress } from '@/components/ui/progress'
 import { cn } from '@/lib/utils'
+import { useT } from '@/i18n'
 import type { UploadProgressStatus } from './uploadTypes'
 
 export interface UploadProgressProps {
@@ -35,6 +36,7 @@ export function UploadProgress({
   showValue = true,
   className,
 }: UploadProgressProps) {
+  const t = useT()
   const isError = status === 'error'
   const isSuccess = status === 'success'
   const isProcessing = status === 'validating' || status === 'uploading'
@@ -46,7 +48,7 @@ export function UploadProgress({
       aria-valuenow={value}
       aria-valuemin={0}
       aria-valuemax={100}
-      aria-label={label || 'Upload progress'}
+      aria-label={label || t('upload.progress')}
     >
       <div className="flex items-center justify-between gap-4">
         <div className="flex flex-col min-w-0">
@@ -64,7 +66,7 @@ export function UploadProgress({
               'text-xs text-muted-foreground truncate',
               isError && 'text-destructive font-medium'
             )}>
-              {isError ? (error || 'An error occurred') : description}
+              {isError ? (error || t('upload.failed')) : description}
             </span>
           )}
         </div>

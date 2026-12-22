@@ -28,7 +28,7 @@ test.describe("shell de la documentación", () => {
     // El menú lateral del producto, no uno propio.
     await expect(page.locator("aside").first()).toBeVisible();
     // Las migas viven en el hueco que el shell reserva a la pantalla montada.
-    await expect(page.getByLabel("Breadcrumb")).toContainText("Inicio");
+    await expect(page.getByLabel("Dónde estás")).toContainText("Inicio");
     // Pie del shell, con la marca de la configuración.
     await expect(page.getByRole("contentinfo")).toContainText("Vaho");
   });
@@ -40,7 +40,7 @@ test.describe("shell de la documentación", () => {
     await expect(page.getByLabel("Notificaciones")).toHaveCount(0);
     await expect(page.getByTestId("shell-avatar")).toHaveCount(0);
     // Menú: nada de menú de empresa ni conmutador de agente.
-    await expect(page.getByRole("button", { name: "Workspace", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Espacio de trabajo", exact: true })).toHaveCount(0);
   });
 
   test("los fundamentos van agrupados en un acordeón", async ({ page }) => {
@@ -81,7 +81,7 @@ test.describe("shell de la documentación", () => {
     // elige un componente en el menú: la cabecera no se recarga.
     await page.evaluate(() => { window.location.hash = "#/components/button"; });
     await expect(page.getByRole("heading", { name: "Botón", level: 1 })).toBeVisible({ timeout: DOCS_BOOT_TIMEOUT });
-    const crumbs = page.getByLabel("Breadcrumb");
+    const crumbs = page.getByLabel("Dónde estás");
     await expect(crumbs).toContainText("Componentes");
     await expect(crumbs).toContainText(/Bot[oó]n|Button/);
   });

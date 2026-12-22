@@ -60,7 +60,7 @@ export const SPECS_LOTE17: PieceSpecs = {
         app: "Flota sobre el contenido en iOS y va pegada abajo en Android. Cada rol ve sus cinco, con «Más» al final.",
       },
       lector: {
-        web: "`nav` con `aria-label` en inglés y `aria-current`. El `aria-label` del botón tapa el aviso.",
+        web: "`nav` «Navegación principal» con `aria-current`. El `aria-label` del botón tapa el aviso.",
         app: "Se lee «Agenda, pestaña, 3 avisos, 1 de 5». El aviso se dice con palabras.",
       },
       soloApp: {
@@ -254,7 +254,7 @@ export const SPECS_LOTE17: PieceSpecs = {
         app: "Abajo. Para mirar, media y completa; para editar, solo completa, con el principal en el pie.",
       },
       lector: {
-        web: "`dialog` con su título; el foco va a la hoja en pantalla chica. La equis dice «Close».",
+        web: "`dialog` con su título; el foco va a la hoja en pantalla chica. La equis dice «Cerrar».",
         app: "El título se anuncia al abrir. «Cancelar» o «Cerrar» con texto, a la izquierda en iOS.",
       },
       soloApp: {
@@ -293,7 +293,7 @@ export const SPECS_LOTE17: PieceSpecs = {
         app: "El principal a lo ancho en el pie, encima del teclado; lo secundario a la izquierda de la cabecera.",
       },
       lector: {
-        web: "`dialog` con su título. La equis dice «Close», en inglés.",
+        web: "`dialog` con su título. La equis dice «Cerrar».",
         app: "Foco en el título al abrir; el primer campo se enfoca solo si la hoja es de escribir.",
       },
       soloApp: {

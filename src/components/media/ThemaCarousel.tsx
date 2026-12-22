@@ -90,20 +90,28 @@ export function ThemaCarousel({
       </Carousel>
 
       {showDots && count > 1 && (
-        <div className="flex justify-center gap-1.5 py-2">
+        <div className="flex justify-center gap-1.5 py-2 pointer-coarse:gap-0 pointer-coarse:py-0">
+          {/* Con dedo cada punto ocupa 44 px de verdad (la bolita sigue igual): están pegados y una
+              zona invisible taparía la del vecino. */}
           {Array.from({ length: count }).map((_, i) => (
             <button
               key={i}
-              className={cn(
-                "h-1.5 rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
-                i === current 
-                  ? "w-6 bg-primary" 
-                  : "w-1.5 bg-muted-foreground/30 hover:bg-muted-foreground/50"
-              )}
+              type="button"
+              className="group/dot flex items-center justify-center rounded-full focus-visible:outline-none pointer-coarse:min-h-11 pointer-coarse:min-w-11"
               onClick={() => scrollTo(i)}
               aria-label={t("media.goToSlide", { n: i + 1 })}
               aria-current={i === current ? "true" : undefined}
-            />
+            >
+              <span
+                aria-hidden
+                className={cn(
+                  "block h-1.5 rounded-full transition-all duration-300 group-focus-visible/dot:ring-2 group-focus-visible/dot:ring-primary group-focus-visible/dot:ring-offset-2",
+                  i === current
+                    ? "w-6 bg-primary"
+                    : "w-1.5 bg-muted-foreground/30 group-hover/dot:bg-muted-foreground/50"
+                )}
+              />
+            </button>
           ))}
         </div>
       )}

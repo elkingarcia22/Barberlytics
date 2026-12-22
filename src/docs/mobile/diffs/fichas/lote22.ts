@@ -330,7 +330,7 @@ export const SPECS_LOTE22: PieceSpecs = {
         app: "Pie de la lista, a lo ancho, debajo de la última fila.",
       },
       lector: {
-        web: "`nav` con `aria-current=\"page\"`, pero sus nombres están en inglés: «pagination», «Go to previous page».",
+        web: "`nav` con `aria-current=\"page\"`, con sus nombres en español: «Paginación», «Anterior».",
         app: "El pie se anuncia «Cargando más» y, al terminar, el lector sigue por las filas nuevas.",
       },
       soloApp: {

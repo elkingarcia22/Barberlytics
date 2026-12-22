@@ -77,7 +77,7 @@ export function FilePreview({
           <button
             type="button"
             onClick={onRemove}
-            className="hover:text-destructive transition-colors ml-1 p-0.5"
+            className="tap-target hover:text-destructive transition-colors ml-1 p-0.5"
             aria-label={t('upload.removeNamed', { name })}
           >
             <X className="h-3 w-3" />
@@ -119,7 +119,7 @@ export function FilePreview({
           <button
             type="button"
             onClick={onRemove}
-            className="p-1.5 hover:bg-muted rounded-full transition-colors text-muted-foreground hover:text-destructive"
+            className="tap-target p-1.5 hover:bg-muted rounded-full transition-colors text-muted-foreground hover:text-destructive"
             aria-label={t('upload.removeNamed', { name })}
           >
             <X className="h-4 w-4" />
@@ -149,7 +149,7 @@ export function FilePreview({
           <button
             type="button"
             onClick={onRemove}
-            className="p-1.5 hover:bg-muted rounded-full transition-colors text-muted-foreground hover:text-destructive"
+            className="tap-target p-1.5 hover:bg-muted rounded-full transition-colors text-muted-foreground hover:text-destructive"
             aria-label={t('upload.removeNamed', { name })}
           >
             <X className="h-4 w-4" />

@@ -1,16 +1,17 @@
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { useT } from "@/i18n"
 import { Button } from "@/components/ui/button"
 import { ChevronLeftIcon } from "@/icons/glyphs/ChevronLeftIcon";
 import { ChevronRightIcon } from "@/icons/glyphs/ChevronRightIcon";
 import { MoreHorizontalIcon } from "@/icons/glyphs/MoreHorizontalIcon";
 
 function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
+  const t = useT()
   return (
     <nav
-      role="navigation"
-      aria-label="pagination"
+      aria-label={t("pagination.label")}
       data-slot="pagination"
       /* La página activa ya se distingue por su variante outline; sin esto, el
          acabado premium le añadiría encima un segundo relleno. */
@@ -68,35 +69,37 @@ function PaginationLink({
 
 function PaginationPrevious({
   className,
-  text = "Previous",
+  text,
   ...props
 }: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
+  const t = useT()
   return (
     <PaginationLink
-      aria-label="Go to previous page"
+      aria-label={t("pagination.previous")}
       size="default"
       className={cn("pl-1.5", className)}
       {...props}
     >
       <ChevronLeftIcon data-icon="inline-start" />
-      <span className="hidden sm:block">{text}</span>
+      <span className="hidden sm:block">{text ?? t("pagination.previous")}</span>
     </PaginationLink>
   )
 }
 
 function PaginationNext({
   className,
-  text = "Next",
+  text,
   ...props
 }: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
+  const t = useT()
   return (
     <PaginationLink
-      aria-label="Go to next page"
+      aria-label={t("pagination.next")}
       size="default"
       className={cn("pr-1.5", className)}
       {...props}
     >
-      <span className="hidden sm:block">{text}</span>
+      <span className="hidden sm:block">{text ?? t("pagination.next")}</span>
       <ChevronRightIcon data-icon="inline-end" />
     </PaginationLink>
   )
@@ -106,9 +109,9 @@ function PaginationEllipsis({
   className,
   ...props
 }: React.ComponentProps<"span">) {
+  const t = useT()
   return (
     <span
-      aria-hidden
       data-slot="pagination-ellipsis"
       className={cn(
         "flex size-8 items-center justify-center [&_svg:not([class*='size-'])]:size-4",
@@ -116,9 +119,9 @@ function PaginationEllipsis({
       )}
       {...props}
     >
-      <MoreHorizontalIcon
+      <MoreHorizontalIcon aria-hidden
       />
-      <span className="sr-only">More pages</span>
+      <span className="sr-only">{t("pagination.morePages")}</span>
     </span>
   )
 }

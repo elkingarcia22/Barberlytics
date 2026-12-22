@@ -4,6 +4,7 @@ import { getChartTheme } from "./theme"
 import { cn } from "@/lib/utils"
 import type { EChartsOption } from "./types"
 import { useThemeKey } from "./useThemeKey"
+import { useT } from "@/i18n"
 
 export interface SparklineDatum {
   /** Category label (typically time-based) */
@@ -107,13 +108,14 @@ export function SparklineChart({
   showTooltip = false,
   loading = false,
   empty = false,
-  ariaLabel = "Sparkline chart",
+  ariaLabel,
   summary,
   rolling = 0,
   className,
 }: SparklineChartProps) {
   // Build ECharts option
   const themeKey = useThemeKey()
+  const t = useT()
   const option: EChartsOption = React.useMemo(() => {
     if (!data || data.length === 0) {
       return {}
@@ -168,7 +170,7 @@ export function SparklineChart({
       {summary && <div className="sr-only">{summary}</div>}
       <div
         role="img"
-        aria-label={ariaLabel}
+        aria-label={ariaLabel ?? t("chart.trend")}
         style={{ height, width: "100%" }}
       >
         <EChart

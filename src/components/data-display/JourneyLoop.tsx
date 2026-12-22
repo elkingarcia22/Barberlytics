@@ -175,7 +175,7 @@ function ListRow({ step, color, detail }: { step: JourneyLoopStep; color: string
   )
   const box = cn("flex w-full items-center justify-between gap-3 rounded-xl border px-3 py-2 text-left", step.highlight ? "border-status-warning/60" : "border-border/60")
   return step.onSelect ? (
-    <button type="button" onClick={step.onSelect} className={cn(box, "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50")}>
+    <button type="button" onClick={step.onSelect} className={cn(box, "pointer-coarse:min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50")}>
       {body}
     </button>
   ) : (

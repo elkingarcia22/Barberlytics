@@ -2,6 +2,7 @@ import * as React from "react"
 import { Dialog as SheetPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
+import { useT } from "@/i18n"
 import { usePortalContainer } from "@/components/ui/portal-container"
 import { Button } from "@/components/ui/button"
 import { SheetGrip } from "@/components/ui/sheet-grip"
@@ -126,6 +127,7 @@ function SheetContent({
 }) {
   const showGrip = grip ?? side === "bottom"
   const gripCloseRef = React.useRef<HTMLButtonElement>(null)
+  const t = useT()
   return (
     <SheetPortal>
       {modal ? (
@@ -177,7 +179,7 @@ function SheetContent({
             >
               <XIcon
               />
-              <span className="sr-only">Close</span>
+              <span className="sr-only">{t("common.close")}</span>
             </Button>
           </SheetPrimitive.Close>
         )}

@@ -49,7 +49,7 @@ export function FileUpload({
   label,
   description,
   error,
-  buttonLabel = 'Choose file',
+  buttonLabel,
   className,
 }: FileUploadProps) {
   const t = useT()
@@ -72,7 +72,7 @@ export function FileUpload({
     })
 
     if (!validation.isValid) {
-      setLocalError(validation.error || 'Invalid file selection')
+      setLocalError(validation.error || t('upload.invalid'))
       return
     }
 
@@ -123,7 +123,7 @@ export function FileUpload({
           )}
         >
           <Upload className="h-4 w-4" />
-          {multiple && value.length > 0 ? 'Add more' : buttonLabel}
+          {multiple && value.length > 0 ? t('upload.addMore') : (buttonLabel ?? t('upload.choose'))}
         </Button>
 
         {/* Simple text list of selected files */}
@@ -146,7 +146,7 @@ export function FileUpload({
                     type="button"
                     onClick={() => removeFile(index)}
                     aria-label={t('upload.removeNamed', { name: file.name })}
-                    className="p-1 hover:bg-muted rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="tap-target p-1 hover:bg-muted rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <X className="h-3 w-3 text-muted-foreground hover:text-foreground" />
                   </button>

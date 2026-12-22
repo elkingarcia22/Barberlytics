@@ -548,4 +548,25 @@ export const NATIVE_IMPLEMENTATIONS: Readonly<Record<string, NativeImplementatio
     demo: true,
     notes: "En una pantalla, useScreenSearch pone la búsqueda en la cabecera del sistema. En una hoja o una ficha, SearchField: tecla «Buscar», ✕ para vaciar y «Cancelar» mientras tiene el foco. El lector oye cuántos resultados quedan.",
   },
+  "filter-panel": {
+    importPath: 'import { FilterSheet } from "~/vaho/filters"',
+    sourcePath: "apps/mobile/src/vaho/filters/FilterSheet.tsx",
+    status: "beta",
+    demo: true,
+    notes: "El botón «Filtros» con cuántos hay puestos abre una hoja con alturas. Se aplica al cambiar cada criterio; «Borrar» arriba y «Ver N clientes» abajo, que no se apaga con cero.",
+  },
+  "filter-bar": {
+    importPath: 'import { FilterChips } from "~/vaho/filters"',
+    sourcePath: "apps/mobile/src/vaho/filters/FilterChips.tsx",
+    status: "beta",
+    demo: true,
+    notes: "Lo puesto, como chips con ✕ bajo la cabecera; el lector oye «Quitar Sucursal Norte». La búsqueda va a la cabecera y los selects, a la hoja.",
+  },
+  "filter-tiles": {
+    importPath: 'import { FilterTiles } from "~/vaho/filters"',
+    sourcePath: "apps/mobile/src/vaho/filters/FilterTiles.tsx",
+    status: "beta",
+    demo: true,
+    notes: "Chips de una sola elección con su cifra, en fila con scroll. La primera quita el filtro. Sin acciones ni pista: van al «⋯» y al resumen de la lista.",
+  },
 };

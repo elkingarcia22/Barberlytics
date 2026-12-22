@@ -67,6 +67,14 @@ function RootStack() {
         }}
       />
       <Stack.Screen
+        name="filtros/[id]"
+        options={{
+          ...sheetScreenOptions({ detents: ["half", "full"] }),
+          headerShown: true,
+          title: "Filtros",
+        }}
+      />
+      <Stack.Screen
         name="cuenta"
         options={{
           ...sheetScreenOptions({ detents: ["half", "full"] }),

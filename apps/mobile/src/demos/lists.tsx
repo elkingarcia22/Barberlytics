@@ -5,8 +5,9 @@ import { Avatar, StatusBadge } from "~/vaho/data-display";
 import { toast } from "~/vaho/feedback";
 import { IconTile } from "~/vaho/data-display";
 import { DataList, ListItem, ListSection, NavRow, SwipeRow, type DataListServer } from "~/vaho/lists";
-import { Chip } from "~/vaho/data-display";
-import { ScrollView } from "react-native";
+import { FilterChips, FilterSheet, FilterTiles, type ActiveFilter } from "~/vaho/filters";
+import { Field } from "~/vaho/forms";
+import { RadioGroup, Select, Switch } from "~/vaho/selection";
 import { ContextMenu, Menu, type MenuItem } from "~/vaho/overlays";
 import { SearchField, useAnnounceCount } from "~/vaho/search";
 import { Text } from "~/vaho/typography";
@@ -89,13 +90,21 @@ function SwipeRowDemo() {
 
 const FIRST = ["Carlos", "Mateo", "Andrés", "Julián", "Santiago", "Felipe", "Nicolás", "Sebastián", "Tomás", "Esteban", "Camilo", "Juan Pablo", "Daniel", "Samuel"];
 const LAST = ["Pérez", "Vargas", "Gómez", "Mejía", "Ríos", "Cárdenas", "Duarte", "Lara", "Quintero", "Rojas", "Henao", "Restrepo"];
-type Client = { id: string; name: string; phone: string; lastVisit: number; segment: "regular" | "risk" | "new" };
+type Client = { id: string; name: string; phone: string; lastVisit: number; segment: "regular" | "risk" | "new"; branch: Branch; hasEmail: boolean };
+type Branch = "norte" | "centro" | "sur";
+const BRANCHES: readonly { value: Branch; label: string }[] = [
+  { value: "norte", label: "Sucursal Norte" },
+  { value: "centro", label: "Sucursal Centro" },
+  { value: "sur", label: "Sucursal Sur" },
+];
 const CLIENTS: readonly Client[] = Array.from({ length: 40 }, (_, i) => ({
   id: String(i),
   name: `${FIRST[i % FIRST.length]} ${LAST[(i * 5) % LAST.length]}`,
   phone: `300 ${String(100 + i).padStart(3, "0")} ${String(4000 + i * 37).slice(0, 4)}`,
   lastVisit: 1 + ((i * 7) % 60),
   segment: i % 5 === 0 ? "risk" : i % 7 === 0 ? "new" : "regular",
+  branch: (["norte", "centro", "sur"] as const)[i % 3] ?? "norte",
+  hasEmail: i % 4 !== 0,
 }));
 const SEGMENT_LABEL = { regular: "Frecuente", risk: "En riesgo", new: "Nuevo" } as const;
 const PAGE = 15;
@@ -133,10 +142,42 @@ function useDemoServer(): { rows: readonly Client[]; server: DataListServer; ref
   };
 }
 
+type SegmentFilter = Client["segment"] | "all";
+const SINCE_OPTIONS = [
+  { value: "any", label: "Cualquiera" },
+  { value: "30", label: "Hace más de 30 días" },
+  { value: "45", label: "Hace más de 45 días" },
+] as const;
+type Since = (typeof SINCE_OPTIONS)[number]["value"];
+const SEGMENT_TILES = [
+  { value: "all" as const, label: "Todos", count: CLIENTS.length },
+  ...(Object.keys(SEGMENT_LABEL) as Client["segment"][]).map((key) => ({ value: key, label: SEGMENT_LABEL[key], count: CLIENTS.filter((c) => c.segment === key).length })),
+];
+
 function DataListDemo() {
   const { rows, server, refresh } = useDemoServer();
-  const [segment, setSegment] = React.useState<Client["segment"] | null>(null);
-  const shown = segment ? rows.filter((c) => c.segment === segment) : rows;
+  const [segment, setSegment] = React.useState<SegmentFilter>("all");
+  const [branch, setBranch] = React.useState<Branch | undefined>(undefined);
+  const [since, setSince] = React.useState<Since>("any");
+  const [withEmail, setWithEmail] = React.useState(false);
+  const clearSheet = () => {
+    setBranch(undefined);
+    setSince("any");
+    setWithEmail(false);
+  };
+  const shown = rows.filter(
+    (c) =>
+      (segment === "all" || c.segment === segment) &&
+      (!branch || c.branch === branch) &&
+      (since === "any" || c.lastVisit > Number(since)) &&
+      (!withEmail || c.hasEmail),
+  );
+  const applied: ActiveFilter[] = [
+    ...(branch ? [{ id: "branch", label: BRANCHES.find((b) => b.value === branch)?.label ?? branch, onRemove: () => setBranch(undefined) }] : []),
+    ...(since !== "any" ? [{ id: "since", label: SINCE_OPTIONS.find((o) => o.value === since)?.label ?? since, onRemove: () => setSince("any") }] : []),
+    ...(withEmail ? [{ id: "email", label: "Con correo", onRemove: () => setWithEmail(false) }] : []),
+  ];
+  const anyFilter = applied.length > 0 || segment !== "all";
   return (
     <DataList
       rows={shown}
@@ -147,17 +188,34 @@ function DataListDemo() {
       searchPlaceholder="Buscar por nombre o celular"
       onRefresh={refresh}
       selectable
-      summary={`${server.total} clientes`}
-      noMatch={segment ? { onClear: () => setSegment(null) } : undefined}
+      summary={`${anyFilter ? shown.length : server.total} clientes`}
+      noMatch={
+        anyFilter
+          ? {
+              onClear: () => {
+                clearSheet();
+                setSegment("all");
+              },
+            }
+          : undefined
+      }
       onRowPress={(c) => toast(`Abrir la ficha de ${c.name}`)}
       header={
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }}>
-          {(Object.keys(SEGMENT_LABEL) as Client["segment"][]).map((key) => (
-            <Chip key={key} selected={segment === key} onPress={() => setSegment(segment === key ? null : key)}>
-              {SEGMENT_LABEL[key]}
-            </Chip>
-          ))}
-        </ScrollView>
+        <View className="gap-3">
+          <View className="flex-row px-4">
+            <FilterSheet count={applied.length} resultCount={shown.length} noun="cliente" onClear={clearSheet}>
+              <Field label="Sucursal">
+                <Select options={BRANCHES} value={branch} onValueChange={setBranch} placeholder="Todas las sucursales" inSheet />
+              </Field>
+              <Field label="Última visita">
+                <RadioGroup aria-label="Última visita" options={SINCE_OPTIONS} value={since} onValueChange={(v) => setSince(v as Since)} />
+              </Field>
+              <Switch label="Solo con correo" description="Para mandarles la campaña" checked={withEmail} onCheckedChange={setWithEmail} />
+            </FilterSheet>
+          </View>
+          <FilterTiles label="Segmentos" items={SEGMENT_TILES} value={segment} onChange={setSegment} />
+          <FilterChips filters={applied} onClear={clearSheet} />
+        </View>
       }
       actions={[
         { id: "call", label: "Llamar", icon: "phone", tone: "positive", swipe: "leading", onPress: ([c]) => toast(`Llamar a ${c?.name}`) },
@@ -236,6 +294,9 @@ export const LIST_DEMOS: Readonly<Record<string, DemoEntry>> = {
   "row-context-menu": { title: "ContextMenu", Demo: ContextMenuDemo },
   "row-actions-menu": { title: "Menu", Demo: ContextMenuDemo },
   "search-field": { title: "SearchField", Demo: SearchFieldDemo },
+  "filter-panel": { title: "Clientes", Demo: DataListDemo, fullScreen: true },
+  "filter-bar": { title: "Clientes", Demo: DataListDemo, fullScreen: true },
+  "filter-tiles": { title: "Clientes", Demo: DataListDemo, fullScreen: true },
   "data-list-block": { title: "Clientes", Demo: DataListDemo, fullScreen: true },
   "pull-to-refresh": { title: "Clientes", Demo: DataListDemo, fullScreen: true },
   "pagination-shell": { title: "Clientes", Demo: DataListDemo, fullScreen: true },

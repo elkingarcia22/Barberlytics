@@ -159,6 +159,15 @@ abierto con un valor por defecto**. Todo se puede cambiar; nada de esto ha llega
   autocorrector: se buscan nombres y celulares.
 - **El lector oye cuántos quedan** («3 clientes», «Sin clientes») cuando se deja de escribir. «Sin…»
   sirve igual para palabras femeninas («Sin citas»).
+- **Los filtros se aplican al cambiar cada criterio**, como en la web, con el número vivo en el pie de la
+  hoja. Con cero resultados el pie dice «Sin clientes» y no se apaga: deja volver y ver por qué.
+- **La hoja de filtros es una ruta** (`/filtros/[id]`) cuyo contenido pinta la pantalla que filtra. La
+  pantalla de abajo no se congela mientras la hoja está abierta (`freezeOnBlur: false`).
+- **Segmentos con cifra: chips de una sola elección** (`FilterTiles`); lo puesto en la hoja, chips con ✕
+  debajo (`FilterChips`). Con `views` y fichas a la vez, `views` irá como control segmentado arriba.
+- **Trampa: el React Compiler (Expo 58) recuerda lo que se lee de un almacén del módulo.** Un hook que
+  devuelve `mapa.get(id)` aparte de `useSyncExternalStore` se queda con el primer valor. La foto del
+  almacén debe ser el dato mismo.
 
 ## Preguntas abiertas de las olas E a J (para revisar)
 

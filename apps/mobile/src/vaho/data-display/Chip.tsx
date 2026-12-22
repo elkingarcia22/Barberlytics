@@ -16,13 +16,15 @@ export interface ChipProps {
   /** Un número al final («Hoy 4»). */
   count?: number;
   children: string;
+  /** «checkbox» (se prende y se apaga, por defecto) o «radio» (una de un grupo, como FilterTiles). */
+  role?: "checkbox" | "radio";
   className?: string;
 }
 
-export function Chip({ selected = false, onPress, icon, count, children, className }: ChipProps) {
+export function Chip({ selected = false, onPress, icon, count, children, role = "checkbox", className }: ChipProps) {
   return (
     <VahoPressable
-      role="checkbox"
+      role={role}
       aria-checked={selected}
       accessibilityState={{ checked: selected }}
       accessibilityLabel={count === undefined ? children : `${children}, ${count}`}

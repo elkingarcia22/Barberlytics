@@ -100,9 +100,16 @@ Hecho:
 - **Confirmar** (`confirm`): la alerta del sistema.
 - **Hoja como ruta** (`sheetScreenOptions`) y la ruta de prueba «Más › Prueba de la hoja».
 
-Falta en la ola A: `keyboard-footer` (pide decidir Expo Go o *development build*), la hoja web con
-arrastre para `DrawerShell`/`ModalShell`, `dropdown-menu`, `popover`, `segmented-control`, `tabs`,
-`thema-tabs`, `page-header`, `module-shell` y la barra de pestañas en la web chica.
+- **Control segmentado** del sistema y **ThemaTabs** (segmentado hasta cinco, tira deslizable con más).
+- **Menú «⋯»** (`Menu`): el del sistema en iOS, la hoja de acciones en Android y web.
+- **Popover** en el teléfono: una ruta con hoja «fit» (no hay globo en anchos compactos).
+- En la **web chica**: la barra de pestañas del teléfono, las listas en vez de tablas, campos de
+  16 px, cajones y modales como hoja inferior con asa, el foco a la hoja (sin teclado de golpe) y
+  filas de menú de 44 px con dedo.
+
+Falta en la ola A: `keyboard-footer` (pide decidir Expo Go o *development build*), `page-header`,
+`module-shell` y `account-menu` en la app. Los menús y popovers de la web siguen anclados (ver
+DECISIONES): se pasan a hoja pieza por pieza en la ola G.
 
 ## Fase 4 · Ola B (lo básico) — hecha el 21 dic 2026
 

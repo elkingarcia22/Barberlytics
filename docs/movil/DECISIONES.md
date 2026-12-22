@@ -72,3 +72,15 @@ abierto con un valor por defecto**. Todo se puede cambiar; nada de esto ha llega
 | Submenús de un nivel: en iOS un menú dentro; en la hoja, una segunda hoja con el nombre del grupo | Apple los admite de un nivel; en una hoja no caben anidados | — |
 | Los menús no llevan iconos en el teléfono | El registro de iconos no tiene nombres de SF Symbols ni de Material para cada concepto | Cuando exista el mapa concepto → SF/Material |
 | Popover = ruta con hoja «fit» y título; sin pieza propia | Apple pide hoja en anchos compactos y la hoja por ruta ya está probada | El globo para iPad |
+
+## Ola A · la web en pantalla chica (21 dic 2026)
+
+| Decisión | Por qué | Revisar |
+| --- | --- | --- |
+| DrawerShell (y SidePanelShell, que cae a él) sube desde abajo por debajo de 1024 px, pegado al borde, con asa | Lo pide la investigación; ninguna pantalla tiene que cambiar | Probar en un iPhone con Safari: el arrastre y la zona segura |
+| ModalShell es hoja «fit» con asa por debajo de 1024 px; `full` no cambia | Apple no quiere diálogos centrados en anchos compactos | — |
+| El asa cierra si baja más de 96 px, o con un tirón rápido de al menos 32 px | Un temblor del dedo no la cierra | Ajustar las cifras con el dedo |
+| El arrastre sale solo del asa, no de todo el contenido | Un formulario largo tiene su propio scroll | Si se pide, arrastrar también desde la cabecera |
+| Al abrir el cajón en pantalla chica, el foco va a la hoja y no al primer campo | Si no, el teclado sube de golpe y tapa la hoja | El modal sí enfoca su campo: es para escribir un dato rápido |
+| **No** se convierten en hoja `DropdownMenuContent` ni `PopoverContent` (la investigación lo proponía) | Hay unas 40 piezas encima, con buscadores que escriben mientras la lista está abierta: una hoja taparía el campo | Pasarlo pieza por pieza en la ola G (los menús de fila y el «⋯» de la barra primero) |
+| Con dedo, cada opción de menú o lista mide al menos 44 px de alto | Se tocan bien sin cambiar cómo se abren | — |

@@ -1386,4 +1386,9 @@ main:has(> [data-shell-rail]:not(:empty)) > [data-shell-scroll] {
     height: max(100%, 44px);
     transform: translate(-50%, -50%);
   }
+  /* Las filas de un menú o de una lista de opciones crecen de verdad (no con ::after): están una
+     pegada a la otra y una zona invisible taparía la de al lado. */
+  :where([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"]) {
+    min-height: 44px;
+  }
 }

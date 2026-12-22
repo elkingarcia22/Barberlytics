@@ -183,3 +183,13 @@ Lo que cada lote propone cambiar en la matriz y lo que queda por decidir. El det
 - `upload-zone`: bajo 1024 px decir «Toca para elegir», sin hablar de arrastrar.
 - `tooltip`: revisar sus 29 usos; lo que no repita el nombre del icono debe ir escrito, porque Radix no abre el tooltip al tocar.
 - Fallos de la web: el `::after` de 44 no cubre `toggle-group-item` (ítems de 28 px en `FollowUpMomentDetail`); equis de `FilePreview` (16 y 28), `FileUpload` (20) y `UploadZone` (12) sin `data-slot`. Textos en inglés: `FileUpload` («Choose file», «Add more», «Invalid file selection»), `UploadZone` («Drag and drop files here or click to browse», «Drop files here...»), `UploadProgress` («Upload progress», «An error occurred»), tipo crudo en `FilePreview`; `ImportCsvPanel` no pasa `idleText` y sus textos van fuera de `useT` con Mayúsculas En Cada Palabra. `FileUpload` con `label` sin ligar al botón; `UploadProgress` sin `aria-live`; `ActionTile` junta título y pista en el nombre.
+
+## lote22 (campos, capas y efectos)
+- `input-group`: de «igual» a «se transforma», con dependencia de `input`; en la app sus complementos son props de `Input`.
+- `hover-card` (`WEB_COMPACTA`): Radix no responde al toque; pasar las fuentes del chat a `Popover` en toda la web.
+- `kbd` (`WEB_COMPACTA`): en la Ayuda la tecla explica un atajo y debe quedar visible.
+- `fluid-highlight` (`WEB_COMPACTA`): la ola B pidió apagarla con `(hover: none)` y no está.
+- `magic-card`: la reserva la usa en el teléfono; falta lo de `WEB_COMPACTA` (sin barrido, con estado pulsado).
+- `progress`: a la nativa le falta `color`. `input`: a la nativa le faltan prefijo y sufijo de texto.
+- **Arreglado (2026-12-22):** `progress.tsx` no le pasaba `value` a Radix; la barra no tenía `aria-valuenow` y el lector no oía el porcentaje.
+- Fallos de la web: `pagination.tsx` en inglés y con `role="navigation"` sobrante; `moving-border-beam` no respeta «reducir movimiento» y su `svg` no es `aria-hidden`; el disparador de `hover-card` en `ChatAgentMessage` es un `span` sin foco; el `:hover` de `magic-card` se queda pegado en Safari de iPhone y no pone `aria-checked`/`aria-pressed`; `popover` sin versión de pantalla chica y `PopoverTitle` sin encabezado; `input-group` mide 32 con un `Input` de 40 dentro y grupos sin nombre; «Enter para enviar» sale en tabletas; el atenuado de `label` depende de `peer`; «solo lectura» se ve editable; `fluid-highlight` anima `width` y `height`.

@@ -28,6 +28,8 @@ function Progress({
         className
       )}
       {...props}
+      /* Radix necesita el valor para dar `aria-valuenow`; sin él, la barra se anuncia como indeterminada. */
+      value={value}
     >
       <ProgressPrimitive.Indicator
         data-slot="progress-indicator"

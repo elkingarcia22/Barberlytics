@@ -190,6 +190,27 @@ export const NATIVE_IMPLEMENTATIONS: Readonly<Record<string, NativeImplementatio
     status: "beta",
     notes: "En el teléfono no hay globo (Apple lo pide así): el contenido va en una ruta con `sheetScreenOptions({ detents: [\"fitToContents\"] })` y un título. El globo anclado queda para iPad.",
   },
+  "module-shell": {
+    importPath: 'import { ModuleScreen } from "~/vaho/navigation"',
+    sourcePath: "apps/mobile/src/vaho/navigation/ModuleScreen.tsx",
+    status: "beta",
+    demo: true,
+    notes: "El título va en la cabecera del sistema y las migas las hace «Atrás». Arriba a la derecha, una acción y el «⋯». Con `forbidden`, el motivo y nada más.",
+  },
+  "page-header": {
+    importPath: 'import { ModuleScreen } from "~/vaho/navigation"',
+    sourcePath: "apps/mobile/src/vaho/navigation/ModuleScreen.tsx",
+    status: "beta",
+    demo: true,
+    notes: "No hay pieza aparte: es ModuleScreen sin pestañas. Lo que en la web dice un tooltip, aquí se escribe.",
+  },
+  "keyboard-footer": {
+    importPath: 'import { KeyboardFooter } from "~/vaho/overlays"',
+    sourcePath: "apps/mobile/src/vaho/overlays/KeyboardFooter.tsx",
+    status: "beta",
+    demo: true,
+    notes: "Sigue al teclado cuadro a cuadro. Hoy con `useAnimatedKeyboard` (funciona en Expo Go); al pasar a development build se cambia por react-native-keyboard-controller sin tocar pantallas.",
+  },
   spinner: {
     importPath: 'import { Spinner } from "~/vaho/primitives"',
     sourcePath: "apps/mobile/src/vaho/primitives/Spinner.tsx",

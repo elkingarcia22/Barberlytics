@@ -1,12 +1,12 @@
 import * as React from "react";
-import { View } from "react-native";
+import { TextInput, View } from "react-native";
 
-import { Menu, useActionSheet, confirm } from "~/vaho/overlays";
+import { KeyboardFooter, Menu, useActionSheet, confirm } from "~/vaho/overlays";
 import { Button, Spinner } from "~/vaho/primitives";
 import { Heading, Text } from "~/vaho/typography";
 import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
 import { Accordion, Avatar, Badge, Card, Chip, Collapsible, IconTile, ProgressRing, SectionHeader, Separator, StatusBadge, Tag, type BadgeVariant } from "~/vaho/data-display";
-import { ThemaTabs } from "~/vaho/navigation";
+import { ModuleScreen, ThemaTabs } from "~/vaho/navigation";
 import { SegmentedControl } from "~/vaho/selection";
 import { Alert, EmptyState, Progress, Skeleton, SkeletonRow, toast } from "~/vaho/feedback";
 
@@ -410,7 +410,74 @@ function MenuDemo() {
   );
 }
 
-export const DEMOS: Readonly<Record<string, { title: string; Demo: () => React.ReactElement }>> = {
+/** `fullScreen`: la demo es una pantalla entera (con su propio scroll y su cabecera). */
+const CLIENTS = [
+  { name: "Andrés Gómez", detail: "Vino hace 18 días · Corte y barba", status: "positive" as const, label: "Al día" },
+  { name: "Hernán Moreno", detail: "Vino hace 41 días · Corte", status: "warning" as const, label: "Toca volver" },
+  { name: "Juan Pablo Ríos", detail: "Vino hace 63 días · Barba", status: "negative" as const, label: "En riesgo" },
+];
+
+function ModuleScreenDemo() {
+  const [tab, setTab] = React.useState("lista");
+  return (
+    <ModuleScreen
+      title="Clientes"
+      description="Quién viene, quién falta y a quién llamar."
+      primaryAction={{ label: "Nuevo", onPress: () => toast("Nuevo cliente") }}
+      menu={{ items: [{ id: "exportar", label: "Exportar" }, { id: "importar", label: "Importar" }], onSelect: (id) => toast(id) }}
+      tabs={[{ id: "lista", label: "Lista", count: 248 }, { id: "seguimiento", label: "Seguimiento", count: 11 }, { id: "retencion", label: "Retención" }]}
+      tab={tab}
+      onTabChange={setTab}
+    >
+      <View className="gap-3">
+        {CLIENTS.map((client) => (
+          <Card key={client.name} onPress={() => toast(client.name)} accessibilityLabel={`${client.name}, ${client.label}`}>
+            <View className="flex-row items-center gap-3">
+              <Avatar name={client.name} />
+              <View className="flex-1 gap-0.5">
+                <Text weight="semibold">{client.name}</Text>
+                <Text variant="caption">{client.detail}</Text>
+              </View>
+              <Badge variant={client.status}>{client.label}</Badge>
+            </View>
+          </Card>
+        ))}
+      </View>
+    </ModuleScreen>
+  );
+}
+
+function ForbiddenDemo() {
+  return <ModuleScreen title="Nómina" forbidden="La nómina la ven el dueño y quien administra. Pídele acceso a tu dueño." />;
+}
+
+function KeyboardFooterDemo() {
+  const [phone, setPhone] = React.useState("");
+  return (
+    <View className="flex-1 bg-background">
+      <View className="flex-1 gap-2 p-4">
+        <Text weight="semibold">Celular del cliente</Text>
+        <TextInput
+          value={phone}
+          onChangeText={setPhone}
+          keyboardType="phone-pad"
+          autoComplete="tel-national"
+          placeholder="300 123 4567"
+          accessibilityLabel="Celular del cliente"
+          className="h-12 rounded-lg border border-border bg-card px-3 text-[17px] text-text-primary"
+        />
+        <Text variant="muted">Toca el campo: el pie sube con el teclado y «Guardar» queda a mano.</Text>
+      </View>
+      <KeyboardFooter>
+        <Button fullWidth onPress={() => toast.success("Celular guardado")} disabled={phone.trim().length < 7}>
+          Guardar
+        </Button>
+      </KeyboardFooter>
+    </View>
+  );
+}
+
+export const DEMOS: Readonly<Record<string, { title: string; Demo: () => React.ReactElement; fullScreen?: boolean }>> = {
   button: { title: "Button", Demo: ButtonDemo },
   text: { title: "Text", Demo: TextDemo },
   heading: { title: "Heading", Demo: HeadingDemo },
@@ -437,4 +504,7 @@ export const DEMOS: Readonly<Record<string, { title: string; Demo: () => React.R
   "thema-tabs": { title: "ThemaTabs", Demo: ThemaTabsDemo },
   tabs: { title: "Tabs", Demo: ThemaTabsDemo },
   "dropdown-menu": { title: "Menú", Demo: MenuDemo },
+  "module-shell": { title: "Clientes", Demo: ModuleScreenDemo, fullScreen: true },
+  "page-header": { title: "Nómina", Demo: ForbiddenDemo, fullScreen: true },
+  "keyboard-footer": { title: "Pie con teclado", Demo: KeyboardFooterDemo, fullScreen: true },
 };

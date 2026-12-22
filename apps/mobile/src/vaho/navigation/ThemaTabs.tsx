@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ScrollView, View } from "react-native";
+import { ScrollView, View, useWindowDimensions } from "react-native";
 
 import { haptic } from "~/vaho/haptics/haptics";
 import { VahoPressable } from "~/vaho/primitives";
@@ -10,8 +10,8 @@ import { cn } from "~/vaho/utils";
 /**
  * ThemaTabs en el teléfono (ola A): la misma API que la web, otra forma.
  * - Hasta cinco pestañas: el control segmentado del sistema.
- * - Más de cinco, o más de tres con letra grande: pestañas que se deslizan con raya abajo (Material
- *   y Apple hacen lo mismo cuando no caben).
+ * - Más de cinco, más de tres con letra grande, o nombres que no caben en su segmento: pestañas
+ *   que se deslizan con raya abajo (Material y Apple hacen lo mismo cuando no caben).
  * `badge` pasa a un punto junto al nombre; `fitContent` y `scrollable` se deciden solos.
  */
 export interface MobileTabItem {
@@ -32,14 +32,30 @@ export interface ThemaTabsProps {
 }
 
 const MAX_SEGMENTS_LARGE_TEXT = 3;
+/**
+ * Cuántos caracteres de 15 pt caben en la fila de un teléfono de 390 pt, entre todos los segmentos.
+ * Si un nombre (con su número) no cabe en su parte, el segmentado lo cortaría: va la tira deslizable.
+ */
+const SEGMENTED_CHAR_BUDGET = 34;
+
+function segmentLength(tab: MobileTabItem): number {
+  return tab.label.length + (tab.count === undefined ? 0 : String(tab.count).length + 1);
+}
+
+function fitsSegmented(tabs: readonly MobileTabItem[], fontScale: number, screenWidth: number): boolean {
+  const budget = (SEGMENTED_CHAR_BUDGET * (screenWidth / 390)) / Math.max(1, fontScale);
+  const perSegment = budget / tabs.length;
+  return tabs.every((tab) => segmentLength(tab) <= perSegment);
+}
 
 export function ThemaTabs({ tabs, activeTabId, onTabChange, hideEmpty = false, accessibilityLabel, className }: ThemaTabsProps) {
   const fontScale = useFontScale();
+  const { width } = useWindowDimensions();
   const visible = hideEmpty ? tabs.filter((tab) => tab.count !== 0) : tabs;
   if (visible.length < 2) return null;
   const limit = fontScale >= LARGE_TEXT_SCALE ? MAX_SEGMENTS_LARGE_TEXT : MAX_SEGMENTS;
   const hasDots = visible.some((tab) => (tab.badge ?? 0) > 0);
-  if (visible.length <= limit && !hasDots) {
+  if (visible.length <= limit && !hasDots && fitsSegmented(visible, fontScale, width)) {
     return (
       <View className={className}>
         <SegmentedControl

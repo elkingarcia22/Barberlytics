@@ -84,3 +84,13 @@ abierto con un valor por defecto**. Todo se puede cambiar; nada de esto ha llega
 | Al abrir el cajón en pantalla chica, el foco va a la hoja y no al primer campo | Si no, el teclado sube de golpe y tapa la hoja | El modal sí enfoca su campo: es para escribir un dato rápido |
 | **No** se convierten en hoja `DropdownMenuContent` ni `PopoverContent` (la investigación lo proponía) | Hay unas 40 piezas encima, con buscadores que escriben mientras la lista está abierta: una hoja taparía el campo | Pasarlo pieza por pieza en la ola G (los menús de fila y el «⋯» de la barra primero) |
 | Con dedo, cada opción de menú o lista mide al menos 44 px de alto | Se tocan bien sin cambiar cómo se abren | — |
+
+## Ola A · pantallas de módulo y teclado (21 dic 2026)
+
+| Decisión | Por qué | Revisar |
+| --- | --- | --- |
+| `KeyboardFooter` con `useAnimatedKeyboard` de Reanimated, no con react-native-keyboard-controller | Funciona en Expo Go; keyboard-controller pide *development build*. Está encerrado en una pieza: cambiarlo no toca pantallas | Al pasar a development build (recomendado antes de las pantallas reales) |
+| `ModuleScreen` sirve para module-shell y page-header | En el teléfono son lo mismo: título en la cabecera, descripción y pestañas debajo | — |
+| La acción principal de la cabecera es un botón de texto («Nuevo»); el resto va al «⋯» | Apple y Material: una acción visible arriba y las demás en un menú | — |
+| ThemaTabs pasa a la tira deslizable si un nombre no cabe en su segmento | El segmentado del sistema corta el texto («Seguimi…») | Medir en un iPhone SE |
+| Sin permiso: estado vacío con el motivo y sin acciones en la cabecera | Igual que `forbidden` en la web | — |

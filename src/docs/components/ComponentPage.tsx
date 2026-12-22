@@ -127,12 +127,13 @@ function compareAspects(entry: DocEntry): PlatformAspect[] {
   const playgroundRender = entry.playground?.render ?? (() => null);
   const playgroundControls = entry.playground?.controls ?? {};
   const fromPlayground: PlatformAspect[] = entry.playground
-    ? [{ id: "pruebalo", label: "La pieza", measure: true, web: { node: <LivePiece render={() => playgroundRender(defaultValues(playgroundControls) as never)} />, note: webNote() }, app: { node: <LivePiece render={() => playgroundRender(defaultValues(playgroundControls) as never)} />, note: appNote } }]
+    ? [{ id: "pruebalo", label: "La pieza", measure: true, wide: entry.playground.layout === "stretch", web: { node: <LivePiece render={() => playgroundRender(defaultValues(playgroundControls) as never)} />, note: webNote() }, app: { node: <LivePiece render={() => playgroundRender(defaultValues(playgroundControls) as never)} />, note: appNote } }]
     : [];
   const fromExamples = entry.examples.slice(0, COMPARE_EXAMPLES - fromPlayground.length).map((example) => ({
     id: example.id,
     label: example.title,
     measure: true,
+    wide: example.layout === "stretch",
     web: { node: <LivePiece render={example.render} />, note: webNote(example.description) },
     app: { node: <LivePiece render={example.render} />, note: appNote },
   }));
@@ -188,7 +189,7 @@ function useEntryGroups(entry: DocEntry): DosGroup[] {
         {
           ...diffSectionFor(view),
           content: (
-            <div className="space-y-5">
+            <div className="space-y-4">
               <PlatformCompare aspects={compareAspects(entry)} />
               <PlatformDiff id={entry.id} webImport={entry.importPath} />
             </div>

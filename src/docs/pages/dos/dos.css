@@ -480,6 +480,10 @@
 .vaho-movil [data-slot="button"][data-size="icon-lg"] {
   @apply size-[52px] rounded-xl;
 }
+/* Bajo el dedo se encoge un poco, como en la app. */
+.vaho-movil [data-slot="button"]:active:not(:disabled) {
+  transform: scale(0.97);
+}
 /* En el teléfono no hay «encima»: el botón no cambia al pasar el puntero. */
 .vaho-movil [data-slot="button"][data-variant="default"]:hover {
   @apply bg-primary;

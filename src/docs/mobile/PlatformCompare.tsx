@@ -4,9 +4,10 @@ import { FitToBox } from "../components/FitToBox";
 import { MOBILE_LOOK_CLASS, usePlatformView } from "./platformViewState";
 
 /**
- * La misma pieza en la web y en la app, una al lado de la otra, con lo que cambia escrito dentro de
- * cada lado. Las pastillas de arriba eligen qué comparar. Cada lado se encoge entero (FitToBox) si no
- * cabe. La columna de la app pinta el mismo JSX con las medidas de la app (`MOBILE_LOOK_CLASS`). Va
+ * La misma pieza en la web y en la app, viva en los dos lados: se toca, se escribe y se abre en cada uno
+ * por su cuenta. Las pastillas de arriba eligen qué comparar. Van lado a lado; si la pieza es ancha
+ * (`wide`) o habría que encogerla demasiado, una encima de la otra a todo el ancho. Lo muy alto se desplaza
+ * dentro de su lado. La de la app pinta el mismo JSX con las medidas de la app (`MOBILE_LOOK_CLASS`). Va
  * primero la plataforma que se está viendo.
  */
 export interface PlatformAspect {
@@ -16,6 +17,26 @@ export interface PlatformAspect {
   app: { node: React.ReactNode; note: string };
   /** Mide en vivo el alto de la pieza en cada lado y lo pone en la etiqueta. */
   measure?: boolean;
+  /** Una tabla, un tablero, una gráfica: siempre una encima de la otra. */
+  wide?: boolean;
+}
+
+/** Por debajo de esta escala la pieza deja de leerse a media columna: se apilan. */
+const MIN_SIDE_SCALE = 0.85;
+
+/**
+ * El mismo JSX está dos veces (y otra más arriba, en «Pruébalo»), así que sus `id` se repiten y una etiqueta
+ * activaría el campo de la primera copia. Aquí la etiqueta va al campo de su propio lado.
+ */
+function keepLabelInside(event: React.MouseEvent<HTMLDivElement>) {
+  const label = (event.target as Element).closest<HTMLLabelElement>("label[for]");
+  if (!label || !event.currentTarget.contains(label)) return;
+  const own = Array.from(event.currentTarget.querySelectorAll<HTMLElement>("[id]")).find((node) => node.id === label.htmlFor);
+  if (!own || own === label.control || own.contains(event.target as Element)) return;
+  event.preventDefault();
+  own.focus();
+  // Fuera del evento en curso: React no atiende el cambio de un campo controlado a mitad de otro clic.
+  window.setTimeout(() => own.click());
 }
 
 /** Lo que se mide: el primer control que la app agranda. */
@@ -40,23 +61,34 @@ type Side = "web" | "app";
 
 const SIDE_LABEL: Readonly<Record<Side, string>> = { web: "Web", app: "App · iOS y Android" };
 
-function Pane({ side, aspect, first }: { side: Side; aspect: PlatformAspect; first: boolean }) {
+interface PaneProps {
+  side: Side;
+  aspect: PlatformAspect;
+  first: boolean;
+  stacked: boolean;
+  onScale: (scale: number) => void;
+}
+
+function Pane({ side, aspect, first, stacked, onScale }: PaneProps) {
   const content = aspect[side];
   const box = React.useRef<HTMLDivElement>(null);
   const height = useMeasuredHeight(box, Boolean(aspect.measure), `${aspect.id}-${side}`);
   return (
-    <div className={cn("relative flex h-full min-w-0 flex-col bg-[radial-gradient(hsl(var(--border))_1px,transparent_1px)] [background-size:16px_16px]", first ? "bg-card/40" : "bg-muted/60")}>
+    <section
+      aria-label={SIDE_LABEL[side]}
+      className={cn("flex h-full min-w-0 flex-col bg-[radial-gradient(hsl(var(--border))_1px,transparent_1px)] [background-size:16px_16px]", first ? "bg-card/40" : "bg-muted/60")}
+    >
       <span className={cn("m-4 mb-0 w-fit rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide", first ? "bg-primary/15 text-primary" : "bg-surface-subtle text-text-muted")}>
         {SIDE_LABEL[side]}
         {height !== null && <span className="ml-2 font-mono normal-case tracking-normal">· alto {height} {side === "app" ? "pt" : "px"}</span>}
       </span>
-      <div ref={box} inert className={cn("flex flex-1 items-center justify-center px-5 py-6", side === "app" && MOBILE_LOOK_CLASS)}>
-        <FitToBox>
-          <div key={aspect.id} className="dos-rise flex flex-wrap items-center justify-center gap-2">{content.node}</div>
+      <div ref={box} onClickCapture={keepLabelInside} className={cn("flex flex-1 justify-center overflow-y-auto px-5 py-6 [align-items:safe_center]", stacked ? "max-h-[22rem]" : "max-h-[28rem]", side === "app" && MOBILE_LOOK_CLASS)}>
+        <FitToBox key={aspect.id} onScale={onScale}>
+          <div className={cn("dos-rise flex min-w-0 flex-wrap items-center justify-center gap-2", aspect.wide && "w-full")}>{content.node}</div>
         </FitToBox>
       </div>
-      <p key={aspect.id} className="dos-rise mx-4 mb-4 text-sm text-text-secondary">{content.note}</p>
-    </div>
+      <p className="mx-4 mb-4 text-sm text-text-secondary">{content.note}</p>
+    </section>
   );
 }
 
@@ -64,8 +96,31 @@ export function PlatformCompare({ aspects }: { aspects: readonly PlatformAspect[
   const { view } = usePlatformView();
   const sides: readonly [Side, Side] = view === "movil" ? ["app", "web"] : ["web", "app"];
   const [index, setIndex] = React.useState(0);
+  // Los aspectos que no cupieron lado a lado. Se quedan apilados (si volvieran, bailarían) hasta
+  // que cambia el ancho de la ventana.
+  const [tooWide, setTooWide] = React.useState<ReadonlySet<string>>(() => new Set());
+  React.useEffect(() => {
+    const retry = () => setTooWide((prev) => (prev.size ? new Set() : prev));
+    window.addEventListener("resize", retry);
+    return () => window.removeEventListener("resize", retry);
+  }, []);
+  // Con la pieza ya en uso no se reacomoda nada bajo la mano.
+  const inUse = React.useRef(false);
   const aspect = aspects[index] ?? aspects[0];
   if (!aspect) return null;
+
+  const stacked = Boolean(aspect.wide) || tooWide.has(aspect.id);
+  const onScale = (scale: number) => {
+    if (stacked || inUse.current || scale >= MIN_SIDE_SCALE) return;
+    setTooWide((prev) => (prev.has(aspect.id) ? prev : new Set([...prev, aspect.id])));
+  };
+  const markInUse = () => {
+    inUse.current = true;
+  };
+  const choose = (next: number) => {
+    inUse.current = false;
+    setIndex(next);
+  };
 
   return (
     <div className="flex flex-col gap-4">
@@ -76,7 +131,7 @@ export function PlatformCompare({ aspects }: { aspects: readonly PlatformAspect[
             type="button"
             role="radio"
             aria-checked={i === index}
-            onClick={() => setIndex(i)}
+            onClick={() => choose(i)}
             className={cn(
               "rounded-full border px-3.5 py-1.5 text-sm transition-all",
               i === index ? "border-primary/60 bg-primary/10 font-semibold text-text-primary" : "border-border/60 text-text-secondary hover:bg-muted"
@@ -86,11 +141,16 @@ export function PlatformCompare({ aspects }: { aspects: readonly PlatformAspect[
           </button>
         ))}
       </div>
-      {/* Mitad y mitad, con una línea quieta en medio; en pantalla chica, uno encima del otro. */}
-      <div className="grid min-h-[20rem] overflow-hidden rounded-[1.75rem] border border-border/60 md:grid-cols-2">
-        <Pane side={sides[0]} aspect={aspect} first />
-        <div className="border-t border-border/60 md:border-l md:border-t-0">
-          <Pane side={sides[1]} aspect={aspect} first={false} />
+      {/* Mitad y mitad; una encima de la otra si la pieza es ancha o la pantalla es chica. */}
+      <div
+        data-layout={stacked ? "stacked" : "side"}
+        onPointerDownCapture={markInUse}
+        onKeyDownCapture={markInUse}
+        className={cn("grid overflow-hidden rounded-[1.75rem] border border-border/60", !stacked && "md:grid-cols-2")}
+      >
+        <Pane side={sides[0]} aspect={aspect} first stacked={stacked} onScale={onScale} />
+        <div className={cn("min-w-0 border-t border-border/60", !stacked && "md:border-l md:border-t-0")}>
+          <Pane side={sides[1]} aspect={aspect} first={false} stacked={stacked} onScale={onScale} />
         </div>
       </div>
     </div>

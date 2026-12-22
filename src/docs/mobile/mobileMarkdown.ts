@@ -1,5 +1,5 @@
 import { baseDiffTexts } from "./diffRows";
-import { PIECE_DIFFS, PIECE_REFERENCES } from "./diffs";
+import { PIECE_DIFFS } from "./diffs";
 import { mobileInfo } from "./mobilePlatform";
 import { nativeAiBrief } from "./nativeImplementations";
 
@@ -31,9 +31,6 @@ export function mobileMarkdown(id: string, name: string, webImport: string): str
     "| --- | --- | --- |",
     ...rows.filter((row) => row.label !== "Import").map((row) => `| ${cell(row.label)} | ${cell(row.web)} | ${cell(row.app)} |`),
     "",
-    ...((PIECE_REFERENCES[id] ?? []).length
-      ? ["## Cómo lo resuelven otros", "", ...(PIECE_REFERENCES[id] ?? []).map((ref) => `- [${ref.system}](${ref.url}): ${ref.how}`), "", `Investigación: \`docs/movil/piezas/${id}.md\``, ""]
-      : []),
     "## Para la IA",
     "",
     nativeAiOrPending(id, name) ?? "",

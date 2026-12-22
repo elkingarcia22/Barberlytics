@@ -1,16 +1,16 @@
 import * as React from "react";
 
 import { SegmentedControl } from "@/components/selection";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { cn } from "@/lib/utils";
 
 import { ImportCard } from "../components/EntryVisuals";
 import type { DocEntry } from "../registry";
-import { mobileInfo, type MobileInfo } from "./mobilePlatform";
-import { baseDiffTexts } from "./diffRows";
-import { PIECE_DIFFS, PIECE_REFERENCES } from "./diffs";
+import { diffGroups } from "./diffGroups";
+import type { DiffText } from "./diffRows";
 import { NATIVE_IMPLEMENTATIONS } from "./nativeImplementations";
 import { setDocsPlatform, useDocsPlatform } from "./platformPreference";
-import { MOBILE_LOOK_CLASS, PlatformViewContext, usePlatformView, type PlatformView } from "./platformViewState";
+import { PlatformViewContext, usePlatformView, type PlatformView } from "./platformViewState";
 
 /**
  * Web y móvil en la misma ficha, con el mismo diseño: el selector va debajo del encabezado y, con
@@ -62,99 +62,61 @@ export function PlatformImport({ entry }: { entry: DocEntry }) {
   return <ImportCard entry={entry} />;
 }
 
-/**
- * Una fila de la comparación: lo mismo en la web y en la app. Puede ser texto o la pieza misma: la
- * columna de la app la pinta con las medidas de la app (`MOBILE_LOOK_CLASS`), así el mismo JSX se ve
- * como en cada una y salta a la vista lo que cambió.
- */
-export interface DiffRow {
-  label: string;
-  web: React.ReactNode;
-  app: React.ReactNode;
-  /** Pieza viva en las dos columnas: más aire y centrada. */
-  visual?: boolean;
-}
-
 /** `código` entre comillas invertidas, como código. */
 function withCode(text: string): React.ReactNode {
-  return text.split(/`([^`]+)`/).map((part, i) => (i % 2 ? <code key={i} className="font-mono text-xs">{part}</code> : part));
+  return text.split(/`([^`]+)`/).map((part, i) => (i % 2 ? <code key={i} className="break-words font-mono text-xs">{part}</code> : part));
 }
 
-const asCode = (text: string) => <code className="font-mono text-xs">{text}</code>;
+const SIDE_TITLE = { web: "Web", app: "App (iOS y Android)" } as const;
 
-function baseRows(info: MobileInfo, webImport: string, withChange: boolean): DiffRow[] {
-  return baseDiffTexts(info, webImport, withChange).map((row) => ({
-    label: row.label,
-    web: row.code?.web ? asCode(row.web) : withCode(row.web),
-    app: row.code?.app ? asCode(row.app) : withCode(row.app),
-  }));
-}
-
-/**
- * «Diferencias con la web» (vista Móvil) o «con la app» (vista Web): las dos, lado a lado y fila por
- * fila. La columna de la vista en la que se está va primero.
- */
-export function PlatformDiff({ id, webImport, rows = [] }: { id: string; webImport: string; rows?: readonly DiffRow[] }) {
-  const { view } = usePlatformView();
-  const info = mobileInfo(id);
-  if (!info) return null;
-  // Lo propio de la pieza (`diffs/`) va delante; con filas propias, «En qué cambia» ya está contado en ellas.
-  const own: DiffRow[] = rows.length ? [...rows] : (PIECE_DIFFS[id] ?? []).map((row) => ({ label: row.label, web: withCode(row.web), app: withCode(row.app) }));
-  const all = [...own, ...baseRows(info, webImport, own.length === 0)];
-  const columns = view === "movil" ? (["app", "web"] as const) : (["web", "app"] as const);
-  const title = { web: "Web", app: "App (iOS y Android)" } as const;
-  const references = PIECE_REFERENCES[id] ?? [];
+/** Las filas de un grupo: el aspecto y las dos versiones. En pantalla chica el aspecto va encima. */
+function DiffTable({ rows, columns }: { rows: readonly DiffText[]; columns: readonly ("web" | "app")[] }) {
+  const grid = "grid grid-cols-2 gap-x-6 gap-y-1 md:grid-cols-[8rem_minmax(0,1fr)_minmax(0,1fr)]";
   return (
-    <div className="space-y-4">
-      <div className="overflow-hidden rounded-3xl border border-border/60 bg-card/60">
-        <div className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_minmax(0,1fr)] border-b border-border/60 bg-surface-subtle/60 text-xs font-semibold uppercase tracking-wide">
-          <span className="px-4 py-3 text-text-muted" />
+    <div role="table" aria-label="Diferencias entre la web y la app">
+      <div role="row" className={cn(grid, "pb-2 text-xs font-semibold")}>
+        <span role="columnheader" className="hidden md:block"><span className="sr-only">Aspecto</span></span>
+        {columns.map((column, index) => (
+          <span key={column} role="columnheader" className={index === 0 ? "text-primary" : "text-text-muted"}>{SIDE_TITLE[column]}</span>
+        ))}
+      </div>
+      {rows.map((row) => (
+        <div key={row.label} role="row" className={cn(grid, "border-t border-border/40 py-2.5")}>
+          <span role="rowheader" className="col-span-2 text-xs font-semibold text-text-muted md:col-span-1 md:pt-0.5">{row.label}</span>
           {columns.map((column, index) => (
-            <span key={column} className={index === 0 ? "px-4 py-3 text-primary" : "px-4 py-3 text-text-muted"}>
-              {title[column]}
+            <span key={column} role="cell" className={cn("min-w-0 text-sm", index === 0 ? "text-text-primary" : "text-text-secondary")}>
+              {row.code?.[column] ? withCode(`\`${row[column]}\``) : withCode(row[column])}
             </span>
           ))}
         </div>
-        {all.map((row, i) => {
-          return (
-            <div key={row.label} className="dos-rise grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_minmax(0,1fr)] border-b border-border/40 last:border-b-0" style={{ "--i": i } as React.CSSProperties}>
-              <span className="px-4 py-3 text-xs font-semibold text-text-muted">{row.label}</span>
-              {columns.map((column, index) => (
-                <span
-                  key={column}
-                  className={cn(
-                    "min-w-0 px-4 py-3 text-sm",
-                    index === 0 ? "text-text-primary" : "text-text-secondary",
-                    row.visual && "flex flex-col items-start justify-center gap-2 bg-[radial-gradient(hsl(var(--border))_1px,transparent_1px)] py-5 [background-size:14px_14px]",
-                    row.visual && column === "app" && MOBILE_LOOK_CLASS,
-                  )}
-                >
-                  {row[column]}
-                </span>
-              ))}
-            </div>
-          );
-        })}
-      </div>
-      {references.length > 0 && (
-        <div className="rounded-3xl border border-border/60 bg-card/40 p-5">
-          <p className="text-xs font-semibold uppercase tracking-wide text-text-muted">Cómo lo resuelven otros</p>
-          <ul className="mt-3 grid gap-3 md:grid-cols-2">
-            {references.map((ref) => (
-              <li key={ref.system + ref.url} className="text-sm text-text-secondary">
-                <a href={ref.url} target="_blank" rel="noreferrer" className="font-semibold text-text-primary underline-offset-4 hover:underline">
-                  {ref.system}
-                </a>{" "}
-                {withCode(ref.how)}
-              </li>
-            ))}
-          </ul>
-          <p className="mt-3 text-xs text-text-muted">
-            La investigación completa: <code className="font-mono">docs/movil/piezas/{id}.md</code>
-          </p>
-        </div>
-      )}
+      ))}
     </div>
   );
 }
 
+/**
+ * El detalle escrito de «Diferencias», plegado por grupos: el comparador de arriba ya enseña lo que cambia,
+ * y aquí se abre solo lo que se necesita. La columna de la vista en la que se está va primero. La
+ * investigación de cada pieza no va en la ficha: es la guía para construirla (`docs/movil/piezas/`).
+ */
+export function PlatformDiff({ id, webImport }: { id: string; webImport: string }) {
+  const { view } = usePlatformView();
+  const groups = diffGroups(id, webImport);
+  if (!groups.length) return null;
+  const columns = view === "movil" ? (["app", "web"] as const) : (["web", "app"] as const);
+  return (
+    <Accordion type="multiple" className="overflow-hidden rounded-3xl border border-border/60 bg-card/60">
+      {groups.map((group) => (
+        <AccordionItem key={group.id} value={group.id} className="px-4">
+          <AccordionTrigger className="min-w-0 items-center gap-3 py-3 font-sans">
+            <span className="shrink-0">{group.title}</span>
+            <span className="min-w-0 truncate text-xs font-normal text-text-muted">{group.rows.map((row) => row.label).join(" · ")}</span>
+          </AccordionTrigger>
+          <AccordionContent>
+            <DiffTable rows={group.rows} columns={columns} />
+          </AccordionContent>
+        </AccordionItem>
+      ))}
+    </Accordion>
+  );
+}

@@ -42,6 +42,12 @@ No te fíes de lo que recuerdas de Expo: lee la versión de `expo` en `package.j
 versión (`https://docs.expo.dev/versions/v<major>.0.0/`) o https://docs.expo.dev/llms.txt. Expo UI y
 Native Tabs cambiaron de import entre SDK 54 y 58. Ante la duda, mira los tipos en `node_modules`.
 
+## Antes de construir una pieza
+
+Lee su investigación, `docs/movil/piezas/<id>.md`: cómo la resuelven Apple, Material y otros sistemas, qué se
+decidió para Vaho y qué quedó en duda. No sale en la ficha de la doc; es la guía de este paso. El orden
+completo está en la skill `construir-pieza-movil` (`.claude/skills/construir-pieza-movil/SKILL.md`).
+
 ## Reglas
 
 - Rutas en `src/app/` (Expo Router); lo demás fuera de `src/app/`.

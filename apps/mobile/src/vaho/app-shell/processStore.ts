@@ -4,8 +4,8 @@ import type { IconName } from "@/icons/iconTypes";
 
 /**
  * Los procesos en curso: la misma tienda que la web (`app-shell/processStore.ts`), con los mismos nombres y
- * las mismas reglas. Va aparte porque la de la web lleva su propio React dentro; `processStore.test.ts`
- * vigila que las dos se comporten igual.
+ * las mismas reglas. Va aparte porque la de la web lleva React dentro y vive en una carpeta protegida. Ninguna
+ * prueba compara las dos: un cambio en una se lleva a mano a la otra.
  */
 export interface ShellProcess {
   id: string;

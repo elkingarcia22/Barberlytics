@@ -14,7 +14,7 @@ import { CHECK_CODE } from "./trabajo/flowCode";
 
 /**
  * «Flujo de trabajo»: cómo se suma una pantalla nueva, del archivo al enlace. No usa el molde de
- * las fichas: es un recorrido de arriba abajo. La portada es la pantalla como una pila de capas;
+ * las fichas: es un recorrido de arriba abajo. La portada es la pantalla como capas hacia el frente;
  * debajo, los tres comandos como luces, el camino a main como una vía y la revisión en tres tamaños.
  * El ejemplo arma «Recordatorios» (los avisos por SMS y correo antes de la cita).
  */

@@ -5,14 +5,15 @@ import { ThemaIcon } from "@/icons";
 import { cn } from "@/lib/utils";
 import { CodeBlock } from "../../../components/CodeBlock";
 import { GuideTitle } from "./GuidePart";
-import { GuideStack, type StackLayer } from "./GuideStack";
+import { GuideDeck } from "./GuideDeck";
+import type { StackLayer } from "./GuideStack";
 import { useAutoStep } from "./useAutoStep";
 import { CHECK_CODE, DATA_CODE, NAV_CODE, PAGE_CODE, ROUTE_CODE } from "./flowCode";
 
 /**
- * La portada de «Flujo de trabajo»: una pantalla nueva como una pila de capas, de los datos (abajo)
- * al enlace (arriba). Las capas se recorren solas; tocar una la levanta y enseña su código. «Armar»
- * junta la pila y arriba queda la pantalla terminada.
+ * La portada de «Flujo de trabajo»: una pantalla nueva como capas que vienen hacia el frente, de los
+ * datos (al fondo) al enlace (delante). Se recorren solas; tocar una la destaca y enseña su código.
+ * «Armar» las junta y delante queda la pantalla terminada.
  */
 
 interface FlowStep extends StackLayer {
@@ -29,7 +30,7 @@ const STEPS: readonly FlowStep[] = [
   { id: "enlace", icon: "globe", title: "El enlace", where: "main → localhost:5195", text: "A main y arriba. Hasta que no hay enlace, no está listo." },
 ];
 
-/** La pantalla terminada, en la lámina de arriba. */
+/** La pantalla terminada, en la lámina de delante. */
 function Result() {
   return (
     <span className="flex w-full flex-col gap-2">
@@ -62,7 +63,7 @@ export function FlowHero({ actions }: { actions: React.ReactNode }) {
     <header className="space-y-6">
       <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <div className="min-w-0 space-y-6">
-          <GuideTitle eyebrow="Empezar · una pantalla nueva" first="Del archivo" second="al enlace." lead="Seis capas, de abajo arriba. Cada una toca un solo lugar." />
+          <GuideTitle eyebrow="Empezar · una pantalla nueva" first="Del archivo" second="al enlace." lead="Seis capas, del fondo hacia el frente. Cada una toca un solo lugar." />
           <ol className="grid gap-1" onPointerLeave={resume}>
             {STEPS.map((item, i) => (
               <li key={item.id}>
@@ -87,7 +88,7 @@ export function FlowHero({ actions }: { actions: React.ReactNode }) {
           <div className="flex flex-wrap items-center gap-2">{actions}</div>
         </div>
         <div className="space-y-3">
-          <GuideStack layers={STEPS} active={assembled ? null : active} onActive={choose} assembled={assembled} result={<Result />} />
+          <GuideDeck layers={STEPS} active={assembled ? null : active} onActive={choose} assembled={assembled} result={<Result />} />
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p key={assembled ? "armada" : step.id} className="min-w-0 flex-1 text-sm text-text-secondary">
               {assembled ? "Las seis capas juntas: la pantalla en main, con su enlace." : step.text}

@@ -208,7 +208,10 @@ Ninguna frena el trabajo de hoy: cada una tiene una opción por defecto en su in
   tipo y la fila apilada.
 - **«Código › Importar» es la misma tarjeta de la web**: con Móvil solo cambia el import y el archivo.
 - **«Diferencias con la web» (o «con la app», según la vista), en Uso detrás de «Estados»**: arriba, el
-  comparador (`src/docs/mobile/PlatformCompare.tsx`, la línea de «Haz y evita»): la misma pieza a los dos
-  lados, la nota dentro de cada uno, una pastilla por aspecto y la línea se arrastra para repartir el
-  ancho. Debajo, el listado en texto (`PlatformDiff`). Las fichas sin aspectos propios solo traen el listado.
+  comparador (`src/docs/mobile/PlatformCompare.tsx`): pastillas para elegir qué comparar y la misma pieza
+  viva en dos mitades fijas, separadas por una línea quieta (la línea que se arrastraba se probó y se
+  quitó: no tenía sentido moverla). Cada lado lleva su nota dentro y el alto medido en vivo. Las fichas
+  genéricas comparan su «Pruébalo» y sus primeros ejemplos; Botón trae aspectos propios. Debajo, el
+  listado en texto (`PlatformDiff`). `.vaho-movil` en `dos.css` da las medidas de la app a botón, campos,
+  select, interruptor (51 × 31), casilla, radio y toggle.
 - **«Copiar import» y «Copiar para IA»** son el mismo botón con menú (`CopyMenu`): Web o Móvil (app).

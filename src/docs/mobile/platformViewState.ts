@@ -22,6 +22,6 @@ export const MOBILE_LOOK_CLASS = "vaho-movil";
 /** La sección de «Uso» que compara las dos: se titula «con» la otra. */
 export function diffSectionFor(view: PlatformView): { id: string; title: string; lead: string } {
   return view === "movil"
-    ? { id: "diferencias", title: "Diferencias con la web", lead: "La misma pieza en la app y en la web, una al lado de la otra. Elige qué comparar y arrastra la línea para darle más sitio a un lado." }
-    : { id: "diferencias", title: "Diferencias con la app", lead: "La misma pieza en la web y en la app de iOS y Android, una al lado de la otra. Elige qué comparar y arrastra la línea para darle más sitio a un lado." };
+    ? { id: "diferencias", title: "Diferencias con la web", lead: "La misma pieza en la app y en la web, una al lado de la otra. Elige arriba qué comparar." }
+    : { id: "diferencias", title: "Diferencias con la app", lead: "La misma pieza en la web y en la app de iOS y Android, una al lado de la otra. Elige arriba qué comparar." };
 }

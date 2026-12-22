@@ -23,6 +23,7 @@ import { LivePreview } from "../pages/dos/LivePreview";
 import { routeToHash } from "../router";
 import { SHOWCASE_COMPONENT_IDS, SHOWCASE_GROUP_LABEL, useShowcaseMode } from "../showcase";
 import { mobileInfo } from "../mobile/mobilePlatform";
+import { PlatformCompare, type PlatformAspect } from "../mobile/PlatformCompare";
 import { PlatformDiff, PlatformImport, PlatformViewBar, PlatformViewProvider } from "../mobile/PlatformView";
 import { diffSectionFor, MOBILE_LOOK_CLASS, usePlatformView } from "../mobile/platformViewState";
 
@@ -115,6 +116,33 @@ const COVERED_IDS = {
   states: ["states", "estados"],
 } as const;
 
+/** Cada lado pinta su propia copia: un `render` con estado no se comparte entre los dos. */
+function LivePiece({ render }: { render: () => React.ReactNode }) {
+  return <>{render()}</>;
+}
+
+/** Cuántos ejemplos entran al comparador Web ↔ App: los primeros, que son los que más se usan. */
+const COMPARE_EXAMPLES = 4;
+
+/** La pieza misma a los dos lados: el «Pruébalo» y los primeros ejemplos, con lo que cambia en la app. */
+function compareAspects(entry: DocEntry): PlatformAspect[] {
+  const native = NATIVE_IMPLEMENTATIONS[entry.id];
+  const appNote = (native?.notes ?? "Con las medidas de la app: 44 de alto para el dedo y letra de 17.").replace(/`/g, "");
+  const playgroundRender = entry.playground?.render ?? (() => null);
+  const playgroundControls = entry.playground?.controls ?? {};
+  const fromPlayground: PlatformAspect[] = entry.playground
+    ? [{ id: "pruebalo", label: "La pieza", measure: true, web: { node: <LivePiece render={() => playgroundRender(defaultValues(playgroundControls) as never)} />, note: "Así llega a la web." }, app: { node: <LivePiece render={() => playgroundRender(defaultValues(playgroundControls) as never)} />, note: appNote } }]
+    : [];
+  const fromExamples = entry.examples.slice(0, COMPARE_EXAMPLES - fromPlayground.length).map((example) => ({
+    id: example.id,
+    label: example.title,
+    measure: true,
+    web: { node: <LivePiece render={example.render} />, note: example.description ?? "Así llega a la web." },
+    app: { node: <LivePiece render={example.render} />, note: appNote },
+  }));
+  return [...fromPlayground, ...fromExamples];
+}
+
 function useEntryGroups(entry: DocEntry): DosGroup[] {
   const tr = useLocalizer();
   const showcase = useShowcaseMode();
@@ -159,7 +187,19 @@ function useEntryGroups(entry: DocEntry): DosGroup[] {
   const info = showcase ? undefined : mobileInfo(entry.id);
   const looked = view === "movil" && info ? uso.map((section) => ({ ...section, content: <div className={MOBILE_LOOK_CLASS}>{section.content}</div> })) : uso;
   // «Diferencias con la web / con la app», detrás de «Estados» (o al final de «Uso» si no hay).
-  const diff = info ? [{ ...diffSectionFor(view), content: <PlatformDiff id={entry.id} webImport={entry.importPath} /> }] : [];
+  const diff = info
+    ? [
+        {
+          ...diffSectionFor(view),
+          content: (
+            <div className="space-y-5">
+              <PlatformCompare aspects={compareAspects(entry)} />
+              <PlatformDiff id={entry.id} webImport={entry.importPath} />
+            </div>
+          ),
+        },
+      ]
+    : [];
   const statesAt = looked.findIndex((section) => section.id === "estados");
   const usoForView = statesAt < 0 ? [...looked, ...diff] : [...looked.slice(0, statesAt + 1), ...diff, ...looked.slice(statesAt + 1)];
   if (usoForView.length) groups.push({ id: "uso", label: "Uso", sections: usoForView });

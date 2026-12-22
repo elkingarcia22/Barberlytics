@@ -207,24 +207,6 @@
   box-shadow: 0 0 0 3px hsl(var(--ring));
 }
 
-/* Web ↔ App: los dos lados a la vez; la línea reparte el ancho y es del color de la marca. */
-.dos-compare-platform {
-  transition: grid-template-columns 500ms cubic-bezier(0.65, 0, 0.35, 1);
-}
-
-.dos-compare-platform .dos-compare-line::before,
-.dos-compare-platform .dos-compare-handle {
-  background: hsl(var(--primary));
-}
-
-.dos-compare-platform .dos-compare-handle {
-  color: hsl(var(--primary-foreground));
-}
-
-.dos-compare-platform[data-dragging] {
-  transition: none;
-}
-
 /* Mientras se arrastra, la cortina sigue al dedo sin retraso. */
 .dos-compare[data-dragging] :is(.dos-compare-good, .dos-compare-line) {
   transition: none;
@@ -501,4 +483,64 @@
 /* En el teléfono no hay «encima»: el botón no cambia al pasar el puntero. */
 .vaho-movil [data-slot="button"][data-variant="default"]:hover {
   @apply bg-primary;
+}
+
+/* Campos y selección con las medidas de la app (apps/mobile/src/vaho/forms y selection): 44 de alto,
+   esquinas de 12, letra de 17 (por debajo de 16 iOS acerca la pantalla al escribir). */
+.vaho-movil input[data-slot]:not([type="checkbox"]):not([type="radio"]),
+.vaho-movil [data-slot="select-trigger"][data-slot],
+.vaho-movil [data-slot="input-group"][data-slot] {
+  min-height: 2.75rem;
+  height: auto;
+  border-radius: 0.75rem;
+  font-size: 17px;
+}
+.vaho-movil input:not([type="checkbox"]):not([type="radio"]):not([data-slot]) {
+  min-height: 2.75rem;
+  border-radius: 0.75rem;
+  font-size: 17px;
+}
+/* Dentro del grupo, el alto lo pone el grupo: el campo no suma el suyo. */
+.vaho-movil [data-slot="input-group"] :is(input, textarea)[data-slot="input-group-control"][data-slot]:not([type="checkbox"]) {
+  min-height: 0;
+  height: auto;
+  padding-block: 0.5rem;
+  line-height: 1.5rem;
+  font-size: 17px;
+}
+.vaho-movil [data-slot="select-trigger"][data-slot][data-slot] {
+  height: 2.75rem;
+  line-height: 1.25rem;
+}
+.vaho-movil [data-slot="textarea"][data-slot] {
+  border-radius: 0.75rem;
+  font-size: 17px;
+  line-height: 22px;
+}
+/* El interruptor del sistema: 51 × 31 con la bola de 27. */
+.vaho-movil [data-slot="switch"][data-slot] {
+  width: 51px !important;
+  height: 31px !important;
+}
+.vaho-movil [data-slot="switch-thumb"] {
+  width: 27px !important;
+  height: 27px !important;
+  box-shadow: 0 2px 4px hsl(var(--foreground) / 0.25);
+}
+.vaho-movil [data-slot="switch-thumb"][data-state="checked"] {
+  transform: translateX(21px) !important;
+}
+.vaho-movil [data-slot="checkbox"][data-slot],
+.vaho-movil [data-slot="radio-group-item"][data-slot] {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.vaho-movil [data-slot="checkbox"] svg {
+  width: 1rem;
+  height: 1rem;
+}
+.vaho-movil [data-slot="toggle"][data-slot],
+.vaho-movil [data-slot="toggle-group-item"][data-slot] {
+  min-height: 2.25rem;
+  font-size: 15px;
 }

@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -332,6 +333,15 @@ function SortableDemo() {
   );
 }
 
+function GlobalSearchDemo() {
+  return (
+    <View className="gap-section">
+      <Text tone="muted">La búsqueda de toda la app: clientes, pantallas y preguntar a Clipper. En la app sale con la lupa de la cabecera.</Text>
+      <Button onPress={() => router.push("/buscar")}>Abrir la búsqueda</Button>
+    </View>
+  );
+}
+
 export const LIST_DEMOS: Readonly<Record<string, DemoEntry>> = {
   "list-item": { title: "ListItem", Demo: ListItemDemo },
   "nav-row": { title: "NavRow", Demo: ListItemDemo },
@@ -344,6 +354,7 @@ export const LIST_DEMOS: Readonly<Record<string, DemoEntry>> = {
   "filter-panel": { title: "Clientes", Demo: DataListDemo, fullScreen: true },
   "filter-bar": { title: "Clientes", Demo: DataListDemo, fullScreen: true },
   "filter-tiles": { title: "Clientes", Demo: DataListDemo, fullScreen: true },
+  "global-search": { title: "GlobalSearch", Demo: GlobalSearchDemo },
   sortable: { title: "Orden del equipo", Demo: SortableDemo },
   "data-list-block": { title: "Clientes", Demo: DataListDemo, fullScreen: true },
   "pull-to-refresh": { title: "Clientes", Demo: DataListDemo, fullScreen: true },

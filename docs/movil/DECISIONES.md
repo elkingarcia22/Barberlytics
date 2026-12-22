@@ -171,6 +171,13 @@ abierto con un valor por defecto**. Todo se puede cambiar; nada de esto ha llega
 - **Reordenar va tras «Editar orden»**, con asas, nunca con pulsación larga en la lista normal (ya es menú
   contextual o selección). Sin librería: Gesture Handler 3 + Reanimated bastan para listas de menos de
   30, con filas del mismo alto y sin desplazamiento al arrastrar cerca del borde.
+- **La búsqueda de toda la app es una pantalla** (`/buscar`) que se abre con la lupa de la cabecera, en
+  iOS y en Android. No gasta una pestaña: los roles ya llenan 3 o 4 y la de búsqueda de iOS quedaría
+  sola en una plataforma. Se puede revisar cuando se vea en el teléfono.
+- **Los recientes se guardan en el teléfono** (AsyncStorage) como tipo e id, como en la web: un cliente
+  borrado no vuelve. Se quitan deslizando o con «Borrar».
+- **Buscar sigue la regla de la web** (`lib/search/personSearch.ts`, ahora compartido): palabras en
+  cualquier orden, sin tildes, y celulares por sus cifras. También en `DataList`.
 
 ## Preguntas abiertas de las olas E a J (para revisar)
 

@@ -58,6 +58,7 @@ function RootStack() {
       />
       <Stack.Screen name="formulario-prueba" options={sheetScreenOptions({ detents: ["full"] })} />
       <Stack.Screen name="seleccion/[id]" options={{ title: "Elegir" }} />
+      <Stack.Screen name="buscar" options={{ title: "Buscar" }} />
       <Stack.Screen
         name="seleccion-hoja/[id]"
         options={{

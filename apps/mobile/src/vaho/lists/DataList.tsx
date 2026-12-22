@@ -1,4 +1,5 @@
 import { FlashList } from "@shopify/flash-list";
+import { matchesSearchText } from "@/lib/search/personSearch";
 import { Stack } from "expo-router";
 import * as React from "react";
 import { AccessibilityInfo, Platform, RefreshControl, View } from "react-native";
@@ -78,10 +79,6 @@ export interface DataListProps<T> {
 
 const SKELETON_ROWS = 6;
 
-function normalize(text: string): string {
-  return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
-}
-
 export function DataList<T>({
   rows,
   getRowId,
@@ -114,8 +111,8 @@ export function DataList<T>({
 
   const visible = React.useMemo(() => {
     if (server || !searchBy || !query.trim()) return rows;
-    const q = normalize(query);
-    return rows.filter((row) => normalize(searchBy(row)).includes(q));
+    // La misma regla que en la web: palabras en cualquier orden, sin tildes, y celulares por sus cifras.
+    return rows.filter((row) => matchesSearchText(searchBy(row), query));
   }, [rows, server, searchBy, query]);
 
   const toggle = (id: string) => {

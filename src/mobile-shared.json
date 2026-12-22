@@ -18,7 +18,8 @@
     "lib/haptics/haptics.ts",
     "features/access/mobileTabs.ts",
     "docs/mobile/nativeImplementations.ts",
-    "components/forms/phoneCountries.ts"
+    "components/forms/phoneCountries.ts",
+    "lib/search/personSearch.ts"
   ],
   "packages": [
     "zod",

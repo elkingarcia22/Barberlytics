@@ -583,4 +583,11 @@ export const NATIVE_IMPLEMENTATIONS: Readonly<Record<string, NativeImplementatio
     demo: true,
     notes: "Con «Editar orden» aparecen asas y se arrastra desde ellas; vibra al levantar y al cruzar cada fila. El lector tiene «Subir» y «Bajar». Si guardar falla, vuelve al orden de antes con aviso. Para listas cortas, con filas del mismo alto.",
   },
+  "global-search": {
+    importPath: 'import { GlobalSearch } from "~/vaho/search"',
+    sourcePath: "apps/mobile/src/vaho/search/GlobalSearch.tsx",
+    status: "beta",
+    demo: true,
+    notes: "Una pantalla con la barra de búsqueda del sistema (ruta /buscar). Antes de escribir, recientes guardados en el teléfono y preguntas para Clipper; al escribir, grupos por tipo, Pantallas y «Preguntar a Clipper». La regla de búsqueda es la de la web.",
+  },
 };

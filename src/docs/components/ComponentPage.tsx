@@ -21,9 +21,11 @@ import { GlowCard } from "../pages/dos/DosBits";
 import { LivePreview } from "../pages/dos/LivePreview";
 import { routeToHash } from "../router";
 import { SHOWCASE_COMPONENT_IDS, SHOWCASE_GROUP_LABEL, useShowcaseMode } from "../showcase";
-import { mobileGroup } from "../mobile/mobileGroup";
+import { mobileSummarySection } from "../mobile/mobileGroup";
 import { mobileInfo } from "../mobile/mobilePlatform";
-import { useDocsPlatform } from "../mobile/platformPreference";
+import { withMobileSections } from "../mobile/mobileGroup";
+import { PlatformViewProvider, PlatformViewToggle, WithNativeImport } from "../mobile/PlatformView";
+import { usePlatformView } from "../mobile/platformViewState";
 
 /**
  * La ficha de cualquier componente del registro, con el molde del diseño nuevo (el de Botón y
@@ -112,7 +114,7 @@ const COVERED_IDS = {
 function useEntryGroups(entry: DocEntry): DosGroup[] {
   const tr = useLocalizer();
   const showcase = useShowcaseMode();
-  const platform = useDocsPlatform();
+  const { view } = usePlatformView();
   const { playground, examples, recipes = [], choose, guidelines, props, visual } = entry;
   const related = (entry.related ?? [])
     .map(findEntry)
@@ -148,14 +150,11 @@ function useEntryGroups(entry: DocEntry): DosGroup[] {
     ...(visual?.states ? [{ id: "estados", title: "Estados", lead: visual.states.lead ?? "Se recorren solos; elige uno para fijarlo.", content: <StatesCycler items={visual.states.items} /> }] : []),
     ...(visual?.inAction ? [{ id: "en-accion", title: "En acción", lead: visual.inAction.lead, content: <InActionStage render={visual.inAction.render} hint={visual.inAction.hint} /> }] : []),
   ];
-  if (uso.length) groups.push({ id: "uso", label: "Uso", sections: uso });
-
-  // La pestaña Móvil: con la plataforma «móvil» va primero; con «web» no se ve.
-  const mobile = platform === "web" || showcase ? undefined : mobileGroup(mobileInfo(entry.id));
-  if (mobile) {
-    if (platform === "movil") groups.unshift(mobile);
-    else groups.push(mobile);
-  }
+  // Móvil no es una pestaña aparte: con la vista «Móvil», «Uso» abre con lo que cambia en el teléfono
+  // y cada sección que la demo nativa sabe pintar la muestra en un teléfono.
+  const info = showcase ? undefined : mobileInfo(entry.id);
+  const usoForView = view === "movil" && info ? [mobileSummarySection(info), ...withMobileSections(uso, entry.id, entry.name)] : uso;
+  if (usoForView.length) groups.push({ id: "uso", label: "Uso", sections: usoForView });
 
   // Las fichas de iconos llevan su librería: todo lo que se puede pedir, para elegir y copiar.
   const library = ICON_LIBRARIES[entry.id];
@@ -184,7 +183,7 @@ function useEntryGroups(entry: DocEntry): DosGroup[] {
     id: "codigo",
     label: "Código",
     sections: [
-      { id: "importar", title: "Importar", content: <ImportCard entry={entry} /> },
+      { id: "importar", title: "Importar", content: <WithNativeImport id={entry.id}><ImportCard entry={entry} /></WithNativeImport> },
       // Con «Casos» propios, los ejemplos del registro no salen en Uso: van aquí, enteros y con su código.
       ...(!casesFromExamples && pending.length ? [{ id: "ejemplos", title: "Ejemplos", lead: "Completos, para copiar y partir de ahí.", content: <CasesGrid items={pending} wide /> }] : []),
       ...(recipes.length ? [{ id: "datos-reales", title: "Con datos reales", lead: "Guardar, esperar y deshacer. Enciende «Que falle» para ver qué pasa cuando el servidor dice que no.", content: <div className="space-y-6">{recipes.map((recipe) => <RecipeCard key={recipe.id} recipe={recipe} />)}</div> }] : []),
@@ -256,7 +255,11 @@ export function ComponentPage({ entry }: { entry: DocEntry }) {
       </React.Suspense>
     );
   }
-  return <EntryPage key={entry.id} entry={entry} />;
+  return (
+    <PlatformViewProvider key={entry.id}>
+      <EntryPage entry={entry} />
+    </PlatformViewProvider>
+  );
 }
 
 function EntryPage({ entry }: { entry: DocEntry }) {
@@ -284,6 +287,7 @@ function EntryPage({ entry }: { entry: DocEntry }) {
       }
       actions={
         <>
+          {!showcase && mobileInfo(entry.id) && <PlatformViewToggle />}
           <CopyAction text={entry.importPath} label="Copiar import" />
           <CopyAction text={aiBrief(entry, description)} label="Copiar para IA" variant="ghost" />
           <Tooltip>

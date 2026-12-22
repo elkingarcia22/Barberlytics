@@ -193,3 +193,22 @@ Ninguna frena el trabajo de hoy: cada una tiene una opción por defecto en su in
 - **H · IA:** ¿se pasa ya a *development build* por la voz? ¿Clipper habla con el iPhone en silencio? ¿El agente va en la cabecera o como pestaña?
 - **I · teléfono:** ¿qué backend manda los avisos y qué rol recibe cuál? ¿Nombres de clientes en la pantalla bloqueada? ¿Face ID en la tableta compartida de recepción? ¿Consentimiento para fotos del corte?
 - **J · marca:** ¿hay 6 MB para el vapor en Skia?
+
+## La doc: móvil dentro de cada sección (2026-12-21)
+
+- **Ya no hay pestaña «Móvil».** Era solo texto y el teléfono aparecía únicamente con un servidor de Expo
+  aparte. Ahora la ficha tiene vista Web o Móvil: la manda el selector de la cabecera de la doc
+  (Todas · Web · Móvil) y, con «Todas», un selector Web · Móvil en la propia ficha.
+- **Con «Móvil»**, «Uso» abre con «En el teléfono» (qué es en la app, qué hace la web por debajo de
+  1024 px, de qué depende, la investigación). «Pruébalo» muestra la demo nativa entera en un teléfono,
+  y las secciones que la demo sabe pintar (`sections` en `nativeImplementations.ts`: tipos, tamaños,
+  estados, en acción) muestran su parte, con lo que cambia al lado. «Importar» da el import de la app.
+- **El teléfono es la app de piezas compilada para web** (`npm run movil:demos` → `public/movil/`, fuera
+  del repo). Lo compilan el 5195 (en segundo plano, cada 5 min si cambió la app), el 5194 (antes de
+  compilar la doc) y Vercel (`--soft`: sin Node 22 se salta y la ficha lo avisa). `VITE_NATIVE_DEMO_URL`
+  sigue sirviendo para mirar un Expo en vivo.
+- **La app sabe que está dentro de la doc** por `?pieza=&seccion=&modo=&tema=` (`src/demos/embed.ts`):
+  va directo a la pieza, sin cabecera, con el modo y el tema de la doc, y los sigue por `postMessage`
+  (solo del mismo origen). La CSP de Vercel suma `frame-src 'self'`.
+- **Botón primero**, en su página propia (`DosButton`): sus cuatro secciones tienen demo propia. El resto de
+  las fichas muestran el teléfono en «Pruébalo» y declaran sus secciones a medida que su demo las pinta.

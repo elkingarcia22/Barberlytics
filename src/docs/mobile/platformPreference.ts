@@ -2,7 +2,7 @@ import * as React from "react";
 
 /**
  * La plataforma que mira quien lee la doc: «web», «móvil» o «todas». Filtra el menú y ordena las
- * fichas (con «móvil», la pestaña Móvil va primero). Se recuerda en el navegador.
+ * fichas (con «móvil», cada sección muestra la pieza en el teléfono). Se recuerda en el navegador.
  */
 export type DocsPlatform = "todas" | "web" | "movil";
 

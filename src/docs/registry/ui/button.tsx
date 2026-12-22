@@ -158,4 +158,9 @@ export const buttonEntry = defineEntry({
     dont: ["No uses `link` para acciones que cambian datos.", "No mezcles tamaños dentro del mismo grupo de acciones."],
   },
   related: ["badge", "ai-button"],
+  visual: {
+    history: [
+      { date: "21 dic 2026", title: "Se ve en el teléfono", body: "Con la vista «Móvil», cada sección de la ficha muestra el botón nativo vivo en un teléfono, con lo que cambia al lado." },
+    ],
+  },
 });

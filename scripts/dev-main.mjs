@@ -19,12 +19,30 @@ const EVERY_MS = 30_000;
 const root = git(["rev-parse", "--show-toplevel"]) ?? process.cwd();
 const sync = createMainSync(root);
 
+/**
+ * La app de piezas que muestran las fichas en el teléfono (`public/movil/`). Se compila en segundo
+ * plano y solo si cambió algo de la app; si falla, la doc sigue y la ficha lo avisa.
+ */
+const DEMOS_EVERY_MS = 5 * 60_000;
+let demosRunning = false;
+function buildDemos() {
+  if (demosRunning) return;
+  demosRunning = true;
+  const demos = spawn(process.execPath, [join(root, "scripts/movil-demos.mjs"), "--soft"], { cwd: root, stdio: "inherit" });
+  demos.on("exit", () => {
+    demosRunning = false;
+  });
+}
+
 sync();
+buildDemos();
 const timer = setInterval(sync, EVERY_MS);
+const demosTimer = setInterval(buildDemos, DEMOS_EVERY_MS);
 
 const vite = spawn(process.execPath, [join(root, "node_modules/vite/bin/vite.js"), ...process.argv.slice(2)], { cwd: root, stdio: "inherit" });
 for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => vite.kill(signal));
 vite.on("exit", (code) => {
   clearInterval(timer);
+  clearInterval(demosTimer);
   process.exit(code ?? 0);
 });

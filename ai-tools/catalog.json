@@ -1,5 +1,5 @@
 {
-  "sourceHash": "72f69784e24432cd",
+  "sourceHash": "1ef8e7129c9bf1a1",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -29584,6 +29584,17 @@
     {
       "iso": "2026-12-21",
       "changes": [
+        {
+          "kind": "change",
+          "title": "Se ve en el teléfono",
+          "body": "Con la vista «Móvil», cada sección de la ficha muestra el botón nativo vivo en un teléfono, con lo que cambia al lado.",
+          "pieces": [
+            {
+              "id": "button",
+              "name": "Button"
+            }
+          ]
+        },
         {
           "kind": "change",
           "title": "Hoja de abajo en pantalla chica",

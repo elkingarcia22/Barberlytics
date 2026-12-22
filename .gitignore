@@ -35,3 +35,7 @@ coverage
 
 # Índice local de CodeGraph (cada quien genera el suyo con `codegraph init`)
 .codegraph/
+
+# La app de piezas compilada (npm run movil:demos)
+public/movil/
+public/.movil-next/

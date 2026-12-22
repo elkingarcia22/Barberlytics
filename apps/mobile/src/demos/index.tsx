@@ -8,7 +8,7 @@ import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
 import { Accordion, Avatar, Badge, Card, Chip, Collapsible, IconTile, ProgressRing, SectionHeader, Separator, StatusBadge, Tag, type BadgeVariant } from "~/vaho/data-display";
 import { ModuleScreen, ThemaTabs } from "~/vaho/navigation";
 import { SegmentedControl } from "~/vaho/selection";
-import { FORM_DEMOS } from "./forms";
+import { FORM_DEMOS, type DemoEntry, type DemoProps } from "./forms";
 import { LIST_DEMOS } from "./lists";
 import { Alert, EmptyState, Progress, Skeleton, SkeletonRow, toast } from "~/vaho/feedback";
 
@@ -22,8 +22,148 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
   );
 }
 
-function ButtonDemo() {
+const BUTTON_VARIANTS = [
+  { variant: "default", label: "Cobrar", note: "Lo principal de la pantalla: uno solo." },
+  { variant: "outline", label: "Reagendar", note: "Lo segundo, al lado del principal." },
+  { variant: "secondary", label: "Agregar nota", note: "Acciones de apoyo, sin competir." },
+  { variant: "ghost", label: "Omitir", note: "Salidas y acciones de poco peso." },
+  { variant: "destructive", label: "Cancelar la cita", note: "Lo que borra o deshace: en rojo." },
+  { variant: "link", label: "Ver historial", note: "Ir a otra parte, dentro del texto." },
+] as const;
+
+const BUTTON_SIZES = [
+  { size: "xs", label: "Mini", height: 28 },
+  { size: "sm", label: "Pequeño", height: 36 },
+  { size: "default", label: "Normal", height: 44 },
+  { size: "lg", label: "Grande", height: 52 },
+] as const;
+
+/** Lo que dura cada estado al recorrerse solo. */
+const STATE_STEP_MS = 1600;
+const BUTTON_STATES = ["Normal", "Pulsado", "Cargando", "Desactivado"] as const;
+
+function ButtonVariantsDemo() {
+  return (
+    <View className="gap-4">
+      {BUTTON_VARIANTS.map((item) => (
+        <View key={item.variant} className="gap-1.5">
+          <Button variant={item.variant} fullWidth>
+            {item.label}
+          </Button>
+          <Text size="sm" tone="muted">
+            {item.note}
+          </Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+function ButtonSizesDemo() {
+  return (
+    <View className="gap-5">
+      {BUTTON_SIZES.map((item) => (
+        <View key={item.size} className="flex-row items-center gap-4">
+          <View className="w-24 gap-0.5">
+            <Text weight="medium">{item.label}</Text>
+            <Text size="sm" tone="muted" tabular>{`${item.height} pt`}</Text>
+          </View>
+          <Button size={item.size}>Cobrar</Button>
+        </View>
+      ))}
+      <Text size="sm" tone="muted">
+        El normal mide 44 pt, el mínimo que pide Apple para tocar con el dedo. Los pequeños amplían su zona de toque sin crecer.
+      </Text>
+    </View>
+  );
+}
+
+function ButtonStatesDemo() {
+  const [step, setStep] = React.useState(0);
+  const [fixed, setFixed] = React.useState(false);
+  React.useEffect(() => {
+    if (fixed) return;
+    const timer = setInterval(() => setStep((s) => (s + 1) % BUTTON_STATES.length), STATE_STEP_MS);
+    return () => clearInterval(timer);
+  }, [fixed]);
+  const state = BUTTON_STATES[step];
+  return (
+    <View className="gap-5">
+      <View className="items-center justify-center rounded-2xl border border-border/60 bg-surface py-10">
+        <Button
+          size="lg"
+          loading={state === "Cargando"}
+          loadingLabel="Cobrando…"
+          disabled={state === "Desactivado"}
+          className={state === "Pulsado" ? "bg-primary/80" : undefined}
+        >
+          Cobrar US$ 44
+        </Button>
+      </View>
+      <View className="flex-row flex-wrap gap-2">
+        {BUTTON_STATES.map((name, index) => (
+          <Chip
+            key={name}
+            selected={index === step}
+            role="radio"
+            onPress={() => {
+              setFixed(true);
+              setStep(index);
+            }}
+          >
+            {name}
+          </Chip>
+        ))}
+      </View>
+      <Text size="sm" tone="muted">
+        {fixed ? "Fijado. Toca otro estado para verlo." : "Se recorren solos; toca uno para fijarlo."}
+      </Text>
+    </View>
+  );
+}
+
+/** Cobrar de verdad: vibra al tocar, espera al servidor y avisa. */
+function ButtonInActionDemo() {
   const [busy, setBusy] = React.useState(false);
+  return (
+    <View className="gap-4">
+      <View className="gap-1 rounded-2xl border border-border/60 bg-surface p-4">
+        <Text variant="eyebrow">Cuenta de Carlos Pérez</Text>
+        <Text size="xl" weight="bold" tabular>
+          US$ 44
+        </Text>
+        <Text size="sm" tone="muted">
+          Corte y barba · 10:30 a. m.
+        </Text>
+      </View>
+      <Button
+        fullWidth
+        size="lg"
+        loading={busy}
+        loadingLabel="Cobrando…"
+        haptic="success"
+        onPress={() => {
+          setBusy(true);
+          setTimeout(() => {
+            setBusy(false);
+            toast.success("Cobrado: US$ 44");
+          }, 1500);
+        }}
+      >
+        Cobrar US$ 44
+      </Button>
+      <Button variant="ghost" fullWidth>
+        Ahora no
+      </Button>
+    </View>
+  );
+}
+
+function ButtonDemo({ section }: DemoProps) {
+  if (section === "tipos") return <ButtonVariantsDemo />;
+  if (section === "tamanos") return <ButtonSizesDemo />;
+  if (section === "estados") return <ButtonStatesDemo />;
+  if (section === "en-accion") return <ButtonInActionDemo />;
   return (
     <View className="gap-section">
       <Group title="Variantes">
@@ -43,19 +183,8 @@ function ButtonDemo() {
           <ThemaIcon name="more" />
         </Button>
       </Group>
-      <Group title="Cargando y a lo ancho">
-        <Button
-          fullWidth
-          size="lg"
-          loading={busy}
-          loadingLabel="Cobrando…"
-          onPress={() => {
-            setBusy(true);
-            setTimeout(() => setBusy(false), 1500);
-          }}
-        >
-          Cobrar US$ 44
-        </Button>
+      <Group title="Cobrar">
+        <ButtonInActionDemo />
       </Group>
     </View>
   );
@@ -479,8 +608,8 @@ function KeyboardFooterDemo() {
   );
 }
 
-export const DEMOS: Readonly<Record<string, { title: string; Demo: () => React.ReactElement; fullScreen?: boolean }>> = {
-  button: { title: "Button", Demo: ButtonDemo },
+export const DEMOS: Readonly<Record<string, DemoEntry>> = {
+  button: { title: "Botón", Demo: ButtonDemo },
   text: { title: "Text", Demo: TextDemo },
   heading: { title: "Heading", Demo: HeadingDemo },
   spinner: { title: "Spinner", Demo: () => <Spinner size="large" /> },

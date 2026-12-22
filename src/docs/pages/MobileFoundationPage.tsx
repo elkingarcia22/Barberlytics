@@ -90,7 +90,7 @@ export function MobileFoundationPage() {
             </ul>
           ),
         },
-        { id: "clases", title: "Cinco maneras de llegar", lead: "Cada pieza tiene una, y la ficha la cuenta en su pestaña Móvil.", content: <ClassCards /> },
+        { id: "clases", title: "Cinco maneras de llegar", lead: "Cada pieza tiene una, y la ficha la cuenta con la vista «Móvil».", content: <ClassCards /> },
       ],
     },
     {

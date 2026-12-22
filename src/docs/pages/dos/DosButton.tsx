@@ -18,9 +18,10 @@ import { FocusWalk } from "../../components/EntryA11y";
 import { VisionLens } from "./DosColorLens";
 import { DosCompare } from "./DosCompare";
 import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "./DosDocLayout";
-import { mobileGroup } from "../../mobile/mobileGroup";
+import { mobileSummarySection } from "../../mobile/mobileGroup";
 import { mobileInfo } from "../../mobile/mobilePlatform";
-import { useDocsPlatform } from "../../mobile/platformPreference";
+import { PlatformViewProvider, PlatformViewToggle, WithMobile, WithNativeImport } from "../../mobile/PlatformView";
+import { usePlatformView } from "../../mobile/platformViewState";
 import { GlowCard } from "./DosBits";
 
 /* ── Lienzo: el fondo punteado donde vive cada demo ─────────────────────────────────────── */
@@ -451,6 +452,7 @@ function PropsSection() {
 /* ── Historial ─────────────────────────────────────────────────────────────────────────── */
 
 const HISTORY = [
+  { date: "21 dic 2026", title: "Se ve en el teléfono", body: "Con la vista «Móvil», Pruébalo, Tipos, Tamaños, Estados y En acción muestran el botón nativo vivo en un teléfono, con lo que cambia al lado. «Importar» da el de la app." },
   { date: "21 oct 2026", title: "Planos en todos los temas", body: "Fuera los degradados; cada variante tiene sus estados de color. Se retira el tema Grafito." },
   { date: "7 oct 2026", title: "El icono toma el color del texto", body: "Un icono dentro de un botón ya no trae color propio: hereda el del texto de la variante." },
   { date: "22 sep 2026", title: "Escala compacta", body: "Tamaños xs a lg y los cuatro de solo icono, pensados para interfaces densas." },
@@ -476,15 +478,56 @@ function History() {
 
 /* ── La ficha ──────────────────────────────────────────────────────────────────────────── */
 
+const MOBILE_TYPES = [
+  "Las mismas seis variantes y el mismo orden de peso.",
+  "En el teléfono el principal suele ir a lo ancho, abajo, al alcance del pulgar.",
+  "Sin «encima»: el dedo no pasa por encima. Lo que en la web se descubre al pasar, aquí se ve siempre.",
+];
+const MOBILE_TRY = [
+  "La pieza nativa entera: tócala como en el teléfono.",
+  "«Cobrar» espera al servidor, vibra y avisa al terminar.",
+  "Los menús, las hojas y la vibración del sistema solo se ven en el teléfono de verdad.",
+];
+const MOBILE_SIZES = [
+  "Normal mide 44 pt en iOS y 48 dp en Android: el mínimo para tocar sin errar.",
+  "Mini y Pequeño no crecen, pero su zona de toque sí (hitSlop) hasta llegar a ese mínimo.",
+  "Grande (52) es para la acción de una pantalla entera: cobrar, confirmar, entrar.",
+];
+const MOBILE_STATES = [
+  "Pulsado oscurece el fondo en iOS y pinta la onda del sistema en Android.",
+  "Cargando: el texto cambia («Cobrando…») y el lector de pantalla lo anuncia.",
+  "Sin foco de teclado a la vista salvo con teclado físico; el lector lee «botón, atenuado».",
+];
+const MOBILE_IN_ACTION = [
+  "Al cobrar, el teléfono vibra suave (haptic=\"success\") y aparece el aviso abajo.",
+  "La salida («Ahora no») va debajo, nunca a la par del principal.",
+];
+
+function MobileAside({ items }: { items: readonly string[] }) {
+  return (
+    <>
+      <p className="text-xs font-semibold uppercase tracking-wide text-text-muted">En el teléfono</p>
+      <ul className="space-y-2">
+        {items.map((item) => (
+          <li key={item} className="flex gap-2">
+            <span aria-hidden className="mt-2 size-1 shrink-0 rounded-full bg-text-muted" />
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
 const GROUPS: DosGroup[] = [
   {
     id: "uso",
     label: "Uso",
     sections: [
-      { id: "playground", title: "Pruébalo", lead: "Mueve los controles: el código se escribe solo.", content: <CodePlayground /> },
-      { id: "tipos", title: "Tipos", lead: "De más a menos peso: cada uno dice cuánta atención merece la acción. Toca uno.", content: <TypesGallery /> },
+      { id: "playground", title: "Pruébalo", lead: "Mueve los controles: el código se escribe solo.", content: <WithMobile id="button" title="Botón en la app" height={640} aside={<MobileAside items={MOBILE_TRY} />}><CodePlayground /></WithMobile> },
+      { id: "tipos", title: "Tipos", lead: "De más a menos peso: cada uno dice cuánta atención merece la acción. Toca uno.", content: <WithMobile id="button" section="tipos" title="Botón en la app: tipos" aside={<MobileAside items={MOBILE_TYPES} />}><TypesGallery /></WithMobile> },
       { id: "en-una-fila", title: "En una fila", lead: "Cuando van juntos, cada uno tiene su lugar y siempre el mismo.", content: <RowAnatomy /> },
-      { id: "tamanos", title: "Tamaños", lead: "Cuatro alturas para interfaces densas. Pasa por encima para medirlas.", content: <SizesRuler /> },
+      { id: "tamanos", title: "Tamaños", lead: "Cuatro alturas para interfaces densas. Pasa por encima para medirlas.", content: <WithMobile id="button" section="tamanos" title="Botón en la app: tamanos" aside={<MobileAside items={MOBILE_SIZES} />}><SizesRuler /></WithMobile> },
       { id: "con-icono", title: "Con icono", lead: "El icono acompaña al verbo; solo, necesita nombre.", content: <WithIcon /> },
       {
         id: "de-ia",
@@ -497,8 +540,8 @@ const GROUPS: DosGroup[] = [
           </Stage>
         ),
       },
-      { id: "estados", title: "Estados", lead: "Lo que pasa cuando alguien lo toca. Se recorren solos; elige uno para fijarlo.", content: <StatesPlayground /> },
-      { id: "en-accion", title: "En acción", lead: "El botón en su tarea real: cobrar una cita.", content: <InAction /> },
+      { id: "estados", title: "Estados", lead: "Lo que pasa cuando alguien lo toca. Se recorren solos; elige uno para fijarlo.", content: <WithMobile id="button" section="estados" title="Botón en la app: estados" aside={<MobileAside items={MOBILE_STATES} />}><StatesPlayground /></WithMobile> },
+      { id: "en-accion", title: "En acción", lead: "El botón en su tarea real: cobrar una cita.", content: <WithMobile id="button" section="en-accion" title="Botón en la app: en-accion" aside={<MobileAside items={MOBILE_IN_ACTION} />}><InAction /></WithMobile> },
     ],
   },
   {
@@ -513,7 +556,7 @@ const GROUPS: DosGroup[] = [
     id: "codigo",
     label: "Código",
     sections: [
-      { id: "importar", title: "Importar", content: <ButtonImport /> },
+      { id: "importar", title: "Importar", content: <WithNativeImport id="button"><ButtonImport /></WithNativeImport> },
       { id: "props", title: "Props", content: <PropsSection /> },
     ],
   },
@@ -535,10 +578,20 @@ const GROUPS: DosGroup[] = [
 ];
 
 export function DosButton() {
-  // La misma pestaña Móvil que las fichas del molde: primero con «Móvil», nada con «Web».
-  const platform = useDocsPlatform();
-  const mobile = platform === "web" ? undefined : mobileGroup(mobileInfo("button"));
-  const groups = mobile ? (platform === "movil" ? [mobile, ...GROUPS] : [GROUPS[0], mobile, ...GROUPS.slice(1)]) : GROUPS;
+  return (
+    <PlatformViewProvider>
+      <DosButtonPage />
+    </PlatformViewProvider>
+  );
+}
+
+function DosButtonPage() {
+  // Con «Móvil», cada sección muestra el teléfono y «En el teléfono» resume lo que cambia.
+  const { view } = usePlatformView();
+  const info = mobileInfo("button");
+  const groups = view === "movil" && info
+    ? [{ ...GROUPS[0], sections: [mobileSummarySection(info), ...GROUPS[0].sections] }, ...GROUPS.slice(1)]
+    : GROUPS;
   return (
     <DosDocLayout
       title="Botón"
@@ -552,6 +605,7 @@ export function DosButton() {
       }
       actions={
         <>
+          <PlatformViewToggle />
           <CopyAction text='import { Button } from "@/components/ui/button"' label="Copiar import" />
           <CopyAction text={`Usa <Button> de @/components/ui/button. Variantes: default (una por pantalla), outline, secondary, ghost, destructive (borrar, con ConfirmDialog), link. Tamaños xs, sm, default, lg e icon-*. Etiquetas de 24 caracteres como máximo.`} label="Copiar para IA" variant="ghost" />
         </>

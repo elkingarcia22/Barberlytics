@@ -70,6 +70,12 @@ function build() {
   const started = Date.now();
   console.log(`\n[rapido] Compilando ${git(["log", "--oneline", "-1"], root)}…`);
   rmSync(next, { recursive: true, force: true });
+  // Primero la app de piezas (`public/movil/`, solo si cambió): Vite la copia a la compilación.
+  const demos = spawn(process.execPath, [join(root, "scripts/movil-demos.mjs"), "--soft"], { cwd: root, stdio: "inherit" });
+  demos.on("exit", () => buildDoc(sha, started));
+}
+
+function buildDoc(sha, started) {
   const vite = spawn(process.execPath, [join(root, "node_modules/vite/bin/vite.js"), "build", "--outDir", next, "--emptyOutDir", "--logLevel", "warn"], {
     cwd: root,
     stdio: "inherit",

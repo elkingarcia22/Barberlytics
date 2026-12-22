@@ -75,7 +75,7 @@ export function ParidadPage() {
         {
           id: "lista",
           title: "Cada pieza, en los dos",
-          lead: "Cómo llega cada pieza al teléfono y si ya está hecha. La ficha de cada una lo cuenta en su pestaña Móvil.",
+          lead: "Cómo llega cada pieza al teléfono y si ya está hecha. La ficha de cada una lo enseña con la vista «Móvil».",
           content: <ParityList />,
         },
       ],

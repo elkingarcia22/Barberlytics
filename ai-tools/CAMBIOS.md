@@ -2,6 +2,7 @@
 
 ## 2026-12-21
 
+- Se ve en el teléfono — Con la vista «Móvil», cada sección de la ficha muestra el botón nativo vivo en un teléfono, con lo que cambia al lado. [Button]
 - Hoja de abajo en pantalla chica — Por debajo de 1024 px los filtros salen en una hoja desde abajo, con «Listo» al pie, como en la app. `FilterPanelAction` cierra la que esté abierta. [FilterPanel]
 - En la app por debajo de 1024 px — El marco la pinta abajo con las pestañas del rol (`mobileTabsFor`), las mismas que la app de iOS y Android. «Más» abre el menú entero. Se activa con `config.mobileTabs`. [ThemaMobileTabBar]
 - Hoja de abajo en pantalla chica — Por debajo de 1024 px el cajón sube desde abajo, pegado al borde, con un asa que se arrastra para cerrar. Al abrir no levanta el teclado: el foco va a la hoja. Con `onOpenAutoFocus` se sigue eligiendo. [DrawerShell]

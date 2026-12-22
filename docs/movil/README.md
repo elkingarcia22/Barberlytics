@@ -76,11 +76,13 @@ catálogo, el script falla hasta que se clasifica.
 
 ## Fase 3 · La doc para dos plataformas — hecha el 21 dic 2026
 
-- **Pestaña «Móvil» en cada ficha** (`src/docs/mobile/`): cómo es en la app, qué hace la web por
+- **Vista «Móvil» en cada ficha** (`src/docs/mobile/PlatformView.tsx`, desde el 2026-12-21; antes era una
+  pestaña aparte, solo texto): «Uso» abre con «En el teléfono» y cada sección que la demo sabe pintar
+  (`sections` en `nativeImplementations.ts`) la muestra viva en un teléfono. Antes: cómo es en la app, qué hace la web por
   debajo de 1024 px, de qué depende, su ola de investigación y, si ya está hecha, el import nativo.
   Sale de la matriz y de `nativeImplementations.ts`; nada se escribe a mano en la ficha.
 - **Selector Todas · Web · Móvil** en la cabecera: con «Móvil» el menú solo enseña lo que va a la
-  app y la pestaña Móvil abre primero. Se recuerda en el navegador.
+  app y las fichas se ven en el teléfono; con «Todas», cada ficha trae su selector Web · Móvil. Se recuerda en el navegador.
 - **Fundamentos › Móvil** (`#/foundations/mobile`) y **Empezar › Paridad web y móvil** (`#/guides/paridad`).
 - La demo nativa dentro de la ficha aparece cuando `VITE_NATIVE_DEMO_URL` apunta a la app de piezas
   en Expo web (`npx expo start --web`), y la pieza tiene `demo: true`.
@@ -118,7 +120,7 @@ la ola G.
 
 ## Fase 4 · Ola B (lo básico) — hecha el 21 dic 2026
 
-Hecho en la app, con demo en `/piezas/<id>` y pestaña Móvil en su ficha: Text, Heading, Button,
+Hecho en la app, con demo en `/piezas/<id>` y vista Móvil en su ficha: Text, Heading, Button,
 Spinner, Badge, StatusBadge, Tag, Card, Separator, Avatar, IconTile, Chip, SectionHeader, Alert,
 EmptyState, Skeleton, Progress, ProgressRing, Collapsible, Accordion y los avisos (`toast` sobre
 sonner-native 0.27.0, con háptico del resultado y anuncio al lector).

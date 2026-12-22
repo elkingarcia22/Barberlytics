@@ -14,7 +14,12 @@ import { CardSelection, Checkbox, ColorPicker, MultiSelect, RadioGroup, Rating, 
 import { Text } from "~/vaho/typography";
 
 /** Las demos de la ola C (formularios). Se suman a DEMOS en `index.tsx`. */
-export type DemoEntry = { title: string; Demo: () => React.ReactElement; fullScreen?: boolean };
+/**
+ * Una demo de la app de piezas. `section` llega cuando la doc pide solo una parte de la ficha
+ * («tipos», «tamanos», «estados», «en-accion»); sin ella, la demo entera.
+ */
+export type DemoProps = { section?: string };
+export type DemoEntry = { title: string; Demo: (props: DemoProps) => React.ReactElement; fullScreen?: boolean };
 
 function FieldDemo() {
   return (

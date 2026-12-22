@@ -1,6 +1,6 @@
 /**
  * Las piezas que ya tienen versión en la app nativa (apps/mobile/src/vaho). La ficha de la doc lo lee
- * para su pestaña «Móvil»; `nativeImplementations.test.ts` comprueba que cada archivo existe y que
+ * para su vista «Móvil» (el teléfono en cada sección); `nativeImplementations.test.ts` comprueba que cada archivo existe y que
  * la pieza está en la matriz. Se suma una línea al terminar cada pieza nativa.
  */
 export type NativeStatus = "stable" | "beta";
@@ -15,6 +15,11 @@ export interface NativeImplementation {
   notes?: string;
   /** Si tiene demo en la app de piezas (`apps/mobile/src/app/piezas/[id].tsx`). */
   demo?: boolean;
+  /**
+   * Las secciones de la ficha que la demo sabe pintar sola (`?seccion=`): con la vista «Móvil», cada
+   * una muestra su parte en el teléfono. «Pruébalo» siempre lleva la demo entera.
+   */
+  sections?: readonly ("tipos" | "tamanos" | "estados" | "en-accion")[];
 }
 
 export const NATIVE_IMPLEMENTATIONS: Readonly<Record<string, NativeImplementation>> = {
@@ -23,6 +28,7 @@ export const NATIVE_IMPLEMENTATIONS: Readonly<Record<string, NativeImplementatio
     sourcePath: "apps/mobile/src/vaho/primitives/Button.tsx",
     status: "beta",
     demo: true,
+    sections: ["tipos", "tamanos", "estados", "en-accion"],
     notes: "Mismas variantes y tamaños; `onPress` en vez de `onClick`. `default` mide 44 (iOS) o 48 (Android); los compactos completan el blanco con hitSlop. Nuevas: `loading` + `loadingLabel`, `haptic`, `fullWidth`.",
   },
   text: {

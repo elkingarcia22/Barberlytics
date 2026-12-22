@@ -9,13 +9,11 @@ import { routeToHash } from "../router";
 import { CLASE_LABEL, OLA_LABEL, type MobileInfo } from "./mobilePlatform";
 
 /**
- * La pestaña «Móvil» de una ficha: cómo es la pieza en la app nativa y en la web en pantalla chica,
+ * La sección «En el teléfono» de una ficha: cómo es la pieza en la app nativa y en la web en pantalla chica,
  * de qué depende y dónde está su investigación. Sale de la matriz (`scripts/lib/movilClasificacion.mjs`)
  * y de lo ya construido (`nativeImplementations.ts`): la ficha no se escribe a mano.
  */
 
-/** Dónde corre la app de piezas en web (Expo para web): `VITE_NATIVE_DEMO_URL`, p. ej. http://localhost:8090. */
-const NATIVE_DEMO_URL = (import.meta.env.VITE_NATIVE_DEMO_URL as string | undefined)?.replace(/\/$/, "");
 
 const ESFUERZO: Readonly<Record<string, string>> = { S: "Esfuerzo corto", M: "Esfuerzo medio", L: "Esfuerzo largo" };
 
@@ -32,6 +30,7 @@ function Line({ label, children }: { label: string; children: React.ReactNode })
   );
 }
 
+/** El resumen de la pieza en la app; el teléfono lo pinta cada sección de la ficha (`PlatformView.tsx`). */
 export function AppSection({ info }: { info: MobileInfo }) {
   const native = info.native;
   return (
@@ -70,19 +69,6 @@ export function AppSection({ info }: { info: MobileInfo }) {
             <CopyAction text={native.importPath} label="Copiar import" />
             <span className="text-xs text-text-muted">{native.sourcePath}</span>
           </div>
-        </Panel>
-      )}
-      {native?.demo && NATIVE_DEMO_URL && (
-        <Panel className="flex flex-col items-center gap-3">
-          <iframe
-            title={`${info.id} en la app`}
-            src={`${NATIVE_DEMO_URL}/piezas/${info.id}`}
-            className="h-[640px] w-[360px] max-w-full rounded-[32px] border-[6px] border-text-primary/80 bg-background"
-          />
-          <p className="max-w-sm text-center text-xs text-text-muted">
-            La pieza nativa, pintada en el navegador con React Native para web. Se parece, pero los menús, las hojas y
-            los hápticos del sistema solo se ven en el teléfono.
-          </p>
         </Panel>
       )}
     </div>

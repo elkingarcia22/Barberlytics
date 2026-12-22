@@ -46,13 +46,18 @@ export function Rating({ value, onChange, max = 5, size = onChange ? "lg" : "sm"
       }}
       onStartShouldSetResponder={() => editable}
       onMoveShouldSetResponder={() => editable}
-      onResponderGrant={fromTouch}
+      onResponderGrant={(event) => {
+        // La nota pudo cambiar desde fuera (al borrar el formulario): cada toque parte de la de ahora.
+        last.current = value;
+        fromTouch(event);
+      }}
       onResponderMove={fromTouch}
       importantForAccessibility="no-hide-descendants"
       accessibilityElementsHidden
     >
       {Array.from({ length: max }, (_, i) => (
-        <View key={i} style={{ width: STAR[size], height: STAR[size] }} className="items-center justify-center">
+        // `locationX` se mide desde la vista tocada: sin esto sería la estrella, no la fila.
+        <View key={i} pointerEvents="none" style={{ width: STAR[size], height: STAR[size] }} className="items-center justify-center">
           <ThemaIcon name="star" size={size === "lg" ? "lg" : "sm"} color={i < Math.round(value) ? theme.colors.warning : theme.colors.borderStrong} />
         </View>
       ))}

@@ -1,7 +1,7 @@
 import * as React from "react";
 import { View } from "react-native";
 
-import { DEFAULT_PHONE_COUNTRY, PHONE_COUNTRIES, findCountry, formatNational, parseE164, type Country, type CountryCode } from "@/components/forms/phoneCountries";
+import { DEFAULT_PHONE_COUNTRY, PHONE_COUNTRIES, findCountry, formatNational, parseE164, readPhoneText, type Country, type CountryCode } from "@/components/forms/phoneCountries";
 
 import { haptic } from "~/vaho/haptics/haptics";
 import { VahoPressable } from "~/vaho/primitives/VahoPressable";
@@ -39,23 +39,18 @@ export function PhoneInput({
   inSheet,
 }: PhoneInputProps) {
   const field = useField();
-  const parsed = parseE164(value, countries, defaultCountry);
-  const [countryCode, setCountryCode] = React.useState<CountryCode>(parsed.country?.code ?? defaultCountry);
-  const country = findCountry(countryCode, countries);
+  // Lo elegido a mano; con un número puesto manda su prefijo, aunque llegue después de abrir.
+  const [chosen, setChosen] = React.useState<CountryCode>(defaultCountry);
+  const parsed = parseE164(value, countries, chosen);
+  const country = parsed.country ?? findCountry(chosen, countries);
   const national = parsed.national;
 
   const emit = (digits: string, target: Country = country) => onValueChange?.(digits ? `${target.dialCode}${digits}` : "");
 
   const onChangeText = (text: string) => {
-    if (text.trim().startsWith("+")) {
-      const pasted = parseE164(text, countries, countryCode);
-      if (pasted.country) {
-        setCountryCode(pasted.country.code);
-        emit(pasted.national.slice(0, pasted.country.length), pasted.country);
-        return;
-      }
-    }
-    emit(text.replace(/\D/g, "").slice(0, country.length));
+    const read = readPhoneText(text, country, countries);
+    setChosen(read.country.code);
+    emit(read.national, read.country);
   };
 
   const chooseCountry = () =>
@@ -66,11 +61,11 @@ export function PhoneInput({
         search: true,
         searchPlaceholder: "Buscar país",
         options: countries.map((c) => ({ value: c.code, label: `${c.flag}  ${c.name}`, detail: c.dialCode })),
-        value: countryCode,
+        value: country.code,
         onChange: (code) => {
           const next = findCountry(code as CountryCode, countries);
           haptic("selection");
-          setCountryCode(next.code);
+          setChosen(next.code);
           emit(national.slice(0, next.length), next);
         },
       },

@@ -1,5 +1,5 @@
 {
-  "sourceHash": "c8483a560c90db1a",
+  "sourceHash": "a311a4e6ab3abfe3",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -29592,6 +29592,17 @@
             {
               "id": "number-field",
               "name": "NumberField"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Pegar un número con prefijo",
+          "body": "«+57 300 123 4567» entra completo y, si trae otro prefijo, cambia el país. Antes el prefijo ocupaba el lugar de los últimos dígitos.",
+          "pieces": [
+            {
+              "id": "phone-input",
+              "name": "PhoneInput"
             }
           ]
         }

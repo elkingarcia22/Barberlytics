@@ -11,7 +11,7 @@ camino»: no hay ninguna pantalla de producto.
 
 | # | Bloque | Por qué va aquí | Termina cuando |
 |---|---|---|---|
-| 1 | **Red de seguridad** (empezada el 22 dic) | La app no tenía ninguna prueba. Así llegó a `main` un `SwipeRow` cuyo deslizar completo no hacía nada. Ya hay 19 pruebas, cada una en iOS y Android, y 3 del gesto con el dedo. Todo en local: no hay CI, porque gastaba el cupo de GitHub | También cubiertos `Select`, `PhoneInput`, `InputOtp`, los filtros, la búsqueda y `Sortable` |
+| 1 | **Red de seguridad** (empezada el 22 dic) | La app no tenía ninguna prueba. Así llegó a `main` un `SwipeRow` cuyo deslizar completo no hacía nada. Ya hay 46 pruebas, cada una en iOS y Android, y 4 del gesto con el dedo. Todo en local: no hay CI, porque gastaba el cupo de GitHub | Cubiertos también `PhoneInput`, `InputOtp`, los filtros, la búsqueda, `Rating` y `Sortable` (22 dic). Falta mirar en un teléfono lo que las pruebas no ven |
 | 2 | **Teléfono de verdad** | Nada se ha probado en iOS ni en Android. Hojas, teclado, menús y lector solo están compilados | La lista de «Lo que necesita un teléfono» de `DECISIONES.md`, recorrida en un iPhone y un Android |
 | 3 | **Cerrar A–D** | Faltan siluetas de carga por pantalla, `glass-icon`, el logo, el botón de IA y `picker-field`; `AvatarGroup`; carga y error en `SelectionScreen`; «Cambios sin guardar» en las hojas | Las piezas de A–D en `stable` o marcadas como absorbidas en la matriz |
 | 4 | **Datos y sesión** | La app no tiene cliente de API, caché, inicio de sesión ni inglés (`i18n` fijo en español) | Una lista real que carga, falla, reintenta y se actualiza con la sesión de cada rol |

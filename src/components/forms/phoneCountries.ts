@@ -103,6 +103,25 @@ export function parseE164(
   return { country: match, national: digits.slice(match.dialCode.length) }
 }
 
+/**
+ * Lee lo que se escribe o se pega en el campo. Un número copiado suele traer el prefijo, con «+» o sin
+ * él: se separa, para que no ocupe el lugar de los últimos dígitos.
+ */
+export function readPhoneText(
+  text: string,
+  country: Country,
+  countries: readonly Country[] = PHONE_COUNTRIES
+): { country: Country; national: string } {
+  if (text.trim().startsWith("+")) {
+    const parsed = parseE164(text, countries, country.code)
+    if (parsed.country) return { country: parsed.country, national: parsed.national.slice(0, parsed.country.length) }
+  }
+  const digits = text.replace(/\D/g, "")
+  const prefix = country.dialCode.slice(1)
+  const hasPrefix = digits.length === prefix.length + country.length && digits.startsWith(prefix)
+  return { country, national: (hasPrefix ? digits.slice(prefix.length) : digits).slice(0, country.length) }
+}
+
 /** Agrupa los dígitos nacionales para leerlos: «3001234567» → «300 123 4567». */
 export function formatNational(digits: string, groups: number[]): string {
   const parts: string[] = []

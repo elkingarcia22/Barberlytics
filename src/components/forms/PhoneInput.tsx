@@ -8,6 +8,7 @@ import {
   findCountry,
   formatNational,
   parseE164,
+  readPhoneText,
   type Country,
   type CountryCode,
 } from "./phoneCountries"
@@ -66,7 +67,8 @@ export function PhoneInput({
   }
 
   const handleDigitsChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    emit(country, event.target.value.replace(/\D/g, "").slice(0, country.length))
+    const read = readPhoneText(event.target.value, country, countries)
+    emit(read.country, read.national)
   }
 
   return (

@@ -8,6 +8,8 @@ import { toast } from "~/vaho/feedback";
 import { haptic } from "~/vaho/haptics/haptics";
 import { cn } from "~/vaho/utils";
 
+import { moveTo, type Positions } from "./positions";
+
 /**
  * Sortable en el teléfono (ola D): reordenar barberos o servicios. No se reordena con pulsación larga
  * (choca con el menú contextual y la selección): con `editing` aparecen asas y se arrastra desde ellas.
@@ -30,8 +32,6 @@ export interface SortableProps<T> {
 const DEFAULT_ITEM_HEIGHT = 64;
 const SPRING = { damping: 22, stiffness: 260, mass: 0.6 };
 const LIFT_SCALE = 1.02;
-
-type Positions = Record<string, number>;
 
 function toPositions(ids: readonly string[]): Positions {
   return Object.fromEntries(ids.map((id, index) => [id, index]));
@@ -71,8 +71,7 @@ export function Sortable<T>({ items, getId, getLabel, renderItem, onReorder, edi
     const from = positions.value[id] ?? 0;
     const to = from + delta;
     if (to < 0 || to >= ids.length) return;
-    const other = Object.keys(positions.value).find((key) => positions.value[key] === to);
-    const next = { ...positions.value, [id]: to, ...(other ? { [other]: from } : {}) };
+    const next = moveTo(positions.value, id, to);
     positions.value = next;
     haptic("selection");
     announce(id, to);
@@ -139,11 +138,7 @@ function SortableRow({ id, index, label, count, positions, itemHeight, editing, 
       const from = positions.value[id] ?? 0;
       const to = clamp(Math.round(dragTop.value / itemHeight), 0, count - 1);
       if (to === from) return;
-      const next: Positions = { ...positions.value, [id]: to };
-      for (const key of Object.keys(positions.value)) {
-        if (key !== id && positions.value[key] === to) next[key] = from;
-      }
-      positions.value = next;
+      positions.value = moveTo(positions.value, id, to);
       scheduleOnRN(haptic, "selection");
     },
     onDeactivate: () => {

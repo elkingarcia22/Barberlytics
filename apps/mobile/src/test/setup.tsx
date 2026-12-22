@@ -33,6 +33,7 @@ jest.mock("expo-router", () => {
     router: { push: jest.fn(), back: jest.fn(), replace: jest.fn() },
     Stack: { Screen },
     useNavigation: () => ({ dispatch: jest.fn(), setOptions: jest.fn() }),
+    useLocalSearchParams: jest.fn(() => ({})),
     usePreventRemove: jest.fn(),
   };
 });

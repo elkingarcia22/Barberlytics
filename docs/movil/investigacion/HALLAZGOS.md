@@ -229,3 +229,8 @@ Lo que cada lote propone cambiar en la matriz y lo que queda por decidir. El det
 - **Hoja de acciones en Android.** Termina en «Cancelar». Compila; falta verla en un teléfono.
 - Queda para el teléfono: el nombre del control segmentado para el lector en iOS y Android.
 - **`NumberField`, en la web y en la app.** «25.000» se guardaba como 25, y «1.250.000» dejaba el campo vacío. Ahora el punto seguido de tres cifras separa miles (`src/lib/number/parseNumber.ts`, compartido).
+- **`Sortable`.** Arrastrar rápido intercambiaba la primera y la última en vez de correr las del medio. Ahora corre las que quedan entre las dos (`sortable/positions.ts`).
+- **`PhoneInput`, en la web y en la app.** Pegar «57 300 123 4567» guardaba el prefijo dentro del número y perdía los dos últimos dígitos; en la web pasaba también con «+57». En la app, un número que llegaba después de abrir la ficha se veía con el país por defecto.
+- **`InputOtp`.** Pegar «246 810» lo recortaba a cinco dígitos, y una tecla de más enviaba el código otra vez.
+- **`Rating`.** El toque se medía desde la estrella tocada, no desde la fila; y tras borrar la nota no se podía marcar la misma. Falta confirmarlo en un teléfono.
+- **`Select` en iOS.** Una opción apagada se veía igual que las demás. Falta verla en un iPhone.

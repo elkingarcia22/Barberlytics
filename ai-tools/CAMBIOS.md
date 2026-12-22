@@ -3,6 +3,7 @@
 ## 2026-12-22
 
 - El punto separa los miles — «25.000» se lee como veinticinco mil. Antes se guardaba 25. La coma sigue siendo el decimal. [NumberField]
+- Pegar un número con prefijo — «+57 300 123 4567» entra completo y, si trae otro prefijo, cambia el país. Antes el prefijo ocupaba el lugar de los últimos dígitos. [PhoneInput]
 
 ## 2026-12-21
 

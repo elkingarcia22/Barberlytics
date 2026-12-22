@@ -1,5 +1,5 @@
 import { Button, Host, Menu as NativeMenu, Rectangle } from "@expo/ui/swift-ui";
-import { accessibilityLabel as a11yLabel, accessibilityValue, foregroundStyle, frame } from "@expo/ui/swift-ui/modifiers";
+import { accessibilityLabel as a11yLabel, accessibilityValue, disabled as disabledModifier, foregroundStyle, frame } from "@expo/ui/swift-ui/modifiers";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -33,7 +33,7 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
           modifiers={[a11yLabel(name), accessibilityValue(selected?.label ?? "Sin elegir")]}
         >
           {props.options.map((o) => (
-            <Button key={o.value} label={o.label} systemImage={o.value === props.value ? "checkmark" : undefined} onPress={o.disabled ? undefined : () => choose(o.value)} />
+            <Button key={o.value} label={o.label} systemImage={o.value === props.value ? "checkmark" : undefined} modifiers={o.disabled ? [disabledModifier(true)] : undefined} onPress={() => choose(o.value)} />
           ))}
         </NativeMenu>
       </Host>

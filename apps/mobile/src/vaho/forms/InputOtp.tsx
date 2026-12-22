@@ -97,12 +97,14 @@ export function InputOtp({
         value={value}
         onChangeText={(text) => {
           const clean = (type === "numeric" ? text.replace(/\D/g, "") : text.replace(/[^0-9a-z]/gi, "").toUpperCase()).slice(0, length);
+          // Una tecla de más no cambia el código: no se vuelve a enviar.
+          if (clean === value) return;
           set(clean);
           if (clean.length === length) onComplete?.(clean);
         }}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
-        maxLength={length}
+        // Sin `maxLength`: el teléfono recortaría «246 810» antes de quitar el espacio.
         autoFocus={autoFocus}
         editable={!disabled}
         inputMode={type === "numeric" ? "numeric" : "text"}

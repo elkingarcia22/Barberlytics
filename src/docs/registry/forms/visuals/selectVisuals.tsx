@@ -489,7 +489,7 @@ export const phoneInputVisual: DocVisual = {
       good: { note: "Field dice qué número es y para qué se usa.", render: () => <Field label="Celular de Santiago" description="Le llega el recordatorio por SMS." className={W}><Phone value="+573001234567" /></Field> },
     },
   ],
-  history: [HISTORY_MOLD],
+  history: [{ date: "22 dic 2026", title: "Pegar un número con prefijo", body: "«+57 300 123 4567» entra completo y, si trae otro prefijo, cambia el país. Antes el prefijo ocupaba el lugar de los últimos dígitos." }, HISTORY_MOLD],
 };
 
 /* ── InputOtp ──────────────────────────────────────────────────────────────────────────── */

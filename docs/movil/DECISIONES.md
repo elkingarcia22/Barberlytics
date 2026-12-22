@@ -94,3 +94,6 @@ abierto con un valor por defecto**. Todo se puede cambiar; nada de esto ha llega
 | La acción principal de la cabecera es un botón de texto («Nuevo»); el resto va al «⋯» | Apple y Material: una acción visible arriba y las demás en un menú | — |
 | ThemaTabs pasa a la tira deslizable si un nombre no cabe en su segmento | El segmentado del sistema corta el texto («Seguimi…») | Medir en un iPhone SE |
 | Sin permiso: estado vacío con el motivo y sin acciones en la cabecera | Igual que `forbidden` en la web | — |
+| La cuenta es una hoja con la sucursal y el rol; «Ver como» se mudó ahí desde «Más» | Es lo que hace account-menu en la web; en el teléfono no cabe en un menú | Cuando haya login: «Ver como» solo en demo |
+| Cambiar de sucursal vuelve a montar la app, como cambiar de rol | Lo abierto era de la otra sucursal | Avisar si hay un formulario sin guardar |
+| Sucursales de demo («Centro», «Norte», «Chapinero») | Las del backend simulado no se comparten con la app | Fase 5, con la API |

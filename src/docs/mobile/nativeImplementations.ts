@@ -211,6 +211,12 @@ export const NATIVE_IMPLEMENTATIONS: Readonly<Record<string, NativeImplementatio
     demo: true,
     notes: "Sigue al teclado cuadro a cuadro. Hoy con `useAnimatedKeyboard` (funciona en Expo Go); al pasar a development build se cambia por react-native-keyboard-controller sin tocar pantallas.",
   },
+  "account-menu": {
+    importPath: 'import { router } from "expo-router"; router.push("/cuenta")',
+    sourcePath: "apps/mobile/src/app/cuenta.tsx",
+    status: "beta",
+    notes: "Una hoja (media y completa), no un menú: la persona, la sucursal, el rol y «Cerrar sesión» con confirmación. Cambiar de sucursal o de rol vuelve a montar la app. Se abre desde «Más».",
+  },
   spinner: {
     importPath: 'import { Spinner } from "~/vaho/primitives"',
     sourcePath: "apps/mobile/src/vaho/primitives/Spinner.tsx",

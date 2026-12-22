@@ -1,21 +1,12 @@
 import { Link } from "expo-router";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
-import { TEAM_ROLES } from "@/features/access/access";
 import { moreEntriesFor } from "@/features/access/mobileTabs";
 import { tr } from "~/i18n";
-import { useSession, type TeamRole } from "~/session/SessionProvider";
+import { ROLE_LABEL, useSession } from "~/session/SessionProvider";
+import { Avatar } from "~/vaho/data-display";
 import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
-import { useActionSheet } from "~/vaho/overlays";
 import type { IconName } from "@/icons/iconTypes";
-
-const ROLE_LABEL: Record<TeamRole, string> = {
-  owner: "Dueño",
-  admin: "Administración",
-  recepcion: "Recepción",
-  "barbero-comision": "Barbero por comisión",
-  "barbero-renta": "Barbero en renta",
-};
 
 /** Una fila que lleva a otra pantalla. Provisional hasta `list-item` (ola D). */
 function Row({ icon, label, detail, onPress }: { icon: IconName; label: string; detail?: string; onPress?: () => void }) {
@@ -40,26 +31,29 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 /** «Más»: lo que el rol puede abrir y no tiene pestaña, en una lista propia (no la «More» del sistema). */
 export default function MoreScreen() {
-  const { access, tabs, setRole } = useSession();
-  const { show } = useActionSheet();
+  const { access, tabs, user, branch } = useSession();
   const entries = moreEntriesFor(access, tabs);
-
-  const chooseRole = () =>
-    show({
-      title: "Ver la app como",
-      message: "Cada rol ve sus pestañas y lo que sus permisos dejan abrir.",
-      options: TEAM_ROLES.map((role) => ({ label: ROLE_LABEL[role], onPress: () => setRole(role) })),
-    });
 
   return (
     <ScrollView className="flex-1 bg-background" contentContainerClassName="gap-section p-page" contentInsetAdjustmentBehavior="automatic">
+      <Link href="/cuenta" asChild>
+        <Pressable accessibilityRole="button" accessibilityLabel={`Tu cuenta: ${user.name}, ${ROLE_LABEL[access.role]}, ${branch.name}`} className="flex-row items-center gap-3 rounded-2xl bg-card p-card active:bg-muted">
+          <Avatar name={user.name} />
+          <View className="flex-1 gap-0.5">
+            <Text className="font-body-semibold text-[17px] text-text-primary">{user.name}</Text>
+            <Text className="font-body text-[15px] text-text-muted">
+              {ROLE_LABEL[access.role]} · {branch.name}
+            </Text>
+          </View>
+          <ThemaIcon name="chevronRight" size="sm" tone="muted" />
+        </Pressable>
+      </Link>
       <Section title="Módulos">
         {entries.map((entry) => (
           <Row key={entry.href} icon={entry.icon as IconName} label={tr(entry.label)} />
         ))}
       </Section>
       <Section title="Demo">
-        <Row icon="users" label="Ver como" detail={ROLE_LABEL[access.role]} onPress={chooseRole} />
         <Link href="/piezas" asChild>
           <Row icon="layers" label="Piezas de Vaho" />
         </Link>

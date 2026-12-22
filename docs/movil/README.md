@@ -87,7 +87,7 @@ catálogo, el script falla hasta que se clasifica.
 - Pendiente: filtro de plataforma en el MCP (`buscar_piezas`) y `movil:matriz --check` dentro de
   `npm run check`.
 
-## Fase 4 · Ola A (esqueleto) — en curso desde el 21 dic 2026
+## Fase 4 · Ola A (esqueleto) — hecha el 21 dic 2026
 
 Investigación en `docs/movil/olas/ola-a.md`; lo que decidí sin ti, en `docs/movil/DECISIONES.md`.
 
@@ -107,9 +107,14 @@ Hecho:
   16 px, cajones y modales como hoja inferior con asa, el foco a la hoja (sin teclado de golpe) y
   filas de menú de 44 px con dedo.
 
-Falta en la ola A: `keyboard-footer` (pide decidir Expo Go o *development build*), `page-header`,
-`module-shell` y `account-menu` en la app. Los menús y popovers de la web siguen anclados (ver
-DECISIONES): se pasan a hoja pieza por pieza en la ola G.
+- **ModuleScreen** (module-shell y page-header): título en la cabecera, una acción y el «⋯», pestañas
+  debajo y el motivo si no hay permiso.
+- **KeyboardFooter**: el pie con «Guardar» sube con el teclado (hoy con Reanimated, para Expo Go).
+- **La cuenta** (`/cuenta`, desde «Más»): sucursal, rol y cerrar sesión, en una hoja.
+
+Queda para el teléfono de verdad: el arrastre de las hojas, el teclado y el menú de Android anclado.
+Los menús y popovers de la web siguen anclados (ver DECISIONES): se pasan a hoja pieza por pieza en
+la ola G.
 
 ## Fase 4 · Ola B (lo básico) — hecha el 21 dic 2026
 

@@ -1,5 +1,9 @@
 import * as React from "react";
-import { DOC_SECTION_EVENT } from "./docSection";
+import { MOBILE_SECTION_ID, mobileNotesFor } from "../../mobileNotes";
+import { MobileNotesSection } from "../../mobileNotes/MobileNotesSection";
+import { pageHash, useHashRoute, type DocsRoute } from "../../router";
+import { useShowcaseMode } from "../../showcase";
+import { DOC_SECTION_EVENT, goToDocSection } from "./docSection";
 import { ThemaIcon } from "@/icons";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
@@ -70,7 +74,29 @@ function useActiveSection(ids: string[]): string | undefined {
   return state.key === key ? state.id : ids[0];
 }
 
-export function DosDocLayout({ title, lead, chips, actions, toolbar, groups }: DosDocLayoutProps) {
+/** Detrás de lo que enseña la página y antes de sus reglas, su accesibilidad y su código. */
+const CLOSING_GROUPS: readonly string[] = ["reglas", "accesibilidad", "codigo", "como-se-usa"];
+
+/** Suma «En móvil» a los fundamentos y a las guías que tienen notas (`mobileNotes/`). */
+function useGroupsWithMobile(groups: DosGroup[], route: DocsRoute): DosGroup[] {
+  const showcase = useShowcaseMode();
+  const notes = showcase ? undefined : mobileNotesFor(route);
+  return React.useMemo(() => {
+    if (!notes) return groups;
+    const mobile: DosGroup = {
+      id: "movil",
+      label: "En móvil",
+      sections: [{ id: MOBILE_SECTION_ID, title: "En móvil", lead: notes.lead, content: <MobileNotesSection notes={notes} /> }],
+    };
+    const closing = groups.findIndex((group) => CLOSING_GROUPS.includes(group.id));
+    const at = closing > 0 ? closing : groups.length;
+    return [...groups.slice(0, at), mobile, ...groups.slice(at)];
+  }, [groups, notes]);
+}
+
+export function DosDocLayout({ title, lead, chips, actions, toolbar, groups: ownGroups }: DosDocLayoutProps) {
+  const { route } = useHashRoute();
+  const groups = useGroupsWithMobile(ownGroups, route);
   const [groupId, setGroupId] = React.useState(groups[0]?.id);
   const group = groups.find((item) => item.id === groupId) ?? groups[0];
   const active = useActiveSection(group.sections.map((section) => section.id));
@@ -99,6 +125,12 @@ export function DosDocLayout({ title, lead, chips, actions, toolbar, groups }: D
     window.addEventListener(DOC_SECTION_EVENT, onSection);
     return () => window.removeEventListener(DOC_SECTION_EVENT, onSection);
   }, [groups]);
+  // Un enlace con sección (`#/foundations/motion/curvas`) abre ahí, al llegar y con la página ya abierta.
+  const page = pageHash(route);
+  const linked = "section" in route ? route.section : undefined;
+  React.useEffect(() => {
+    if (linked) goToDocSection(linked);
+  }, [page, linked]);
   React.useEffect(() => {
     if (!pending) return;
     const frame = requestAnimationFrame(() => {

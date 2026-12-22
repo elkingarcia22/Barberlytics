@@ -11,6 +11,7 @@ import { Sparkles } from "@/icons/glyphs/Sparkles";
 import { Square } from "@/icons/glyphs/Square";
 import { Stamp } from "@/icons/glyphs/Stamp";
 import { Type } from "@/icons/glyphs/Type";
+import { Hand } from "@/icons/glyphs/Hand";
 import { Smartphone } from "@/icons/glyphs/Smartphone";
 import type { Localized } from "@/i18n";
 
@@ -101,6 +102,12 @@ export const FOUNDATION_PAGES: readonly FoundationPage[] = [
     label: { es: "Móvil", en: "Mobile" },
     description: { es: "Vaho en iOS y Android: una app para todos los roles y la web en pantalla chica.", en: "Vaho on iOS and Android: one app for every role, and the web on small screens." },
     icon: Smartphone,
+  },
+  {
+    id: "gestures",
+    label: { es: "Gestos", en: "Gestures" },
+    description: { es: "Lo que hace el dedo, cuándo vibra y cómo se mueve la pieza al soltarla.", en: "What the finger does, when it vibrates and how the piece moves on release." },
+    icon: Hand,
   },
   {
     id: "cursors",

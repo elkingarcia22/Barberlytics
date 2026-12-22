@@ -1,99 +1,33 @@
 import * as React from "react";
-import { ThemaIcon } from "@/icons";
+import { ThemaIcon, type IconName } from "@/icons";
 import { Kbd } from "@/components/ui/kbd";
-import { resolveLocalized, useLocale } from "@/i18n";
+import type { SearchHit, SearchOutcome } from "@/components/search";
+import { useSearchEngine } from "@/components/search";
+import { useLocale } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { ALL_ENTRIES, findGroup } from "../../registry";
-import { FOUNDATION_PAGES } from "../../foundationPages";
-import { GUIDE_PAGES } from "../../guidePages";
-import { routeToHash, type DocsRoute } from "../../router";
+import { useDocsEngine } from "../../search/useDocsSearch";
+import { useShowcaseMode } from "../../showcase";
 
 /**
- * La entrada principal de la portada: un buscador grande sobre el sistema entero (componentes,
- * fundamentos y guías). Escribe solo sus ejemplos mientras espera, abre los resultados al
- * teclear y se maneja con ↑ ↓ Enter. Lo que ya tiene página en el diseño nuevo abre esa página.
+ * La entrada principal de la portada: el mismo buscador de la cabecera (`docs/search`), en grande.
+ * Escribe solo sus ejemplos mientras espera, abre los resultados al teclear y se maneja con ↑ ↓ Enter.
  */
-interface Hit {
-  id: string;
-  title: string;
-  meta: string;
-  hint: string;
-  hash: string;
-  haystack: string;
+const EXAMPLES = ["un botón primario", "cuánto mide un botón en iPhone", "la agenda del día", "modal o cajón", "cuándo vibra el teléfono", "el logo"];
+const MAX_HITS = 7;
+const AREA_ICON: Readonly<Record<string, IconName>> = { movil: "phone", fundamentos: "palette", guias: "book", componentes: "layers", respuestas: "sparkles", referencia: "search" };
+
+interface Row {
+  hit: SearchHit;
+  icon: IconName;
+  area: string;
 }
 
-/** Lo que ya existe en el diseño nuevo: el buscador lleva ahí. */
-const DOS_ROUTES: Record<string, DocsRoute> = {
-  "component:button": { kind: "component", id: "button" },
-  "foundation:colors": { kind: "foundation", id: "colors" },
-  "foundation:brand": { kind: "foundation", id: "brand" },
-};
-
-const EXAMPLES = ["un botón primario", "el color de marca", "la agenda del día", "un drawer", "algo con IA", "el logo"];
-
-const normalize = (value: string) =>
-  value
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "");
-
-function useIndex(): Hit[] {
-  const { locale } = useLocale();
-  return React.useMemo(() => {
-    const tr = <T,>(value: Parameters<typeof resolveLocalized<T>>[0]) => resolveLocalized(value, locale);
-    const hashOf = (key: string, fallback: DocsRoute) => routeToHash(DOS_ROUTES[key] ?? fallback);
-    return [
-      ...FOUNDATION_PAGES.map((page) => ({
-        id: `foundation:${page.id}`,
-        title: tr(page.label),
-        meta: "Fundamento",
-        hint: tr(page.description),
-        hash: hashOf(`foundation:${page.id}`, { kind: "foundation", id: page.id }),
-        haystack: normalize(`${tr(page.label)} ${tr(page.description)} ${page.id}`),
-      })),
-      ...GUIDE_PAGES.map((page) => ({
-        id: `guide:${page.id}`,
-        title: tr(page.label),
-        meta: "Guía",
-        hint: tr(page.description),
-        hash: routeToHash({ kind: "guide", id: page.id }),
-        haystack: normalize(`${tr(page.label)} ${tr(page.description)}`),
-      })),
-      ...ALL_ENTRIES.map((entry) => ({
-        id: `component:${entry.id}`,
-        title: entry.name,
-        meta: tr(findGroup(entry.group)?.label ?? entry.group),
-        hint: tr(entry.description),
-        hash: hashOf(`component:${entry.id}`, { kind: "component", id: entry.id }),
-        haystack: normalize(`${entry.name} ${entry.id} ${(entry.tags ?? []).join(" ")} ${tr(entry.description)}`),
-      })),
-    ];
-  }, [locale]);
-}
-
-function search(index: Hit[], query: string): Hit[] {
-  const words = normalize(query).split(/\s+/).filter(Boolean);
-  if (words.length === 0) return [];
-  // Sinónimos del oficio y del idioma: «botón» encuentra Button, «agenda» la familia de agenda.
-  const expand: Record<string, string> = { boton: "button", color: "color", marca: "brand logo", agenda: "schedul calendar", ia: "ai" };
-  const scored = index
-    .map((hit) => {
-      let score = 0;
-      for (const word of words) {
-        const alternatives = [word, ...(expand[word]?.split(" ") ?? [])];
-        const title = normalize(hit.title);
-        const best = Math.max(
-          ...alternatives.map((alt) => (title.startsWith(alt) ? 6 : title.includes(alt) ? 4 : hit.haystack.includes(alt) ? 1 : 0))
-        );
-        if (best === 0) return null;
-        score += best;
-      }
-      return { hit, score };
-    })
-    .filter((item): item is { hit: Hit; score: number } => item !== null)
-    .sort((a, b) => b.score - a.score);
-  return scored.slice(0, 7).map((item) => item.hit);
+/** Lo mejor de cada grupo, con la respuesta delante si se preguntó algo. */
+function toRows({ answer, groups }: SearchOutcome): Row[] {
+  const rows = groups.flatMap((group) => group.hits.slice(0, 3).map((hit) => ({ hit, icon: AREA_ICON[group.id] ?? "layers", area: group.label })));
+  const first: Row[] = answer ? [{ hit: { ...answer.source, title: answer.title, snippet: answer.text }, icon: "sparkles", area: "Respuesta" }] : [];
+  return [...first, ...rows.filter((row) => row.hit.id !== answer?.source.id)].slice(0, MAX_HITS);
 }
 
 /** El texto de ejemplo que se escribe y se borra solo. */
@@ -135,15 +69,17 @@ export interface HeroSearchProps {
 }
 
 export const HeroSearch = React.forwardRef<HTMLDivElement, HeroSearchProps>(function HeroSearch({ className, style }, ref) {
-  const index = useIndex();
+  const { locale } = useLocale();
+  const engine = useDocsEngine(locale, useShowcaseMode());
   const [query, setQuery] = React.useState("");
   const [focused, setFocused] = React.useState(false);
   const [active, setActive] = React.useState(0);
   const input = React.useRef<HTMLInputElement>(null);
   const listId = React.useId();
-  const results = React.useMemo(() => search(index, query), [index, query]);
+  const found = useSearchEngine(engine, focused, query.trim());
+  const results = React.useMemo(() => toRows(found.outcome), [found.outcome]);
   const example = useTypewriter(query === "" && !focused);
-  const isOpen = focused && query.trim() !== "";
+  const isOpen = focused && query.trim() !== "" && found.isReady;
 
   // «/» desde cualquier punto de la portada enfoca el buscador.
   React.useEffect(() => {
@@ -157,10 +93,7 @@ export const HeroSearch = React.forwardRef<HTMLDivElement, HeroSearchProps>(func
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const go = (hit: Hit | undefined) => {
-    if (!hit) return;
-    window.location.hash = hit.hash;
-  };
+  const go = (row: Row | undefined) => row?.hit.onSelect();
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "ArrowDown") {
@@ -199,7 +132,7 @@ export const HeroSearch = React.forwardRef<HTMLDivElement, HeroSearchProps>(func
             onBlur={() => window.setTimeout(() => setFocused(false), 120)}
             onKeyDown={onKeyDown}
             className="peer h-12 w-full bg-transparent text-lg text-text-primary outline-none placeholder:text-transparent sm:text-xl"
-            placeholder="Busca un componente, un color, una regla…"
+            placeholder="Busca o pregunta algo"
           />
           {query === "" && (
             <span aria-hidden className="pointer-events-none absolute inset-y-0 left-0 flex items-center truncate text-lg text-text-muted sm:text-xl">
@@ -219,8 +152,8 @@ export const HeroSearch = React.forwardRef<HTMLDivElement, HeroSearchProps>(func
           role="listbox"
           className="dos-rise absolute inset-x-0 top-full z-popover mt-3 overflow-hidden rounded-3xl border border-border/60 bg-popover/95 p-2 text-left shadow-premium backdrop-blur-xl"
         >
-          {results.length === 0 && <li className="px-4 py-6 text-center text-sm text-text-muted">Nada con «{query}». Prueba con «botón» o «color».</li>}
-          {results.map((hit, i) => (
+          {results.length === 0 && <li className="px-4 py-6 text-center text-sm text-text-muted">Nada con «{query}». Prueba con menos palabras.</li>}
+          {results.map(({ hit, icon, area }, i) => (
             <li
               key={hit.id}
               id={`${listId}-${i}`}
@@ -229,7 +162,7 @@ export const HeroSearch = React.forwardRef<HTMLDivElement, HeroSearchProps>(func
               onMouseEnter={() => setActive(i)}
               onMouseDown={(event) => {
                 event.preventDefault();
-                go(hit);
+                go(results[i]);
               }}
               className={cn(
                 "flex cursor-pointer items-center gap-3 rounded-2xl px-4 py-3 transition-colors",
@@ -237,15 +170,15 @@ export const HeroSearch = React.forwardRef<HTMLDivElement, HeroSearchProps>(func
               )}
             >
               <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-xl", i === active ? "bg-primary text-primary-foreground" : "bg-surface-subtle text-text-secondary")}>
-                <ThemaIcon name={hit.meta === "Fundamento" ? "palette" : hit.meta === "Guía" ? "book" : "layers"} className="size-4" />
+                <ThemaIcon name={icon} className="size-4" />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-2">
                   <span className="truncate text-sm font-semibold text-text-primary">{hit.title}</span>
                 </span>
-                <span className="block truncate text-xs text-text-muted">{hit.hint}</span>
+                <span className={cn("block text-xs text-text-muted", area === "Respuesta" ? "line-clamp-3 whitespace-pre-line" : "truncate")}>{hit.snippet ?? hit.path?.join(" › ")}</span>
               </span>
-              <span className="hidden shrink-0 text-xs text-text-muted sm:block">{hit.meta}</span>
+              <span className="hidden shrink-0 text-xs text-text-muted sm:block">{hit.path?.[0] ?? area}</span>
               {i === active && <ThemaIcon name="arrowRight" className="size-4 shrink-0 text-primary" />}
             </li>
           ))}

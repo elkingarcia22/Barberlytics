@@ -227,7 +227,7 @@ export const en: MessageCatalog = {
   "docs.guides": "Guides",
   "docs.overview": "Overview",
   "docs.home": "Home",
-  "docs.searchPlaceholder": "Search for a component or a foundation",
+  "docs.searchPlaceholder": "Search or ask anything",
   "docs.searchTrigger": "Search the system…",
   "docs.openApp": "Application",
   "docs.openAppTitle": "Open the example application: Home and People",

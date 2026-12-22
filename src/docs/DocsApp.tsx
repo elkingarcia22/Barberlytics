@@ -14,6 +14,7 @@ import { CursorsPage } from "./pages/CursorsPage";
 import { MotionPage } from "./pages/MotionPage";
 import { LanguagePage } from "./pages/LanguagePage";
 import { VoicePage } from "./pages/VoicePage";
+import { GesturesPage } from "./pages/GesturesPage";
 import { MobileFoundationPage } from "./pages/MobileFoundationPage";
 import { ParidadPage } from "./pages/guides/ParidadPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
@@ -131,6 +132,8 @@ function RouteView() {
           return <VoicePage />;
         case "mobile":
           return <MobileFoundationPage />;
+        case "gestures":
+          return <GesturesPage />;
         default:
           return <NotFoundPage />;
       }

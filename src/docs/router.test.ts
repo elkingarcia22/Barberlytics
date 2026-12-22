@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { parseHash, routeToHash } from "./router";
+import { pageHash, parseHash, routeToHash } from "./router";
 
 describe("parseHash", () => {
   test("empty or root hashes go home", () => {
@@ -15,6 +15,11 @@ describe("parseHash", () => {
     expect(parseHash("#/group/ui")).toEqual({ kind: "group", id: "ui" });
   });
 
+  test("reads the section a link points to", () => {
+    expect(parseHash("#/foundations/motion/curvas")).toEqual({ kind: "foundation", id: "motion", section: "curvas" });
+    expect(parseHash("#/components/button/anatomia")).toEqual({ kind: "component", id: "button", section: "anatomia" });
+  });
+
   test("unknown sections fall back to home", () => {
     expect(parseHash("#/nope/x")).toEqual({ kind: "home" });
     expect(parseHash("#/components")).toEqual({ kind: "home" });
@@ -23,8 +28,15 @@ describe("parseHash", () => {
 
 describe("routeToHash", () => {
   test("round-trips every route kind", () => {
-    for (const hash of ["#/", "#/foundations/motion", "#/guides/como-usar", "#/components/badge", "#/group/forms"]) {
+    for (const hash of ["#/", "#/foundations/motion", "#/guides/como-usar", "#/components/badge", "#/components/badge/estados", "#/group/forms"]) {
       expect(routeToHash(parseHash(hash))).toBe(hash);
     }
+  });
+});
+
+describe("pageHash", () => {
+  test("drops the section so moving inside a page is not a page change", () => {
+    expect(pageHash(parseHash("#/foundations/motion/curvas"))).toBe("#/foundations/motion");
+    expect(pageHash(parseHash("#/"))).toBe("#/");
   });
 });

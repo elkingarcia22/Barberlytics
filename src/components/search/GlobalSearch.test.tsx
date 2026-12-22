@@ -186,3 +186,47 @@ describe("GlobalSearch", () => {
     });
   });
 });
+
+describe("con un motor propio", () => {
+  const onSelect = vi.fn();
+  const hit = (id: string, title: string) => ({ id, title, path: ["Botón"], snippet: `Habla de ${title}`, onSelect });
+  const engine = {
+    examples: ["¿Cuánto mide un botón?"],
+    find: () => undefined,
+    search: (query: string) => {
+      if (query === "nada") return { groups: [] };
+      const sizes = Array.from({ length: 7 }, (_, index) => hit(`size-${index}`, `Medida ${index}`));
+      return { answer: { title: "Botón · Medidas", text: "44 puntos.", source: hit("size-0", "Medida 0") }, corrected: query === "btoon" ? "boton" : undefined, groups: [{ id: "piezas", label: "Piezas", hits: sizes }, { id: "guias", label: "Guías", hits: [hit("guia", "Una guía")] }] };
+    },
+  };
+  const openEngine = async () => {
+    renderWithProviders(<GlobalSearch engine={engine} recentsKey={null} />);
+    await userEvent.click(screen.getByRole("button", { name: /Buscar/i }));
+    return screen.getByRole("combobox");
+  };
+
+  test("una pregunta de muestra se busca al elegirla y la respuesta va primero", async () => {
+    await openEngine();
+    await userEvent.click(screen.getByRole("option", { name: /Cuánto mide/ }));
+    expect(screen.getAllByRole("option")[0]).toHaveAccessibleName(/44 puntos/);
+    await userEvent.click(screen.getAllByRole("option")[0]);
+    expect(onSelect).toHaveBeenCalledOnce();
+  });
+
+  test("«Todo» recorta cada grupo y su pestaña lo enseña entero", async () => {
+    await userEvent.type(await openEngine(), "medida");
+    expect(screen.queryByRole("option", { name: /Medida 6/ })).toBeNull();
+    await userEvent.click(screen.getByRole("tab", { name: "Piezas" }));
+    expect(screen.getByRole("option", { name: /Medida 6/ })).toBeTruthy();
+    expect(screen.queryByRole("option", { name: /Una guía/ })).toBeNull();
+  });
+
+  test("dice qué buscó si corrigió, y qué hacer si no hay nada", async () => {
+    const input = await openEngine();
+    await userEvent.type(input, "btoon");
+    expect(screen.getByText("«boton»")).toBeTruthy();
+    await userEvent.clear(input);
+    await userEvent.type(input, "nada");
+    expect(screen.getByText("Nada con «nada».")).toBeTruthy();
+  });
+});

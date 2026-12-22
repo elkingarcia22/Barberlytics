@@ -2,14 +2,15 @@ import * as React from "react";
 
 /**
  * Enrutado por hash, sin dependencias: `#/`, `#/foundations/<id>`,
- * `#/guides/<id>` y `#/components/<id>`. El hash es estado compartible (copiar la URL lleva a la
+ * `#/guides/<id>` y `#/components/<id>`; las tres admiten una sección al final
+ * (`#/foundations/motion/curvas`) y la página abre ahí. El hash es estado compartible (copiar la URL lleva a la
  * misma página) y no necesita configuración del servidor.
  */
 export type DocsRoute =
   | { kind: "home" }
-  | { kind: "foundation"; id: string }
-  | { kind: "guide"; id: string }
-  | { kind: "component"; id: string }
+  | { kind: "foundation"; id: string; section?: string }
+  | { kind: "guide"; id: string; section?: string }
+  | { kind: "component"; id: string; section?: string }
   | { kind: "group"; id: string };
 
 /**
@@ -22,27 +23,39 @@ const LEGACY_DOS: Record<string, DocsRoute> = {
   marca: { kind: "foundation", id: "brand" },
 };
 
+type SectionRoute = Extract<DocsRoute, { section?: string }>;
+
+/** Sin sección, la ruta va sin la clave: así dos rutas a la misma página son iguales. */
+const withSection = (route: SectionRoute, section: string | undefined): DocsRoute => (section ? { ...route, section: decodeURIComponent(section) } : route);
+
+/** La página, sin la sección: con ella se sabe si se cambió de página o solo de sitio dentro. */
+export function pageHash(route: DocsRoute): string {
+  return routeToHash("section" in route ? { ...route, section: undefined } : route);
+}
+
 export function parseHash(hash: string): DocsRoute {
   const path = hash.replace(/^#/, "").replace(/^\/+/, "");
-  const [section, id] = path.split("/").filter(Boolean);
-  if (section === "foundations" && id) return { kind: "foundation", id };
-  if (section === "guides" && id) return { kind: "guide", id };
-  if (section === "components" && id) return { kind: "component", id };
+  const [section, id, target] = path.split("/").filter(Boolean);
+  if (section === "foundations" && id) return withSection({ kind: "foundation", id }, target);
+  if (section === "guides" && id) return withSection({ kind: "guide", id }, target);
+  if (section === "components" && id) return withSection({ kind: "component", id }, target);
   if (section === "group" && id) return { kind: "group", id };
   if (section === "dos") return (id && LEGACY_DOS[id]) || { kind: "home" };
   return { kind: "home" };
 }
+
+const sectionPath = (section: string | undefined): string => (section ? `/${encodeURIComponent(section)}` : "");
 
 export function routeToHash(route: DocsRoute): string {
   switch (route.kind) {
     case "home":
       return "#/";
     case "foundation":
-      return `#/foundations/${route.id}`;
+      return `#/foundations/${route.id}${sectionPath(route.section)}`;
     case "guide":
-      return `#/guides/${route.id}`;
+      return `#/guides/${route.id}${sectionPath(route.section)}`;
     case "component":
-      return `#/components/${route.id}`;
+      return `#/components/${route.id}${sectionPath(route.section)}`;
     case "group":
       return `#/group/${route.id}`;
   }

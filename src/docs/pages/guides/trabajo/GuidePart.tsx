@@ -1,14 +1,40 @@
-import type * as React from "react";
+import * as React from "react";
 import { ThemaIcon, type IconName } from "@/icons";
+import { MOBILE_SECTION_ID, mobileNotesFor } from "../../../mobileNotes";
+import { MobileNotesSection } from "../../../mobileNotes/MobileNotesSection";
+import { useHashRoute } from "../../../router";
+import { useShowcaseMode } from "../../../showcase";
+import { DOC_SECTION_EVENT } from "../../dos/docSection";
 
 /**
  * Las piezas de las guías de Empezar, que no siguen el molde de las fichas: una parte numerada
  * con su título grande y, al final, las tarjetas para seguir.
  */
 
+/** Lleva a la parte cuando la pide la dirección (`#/guides/como-usar/romper`) o el buscador. */
+function useLinkedPart(id: string): React.RefObject<HTMLElement | null> {
+  const ref = React.useRef<HTMLElement>(null);
+  const { route } = useHashRoute();
+  const isLinked = "section" in route && route.section === id;
+  React.useEffect(() => {
+    const go = () => ref.current?.scrollIntoView({ block: "start" });
+    const onSection = (event: Event) => {
+      if ((event as CustomEvent<string>).detail === id) go();
+    };
+    window.addEventListener(DOC_SECTION_EVENT, onSection);
+    const frame = isLinked ? requestAnimationFrame(go) : 0;
+    return () => {
+      window.removeEventListener(DOC_SECTION_EVENT, onSection);
+      cancelAnimationFrame(frame);
+    };
+  }, [id, isLinked]);
+  return ref;
+}
+
 export function GuidePart({ id, n, title, lead, children }: { id: string; n: string; title: string; lead: string; children: React.ReactNode }) {
+  const ref = useLinkedPart(id);
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24 space-y-8">
+    <section ref={ref} id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24 space-y-8">
       <div className="flex flex-col gap-2 border-t border-border/60 pt-6 sm:flex-row sm:items-baseline sm:gap-6">
         <span className="shrink-0 font-mono text-xs uppercase tracking-[0.2em] text-primary">{n}</span>
         <div className="space-y-1">
@@ -20,6 +46,19 @@ export function GuidePart({ id, n, title, lead, children }: { id: string; n: str
       </div>
       {children}
     </section>
+  );
+}
+
+/** Qué cambia de esta guía en el teléfono (`mobileNotes/`): la última parte, antes de «Sigue con». */
+export function GuideMobilePart({ n }: { n: string }) {
+  const { route } = useHashRoute();
+  const showcase = useShowcaseMode();
+  const notes = showcase ? undefined : mobileNotesFor(route);
+  if (!notes) return null;
+  return (
+    <GuidePart id={MOBILE_SECTION_ID} n={`${n} — En móvil`} title="En el teléfono" lead={notes.lead}>
+      <MobileNotesSection notes={notes} />
+    </GuidePart>
   );
 }
 

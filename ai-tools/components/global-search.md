@@ -14,6 +14,7 @@ import { GlobalSearch } from "@/components/search"
 |---|---|---|---|
 | `objects` | `SearchObjectItem[]` |  | Registros del producto. Cada uno con `title`, `meta` visible, `keywords` invisibles y su `onSelect`. |
 | `navigate` | `SearchNavigateItem[]` |  | Destinos. `path` es la ruta legible completa: se pinta como migas y se busca por cualquier tramo. |
+| `engine` | `SearchEngine` |  | Un buscador propio en lugar del filtro por palabras: `search(query)` devuelve la respuesta, los grupos y lo corregido. `load` prepara el índice al abrir y `examples` son las búsquedas de muestra. Lo usa la documentación. |
 | `onAsk` | `(question: string) => void` |  | Habilita preguntar al agente con lo escrito. Sin esto no hay grupo de preguntas. |
 | `askHint` | `string` |  | Una línea que explica dónde responde la pregunta. |
 | `askSuggestions` | `string[]` |  | Preguntas que se ofrecen antes de escribir (hasta dos). Pásale las de la pantalla en la que se está. |
@@ -37,6 +38,7 @@ Es otra pieza si:
 Trampas:
 
 - Filtra en el navegador: con más de unos cientos de registros, filtra en el servidor y pasa el resultado.
+- Con `engine`, `objects` y `navigate` no se usan: todo lo que se encuentra lo da el motor.
 
 ## Guías
 

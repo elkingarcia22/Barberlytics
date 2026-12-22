@@ -656,14 +656,14 @@ function DiffOnlyApp({ mobile }: { mobile: boolean }) {
   );
 }
 
-/** Lo que cambia, para verlo: la misma pieza en los dos lados, con su nota dentro. */
+/** Lo que cambia, para verlo: la misma pieza en los dos lados. */
 const BUTTON_ASPECTS: PlatformAspect[] = [
-  { id: "alturas", label: "Alturas", web: { node: <DiffSizes heights={[24, 28, 32, 36]} />, note: "24 · 28 · 32 · 36 px: pensadas para el puntero." }, app: { node: <DiffSizes heights={[28, 36, 44, 52]} />, note: "28 · 36 · 44 · 52 pt: lo normal es 44, el mínimo del dedo; los chicos se tocan en 44." } },
-  { id: "fila", label: "En una fila", web: { node: <DiffRowLayout stacked={false} />, note: "En una fila: la principal al final, «⋮» a la izquierda." }, app: { node: <DiffRowLayout stacked />, note: "Se apilan: la principal arriba y a lo ancho; «⋮» sube a la cabecera." } },
-  { id: "estados", label: "Estados", web: { node: <DiffStates mobile={false} />, note: "Seis estados: el puntero trae «encima» y el teclado, «foco»." }, app: { node: <DiffStates mobile />, note: "Cuatro: sin puntero ni foco a la vista." } },
-  { id: "tocar", label: "Al tocar", web: { node: <DiffTouch mobile={false} />, note: "Cambia al pasar el puntero y responde con onClick, Intro o espacio." }, app: { node: <DiffTouch mobile />, note: "Se encoge bajo el dedo y responde con onPress. Vibra solo si pides haptic." } },
-  { id: "icono", label: "Solo icono", web: { node: <DiffIconOnly mobile={false} />, note: "aria-label y un tooltip: pasa el puntero." }, app: { node: <DiffIconOnly mobile />, note: "Sin tooltip: el nombre lo dice el lector de pantalla." } },
-  { id: "solo-app", label: "Solo en la app", web: { node: <DiffOnlyApp mobile={false} />, note: "La carga se arma a mano con Spinner. Toca «Guardar»." }, app: { node: <DiffOnlyApp mobile />, note: "loading con loadingLabel, haptic y fullWidth vienen en la pieza." } },
+  { id: "alturas", label: "Alturas", web: <DiffSizes heights={[24, 28, 32, 36]} />, app: <DiffSizes heights={[28, 36, 44, 52]} /> },
+  { id: "fila", label: "En una fila", web: <DiffRowLayout stacked={false} />, app: <DiffRowLayout stacked /> },
+  { id: "estados", label: "Estados", web: <DiffStates mobile={false} />, app: <DiffStates mobile /> },
+  { id: "tocar", label: "Al tocar", web: <DiffTouch mobile={false} />, app: <DiffTouch mobile /> },
+  { id: "icono", label: "Solo icono", web: <DiffIconOnly mobile={false} />, app: <DiffIconOnly mobile /> },
+  { id: "solo-app", label: "Solo en la app", web: <DiffOnlyApp mobile={false} />, app: <DiffOnlyApp mobile /> },
 ];
 
 
@@ -677,7 +677,7 @@ function PropsSection() {
 /* ── Historial ─────────────────────────────────────────────────────────────────────────── */
 
 const HISTORY = [
-  { date: "22 dic 2026", title: "Las diferencias se tocan", body: "La pieza de la web y la de la app funcionan las dos, cada una por su cuenta. El detalle escrito llega plegado en tres grupos." },
+  { date: "22 dic 2026", title: "Las diferencias se tocan", body: "La pieza de la web y la de la app funcionan las dos, cada una por su cuenta y sin notas debajo. El detalle escrito llega plegado en tres grupos." },
   { date: "21 dic 2026", title: "Web y móvil en la misma ficha", body: "Debajo del encabezado se elige Web o Móvil. Con Móvil, cada sección conserva su diseño y el botón toma las medidas de la app (28 · 36 · 44 · 52), con sus estados y su forma de apilarse. «Copiar import» y «Copiar para IA» dan la versión de cada una." },
   { date: "21 oct 2026", title: "Planos en todos los temas", body: "Fuera los degradados; cada variante tiene sus estados de color. Se retira el tema Grafito." },
   { date: "7 oct 2026", title: "El icono toma el color del texto", body: "Un icono dentro de un botón ya no trae color propio: hereda el del texto de la variante." },

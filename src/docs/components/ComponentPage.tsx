@@ -21,7 +21,6 @@ import { routeToHash } from "../router";
 import { SHOWCASE_COMPONENT_IDS, SHOWCASE_GROUP_LABEL, useShowcaseMode } from "../showcase";
 import { mobileInfo } from "../mobile/mobilePlatform";
 import { EntryHeaderActions } from "./EntryHeaderActions";
-import { appChangeText } from "../mobile/diffRows";
 import { PlatformCompare, type PlatformAspect } from "../mobile/PlatformCompare";
 import { PlatformDiff, PlatformImport, PlatformViewBar, PlatformViewProvider } from "../mobile/PlatformView";
 import { diffSectionFor, MOBILE_LOOK_CLASS, usePlatformView } from "../mobile/platformViewState";
@@ -119,23 +118,20 @@ function LivePiece({ render }: { render: () => React.ReactNode }) {
 /** Cuántos ejemplos entran al comparador Web ↔ App: los primeros, que son los que más se usan. */
 const COMPARE_EXAMPLES = 4;
 
-/** La pieza misma a los dos lados: el «Pruébalo» y los primeros ejemplos, con lo que cambia en la app. */
+/** La pieza misma a los dos lados: el «Pruébalo» y los primeros ejemplos. */
 function compareAspects(entry: DocEntry): PlatformAspect[] {
-  const info = mobileInfo(entry.id);
-  const appNote = (info ? appChangeText(info) : "Con las medidas de la app: 44 de alto para el dedo y letra de 17.").replace(/`/g, "");
-  const webNote = (description?: string) => description ?? `${entry.name} en la web: medidas pensadas para puntero y teclado.`;
   const playgroundRender = entry.playground?.render ?? (() => null);
   const playgroundControls = entry.playground?.controls ?? {};
   const fromPlayground: PlatformAspect[] = entry.playground
-    ? [{ id: "pruebalo", label: "La pieza", measure: true, wide: entry.playground.layout === "stretch", web: { node: <LivePiece render={() => playgroundRender(defaultValues(playgroundControls) as never)} />, note: webNote() }, app: { node: <LivePiece render={() => playgroundRender(defaultValues(playgroundControls) as never)} />, note: appNote } }]
+    ? [{ id: "pruebalo", label: "La pieza", measure: true, wide: entry.playground.layout === "stretch", web: <LivePiece render={() => playgroundRender(defaultValues(playgroundControls) as never)} />, app: <LivePiece render={() => playgroundRender(defaultValues(playgroundControls) as never)} /> }]
     : [];
   const fromExamples = entry.examples.slice(0, COMPARE_EXAMPLES - fromPlayground.length).map((example) => ({
     id: example.id,
     label: example.title,
     measure: true,
     wide: example.layout === "stretch",
-    web: { node: <LivePiece render={example.render} />, note: webNote(example.description) },
-    app: { node: <LivePiece render={example.render} />, note: appNote },
+    web: <LivePiece render={example.render} />,
+    app: <LivePiece render={example.render} />,
   }));
   return [...fromPlayground, ...fromExamples];
 }

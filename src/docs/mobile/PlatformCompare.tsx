@@ -8,13 +8,14 @@ import { MOBILE_LOOK_CLASS, usePlatformView } from "./platformViewState";
  * por su cuenta. Las pastillas de arriba eligen qué comparar. Van lado a lado; si la pieza es ancha
  * (`wide`) o habría que encogerla demasiado, una encima de la otra a todo el ancho. Lo muy alto se desplaza
  * dentro de su lado. La de la app pinta el mismo JSX con las medidas de la app (`MOBILE_LOOK_CLASS`). Va
- * primero la plataforma que se está viendo.
+ * primero la plataforma que se está viendo. Sin notas debajo: lo que cambia se ve en la pieza y el detalle
+ * escrito está en el acordeón de `PlatformDiff`.
  */
 export interface PlatformAspect {
   id: string;
   label: string;
-  web: { node: React.ReactNode; note: string };
-  app: { node: React.ReactNode; note: string };
+  web: React.ReactNode;
+  app: React.ReactNode;
   /** Mide en vivo el alto de la pieza en cada lado y lo pone en la etiqueta. */
   measure?: boolean;
   /** Una tabla, un tablero, una gráfica: siempre una encima de la otra. */
@@ -59,7 +60,7 @@ function useMeasuredHeight(box: React.RefObject<HTMLDivElement | null>, active: 
 
 type Side = "web" | "app";
 
-const SIDE_LABEL: Readonly<Record<Side, string>> = { web: "Web", app: "App · iOS y Android" };
+const SIDE_LABEL: Readonly<Record<Side, string>> = { web: "Web", app: "App" };
 
 interface PaneProps {
   side: Side;
@@ -70,7 +71,6 @@ interface PaneProps {
 }
 
 function Pane({ side, aspect, first, stacked, onScale }: PaneProps) {
-  const content = aspect[side];
   const box = React.useRef<HTMLDivElement>(null);
   const height = useMeasuredHeight(box, Boolean(aspect.measure), `${aspect.id}-${side}`);
   return (
@@ -80,14 +80,13 @@ function Pane({ side, aspect, first, stacked, onScale }: PaneProps) {
     >
       <span className={cn("m-4 mb-0 w-fit rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide", first ? "bg-primary/15 text-primary" : "bg-surface-subtle text-text-muted")}>
         {SIDE_LABEL[side]}
-        {height !== null && <span className="ml-2 font-mono normal-case tracking-normal">· alto {height} {side === "app" ? "pt" : "px"}</span>}
+        {height !== null && <span className="ml-2 font-mono normal-case tracking-normal"><span className="sr-only">alto </span>{height} {side === "app" ? "pt" : "px"}</span>}
       </span>
       <div ref={box} onClickCapture={keepLabelInside} className={cn("flex flex-1 justify-center overflow-y-auto px-5 py-6 [align-items:safe_center]", stacked ? "max-h-[22rem]" : "max-h-[28rem]", side === "app" && MOBILE_LOOK_CLASS)}>
         <FitToBox key={aspect.id} onScale={onScale}>
-          <div className={cn("dos-rise flex min-w-0 flex-wrap items-center justify-center gap-2", aspect.wide && "w-full")}>{content.node}</div>
+          <div className={cn("dos-rise flex min-w-0 flex-wrap items-center justify-center gap-2", aspect.wide && "w-full")}>{aspect[side]}</div>
         </FitToBox>
       </div>
-      <p className="mx-4 mb-4 text-sm text-text-secondary">{content.note}</p>
     </section>
   );
 }

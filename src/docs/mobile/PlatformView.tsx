@@ -108,10 +108,7 @@ export function PlatformDiff({ id, webImport }: { id: string; webImport: string 
     <Accordion type="multiple" className="overflow-hidden rounded-3xl border border-border/60 bg-card/60">
       {groups.map((group) => (
         <AccordionItem key={group.id} value={group.id} className="px-4">
-          <AccordionTrigger className="min-w-0 items-center gap-3 py-3 font-sans">
-            <span className="shrink-0">{group.title}</span>
-            <span className="min-w-0 truncate text-xs font-normal text-text-muted">{group.rows.map((row) => row.label).join(" · ")}</span>
-          </AccordionTrigger>
+          <AccordionTrigger className="items-center py-3 font-sans">{group.title}</AccordionTrigger>
           <AccordionContent>
             <DiffTable rows={group.rows} columns={columns} />
           </AccordionContent>

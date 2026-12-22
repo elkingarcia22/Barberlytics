@@ -17,7 +17,7 @@ function Demo() {
   );
 }
 
-const aspect = (id: string, wide?: boolean): PlatformAspect => ({ id, label: id, wide, web: { node: <Demo />, note: "En la web." }, app: { node: <Demo />, note: "En la app." } });
+const aspect = (id: string, wide?: boolean): PlatformAspect => ({ id, label: id, wide, web: <Demo />, app: <Demo /> });
 
 describe("comparador web y app", () => {
   it("la pieza funciona y cada lado va por su cuenta, también desde su etiqueta", async () => {

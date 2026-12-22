@@ -8,9 +8,8 @@ import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
 import { Accordion, Avatar, Badge, Card, Chip, Collapsible, IconTile, ProgressRing, SectionHeader, Separator, StatusBadge, Tag, type BadgeVariant } from "~/vaho/data-display";
 import { ModuleScreen, ThemaTabs } from "~/vaho/navigation";
 import { SegmentedControl } from "~/vaho/selection";
-import { FORM_DEMOS, type DemoEntry, type DemoProps } from "./forms";
+import { FORM_DEMOS } from "./forms";
 import { LIST_DEMOS } from "./lists";
-import { ButtonInActionStage, ButtonSizesStage, ButtonStatesStage, ButtonTypesStage } from "./button/ButtonStages";
 import { Alert, EmptyState, Progress, Skeleton, SkeletonRow, toast } from "~/vaho/feedback";
 
 /** Las demos de la app de piezas, por id de ficha. La doc las incrusta en la pestaña Móvil. */
@@ -23,48 +22,8 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
   );
 }
 
-/** Cobrar de verdad: vibra al tocar, espera al servidor y avisa. */
-function ButtonInActionDemo() {
+function ButtonDemo() {
   const [busy, setBusy] = React.useState(false);
-  return (
-    <View className="gap-4">
-      <View className="gap-1 rounded-2xl border border-border/60 bg-surface p-4">
-        <Text variant="eyebrow">Cuenta de Carlos Pérez</Text>
-        <Text size="xl" weight="bold" tabular>
-          US$ 44
-        </Text>
-        <Text size="sm" tone="muted">
-          Corte y barba · 10:30 a. m.
-        </Text>
-      </View>
-      <Button
-        fullWidth
-        size="lg"
-        loading={busy}
-        loadingLabel="Cobrando…"
-        haptic="success"
-        onPress={() => {
-          setBusy(true);
-          setTimeout(() => {
-            setBusy(false);
-            toast.success("Cobrado: US$ 44");
-          }, 1500);
-        }}
-      >
-        Cobrar US$ 44
-      </Button>
-      <Button variant="ghost" fullWidth>
-        Ahora no
-      </Button>
-    </View>
-  );
-}
-
-function ButtonDemo({ section }: DemoProps) {
-  if (section === "tipos") return <ButtonTypesStage />;
-  if (section === "tamanos") return <ButtonSizesStage />;
-  if (section === "estados") return <ButtonStatesStage />;
-  if (section === "en-accion") return <ButtonInActionStage />;
   return (
     <View className="gap-section">
       <Group title="Variantes">
@@ -84,8 +43,19 @@ function ButtonDemo({ section }: DemoProps) {
           <ThemaIcon name="more" />
         </Button>
       </Group>
-      <Group title="Cobrar">
-        <ButtonInActionDemo />
+      <Group title="Cargando y a lo ancho">
+        <Button
+          fullWidth
+          size="lg"
+          loading={busy}
+          loadingLabel="Cobrando…"
+          onPress={() => {
+            setBusy(true);
+            setTimeout(() => setBusy(false), 1500);
+          }}
+        >
+          Cobrar US$ 44
+        </Button>
       </Group>
     </View>
   );
@@ -509,7 +479,7 @@ function KeyboardFooterDemo() {
   );
 }
 
-export const DEMOS: Readonly<Record<string, DemoEntry>> = {
+export const DEMOS: Readonly<Record<string, { title: string; Demo: () => React.ReactElement; fullScreen?: boolean }>> = {
   button: { title: "Botón", Demo: ButtonDemo },
   text: { title: "Text", Demo: TextDemo },
   heading: { title: "Heading", Demo: HeadingDemo },

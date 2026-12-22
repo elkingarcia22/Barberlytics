@@ -207,6 +207,24 @@
   box-shadow: 0 0 0 3px hsl(var(--ring));
 }
 
+/* Web ↔ App: los dos lados a la vez; la línea reparte el ancho y es del color de la marca. */
+.dos-compare-platform {
+  transition: grid-template-columns 500ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.dos-compare-platform .dos-compare-line::before,
+.dos-compare-platform .dos-compare-handle {
+  background: hsl(var(--primary));
+}
+
+.dos-compare-platform .dos-compare-handle {
+  color: hsl(var(--primary-foreground));
+}
+
+.dos-compare-platform[data-dragging] {
+  transition: none;
+}
+
 /* Mientras se arrastra, la cortina sigue al dedo sin retraso. */
 .dos-compare[data-dragging] :is(.dos-compare-good, .dos-compare-line) {
   transition: none;
@@ -448,7 +466,39 @@
 
 
 /* La barra que se llena mientras un estado espera al siguiente (Botón › Estados, vista Móvil). */
-@keyframes dos-fill {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
+/*
+ * La vista «Móvil» de una ficha: el mismo botón de la web, con las medidas del de la app
+ * (apps/mobile/src/vaho/primitives/Button.tsx): 28 · 36 · 44 · 52 de alto, letra de 13 a 17 y esquinas
+ * más redondas. El normal llega a los 44 pt que pide Apple para el dedo.
+ */
+.vaho-movil [data-slot="button"] {
+  @apply font-semibold;
+}
+.vaho-movil [data-slot="button"][data-size="xs"] {
+  @apply h-7 gap-1 rounded-md px-2.5 text-[13px];
+}
+.vaho-movil [data-slot="button"][data-size="sm"] {
+  @apply h-9 gap-1.5 rounded-lg px-3 text-[15px];
+}
+.vaho-movil [data-slot="button"][data-size="default"] {
+  @apply h-11 gap-2 rounded-xl px-4 text-[17px];
+}
+.vaho-movil [data-slot="button"][data-size="lg"] {
+  @apply h-[52px] gap-2 rounded-xl px-5 text-[17px];
+}
+.vaho-movil [data-slot="button"][data-size="icon-xs"] {
+  @apply size-7 rounded-md;
+}
+.vaho-movil [data-slot="button"][data-size="icon-sm"] {
+  @apply size-9 rounded-lg;
+}
+.vaho-movil [data-slot="button"][data-size="icon"] {
+  @apply size-11 rounded-xl;
+}
+.vaho-movil [data-slot="button"][data-size="icon-lg"] {
+  @apply size-[52px] rounded-xl;
+}
+/* En el teléfono no hay «encima»: el botón no cambia al pasar el puntero. */
+.vaho-movil [data-slot="button"][data-variant="default"]:hover {
+  @apply bg-primary;
 }

@@ -1,16 +1,19 @@
 import * as React from "react";
 
 import { SegmentedControl } from "@/components/selection";
-import { useTheme } from "@/themes/themeContext";
+import { cn } from "@/lib/utils";
 
+import { ImportCard } from "../components/EntryVisuals";
+import type { DocEntry } from "../registry";
+import { CLASE_LABEL, mobileInfo, type MobileInfo } from "./mobilePlatform";
 import { NATIVE_IMPLEMENTATIONS } from "./nativeImplementations";
 import { setDocsPlatform, useDocsPlatform } from "./platformPreference";
-import { BUILT_DEMO_MARKER, hasNativeDemo, LIVE_DEMO_URL, nativeDemoSrc, PlatformViewContext, usePlatformView, type PhoneChannel, type PlatformView } from "./platformViewState";
+import { MOBILE_LOOK_CLASS, PlatformViewContext, usePlatformView, type PlatformView } from "./platformViewState";
 
 /**
- * Web y móvil en la misma ficha. El selector va debajo del encabezado y cambia todas las secciones a
- * la vez: con «Móvil», cada sección que tiene demo nativa muestra esa parte de la pieza viva en un
- * teléfono. La elección se recuerda: la siguiente ficha abre igual.
+ * Web y móvil en la misma ficha, con el mismo diseño: el selector va debajo del encabezado y, con
+ * «Móvil», cada sección muestra la pieza como es en la app (sus medidas, sus variantes, sus estados) y
+ * cuenta lo que cambia. Nada de teléfonos dibujados. La elección se recuerda de una ficha a otra.
  */
 export function PlatformViewProvider({ children }: { children: React.ReactNode }) {
   const view = useDocsPlatform();
@@ -49,132 +52,92 @@ export function PlatformViewBar() {
   );
 }
 
-/* ── El teléfono ───────────────────────────────────────────────────────────────────────── */
-
-type Availability = "checking" | "ready" | "missing";
-let availability: Promise<boolean> | undefined;
-
-/** Si la app compilada está servida. Se pregunta una vez por visita. */
-function useDemosAvailable(): Availability {
-  const [state, setState] = React.useState<Availability>(LIVE_DEMO_URL ? "ready" : "checking");
-  React.useEffect(() => {
-    if (LIVE_DEMO_URL) return;
-    // `metadata.json` solo existe si la app está compilada: un `index.html` lo devuelve también el
-    // respaldo de la doc (todo lo que no existe sirve la doc), y daría por buena una app que no está.
-    availability ??= fetch(BUILT_DEMO_MARKER, { method: "HEAD" })
-      .then((response) => response.ok && (response.headers.get("content-type") ?? "").includes("json"))
-      .catch(() => false);
-    let alive = true;
-    void availability.then((ok) => alive && setState(ok ? "ready" : "missing"));
-    return () => {
-      alive = false;
-    };
-  }, []);
-  return state;
+/** «Importar»: la misma tarjeta de la web; con «Móvil», el import y el archivo de la app. */
+export function PlatformImport({ entry }: { entry: DocEntry }) {
+  const { view } = usePlatformView();
+  const native = NATIVE_IMPLEMENTATIONS[entry.id];
+  if (view === "movil" && native) return <ImportCard entry={{ ...entry, importPath: native.importPath, sourcePath: native.sourcePath }} />;
+  return <ImportCard entry={entry} />;
 }
 
-export interface PhoneDemoProps {
-  id: string;
-  /** Qué parte de la demo mostrar («tipos», «tamanos», «estados», «en-accion»); sin ella, entera. */
-  section?: string;
-  /** Alto de la pantalla del teléfono, en px. */
-  height?: number;
-  title: string;
-  /** Para mover la demo desde la sección y oír lo que pasa en ella (`usePhoneChannel`). */
-  channel?: PhoneChannel;
-  /** Cambia cada vez que la demo vibra: el teléfono tiembla. */
-  buzz?: number;
+/**
+ * Una fila de la comparación: lo mismo en la web y en la app. Puede ser texto o la pieza misma: la
+ * columna de la app la pinta con las medidas de la app (`MOBILE_LOOK_CLASS`), así el mismo JSX se ve
+ * como en cada una y salta a la vista lo que cambió.
+ */
+export interface DiffRow {
+  label: string;
+  web: React.ReactNode;
+  app: React.ReactNode;
+  /** Pieza viva en las dos columnas: más aire y centrada. */
+  visual?: boolean;
 }
 
-const BUZZ_FRAMES: Keyframe[] = [
-  { transform: "translateX(0) rotate(0)" },
-  { transform: "translateX(-3px) rotate(-0.6deg)" },
-  { transform: "translateX(3px) rotate(0.6deg)" },
-  { transform: "translateX(-2px) rotate(-0.3deg)" },
-  { transform: "translateX(2px) rotate(0.3deg)" },
-  { transform: "translateX(0) rotate(0)" },
-];
+/** Las filas que salen solas de la matriz y de lo construido; cada ficha puede sumar las suyas delante. */
+/** `código` entre comillas invertidas, como código. */
+function withCode(text: string): React.ReactNode {
+  return text.split(/`([^`]+)`/).map((part, i) => (i % 2 ? <code key={i} className="font-mono text-xs">{part}</code> : part));
+}
 
-/** Un teléfono con la pieza nativa viva (React Native para web). Sigue el modo y el tema de la doc. */
-export function PhoneDemo({ id, section, height = 560, title, channel, buzz = 0 }: PhoneDemoProps) {
-  const { resolvedMode, preset } = useTheme();
-  const available = useDemosAvailable();
-  const ownFrame = React.useRef<HTMLIFrameElement | null>(null);
-  const frame = channel?.frameRef ?? ownFrame;
-  const body = React.useRef<HTMLDivElement>(null);
-  // Tiembla sin volver a montar el iframe (que recargaría la app).
-  React.useEffect(() => {
-    if (buzz === 0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    body.current?.animate(BUZZ_FRAMES, { duration: 320, easing: "ease-in-out" });
-  }, [buzz]);
-  // La URL se fija al montar: los cambios de tema van por mensaje, sin recargar la app.
-  const [src] = React.useState(() => nativeDemoSrc(id, section, resolvedMode, preset.id));
+function baseRows(info: MobileInfo, webImport: string, withNotes: boolean): DiffRow[] {
+  const native = info.native;
+  return [
+    { label: "Cómo llega", web: "La pieza de la web", app: `${CLASE_LABEL[info.clase]}. ${info.enLaApp}` },
+    {
+      label: "Estado",
+      web: "Lista",
+      app: native ? (native.status === "stable" ? "Lista en la app" : "En la app, en beta") : info.clase === "web" ? "No va a la app" : `Llega con la ola ${info.ola}`,
+    },
+    ...(withNotes && native?.notes ? [{ label: "En qué cambia", web: "—", app: withCode(native.notes) }] : []),
+    { label: "Por debajo de 1024 px", web: info.webCompacta, app: "—" },
+    { label: "Import", web: <code className="font-mono text-xs">{webImport}</code>, app: native ? <code className="font-mono text-xs">{native.importPath}</code> : "—" },
+  ];
+}
 
-  React.useEffect(() => {
-    const target = frame.current?.contentWindow;
-    if (!target) return;
-    const origin = LIVE_DEMO_URL ? new URL(LIVE_DEMO_URL).origin : window.location.origin;
-    target.postMessage({ type: "vaho:theme", modo: resolvedMode, tema: preset.id }, origin);
-  }, [frame, resolvedMode, preset.id]);
-
+/**
+ * «Diferencias con la web» (vista Móvil) o «con la app» (vista Web): las dos, lado a lado y fila por
+ * fila. La columna de la vista en la que se está va primero.
+ */
+export function PlatformDiff({ id, webImport, rows = [] }: { id: string; webImport: string; rows?: readonly DiffRow[] }) {
+  const { view } = usePlatformView();
+  const info = mobileInfo(id);
+  if (!info) return null;
+  // Con filas propias, «En qué cambia» ya está contado en ellas.
+  const all = [...rows, ...baseRows(info, webImport, rows.length === 0)];
+  const columns = view === "movil" ? (["app", "web"] as const) : (["web", "app"] as const);
+  const title = { web: "Web", app: "App (iOS y Android)" } as const;
   return (
-    <div ref={body} className="mx-auto w-[320px] max-w-full rounded-[44px] border border-border/70 bg-text-primary/90 p-2.5 shadow-card">
-      <div className="relative overflow-hidden rounded-[36px] bg-background" style={{ height }}>
-        <div aria-hidden className="absolute left-1/2 top-2 z-10 h-5 w-20 -translate-x-1/2 rounded-full bg-text-primary/90" />
-        {available === "ready" ? (
-          <iframe ref={frame} title={title} src={src} loading="lazy" onLoad={channel?.resend} className="size-full border-0" />
-        ) : (
-          <div className="flex size-full items-center justify-center p-8 text-center text-sm text-text-muted">
-            {available === "checking" ? "Abriendo la app…" : "La app de piezas no está compilada aquí. Córrela con npm run movil:demos."}
-          </div>
-        )}
+    <div className="overflow-hidden rounded-3xl border border-border/60 bg-card/60">
+      <div className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_minmax(0,1fr)] border-b border-border/60 bg-surface-subtle/60 text-xs font-semibold uppercase tracking-wide">
+        <span className="px-4 py-3 text-text-muted" />
+        {columns.map((column, index) => (
+          <span key={column} className={index === 0 ? "px-4 py-3 text-primary" : "px-4 py-3 text-text-muted"}>
+            {title[column]}
+          </span>
+        ))}
       </div>
+      {all.map((row, i) => {
+        const same = typeof row.web === "string" && row.web === row.app;
+        return (
+          <div key={row.label} className="dos-rise grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_minmax(0,1fr)] border-b border-border/40 last:border-b-0" style={{ "--i": i } as React.CSSProperties}>
+            <span className="px-4 py-3 text-xs font-semibold text-text-muted">{row.label}</span>
+            {columns.map((column, index) => (
+              <span
+                key={column}
+                className={cn(
+                  "min-w-0 px-4 py-3 text-sm",
+                  index === 0 ? "text-text-primary" : "text-text-secondary",
+                  row.visual && "flex flex-col items-start justify-center gap-2 bg-[radial-gradient(hsl(var(--border))_1px,transparent_1px)] py-5 [background-size:14px_14px]",
+                  row.visual && column === "app" && MOBILE_LOOK_CLASS,
+                )}
+              >
+                {same && index === 1 ? "Igual" : row[column]}
+              </span>
+            ))}
+          </div>
+        );
+      })}
     </div>
   );
 }
 
-export interface WithMobileProps {
-  id: string;
-  section?: string;
-  title: string;
-  /** Lo que cambia en el teléfono, al lado del teléfono. */
-  aside?: React.ReactNode;
-  height?: number;
-  /** La sección de la web. */
-  children: React.ReactNode;
-}
-
-/** La sección de la web o, con la vista «Móvil», la misma sección en el teléfono. */
-export function WithMobile({ id, section, title, aside, height, children }: WithMobileProps) {
-  const { view } = usePlatformView();
-  if (view === "web" || !hasNativeDemo(id)) return <>{children}</>;
-  return (
-    <div className="grid items-start gap-6 md:grid-cols-[320px_minmax(0,1fr)]">
-      <PhoneDemo id={id} section={section} title={title} height={height} />
-      {aside && <div className="space-y-3 text-sm text-text-secondary">{aside}</div>}
-    </div>
-  );
-}
-
-/** «Importar» con la vista «Móvil»: el import de la app y dónde vive el archivo. */
-export function WithNativeImport({ id, children }: { id: string; children: React.ReactNode }) {
-  const { view } = usePlatformView();
-  const native = NATIVE_IMPLEMENTATIONS[id];
-  if (view === "web" || !native) return <>{children}</>;
-  return (
-    <div className="space-y-3">
-      <pre className="overflow-x-auto rounded-xl bg-muted px-4 py-3 text-xs text-text-primary">
-        <code>{native.importPath}</code>
-      </pre>
-      <p className="text-xs text-text-muted">{native.sourcePath}</p>
-      {native.notes && <p className="text-sm text-text-secondary">{native.notes}</p>}
-    </div>
-  );
-}
-
-
-/** Una sección con su versión para cada vista: la de la web o la del teléfono. */
-export function ByView({ web, mobile }: { web: React.ReactNode; mobile: React.ReactNode }) {
-  const { view } = usePlatformView();
-  return <>{view === "movil" ? mobile : web}</>;
-}

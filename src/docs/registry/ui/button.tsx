@@ -160,7 +160,7 @@ export const buttonEntry = defineEntry({
   related: ["badge", "ai-button"],
   visual: {
     history: [
-      { date: "21 dic 2026", title: "Se ve en el teléfono", body: "Con la vista «Móvil», cada sección de la ficha muestra el botón nativo vivo en un teléfono, con lo que cambia al lado." },
+      { date: "21 dic 2026", title: "Web y móvil en la misma ficha", body: "Con la vista Móvil, cada sección conserva su diseño y el botón toma las medidas de la app; los botones de copiar dan la versión de la web o la de la app." },
     ],
   },
 });

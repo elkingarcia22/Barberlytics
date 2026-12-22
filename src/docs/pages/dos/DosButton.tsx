@@ -11,19 +11,18 @@ import { CodeBlock } from "../../components/CodeBlock";
 import { Knobs } from "../../components/Knobs";
 import { defaultValues } from "../../components/knobValues";
 import { PropsTable } from "../../components/PropsTable";
-import { Guidelines, ImportCard } from "../../components/EntryVisuals";
+import { Guidelines } from "../../components/EntryVisuals";
 import { ButtonChecklist } from "./DosButtonA11y";
 import { LayeredContrast } from "../../components/EntryContrastLayers";
 import { FocusWalk } from "../../components/EntryA11y";
 import { VisionLens } from "./DosColorLens";
 import { DosCompare } from "./DosCompare";
-import { CopyAction, DosChip, DosDocLayout, type DosGroup, type DosSection } from "./DosDocLayout";
-import { mobileSummarySection } from "../../mobile/mobileGroup";
-import { mobileInfo } from "../../mobile/mobilePlatform";
-import { ByView, PlatformViewBar, PlatformViewProvider, WithMobile, WithNativeImport } from "../../mobile/PlatformView";
-import { usePlatformView } from "../../mobile/platformViewState";
+import { CopyMenu, DosChip, DosDocLayout, type CopyOption, type DosGroup, type DosSection } from "./DosDocLayout";
+import { NATIVE_IMPLEMENTATIONS, nativeAiBrief } from "../../mobile/nativeImplementations";
+import { PlatformDiff, PlatformImport, PlatformViewBar, PlatformViewProvider, type DiffRow } from "../../mobile/PlatformView";
+import { PlatformCompare, type PlatformAspect } from "../../mobile/PlatformCompare";
+import { diffSectionFor, MOBILE_LOOK_CLASS, usePlatformView } from "../../mobile/platformViewState";
 import { GlowCard } from "./DosBits";
-import { MobileInAction, MobileSizes, MobileStates, MobileTypes } from "./DosButtonMobile";
 
 /* ── Lienzo: el fondo punteado donde vive cada demo ─────────────────────────────────────── */
 
@@ -53,9 +52,21 @@ const TYPES: readonly { variant: Variant; name: string; label: string; when: str
   { variant: "link", name: "Enlace", label: "Ver todo", when: "Navegar a otra pantalla, en medio de un texto." },
 ];
 
+/** Dónde vive cada tipo en el teléfono. */
+const MOBILE_WHEN: Readonly<Record<Variant, string>> = {
+  default: "Abajo y a lo ancho, al alcance del pulgar. Uno por pantalla.",
+  outline: "Debajo del principal, nunca a la par: en el teléfono no caben dos de igual peso.",
+  secondary: "Dentro de una tarjeta o una fila, como apoyo.",
+  ghost: "En la barra de arriba: salir u omitir sin hacer nada.",
+  destructive: "Lejos del principal, para no tocarlo por error. Pide confirmar en una hoja de abajo.",
+  link: "Dentro del texto, para ir a otra pantalla.",
+};
+
 function TypesGallery() {
   const [selected, setSelected] = React.useState<Variant>("default");
-  const current = TYPES.find((type) => type.variant === selected)!;
+  const { view } = usePlatformView();
+  const found = TYPES.find((type) => type.variant === selected)!;
+  const current = view === "movil" ? { ...found, when: MOBILE_WHEN[found.variant] } : found;
   const code = selected === "default" ? `<Button>${current.label}</Button>` : `<Button variant="${selected}">${current.label}</Button>`;
 
   return (
@@ -116,15 +127,64 @@ function TypesGallery() {
 
 /* ── Uso · En una fila ─────────────────────────────────────────────────────────────────── */
 
+const MOBILE_ROW_MARKS = [
+  { n: 1, text: "La principal, arriba y a lo ancho" },
+  { n: 2, text: "La secundaria, debajo y en contorno" },
+  { n: 3, text: "«⋮» con lo demás, en la cabecera de la pantalla" },
+];
+
+function RowMark({ n }: { n: number }) {
+  return (
+    <span className="absolute -top-3 left-1/2 flex size-5 -translate-x-1/2 animate-bounce items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground [animation-delay:calc(var(--d)*180ms)] motion-reduce:animate-none" style={{ "--d": n - 1 } as React.CSSProperties}>
+      {n}
+    </span>
+  );
+}
+
+/** «En una fila» en el teléfono: no hay fila; se apilan y «⋮» sube a la cabecera. */
+function StackedRow() {
+  return (
+    <div className="w-full max-w-[300px] rounded-2xl border border-border/60 bg-surface shadow-premium">
+      <div className="flex items-center justify-between border-b border-border/60 p-4">
+        <div>
+          <p className="text-sm font-semibold text-text-primary">Editar servicio</p>
+          <p className="text-xs text-text-muted">Corte clásico · 45 min</p>
+        </div>
+        <span className="relative">
+          <Button variant="ghost" size="icon" aria-label="Más acciones">
+            <ThemaIcon name="more" />
+          </Button>
+          <RowMark n={3} />
+        </span>
+      </div>
+      <div className="flex flex-col gap-3 p-4 pt-5">
+        <span className="relative">
+          <Button className="w-full">Guardar</Button>
+          <RowMark n={1} />
+        </span>
+        <span className="relative">
+          <Button variant="outline" className="w-full">Cancelar</Button>
+          <RowMark n={2} />
+        </span>
+      </div>
+    </div>
+  );
+}
+
 function RowAnatomy() {
-  const marks = [
-    { n: 1, text: "«⋮» con lo demás, a la izquierda del grupo" },
-    { n: 2, text: "Las secundarias, en contorno" },
-    { n: 3, text: "La principal, siempre al final" },
-  ];
+  const { view } = usePlatformView();
+  const stacked = view === "movil";
+  const marks = stacked
+    ? MOBILE_ROW_MARKS
+    : [
+        { n: 1, text: "«⋮» con lo demás, a la izquierda del grupo" },
+        { n: 2, text: "Las secundarias, en contorno" },
+        { n: 3, text: "La principal, siempre al final" },
+      ];
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-center">
       <Stage className="min-h-[220px]">
+        {stacked ? <StackedRow /> : (
         <div className="w-full max-w-md rounded-2xl border border-border/60 bg-surface shadow-premium">
           <div className="border-b border-border/60 p-4">
             <p className="text-sm font-semibold text-text-primary">Editar servicio</p>
@@ -147,6 +207,7 @@ function RowAnatomy() {
             ))}
           </div>
         </div>
+        )}
       </Stage>
       <ol className="space-y-3">
         {marks.map((mark) => (
@@ -169,12 +230,22 @@ const SIZES = [
   { size: "lg", px: 36, use: "Pies de drawer y portadas" },
 ] as const;
 
+/** Las mismas cuatro, con las alturas de la app (`apps/mobile/src/vaho/primitives/Button.tsx`). */
+const MOBILE_SIZES = [
+  { size: "xs", px: 28, use: "Chips y filas densas; se toca en 44" },
+  { size: "sm", px: 36, use: "Dentro de una tarjeta; se toca en 44" },
+  { size: "default", px: 44, use: "Lo normal: el mínimo para el dedo" },
+  { size: "lg", px: 52, use: "La acción de toda la pantalla" },
+] as const;
+
 function SizesRuler() {
   const [hover, setHover] = React.useState<string | null>(null);
+  const { view } = usePlatformView();
+  const sizes = view === "movil" ? MOBILE_SIZES : SIZES;
   return (
     <Stage className="min-h-[240px] items-end">
       <div className="flex w-full flex-wrap items-end justify-around gap-6">
-        {SIZES.map((item) => (
+        {sizes.map((item) => (
           <div key={item.size} className="flex flex-col items-center gap-3" onPointerEnter={() => setHover(item.size)} onPointerLeave={() => setHover(null)}>
             <div className="relative flex items-end">
               {/* La regla: sube hasta la altura real del botón. */}
@@ -256,16 +327,23 @@ const STATE_LOOK: Record<StateId, string> = {
   disabled: "",
 };
 
+/** En el teléfono no hay puntero ni foco a la vista: quedan los del dedo. */
+const MOBILE_STATE_IDS: readonly StateId[] = ["rest", "pressed", "loading", "disabled"];
+const MOBILE_STATES = STATES.filter((item) => MOBILE_STATE_IDS.includes(item.id));
+
 function StatesPlayground() {
-  const [state, setState] = React.useState<StateId>("rest");
+  const { view } = usePlatformView();
+  const states = view === "movil" ? MOBILE_STATES : STATES;
+  const [picked, setState] = React.useState<StateId>("rest");
   const [auto, setAuto] = React.useState(true);
+  const state = states.some((item) => item.id === picked) ? picked : "rest";
   React.useEffect(() => {
     if (!auto) return;
     const timer = window.setInterval(() => {
-      setState((current) => STATES[(STATES.findIndex((item) => item.id === current) + 1) % STATES.length].id);
+      setState((current) => states[(states.findIndex((item) => item.id === current) + 1) % states.length].id);
     }, 1400);
     return () => window.clearInterval(timer);
-  }, [auto]);
+  }, [auto, states]);
 
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_260px]">
@@ -279,7 +357,7 @@ function StatesPlayground() {
         <span className="absolute bottom-4 left-5 font-mono text-[11px] text-text-muted">{auto ? "Recorriendo los estados…" : "Elige un estado"}</span>
       </Stage>
       <div className="flex flex-col gap-1.5" role="radiogroup" aria-label="Estado">
-        {STATES.map((item) => (
+        {states.map((item) => (
           <button
             key={item.id}
             type="button"
@@ -440,8 +518,124 @@ function MoreRules() {
 
 function ButtonImport() {
   const entry = findEntry("button");
-  return entry ? <ImportCard entry={entry} /> : null;
+  return entry ? <PlatformImport entry={entry} /> : null;
 }
+
+function DiffSizes({ heights }: { heights: readonly number[] }) {
+  return (
+    <span className="flex items-end gap-3">
+      {(["xs", "sm", "default", "lg"] as const).map((size, i) => (
+        <span key={size} className="flex flex-col items-center gap-1.5">
+          <Button size={size}>Cobrar</Button>
+          <span className="font-mono text-[10px] text-primary">{heights[i]}</span>
+        </span>
+      ))}
+    </span>
+  );
+}
+
+function DiffRowLayout({ stacked }: { stacked: boolean }) {
+  return stacked ? (
+    <StackedRow />
+  ) : (
+    <span className="flex items-center gap-2 rounded-2xl border border-border/60 bg-surface p-3 shadow-card">
+      <Button variant="ghost" size="icon" aria-label="Más acciones">
+        <ThemaIcon name="more" />
+      </Button>
+      <Button variant="outline">Cancelar</Button>
+      <Button>Guardar</Button>
+    </span>
+  );
+}
+
+/** Los estados uno tras otro, con su nombre: en la app faltan «encima» y «foco». */
+function DiffStates({ mobile }: { mobile: boolean }) {
+  const states = mobile ? MOBILE_STATES : STATES;
+  const [at, setAt] = React.useState(0);
+  React.useEffect(() => {
+    const timer = window.setInterval(() => setAt((current) => (current + 1) % states.length), 1300);
+    return () => window.clearInterval(timer);
+  }, [states]);
+  const state = states[at % states.length].id;
+  return (
+    <span className="flex flex-col items-center gap-3">
+      <Button size="lg" disabled={state === "disabled" || state === "loading"} className={cn("transition-all", STATE_LOOK[state], state === "loading" && "opacity-100")}>
+        {state === "loading" && <Spinner size="sm" tone="inverse" />}
+        {state === "loading" ? "Guardando…" : "Guardar cita"}
+      </Button>
+      <span className="flex gap-1">
+        {states.map((item, i) => (
+          <span key={item.id} className={cn("rounded-full px-2 py-0.5 text-[10px] transition-colors", i === at % states.length ? "bg-primary/15 font-semibold text-primary" : "text-text-muted")}>
+            {item.label}
+          </span>
+        ))}
+      </span>
+    </span>
+  );
+}
+
+/** Al tocar: en la web hay puntero; en la app, el dedo y una vibración. */
+function DiffTouch({ mobile }: { mobile: boolean }) {
+  return (
+    <span className="relative">
+      <Button size="lg" className={mobile ? "animate-pulse motion-reduce:animate-none" : undefined}>Confirmar</Button>
+      {mobile ? (
+        <span className="absolute -bottom-3 left-1/2 size-8 -translate-x-1/2 animate-ping rounded-full bg-primary/40 motion-reduce:animate-none" />
+      ) : (
+        <ThemaIcon name="pointer" className="absolute -bottom-3 right-3 size-5 text-text-primary" />
+      )}
+    </span>
+  );
+}
+
+function DiffIconOnly({ mobile }: { mobile: boolean }) {
+  return (
+    <span className="flex flex-col items-center gap-2">
+      {!mobile && <span className="rounded-md bg-foreground px-2 py-1 text-[11px] text-background shadow-card">Descargar recibo</span>}
+      <Button variant="outline" size="icon" aria-label="Descargar recibo">
+        <ThemaIcon name="download" />
+      </Button>
+      {mobile && <span className="rounded-md border border-dashed border-primary/50 px-2 py-1 font-mono text-[10px] text-primary">lector: «Descargar recibo»</span>}
+    </span>
+  );
+}
+
+function DiffOnlyApp({ mobile }: { mobile: boolean }) {
+  return mobile ? (
+    <span className="flex w-[240px] flex-col gap-2">
+      <Button className="w-full" disabled>
+        <Spinner size="sm" tone="inverse" />
+        Guardando…
+      </Button>
+      <Button variant="outline" className="w-full">Ancho completo</Button>
+    </span>
+  ) : (
+    <span className="flex flex-col items-center gap-2">
+      <Button variant="outline">Guardar</Button>
+      <span className="text-xs text-text-muted">Sin `fullWidth` ni vibración</span>
+    </span>
+  );
+}
+
+/** Lo que cambia, para verlo: la misma pieza en los dos lados, con su nota dentro. */
+const BUTTON_ASPECTS: PlatformAspect[] = [
+  { id: "alturas", label: "Alturas", web: { node: <DiffSizes heights={[24, 28, 32, 36]} />, note: "24 · 28 · 32 · 36 px: pensadas para el puntero." }, app: { node: <DiffSizes heights={[28, 36, 44, 52]} />, note: "28 · 36 · 44 · 52 pt: lo normal es 44, el mínimo del dedo; los chicos se tocan en 44." } },
+  { id: "fila", label: "En una fila", web: { node: <DiffRowLayout stacked={false} />, note: "En una fila: la principal al final, «⋮» a la izquierda." }, app: { node: <DiffRowLayout stacked />, note: "Se apilan: la principal arriba y a lo ancho; «⋮» sube a la cabecera." } },
+  { id: "estados", label: "Estados", web: { node: <DiffStates mobile={false} />, note: "Seis estados: el puntero trae «encima» y el teclado, «foco»." }, app: { node: <DiffStates mobile />, note: "Cuatro: sin puntero ni foco a la vista. Al pulsar se encoge y vibra suave." } },
+  { id: "tocar", label: "Al tocar", web: { node: <DiffTouch mobile={false} />, note: "onClick, con el puntero encima." }, app: { node: <DiffTouch mobile />, note: "onPress y una vibración suave (haptic)." } },
+  { id: "icono", label: "Solo icono", web: { node: <DiffIconOnly mobile={false} />, note: "aria-label y un tooltip al pasar el puntero." }, app: { node: <DiffIconOnly mobile />, note: "accessibilityLabel: no hay tooltip, lo lee el lector de pantalla." } },
+  { id: "solo-app", label: "Solo en la app", web: { node: <DiffOnlyApp mobile={false} />, note: "No existen: la carga se pinta con Spinner a mano." }, app: { node: <DiffOnlyApp mobile />, note: "loading con loadingLabel, haptic y fullWidth vienen en la pieza." } },
+];
+
+/** El listado: lo mismo, en texto, para buscarlo de un vistazo. */
+const BUTTON_DIFF: DiffRow[] = [
+  { label: "Alturas", web: "24 · 28 · 32 · 36 px", app: "28 · 36 · 44 · 52 pt; los chicos se tocan en 44" },
+  { label: "Al tocar", web: "onClick", app: "onPress, con una vibración suave (haptic)" },
+  { label: "Estados", web: "Reposo, encima, foco, presionado, cargando, desactivado", app: "Reposo, pulsado, cargando, desactivado" },
+  { label: "En una fila", web: "Principal al final, «⋮» a la izquierda", app: "Se apilan: principal arriba y a lo ancho; «⋮» en la cabecera" },
+  { label: "Solo icono", web: "aria-label y tooltip", app: "accessibilityLabel; no hay tooltip" },
+  { label: "Solo en la app", web: "—", app: "loading con loadingLabel, haptic, fullWidth" },
+];
 
 function PropsSection() {
   const entry = findEntry("button");
@@ -453,7 +647,7 @@ function PropsSection() {
 /* ── Historial ─────────────────────────────────────────────────────────────────────────── */
 
 const HISTORY = [
-  { date: "21 dic 2026", title: "Se ve en el teléfono", body: "Con la vista «Móvil», cada sección es el botón nativo vivo en un teléfono y, al lado, sus controles: tocar una tarjeta lo cambia en el teléfono y tocar el teléfono lo marca aquí. Los estados se recorren solos y «En acción» cobra paso a paso; al vibrar, el marco tiembla." },
+  { date: "21 dic 2026", title: "Web y móvil en la misma ficha", body: "Debajo del encabezado se elige Web o Móvil. Con Móvil, cada sección conserva su diseño y el botón toma las medidas de la app (28 · 36 · 44 · 52), con sus estados y su forma de apilarse. «Copiar import» y «Copiar para IA» dan la versión de cada una." },
   { date: "21 oct 2026", title: "Planos en todos los temas", body: "Fuera los degradados; cada variante tiene sus estados de color. Se retira el tema Grafito." },
   { date: "7 oct 2026", title: "El icono toma el color del texto", body: "Un icono dentro de un botón ya no trae color propio: hereda el del texto de la variante." },
   { date: "22 sep 2026", title: "Escala compacta", body: "Tamaños xs a lg y los cuatro de solo icono, pensados para interfaces densas." },
@@ -479,37 +673,28 @@ function History() {
 
 /* ── La ficha ──────────────────────────────────────────────────────────────────────────── */
 
-const MOBILE_TRY = [
-  "La pieza nativa entera: tócala como en el teléfono.",
-  "«Cobrar» espera al servidor, vibra y avisa al terminar.",
-  "Los menús, las hojas y la vibración del sistema solo se ven en el teléfono de verdad.",
+const WEB_IMPORT = 'import { Button } from "@/components/ui/button"';
+const NATIVE_IMPORT = NATIVE_IMPLEMENTATIONS.button?.importPath ?? 'import { Button } from "~/vaho/primitives"';
+const COPY_IMPORT: CopyOption[] = [
+  { label: "Web", hint: WEB_IMPORT, text: WEB_IMPORT },
+  { label: "Móvil (app)", hint: NATIVE_IMPORT, text: NATIVE_IMPORT },
 ];
-
-function MobileAside({ items }: { items: readonly string[] }) {
-  return (
-    <>
-      <p className="text-xs font-semibold uppercase tracking-wide text-text-muted">En el teléfono</p>
-      <ul className="space-y-2">
-        {items.map((item) => (
-          <li key={item} className="flex gap-2">
-            <span aria-hidden className="mt-2 size-1 shrink-0 rounded-full bg-text-muted" />
-            <span>{item}</span>
-          </li>
-        ))}
-      </ul>
-    </>
-  );
-}
+const WEB_AI = "Usa <Button> de @/components/ui/button. Variantes: default (una por pantalla), outline, secondary, ghost, destructive (borrar, con ConfirmDialog), link. Tamaños xs, sm, default, lg e icon-*. Etiquetas de 24 caracteres como máximo.";
+const NATIVE_AI = nativeAiBrief("button", "Botón") ?? NATIVE_IMPORT;
+const COPY_AI: CopyOption[] = [
+  { label: "Web", hint: "Variantes, tamaños y reglas para la web", text: WEB_AI },
+  { label: "Móvil (app)", hint: "Import de la app y en qué cambia", text: NATIVE_AI },
+];
 
 const GROUPS: DosGroup[] = [
   {
     id: "uso",
     label: "Uso",
     sections: [
-      { id: "playground", title: "Pruébalo", lead: "Mueve los controles: el código se escribe solo.", content: <WithMobile id="button" title="Botón en la app" height={640} aside={<MobileAside items={MOBILE_TRY} />}><CodePlayground /></WithMobile> },
-      { id: "tipos", title: "Tipos", lead: "De más a menos peso: cada uno dice cuánta atención merece la acción. Toca uno.", content: <ByView web={<TypesGallery />} mobile={<MobileTypes />} /> },
+      { id: "playground", title: "Pruébalo", lead: "Mueve los controles: el código se escribe solo.", content: <CodePlayground /> },
+      { id: "tipos", title: "Tipos", lead: "De más a menos peso: cada uno dice cuánta atención merece la acción. Toca uno.", content: <TypesGallery /> },
       { id: "en-una-fila", title: "En una fila", lead: "Cuando van juntos, cada uno tiene su lugar y siempre el mismo.", content: <RowAnatomy /> },
-      { id: "tamanos", title: "Tamaños", lead: "Cuatro alturas para interfaces densas. Pasa por encima para medirlas.", content: <ByView web={<SizesRuler />} mobile={<MobileSizes />} /> },
+      { id: "tamanos", title: "Tamaños", lead: "Cuatro alturas para interfaces densas. Pasa por encima para medirlas.", content: <SizesRuler /> },
       { id: "con-icono", title: "Con icono", lead: "El icono acompaña al verbo; solo, necesita nombre.", content: <WithIcon /> },
       {
         id: "de-ia",
@@ -522,8 +707,8 @@ const GROUPS: DosGroup[] = [
           </Stage>
         ),
       },
-      { id: "estados", title: "Estados", lead: "Lo que pasa cuando alguien lo toca. Se recorren solos; elige uno para fijarlo.", content: <ByView web={<StatesPlayground />} mobile={<MobileStates />} /> },
-      { id: "en-accion", title: "En acción", lead: "El botón en su tarea real: cobrar una cita.", content: <ByView web={<InAction />} mobile={<MobileInAction />} /> },
+      { id: "estados", title: "Estados", lead: "Lo que pasa cuando alguien lo toca. Se recorren solos; elige uno para fijarlo.", content: <StatesPlayground /> },
+      { id: "en-accion", title: "En acción", lead: "El botón en su tarea real: cobrar una cita.", content: <InAction /> },
     ],
   },
   {
@@ -538,7 +723,7 @@ const GROUPS: DosGroup[] = [
     id: "codigo",
     label: "Código",
     sections: [
-      { id: "importar", title: "Importar", content: <WithNativeImport id="button"><ButtonImport /></WithNativeImport> },
+      { id: "importar", title: "Importar", content: <ButtonImport /> },
       { id: "props", title: "Props", content: <PropsSection /> },
     ],
   },
@@ -568,26 +753,43 @@ export function DosButton() {
 }
 
 /** Lo que dice cada sección cuando se mira en el teléfono: el dedo en vez del puntero. */
+/** Lo que dice cada sección con la vista «Móvil»: el mismo diseño, contando lo que cambia en la app. */
 const MOBILE_LEADS: Readonly<Record<string, string>> = {
-  playground: "La pieza nativa entera. Tócala como en el teléfono.",
-  tipos: "Los mismos seis, cada uno en el sitio donde vive en una pantalla de la app. Toca uno.",
-  tamanos: "Cuatro alturas y la zona que de verdad recibe el dedo, que nunca baja de 44 pt.",
-  estados: "Sin puntero ni foco a la vista: lo que pasa bajo el dedo. Se recorren solos.",
-  "en-accion": "Cobrar de principio a fin: tocar, vibrar, esperar y avisar.",
+  playground: "Mueve los controles: el botón toma las medidas de la app. El código es el mismo, con onPress en vez de onClick.",
+  tipos: "Las mismas seis variantes y el mismo peso. En el teléfono el principal suele ir abajo y a lo ancho. Toca uno.",
+  "en-una-fila": "En el teléfono no van en fila: se apilan, con el principal arriba y a lo ancho, al alcance del pulgar.",
+  tamanos: "Cuatro alturas: el normal mide 44 pt, el mínimo para el dedo. Los chicos no crecen, pero su zona de toque sí.",
+  "con-icono": "Igual que en la web. El de solo icono lleva accessibilityLabel: en el teléfono no hay tooltip.",
+  estados: "Sin «encima» ni foco a la vista: reposo, pulsado (con una vibración suave), cargando y desactivado.",
+  "en-accion": "Cobrar en el teléfono: al tocar vibra suave y el aviso sale abajo, cerca de la mano.",
 };
 
-function withMobileLead(section: DosSection): DosSection {
-  const lead = MOBILE_LEADS[section.id];
-  return lead ? { ...section, lead } : section;
+/** Con «Móvil», la sección conserva su diseño: cambia su texto y la pieza toma las medidas de la app. */
+function asMobile(section: DosSection): DosSection {
+  return {
+    ...section,
+    lead: MOBILE_LEADS[section.id] ?? section.lead,
+    content: <div className={MOBILE_LOOK_CLASS}>{section.content}</div>,
+  };
+}
+
+/** «Diferencias» va detrás de «Estados»: ya se vio la pieza entera antes de compararla. */
+function afterStates(sections: DosSection[], diff: DosSection): DosSection[] {
+  const at = sections.findIndex((section) => section.id === "estados");
+  return at < 0 ? [...sections, diff] : [...sections.slice(0, at + 1), diff, ...sections.slice(at + 1)];
 }
 
 function DosButtonPage() {
-  // Con «Móvil», cada sección muestra el teléfono y «En el teléfono» resume lo que cambia.
   const { view } = usePlatformView();
-  const info = mobileInfo("button");
-  const groups = view === "movil" && info
-    ? [{ ...GROUPS[0], sections: [mobileSummarySection(info), ...GROUPS[0].sections.map(withMobileLead)] }, ...GROUPS.slice(1)]
-    : GROUPS;
+  const byView = view === "movil" ? GROUPS.map((group) => (group.id === "uso" || group.id === "reglas" ? { ...group, sections: group.sections.map(asMobile) } : group)) : GROUPS;
+  // «Diferencias con la web / con la app», detrás de «Estados».
+  const diff: DosSection = { ...diffSectionFor(view), content: (
+      <div className="space-y-5">
+        <PlatformCompare aspects={BUTTON_ASPECTS} />
+        <PlatformDiff id="button" webImport={WEB_IMPORT} rows={BUTTON_DIFF} />
+      </div>
+    ) };
+  const groups = byView.map((group) => (group.id === "uso" ? { ...group, sections: afterStates(group.sections, diff) } : group));
   return (
     <DosDocLayout
       title="Botón"
@@ -601,8 +803,8 @@ function DosButtonPage() {
       }
       actions={
         <>
-          <CopyAction text='import { Button } from "@/components/ui/button"' label="Copiar import" />
-          <CopyAction text={`Usa <Button> de @/components/ui/button. Variantes: default (una por pantalla), outline, secondary, ghost, destructive (borrar, con ConfirmDialog), link. Tamaños xs, sm, default, lg e icon-*. Etiquetas de 24 caracteres como máximo.`} label="Copiar para IA" variant="ghost" />
+          <CopyMenu label="Copiar import" options={COPY_IMPORT} />
+          <CopyMenu label="Copiar para IA" variant="ghost" options={COPY_AI} />
         </>
       }
       toolbar={<PlatformViewBar />}

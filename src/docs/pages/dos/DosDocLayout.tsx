@@ -1,6 +1,7 @@
 import * as React from "react";
 import { DOC_SECTION_EVENT } from "./docSection";
 import { ThemaIcon } from "@/icons";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
@@ -271,5 +272,50 @@ export function CopyAction({ text, label, variant = "outline" }: { text: string;
       <ThemaIcon name={done ? "check" : "copy"} />
       {done ? "Copiado" : label}
     </Button>
+  );
+}
+
+export interface CopyOption {
+  /** «Web» o «Móvil». */
+  label: string;
+  /** Lo que se copia, en una línea, para elegir sin dudar. */
+  hint?: string;
+  text: string;
+}
+
+/**
+ * El mismo botón de copiar, con menú cuando hay más de una versión (la de la web y la de la app):
+ * se elige en la lista y se copia. Con una sola opción es el botón de siempre.
+ */
+export function CopyMenu({ label, options, variant = "outline" }: { label: string; options: readonly CopyOption[]; variant?: "outline" | "default" | "ghost" }) {
+  const [done, setDone] = React.useState(false);
+  if (options.length === 1) return <CopyAction text={options[0].text} label={label} variant={variant} />;
+  const copy = (text: string) => {
+    void navigator.clipboard?.writeText(text).then(
+      () => {
+        setDone(true);
+        window.setTimeout(() => setDone(false), 1600);
+      },
+      () => setDone(false)
+    );
+  };
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button type="button" variant={variant}>
+          <ThemaIcon name={done ? "check" : "copy"} />
+          {done ? "Copiado" : label}
+          <ThemaIcon name="chevronDown" className="size-3.5 opacity-70" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-64">
+        {options.map((option) => (
+          <DropdownMenuItem key={option.label} onSelect={() => copy(option.text)} className="flex-col items-start gap-0.5">
+            <span className="font-medium">{option.label}</span>
+            {option.hint && <span className="w-full truncate font-mono text-[11px] text-text-muted">{option.hint}</span>}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

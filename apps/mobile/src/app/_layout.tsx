@@ -10,8 +10,6 @@ import { SessionProvider, useSession } from "~/session/SessionProvider";
 import { screenHeaderOptions } from "~/vaho/navigation";
 import { ActionSheetProvider, sheetScreenOptions } from "~/vaho/overlays";
 import { ThemaToaster } from "~/vaho/feedback";
-import { EMBED } from "~/demos/embed";
-import { EmbedBridge } from "~/demos/EmbedBridge";
 import { useVahoFonts, useVahoTheme, VahoThemeProvider } from "~/vaho/theme";
 
 SplashScreen.preventAutoHideAsync().catch(() => {
@@ -98,8 +96,7 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <KeyboardProvider>
-        <VahoThemeProvider initial={{ ...(EMBED.modo ? { mode: EMBED.modo } : {}), ...(EMBED.tema ? { presetId: EMBED.tema } : {}) }}>
-          <EmbedBridge />
+        <VahoThemeProvider>
           <NavigationTheme>
             <SessionProvider>
               <ActionSheetProvider>

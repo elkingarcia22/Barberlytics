@@ -11,8 +11,9 @@ import { ChooseGuide } from "./ChooseGuide";
 import { LayeredContrast } from "./EntryContrastLayers";
 import { FocusWalk } from "./EntryA11y";
 import { VisionLens } from "../pages/dos/DosColorLens";
-import { AnatomyStage, CasesGrid, ExampleHero, Guidelines, HistoryList, ImportCard, InActionStage, PlaygroundCard, RecipeCard, RulesCompare, SizesRuler, StatesCycler, VariantsGallery } from "./EntryVisuals";
-import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "../pages/dos/DosDocLayout";
+import { AnatomyStage, CasesGrid, ExampleHero, Guidelines, HistoryList, InActionStage, PlaygroundCard, RecipeCard, RulesCompare, SizesRuler, StatesCycler, VariantsGallery } from "./EntryVisuals";
+import { CopyMenu, DosChip, DosDocLayout, type CopyOption, type DosGroup } from "../pages/dos/DosDocLayout";
+import { NATIVE_IMPLEMENTATIONS, nativeAiBrief } from "../mobile/nativeImplementations";
 import { A11yChecklist, type A11yCheck } from "../pages/dos/contrastKit";
 import { DOC_GROUPS, type DocEntry, type DocExample, type DocVisualItem } from "../registry/types";
 import { findEntry, findGroup } from "../registry";
@@ -21,11 +22,9 @@ import { GlowCard } from "../pages/dos/DosBits";
 import { LivePreview } from "../pages/dos/LivePreview";
 import { routeToHash } from "../router";
 import { SHOWCASE_COMPONENT_IDS, SHOWCASE_GROUP_LABEL, useShowcaseMode } from "../showcase";
-import { mobileSummarySection } from "../mobile/mobileGroup";
 import { mobileInfo } from "../mobile/mobilePlatform";
-import { withMobileSections } from "../mobile/mobileGroup";
-import { PlatformViewBar, PlatformViewProvider, WithNativeImport } from "../mobile/PlatformView";
-import { usePlatformView } from "../mobile/platformViewState";
+import { PlatformDiff, PlatformImport, PlatformViewBar, PlatformViewProvider } from "../mobile/PlatformView";
+import { diffSectionFor, MOBILE_LOOK_CLASS, usePlatformView } from "../mobile/platformViewState";
 
 /**
  * La ficha de cualquier componente del registro, con el molde del diseño nuevo (el de Botón y
@@ -86,6 +85,11 @@ const CHECKS: readonly A11yCheck[] = [
   { id: "name", title: "Nombre accesible", detail: "Un icono solo lleva aria-label; un campo, su etiqueta.", code: "aria-label" },
   { id: "motion", title: "Menos movimiento", detail: "Con «reducir movimiento» no hay animaciones de adorno.", code: "motion-reduce:" },
 ];
+
+/** La versión de la web y, si la pieza ya está en la app, la de móvil. */
+function copyOptions(web: string, mobile: string | undefined): CopyOption[] {
+  return [{ label: "Web", hint: web, text: web }, ...(mobile ? [{ label: "Móvil (app)", hint: mobile, text: mobile }] : [])];
+}
 
 function aiBrief(entry: DocEntry, description: string): string {
   const lines = [`Usa ${entry.name}: ${entry.importPath}.`, description];
@@ -150,10 +154,14 @@ function useEntryGroups(entry: DocEntry): DosGroup[] {
     ...(visual?.states ? [{ id: "estados", title: "Estados", lead: visual.states.lead ?? "Se recorren solos; elige uno para fijarlo.", content: <StatesCycler items={visual.states.items} /> }] : []),
     ...(visual?.inAction ? [{ id: "en-accion", title: "En acción", lead: visual.inAction.lead, content: <InActionStage render={visual.inAction.render} hint={visual.inAction.hint} /> }] : []),
   ];
-  // Móvil no es una pestaña aparte: con la vista «Móvil», «Uso» abre con lo que cambia en el teléfono
-  // y cada sección que la demo nativa sabe pintar la muestra en un teléfono.
+  // Con la vista «Móvil», «Uso» conserva su diseño y sus piezas toman las medidas de la app; lo que
+  // cambia en el teléfono lo cuenta «Código › Importar».
   const info = showcase ? undefined : mobileInfo(entry.id);
-  const usoForView = view === "movil" && info ? [mobileSummarySection(info), ...withMobileSections(uso, entry.id, entry.name)] : uso;
+  const looked = view === "movil" && info ? uso.map((section) => ({ ...section, content: <div className={MOBILE_LOOK_CLASS}>{section.content}</div> })) : uso;
+  // «Diferencias con la web / con la app», detrás de «Estados» (o al final de «Uso» si no hay).
+  const diff = info ? [{ ...diffSectionFor(view), content: <PlatformDiff id={entry.id} webImport={entry.importPath} /> }] : [];
+  const statesAt = looked.findIndex((section) => section.id === "estados");
+  const usoForView = statesAt < 0 ? [...looked, ...diff] : [...looked.slice(0, statesAt + 1), ...diff, ...looked.slice(statesAt + 1)];
   if (usoForView.length) groups.push({ id: "uso", label: "Uso", sections: usoForView });
 
   // Las fichas de iconos llevan su librería: todo lo que se puede pedir, para elegir y copiar.
@@ -183,7 +191,7 @@ function useEntryGroups(entry: DocEntry): DosGroup[] {
     id: "codigo",
     label: "Código",
     sections: [
-      { id: "importar", title: "Importar", content: <WithNativeImport id={entry.id}><ImportCard entry={entry} /></WithNativeImport> },
+      { id: "importar", title: "Importar", content: <PlatformImport entry={entry} /> },
       // Con «Casos» propios, los ejemplos del registro no salen en Uso: van aquí, enteros y con su código.
       ...(!casesFromExamples && pending.length ? [{ id: "ejemplos", title: "Ejemplos", lead: "Completos, para copiar y partir de ahí.", content: <CasesGrid items={pending} wide /> }] : []),
       ...(recipes.length ? [{ id: "datos-reales", title: "Con datos reales", lead: "Guardar, esperar y deshacer. Enciende «Que falle» para ver qué pasa cuando el servidor dice que no.", content: <div className="space-y-6">{recipes.map((recipe) => <RecipeCard key={recipe.id} recipe={recipe} />)}</div> }] : []),
@@ -287,8 +295,8 @@ function EntryPage({ entry }: { entry: DocEntry }) {
       }
       actions={
         <>
-          <CopyAction text={entry.importPath} label="Copiar import" />
-          <CopyAction text={aiBrief(entry, description)} label="Copiar para IA" variant="ghost" />
+          <CopyMenu label="Copiar import" options={copyOptions(entry.importPath, NATIVE_IMPLEMENTATIONS[entry.id]?.importPath)} />
+          <CopyMenu label="Copiar para IA" variant="ghost" options={copyOptions(aiBrief(entry, description), nativeAiBrief(entry.id, entry.name))} />
           <Tooltip>
             <TooltipTrigger asChild>
               <Button variant="ghost" size="icon" asChild>

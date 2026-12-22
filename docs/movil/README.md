@@ -77,8 +77,8 @@ catálogo, el script falla hasta que se clasifica.
 ## Fase 3 · La doc para dos plataformas — hecha el 21 dic 2026
 
 - **Vista «Móvil» en cada ficha** (`src/docs/mobile/PlatformView.tsx`, desde el 2026-12-21; antes era una
-  pestaña aparte, solo texto): «Uso» abre con «En el teléfono» y cada sección que la demo sabe pintar
-  (`sections` en `nativeImplementations.ts`) la muestra viva en un teléfono. Antes: cómo es en la app, qué hace la web por
+  pestaña aparte, solo texto): las mismas secciones con el mismo diseño; la pieza toma las medidas de la
+  app y «Código › Importar» cuenta lo de la app. Antes: cómo es en la app, qué hace la web por
   debajo de 1024 px, de qué depende, su ola de investigación y, si ya está hecha, el import nativo.
   Sale de la matriz y de `nativeImplementations.ts`; nada se escribe a mano en la ficha.
 - **Selector Web · Móvil debajo del encabezado de cada ficha** (desde el 2026-12-21 ya no hay uno global

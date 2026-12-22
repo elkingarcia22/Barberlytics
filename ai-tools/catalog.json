@@ -1,5 +1,5 @@
 {
-  "sourceHash": "1ef8e7129c9bf1a1",
+  "sourceHash": "a329b7e3333364dc",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -29586,8 +29586,8 @@
       "changes": [
         {
           "kind": "change",
-          "title": "Se ve en el teléfono",
-          "body": "Con la vista «Móvil», cada sección de la ficha muestra el botón nativo vivo en un teléfono, con lo que cambia al lado.",
+          "title": "Web y móvil en la misma ficha",
+          "body": "Con la vista Móvil, cada sección conserva su diseño y el botón toma las medidas de la app; los botones de copiar dan la versión de la web o la de la app.",
           "pieces": [
             {
               "id": "button",

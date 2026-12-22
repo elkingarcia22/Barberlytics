@@ -196,30 +196,19 @@ Ninguna frena el trabajo de hoy: cada una tiene una opción por defecto en su in
 
 ## La doc: móvil dentro de cada sección (2026-12-21)
 
-- **Ya no hay pestaña «Móvil».** Era solo texto y el teléfono aparecía únicamente con un servidor de Expo
-  aparte. Ahora la ficha tiene vista Web o Móvil: la manda el selector de la cabecera de la doc
-  (Todas · Web · Móvil) y, con «Todas», un selector Web · Móvil en la propia ficha.
-  **Corregido el mismo día a pedido del usuario:** se quita el selector global de la cabecera (y el
-  filtro del menú que traía); queda uno solo, Web · Móvil, debajo del encabezado de cada ficha, que se
-  recuerda de una ficha a otra. En la fila de acciones se veía desordenado.
-- **Con «Móvil»**, «Uso» abre con «En el teléfono» (qué es en la app, qué hace la web por debajo de
-  1024 px, de qué depende, la investigación). «Pruébalo» muestra la demo nativa entera en un teléfono,
-  y las secciones que la demo sabe pintar (`sections` en `nativeImplementations.ts`: tipos, tamaños,
-  estados, en acción) muestran su parte, con lo que cambia al lado. «Importar» da el import de la app.
-- **El teléfono es la app de piezas compilada para web** (`npm run movil:demos` → `public/movil/`, fuera
-  del repo). Lo compilan el 5195 (en segundo plano, cada 5 min si cambió la app), el 5194 (antes de
-  compilar la doc) y Vercel (`--soft`: sin Node 22 se salta y la ficha lo avisa). `VITE_NATIVE_DEMO_URL`
-  sigue sirviendo para mirar un Expo en vivo.
-- **La app sabe que está dentro de la doc** por `?pieza=&seccion=&modo=&tema=` (`src/demos/embed.ts`):
-  va directo a la pieza, sin cabecera, con el modo y el tema de la doc, y los sigue por `postMessage`
-  (solo del mismo origen). La CSP de Vercel suma `frame-src 'self'`.
-- **Botón primero**, en su página propia (`DosButton`): sus cuatro secciones tienen demo propia. El resto de
-  las fichas muestran el teléfono en «Pruébalo» y declaran sus secciones a medida que su demo las pinta.
-- **Las secciones en Móvil son tan vivas como las de la web** (pedido del usuario el mismo día: «todo
-  feo y estático»). Cada sección es el teléfono y, al lado, el mismo tipo de control que tiene la web
-  (tarjetas, regla, estados que se recorren, pasos). Se mueven juntos por `postMessage` en los dos
-  sentidos: la doc manda `vaho:demo` (`usePhoneChannel`) y la demo cuenta `vaho:demo-event`
-  (`useEmbedValue`, `sendToDoc`). Cuando la demo vibra, el marco tiembla. Botón lo tiene en
-  `DosButtonMobile.tsx` + `apps/mobile/src/demos/button/ButtonStages.tsx`; es el molde para las demás.
-- **Trampa en RN web**: una `Animated.View` con estilo animado pierde sus `className`. Lo que se ve
-  va en una vista de adentro; la animada solo pone posición, tamaño u opacidad.
+- **Ya no hay pestaña «Móvil» ni teléfonos dibujados.** Se probaron dos versiones el mismo día (la app
+  de piezas en un teléfono por sección, y después con controles al lado sincronizados) y el usuario las
+  descartó: «conserva todo igual que en web y solo cambia el componente». Quedó así:
+- **Debajo del encabezado de cada ficha, Web · Móvil** (`src/docs/mobile/PlatformView.tsx`). Se recuerda
+  de una ficha a otra. No hay selector global en la cabecera de la doc ni filtro del menú.
+- **Con «Móvil», las mismas secciones con el mismo diseño**: cambia el texto de entrada (lo que cambia en
+  el teléfono) y la pieza toma las medidas de la app. El botón lo hace con una clase (`.vaho-movil` en
+  `dos.css`) que lleva el botón de la web a 28 · 36 · 44 · 52, letra de 13 a 17 y sin «encima». Botón,
+  además, cambia sus datos: tamaños de la app, estados del dedo (sin «encima» ni foco), dónde vive cada
+  tipo y la fila apilada.
+- **«Código › Importar» es la misma tarjeta de la web**: con Móvil solo cambia el import y el archivo.
+- **«Diferencias con la web» (o «con la app», según la vista), en Uso detrás de «Estados»**: arriba, el
+  comparador (`src/docs/mobile/PlatformCompare.tsx`, la línea de «Haz y evita»): la misma pieza a los dos
+  lados, la nota dentro de cada uno, una pastilla por aspecto y la línea se arrastra para repartir el
+  ancho. Debajo, el listado en texto (`PlatformDiff`). Las fichas sin aspectos propios solo traen el listado.
+- **«Copiar import» y «Copiar para IA»** son el mismo botón con menú (`CopyMenu`): Web o Móvil (app).

@@ -106,7 +106,7 @@ export const SPECS_LOTE14: PieceSpecs = {
         app: "La hoja con alturas, el háptico y volver a montar la app al cambiar de sucursal o rol.",
       },
       soloWeb: {
-        web: "`links` con iconos, el consumo del espacio con `showUsage` y el submenú lateral.",
+        web: "La lista de enlaces con iconos, el consumo del espacio con `showUsage` y el submenú lateral.",
         app: "No existen en la app: los enlaces son filas de «Más» y el consumo no tiene sitio aún.",
       },
     },
@@ -114,7 +114,7 @@ export const SPECS_LOTE14: PieceSpecs = {
       { system: "Apple HIG", how: "Submenús de un nivel y unos cinco elementos; con más, otra vista.", url: "https://developer.apple.com/design/human-interface-guidelines/menus" },
       { system: "Apple HIG", how: "Si la app crea cuentas, también deja borrarlas desde dentro.", url: "https://developer.apple.com/design/human-interface-guidelines/managing-accounts" },
       { system: "Material 3", how: "La barra de búsqueda lleva el avatar al final como puerta de la cuenta.", url: "https://github.com/material-components/material-components-android/blob/master/docs/components/Search.md" },
-      { system: "Polaris", how: "Un menú de usuario que abre el avatar, con la persona y sus acciones globales.", url: "https://github.com/Shopify/polaris/blob/main/polaris.shopify.com/content/components/deprecated/top-bar.mdx" },
+      { system: "Polaris", how: "Un menú de la cuenta que abre el avatar, con la persona y sus acciones globales.", url: "https://github.com/Shopify/polaris/blob/main/polaris.shopify.com/content/components/deprecated/top-bar.mdx" },
     ],
   },
 
@@ -229,7 +229,7 @@ export const SPECS_LOTE14: PieceSpecs = {
     references: [
       { system: "Apple HIG", how: "En iOS, solo lo más importante y un «Más»; título grande que se pliega con el scroll.", url: "https://developer.apple.com/design/human-interface-guidelines/toolbars" },
       { system: "Material 3", how: "Barra pequeña o flexible que se eleva al hacer scroll.", url: "https://github.com/material-components/material-components-android/blob/master/docs/components/TopAppBar.md" },
-      { system: "Polaris", how: "Búsqueda y menú de usuario arriba; la navegación global no va en la barra.", url: "https://github.com/Shopify/polaris/blob/main/polaris.shopify.com/content/components/deprecated/top-bar.mdx" },
+      { system: "Polaris", how: "Búsqueda y menú de la cuenta arriba; la navegación global no va en la barra.", url: "https://github.com/Shopify/polaris/blob/main/polaris.shopify.com/content/components/deprecated/top-bar.mdx" },
       { system: "Ant Design Mobile", how: "Atrás, título y zona derecha, con 45 px de alto por defecto.", url: "https://github.com/ant-design/ant-design-mobile/blob/master/src/components/nav-bar/index.en.md" },
     ],
   },

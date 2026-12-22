@@ -316,7 +316,7 @@ export const SPECS_LOTE16: PieceSpecs = {
     },
     references: [
       { system: "Polaris", how: "En la web, botones para ir y volver; en iOS y Android, scroll infinito.", url: "https://github.com/Shopify/polaris/blob/main/polaris.shopify.com/content/components/navigation/pagination.mdx" },
-      { system: "Ant Design Mobile", how: "`InfiniteScroll` llama a `loadMore` a 250 px del final y ofrece reintentar si falla.", url: `${ADM}/infinite-scroll/index.en.md` },
+      { system: "Ant Design Mobile", how: "`InfiniteScroll` llama a `loadMore` a 250 px del final y ofrece intentar de nuevo si falla.", url: `${ADM}/infinite-scroll/index.en.md` },
       { system: "Android", how: "Las listas perezosas de Compose cargan solo lo visible y se paginan al desplazar.", url: ANDROID_GRIDS },
       { system: "Apple HIG", how: "Muestra contenido parcial en el borde para que se note que hay más.", url: "https://developer.apple.com/design/human-interface-guidelines/scroll-views" },
     ],

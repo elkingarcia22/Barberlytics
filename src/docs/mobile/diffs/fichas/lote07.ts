@@ -264,7 +264,7 @@ export const SPECS_LOTE07: PieceSpecs = {
       },
       estados: {
         web: "Datos, cargando con silueta, vacío y error con el mensaje dentro de la tarjeta.",
-        app: "Datos, cargando, vacío con su motivo, error con «Reintentar», punto marcado y sin conexión.",
+        app: "Datos, cargando, vacío con su motivo, error con «Intentar de nuevo», punto marcado y sin conexión.",
       },
       disposicion: {
         web: "Ocupa su celda del tablero; las acciones y `filters` van en la cabecera.",
@@ -334,11 +334,11 @@ export const SPECS_LOTE07: PieceSpecs = {
     aspects: {
       medidas: {
         web: "Región de 300 px por defecto, en número o texto CSS. El error es una caja `rounded-xl`.",
-        app: "Alto en pt, 200 por defecto, que no baja de 160 con letra grande. «Reintentar» mide 44.",
+        app: "Alto en pt, 200 por defecto, que no baja de 160 con letra grande. «Intentar de nuevo» mide 44.",
       },
       tocar: {
         web: "El marco no reacciona: el puntero llega a la gráfica de dentro.",
-        app: "El marco no reacciona salvo «Reintentar» en el error; el toque es de la gráfica.",
+        app: "El marco no reacciona salvo «Intentar de nuevo» en el error; el toque es de la gráfica.",
       },
       estados: {
         web: "Error, carga con silueta, vacío y datos, en ese orden de prioridad.",
@@ -354,7 +354,7 @@ export const SPECS_LOTE07: PieceSpecs = {
       },
       soloApp: {
         web: "No existe en la web: error y vacío aparecen sin anuncio y no hay reintento.",
-        app: "El elemento ajustable, el anuncio de error y vacío, y «Reintentar».",
+        app: "El elemento ajustable, el anuncio de error y vacío, y «Intentar de nuevo».",
       },
       soloWeb: {
         web: "`option`, `onChartReady` y el alto en texto CSS.",

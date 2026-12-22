@@ -4,6 +4,8 @@ import { describe, expect, it } from "vitest";
 import { reviewText } from "../../../../scripts/lib/voice.mjs";
 import { ASPECTS } from "./spec";
 import { PIECE_SPECS } from "./fichas";
+import { ALL_ENTRIES } from "../../registry";
+import { NATIVE_IMPLEMENTATIONS } from "../nativeImplementations";
 
 type Finding = { rule: string; level: string };
 const ROOT = resolve(__dirname, "../../../..");
@@ -11,6 +13,11 @@ const MIN_REFERENCES = 3;
 
 describe("ficha móvil investigada", () => {
   const specs = Object.entries(PIECE_SPECS);
+
+  it("toda ficha y toda pieza nativa tiene su investigación", () => {
+    const ids = new Set([...ALL_ENTRIES.map((entry) => entry.id), ...Object.keys(NATIVE_IMPLEMENTATIONS)]);
+    expect([...ids].filter((id) => !PIECE_SPECS[id])).toEqual([]);
+  });
 
   it("cada pieza tiene los siete aspectos, con texto en los dos lados", () => {
     const holes = specs.flatMap(([id, spec]) =>

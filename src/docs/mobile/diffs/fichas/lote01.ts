@@ -30,7 +30,7 @@ export const SPECS_LOTE01: PieceSpecs = {
       },
       soloWeb: {
         web: "`asChild` para un enlace con forma de botón, `type=\"submit\"` y el hover.",
-        app: "No existen en la app: los enlaces van con `Link asChild` de Expo Router y no hay formularios HTML.",
+        app: "No existen en la app: los enlaces van con el enlace de Expo Router (`asChild`) y no hay formularios HTML.",
       },
     },
     references: [

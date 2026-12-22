@@ -43,7 +43,7 @@ export const SPECS_LOTE03: PieceSpecs = {
       },
     },
     references: [
-      { system: "Apple HIG", how: "Mensajes concretos de lo que pasa mientras genera, no «Procesando…», y dejar seguir usando la app.", url: HIG_GEN_AI },
+      { system: "Apple HIG", how: "Mensajes concretos de lo que pasa mientras genera, no un aviso genérico, y dejar seguir usando la app.", url: HIG_GEN_AI },
       { system: "Apple HIG", how: "Indicador determinado si se sabe cuánto falta; si no, uno indeterminado con texto.", url: HIG_LOADING },
       { system: "Material 3", how: "Determinado o indeterminado, con descripción para TalkBack; una sola forma por tipo de espera.", url: M3_PROGRESS },
       { system: "Polaris", how: "El giro dice que el pedido llegó y su etiqueta describe el estado en pocas palabras.", url: "https://github.com/Shopify/polaris/blob/main/polaris.shopify.com/content/components/feedback-indicators/spinner.mdx" },
@@ -218,7 +218,7 @@ export const SPECS_LOTE03: PieceSpecs = {
       },
       estados: {
         web: "Con contenido, cargando con giro y texto fijo, y vacío. El error lo pinta quien la usa.",
-        app: "Con contenido, cargando con `Skeleton` en forma de tarjetas, vacío y error con «Reintentar».",
+        app: "Con contenido, cargando con `Skeleton` en forma de tarjetas, vacío y error con «Intentar de nuevo».",
       },
       disposicion: {
         web: "Tarjeta en la pantalla, con las acciones a la derecha del título y las tarjetas en una columna.",

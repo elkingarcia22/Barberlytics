@@ -404,7 +404,7 @@ export const SPECS_LOTE02: PieceSpecs = {
       },
       estados: {
         web: "Abierto y cerrado, con la caja vacía o con texto. No tiene cargando ni error propios.",
-        app: "Vacío con sugerencias, escribiendo, contestando, error con «Reintentar» y sin conexión.",
+        app: "Vacío con sugerencias, escribiendo, contestando, error con «Intentar de nuevo» y sin conexión.",
       },
       disposicion: {
         web: "Columna a la derecha que empuja la pantalla; bajo 1024 px pasaría a la hoja de abajo.",

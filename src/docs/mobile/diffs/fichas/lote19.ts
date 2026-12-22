@@ -136,8 +136,8 @@ export const SPECS_LOTE19: PieceSpecs = {
         app: "No se toca: el blanco es la fila o la tarjeta. No reacciona sola al dedo.",
       },
       estados: {
-        web: "Vacía y llena. No tiene mixta ni inválida.",
-        app: "Vacía, llena, mixta, desactivada e inválida. No tiene el borde de «encima».",
+        web: "Vacía y llena. No tiene mixta ni con error.",
+        app: "Vacía, llena, mixta, desactivada y con error. No tiene el borde de «encima».",
       },
       disposicion: {
         web: "A la derecha de la fila o de la tarjeta, o a la izquierda con `markPosition`.",

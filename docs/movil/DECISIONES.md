@@ -222,3 +222,10 @@ Ninguna frena el trabajo de hoy: cada una tiene una opción por defecto en su in
 - **La cabecera de toda ficha es la misma** (`EntryHeaderActions`): «Copiar import», «Copiar para IA» y
   «Markdown», cada uno con menú Web o Móvil (app). El Markdown de la app sale de `mobileMarkdown.ts`; lo
   que aún no está en la app queda en el menú diciendo cuándo llega.
+
+## 2026-12-22 — Investigación por pieza, una por una
+
+- Todas las fichas (y las piezas solo de móvil) tienen las mismas siete filas en el mismo orden: Medidas, Al tocar, Estados, Disposición, Lector de pantalla, Solo en la app, Solo en la web (`src/docs/mobile/diffs/spec.ts`). Debajo van las comunes: Cómo llega, Estado, Por debajo de 1024 px e Import.
+- Cada pieza se investigó contra Apple HIG, Material 3 y uno o dos sistemas más (Polaris, Atlassian, Ant Design Mobile, Fluent 2, Carbon), partiendo de la pieza web actual. Informe por pieza en `docs/movil/piezas/<id>.md`; fichas en `src/docs/mobile/diffs/fichas/loteNN.ts`; plan en `docs/movil/investigacion/`.
+- Las filas viejas por grupo (`diffs/primitivos.ts` y demás) se borraron. `spec.test.ts` exige investigación para toda ficha y toda pieza nativa.
+- Lo que la investigación propone cambiar en la matriz, y los fallos que vio en la web y en la app, están en `docs/movil/investigacion/HALLAZGOS.md`. Sin aplicar salvo dos arreglos: el orden de hooks de `RowActionsMenu` y el `value` de `Progress`.

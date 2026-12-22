@@ -206,8 +206,8 @@ export const SPECS_LOTE24: PieceSpecs = {
         app: "Con `allowCamera`, una hoja con «Tomar foto» y «Elegir de Fotos». Si no, el selector directo.",
       },
       estados: {
-        web: "Vacío, elegido, archivo inválido y desactivado. No tiene subiendo.",
-        app: "Vacío, elegido, inválido, subiendo y sin conexión. Cancelar el selector no es error.",
+        web: "Vacío, elegido, archivo con error y desactivado. No tiene subiendo.",
+        app: "Vacío, elegido, con error, subiendo y sin conexión. Cancelar el selector no es error.",
       },
       disposicion: {
         web: "Botón de ancho justo (`w-fit`) y la lista de archivos debajo.",
@@ -320,7 +320,7 @@ export const SPECS_LOTE24: PieceSpecs = {
       },
       tocar: {
         web: "No se pulsa: solo informa.",
-        app: "No se toca. Con error, «Reintentar» va al lado y se toca en 44.",
+        app: "No se toca. Con error, «Intentar de nuevo» va al lado y se toca en 44.",
       },
       estados: {
         web: "Quieto, validando, subiendo, éxito y error.",
@@ -362,7 +362,7 @@ export const SPECS_LOTE24: PieceSpecs = {
       },
       estados: {
         web: "Quieta, arrastrando encima, con error y desactivada.",
-        app: "Los de `file-upload`: vacío, elegido, inválido y subiendo. No hay arrastrando.",
+        app: "Los de `file-upload`: vacío, elegido, con error y subiendo. No hay arrastrando.",
       },
       disposicion: {
         web: "Bloque grande a lo ancho, con las píldoras de lo elegido debajo.",
@@ -413,7 +413,7 @@ export const SPECS_LOTE24: PieceSpecs = {
       },
       soloApp: {
         web: "No existe en la web: el pulsado es el `focus-visible` y el hover.",
-        app: "El ripple de Android y `href` como `Link asChild` de Expo Router.",
+        app: "El ripple de Android y `href` como enlace de Expo Router (`asChild`).",
       },
       soloWeb: {
         web: "El hover del borde, la flecha que se mueve y `type=\"submit\"`.",

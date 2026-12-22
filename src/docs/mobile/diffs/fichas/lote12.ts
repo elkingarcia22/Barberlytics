@@ -269,7 +269,7 @@ export const SPECS_LOTE12: PieceSpecs = {
     },
     references: [
       { system: "Apple HIG", how: "La barra de pestañas es para navegar, no para acciones, y siempre se ve.", url: "https://developer.apple.com/design/human-interface-guidelines/tab-bars" },
-      { system: "Apple HIG", how: "Lo opcional queda fácil de encontrar en ayuda, cuenta o ajustes.", url: "https://developer.apple.com/design/human-interface-guidelines/onboarding" },
+      { system: "Apple HIG", how: "Lo opcional se encuentra luego en ayuda, cuenta o ajustes.", url: "https://developer.apple.com/design/human-interface-guidelines/onboarding" },
       { system: "Material 3", how: "El botón flotante es la acción principal de la pantalla, delante de todo.", url: "https://github.com/material-components/material-components-android/blob/master/docs/components/FloatingActionButton.md" },
       { system: "Expo", how: "`addScreenshotListener` en iOS y Android, dentro de Expo Go.", url: "https://docs.expo.dev/versions/v58.0.0/sdk/screen-capture/" },
     ],

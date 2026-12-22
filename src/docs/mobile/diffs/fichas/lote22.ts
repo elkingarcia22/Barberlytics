@@ -91,8 +91,8 @@ export const SPECS_LOTE22: PieceSpecs = {
         app: "Un toque abre el teclado que pide `inputMode`. El retorno dice «Siguiente» dentro de `FormFocusScope`.",
       },
       estados: {
-        web: "Reposo, foco con anillo, inválido y desactivado. Solo lectura no se distingue a la vista.",
-        app: "Reposo, foco, inválido, desactivado y solo lectura con fondo `muted`. No hay anillo de foco: el borde engorda.",
+        web: "Reposo, foco con anillo, con error y desactivado. Solo lectura no se distingue a la vista.",
+        app: "Reposo, foco, con error, desactivado y solo lectura con fondo `muted`. No hay anillo de foco: el borde engorda.",
       },
       disposicion: {
         web: "A lo ancho de su `Field`, en una o dos columnas según el formulario.",
@@ -130,8 +130,8 @@ export const SPECS_LOTE22: PieceSpecs = {
         app: "Tocar el icono inicial enfoca el campo. Borrar y ver la contraseña son botones con su propio toque.",
       },
       estados: {
-        web: "Reposo, foco del conjunto con anillo, inválido y desactivado, tomados del control de dentro.",
-        app: "Los de `Input`: foco, inválido, desactivado y solo lectura. El botón de borrar solo sale con texto y foco.",
+        web: "Reposo, foco del conjunto con anillo, con error y desactivado, tomados del control de dentro.",
+        app: "Los de `Input`: foco, con error, desactivado y solo lectura. El botón de borrar solo sale con texto y foco.",
       },
       disposicion: {
         web: "Complementos al principio, al final, encima o debajo del campo; también con `textarea`.",
@@ -323,7 +323,7 @@ export const SPECS_LOTE22: PieceSpecs = {
       },
       estados: {
         web: "Página actual con borde, resto en `ghost`, y puntos suspensivos. La pieza no desactiva «Anterior» en la primera.",
-        app: "Cargando más, sin más y falló con «Reintentar». No hay página actual: la lista es una sola.",
+        app: "Cargando más, sin más y falló con «Intentar de nuevo». No hay página actual: la lista es una sola.",
       },
       disposicion: {
         web: "Fila centrada al pie de la tabla; en `PaginationShell` se apila bajo 640 px.",
@@ -344,7 +344,7 @@ export const SPECS_LOTE22: PieceSpecs = {
     },
     references: [
       { system: "Polaris", how: "En la web, botones; en iOS y Android, scroll infinito con un giro bajo la lista.", url: "https://github.com/Shopify/polaris/blob/main/polaris.shopify.com/content/components/navigation/pagination.mdx" },
-      { system: "Ant Design Mobile", how: "`InfiniteScroll` llama a `loadMore` a 250 px del final y deja reintentar.", url: "https://github.com/ant-design/ant-design-mobile/blob/master/src/components/infinite-scroll/index.en.md" },
+      { system: "Ant Design Mobile", how: "`InfiniteScroll` llama a `loadMore` a 250 px del final y deja intentar de nuevo.", url: "https://github.com/ant-design/ant-design-mobile/blob/master/src/components/infinite-scroll/index.en.md" },
       { system: "Apple HIG", how: "El control de páginas es para pocas páginas hermanas; más de 10 puntos ya no se cuentan.", url: "https://developer.apple.com/design/human-interface-guidelines/page-controls" },
       { system: "Android", how: "Paging 3 carga los datos por páginas a medida que la lista se desplaza.", url: "https://developer.android.com/topic/libraries/architecture/paging/v3-overview" },
     ],
@@ -416,7 +416,7 @@ export const SPECS_LOTE22: PieceSpecs = {
         app: "La prop `label`, para que el lector diga qué avanza.",
       },
       soloWeb: {
-        web: "`color` con éxito, aviso y error, y la transición del relleno.",
+        web: "`color` en positivo, aviso y error, y la transición del relleno.",
         app: "Aún no existen en la app: `color` está decidido en la ola B y falta construirlo.",
       },
     },

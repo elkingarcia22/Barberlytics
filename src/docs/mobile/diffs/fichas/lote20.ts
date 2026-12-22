@@ -419,7 +419,7 @@ export const SPECS_LOTE20: PieceSpecs = {
         app: "El tope de letra grande de ×1,5 y un icono opcional en `icon`.",
       },
       soloWeb: {
-        web: "`asChild`, las variantes `ghost` y `link`, y el hover.",
+        web: "`asChild`, las variantes fantasma y de enlace, y el hover.",
         app: "No existen en la app: una etiqueta no es un enlace en el teléfono.",
       },
     },

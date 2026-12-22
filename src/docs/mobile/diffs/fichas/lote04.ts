@@ -20,7 +20,7 @@ export const SPECS_LOTE04: PieceSpecs = {
       },
       estados: {
         web: "Portada con orbe, saludo, caja e ideas; con hilo; contestando; y el historial abierto o plegado.",
-        app: "Portada, con hilo, contestando, error con «Reintentar» y sin conexión. Suma «sin leer» con un punto en el botón del agente.",
+        app: "Portada, con hilo, contestando, error con «Intentar de nuevo» y sin conexión. Suma «sin leer» con un punto en el botón del agente.",
       },
       disposicion: {
         web: "Historial en una columna a la izquierda que se pliega; el chat ocupa el resto, con la caja al pie.",
@@ -79,7 +79,7 @@ export const SPECS_LOTE04: PieceSpecs = {
       },
     },
     references: [
-      { system: "Apple HIG", how: "Mostrar qué hace mientras genera, con frases concretas, y dejar parar o reintentar.", url: HIG_GEN_AI },
+      { system: "Apple HIG", how: "Mostrar qué hace mientras genera, con frases concretas, y dejar parar o intentar de nuevo.", url: HIG_GEN_AI },
       { system: "Ant Design X", how: "`Bubble.List` con roles, desplazamiento automático y efecto de escritura.", url: "https://x.ant.design/components/bubble" },
       { system: "Stream Chat RN", how: "Lista invertida y botón para volver al último mensaje si no lo estás mirando.", url: "https://getstream.io/chat/docs/sdk/react-native/ui-components/message-list/" },
       { system: "keyboard-controller", how: "`keyboardLiftBehavior=\"whenAtEnd\"` sube el hilo solo si mirabas el final.", url: "https://kirillzyusko.github.io/react-native-keyboard-controller/docs/api/components/keyboard-chat-scroll-view" },
@@ -208,7 +208,7 @@ export const SPECS_LOTE04: PieceSpecs = {
     aspects: {
       medidas: {
         web: "Icono de 12 px y letra de 11, en una línea de unos 16 px de alto. `compact` deja solo el icono.",
-        app: "Icono de 16 pt y letra de 13, bajo el título de la cabecera. Con error, «Reintentar» se toca en 44.",
+        app: "Icono de 16 pt y letra de 13, bajo el título de la cabecera. Con error, «Intentar de nuevo» se toca en 44.",
       },
       tocar: {
         web: "No aplica: solo informa y no tiene nada que tocar.",
@@ -216,7 +216,7 @@ export const SPECS_LOTE04: PieceSpecs = {
       },
       estados: {
         web: "En la nube, guardando con el icono que gira, guardado con hora, error y sin conexión.",
-        app: "Guardando, guardado, error con «Reintentar» y sin conexión, que cuenta lo que espera en cola.",
+        app: "Guardando, guardado, error con «Intentar de nuevo» y sin conexión, que cuenta lo que espera en cola.",
       },
       disposicion: {
         web: "Donde lo pongas: junto al formulario o en la barra de la pantalla.",

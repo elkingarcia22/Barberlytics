@@ -100,3 +100,16 @@ Lo que cada lote propone cambiar en la matriz y lo que queda por decidir. El det
   - GlobalSearch bajo 1024 px: diálogo flotante en vez de pantalla completa, pie de atajos de teclado visible, `role="tab"` sin `tablist`, recuento sin anunciar.
   - SearchField sin `enterkeyhint="search"` ni «Cancelar».
   - ThemaCarousel oculta las flechas bajo 768 px, no bajo 1024.
+
+## lote17 (navegación y capas)
+- `tabs-nav`: de «se transforma» a «web»; la app usa `thema-tabs`. Sin usos y duplica `ThemaTabs`: retirarla.
+- `confirm-dialog`: corregir `WEB_COMPACTA`: «El diálogo centrado de hoy, con los botones apilados» (iOS y Material lo centran).
+- `thema-product-header`: `WEB_COMPACTA` = «Se sustituye por la cabecera compacta de pantalla».
+- `thema-tabs`: falta en el código lo de la ola A; bajo 1024 px debe ser franja con scroll, y con `isGrid` seis pestañas se aprietan.
+- Fallos de la web:
+  - Inglés: `ThemaMobileTabBar` con `aria-label="Mobile navigation"`; «Close» (`sr-only`) en `ui/sheet` y `ui/dialog`.
+  - `ThemaMobileTabBar`: `aria-label={item.label}` tapa el globo, y `AdminShell` nunca le pasa `badge`.
+  - Toque bajo 44 px: botones de TabsNav sin `data-slot`; ✕ de búsqueda de TemplateCatalogDrawer (20 px); cabecera de DrawerSection con `role="button"` fuera de la regla `::after`.
+  - A 375 px: TabsNav con `px-8` fijo y sin scroll; ThemaProductHeader sin versión estrecha ni `truncate`; tarjeta destacada de TemplateCatalogDrawer con escena de 188 px y dos botones en fila.
+  - `ConfirmDialog` dice «Confirmar» por defecto; Apple pide el verbo de lo que pasa. Etiquetas de 10–12 px.
+- App: a `confirm.ts` le faltan las dos excepciones de la ola A (`confirmationText` y tres salidas con una destructiva).

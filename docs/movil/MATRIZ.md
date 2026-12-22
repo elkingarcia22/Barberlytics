@@ -15,10 +15,10 @@ La ficha de investigación de cada pieza (`docs/movil/piezas/<id>.md`, fase 4) p
 
 | Clase | Piezas |
 |---|---|
-| Igual | 85 |
-| Se transforma | 110 |
+| Igual | 81 |
+| Se transforma | 108 |
 | Nativa del sistema | 18 |
-| Solo web | 43 |
+| Solo web | 49 |
 | Solo móvil (nueva) | 15 |
 
 ### Por ola
@@ -29,12 +29,12 @@ La ficha de investigación de cada pieza (`docs/movil/piezas/<id>.md`, fase 4) p
 | B | Primitivos | 32 | 26 | 6 | 0 |
 | C | Formularios | 32 | 20 | 12 | 0 |
 | D | Listas | 18 | 6 | 9 | 3 |
-| E | Fechas y agenda | 17 | 5 | 9 | 3 |
-| F | Datos y gráficas | 20 | 9 | 9 | 2 |
-| G | Paneles y bloques | 39 | 11 | 23 | 5 |
-| H | IA y chat | 16 | 4 | 8 | 4 |
-| I | Solo móvil | 16 | 4 | 8 | 4 |
-| J | Atmósfera | 11 | 8 | 2 | 1 |
+| E | Fechas y agenda | 16 | 7 | 8 | 1 |
+| F | Datos y gráficas | 20 | 11 | 8 | 1 |
+| G | Paneles y bloques | 37 | 15 | 19 | 3 |
+| H | IA y chat | 14 | 5 | 6 | 3 |
+| I | Solo móvil | 15 | 4 | 9 | 2 |
+| J | Atmósfera | 11 | 9 | 1 | 1 |
 | núcleo | Lógica compartida (fase 2) | 1 | 1 | 0 | 0 |
 
 S: horas · M: un par de días · L: una semana o más, con investigación larga.
@@ -45,8 +45,8 @@ Plataforma: la app de todos los roles. Reserva: la del cliente (hoy `src/booking
 
 | Alcance | Piezas | Solo ese |
 |---|---|---|
-| plataforma | 223 | 117 |
-| reserva | 110 | 4 |
+| plataforma | 216 | 113 |
+| reserva | 108 | 5 |
 
 Sin alcance que la pida todavía: `barber-glyph`.
 
@@ -182,23 +182,22 @@ Sin alcance que la pida todavía: `barber-glyph`.
 
 | Pieza | Familia | Clase | Esf. | Alcance | En la app | En web, pantalla chica | Depende de |
 |---|---|---|---|---|---|---|---|
-| DateFilterBar `date-filter-bar` | date | Se transforma | M | plataforma | Chip con el periodo que abre una hoja con los modos | Como en la app |  |
+| DateFilterBar `date-filter-bar` | date | Se transforma | S | plataforma | Se absorbe en `date-range-picker` (sus atajos): sin uso en el producto | Como en la app | `date-range-picker` |
 | DatePicker `date-picker` | date | Nativa del sistema | M | plataforma, reserva | Selector de fecha del sistema (Expo UI) | `<input type="date">`: el navegador abre el selector del teléfono |  |
-| DateRangePicker `date-range-picker` | date | Se transforma | L | plataforma | Calendario a pantalla completa con inicio y fin | Como en la app | `calendar` |
-| EventCalendar `event-calendar` | date | Se transforma | L | plataforma | Agenda en lista por día y mes compacto arriba | Como en la app |  |
-| MonthPicker `month-picker` | date | Se transforma | S | plataforma | Rueda nativa de mes y año | Como en la app |  |
-| PeriodNavigator `period-navigator` | date | Se transforma | M | plataforma | Deslizar entre periodos y control segmentado del grano | Como en la app | `segmented-control` |
-| PeriodSelector `period-selector` | date | Se transforma | S | plataforma | Menú nativo con los periodos | Como en la app | `dropdown-menu` |
-| PeriodStepper `period-stepper` | date | Igual | S | plataforma | Mismas flechas, más deslizar | Igual |  |
-| QuarterSelector `quarter-selector` | date | Igual | S | plataforma | Mismos cuatro botones | Igual |  |
-| TimePicker `time-picker` | date | Nativa del sistema | M | plataforma, reserva | Selector de hora del sistema | `<input type="time">` del navegador, o el TimePicker de hoy en una hoja |  |
+| DateRangePicker `date-range-picker` | date | Se transforma | M | plataforma | Hoja con atajos y Desde/Hasta del sistema; en Android, el rango de Material | Como en la app | `date-picker` |
+| MonthPicker `month-picker` | date | Se transforma | S | plataforma | Rueda nativa de mes y año; sin construir hasta que una pantalla la pida | Como en la app |  |
+| PeriodNavigator `period-navigator` | date | Se transforma | S | plataforma | Es `period-stepper` con el segmentado del grano encima | Como en la app | `segmented-control` |
+| PeriodSelector `period-selector` | date | Se transforma | S | plataforma | Se absorbe en los atajos de `date-range-picker` o en `select`: sin uso fuera de DateFilterBar | Como en la app | `date-range-picker` |
+| PeriodStepper `period-stepper` | date | Se transforma | M | plataforma | Flechas y deslizar sobre el contenido; absorbe a `period-navigator` | Como en la app |  |
+| QuarterSelector `quarter-selector` | date | Igual | S | plataforma | Mismos cuatro botones; sin construir hasta que una pantalla lo pida | Igual |  |
+| TimePicker `time-picker` | date | Nativa del sistema | M | plataforma, reserva | Selector de hora del sistema | El TimePicker de hoy con su lista en la hoja inferior (su ficha prohíbe `<input type="time">`) |  |
 | DayStrip `day-strip` | scheduling | Igual | M | plataforma, reserva | Ya pensada para el dedo | Igual |  |
 | MonthOccupancyGrid `month-occupancy-grid` | scheduling | Se transforma | M | plataforma | Mes compacto; tocar un día abre su detalle | Como en la app |  |
-| ResourceDayGrid `resource-day-grid` | scheduling | Se transforma | L | plataforma | Un barbero por página y deslizar entre barberos; el equipo, en vista resumida | Como en la app |  |
+| ResourceDayGrid `resource-day-grid` | scheduling | Se transforma | L | plataforma | Un barbero por página, deslizar entre barberos con la tira de caras arriba; se entrega en dos: lectura (M) y arrastre con pulsación larga (M) | Como en la app |  |
 | ShiftWeekCompact `shift-week-compact` | scheduling | Se transforma | M | plataforma | Una persona por fila con la semana en scroll horizontal | Como en la app |  |
 | TimeSlotGroups `time-slot-groups` | scheduling | Igual | S | plataforma, reserva | Mismas franjas | Igual |  |
 | TimeSlotPicker `time-slot-picker` | scheduling | Igual | M | plataforma, reserva | Mismo selector de día y hora | Igual | `day-strip`, `time-slot-groups` |
-| Calendar `calendar` | ui | Se transforma | M | plataforma, reserva | Mes con días grandes, en una hoja | Como en la app |  |
+| Calendar `calendar` | ui | Se transforma | S | plataforma, reserva | Se absorbe: el mes lo dibuja el sistema dentro de `date-picker` | Como en la app | `date-picker` |
 
 ## Ola F · Datos y gráficas
 
@@ -206,43 +205,41 @@ Sin alcance que la pida todavía: `barber-glyph`.
 |---|---|---|---|---|---|---|---|
 | DashboardSection `dashboard-section` | blocks | Se transforma | M | plataforma | Una columna; cada gráfica a ancho completo | Como en la app | `chart-card` |
 | DetailDrawer `detail-drawer` | blocks | Se transforma | M | plataforma | Hoja con alturas: a media altura la cifra, completa el detalle | Como en la app | `bottom-sheet` |
-| MetricRow `metric-row` | blocks | Se transforma | S | plataforma | Rejilla de dos o carrusel horizontal | Como en la app | `metric-card` |
-| AreaChart `area-chart` | charts | Se transforma | M | plataforma | Victory Native; tocar y arrastrar muestra el valor (no hay hover) | Como en la app | `chart-card` |
-| BarChart `bar-chart` | charts | Se transforma | M | plataforma | Victory Native; tocar una barra la destaca | Como en la app | `chart-card` |
+| MetricRow `metric-row` | blocks | Se transforma | S | plataforma | Rejilla de dos; una por fila si la tarjeta lleva gráfica al lado (sin carrusel: esconde cifras) | Como en la app | `metric-card` |
+| AreaChart `area-chart` | charts | Se transforma | M | plataforma | `CartesianChart` en SVG (kind area); tocar y arrastrar muestra el valor en una línea fija | Como en la app | `chart-card` |
+| BarChart `bar-chart` | charts | Se transforma | M | plataforma | `CartesianChart` en SVG (kind bar); tocar una barra la destaca | Como en la app | `chart-card` |
 | BarList `bar-list` | charts | Igual | S | plataforma | Mismo ranking | Igual |  |
-| ChartCard `chart-card` | charts | Se transforma | M | plataforma | Tarjeta a ancho completo; tocarla abre su detalle en hoja | Como en la app | `detail-drawer`, `chart-shell` |
+| ChartCard `chart-card` | charts | Se transforma | L | plataforma | Tarjeta a ancho completo; tocarla abre su detalle en hoja | Como en la app | `detail-drawer`, `chart-shell` |
 | ChartLegend `chart-legend` | charts | Se transforma | S | plataforma | Tocar destaca la parte (no pasar el cursor) | Como en la app |  |
 | ChartShell `chart-shell` | charts | Igual | M | plataforma | Mismos cuatro estados | Igual |  |
-| CompositionDonut `composition-donut` | charts | Igual | M | plataforma | Mismo anillo, en SVG nativo | Igual |  |
+| CompositionDonut `composition-donut` | charts | Igual | M | plataforma | Mismo anillo, en SVG; la leyenda debajo | Igual |  |
 | DistributionBar `distribution-bar` | charts | Igual | S | plataforma | Misma barra | Igual |  |
-| DonutChart `donut-chart` | charts | Se transforma | M | plataforma | Victory Native | Como en la app | `chart-card` |
-| HeatmapChart `heatmap-chart` | charts | Se transforma | L | plataforma | Celdas grandes con scroll; tocar una celda dice su valor | Como en la app |  |
-| KpiCard `kpi-card` | charts | Igual | S | plataforma | Misma tarjeta | Igual |  |
-| LineChart `line-chart` | charts | Se transforma | M | plataforma | Victory Native; tocar y arrastrar recorre la serie | Como en la app | `chart-card` |
+| DonutChart `donut-chart` | charts | Se transforma | S | plataforma | Se absorbe en `composition-donut`: sin uso en el producto | Como en la app | `composition-donut` |
+| HeatmapChart `heatmap-chart` | charts | Se transforma | M | plataforma | Celdas grandes con scroll; tocar una celda dice su valor | Como en la app |  |
+| KpiCard `kpi-card` | charts | Se transforma | S | plataforma | Se absorbe en `metric-card`: sin uso en el producto | Como en la app | `metric-card` |
+| LineChart `line-chart` | charts | Se transforma | S | plataforma | `CartesianChart` con kind line; sin construir aparte | Como en la app | `chart-card` |
 | MetricCard `metric-card` | charts | Igual | S | plataforma | Misma tarjeta | Igual |  |
 | SegmentDonut `segment-donut` | charts | Igual | S | plataforma | Mismo anillo, en SVG nativo | Igual |  |
 | SparklineChart `sparkline-chart` | charts | Igual | S | plataforma | Misma línea, en SVG nativo | Igual |  |
 | WaffleChart `waffle-chart` | charts | Igual | S | plataforma | Misma cuadrícula | Igual |  |
-| JourneyLoop `journey-loop` | data-display | Se transforma | L | plataforma | El recorrido en vertical | Como en la app |  |
+| JourneyLoop `journey-loop` | data-display | Se transforma | M | plataforma | El recorrido en vertical | Como en la app |  |
 
 ## Ola G · Paneles y bloques
 
 | Pieza | Familia | Clase | Esf. | Alcance | En la app | En web, pantalla chica | Depende de |
 |---|---|---|---|---|---|---|---|
-| ActionFab `action-fab` | action-rail | Se transforma | M | plataforma | Android: botón flotante de Material. iOS: la acción va en la barra de abajo | Como en la app | `action-rail-shell` |
-| ActionRailShell `action-rail-shell` | action-rail | Se transforma | L | plataforma | Barra sobre las pestañas (en iOS 26, el accesorio inferior). Conserva sus tres estados | Como en la app | `bottom-sheet`, `rail-button` |
+| ActionFab `action-fab` | action-rail | Se transforma | S | plataforma | Solo Android: el botón flotante de «crear» de Material. En iOS la acción va en la cabecera | Como en la app | `action-rail-shell` |
+| ActionRailShell `action-rail-shell` | action-rail | Se transforma | M | plataforma | Sin barra flotante: las acciones de pantalla van en la cabecera; al seleccionar filas, una barra de selección abajo | Como en la app | `bottom-sheet`, `rail-button` |
 | DataListActionRail `data-list-action-rail` | action-rail | Se transforma | M | plataforma | La barra de abajo de una lista; al seleccionar, sus acciones sustituyen a las de la pantalla | Como en la app | `action-rail-shell`, `list-item` |
-| DrawerActionRail `drawer-action-rail` | action-rail | Se transforma | M | plataforma | Pie fijo de una pantalla de pasos, que sube con el teclado | Como en la app | `keyboard-footer` |
-| RailButton `rail-button` | action-rail | Se transforma | S | plataforma | Botón de la barra con blanco de 44 pt / 48 dp y háptico ligero | Como en la app | `button` |
-| RailOverflowMenu `rail-overflow-menu` | action-rail | Nativa del sistema | S | plataforma | Menú nativo detrás de «⋯» | Hoja de acciones en vez del menú anclado | `dropdown-menu` |
+| DrawerActionRail `drawer-action-rail` | action-rail | Se transforma | S | plataforma | Se absorbe en `keyboard-footer` | Como en la app | `keyboard-footer` |
+| RailButton `rail-button` | action-rail | Se transforma | S | plataforma | Botón de la barra con blanco de 44 pt / 48 dp; sin háptico | Como en la app | `button` |
+| RailOverflowMenu `rail-overflow-menu` | action-rail | Nativa del sistema | S | plataforma | Se absorbe en `Menu` (el «⋯» de la cabecera) | Hoja de acciones en vez del menú anclado | `dropdown-menu` |
 | SaveIndicator `save-indicator` | ai | Igual | S | plataforma | Mismo indicador; su estado «sin conexión» se enlaza con el aviso de sin conexión | Igual | `offline-banner` |
 | ActionFooter `action-footer` | blocks | Se transforma | M | plataforma | Pie fijo con la salida recomendada; las demás en hoja de acciones | Como en la app | `action-sheet`, `keyboard-footer` |
 | SettingsDrawer `settings-drawer` | blocks | Se transforma | L | plataforma | Pantallas de ajustes: lista agrupada como la de Ajustes del teléfono | Como en la app | `settings` |
 | TaskPanel `task-panel` | blocks | Se transforma | L | plataforma | Pantalla modal de pasos con un solo botón final | Como en la app | `keyboard-footer` |
-| Kanban `kanban` | data-display | Se transforma | L | plataforma | Una columna por pantalla, deslizar entre columnas; mover con menú, no arrastrando | Como en la app |  |
 | TicketCard `ticket-card` | data-display | Igual | M | reserva | Misma entrada; puede ir a la billetera del teléfono más adelante | Igual |  |
 | Timeline `timeline` | data-display | Igual | M | plataforma, reserva | Misma línea de tiempo | Igual |  |
-| Tree `tree` | data-display | Se transforma | M | plataforma | Un nivel por pantalla, entrando con la pila | Como en la app |  |
 | AttentionCenter `attention-center` | feedback | Se transforma | L | plataforma | Lista de temas; cada tema abre sus casos en una pantalla | Como en la app |  |
 | AttentionStrip `attention-strip` | feedback | Igual | M | plataforma | Misma franja, con scroll horizontal si no cabe | Igual |  |
 | Settings `settings` | forms | Se transforma | M | plataforma | Lista agrupada con controles nativos (interruptor, menú) | Como en la app | `switch` |
@@ -256,15 +253,15 @@ Sin alcance que la pida todavía: `barber-glyph`.
 | ImageGrid `image-grid` | media | Se transforma | M | plataforma, reserva | Rejilla de tres columnas, sin bento | Como en la app |  |
 | MediaPreview `media-preview` | media | Se transforma | M | plataforma, reserva | Visor con pellizco para acercar y deslizar para cerrar | Como en la app |  |
 | PreviewCard `preview-card` | media | Igual | S | plataforma | Misma tarjeta | Igual |  |
-| ThemaCarousel `thema-carousel` | media | Se transforma | M | reserva | Paginador horizontal del sistema con puntos | Como en la app |  |
+| ThemaCarousel `thema-carousel` | media | Se transforma | S | reserva | Se absorbe en `carousel` | Como en la app | `carousel` |
 | DrawerSection `drawer-section` | overlays | Igual | S | plataforma | Misma tarjeta | Igual |  |
 | RecordModal `record-modal` | overlays | Se transforma | M | plataforma | Pantalla de detalle en la pila | Como en la app |  |
 | TemplateCatalogDrawer `template-catalog-drawer` | overlays | Se transforma | M | plataforma | Pantalla de galería de plantillas | Como en la app |  |
 | InlineList `inline-list` | selection | Se transforma | M | plataforma | Pantalla de selección en la pila | Como en la app |  |
 | PanelField `panel-field` | selection | Se transforma | M | plataforma | Fila que abre su pantalla de selección | Como en la app | `inline-list` |
 | TemplateTile `template-tile` | selection | Igual | S | plataforma | Misma ficha | Igual |  |
-| ActivityDropdown `activity-dropdown` | ui | Igual | M | plataforma | Misma tarjeta desplegable | Igual |  |
-| Carousel `carousel` | ui | Se transforma | M | reserva | Paginador horizontal del sistema | Como en la app | `thema-carousel` |
+| ActivityDropdown `activity-dropdown` | ui | Se transforma | S | plataforma | No se construye: su papel lo hace `accordion` con filas | Como en la app | `accordion` |
+| Carousel `carousel` | ui | Se transforma | M | reserva | Paginador horizontal del sistema con puntos | Como en la app |  |
 | AttachmentList `attachment-list` | upload | Igual | M | plataforma | Misma colección | Igual |  |
 | FilePreview `file-preview` | upload | Igual | S | plataforma | Misma ficha; al tocar, la vista previa del sistema | Igual |  |
 | ActionTile `action-tile` | utility | Igual | S | plataforma, reserva | Misma tarjeta pulsable | Igual |  |
@@ -273,34 +270,31 @@ Sin alcance que la pida todavía: `barber-glyph`.
 
 | Pieza | Familia | Clase | Esf. | Alcance | En la app | En web, pantalla chica | Depende de |
 |---|---|---|---|---|---|---|---|
-| AiAgentDrawer `ai-agent-drawer` | ai | Se transforma | L | plataforma | Hoja grande o pantalla completa; no hay columna al lado | Como en la app | `bottom-sheet`, `chat-thread` |
 | AiAnalyzingState `ai-analyzing-state` | ai | Igual | S | plataforma, reserva | La misma espera de IA, con Reanimated | Igual |  |
 | AiGeneratedBadge `ai-generated-badge` | ai | Se transforma | S | plataforma | Sin tooltip: al tocar la chispa se explica en una hoja pequeña | Como en la app |  |
 | AIInsightCard `ai-insight-card` | ai | Igual | M | plataforma | Misma tarjeta, a ancho completo | Igual |  |
-| AILoader `ai-loader` | ai | Igual | S | plataforma | Mismas tres formas | Igual |  |
+| AILoader `ai-loader` | ai | Se transforma | S | plataforma | Se absorbe en `ai-analyzing-state` | Como en la app | `ai-analyzing-state` |
 | AIPanel `ai-panel` | ai | Igual | M | plataforma | Mismo contenedor, a ancho completo | Igual |  |
 | AiSparkGlyph `ai-spark-glyph` | ai | Igual | S | plataforma, reserva | Misma marca, animada con Reanimated | Igual |  |
 | ChatActionCard `chat-action-card` | ai | Igual | M | plataforma | Misma tarjeta de cambio propuesto | Igual |  |
 | ChatComposer `chat-composer` | ai | Se transforma | L | plataforma, reserva | Teclado y dictado del sistema; Intro baja de línea y se envía con el botón | Como en la app | `keyboard-footer` |
-| ChatPanel `chat-panel` | ai | Se transforma | M | plataforma | No hay panel lateral: es la pantalla del chat | Como en la app | `chat-screen` |
+| ChatPanel `chat-panel` | ai | Se transforma | S | plataforma | Se absorbe en `chat-screen`: no hay panel lateral | Como en la app | `chat-screen` |
 | ChatQuestionCard `chat-question-card` | ai | Igual | M | plataforma, reserva | Se contesta tocando; sin atajos de número | Igual |  |
 | ChatScreen `chat-screen` | ai | Se transforma | L | plataforma, reserva | La pantalla del chat con el teclado y el área segura resueltos | Como en la app | `chat-thread`, `chat-composer` |
 | ChatThread `chat-thread` | ai | Igual | M | plataforma, reserva | Mismo hilo; copiar y editar con pulsación larga | Igual | `row-context-menu` |
 | ChatVoiceMode `chat-voice-mode` | ai | Se transforma | L | plataforma, reserva | Micrófono, sesión de audio y voz del sistema; pantalla completa | Como en la app |  |
 | ClipperOrb `clipper-orb` | ai | Igual | M | plataforma, reserva | El orbe en Skia/Reanimated | Igual |  |
-| AgentView `agent-view` | layout | Se transforma | M | plataforma | La portada del agente como pantalla | Como en la app | `chat-screen` |
 
 ## Ola I · Solo móvil
 
 | Pieza | Familia | Clase | Esf. | Alcance | En la app | En web, pantalla chica | Depende de |
 |---|---|---|---|---|---|---|---|
-| FeedbackCampaign `feedback-campaign` | feedback-loop | Se transforma | L | plataforma | Pedir opinión dentro de la app, en el momento, sin recorridos largos | Como en la app |  |
+| FeedbackCampaign `feedback-campaign` | feedback-loop | Se transforma | M | plataforma | Pedir opinión dentro de la app, en el momento, sin recorridos largos | Como en la app |  |
 | FeedbackDialog `feedback-dialog` | feedback-loop | Se transforma | M | plataforma | Hoja con la captura de pantalla del sistema | Como en la app | `bottom-sheet` |
-| FeedbackLauncher `feedback-launcher` | feedback-loop | Se transforma | S | plataforma | Agitar el teléfono o una fila en «Más»: no hay botón flotante fijo | Como en la app |  |
-| GuidedTour `guided-tour` | feedback-loop | Se transforma | L | plataforma, reserva | Bienvenida de pocas pantallas y avisos puntuales; nada de coachmarks encadenados | Como en la app |  |
-| ProcessCenter `process-center` | layout | Se transforma | M | plataforma | Avisos del sistema; lo largo (importaciones) como Live Activity | Como en la app | `live-activity` |
+| FeedbackLauncher `feedback-launcher` | feedback-loop | Se transforma | S | plataforma | Se absorbe en una fila «Contar algo» de «Más» y en la campaña; no hay botón flotante | Como en la app | `feedback-campaign` |
+| ProcessCenter `process-center` | layout | Se transforma | M | plataforma | Avisos del sistema cuando termina algo largo (importaciones) | Como en la app | `notification-prompt` |
 | FileUpload `file-upload` | upload | Nativa del sistema | M | plataforma, reserva | Selector de fotos y documentos del sistema | `<input type="file">` con `accept` y `capture`: abre la cámara o las fotos |  |
-| ImageCropper `image-cropper` | upload | Nativa del sistema | M | plataforma, reserva | Recorte del selector de fotos del sistema | El ImageCropper de hoy, a pantalla completa |  |
+| ImageCropper `image-cropper` | upload | Nativa del sistema | M | plataforma, reserva | Recorte cuadrado del selector de fotos del sistema; el del logo (ancho) queda en la web | El ImageCropper de hoy, a pantalla completa |  |
 | UploadProgress `upload-progress` | upload | Igual | S | plataforma | Misma barra | Igual |  |
 | **offline-banner** (nueva) | — | Solo móvil (nueva) | M | plataforma, reserva | Aviso de sin conexión y cola de lo que espera enviarse | Igual (eventos online/offline) |  |
 | **notification-prompt** (nueva) | — | Solo móvil (nueva) | M | plataforma, reserva | Pedir permiso de avisos explicando para qué, antes del diálogo del sistema | Notificaciones web (en iPhone solo con la web instalada) |  |
@@ -308,24 +302,24 @@ Sin alcance que la pida todavía: `barber-glyph`.
 | **quick-actions** (nueva) | — | Solo móvil (nueva) | S | plataforma | Atajos del icono de la app: «Nueva cita», «Cobrar» | Atajos del manifiesto de la web instalada |  |
 | **share-sheet** (nueva) | — | Solo móvil (nueva) | S | plataforma, reserva | Compartir con la hoja del sistema (recibo, enlace de reserva) | Web Share API: abre la hoja del sistema |  |
 | **camera-capture** (nueva) | — | Solo móvil (nueva) | M | plataforma | Foto del corte para la ficha del cliente | `<input type="file" capture>` |  |
-| **home-widget** (nueva) | — | Solo móvil (nueva) | L | plataforma, reserva | Widget de inicio: la próxima cita. Swift (WidgetKit) y Kotlin (Glance) como módulos | No existe en la web |  |
+| **home-widget** (nueva) | — | Solo móvil (nueva) | L | plataforma | Widget de inicio: la próxima cita. Swift (WidgetKit) y Kotlin (Glance) como módulos | No existe en la web |  |
 | **live-activity** (nueva) | — | Solo móvil (nueva) | L | plataforma, reserva | La cita en curso en la pantalla bloqueada. Swift (ActivityKit) como módulo | No existe en la web |  |
 
 ## Ola J · Atmósfera
 
 | Pieza | Familia | Clase | Esf. | Alcance | En la app | En web, pantalla chica | Depende de |
 |---|---|---|---|---|---|---|---|
-| BarberGlyph `barber-glyph` | atmosphere | Se transforma | S | — | Grafismo de fondo en Skia, solo en vacíos y portadas | Como en la app |  |
+| BarberGlyph `barber-glyph` | atmosphere | Se transforma | S | — | Grafismo de fondo en SVG, solo en vacíos y portadas | Como en la app |  |
 | Enter `enter` | atmosphere | Se transforma | S | plataforma, reserva | Animación de entrada de Reanimated | Como en la app |  |
-| Grain `grain` | atmosphere | Se transforma | S | plataforma, reserva | Grano en Skia, muy suave | Como en la app |  |
-| HairBurst `hair-burst` | atmosphere | Se transforma | M | plataforma, reserva | Celebración con háptico de éxito | Como en la app | `haptics` |
-| Halo `halo` | atmosphere | Se transforma | S | plataforma, reserva | Halo en Skia detrás de la cabecera | Como en la app |  |
-| LogoMotion `logo-motion` | atmosphere | Se transforma | M | plataforma, reserva | La pantalla de arranque animada | Como en la app |  |
-| Reveal `reveal` | atmosphere | Se transforma | S | plataforma, reserva | Entrada al aparecer en pantalla, con Reanimated | Como en la app |  |
+| Grain `grain` | atmosphere | Se transforma | S | plataforma, reserva | Grano como imagen en mosaico (PNG de 128 px), muy suave; sin Skia | Como en la app |  |
+| HairBurst `hair-burst` | atmosphere | Se transforma | M | reserva | Celebración con háptico de éxito | Como en la app | `haptics` |
+| Halo `halo` | atmosphere | Se transforma | S | plataforma, reserva | Halo quieto en SVG detrás de la cabecera | Como en la app |  |
+| LogoMotion `logo-motion` | atmosphere | Se transforma | S | plataforma, reserva | El logo animado del inicio de sesión; el arranque no se anima | Como en la app |  |
+| Reveal `reveal` | atmosphere | Se transforma | S | plataforma, reserva | Se absorbe en `enter`: en el teléfono no se revela al hacer scroll (falla con listas recicladas) | Como en la app | `enter` |
 | Vapor `vapor` | atmosphere | Se transforma | L | plataforma, reserva | Shader en Skia, solo en portadas; se apaga con reducir movimiento | Como en la app |  |
-| Vignette `vignette` | atmosphere | Se transforma | S | plataforma, reserva | Viñeta en Skia | Como en la app |  |
-| BorderBeam `border-beam` | ui | Se transforma | S | plataforma | Haz en Skia, con medida | Como en la app |  |
-| MovingBorderBeam `moving-border-beam` | ui | Se transforma | S | plataforma | Haz de IA en Skia | Como en la app |  |
+| Vignette `vignette` | atmosphere | Se transforma | S | plataforma, reserva | Viñeta en SVG | Como en la app |  |
+| BorderBeam `border-beam` | ui | Se transforma | S | plataforma | Haz en SVG + Reanimated, con medida | Como en la app |  |
+| MovingBorderBeam `moving-border-beam` | ui | Se transforma | S | plataforma | Haz de IA en SVG + Reanimated | Como en la app |  |
 
 ## Ola núcleo · Lógica compartida (fase 2)
 
@@ -333,7 +327,7 @@ Sin alcance que la pida todavía: `barber-glyph`.
 |---|---|---|---|---|---|---|---|
 | Utilidades de fecha `date-utils` | date | Igual | S | plataforma, reserva | Funciones puras: se comparten tal cual | Igual |  |
 
-## Solo web (43)
+## Solo web (49)
 
 No tienen versión en la app nativa. Si la app la necesita, se reclasifica. En la web en pantalla chica se resuelven así:
 
@@ -341,6 +335,7 @@ No tienen versión en la app nativa. Si la app la necesita, se reclasifica. En l
 |---|---|---|---|
 | RailDragHandle `rail-drag-handle` | action-rail | En el teléfono la barra no se recoloca: su sitio es abajo | Se oculta: la barra va abajo |
 | RailSettingsMenu `rail-settings-menu` | action-rail | La barra móvil no tiene ajustes de eje ni de ocultarse | Se oculta |
+| AiAgentDrawer `ai-agent-drawer` | ai | Sin uso y con textos de otro producto: no se porta; candidata a retirarse | Hoja de abajo, como todo cajón |
 | BarberPiece `barber-piece` | atmosphere | Objetos animados de la landing y la doc | Igual: es de la landing y la doc |
 | BarberPole `barber-pole` | atmosphere | El poste se queda en la landing | Igual: es de la landing |
 | BarberScene `barber-scene` | atmosphere | Escenas de la doc | Igual: es de la doc |
@@ -358,9 +353,14 @@ No tienen versión en la app nativa. Si la app la necesita, se reclasifica. En l
 | CommentLayer `comment-layer` | comments | Comentar sobre la pantalla es de la revisión en web | Igual (revisión interna) |
 | CommentsPanel `comments-panel` | comments | Revisión interna en web | Pantalla completa (revisión interna) |
 | CommentsToggle `comments-toggle` | comments | Revisión interna en web | Igual (revisión interna) |
+| Kanban `kanban` | data-display | Solo web hasta que una pantalla lo pida; la forma está en ola-g.md | Columnas con scroll lateral; mover con el menú de la tarjeta |
 | Tabla configurable `table-config` | data-display | En móvil no hay columnas que configurar | Se oculta: la lista no tiene columnas |
+| Tree `tree` | data-display | Solo web hasta que una pantalla lo pida; un nivel por pantalla (ola-g.md) | Sangría menor; cada nivel se abre en su sitio |
 | DualDateRangePicker `dual-date-range-picker` | date | Dos campos con calendario doble: de escritorio | Pasa a DateRangePicker a pantalla completa |
+| EventCalendar `event-calendar` | date | Sin uso: la agenda del producto es `resource-day-grid` y la vista Agenda | No se usa en el producto; en pantalla chica, la vista Agenda del calendario |
+| GuidedTour `guided-tour` | feedback-loop | Sin uso directo; Apple pide no encadenar avisos de bienvenida | No se muestra por debajo de 1024 px: la campaña se pide con una hoja, sin recorrido |
 | ConditionBuilder `condition-builder` | forms | Armar filtros con condiciones es trabajo de escritorio | Una condición por fila, en una hoja |
+| AgentView `agent-view` | layout | La app no lo muestra; candidata a retirarse también en la web | Pantalla completa por debajo de 1024 px |
 | AppSidebar `app-sidebar` | layout | Lo sustituyen las pestañas de abajo | Lo sustituyen ThemaMobileTabBar y «Más» |
 | Header `header` | layout | Lo cubre la cabecera nativa | La cabecera compacta de pantalla |
 | Resizable `resizable` | layout | Paneles redimensionables: de escritorio | Paneles apilados |

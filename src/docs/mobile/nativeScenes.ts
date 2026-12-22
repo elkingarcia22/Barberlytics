@@ -1,7 +1,13 @@
 import type { DocVisualItem } from "../registry/types";
 import manifest from "./nativeScenes.json";
 
-export type NativeSceneSection = "tipos" | "casos" | "estados";
+export type NativeSceneSection = "tipos" | "casos" | "estados" | "tamanos" | "anatomia";
+
+/** Una parte de la anatomía: qué dice la lista y dónde está en la pieza (`locatePartIn`). */
+export interface NativeScenePart {
+  mark: string;
+  at: string | readonly string[];
+}
 
 /** Una muestra de la app: lo escribe `npm run docs:scenes` leyendo `apps/mobile/src/demos/scenes`. */
 export interface NativeSceneInfo {
@@ -11,6 +17,9 @@ export interface NativeSceneInfo {
   note?: string;
   hug?: boolean;
   full?: boolean;
+  /** La entradilla de la sección, cuando la de la web ya no es cierta en la app. */
+  lead?: string;
+  parts?: readonly NativeScenePart[];
   /** Por qué en la app no existe. */
   skip?: string;
 }
@@ -45,3 +54,12 @@ export function nativeSceneItems(piece: string, section: NativeSceneSection, web
     .sort((a, b) => (order.get(a.id) ?? Infinity) - (order.get(b.id) ?? Infinity));
   return items.length ? items : undefined;
 }
+
+/** La anatomía de la app. Es una sola escena, `anatomia.pieza`, con sus partes en orden. */
+export function nativeAnatomy(piece: string): (NativeSceneInfo & { parts: readonly NativeScenePart[] }) | undefined {
+  const scene = NATIVE_SCENES[piece]?.anatomia?.find((item) => !item.skip);
+  return scene?.parts?.length ? { ...scene, parts: scene.parts } : undefined;
+}
+
+/** La entradilla que la app cambia en una sección, si la cambia. */
+export const nativeLead = (piece: string, section: string): string | undefined => NATIVE_SCENES[piece]?.[section as NativeSceneSection]?.find((scene) => scene.lead)?.lead;

@@ -8,10 +8,12 @@ import type { MenuItem } from "./menuTypes";
  * en rojo y separado; lo elegido, con la marca del sistema; un submenú es un `Menu` dentro.
  */
 export function NativeMenuItems({ items, onSelect }: { items: readonly MenuItem[]; onSelect: (id: string) => void }) {
+  // Lo que no se puede hacer no se ofrece, igual que en la hoja de Android y de la web.
+  const available = items.filter((item) => !item.disabled);
   return (
     <>
-      {items.map((item, index) => {
-        const separator = item.destructive && index > 0 && !items[index - 1]?.destructive ? <Divider key={`${item.id}-sep`} /> : null;
+      {available.map((item, index) => {
+        const separator = item.destructive && index > 0 && !available[index - 1]?.destructive ? <Divider key={`${item.id}-sep`} /> : null;
         if (item.children?.length) {
           return (
             <NativeMenu key={item.id} label={item.label}>
@@ -26,7 +28,7 @@ export function NativeMenuItems({ items, onSelect }: { items: readonly MenuItem[
               label={item.label}
               systemImage={item.checked ? "checkmark" : undefined}
               role={item.destructive ? "destructive" : "default"}
-              onPress={item.disabled ? undefined : () => onSelect(item.id)}
+              onPress={() => onSelect(item.id)}
             />
           </React.Fragment>
         );

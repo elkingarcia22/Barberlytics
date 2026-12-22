@@ -1,5 +1,38 @@
 {
  "chip": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "hug": true,
+    "lead": "Una pastilla con hasta tres partes; solo el texto es obligatorio. Se toca entera y, elegida, se rellena.",
+    "parts": [
+     {
+      "mark": "Icono (icon), delante del texto.",
+      "at": "css:[role=checkbox] svg"
+     },
+     {
+      "mark": "Texto: corto, de una o dos palabras.",
+      "at": "En riesgo"
+     },
+     {
+      "mark": "Contador (count): cuántos hay detrás del filtro.",
+      "at": "18"
+     }
+    ]
+   }
+  ],
+  "tamanos": [
+   {
+    "id": "sm",
+    "skip": "En la app el chip tiene una sola medida."
+   },
+   {
+    "id": "md",
+    "hug": true,
+    "label": "Única",
+    "note": "32 de alto, y responde en 44"
+   }
+  ],
   "tipos": [
    {
     "id": "default",
@@ -83,6 +116,52 @@
   ]
  },
  "ai-button": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "hug": true,
+    "parts": [
+     {
+      "mark": "La marca: el orbe en los de contorno; en primary, el propio fondo es el poste.",
+      "at": "css:[data-testid=clipper-orb]"
+     },
+     {
+      "mark": "El texto: verbo y qué hace, en tinta normal. El degradado va en el filo.",
+      "at": "Sugerir horario"
+     },
+     {
+      "mark": "helperText: de dónde saca la IA lo que va a usar.",
+      "at": "Con las citas de las últimas 4 semanas"
+     }
+    ]
+   }
+  ],
+  "tamanos": [
+   {
+    "id": "xs",
+    "hug": true,
+    "label": "xs",
+    "note": "36 de alto, con menos aire a los lados: dentro de una fila"
+   },
+   {
+    "id": "sm",
+    "hug": true,
+    "label": "sm",
+    "note": "36 de alto: tarjetas y hojas"
+   },
+   {
+    "id": "md",
+    "hug": true,
+    "label": "md",
+    "note": "Por defecto: 44 de alto, 48 en Android"
+   },
+   {
+    "id": "lg",
+    "hug": true,
+    "label": "lg",
+    "note": "52 de alto: la acción principal de una portada"
+   }
+  ],
   "tipos": [
    {
     "id": "primary",
@@ -145,6 +224,34 @@
   ]
  },
  "ai-analyzing-state": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "El panel, con el fondo y el borde teñidos del color de la IA.",
+    "parts": [
+     {
+      "mark": "La chispa: el orbe de Clipper pensando.",
+      "at": "css:[data-testid=clipper-orb]"
+     },
+     {
+      "mark": "El titular (title): cambia con un fundido a cada paso y el lector lo dice.",
+      "at": "Buscando a quién no volvió"
+     },
+     {
+      "mark": "detail y el porcentaje, sobre la barra de progress.",
+      "at": [
+       "Paso 2 de 4",
+       "40 %",
+       "css:[role=progressbar]"
+      ]
+     },
+     {
+      "mark": "caption: qué está pasando, en una línea.",
+      "at": "Clipper revisa las últimas visitas."
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "panel",
@@ -194,6 +301,22 @@
   ]
  },
  "ai-generated-badge": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Una marca de procedencia, sin pastilla. Se toca para saber de dónde sale el texto.",
+    "parts": [
+     {
+      "mark": "El rótulo de la tarjeta, que es de quien lo usa.",
+      "at": "Resumen"
+     },
+     {
+      "mark": "El orbe quieto, de 16. Al tocarlo, un aviso dice quién lo escribió; el lector oye «Escrito con IA».",
+      "at": "css:[aria-label='Escrito con IA']"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "label",
@@ -222,6 +345,52 @@
   ]
  },
  "ai-spark-glyph": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "parts": [
+     {
+      "mark": "La esfera con las franjas, que giran rápido mientras la IA trabaja.",
+      "at": "css:[data-testid=grande] [data-testid=clipper-orb]"
+     },
+     {
+      "mark": "El halo y el anillo: solo desde 32.",
+      "at": "css:[data-testid=grande] [data-testid=clipper-orb] > div:first-child"
+     },
+     {
+      "mark": "El titular que dice qué hace: la chispa nunca va sola.",
+      "at": "Preparando la ficha"
+     },
+     {
+      "mark": "A 18 va limpia, sin halo ni anillo, delante del texto.",
+      "at": "Rehaciendo el resumen ^1"
+     }
+    ]
+   }
+  ],
+  "tamanos": [
+   {
+    "id": "18",
+    "label": "18",
+    "hug": true
+   },
+   {
+    "id": "24",
+    "label": "24",
+    "hug": true
+   },
+   {
+    "id": "42",
+    "label": "42",
+    "note": "Por defecto: el panel de espera",
+    "hug": true
+   },
+   {
+    "id": "64",
+    "label": "64",
+    "hug": true
+   }
+  ],
   "tipos": [
    {
     "id": "panel",
@@ -250,6 +419,49 @@
   ]
  },
  "clipper-orb": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "parts": [
+     {
+      "mark": "El halo: el resplandor de los colores de la IA, que se aviva al pensar.",
+      "at": "css:[data-testid=clipper-orb] > div:first-child"
+     },
+     {
+      "mark": "El anillo fino que lo bordea. Se quita con bare, igual que el halo.",
+      "at": "css:[data-testid=clipper-orb] > div:nth-child(2)"
+     },
+     {
+      "mark": "La esfera, con las franjas del poste a 45°. Con live suben sin salto; sin él, va quieta.",
+      "at": "css:[data-testid=franjas]"
+     }
+    ]
+   }
+  ],
+  "tamanos": [
+   {
+    "id": "20",
+    "label": "20",
+    "hug": true
+   },
+   {
+    "id": "32",
+    "label": "32",
+    "note": "Desde aquí lleva halo y anillo",
+    "hug": true
+   },
+   {
+    "id": "64",
+    "label": "64",
+    "hug": true
+   },
+   {
+    "id": "128",
+    "label": "128",
+    "note": "Por defecto: portada y voz",
+    "hug": true
+   }
+  ],
   "tipos": [
    {
     "id": "idle",
@@ -300,6 +512,26 @@
   ]
  },
  "save-indicator": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "hug": true,
+    "parts": [
+     {
+      "mark": "El icono del estado. Al guardar, su lugar lo ocupa el giro.",
+      "at": "css:[data-testid=guardado] svg"
+     },
+     {
+      "mark": "El texto: el del estado o label. En «Guardado» suma la hora (timestamp).",
+      "at": "Guardado a las 10:42 a. m."
+     },
+     {
+      "mark": "«Intentar de nuevo» (onRetry), solo si no se guardó.",
+      "at": "Intentar de nuevo"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "full",
@@ -368,6 +600,42 @@
   ]
  },
  "ai-insight-card": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "parts": [
+     {
+      "mark": "El tipo, con su icono y su rótulo.",
+      "at": [
+       "css:[aria-label^='Riesgo'] svg ^1",
+       "Riesgo"
+      ]
+     },
+     {
+      "mark": "La confianza (confidence): baja, media o alta.",
+      "at": "Confianza alta ^1"
+     },
+     {
+      "mark": "El titular (title) y su explicación (description).",
+      "at": [
+       "29 clientes no vuelven hace 45 días",
+       "Venían cada tres semanas y ya se saltaron dos visitas."
+      ]
+     },
+     {
+      "mark": "En qué se basa (evidence) y qué cambia (impact), uno debajo del otro.",
+      "at": [
+       "En qué se basa",
+       "$ 1.015.000 al mes que dejan de entrar"
+      ]
+     },
+     {
+      "mark": "La acción (actionLabel y onAction): la fila de abajo, lo único que se toca.",
+      "at": "css:[role=button]"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "insight",
@@ -417,6 +685,34 @@
   ]
  },
  "ai-panel": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Una tarjeta teñida del color de la IA, con cuatro zonas.",
+    "parts": [
+     {
+      "mark": "La cabecera: el orbe de Clipper, title y description.",
+      "at": [
+       "css:[data-testid=clipper-orb]",
+       "Hallazgos",
+       "412 citas de diciembre"
+      ]
+     },
+     {
+      "mark": "actions, a la derecha. Si no caben, bajan a la línea siguiente.",
+      "at": "css:[role=button]"
+     },
+     {
+      "mark": "El cuerpo: las tarjetas en columna (o la espera, el vacío o el error).",
+      "at": "css:[aria-label^='Riesgo'] ^2"
+     },
+     {
+      "mark": "footer, bajo una línea.",
+      "at": "Clipper puede equivocarse. Revisa antes de actuar."
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "basic",
@@ -467,6 +763,26 @@
   ]
  },
  "chat-composer": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "La caja de escribir de todo el chat, pegada al teclado.",
+    "parts": [
+     {
+      "mark": "Las sugerencias para seguir (suggestions): se deslizan de lado y, al tocar una, se envía.",
+      "at": "css:[aria-label='Sugerencias para seguir']"
+     },
+     {
+      "mark": "El texto: crece hasta 6 líneas. Intro baja de línea, no envía.",
+      "at": "css:textarea ^1"
+     },
+     {
+      "mark": "Un solo botón que cambia: hablar con la caja vacía, enviar con texto y detener mientras Clipper contesta.",
+      "at": "Hablar con Clipper"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "full",
@@ -511,6 +827,40 @@
   ]
  },
  "chat-thread": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Una respuesta completa de Clipper.",
+    "parts": [
+     {
+      "mark": "El orbe y el nombre: quién habla.",
+      "at": "Clipper ^1"
+     },
+     {
+      "mark": "El texto, con negritas y listas.",
+      "at": "4 clientes no vinieron. 3 de las 4 citas no estaban confirmadas."
+     },
+     {
+      "mark": "La tarjeta de datos (card): cifras o barras.",
+      "at": "Esta semana ^1"
+     },
+     {
+      "mark": "Las fuentes, siempre a la vista con su detalle.",
+      "at": [
+       "Fuentes",
+       "Agenda · esta semana — Calendario › Citas"
+      ]
+     },
+     {
+      "mark": "Las acciones: copiar, oír, calificar y pedir otra respuesta (solo en la última). Las sugerencias van sobre la caja de escribir.",
+      "at": [
+       "Copiar",
+       "Responder de nuevo"
+      ]
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "user",
@@ -559,6 +909,28 @@
   ]
  },
  "chat-question-card": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "parts": [
+     {
+      "mark": "La pregunta (title) y su ayuda (hint).",
+      "at": [
+       "¿Con quién quieres la cita?",
+       "Los tres trabajan el sábado."
+      ]
+     },
+     {
+      "mark": "Cada opción es una fila de 56 con su descripción. Al tocarla responde y la tarjeta se pliega.",
+      "at": "Mateo Vargas, Libre a las 3:00 p. m. ^1"
+     },
+     {
+      "mark": "«Otro»: escribir una respuesta que no está.",
+      "at": "Otro ^1"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "simple",
@@ -619,6 +991,35 @@
   ]
  },
  "chat-action-card": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "parts": [
+     {
+      "mark": "El título y el estado: Propuesta, Aplicado, Deshecho…",
+      "at": [
+       "Mover la cita de Carlos Pérez",
+       "Propuesta ^1"
+      ]
+     },
+     {
+      "mark": "Las filas: lo de antes tachado y lo nuevo al lado.",
+      "at": "css:[aria-label^='Hora:'] ^1"
+     },
+     {
+      "mark": "Los avisos (warnings).",
+      "at": "Choca con la cita de Julián Torres, a las 5:30 p. m. ^1"
+     },
+     {
+      "mark": "Aplicar o Descartar; una vez aplicada, Deshacer.",
+      "at": [
+       "css:[role=button]",
+       "Descartar"
+      ]
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "plain",
@@ -670,6 +1071,44 @@
   ]
  },
  "chat-screen": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "full": true,
+    "lead": "Cabecera, hilo y caja en una pantalla. El historial es otra.",
+    "parts": [
+     {
+      "mark": "La cabecera: «Nuevo chat» y el menú que abre las conversaciones anteriores, en otra pantalla.",
+      "at": [
+       "Nuevo chat",
+       "Más acciones"
+      ]
+     },
+     {
+      "mark": "El hilo de la conversación activa.",
+      "at": [
+       "¿Quién no vino esta semana?",
+       "Esta semana ^1",
+       "Responder de nuevo"
+      ]
+     },
+     {
+      "mark": "Las sugerencias para seguir, justo sobre la caja.",
+      "at": [
+       "Ver quiénes fueron",
+       "Recordar un día antes"
+      ]
+     },
+     {
+      "mark": "La caja de escribir, siempre abajo: sube con el teclado.",
+      "at": [
+       "css:textarea ^1",
+       "Hablar con Clipper"
+      ]
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "cover",
@@ -709,6 +1148,38 @@
   ]
  },
  "chat-voice-mode": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "full": true,
+    "lead": "La pantalla de voz entera: se habla, se oye y siempre se puede escribir.",
+    "parts": [
+     {
+      "mark": "El aviso de arriba: micrófono activo, con el punto rojo, o apagado.",
+      "at": "Micrófono activo ^1"
+     },
+     {
+      "mark": "El orbe: late mientras escucha y gira rápido mientras piensa. No se toca.",
+      "at": "css:[data-testid=clipper-orb]"
+     },
+     {
+      "mark": "Lo que Clipper oye, entre comillas. Al contestar, la respuesta queda escrita debajo.",
+      "at": [
+       "Di lo que necesitas",
+       "Haz una pausa y te contesto."
+      ]
+     },
+     {
+      "mark": "Los botones: escribir, pausar o retomar el micrófono (el grande) y enviar sin esperar la pausa.",
+      "at": [
+       "Escribir ^1",
+       "Pausar",
+       "Enviar ^1"
+      ]
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "immersive",
@@ -763,6 +1234,35 @@
   ]
  },
  "confirm-dialog": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "full": true,
+    "lead": "Lo normal es la alerta del sistema, con dos botones. Lo más delicado abre esta hoja y pide escribir el nombre.",
+    "parts": [
+     {
+      "mark": "El título: la acción, con su objeto.",
+      "at": "Borrar la sucursal"
+     },
+     {
+      "mark": "Qué pasa después, y si tiene vuelta atrás.",
+      "at": "Se borran su agenda y sus horarios. No se puede deshacer."
+     },
+     {
+      "mark": "Cancelar, arriba a la izquierda: la salida segura. En Android es una ✕.",
+      "at": "Cancelar"
+     },
+     {
+      "mark": "El nombre exacto. Hasta que coincide, el botón sigue apagado.",
+      "at": "css:[data-testid=nombre]"
+     },
+     {
+      "mark": "La acción, en rojo. Repite el verbo del título.",
+      "at": "Borrar Sucursal Norte"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "default",
@@ -839,6 +1339,33 @@
   ]
  },
  "drawer-section": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "parts": [
+     {
+      "mark": "El icono en su ficha de tono: dice de qué va la tarjeta.",
+      "at": "css:svg ^2"
+     },
+     {
+      "mark": "El título.",
+      "at": "Barberos"
+     },
+     {
+      "mark": "La pista: una línea sobre lo que hay dentro, con el recuento al final.",
+      "at": "Quién lo hace · 2"
+     },
+     {
+      "mark": "La acción del contenido, a la derecha. Con letra grande baja bajo el título.",
+      "at": "css:[data-testid=anadir]"
+     },
+     {
+      "mark": "El contenido, debajo de una línea.",
+      "at": "Mateo Ruiz ^1"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "action",
@@ -889,6 +1416,41 @@
   ]
  },
  "record-modal": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "full": true,
+    "lead": "Una pantalla con su propia ruta. «Atrás» deja la lista donde estaba.",
+    "parts": [
+     {
+      "mark": "La posición en la lista. Se anuncia al pasar a otro.",
+      "at": "2 de 4"
+     },
+     {
+      "mark": "Las flechas: al anterior y al siguiente sin volver a la lista.",
+      "at": [
+       "Cliente anterior",
+       "Cliente siguiente"
+      ]
+     },
+     {
+      "mark": "La foto y el nombre: de quién es la ficha.",
+      "at": [
+       "css:[data-testid=foto]",
+       "Mateo Vargas"
+      ]
+     },
+     {
+      "mark": "Una línea de contexto: el contacto o la última visita.",
+      "at": "Vino hace 12 días"
+     },
+     {
+      "mark": "El cuerpo: la ficha completa del registro.",
+      "at": "css:[data-testid=cuerpo]"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "first",
@@ -913,6 +1475,35 @@
   ]
  },
  "template-catalog-drawer": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "full": true,
+    "lead": "Un modal con la recomendada arriba y un estante por tema, que se desliza de lado.",
+    "parts": [
+     {
+      "mark": "El buscador. Al escribir, los estantes pasan a una sola lista.",
+      "at": "css:input ^1"
+     },
+     {
+      "mark": "Por qué empezar por la recomendada.",
+      "at": "Es la que más usan las barberías como la tuya."
+     },
+     {
+      "mark": "La recomendada, con portada y para qué sirve. Tocarla abre su detalle, con el botón para usarla.",
+      "at": "Plantilla: Cliente frecuente, 3 reglas · 1 mes"
+     },
+     {
+      "mark": "Una ficha del estante: su nombre y su medida.",
+      "at": "css:[aria-label^='Plantilla: Cliente']:has(+ [aria-label^='Plantilla: Paquete'])"
+     },
+     {
+      "mark": "La miniatura: dibuja el peso de cada línea de la plantilla.",
+      "at": "css:[aria-label^='Plantilla: Cliente']:has(+ [aria-label^='Plantilla: Paquete']) > :first-child"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "gallery",
@@ -940,6 +1531,38 @@
   ]
  },
  "module-shell": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "full": true,
+    "lead": "De arriba abajo: dónde estás, qué se hace aquí y qué más hay. Sin migas: se vuelve con «Atrás».",
+    "parts": [
+     {
+      "mark": "El título, en la cabecera del sistema. En iPhone sale grande.",
+      "at": "Clientes"
+     },
+     {
+      "mark": "La acción principal, a la vista, y las demás en el «⋯».",
+      "at": [
+       "Crear cliente",
+       "Más acciones"
+      ]
+     },
+     {
+      "mark": "Una línea que dice para qué sirve.",
+      "at": "Quién viene, quién falta y a quién llamar."
+     },
+     {
+      "mark": "Las pestañas: una por pantalla.",
+      "at": "css:[role=tablist]"
+     },
+     {
+      "mark": "La pantalla de esa pestaña.",
+      "at": "css:[data-testid=pantalla]"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "module",
@@ -994,6 +1617,40 @@
   ]
  },
  "metric-row": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Cada tarjeta es una MetricCard. La fila las pone de dos en dos y les da un nombre común para el lector.",
+    "parts": [
+     {
+      "mark": "Qué cuenta, en dos o tres palabras.",
+      "at": "Visitas"
+     },
+     {
+      "mark": "La cifra y cuánto cambió.",
+      "at": [
+       "357",
+       "+8 %"
+      ]
+     },
+     {
+      "mark": "De dónde sale o contra qué se compara.",
+      "at": "frente a noviembre"
+     },
+     {
+      "mark": "El icono, con el color de cómo va.",
+      "at": "css:[data-testid=fila] svg"
+     },
+     {
+      "mark": "Si son impares, la primera ocupa la fila entera; las demás van en parejas.",
+      "at": [
+       "css:[aria-label^=Nuevos]",
+       "css:[aria-label^='En riesgo']"
+      ]
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "four",
@@ -1044,6 +1701,29 @@
   ]
  },
  "dashboard-section": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "parts": [
+     {
+      "mark": "La pregunta que responde el grupo.",
+      "at": "Qué piden"
+     },
+     {
+      "mark": "Una línea, si el título no basta.",
+      "at": "Del lunes al sábado"
+     },
+     {
+      "mark": "El control que cambia todas las gráficas del grupo.",
+      "at": "css:[data-testid=control]"
+     },
+     {
+      "mark": "Las tarjetas, una por fila y con el mismo espacio. En una tableta van dos.",
+      "at": "css:[data-testid=grafica]"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "both",
@@ -1100,6 +1780,30 @@
   ]
  },
  "filter-tiles": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Una fila de filtros que se desliza. Se elige uno solo.",
+    "parts": [
+     {
+      "mark": "La fila entera. El lector dice de qué es; las que no caben salen al deslizar.",
+      "at": "css:[role=radiogroup]"
+     },
+     {
+      "mark": "La primera quita el filtro.",
+      "at": "Todas, 24"
+     },
+     {
+      "mark": "La elegida, rellena.",
+      "at": "css:[role=radio][aria-checked=true]"
+     },
+     {
+      "mark": "Cuántos hay en cada una.",
+      "at": "6"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "plain",
@@ -1150,6 +1854,39 @@
   ]
  },
  "data-list-block": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "full": true,
+    "lead": "Una sola lista, sin columnas: la cabecera del sistema arriba y las filas debajo.",
+    "parts": [
+     {
+      "mark": "El título de la pantalla.",
+      "at": "Clientes"
+     },
+     {
+      "mark": "«Seleccionar»: aparecen las casillas y, abajo, la barra con lo que se puede hacer.",
+      "at": "Seleccionar"
+     },
+     {
+      "mark": "El buscador. En el teléfono es el de la cabecera del sistema.",
+      "at": "css:input ^1"
+     },
+     {
+      "mark": "Las vistas, encima de las filas.",
+      "at": "css:[role=radiogroup]"
+     },
+     {
+      "mark": "El total. La lista sigue al bajar: no hay páginas.",
+      "at": "4 clientes"
+     },
+     {
+      "mark": "Una fila. Tocarla abre su ficha y deslizarla enseña sus acciones.",
+      "at": "Carlos Pérez, 300 123 4567 · hace 6 días"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "full",
@@ -1230,6 +1967,42 @@
   ]
  },
  "detail-drawer": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "full": true,
+    "lead": "Una hoja que abre a media altura con la cifra. Al subirla salen las personas y a dónde ir.",
+    "parts": [
+     {
+      "mark": "El título: lo mismo que decía la tarjeta.",
+      "at": "Se están alejando"
+     },
+     {
+      "mark": "La cifra en grande, idéntica a la que se tocó, y hacia dónde va.",
+      "at": "4 clientes ^1"
+     },
+     {
+      "mark": "Los números que la explican, de dos en dos.",
+      "at": [
+       "Dejaron de gastar ^1",
+       "Con cita próxima ^1"
+      ]
+     },
+     {
+      "mark": "Las pestañas con su conteo. La que trae cero no sale.",
+      "at": "css:[role=tablist]"
+     },
+     {
+      "mark": "Las personas o los casos. Tocar uno abre su página en la misma hoja.",
+      "at": "css:[data-testid=personas]"
+     },
+     {
+      "mark": "Un solo botón: la pantalla donde eso se trabaja.",
+      "at": "Ver en Seguimiento"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "drawer",
@@ -1305,6 +2078,35 @@
   ]
  },
  "form-drawer": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "full": true,
+    "lead": "Una hoja: qué se hace, los campos y un botón en el pie, siempre sobre el teclado.",
+    "parts": [
+     {
+      "mark": "Cancelar, arriba a la izquierda y sin color. En Android es una ✕.",
+      "at": "Cancelar"
+     },
+     {
+      "mark": "El título: la acción, con su verbo.",
+      "at": "Editar cliente"
+     },
+     {
+      "mark": "Sobre quién o sobre qué.",
+      "at": "Carlos Pérez, cliente desde marzo."
+     },
+     {
+      "mark": "Los campos, en una columna.",
+      "at": "css:[data-testid=campos]"
+     },
+     {
+      "mark": "El botón que envía, a lo ancho. Dice lo que va a pasar.",
+      "at": "Guardar cliente"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "drawer",
@@ -1363,6 +2165,39 @@
   ]
  },
  "settings-drawer": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "full": true,
+    "lead": "Un modal: se entra a una regla, se cambia y se vuelve. Nada se guarda hasta el final.",
+    "parts": [
+     {
+      "mark": "Cancelar. Con cambios, pregunta antes de descartarlos.",
+      "at": "Cancelar"
+     },
+     {
+      "mark": "Qué se configura.",
+      "at": "Configurar fidelización"
+     },
+     {
+      "mark": "Las pestañas, si hay más de un tema.",
+      "at": "css:[role=tablist]"
+     },
+     {
+      "mark": "Una regla: su nombre y lo que dice hoy. Se abre como página.",
+      "at": "Van tarde, activa, A los 45 días sin venir"
+     },
+     {
+      "mark": "Si hay algo sin guardar.",
+      "at": "Tienes cambios sin guardar"
+     },
+     {
+      "mark": "Guardar, para todo el modal.",
+      "at": "Guardar"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "drawer",
@@ -1425,6 +2260,39 @@
   ]
  },
  "task-panel": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "full": true,
+    "lead": "Un modal: arriba cómo va quedando, en medio las preguntas y abajo lo que va a pasar.",
+    "parts": [
+     {
+      "mark": "Qué se está haciendo.",
+      "at": "Cobrar"
+     },
+     {
+      "mark": "Lo que va quedando, en grande: con quién, la hora o cuántos faltan.",
+      "at": "Carlos Pérez"
+     },
+     {
+      "mark": "Una línea de contexto. Con el teclado abierto, todo el resumen se pliega a una.",
+      "at": "Corte y barba con Andrés"
+     },
+     {
+      "mark": "Las preguntas, cada una con sus campos.",
+      "at": "css:[data-testid=preguntas]"
+     },
+     {
+      "mark": "El total de lo que se va a hacer.",
+      "at": "css:[aria-label='Total: $ 45.000']"
+     },
+     {
+      "mark": "El único botón del pie. Dice lo que va a pasar.",
+      "at": "Cobrar $ 45.000"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "panel",
@@ -1493,6 +2361,37 @@
   ]
  },
  "picker-field": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "El campo dice qué hay elegido. Al tocarlo, la lista se abre en su propia pantalla: aquí van juntos.",
+    "parts": [
+     {
+      "mark": "Qué es y qué hay elegido, con su foto.",
+      "at": [
+       "css:[data-testid=campo] [role=button] > :first-child",
+       "css:[data-testid=campo] [role=button] > :nth-child(2)"
+      ]
+     },
+     {
+      "mark": "La flecha: entra en la lista, no la despliega.",
+      "at": "css:[data-testid=campo] [role=button] > svg"
+     },
+     {
+      "mark": "La pregunta, como se la harías a alguien.",
+      "at": "¿Con quién?"
+     },
+     {
+      "mark": "Cada opción con su foto y lo que ayuda a decidir. Tocarla la elige y vuelve.",
+      "at": "css:[data-testid=lista] [aria-label^='Andrés Gómez']"
+     },
+     {
+      "mark": "La marca de la que está puesta.",
+      "at": "css:[data-testid=lista] [aria-label^='Mateo Ruiz'] svg"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "one",
@@ -1542,6 +2441,26 @@
   ]
  },
  "action-footer": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Una manda, otra acompaña y el resto espera en el menú. Con letra grande se apilan.",
+    "parts": [
+     {
+      "mark": "La recomendada: la primera, a lo ancho y la única con color.",
+      "at": "css:[data-testid=agendar]"
+     },
+     {
+      "mark": "La segunda, en contorno. Si hay que elegir cómo, abre sus opciones en una hoja.",
+      "at": "css:[data-testid=escribir]"
+     },
+     {
+      "mark": "«⋯»: lo que se usa poco y, al final y en rojo, lo que no se puede deshacer.",
+      "at": "Más acciones"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "end",
@@ -1594,6 +2513,47 @@
   ]
  },
  "button": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "parts": [
+     {
+      "mark": "La principal, arriba y a lo ancho",
+      "at": "css:[data-testid=guardar]"
+     },
+     {
+      "mark": "La secundaria, debajo y en contorno",
+      "at": "css:[data-testid=cancelar]"
+     },
+     {
+      "mark": "«⋮» con lo demás, en la cabecera de la pantalla",
+      "at": "Más acciones"
+     }
+    ]
+   }
+  ],
+  "tamanos": [
+   {
+    "id": "xs",
+    "hug": true,
+    "label": "xs"
+   },
+   {
+    "id": "sm",
+    "hug": true,
+    "label": "sm"
+   },
+   {
+    "id": "default",
+    "hug": true,
+    "label": "default"
+   },
+   {
+    "id": "lg",
+    "hug": true,
+    "label": "lg"
+   }
+  ],
   "tipos": [
    {
     "id": "default",
@@ -1680,6 +2640,30 @@
   ]
  },
  "chart-shell": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "El titular escrito, el lienzo y el pie: lo que comparten todas las gráficas, sin la tarjeta.",
+    "parts": [
+     {
+      "mark": "El titular (summary): lo que pasó, escrito. Al tocar la gráfica, aquí se lee el valor.",
+      "at": "El sábado fue el día más lleno: 45 citas"
+     },
+     {
+      "mark": "El lienzo. Mientras carga, sin datos o con error, el aviso ocupa su lugar.",
+      "at": "css:[data-testid=chart-canvas] ^2"
+     },
+     {
+      "mark": "Sin conexión, desde cuándo es la cifra (staleLabel).",
+      "at": "Cifras de hace 2 h ^1"
+     },
+     {
+      "mark": "El pie (footer), en texto apagado: la fuente o la fecha de corte.",
+      "at": "Fuente: citas cobradas"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "option",
@@ -1737,6 +2721,41 @@
   ]
  },
  "chart-card": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "La tarjeta del tablero: cabecera con título y menú, y ChartShell debajo. Va a lo ancho, una por fila.",
+    "parts": [
+     {
+      "mark": "Antetítulo, título y descripción: dónde, qué se mide y de cuándo.",
+      "at": [
+       "Sucursal Centro",
+       "Citas por día",
+       "Del 14 al 19 de diciembre"
+      ]
+     },
+     {
+      "mark": "El menú «⋯» con lo secundario (actions), a la derecha del título.",
+      "at": "Más acciones"
+     },
+     {
+      "mark": "El ChartShell: el titular, el lienzo y sus estados.",
+      "at": [
+       "El sábado fue el día más lleno: 45 citas",
+       "css:[data-testid=chart-canvas] ^2"
+      ]
+     },
+     {
+      "mark": "El pie: la fuente o una aclaración.",
+      "at": "Fuente: citas cobradas"
+     },
+     {
+      "mark": "«Ver detalle» (onOpen): un botón aparte, porque tocar el lienzo sirve para leer.",
+      "at": "Ver detalle: Citas por día"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "title",
@@ -1790,6 +2809,37 @@
   ]
  },
  "bar-chart": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Una ChartCard que ya sabe pintar barras: tú das los datos y la tarjeta pone lo demás.",
+    "parts": [
+     {
+      "mark": "Cabecera: el título (obligatorio, nombra la tarjeta) y la descripción con el periodo.",
+      "at": [
+       "Citas de la semana",
+       "Del 14 al 19 de diciembre"
+      ]
+     },
+     {
+      "mark": "El menú «⋯» a la derecha: descargar, compartir.",
+      "at": "Más acciones"
+     },
+     {
+      "mark": "El titular, escrito. Al tocar una barra, aquí se lee su valor, donde no lo tapa el dedo.",
+      "at": "El sábado llegó casi el triple que el martes"
+     },
+     {
+      "mark": "El lienzo: toca o arrastra. El lector lo recorre barra por barra.",
+      "at": "css:[data-testid=chart-canvas] ^2"
+     },
+     {
+      "mark": "El pie: la fuente o la fecha de corte, en texto apagado.",
+      "at": "Fuente: citas cobradas"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "vertical",
@@ -1845,6 +2895,37 @@
   ]
  },
  "area-chart": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "La línea con un relleno suave hasta el eje, dentro de ChartCard.",
+    "parts": [
+     {
+      "mark": "Cabecera: el título (obligatorio, nombra la tarjeta) y la descripción con el periodo.",
+      "at": [
+       "Ventas acumuladas",
+       "Del 14 al 19 de diciembre"
+      ]
+     },
+     {
+      "mark": "El menú «⋯» a la derecha: descargar, compartir.",
+      "at": "Más acciones"
+     },
+     {
+      "mark": "El titular, escrito. Al tocar la gráfica, aquí se lee el valor de ese día.",
+      "at": "La mitad de la semana se vendió entre viernes y sábado"
+     },
+     {
+      "mark": "El lienzo: toca o arrastra. El lector lo recorre punto por punto.",
+      "at": "css:[data-testid=chart-canvas] ^2"
+     },
+     {
+      "mark": "El pie: la fuente o la fecha de corte, en texto apagado.",
+      "at": "Fuente: citas cobradas"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "cumulative",
@@ -1898,6 +2979,38 @@
   ]
  },
  "sparkline-chart": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "parts": [
+     {
+      "mark": "La línea, de 2 puntos de grueso, que llega a los dos bordes.",
+      "at": "css:[data-testid=tendencia] path[stroke-linecap=round]"
+     },
+     {
+      "mark": "El relleno, que se desvanece hasta el piso. Nada de esto se toca: la cifra va al lado.",
+      "at": "css:[data-testid=relleno]"
+     }
+    ]
+   }
+  ],
+  "tamanos": [
+   {
+    "id": "32",
+    "label": "32",
+    "note": "El alto por defecto: en una fila de lista",
+    "hug": true
+   },
+   {
+    "id": "48",
+    "label": "48",
+    "hug": true
+   },
+   {
+    "id": "72",
+    "label": "72"
+   }
+  ],
   "tipos": [
    {
     "id": "trend",
@@ -1956,6 +3069,40 @@
   ]
  },
  "metric-card": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "El color se gasta solo donde significa algo: el acento, el icono y la gráfica.",
+    "parts": [
+     {
+      "mark": "El acento vertical del tono y el título.",
+      "at": [
+       "css:[aria-label^='Ventas de hoy'] > div > div > div:first-child",
+       "Ventas de hoy"
+      ]
+     },
+     {
+      "mark": "El icono, teñido del tono. Con hint, su lugar lo ocupa la «i» que explica la cifra.",
+      "at": "css:[aria-label^='Ventas de hoy'] svg"
+     },
+     {
+      "mark": "El número grande y neutro, con la variación (DeltaPill) debajo.",
+      "at": [
+       "US$ 1.480",
+       "+12 % ^1"
+      ]
+     },
+     {
+      "mark": "El pie apagado: sobre qué se calcula o contra qué compara.",
+      "at": "frente al sábado pasado"
+     },
+     {
+      "mark": "La gráfica pequeña, a sangre por abajo o junto al número.",
+      "at": "css:[data-testid=grafica]"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "plain",
@@ -2019,6 +3166,44 @@
   ]
  },
  "heatmap-chart": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Una cuadrícula de día por franja: el color dice cuánto y, al tocar una casilla, el número exacto sale arriba.",
+    "parts": [
+     {
+      "mark": "Cabecera: el título (obligatorio, nombra la tarjeta) y la descripción con el periodo.",
+      "at": [
+       "Citas por día y franja",
+       "Promedio de 4 semanas"
+      ]
+     },
+     {
+      "mark": "El menú «⋯» a la derecha: descargar, compartir.",
+      "at": "Más acciones"
+     },
+     {
+      "mark": "El titular, escrito. Al tocar una casilla, aquí se lee su cifra.",
+      "at": "El viernes de 4 a 6 es lo más lleno"
+     },
+     {
+      "mark": "La cuadrícula: cada casilla es una franja de un día. Mide 40 de alto, para el dedo.",
+      "at": [
+       "Lun",
+       "css:[data-testid=heatmap] ^2"
+      ]
+     },
+     {
+      "mark": "La escala de color, de menos a más, con sus dos extremos escritos.",
+      "at": "css:[aria-label^='La escala va de']"
+     },
+     {
+      "mark": "El pie: la fuente o la fecha de corte, en texto apagado.",
+      "at": "Fuente: citas cobradas"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "auto",
@@ -2070,6 +3255,48 @@
   ]
  },
  "segment-donut": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "El lector salta el anillo: la leyenda de la pantalla es el control y el centro dice la cifra.",
+    "parts": [
+     {
+      "mark": "Las porciones, con su color del producto y un aire de 3 puntos entre ellas. También se tocan.",
+      "at": "css:[data-testid=donut]"
+     },
+     {
+      "mark": "El centro (children): el total, o la cifra de la porción destacada.",
+      "at": [
+       "243",
+       "clientes"
+      ]
+     },
+     {
+      "mark": "La leyenda, debajo, que pone la pantalla. Comparte focusId: al tocar una fila se destaca su porción.",
+      "at": "css:[role=list]"
+     }
+    ]
+   }
+  ],
+  "tamanos": [
+   {
+    "id": "120",
+    "label": "120",
+    "hug": true
+   },
+   {
+    "id": "160",
+    "label": "160",
+    "note": "Por defecto",
+    "hug": true
+   },
+   {
+    "id": "208",
+    "label": "208",
+    "note": "Cuando es lo principal de la pantalla",
+    "hug": true
+   }
+  ],
   "tipos": [
    {
     "id": "full",
@@ -2125,6 +3352,40 @@
   ]
  },
  "waffle-chart": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "parts": [
+     {
+      "mark": "La cuadrícula: cada parte, sus celdas seguidas, del color que diga la pantalla. El lector la salta.",
+      "at": "css:[data-testid=waffle]"
+     },
+     {
+      "mark": "La leyenda, debajo, que pone la pantalla: dice la cifra exacta y comparte focusId.",
+      "at": "css:[role=list]"
+     }
+    ]
+   }
+  ],
+  "tamanos": [
+   {
+    "id": "120",
+    "label": "120",
+    "hug": true
+   },
+   {
+    "id": "160",
+    "label": "160",
+    "note": "Por defecto",
+    "hug": true
+   },
+   {
+    "id": "200",
+    "label": "200",
+    "note": "Cuando es lo principal de la pantalla",
+    "hug": true
+   }
+  ],
   "tipos": [
    {
     "id": "hundred",
@@ -2169,6 +3430,34 @@
   ]
  },
  "chart-legend": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Una parte por fila, de 44 de alto. La fila entera es el botón: color, nombre y cifra se tocan juntos.",
+    "parts": [
+     {
+      "mark": "El color, el mismo de su parte en la gráfica.",
+      "at": "css:[aria-label^='Positivos'] > div:first-child"
+     },
+     {
+      "mark": "El nombre, que es lo que se lee.",
+      "at": "Positivos"
+     },
+     {
+      "mark": "La cifra (value), ya escrita: «31», «28 %».",
+      "at": "72 %"
+     },
+     {
+      "mark": "Lo que la completa (hint): de cuántos, qué parte es.",
+      "at": "· 144"
+     },
+     {
+      "mark": "La flecha, cuando la fila abre su detalle (onSelect).",
+      "at": "css:[aria-label^='Positivos'] svg"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "inline",
@@ -2226,6 +3515,47 @@
   ]
  },
  "composition-donut": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "El anillo con su cifra en el centro y la leyenda debajo, que es lo que se lee.",
+    "parts": [
+     {
+      "mark": "La cabecera: título, descripción y acciones.",
+      "at": [
+       "En qué acabaron las citas",
+       "Diciembre",
+       "Más acciones"
+      ]
+     },
+     {
+      "mark": "El anillo, con el total en el centro o lo que pases en center. Al tocar una porción, dice la suya.",
+      "at": "css:[data-testid=donut]"
+     },
+     {
+      "mark": "La leyenda: nombre, valor y %. Cada fila destaca su porción; con onSliceClick, el segundo toque abre su detalle.",
+      "at": "css:[role=list]"
+     }
+    ]
+   }
+  ],
+  "tamanos": [
+   {
+    "id": "96",
+    "label": "96",
+    "note": "Cuando el reparto acompaña a otra cosa"
+   },
+   {
+    "id": "120",
+    "label": "120",
+    "note": "Por defecto"
+   },
+   {
+    "id": "136",
+    "label": "136",
+    "note": "Con más aire para una cifra larga"
+   }
+  ],
   "tipos": [
    {
     "id": "card",
@@ -2278,6 +3608,33 @@
   ]
  },
  "bar-list": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "parts": [
+     {
+      "mark": "La cabecera: título, cuenta y descripción.",
+      "at": [
+       "Servicios más vendidos",
+       "282",
+       "Diciembre"
+      ]
+     },
+     {
+      "mark": "El nombre. Si alguno no cabe al lado de su barra, todos van encima.",
+      "at": "Corte clásico"
+     },
+     {
+      "mark": "La barra, proporcional al valor más alto.",
+      "at": "css:[aria-label^='Corte clásico'] > div > div:last-child"
+     },
+     {
+      "mark": "El valor en negrita y el meta apagado.",
+      "at": "148 ^1"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "card",
@@ -2336,6 +3693,29 @@
   ]
  },
  "distribution-bar": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Una barra de tramos y, debajo, una fila de leyenda por tramo, en el mismo orden.",
+    "parts": [
+     {
+      "mark": "La cabecera, solo si pasas title.",
+      "at": [
+       "Cuándo se reservan",
+       "Diciembre"
+      ]
+     },
+     {
+      "mark": "La barra: cada tramo mide según su parte. El lector la salta y lee la leyenda.",
+      "at": "css:[data-testid=segment-morning] ^1"
+     },
+     {
+      "mark": "La leyenda: nombre y pista a la izquierda; valor, unidad y % a la derecha. Toca una fila para destacar su tramo.",
+      "at": "css:[role=list]"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "column",
@@ -2383,6 +3763,43 @@
   ]
  },
  "list-item": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "parts": [
+     {
+      "mark": "leading: avatar, icono o IconTile.",
+      "at": "css:[data-testid=inicio]"
+     },
+     {
+      "mark": "title: lo que identifica el registro.",
+      "at": "Corte clásico"
+     },
+     {
+      "mark": "description: una línea, se corta con «…». Con `descriptionLines` puede ocupar más.",
+      "at": "30 min"
+     },
+     {
+      "mark": "meta: un dato corto a la derecha. El estado va a su lado, en `badge`.",
+      "at": "US$ 35"
+     },
+     {
+      "mark": "actions: el «⋯», al lado de la parte que se toca y no encima.",
+      "at": "Acciones de Corte clásico"
+     }
+    ]
+   }
+  ],
+  "tamanos": [
+   {
+    "id": "sm",
+    "note": "44 px de alto · paneles y listas largas"
+   },
+   {
+    "id": "default",
+    "note": "56 px de alto · listas de pantalla"
+   }
+  ],
   "tipos": [
    {
     "id": "group",
@@ -2456,6 +3873,27 @@
   ]
  },
  "status-badge": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "hug": true,
+    "lead": "Un Badge con el tono del estado: fondo y borde suaves y el texto en su color legible.",
+    "parts": [
+     {
+      "mark": "El tono, que sale de `status`.",
+      "at": "Sin confirmar ^1"
+     },
+     {
+      "mark": "El icono, si el vocabulario del módulo le pone uno.",
+      "at": "css:[data-testid=estado] svg"
+     },
+     {
+      "mark": "El texto (`label`); sin él, el de por defecto («Pendiente»). Con `hint`, tocarla lo explica en un aviso.",
+      "at": "Sin confirmar"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "active",
@@ -2511,6 +3949,33 @@
   ]
  },
  "table-shell": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "En la app la tabla es una sección de filas: título, marco y pie. No hay columnas.",
+    "parts": [
+     {
+      "mark": "El buscador va encima de la sección, no dentro de su cabecera.",
+      "at": "css:[data-testid=buscador]"
+     },
+     {
+      "mark": "title: un texto corto sobre el marco.",
+      "at": "Citas de hoy"
+     },
+     {
+      "mark": "El marco rodea las filas; entre ellas solo hay una línea.",
+      "at": [
+       "css:[data-testid=fila-1] ^3",
+       "css:[data-testid=fila-2] ^3"
+      ]
+     },
+     {
+      "mark": "footer: el resumen, debajo del marco.",
+      "at": "2 citas · US$ 85"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "card",
@@ -2561,6 +4026,30 @@
   ]
  },
  "table-header-controls": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Sin columnas no hay encabezado: marcar, filtrar y ordenar van cada uno en su control.",
+    "parts": [
+     {
+      "mark": "«Todos» marca lo que ya está cargado. Sale al entrar en la selección.",
+      "at": "Todos ^1"
+     },
+     {
+      "mark": "La casilla de cada fila; se toca la fila entera.",
+      "at": "css:[data-testid=casilla]"
+     },
+     {
+      "mark": "«Filtros» abre una hoja con todos los criterios y cuenta los que están puestos.",
+      "at": "Filtros, 1 puesto"
+     },
+     {
+      "mark": "El orden: una lista de opciones que dicen el campo y la dirección.",
+      "at": "css:[role=radiogroup]"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "sort",
@@ -2625,6 +4114,37 @@
   ]
  },
  "row-actions-menu": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "full": true,
+    "parts": [
+     {
+      "mark": "El «⋯», con nombre para el lector: «Acciones de Santiago Pérez».",
+      "at": "Acciones de Santiago Pérez"
+     },
+     {
+      "mark": "En Android sale una hoja con el nombre de la fila. En iOS, el menú del sistema junto al botón.",
+      "at": "Cita de Santiago Pérez"
+     },
+     {
+      "mark": "Cada acción con su verbo, sin icono, en el orden de uso.",
+      "at": [
+       "Ver la cita ^1",
+       "Cobrar ^1"
+      ]
+     },
+     {
+      "mark": "Lo destructivo, al final y en rojo.",
+      "at": "Cancelar la cita ^1"
+     },
+     {
+      "mark": "«Cancelar» cierra la hoja sin hacer nada. También sirve tocar fuera.",
+      "at": "Cancelar ^1"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "menu",
@@ -2676,6 +4196,34 @@
   ]
  },
  "row-context-menu": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "full": true,
+    "lead": "Mantener pulsada la fila abre sus acciones, con lo destructivo al final.",
+    "parts": [
+     {
+      "mark": "El registro: se mantiene pulsado. Un toque corto lo abre, como siempre.",
+      "at": "css:[data-testid=registro]"
+     },
+     {
+      "mark": "title encabeza la hoja en Android: sobre qué se actúa. En iOS se ve la propia fila levantada.",
+      "at": "Cita de Santiago Pérez"
+     },
+     {
+      "mark": "Las acciones regulares, en orden. Están también a la vista, en el «⋯» o en su ficha.",
+      "at": [
+       "Ver la cita ^1",
+       "Cobrar ^1"
+      ]
+     },
+     {
+      "mark": "Lo destructivo, al final y en rojo.",
+      "at": "Cancelar la cita ^1"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "card",
@@ -2708,6 +4256,39 @@
   ]
  },
  "timeline": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "parts": [
+     {
+      "mark": "El punto en el tono del evento, con su icono de 14 px.",
+      "at": "css:[role=listitem] > div > div"
+     },
+     {
+      "mark": "title y time: qué pasó y cuándo. Si no caben juntos, la hora baja.",
+      "at": [
+       "Cambió los servicios",
+       "9:14 a. m."
+      ]
+     },
+     {
+      "mark": "description: el detalle, en las líneas que necesite.",
+      "at": "Se agregaron 2 a la cita."
+     },
+     {
+      "mark": "children: un cuerpo extra (una insignia, una nota).",
+      "at": [
+       "Arreglo de barba ^1",
+       "Perfilado de cejas ^1"
+      ]
+     },
+     {
+      "mark": "El tramo de línea hasta el siguiente.",
+      "at": "css:[role=listitem] > div > div + div"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "left",
@@ -2764,6 +4345,26 @@
   ]
  },
  "sortable": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Cada fila lleva su contenido y, mientras se edita, el asa para moverla.",
+    "parts": [
+     {
+      "mark": "El asa, de 56 px de ancho. Sale con `editing` y es el único sitio desde donde se arrastra.",
+      "at": "css:[aria-label^='Corte clásico, posición'] > div > div + div > div"
+     },
+     {
+      "mark": "El contenido de la fila (`renderItem`).",
+      "at": "css:[aria-label^='Corte clásico, posición'] > div > div"
+     },
+     {
+      "mark": "La fila entera se levanta al moverla y las demás se corren. El lector ofrece «Subir» y «Bajar».",
+      "at": "css:[aria-label^='Arreglo de barba, posición']"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "handle",
@@ -2815,6 +4416,45 @@
   ]
  },
  "progress-ring": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "hug": true,
+    "lead": "Una pista, el arco de lo conseguido y, si hay, el tramo que suma ahora. Aquí, al doble de su tamaño.",
+    "parts": [
+     {
+      "mark": "La pista, en el color del borde.",
+      "at": "css:[data-testid=pista]"
+     },
+     {
+      "mark": "El arco de `value` en color pleno.",
+      "at": "css:[data-testid=arco]"
+     },
+     {
+      "mark": "El tramo de `pending`, mismo color al 35 %.",
+      "at": "css:[data-testid=tramo]"
+     },
+     {
+      "mark": "El centro (`children`): el conteo o un icono. El lector oye `label`.",
+      "at": "5/10"
+     }
+    ]
+   }
+  ],
+  "tamanos": [
+   {
+    "id": "sm",
+    "hug": true
+   },
+   {
+    "id": "md",
+    "hug": true
+   },
+   {
+    "id": "lg",
+    "hug": true
+   }
+  ],
   "tipos": [
    {
     "id": "primary",
@@ -2878,6 +4518,25 @@
   ]
  },
  "ticket-card": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "parts": [
+     {
+      "mark": "El talón (`stub`), de 80 px: un número o una etiqueta. El lector lo salta.",
+      "at": "Parte ^1"
+     },
+     {
+      "mark": "La perforación punteada con sus muescas recortadas.",
+      "at": "css:[data-testid=perforacion]"
+     },
+     {
+      "mark": "El cuerpo (`children`): título, lo que sigue y las acciones.",
+      "at": "Corte clásico ^1"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "brand",
@@ -2901,6 +4560,37 @@
   ]
  },
  "journey-loop": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Dos listas de arriba abajo: el camino del cliente y el ciclo de quien se aleja y vuelve.",
+    "parts": [
+     {
+      "mark": "Las paradas del camino (`path`): etiqueta, cifra y `caption`.",
+      "at": "Llegaron ^2"
+     },
+     {
+      "mark": "Entre dos paradas, lo que pasa (`transitions`); la débil, en tono de aviso.",
+      "at": "Pasa el 53 % ^1"
+     },
+     {
+      "mark": "La salida (`outLabel`) abre la segunda lista.",
+      "at": "Se alejan desde cualquier etapa ^1"
+     },
+     {
+      "mark": "El ciclo (`loop`): se alejan, recuperados.",
+      "at": [
+       "14 ^1",
+       "5 ^1"
+      ]
+     },
+     {
+      "mark": "La vuelta (`backLabel`) la cierra.",
+      "at": "Vuelven al camino ^1"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "leak",
@@ -2935,6 +4625,62 @@
   ]
  },
  "resource-day-grid": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "full": true,
+    "lead": "Un barbero por página: arriba el equipo; debajo, sus horas y sus citas.",
+    "parts": [
+     {
+      "mark": "Las caras del equipo: toca una, o desliza la agenda de lado, para cambiar de persona.",
+      "at": "css:[role=tablist][aria-label='Agenda de']"
+     },
+     {
+      "mark": "De quién es la agenda: nombre y horario. Si hay un aviso, ocupa el sitio del horario.",
+      "at": [
+       "Emilio Rojas",
+       "10:00 a. m. a 7:00 p. m."
+      ]
+     },
+     {
+      "mark": "La regla de horas; cada franja mide `slotMinutes`.",
+      "at": [
+       "10 a. m.",
+       "1 p. m."
+      ]
+     },
+     {
+      "mark": "La cita: cliente, hora, servicio y estado. Mantenla pulsada para moverla.",
+      "at": "css:[aria-label^='Mateo Vargas']"
+     },
+     {
+      "mark": "La línea roja del ahora, con su punto en el borde de las horas.",
+      "at": "css:[data-testid=agenda] .bg-destructive"
+     },
+     {
+      "mark": "Un bloqueo va rayado, igual que las horas fuera de la jornada.",
+      "at": "css:[aria-label*='Almuerzo']"
+     }
+    ]
+   }
+  ],
+  "tamanos": [
+   {
+    "id": "compact",
+    "skip": "En la app cada franja mide 56 px: más baja no se acierta con el dedo."
+   },
+   {
+    "id": "normal",
+    "full": true,
+    "label": "Único",
+    "note": "56 px por franja; crece con la letra del teléfono",
+    "lead": "En la app la franja tiene un solo alto, pensado para el dedo."
+   },
+   {
+    "id": "wide",
+    "skip": "En la app la franja no se agranda a mano: crece sola con la letra del teléfono."
+   }
+  ],
   "tipos": [
    {
     "id": "team",
@@ -3030,6 +4776,41 @@
   ]
  },
  "month-occupancy-grid": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Siete columnas de lunes a domingo. Cada día es un botón y el elegido se detalla debajo.",
+    "parts": [
+     {
+      "mark": "Los días de la semana. El lector los salta: cada día ya dice el suyo.",
+      "at": [
+       "lun",
+       "dom"
+      ]
+     },
+     {
+      "mark": "Cada día: número y porcentaje reservado. Desde el 80 %, en tono de aviso.",
+      "at": "css:[aria-label*='12 de diciembre']"
+     },
+     {
+      "mark": "El de hoy, en círculo.",
+      "at": "css:[aria-label^='Hoy'] > div"
+     },
+     {
+      "mark": "El elegido, teñido. El punto avisa de que hay algo que saber.",
+      "at": "css:[aria-label*='18 de diciembre']"
+     },
+     {
+      "mark": "Un día sin jornada (`occupancy: null`) va sin porcentaje y apagado.",
+      "at": "css:[aria-label*='20 de diciembre']"
+     },
+     {
+      "mark": "La franja del día elegido: su barra, sus citas y el texto de la marca.",
+      "at": "66 % ocupado · 11 citas ^2"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "normal",
@@ -3074,6 +4855,42 @@
   ]
  },
  "time-slot-picker": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Una tira de días que se desliza y, debajo, las horas de ese día por franja.",
+    "parts": [
+     {
+      "mark": "Los días; los que no se pueden elegir salen apagados.",
+      "at": "css:[role=radiogroup][aria-label='Elige el día']"
+     },
+     {
+      "mark": "El título de cada franja.",
+      "at": "Mañana"
+     },
+     {
+      "mark": "Una hora ocupada o fuera de horario: tachada, y no responde.",
+      "at": "10:30 a. m. ^1"
+     },
+     {
+      "mark": "La elegida, teñida y con su check.",
+      "at": "11:00 a. m. ^1"
+     }
+    ]
+   }
+  ],
+  "tamanos": [
+   {
+    "id": "default",
+    "label": "Único",
+    "note": "Días de 64 × 80 px y horas de 44; en Android, de 48",
+    "lead": "En la app hay un solo tamaño, y ya es el del dedo."
+   },
+   {
+    "id": "lg",
+    "skip": "En la app hay un solo tamaño, y ya es el del dedo."
+   }
+  ],
   "tipos": [
    {
     "id": "desk",
@@ -3125,6 +4942,41 @@
   ]
  },
  "day-strip": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "parts": [
+     {
+      "mark": "El día de la semana abreviado; el de hoy se llama «Hoy».",
+      "at": "Hoy"
+     },
+     {
+      "mark": "El número grande: lo que se lee de lejos.",
+      "at": "css:[role=radio] > div + div"
+     },
+     {
+      "mark": "El punto: ese día ya tiene algo apartado. El lector también lo dice.",
+      "at": "css:[role=radio] > div + div + div"
+     },
+     {
+      "mark": "El elegido va relleno y se centra solo.",
+      "at": "css:[role=radio].bg-primary"
+     }
+    ]
+   }
+  ],
+  "tamanos": [
+   {
+    "id": "default",
+    "label": "Único",
+    "note": "64 × 80 px por día",
+    "lead": "En la app hay un solo tamaño, y ya es el del dedo."
+   },
+   {
+    "id": "lg",
+    "skip": "En la app hay un solo tamaño, y ya es el del dedo."
+   }
+  ],
   "tipos": [
    {
     "id": "default",
@@ -3166,6 +5018,45 @@
   ]
  },
  "time-slot-groups": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "parts": [
+     {
+      "mark": "El título de la franja (Mañana, Tarde, Noche); una franja vacía no se dibuja.",
+      "at": "Mañana"
+     },
+     {
+      "mark": "La pastilla de la hora, de 44 px de alto (48 en Android).",
+      "at": "9:00 a. m. ^1"
+     },
+     {
+      "mark": "La elegida, teñida y con su check.",
+      "at": "9:30 a. m. ^1"
+     },
+     {
+      "mark": "La ocupada, tachada. El lector dice el motivo (`reason`).",
+      "at": "10:30 a. m. ^1"
+     },
+     {
+      "mark": "trailing: algo pequeño a la derecha, como la cara de quien atiende.",
+      "at": "css:[data-testid=quien]"
+     }
+    ]
+   }
+  ],
+  "tamanos": [
+   {
+    "id": "default",
+    "label": "Único",
+    "note": "44 px de alto; en Android, 48",
+    "lead": "En la app hay un solo tamaño, y ya es el del dedo."
+   },
+   {
+    "id": "lg",
+    "skip": "En la app hay un solo tamaño, y ya es el del dedo."
+   }
+  ],
   "tipos": [
    {
     "id": "plain",
@@ -3208,6 +5099,34 @@
   ]
  },
  "shift-week-compact": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Arriba se elige el día; debajo, una fila por persona con su turno de ese día.",
+    "parts": [
+     {
+      "mark": "Los días de la semana; se abre en hoy. Un punto marca un cierre o un festivo.",
+      "at": "css:[role=radiogroup][aria-label='Día de la semana']"
+     },
+     {
+      "mark": "El día que se mira, escrito entero.",
+      "at": "miércoles, 16 de diciembre"
+     },
+     {
+      "mark": "La persona, con su foto o sus iniciales, y su turno. Tocar la fila lo abre.",
+      "at": "css:[aria-label^='Emilio Rojas']"
+     },
+     {
+      "mark": "«Cambiado solo este día»: ese turno no es el de siempre.",
+      "at": "10:00 a. m. a 3:00 p. m. Cambiado solo este día"
+     },
+     {
+      "mark": "«No trabaja» también se toca, para darle turno.",
+      "at": "No trabaja"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "hours",
@@ -3254,6 +5173,33 @@
   ]
  },
  "attention-center": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Una tarjeta con filete y resumen. Tocarla abre los temas en su propia pantalla.",
+    "parts": [
+     {
+      "mark": "El filete y el disco del icono, en el tono de `tone`. Sin nada pendiente, en el positivo.",
+      "at": [
+       "css:[data-testid=centro] > div",
+       "css:[data-testid=centro] > div + div"
+      ]
+     },
+     {
+      "mark": "El resumen: cuántos temas y cuántos casos. Con `title`, tu propia frase.",
+      "at": "2 temas · 3 casos"
+     },
+     {
+      "mark": "El tema más urgente: el orden de `topics` es la prioridad.",
+      "at": "Lo más urgente: Se pasaron de su ritmo (2)"
+     },
+     {
+      "mark": "La flecha: se abre la lista de temas y, en cada uno, sus casos. Con un solo tema, va directo.",
+      "at": "css:[data-testid=centro] > svg"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "closed",
@@ -3306,6 +5252,33 @@
   ]
  },
  "attention-strip": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Una tarjeta: cuánto y qué hacer arriba; debajo, los motivos en una fila que se desliza.",
+    "parts": [
+     {
+      "mark": "El filete lateral lleva el tono del aviso.",
+      "at": "css:[aria-label='Citas por atender'] > div"
+     },
+     {
+      "mark": "El disco del icono repite el tono al 10 %.",
+      "at": "css:[aria-label='Citas por atender'] > div + div > div"
+     },
+     {
+      "mark": "La cifra (`title`) dice cuánto reclama atención; `detail` dice qué hacer.",
+      "at": [
+       "6 citas piden atención",
+       "Revisa antes de abrir"
+      ]
+     },
+     {
+      "mark": "Cada AttentionAction es un motivo: icono, nombre y cifra. El lector oye además su `hint`.",
+      "at": "Sin confirmar ^1"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "warning",
@@ -3360,6 +5333,30 @@
   ]
  },
  "empty-state": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Centrado en el hueco que deja la lista, sin marco propio.",
+    "parts": [
+     {
+      "mark": "La ilustración de vidrio (`icon` + `iconTone`), opcional.",
+      "at": "css:[data-testid=vacio] svg"
+     },
+     {
+      "mark": "El título dice qué no hay.",
+      "at": "Aún no hay servicios"
+     },
+     {
+      "mark": "La descripción dice por qué importa o qué pasará.",
+      "at": "Crea el primero para que tus clientes puedan reservar."
+     },
+     {
+      "mark": "La acción: una, la que llena el vacío.",
+      "at": "Crear servicio ^1"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "first",
@@ -3424,6 +5421,46 @@
   ]
  },
  "spinner": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "hug": true,
+    "lead": "El indicador del propio teléfono, con un nombre que solo oye el lector de pantalla.",
+    "parts": [
+     {
+      "mark": "El indicador del sistema: el de Apple en iOS y el de Material en Android. El lector oye `label` («Cargando»).",
+      "at": "css:[role=progressbar]"
+     },
+     {
+      "mark": "El texto de al lado no viene en la pieza: ponlo si la espera necesita explicación.",
+      "at": "Enviando recordatorios…"
+     }
+    ]
+   }
+  ],
+  "tamanos": [
+   {
+    "id": "xs",
+    "skip": "En la app el más pequeño mide 20 px: es el del sistema."
+   },
+   {
+    "id": "sm",
+    "hug": true,
+    "label": "small",
+    "note": "20 px · en un botón o junto a un texto",
+    "lead": "Dos tamaños, los del sistema."
+   },
+   {
+    "id": "md",
+    "skip": "El sistema solo trae dos tamaños: 20 y 36 px."
+   },
+   {
+    "id": "lg",
+    "hug": true,
+    "label": "large",
+    "note": "36 px · una región entera"
+   }
+  ],
   "tipos": [
    {
     "id": "default",
@@ -3467,6 +5504,34 @@
   ]
  },
  "thema-toaster": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Un aviso con todas sus partes. Sale arriba, para no tapar las pestañas ni el pulgar.",
+    "parts": [
+     {
+      "mark": "El icono del tipo.",
+      "at": "css:svg[width='20']"
+     },
+     {
+      "mark": "El título: lo que pasó.",
+      "at": "Cita cancelada"
+     },
+     {
+      "mark": "La descripción con el dato concreto.",
+      "at": "Andrés Gómez, mañana a las 10:30"
+     },
+     {
+      "mark": "La acción para deshacer o ir al resultado.",
+      "at": "Deshacer ^1"
+     },
+     {
+      "mark": "No lleva botón de cerrar: se desliza hacia arriba.",
+      "at": "Cita cancelada ^3"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "default",
@@ -3526,6 +5591,25 @@
   ]
  },
  "screen-skeletons": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "parts": [
+     {
+      "mark": "La tira de pestañas a lo ancho, con las que de verdad tendrá.",
+      "at": "css:[data-testid=silueta] > div"
+     },
+     {
+      "mark": "Las filas: la misma altura y separación que la lista que llega.",
+      "at": "css:[data-testid=silueta] > div + div"
+     },
+     {
+      "mark": "Todo es una región de carga: el lector de pantalla oye «Cargando» una vez.",
+      "at": "css:[data-testid=silueta]"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "attention",
@@ -3574,6 +5658,26 @@
   ]
  },
  "feedback-campaign": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Una tarjeta arriba de la pantalla, que sale una sola vez.",
+    "parts": [
+     {
+      "mark": "La pregunta, con el nombre de lo que se lanzó (`name`). Sale tras unas visitas o al terminar una tarea.",
+      "at": "¿Cómo te va con la nueva agenda?"
+     },
+     {
+      "mark": "«Contar» abre la hoja de comentarios (FeedbackDialog).",
+      "at": "Contar ^1"
+     },
+     {
+      "mark": "La equis la cierra y no insiste. Se recuerda en el teléfono, por campaña.",
+      "at": "No por ahora"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "tour",
@@ -3614,6 +5718,39 @@
   ]
  },
  "feedback-dialog": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "full": true,
+    "lead": "Una hoja a pantalla completa. Sus partes, de arriba abajo.",
+    "parts": [
+     {
+      "mark": "El tipo: mejora, error o idea; cambia la pista del comentario.",
+      "at": "css:[role=tablist][aria-label='Tipo de comentario']"
+     },
+     {
+      "mark": "La sección (`sections`), si hay más de una.",
+      "at": "Sobre qué ^2"
+     },
+     {
+      "mark": "El comentario, con su contador.",
+      "at": "Comentario ^2"
+     },
+     {
+      "mark": "Fotos o videos del teléfono, hasta cuatro. Si viene una captura de la pantalla, sale encima.",
+      "at": "Agregar foto o video ^2"
+     },
+     {
+      "mark": "Al bajar, lo que viaja con él: la pantalla (`context`) y si pueden escribirte.",
+      "at": "Al enviar"
+     },
+     {
+      "mark": "«Enviar», fijo al pie, sobre el teclado.",
+      "at": "Enviar ^1"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "plain",
@@ -3659,6 +5796,30 @@
   ]
  },
  "file-upload": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Botón, ayuda y la lista de archivos con su quitar.",
+    "parts": [
+     {
+      "mark": "El botón lleva el nombre del campo (`label`) y abre Fotos o Archivos del teléfono.",
+      "at": "css:[aria-label='Agregar soportes']"
+     },
+     {
+      "mark": "La ayuda; si algo no sirve, el motivo ocupa su sitio.",
+      "at": "Hasta 3 archivos de 10 MB."
+     },
+     {
+      "mark": "Cada archivo elegido con su peso.",
+      "at": "Contrato de arriendo.pdf ^3"
+     },
+     {
+      "mark": "La equis lo quita.",
+      "at": "css:[aria-label='Quitar Contrato de arriendo.pdf']"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "single",
@@ -3712,6 +5873,29 @@
   ]
  },
  "file-preview": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "parts": [
+     {
+      "mark": "El icono sale del tipo o de la extensión: imagen, PDF, hoja, comprimido, audio, video u otro.",
+      "at": "css:[data-testid=archivo] svg"
+     },
+     {
+      "mark": "El nombre. Si no cabe, se corta por el medio y la extensión sigue a la vista.",
+      "at": "Contrato de arriendo.pdf"
+     },
+     {
+      "mark": "El peso legible y el tipo; con error, el mensaje ocupa su sitio.",
+      "at": "css:[data-testid=archivo] [aria-label] > div + div > div + div"
+     },
+     {
+      "mark": "Quitar: solo con `onRemove`. Mantener pulsado el archivo ofrece lo mismo.",
+      "at": "Quitar Contrato de arriendo.pdf"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "card",
@@ -3768,6 +5952,29 @@
   ]
  },
  "attachment-list": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Reparte los archivos según `variant`; esta es `grid`. Vacía, enseña un EmptyState.",
+    "parts": [
+     {
+      "mark": "Las fotos, en rejilla de tres por fila. Tocar una la abre en el visor.",
+      "at": [
+       "css:[aria-label^='fachada.jpg']",
+       "css:[aria-label^='sillas.jpg']"
+      ]
+     },
+     {
+      "mark": "Los demás archivos salen debajo, en filas, con su nombre a la vista.",
+      "at": "Contrato de arriendo.pdf ^3"
+     },
+     {
+      "mark": "`onRemove` pone la equis en todos y recibe el archivo.",
+      "at": "css:[aria-label='Quitar sillas.jpg']"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "list",
@@ -3826,6 +6033,33 @@
   ]
  },
  "upload-progress": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "parts": [
+     {
+      "mark": "El icono cambia con el estado: subida, pausa, revisión, listo o error.",
+      "at": "css:[data-testid=subida] svg"
+     },
+     {
+      "mark": "label es el texto principal y el nombre de la barra.",
+      "at": "Subiendo clientes…"
+     },
+     {
+      "mark": "El porcentaje, solo mientras sube; `showValue` lo apaga.",
+      "at": "42 %"
+     },
+     {
+      "mark": "La barra. El lector solo anuncia el final.",
+      "at": "css:[data-testid=subida] [role=progressbar]"
+     },
+     {
+      "mark": "description, el detalle. En pausa, al revisar o con error, su mensaje ocupa el sitio.",
+      "at": "Lista de clientes.csv"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "uploading",
@@ -3883,6 +6117,26 @@
   ]
  },
  "image-cropper": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "En la app recorta el teléfono, a pantalla completa. Esto es lo que ves antes y después.",
+    "parts": [
+     {
+      "mark": "El botón: tomas la foto o la eliges, y el recorte se abre solo. Ahí la mueves y la acercas con los dedos.",
+      "at": "Elegir tu foto de perfil"
+     },
+     {
+      "mark": "La ayuda avisa de que la vas a encuadrar.",
+      "at": "La encuadras al elegirla."
+     },
+     {
+      "mark": "La foto ya recortada. Tocarla la abre; la equis la quita.",
+      "at": "perfil.jpg ^3"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "square",
@@ -3927,6 +6181,26 @@
   ]
  },
  "image-grid": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Miniaturas cuadradas sin texto: el título y los datos salen en el visor.",
+    "parts": [
+     {
+      "mark": "La foto, cuadrada y recortada al centro. Tres por fila; en una tableta, cinco.",
+      "at": "Corte degradado bajo. Foto 1 de 3"
+     },
+     {
+      "mark": "La casilla, arriba a la derecha. Solo sale al elegir fotos.",
+      "at": "css:[aria-label^='Corte con textura'] > div + div > div"
+     },
+     {
+      "mark": "La elegida, teñida y con su casilla marcada.",
+      "at": "Barba perfilada. Foto 2 de 3"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "cards",
@@ -3975,6 +6249,31 @@
   ]
  },
  "gallery": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "parts": [
+     {
+      "mark": "SectionHeader: título y descripción. El título va siempre.",
+      "at": [
+       "Trabajos de Mateo",
+       "Toca una para verla grande"
+      ]
+     },
+     {
+      "mark": "La acción de la sección, una y corta.",
+      "at": "Subir ^1"
+     },
+     {
+      "mark": "ImageGrid con las fotos, o el estado vacío si no hay ninguna.",
+      "at": [
+       "Corte degradado bajo. Foto 1 de 3",
+       "Corte con textura. Foto 3 de 3"
+      ]
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "header",
@@ -4021,6 +6320,29 @@
   ]
  },
  "preview-card": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "La foto arriba y la información abajo, con las acciones en el «⋯».",
+    "parts": [
+     {
+      "mark": "La foto en 16:9, o un icono si no hay.",
+      "at": "css:[data-testid=tarjeta] [aria-label^='Corte y barba'] > div"
+     },
+     {
+      "mark": "El título y, debajo, los datos (`meta`).",
+      "at": [
+       "Corte y barba",
+       "45 min · $ 45.000"
+      ]
+     },
+     {
+      "mark": "Las acciones, en el «⋯»: tocarlo no abre la tarjeta. Mantenerla pulsada ofrece las mismas.",
+      "at": "Más acciones de Corte y barba"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "photo",
@@ -4068,6 +6390,35 @@
   ]
  },
  "media-preview": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "full": true,
+    "lead": "Un visor a pantalla completa, negro en los dos modos. Un toque esconde los botones.",
+    "parts": [
+     {
+      "mark": "La foto sin recortar. Pellizca para acercarla y bájala para cerrar.",
+      "at": "css:[data-testid=foto]"
+     },
+     {
+      "mark": "Cerrar.",
+      "at": "Cerrar"
+     },
+     {
+      "mark": "Cuál es de cuántas. Desliza de lado para pasar.",
+      "at": "1 de 3"
+     },
+     {
+      "mark": "Compartir: abre la hoja del teléfono, desde donde también se guarda.",
+      "at": "Compartir la foto"
+     },
+     {
+      "mark": "Título y datos, al pie.",
+      "at": "Corte degradado bajo ^1"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "image",
@@ -4114,6 +6465,33 @@
   ]
  },
  "empty-gallery-state": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Un EmptyState para fotos, sin borde punteado: en el teléfono no se suelta nada encima.",
+    "parts": [
+     {
+      "mark": "El icono de imagen, en vidrio.",
+      "at": "css:[data-testid=sin-fotos] svg"
+     },
+     {
+      "mark": "Título y descripción: por qué está vacío.",
+      "at": [
+       "Mateo aún no tiene fotos",
+       "Sube su primer trabajo para mostrarlo en la reserva."
+      ]
+     },
+     {
+      "mark": "«Tomar una foto» abre la cámara (`onTakePhoto`).",
+      "at": "Tomar una foto ^1"
+     },
+     {
+      "mark": "«Elegir de tus fotos» abre las del teléfono (`onPickPhoto`).",
+      "at": "Elegir de tus fotos ^1"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "default",
@@ -4144,6 +6522,58 @@
   ]
  },
  "heading": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "El nivel decide el tamaño y el peso; el lector salta de un título a otro.",
+    "parts": [
+     {
+      "mark": "El nivel 2 mide 28/34 y va en negrita: el título de una pantalla sin cabecera del sistema.",
+      "at": "Cierre de diciembre"
+     },
+     {
+      "mark": "Del nivel 3 al 6 va en seminegrita. El 4, de 20/25, abre una tarjeta.",
+      "at": "Comisiones"
+     },
+     {
+      "mark": "El tono: el del texto principal si no dices otro. Este es `muted`.",
+      "at": "Sin pagar"
+     }
+    ]
+   }
+  ],
+  "tamanos": [
+   {
+    "id": "h1",
+    "hug": true,
+    "note": "34/41 · En una pantalla lo pone la cabecera del sistema"
+   },
+   {
+    "id": "h2",
+    "hug": true,
+    "note": "28/34 · Título de pantalla"
+   },
+   {
+    "id": "h3",
+    "hug": true,
+    "note": "22/28 · Sección"
+   },
+   {
+    "id": "h4",
+    "hug": true,
+    "note": "20/25 · Tarjeta u hoja"
+   },
+   {
+    "id": "h5",
+    "hug": true,
+    "note": "18/23 · Subsección"
+   },
+   {
+    "id": "h6",
+    "hug": true,
+    "note": "17/22 · Bloque o lista"
+   }
+  ],
   "tipos": [
    {
     "id": "default",
@@ -4198,6 +6628,59 @@
   ]
  },
  "text": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "parts": [
+     {
+      "mark": "`variant` fija tamaño, peso y tono de una vez: `caption` es 13 tenue.",
+      "at": "Ventas de hoy"
+     },
+     {
+      "mark": "`size` y `weight`, para las cifras: aquí `xl` en negrita.",
+      "at": "$ 1.240.000"
+     },
+     {
+      "mark": "Lo explícito gana: con `tone=\"negative\"` sigue siendo un `caption`, pero en rojo.",
+      "at": "8 % menos que ayer"
+     },
+     {
+      "mark": "`tabular`: los números miden igual y no bailan en la columna.",
+      "at": [
+       "$ 35.000",
+       "$ 111.000"
+      ]
+     }
+    ]
+   }
+  ],
+  "tamanos": [
+   {
+    "id": "xs",
+    "hug": true,
+    "note": "13/18 · notas"
+   },
+   {
+    "id": "sm",
+    "hug": true,
+    "note": "15/20 · etiquetas y ayudas"
+   },
+   {
+    "id": "base",
+    "hug": true,
+    "note": "17/22 · el cuerpo, como en el teléfono"
+   },
+   {
+    "id": "lg",
+    "hug": true,
+    "note": "20/25 · destacados"
+   },
+   {
+    "id": "xl",
+    "hug": true,
+    "note": "22/28 · cifras"
+   }
+  ],
   "tipos": [
    {
     "id": "body",
@@ -4263,6 +6746,29 @@
   ]
  },
  "field": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "parts": [
+     {
+      "mark": "La etiqueta: tocarla enfoca el campo, y le da su nombre para el lector.",
+      "at": "Correo *"
+     },
+     {
+      "mark": "El asterisco de obligatorio: el lector dice «Correo, obligatorio».",
+      "at": "*"
+     },
+     {
+      "mark": "El control: recibe el nombre, el error y si está deshabilitado sin escribirlos a mano.",
+      "at": "andres@correo.com ^1"
+     },
+     {
+      "mark": "La ayuda o, si hay, el error en su lugar. El lector lo dice después del nombre.",
+      "at": "Le mandamos el recibo aquí."
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "input",
@@ -4327,6 +6833,30 @@
   ]
  },
  "filter-bar": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Tres piezas encima de la lista: buscar, filtrar y lo que ya está puesto. El estado es tuyo.",
+    "parts": [
+     {
+      "mark": "La búsqueda (`SearchField`), a todo el ancho. «Cancelar» sale al tocarla.",
+      "at": "Buscar por nombre o celular ^1"
+     },
+     {
+      "mark": "El botón «Filtros»: los selectores van en la hoja que abre, no en fila.",
+      "at": "css:[aria-label='Filtros, 2 puestos']"
+     },
+     {
+      "mark": "Una ficha de lo puesto (`FilterChips`): tocarla quita solo ese filtro.",
+      "at": "css:[aria-label='Quitar Daniela']"
+     },
+     {
+      "mark": "«Quitar todos»: sale con dos fichas o más y vacía todo de una vez.",
+      "at": "Quitar todos ^1"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "card",
@@ -4391,6 +6921,30 @@
   ]
  },
  "form-section": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Título encima, los campos en una superficie y la nota debajo, como en los ajustes del teléfono.",
+    "parts": [
+     {
+      "mark": "El título, pequeño y encima del grupo.",
+      "at": "Horario"
+     },
+     {
+      "mark": "La acción del grupo: va a la derecha y afecta a todos sus campos.",
+      "at": "Copiar de Norte ^1"
+     },
+     {
+      "mark": "La superficie separa los campos con el mismo aire: los `Field` no necesitan márgenes propios.",
+      "at": "css:[data-testid=abre] ^1"
+     },
+     {
+      "mark": "La descripción va debajo del grupo, no bajo el título.",
+      "at": "Los clientes solo pueden reservar en estas horas."
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "titled",
@@ -4426,6 +6980,27 @@
   ]
  },
  "multi-select": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "full": true,
+    "lead": "El campo resume lo elegido en una línea; al tocarlo, la lista de casillas se abre en su propia pantalla.",
+    "parts": [
+     {
+      "mark": "El campo: dos nombres y «+1» si hay más. Sin fichas, que empujan el formulario.",
+      "at": "css:[role=combobox]"
+     },
+     {
+      "mark": "Cada opción es una fila entera que se toca; tocarla otra vez la quita.",
+      "at": "css:[role=checkbox]"
+     },
+     {
+      "mark": "La casilla dice cuáles van. Cada toque guarda: al volver no se pierde nada.",
+      "at": "css:[data-testid=lista] [role=checkbox] > :last-child > :last-child"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "list",
@@ -4470,6 +7045,31 @@
   ]
  },
  "searchable-select": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "full": true,
+    "lead": "El campo enseña el nombre; la lista se abre en su propia pantalla y busca por nombre y detalle.",
+    "parts": [
+     {
+      "mark": "El campo con el nombre de la elegida. La foto queda para la lista.",
+      "at": "css:[role=combobox]"
+     },
+     {
+      "mark": "El buscador: sale con más de diez opciones y filtra por nombre y detalle, con o sin tildes.",
+      "at": "Nombre o celular ^1"
+     },
+     {
+      "mark": "Cada opción con su foto y su celular debajo.",
+      "at": "css:[data-testid=lista] [role=radio]"
+     },
+     {
+      "mark": "La marca: solo la lleva la elegida. Tocar otra la elige y vuelve.",
+      "at": "css:[data-testid=lista] [role=radio] > :last-child > svg"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "people",
@@ -4524,6 +7124,31 @@
   ]
  },
  "single-select": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "full": true,
+    "lead": "Un campo con la elegida. Hasta siete opciones de solo texto abre un menú; con detalle, foto o más opciones, esta lista.",
+    "parts": [
+     {
+      "mark": "El campo con la opción elegida o, si no hay, el texto de ejemplo.",
+      "at": "css:[role=combobox]"
+     },
+     {
+      "mark": "Cada opción, con su detalle debajo. El buscador sale con más de diez.",
+      "at": "css:[data-testid=lista] [role=radio]"
+     },
+     {
+      "mark": "La marca de la elegida, a la derecha. Las demás no llevan nada.",
+      "at": "css:[data-testid=lista] [role=radio] > :last-child > svg"
+     },
+     {
+      "mark": "Una que no se puede elegir sale atenuada, y su detalle dice por qué.",
+      "at": "css:[data-testid=lista] [role=radio][aria-disabled=true]"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "field",
@@ -4578,6 +7203,39 @@
   ]
  },
  "number-field": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "parts": [
+     {
+      "mark": "«−» resta un paso. Se apaga al llegar al mínimo.",
+      "at": "Restar 1000 pesos"
+     },
+     {
+      "mark": "El prefijo, fuera del valor. El sufijo («min», «%») va al otro lado.",
+      "at": "$"
+     },
+     {
+      "mark": "El número: se escribe con el teclado numérico. Con el lector, deslizar arriba o abajo lo cambia.",
+      "at": "35000"
+     },
+     {
+      "mark": "«+» suma un paso. Mantenlo pulsado y sigue solo, cada vez más rápido.",
+      "at": "Sumar 1000 pesos"
+     }
+    ]
+   }
+  ],
+  "tamanos": [
+   {
+    "id": "sm",
+    "skip": "En la app hay un solo tamaño: más bajo no se acierta con el dedo."
+   },
+   {
+    "id": "default",
+    "note": "44 de alto, y los botones también. En Android, 48"
+   }
+  ],
   "tipos": [
    {
     "id": "inline",
@@ -4639,6 +7297,30 @@
   ]
  },
  "input-otp": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Por fuera, seis celdas; por dentro, un solo campo. Avisa al completarse.",
+    "parts": [
+     {
+      "mark": "Cada celda solo dibuja su número: mide 44 × 56.",
+      "at": "2 ^1"
+     },
+     {
+      "mark": "La raya de `groups`: separa a la vista y no se escribe.",
+      "at": "css:[data-testid=codigo] [class~='w-2']"
+     },
+     {
+      "mark": "Al llenar la última se dispara `onComplete`: se verifica sin botón.",
+      "at": "0 ^1"
+     },
+     {
+      "mark": "El campo de verdad, invisible, cubre las seis: el teléfono pega ahí el código del SMS.",
+      "at": "css:[data-testid=codigo] input"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "six",
@@ -4700,6 +7382,46 @@
   ]
  },
  "rating": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Cinco estrellas enteras y, si se pide, un texto al lado con la cifra.",
+    "parts": [
+     {
+      "mark": "Una estrella puesta, siempre ámbar. Un promedio se redondea: no hay medias.",
+      "at": "css:[data-testid=nota] svg"
+     },
+     {
+      "mark": "Una estrella sin poner: el mismo icono, en gris.",
+      "at": "css:[data-testid=nota] div:last-child > svg"
+     },
+     {
+      "mark": "La fila entera se toca: desliza el dedo y vibra en cada estrella.",
+      "at": "css:[data-testid=nota] svg ^2"
+     },
+     {
+      "mark": "`caption`: el texto que tú escribes, con la cifra exacta.",
+      "at": "4 de 5"
+     }
+    ]
+   }
+  ],
+  "tamanos": [
+   {
+    "id": "sm",
+    "hug": true,
+    "note": "16 px cada una. De solo lectura, en listas y fichas"
+   },
+   {
+    "id": "default",
+    "skip": "En la app hay dos tamaños: `sm` para leer y `lg` para calificar."
+   },
+   {
+    "id": "lg",
+    "hug": true,
+    "note": "Estrellas de 32 en 44 px para el dedo. La de calificar"
+   }
+  ],
   "tipos": [
    {
     "id": "input",
@@ -4774,6 +7496,25 @@
   ]
  },
  "phone-input": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "parts": [
+     {
+      "mark": "El país: bandera y prefijo. Abre una lista con buscador.",
+      "at": "País: Colombia, +57. Cambiar"
+     },
+     {
+      "mark": "El número, agrupado según el país mientras se escribe con el teclado de teléfono.",
+      "at": "300 123 4567 ^1"
+     },
+     {
+      "mark": "El valor que sale, con su prefijo y sin espacios: listo para enviar SMS.",
+      "at": "+573001234567"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "co",
@@ -4834,6 +7575,30 @@
   ]
  },
  "color-picker": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Las muestras sugeridas y el código HEX. En iPhone, el código lo reemplaza el selector de color del sistema.",
+    "parts": [
+     {
+      "mark": "Las muestras sugeridas, un grupo con su título (`swatchesLabel`).",
+      "at": "Colores de tu logo ^1"
+     },
+     {
+      "mark": "La elegida lleva un aro. Si el color se escribió a mano, no se marca ninguna.",
+      "at": "Cobre"
+     },
+     {
+      "mark": "El color puesto, a la vista junto a su código.",
+      "at": "css:[data-testid=color] [class~='size-11']"
+     },
+     {
+      "mark": "El código HEX: se aplica solo al completar los seis caracteres.",
+      "at": "#8B5E1A ^1"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "swatches",
@@ -4875,6 +7640,34 @@
   ]
  },
  "filter-panel": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "El botón con su contador abre una hoja; dentro va un criterio por fila y, al pie, cuántos quedan.",
+    "parts": [
+     {
+      "mark": "El botón: siempre dice «Filtros», haya o no algo puesto.",
+      "at": "css:[aria-label='Filtros, 2 puestos']"
+     },
+     {
+      "mark": "El contador: cuántos criterios hay. Con cero no sale.",
+      "at": "2 ^1"
+     },
+     {
+      "mark": "Una lista: un `Select` en su `Field`, con `inSheet`.",
+      "at": "Barbero ^2"
+     },
+     {
+      "mark": "Un interruptor (`Switch`), con su explicación debajo.",
+      "at": "Solo VIP ^2"
+     },
+     {
+      "mark": "El pie dice cuántos quedan y cierra la hoja. «Borrar» sale arriba si hay algo puesto.",
+      "at": "Ver 12 clientes ^1"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "button",
@@ -4942,6 +7735,59 @@
   ]
  },
  "settings": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Un título para el grupo y una fila por ajuste, como en los ajustes del teléfono.",
+    "parts": [
+     {
+      "mark": "El título del grupo y, debajo, para qué sirven estos ajustes.",
+      "at": [
+       "Recordatorios",
+       "Lo que recibe el cliente."
+      ]
+     },
+     {
+      "mark": "La acción del grupo, a la derecha del título.",
+      "at": "Probar ^1"
+     },
+     {
+      "mark": "El nombre del ajuste y qué cambia. Tocar la fila entera lo acciona.",
+      "at": [
+       "Avisar un día antes",
+       "Llega a las 9:00 a. m."
+      ]
+     },
+     {
+      "mark": "El control, a la derecha: un interruptor o algo corto.",
+      "at": "css:[data-testid=aviso] > :last-child"
+     },
+     {
+      "mark": "Lo que no cabe se cambia en otra pantalla: la fila enseña el valor y una flecha.",
+      "at": "SMS ^1"
+     },
+     {
+      "mark": "La nota al pie, para lo que vale en todo el grupo.",
+      "at": "Vale para las citas nuevas."
+     }
+    ]
+   }
+  ],
+  "tamanos": [
+   {
+    "id": "columns",
+    "skip": "En el teléfono no cabe una columna fija para los nombres."
+   },
+   {
+    "id": "inline",
+    "lead": "En la app no se elige: hay una sola forma de fila.",
+    "note": "Todo en una línea, con la ayuda bajo el nombre. La fila mide 48 o más."
+   },
+   {
+    "id": "stacked",
+    "skip": "En la app el valor baja solo con la letra grande del sistema; un texto largo se edita en su pantalla."
+   }
+  ],
   "tipos": [
    {
     "id": "plain",
@@ -4996,6 +7842,35 @@
   ]
  },
  "global-search": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "full": true,
+    "lead": "Una pantalla con un campo para tres cosas: abrir un registro, ir a una pantalla o preguntar.",
+    "parts": [
+     {
+      "mark": "El campo. En el teléfono es la barra de búsqueda del sistema.",
+      "at": "css:input ^2"
+     },
+     {
+      "mark": "Cada grupo con su nombre. Sin escribir, lo último que abriste; al escribir, Clientes y Pantallas.",
+      "at": "Recientes ^1"
+     },
+     {
+      "mark": "Un registro con su contexto. Toda la fila lo abre.",
+      "at": "Cliente, Carlos Pérez"
+     },
+     {
+      "mark": "Una pantalla, con la ruta para llegar a ella.",
+      "at": "Pantalla, Más › Nómina"
+     },
+     {
+      "mark": "Preguntar a Clipper, siempre al final.",
+      "at": "Preguntar a Clipper: ¿Cuánto llevo vendido hoy?"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "trigger",
@@ -5041,6 +7916,33 @@
   ]
  },
  "search-field": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Dos partes en un solo campo. Al tocarlo salen «Cancelar» al lado y, si hay texto, la cruz que lo borra.",
+    "parts": [
+     {
+      "mark": "La lupa: dice que es un buscador. Tocarla también abre el teclado.",
+      "at": "css:svg"
+     },
+     {
+      "mark": "Lo escrito, o el texto de ejemplo que dice qué se busca.",
+      "at": "css:input"
+     }
+    ]
+   }
+  ],
+  "tamanos": [
+   {
+    "id": "md",
+    "lead": "Uno solo, el que pide el dedo.",
+    "note": "44 pt de alto en iPhone y 48 en Android, en hojas y fichas."
+   },
+   {
+    "id": "sm",
+    "skip": "En la app no hay uno más bajo: costaría acertarle con el dedo."
+   }
+  ],
   "tipos": [
    {
     "id": "md",
@@ -5095,6 +7997,29 @@
   ]
  },
  "pagination-shell": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "En la app no hay páginas: la lista dice cuántos son y trae más al bajar.",
+    "parts": [
+     {
+      "mark": "El total, arriba: cuántas hay, no cuántas se ven.",
+      "at": "60 citas"
+     },
+     {
+      "mark": "Las filas que ya llegaron. Se quedan aunque el siguiente tramo falle.",
+      "at": [
+       "Carlos Pérez, Corte y barba · 10:30 a. m.",
+       "Andrés Gómez, Perfilado de barba · 12:00 p. m."
+      ]
+     },
+     {
+      "mark": "Dos filas en espera al final, mientras llegan las siguientes.",
+      "at": "css:[data-testid=lista] div:has([aria-label^='Andrés Gómez,']) + div"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "summary",
@@ -5157,6 +8082,33 @@
   ]
  },
  "stepper": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Una línea y una barra: en un teléfono no caben los círculos ni la descripción de cada paso.",
+    "parts": [
+     {
+      "mark": "En qué paso vas, de cuántos, y cómo se llama.",
+      "at": "Paso 2 de 4 · Servicios"
+     },
+     {
+      "mark": "La barra: lo que llevas, contando el paso de ahora.",
+      "at": "css:[role=progressbar] > :last-child"
+     }
+    ]
+   }
+  ],
+  "tamanos": [
+   {
+    "id": "sm",
+    "skip": "En la app hay un solo tamaño, y ya es compacto."
+   },
+   {
+    "id": "default",
+    "lead": "Uno solo, para hojas y pantallas.",
+    "note": "Ocupa todo el ancho, con una barra de 4 px."
+   }
+  ],
   "tipos": [
    {
     "id": "horizontal",
@@ -5216,6 +8168,12 @@
   ]
  },
  "thema-mobile-tab-bar": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "skip": "Las pestañas las pinta el teléfono, abajo y con sus iconos: aquí no se verían así."
+   }
+  ],
   "tipos": [
    {
     "id": "five",
@@ -5259,6 +8217,26 @@
   ]
  },
  "thema-tabs": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Es el control segmentado del teléfono: una pista con su activa y un contador opcional.",
+    "parts": [
+     {
+      "mark": "La pista: reparte todo el ancho entre las pestañas. Si no caben, se deslizan.",
+      "at": "css:[role=tablist]"
+     },
+     {
+      "mark": "La pestaña activa, con el relleno.",
+      "at": "css:[role=tab][aria-selected=true]"
+     },
+     {
+      "mark": "El contador: cuántos hay dentro. Va sin color.",
+      "at": "9"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "view",
@@ -5319,6 +8297,31 @@
   ]
  },
  "action-rail-shell": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "full": true,
+    "lead": "Sale abajo al marcar la primera fila, en el lugar de las pestañas. No se arrastra ni se gira.",
+    "parts": [
+     {
+      "mark": "Cuántas van marcadas: es el título de la pantalla.",
+      "at": "2 seleccionadas"
+     },
+     {
+      "mark": "«Listo»: suelta lo marcado y quita la barra.",
+      "at": "Listo"
+     },
+     {
+      "mark": "La barra: solo lo que se hace con lo marcado.",
+      "at": "css:[role=toolbar]"
+     },
+     {
+      "mark": "«Más»: lo que no cabe. Se ven tres en iPhone y cuatro en Android.",
+      "at": "css:[aria-label='Más acciones']"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "screen",
@@ -5389,6 +8392,27 @@
   ]
  },
  "data-list-action-rail": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "full": true,
+    "lead": "Sin nada marcado, las acciones van en la cabecera: una a la vista y el resto en el menú.",
+    "parts": [
+     {
+      "mark": "El título de la pantalla. Al marcar filas pasa a decir cuántas.",
+      "at": "Citas"
+     },
+     {
+      "mark": "La principal, con su nombre escrito. Solo una. En Android, si crea algo, es el botón flotante.",
+      "at": "Nueva cita"
+     },
+     {
+      "mark": "«⋯»: las de a diario y, debajo, lo que se configura una vez.",
+      "at": "Más acciones"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "screen",
@@ -5455,6 +8479,26 @@
   ]
  },
  "action-fab": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Solo en Android y para crear algo. Al tocarlo lo hace: no despliega un abanico.",
+    "parts": [
+     {
+      "mark": "El botón: 56 de alto, abajo a la derecha, cerca del pulgar.",
+      "at": "css:[role=button]"
+     },
+     {
+      "mark": "El icono: lo único que queda al bajar por la lista.",
+      "at": "css:[role=button] svg"
+     },
+     {
+      "mark": "El nombre: qué crea. Vuelve al subir.",
+      "at": "Nueva cita"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "primary",
@@ -5501,6 +8545,30 @@
   ]
  },
  "rail-button": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Un icono y su nombre debajo: con el dedo no hay ayuda al pasar por encima que lo diga.",
+    "parts": [
+     {
+      "mark": "El icono, a 24 px.",
+      "at": "css:[aria-label=Confirmar] svg"
+     },
+     {
+      "mark": "El nombre, siempre escrito y en una línea.",
+      "at": "Confirmar"
+     },
+     {
+      "mark": "Lo que no se deshace, en rojo.",
+      "at": "css:[aria-label=Cancelar]"
+     },
+     {
+      "mark": "Lo que ahora no se puede, apagado. Al tocarlo, un aviso dice por qué.",
+      "at": "css:[aria-label=Reagendar]"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "icon",
@@ -5583,6 +8651,23 @@
   ]
  },
  "rail-selection-chip": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "full": true,
+    "lead": "En la app no es una píldora: el recuento es el título de la pantalla.",
+    "parts": [
+     {
+      "mark": "El recuento: a cuántas va a afectar la siguiente acción.",
+      "at": "3 seleccionadas"
+     },
+     {
+      "mark": "«Listo»: suelta las marcas sin tocar las filas.",
+      "at": "Listo"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "flat",
@@ -5641,6 +8726,33 @@
   ]
  },
  "process-center": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Un botón en la cabecera y, al tocarlo, una hoja con una fila por proceso.",
+    "parts": [
+     {
+      "mark": "El botón de la cabecera: lleva un punto mientras algo corre.",
+      "at": "Procesos, 1 en curso"
+     },
+     {
+      "mark": "La ficha del estado: de marca si corre, verde si acabó, roja si falló, gris si espera.",
+      "at": "css:[role=listitem] svg ^2"
+     },
+     {
+      "mark": "El título y el detalle, que se leen de un vistazo.",
+      "at": [
+       "Importar clientes",
+       "120 de 480"
+      ]
+     },
+     {
+      "mark": "La barra de avance. El porcentaje va escrito encima.",
+      "at": "css:[role=listitem] [role=progressbar]"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "running",
@@ -5693,6 +8805,27 @@
   ]
  },
  "account-menu": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "full": true,
+    "lead": "Una hoja, no un menú: quién eres, dónde estás y como quién. Al final, aparte y en rojo, «Cerrar sesión».",
+    "parts": [
+     {
+      "mark": "Tu foto o tus iniciales, tu nombre y con qué rol y sucursal estás.",
+      "at": "Camilo Restrepo ^2"
+     },
+     {
+      "mark": "Las sucursales, a la vista. La activa lleva la marca.",
+      "at": "Sucursal ^1"
+     },
+     {
+      "mark": "Los roles: uno marcado. Cambiarlo vuelve a abrir la app con lo suyo.",
+      "at": "Ver la app como (demo) ^1"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "full",
@@ -5735,6 +8868,34 @@
   ]
  },
  "cover-hero": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "full": true,
+    "lead": "La foto arriba, con el título encima, y el contenido debajo. Al bajar, la foto se pliega bajo la cabecera.",
+    "parts": [
+     {
+      "mark": "La foto, sin texto ni logos. Un velo la oscurece para que el título se lea.",
+      "at": "css:svg:has(linearGradient)"
+     },
+     {
+      "mark": "El título y su bajada, en blanco sobre la foto.",
+      "at": [
+       "Barbería El Poste",
+       "Calle 10 # 43-12, Medellín"
+      ]
+     },
+     {
+      "mark": "Un dato corto junto al título, con su propio fondo.",
+      "at": "3 libres hoy ^1"
+     },
+     {
+      "mark": "El contenido, a todo el ancho.",
+      "at": "Elige tu barbero ^1"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "photo",
@@ -5781,6 +8942,34 @@
   ]
  },
  "panel-card": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Arriba la cabecera y debajo sus preguntas, sobre un tinte plano de marca.",
+    "parts": [
+     {
+      "mark": "El rótulo: en qué va, en palabras.",
+      "at": "Nueva cita"
+     },
+     {
+      "mark": "El título: lo importante, en grande.",
+      "at": "Hoy · 1:00 p. m."
+     },
+     {
+      "mark": "La línea de contexto: con quién, cuánto, de qué.",
+      "at": "Con Mateo Ruiz · 45 min"
+     },
+     {
+      "mark": "Una insignia o una acción, a la derecha.",
+      "at": "Su hora ^1"
+     },
+     {
+      "mark": "Las preguntas con sus campos.",
+      "at": "css:[data-testid=preguntas]"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "cita",
@@ -5826,6 +9015,33 @@
   ]
  },
  "panel-box": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "parts": [
+     {
+      "mark": "La caja: el mismo borde y radio que los campos del panel.",
+      "at": "css:[data-testid=caja]"
+     },
+     {
+      "mark": "El icono o la foto, si ayuda a distinguirla.",
+      "at": "css:[data-testid=icono]"
+     },
+     {
+      "mark": "El título: de qué es.",
+      "at": "$ 20.000 a favor"
+     },
+     {
+      "mark": "El detalle: cuánto, cuándo, con quién.",
+      "at": "De una cita que canceló"
+     },
+     {
+      "mark": "La acción: un botón, un interruptor o la cifra.",
+      "at": "css:[data-testid=accion]"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "default",
@@ -5875,6 +9091,25 @@
   ]
  },
  "panel-question": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "parts": [
+     {
+      "mark": "El título: la pregunta. Si no cabe, sigue en otra línea; el lector salta de una a otra.",
+      "at": "¿Con quién se corta?"
+     },
+     {
+      "mark": "A la derecha, una acción discreta o un dato corto. Con letra grande baja bajo el título.",
+      "at": "css:[data-testid=todos]"
+     },
+     {
+      "mark": "El contenido: uno o varios campos. La caja es de ellos.",
+      "at": "Barbero: Mateo Ruiz ^1"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "question",
@@ -5901,6 +9136,30 @@
   ]
  },
  "nav-row": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Toda la fila es un solo botón. La caja la pone el grupo.",
+    "parts": [
+     {
+      "mark": "El icono o la foto.",
+      "at": "css:[data-testid=icono]"
+     },
+     {
+      "mark": "El título: a dónde lleva.",
+      "at": "Sus citas"
+     },
+     {
+      "mark": "El resumen: lo que hay allá, en una línea.",
+      "at": "2 próximas · la siguiente, hoy"
+     },
+     {
+      "mark": "La flecha: dice que se navega, no que se elige.",
+      "at": "css:[data-testid=fila] [role=button] > :last-child > svg:last-child"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "icon",
@@ -5933,6 +9192,31 @@
   ]
  },
  "panel-subpage": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "full": true,
+    "lead": "Es una pantalla con su cabecera. Se vuelve con «Atrás» o con el gesto del teléfono.",
+    "parts": [
+     {
+      "mark": "El título de la página, en la cabecera del sistema.",
+      "at": "Enviar recibo"
+     },
+     {
+      "mark": "Una acción secundaria opcional, a la derecha.",
+      "at": "css:[data-testid=historial]"
+     },
+     {
+      "mark": "El contenido: uno o dos campos.",
+      "at": "css:[data-testid=contenido]"
+     },
+     {
+      "mark": "Un único botón principal, en el pie. Sube con el teclado.",
+      "at": "css:[data-testid=enviar]"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "flow",
@@ -5969,6 +9253,29 @@
   ]
  },
  "info-card": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "parts": [
+     {
+      "mark": "El título: qué hay en la tarjeta.",
+      "at": "Su ritmo"
+     },
+     {
+      "mark": "La descripción: de cuándo o de dónde sale.",
+      "at": "Los últimos doce meses"
+     },
+     {
+      "mark": "La acción, a la derecha del título. Una. Con letra grande baja debajo.",
+      "at": "css:[data-testid=visitas]"
+     },
+     {
+      "mark": "El contenido: cifras, una lista, una gráfica pequeña.",
+      "at": "css:[data-testid=cifras]"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "section",
@@ -6017,6 +9324,30 @@
   ]
  },
  "card-selection": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Cada tarjeta es una `SelectableRow`; `CardSelection` las apila a todo el ancho.",
+    "parts": [
+     {
+      "mark": "El icono en su recuadro (`leading`): se distingue la opción de un vistazo.",
+      "at": "css:[role=radio] > :first-child"
+     },
+     {
+      "mark": "El nombre: lo que se elige.",
+      "at": "SMS"
+     },
+     {
+      "mark": "La descripción: una línea que dice qué cambia al elegirla.",
+      "at": "Llega aunque no tenga internet."
+     },
+     {
+      "mark": "La marca, siempre a la derecha: llena en la elegida y vacía en las demás.",
+      "at": "css:[role=radio] > :last-child"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "icon",
@@ -6073,6 +9404,33 @@
   ]
  },
  "radio-card-group": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "En la app es `CardSelection`: un grupo de opciones del que se elige una.",
+    "parts": [
+     {
+      "mark": "La tarjeta entera se toca. La elegida se tiñe y toma el borde del color primario.",
+      "at": "css:[role=radio] ^2"
+     },
+     {
+      "mark": "El icono en su recuadro (`leading`): se distingue la opción de un vistazo.",
+      "at": "css:[role=radio] > :first-child"
+     },
+     {
+      "mark": "El nombre y qué cambia al elegirla. La recomendada se dice aquí, sin etiqueta aparte.",
+      "at": [
+       "Al llegar",
+       "Lo más usado: paga en la sucursal."
+      ]
+     },
+     {
+      "mark": "La marca redonda: solo una va llena.",
+      "at": "css:[role=radio] > :last-child"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "two",
@@ -6126,6 +9484,29 @@
   ]
  },
  "option-tile": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Todo en una fila que se toca entera. En la app es `SelectableRow`.",
+    "parts": [
+     {
+      "mark": "El icono de la opción.",
+      "at": "css:[role=radio] > :first-child"
+     },
+     {
+      "mark": "El nombre y su descripción. Si es la sugerida, dilo en la descripción.",
+      "at": [
+       "El equipo",
+       "Todos los barberos de la sucursal."
+      ]
+     },
+     {
+      "mark": "La marca: llena en la elegida.",
+      "at": "css:[role=radio] > :last-child"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "row",
@@ -6175,6 +9556,30 @@
   ]
  },
  "checkbox-card-group": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "En la app es `CardSelection` con `mode=\"multiple\"`: se eligen varias.",
+    "parts": [
+     {
+      "mark": "El icono en su recuadro (`leading`): se distingue la opción de un vistazo.",
+      "at": "css:[role=checkbox] > :first-child"
+     },
+     {
+      "mark": "El nombre: lo que se elige.",
+      "at": "Reportes"
+     },
+     {
+      "mark": "La descripción: una línea que dice qué cambia al elegirla.",
+      "at": "Ventas y ocupación por barbero."
+     },
+     {
+      "mark": "La casilla: cuadrada y con visto, porque caben varias. Tocar otra vez la quita.",
+      "at": "css:[role=checkbox] > :last-child"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "two",
@@ -6224,6 +9629,39 @@
   ]
  },
  "segmented-control": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Opciones pegadas sobre una pista, a todo el ancho. En el teléfono la pinta el sistema.",
+    "parts": [
+     {
+      "mark": "La pista: el grupo, con su nombre para el lector (`accessibilityLabel`).",
+      "at": "css:[role=tablist]"
+     },
+     {
+      "mark": "El segmento activo, elevado sobre la pista.",
+      "at": "css:[role=tab][aria-selected=true]"
+     },
+     {
+      "mark": "Los demás segmentos, en reposo. Como mucho, cinco en total.",
+      "at": [
+       "Semana ^1",
+       "Mes ^1"
+      ]
+     }
+    ]
+   }
+  ],
+  "tamanos": [
+   {
+    "id": "sm",
+    "skip": "El control del sistema tiene un solo tamaño."
+   },
+   {
+    "id": "md",
+    "note": "El único: el alto lo pone el sistema y va a todo el ancho"
+   }
+  ],
   "tipos": [
    {
     "id": "solid",
@@ -6283,6 +9721,33 @@
   ]
  },
  "template-tile": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "La miniatura se dibuja con los tokens: sigue al tema.",
+    "parts": [
+     {
+      "mark": "La portada, teñida con el tono de la plantilla.",
+      "at": "css:[data-testid=plantilla] [role=button] > :first-child"
+     },
+     {
+      "mark": "La miniatura: una línea por cada parte, tan larga como su peso.",
+      "at": "css:[data-testid=plantilla] [role=button] > :first-child > :first-child"
+     },
+     {
+      "mark": "El nombre y para qué sirve, en dos líneas como mucho.",
+      "at": [
+       "Cliente frecuente",
+       "Cada cinco visitas, la sexta va por la casa."
+      ]
+     },
+     {
+      "mark": "La medida (`meta`), que escribe quien tiene el dato.",
+      "at": "3 reglas · 1 mes"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "compact",
@@ -6346,6 +9811,38 @@
   ]
  },
  "select-mark": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Solo una marca: el nombre y el estado los lleva la fila que la contiene.",
+    "parts": [
+     {
+      "mark": "La marca elegida: rellena con el color de la marca y un punto; la casilla lleva un visto.",
+      "at": "css:[data-testid=elegida] [role=radio] > :last-child"
+     },
+     {
+      "mark": "La marca vacía: solo el borde.",
+      "at": "css:[data-testid=vacia] [role=radio] > :last-child"
+     },
+     {
+      "mark": "La fila que la contiene es lo que se toca. El lector lee la fila y salta la marca.",
+      "at": "css:[data-testid=elegida] [role=radio]"
+     }
+    ]
+   }
+  ],
+  "tamanos": [
+   {
+    "id": "sm",
+    "hug": true,
+    "note": "20 px, en sitios estrechos"
+   },
+   {
+    "id": "default",
+    "hug": true,
+    "note": "24 px, en filas y tarjetas"
+   }
+  ],
   "tipos": [
    {
     "id": "radio",
@@ -6373,6 +9870,47 @@
   ]
  },
  "selectable-row": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "parts": [
+     {
+      "mark": "`leading`: la foto o un icono en su recuadro. Sin foto salen las iniciales.",
+      "at": "css:[role=radio] > :first-child"
+     },
+     {
+      "mark": "El nombre (`label`) y su descripción.",
+      "at": [
+       "Mateo Ruiz",
+       "Libre a las 3:30 p. m."
+      ]
+     },
+     {
+      "mark": "La marca de elegir (`SelectMark`): redonda para una, casilla para varias.",
+      "at": "css:[role=radio] > :last-child"
+     },
+     {
+      "mark": "`action`: un botón aparte, al lado de la fila.",
+      "at": "Ver ficha ^1"
+     }
+    ]
+   }
+  ],
+  "tamanos": [
+   {
+    "id": "sm",
+    "label": "sm",
+    "note": "48 de alto, sin descripción: listas largas"
+   },
+   {
+    "id": "default",
+    "note": "56 de alto o más: la de siempre"
+   },
+   {
+    "id": "lg",
+    "skip": "En la app las tallas son dos: la de siempre y `sm`."
+   }
+  ],
   "tipos": [
    {
     "id": "radio",
@@ -6425,6 +9963,33 @@
   ]
  },
  "panel-field": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Se lee como un campo con foto; al tocarlo, la lista se abre en su propia pantalla.",
+    "parts": [
+     {
+      "mark": "La foto o el icono (`round` para personas). Sin foto salen las iniciales.",
+      "at": "css:[data-testid=campo] > :first-child"
+     },
+     {
+      "mark": "El nombre del campo (`eyebrow`) y lo elegido.",
+      "at": [
+       "Barbero",
+       "Mateo Ruiz"
+      ]
+     },
+     {
+      "mark": "El detalle: una línea más, pequeña.",
+      "at": "Su barbero de siempre"
+     },
+     {
+      "mark": "La flecha apunta a la derecha: entra a otra pantalla, no despliega. Bloqueado, sale un candado.",
+      "at": "css:[data-testid=campo] > svg"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "value",
@@ -6474,6 +10039,37 @@
   ]
  },
  "inline-list": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "full": true,
+    "lead": "En la app la lista ocupa su propia pantalla. Se cierra volviendo atrás.",
+    "parts": [
+     {
+      "mark": "La línea de ayuda, bajo el título de la pantalla.",
+      "at": "Los servicios de la sucursal."
+     },
+     {
+      "mark": "La lista, con su propio scroll. Al elegir varios, cada toque guarda.",
+      "at": [
+       "css:[role=checkbox]",
+       "Arreglo de barba ^3"
+      ]
+     },
+     {
+      "mark": "El pie (`summary`): lo que llevas, que cambia con cada toque.",
+      "at": [
+       "Vas sumando",
+       "2 servicios"
+      ]
+     },
+     {
+      "mark": "«Listo» solo vuelve: ya está todo guardado.",
+      "at": "Listo ^1"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "footer",
@@ -6499,6 +10095,30 @@
   ]
  },
  "date-picker": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Una fila: la etiqueta a la izquierda, la fecha a la derecha y la ayuda o el error debajo.",
+    "parts": [
+     {
+      "mark": "La etiqueta nombra la fecha para el lector.",
+      "at": "Fecha de la cita"
+     },
+     {
+      "mark": "La fecha: tocarla abre el calendario del teléfono, que no deja salir de `minDate` y `maxDate`.",
+      "at": "css:[role=button]"
+     },
+     {
+      "mark": "La cruz quita la fecha. Solo sale con `clearable`.",
+      "at": "Quitar fecha de la cita"
+     },
+     {
+      "mark": "La ayuda; con error, el mismo sitio lleva el mensaje en rojo y el borde se tiñe.",
+      "at": "Solo desde el 9 de diciembre."
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "label",
@@ -6555,6 +10175,40 @@
   ]
  },
  "time-picker": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Un campo que abre la lista de horas en una hoja. La etiqueta va en la misma pieza.",
+    "parts": [
+     {
+      "mark": "La etiqueta: también es el título de la hoja.",
+      "at": "Abre"
+     },
+     {
+      "mark": "La hora elegida. No se teclea: tocar el campo abre la lista, ya situada en ella.",
+      "at": "css:[role=combobox]"
+     },
+     {
+      "mark": "La flecha dice que se abre una lista.",
+      "at": "css:[role=combobox] svg"
+     },
+     {
+      "mark": "La ayuda o, si hay, el error en su lugar.",
+      "at": "Cada 30 minutos."
+     }
+    ]
+   }
+  ],
+  "tamanos": [
+   {
+    "id": "default",
+    "note": "44 de alto, a todo el ancho. En Android, 48"
+   },
+   {
+    "id": "sm",
+    "skip": "En la app hay un solo tamaño: más bajo no se acierta con el dedo."
+   }
+  ],
   "tipos": [
    {
     "id": "half",
@@ -6608,6 +10262,47 @@
   ]
  },
  "date-range-picker": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Un campo con las dos fechas. Al tocarlo se abre una hoja: los atajos arriba y las fechas debajo.",
+    "parts": [
+     {
+      "mark": "La etiqueta, que también es el título de la hoja.",
+      "at": "Periodo"
+     },
+     {
+      "mark": "El campo: «inicio – fin», o el nombre del atajo puesto.",
+      "at": "css:[role=combobox]"
+     },
+     {
+      "mark": "La ayuda o el error, bajo el campo.",
+      "at": "Se compara con el periodo anterior."
+     },
+     {
+      "mark": "En la hoja, los atajos: tocar uno lo aplica y la cierra.",
+      "at": "css:[role=radiogroup]"
+     },
+     {
+      "mark": "«Desde» y «Hasta», cada una con el calendario del teléfono. No dejan cruzar las fechas.",
+      "at": "css:[data-testid=fechas]"
+     }
+    ]
+   }
+  ],
+  "tamanos": [
+   {
+    "id": "sm",
+    "hug": true,
+    "label": "chip",
+    "note": "`variant=\"chip\"`: 32 de alto, junto a los filtros. Al dedo responde en 44"
+   },
+   {
+    "id": "default",
+    "label": "field",
+    "note": "`variant=\"field\"`: 44 de alto, en formularios. En Android, 48"
+   }
+  ],
   "tipos": [
    {
     "id": "range",
@@ -6678,6 +10373,34 @@
   ]
  },
  "period-navigator": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Dos filas: arriba el grano; debajo, las flechas, el periodo y «Hoy».",
+    "parts": [
+     {
+      "mark": "El grano en un `SegmentedControl`: al cambiarlo se conserva la fecha.",
+      "at": "css:[role=tablist]"
+     },
+     {
+      "mark": "El periodo anterior.",
+      "at": "Periodo anterior"
+     },
+     {
+      "mark": "El periodo escrito. El lector lo anuncia al cambiar.",
+      "at": "Noviembre de 2026"
+     },
+     {
+      "mark": "El siguiente: se apaga cuando el periodo ya incluye hoy (`clampToToday`).",
+      "at": "Periodo siguiente"
+     },
+     {
+      "mark": "«Hoy» vuelve al periodo actual. Solo sale cuando miras otro.",
+      "at": "Hoy ^1"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "month",
@@ -6706,36 +10429,38 @@
    }
   ]
  },
- "date-utils": {
-  "tipos": [
+ "period-stepper": {
+  "anatomia": [
    {
-    "id": "format",
-    "note": "shortDate y shortRange para lo que se ve; longDate para el lector.",
-    "code": "<View className=\"gap-2\">\n  <Text>{shortDate(TODAY, TODAY)}</Text>\n  <Text>{shortRange(WEEK.from, WEEK.to, TODAY)}</Text>\n  <Text>{longDate(TODAY)}</Text>\n</View>"
-   },
-   {
-    "id": "periods",
-    "note": "El mes y la semana se escriben igual en toda la app.",
-    "code": "<View className=\"gap-2\">\n  <Text>{formatPeriodLabel(TODAY, \"month\", \"es-CO\")}</Text>\n  <Text>{formatPeriodLabel(TODAY, \"week\", \"es-CO\")}</Text>\n</View>"
-   },
-   {
-    "id": "compare",
-    "skip": "La app no trae compareDates: los selectores ya comparan por día."
+    "id": "pieza",
+    "lead": "Dos flechas a los lados y el periodo al centro. «Hoy» solo sale cuando se está mirando otro día.",
+    "parts": [
+     {
+      "mark": "La flecha de atrás, con su periodo en el nombre: «Día anterior».",
+      "at": "Día anterior"
+     },
+     {
+      "mark": "El periodo, ya escrito. Puede llevar una marca: un festivo, un cierre.",
+      "at": [
+       "Vie 25 dic",
+       "Festivo ^1"
+      ]
+     },
+     {
+      "mark": "Con `picker`, esta flecha: tocar el periodo abre el calendario del teléfono.",
+      "at": "css:[aria-label='Vie 25 dic. Ir a una fecha'] svg"
+     },
+     {
+      "mark": "La flecha de adelante. Con `nextDisabled` se apaga.",
+      "at": "Día siguiente"
+     },
+     {
+      "mark": "«Hoy», para volver de un toque.",
+      "at": "Hoy ^1"
+     }
+    ]
    }
   ],
-  "casos": [
-   {
-    "id": "header",
-    "note": "La cabecera escribe el rango con la misma función que el selector.",
-    "code": "<Text weight=\"semibold\">{shortRange(DECEMBER.from, DECEMBER.to, TODAY)}</Text>"
-   },
-   {
-    "id": "quarter",
-    "skip": "La app todavía no agrupa por trimestre: sus periodos son día, semana y mes."
-   }
-  ]
- },
- "period-stepper": {
   "tipos": [
    {
     "id": "chip",
@@ -6783,7 +10508,135 @@
    }
   ]
  },
+ "date-utils": {
+  "tipos": [
+   {
+    "id": "format",
+    "note": "shortDate y shortRange para lo que se ve; longDate para el lector.",
+    "code": "<View className=\"gap-2\">\n  <Text>{shortDate(TODAY, TODAY)}</Text>\n  <Text>{shortRange(WEEK.from, WEEK.to, TODAY)}</Text>\n  <Text>{longDate(TODAY)}</Text>\n</View>"
+   },
+   {
+    "id": "periods",
+    "note": "El mes y la semana se escriben igual en toda la app.",
+    "code": "<View className=\"gap-2\">\n  <Text>{formatPeriodLabel(TODAY, \"month\", \"es-CO\")}</Text>\n  <Text>{formatPeriodLabel(TODAY, \"week\", \"es-CO\")}</Text>\n</View>"
+   },
+   {
+    "id": "compare",
+    "skip": "La app no trae compareDates: los selectores ya comparan por día."
+   }
+  ],
+  "casos": [
+   {
+    "id": "header",
+    "note": "La cabecera escribe el rango con la misma función que el selector.",
+    "code": "<Text weight=\"semibold\">{shortRange(DECEMBER.from, DECEMBER.to, TODAY)}</Text>"
+   },
+   {
+    "id": "quarter",
+    "skip": "La app todavía no agrupa por trimestre: sus periodos son día, semana y mes."
+   }
+  ]
+ },
+ "accordion": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "parts": [
+     {
+      "mark": "El título: la fila entera es un botón de 48 de alto como mínimo.",
+      "at": "¿Hasta cuándo puedo cancelar? ^1"
+     },
+     {
+      "mark": "La flecha gira al abrir; el lector dice si está abierta o cerrada.",
+      "at": "css:[aria-expanded=true] svg"
+     },
+     {
+      "mark": "El contenido: aparece debajo con un fundido corto.",
+      "at": "Hasta 2 horas antes, sin costo."
+     },
+     {
+      "mark": "El resumen, opcional: adelanta lo de dentro y solo sale con la sección cerrada.",
+      "at": "Al terminar"
+     },
+     {
+      "mark": "Cada sección, separada de la anterior por una línea; id la identifica.",
+      "at": [
+       "¿Hasta cuándo puedo cancelar? ^1",
+       "Hasta 2 horas antes, sin costo. ^1"
+      ]
+     }
+    ]
+   }
+  ],
+  "tipos": [
+   {
+    "id": "single",
+    "code": "<Accordion items={FAQ} defaultOpen={[\"cancelar\"]} />"
+   },
+   {
+    "id": "multiple",
+    "code": "<Accordion type=\"multiple\" items={SECTIONS} defaultOpen={[\"horario\", \"avisos\"]} />"
+   }
+  ],
+  "casos": [
+   {
+    "id": "single",
+    "note": "Es lo normal en el teléfono, que tiene poco alto. Tocar la abierta la cierra.",
+    "code": "<Accordion items={FAQ} defaultOpen={[\"pago\"]} />"
+   },
+   {
+    "id": "multiple",
+    "note": "Cada sección se abre y se cierra sola.",
+    "code": "<Accordion type=\"multiple\" items={SECTIONS} defaultOpen={[\"horario\", \"pagos\"]} />"
+   },
+   {
+    "id": "controlled",
+    "note": "El estado vive fuera, en cada Collapsible: sirve para «Abrir todo».",
+    "code": "function ControlledSections() {\n  const [open, setOpen] = React.useState<readonly string[]>([\"horario\"]);\n  return (\n    <View className=\"gap-stack\">\n      <View className=\"flex-row gap-2\">\n        <Button size=\"sm\" variant=\"outline\" onPress={() => setOpen(SECTIONS.map((section) => section.id))}>Abrir todo</Button>\n        <Button size=\"sm\" variant=\"ghost\" onPress={() => setOpen([])}>Cerrar todo</Button>\n      </View>\n      <Card className=\"gap-0 py-0\">\n        {SECTIONS.map(({ id, title, summary, content }) => (\n          <Collapsible\n            key={id}\n            title={title}\n            summary={summary}\n            open={open.includes(id)}\n            onOpenChange={(isOpen) => setOpen(isOpen ? [...open, id] : open.filter((other) => other !== id))}\n          >\n            {content}\n          </Collapsible>\n        ))}\n      </Card>\n    </View>\n  );\n}"
+   }
+  ],
+  "estados": [
+   {
+    "id": "accordion-closed",
+    "note": "El título y su resumen: se decide sin abrir.",
+    "code": "<Accordion items={SECTIONS} />"
+   },
+   {
+    "id": "accordion-open",
+    "note": "El contenido aparece debajo y la flecha gira.",
+    "code": "<Accordion items={SECTIONS} defaultOpen={[\"horario\"]} />"
+   },
+   {
+    "id": "accordion-disabled",
+    "skip": "En la app una sección que no aplica no se pone."
+   }
+  ]
+ },
  "alert": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "El icono a la izquierda y el texto a su lado; la acción va debajo del texto.",
+    "parts": [
+     {
+      "mark": "El icono del tono: siempre va, y dice el tono sin depender del color.",
+      "at": "css:[role=alert] svg"
+     },
+     {
+      "mark": "title: qué pasó, en una frase.",
+      "at": "No se pudo cobrar"
+     },
+     {
+      "mark": "El texto: el porqué o el siguiente paso.",
+      "at": "Revisa la conexión del datáfono."
+     },
+     {
+      "mark": "action, opcional: un solo botón pequeño, debajo del texto.",
+      "at": "Intentar de nuevo ^1"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "default",
@@ -6833,7 +10686,165 @@
    }
   ]
  },
+ "alert-dialog": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "skip": "Es la alerta del sistema: solo se pinta en el teléfono."
+   }
+  ],
+  "tipos": [
+   {
+    "id": "destructive",
+    "skip": "Es la alerta del sistema: solo se ve en el teléfono."
+   },
+   {
+    "id": "confirm",
+    "skip": "Es la alerta del sistema: solo se ve en el teléfono."
+   },
+   {
+    "id": "media",
+    "skip": "La alerta del sistema no lleva icono."
+   },
+   {
+    "id": "sm",
+    "skip": "La alerta del sistema tiene un solo tamaño."
+   }
+  ],
+  "casos": [
+   {
+    "id": "confirm",
+    "hug": true,
+    "note": "Abre la alerta del sistema, con el verbo en rojo. Aquí sale la del navegador.",
+    "code": "function ConfirmDelete() {\n  const ask = async () => {\n    const isSure = await confirm({\n      title: \"¿Eliminar el servicio?\",\n      message: \"Las citas que ya lo tienen no cambian.\",\n      confirmLabel: \"Eliminar\",\n      destructive: true,\n    });\n    if (isSure) toast.success(\"Servicio eliminado\");\n  };\n  return <Button variant=\"destructive\" onPress={ask}>Eliminar servicio</Button>;\n}"
+   },
+   {
+    "id": "media-sm",
+    "skip": "La alerta del sistema no lleva icono ni cambia de tamaño."
+   },
+   {
+    "id": "async",
+    "hug": true,
+    "label": "Confirmar y esperar",
+    "note": "La alerta se cierra al confirmar; la espera se ve en el botón.",
+    "code": "function ConfirmThenWait() {\n  const [isSending, setIsSending] = React.useState(false);\n  const send = async () => {\n    if (!(await confirm({ title: \"¿Enviar a 42 clientes?\", message: \"Les llega un SMS ahora.\", confirmLabel: \"Enviar\" }))) return;\n    setIsSending(true);\n    setTimeout(() => setIsSending(false), 1500);\n  };\n  return <Button loading={isSending} loadingLabel=\"Enviando…\" onPress={send}>Enviar campaña</Button>;\n}"
+   }
+  ]
+ },
+ "avatar": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "hug": true,
+    "lead": "Un círculo con la foto o, si no hay, las iniciales. No lleva punto: el estado se dice con texto al lado.",
+    "parts": [
+     {
+      "mark": "src: la foto, recortada en círculo.",
+      "at": "Mateo Ruiz"
+     },
+     {
+      "mark": "Las iniciales: salen si no hay foto o si falla al cargar.",
+      "at": "Daniela Osorio"
+     }
+    ]
+   }
+  ],
+  "tamanos": [
+   {
+    "id": "sm",
+    "hug": true,
+    "note": "28 de diámetro. Listas densas"
+   },
+   {
+    "id": "default",
+    "hug": true,
+    "label": "md",
+    "note": "40, el de serie. Filas y tarjetas"
+   },
+   {
+    "id": "lg",
+    "hug": true,
+    "note": "56. Fichas y selección"
+   },
+   {
+    "id": "xl",
+    "hug": true,
+    "label": "xl",
+    "note": "80. La portada de una ficha"
+   }
+  ],
+  "tipos": [
+   {
+    "id": "photo",
+    "skip": "La app admite foto con src, pero esta muestra no carga imágenes de la red."
+   },
+   {
+    "id": "initials",
+    "hug": true,
+    "code": "<Avatar name=\"Julián Mora\" />"
+   },
+   {
+    "id": "badge",
+    "skip": "En la app el avatar no lleva punto: el estado se dice con texto al lado."
+   },
+   {
+    "id": "group",
+    "skip": "En la app no hay grupo de avatares: las personas van en una lista."
+   }
+  ],
+  "casos": [
+   {
+    "id": "fallback",
+    "hug": true,
+    "note": "Sin foto, o si falla al cargar, salen las iniciales. El nombre siempre llega al lector.",
+    "code": "<View className=\"flex-row items-end gap-3\">\n  <Avatar size=\"sm\" name=\"Mateo Ruiz\" src={null} />\n  <Avatar name=\"Daniela Osorio\" src={null} />\n  <Avatar size=\"lg\" name=\"Hernán Moreno\" src={null} />\n</View>"
+   },
+   {
+    "id": "badge",
+    "skip": "En la app el avatar no lleva punto: el estado se dice con texto al lado."
+   },
+   {
+    "id": "group",
+    "skip": "En la app no hay grupo de avatares: las personas van en una lista."
+   }
+  ],
+  "estados": [
+   {
+    "id": "photo",
+    "skip": "La app admite foto con src, pero esta muestra no carga imágenes de la red."
+   },
+   {
+    "id": "initials",
+    "hug": true,
+    "code": "<Avatar size=\"lg\" name=\"Julián Mora\" />"
+   },
+   {
+    "id": "online",
+    "skip": "En la app el avatar no lleva punto: el estado se dice con texto al lado."
+   }
+  ]
+ },
  "badge": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "hug": true,
+    "parts": [
+     {
+      "mark": "El contenedor: una píldora con el fondo del tono (variant). No se toca.",
+      "at": "Llega tarde ^1"
+     },
+     {
+      "mark": "El icono, opcional: va a 14 y repite el sentido, nunca lo sustituye.",
+      "at": "css:[data-testid=etiqueta] svg"
+     },
+     {
+      "mark": "La palabra: una o dos.",
+      "at": "Llega tarde"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "positive",
@@ -6894,7 +10905,103 @@
    }
   ]
  },
+ "border-beam": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Una capa encima de la tarjeta: un trazo de luz que recorre su borde.",
+    "parts": [
+     {
+      "mark": "El contenedor: su radio se pasa a mano en radius, porque el haz no lo puede leer.",
+      "at": "css:[data-testid=contenedor]"
+     },
+     {
+      "mark": "El haz: un tramo de colorFrom a colorTo que da una vuelta cada duration segundos.",
+      "at": "css:[data-testid=haz]"
+     },
+     {
+      "mark": "El grosor (borderWidth): 1,5 de serie. No recibe toques.",
+      "at": "css:[data-testid=grosor]"
+     }
+    ]
+   }
+  ],
+  "tamanos": [
+   {
+    "id": "border-beam-w-1",
+    "label": "1"
+   },
+   {
+    "id": "border-beam-w-1.5",
+    "label": "1,5",
+    "note": "El de serie"
+   },
+   {
+    "id": "border-beam-w-3",
+    "label": "3"
+   }
+  ],
+  "tipos": [
+   {
+    "id": "border-beam-brand",
+    "note": "El uso normal: sin colores propios, usa los de la marca en claro y en oscuro.",
+    "code": "<View className=\"gap-1 rounded-2xl bg-card p-card\">\n  <Text weight=\"semibold\">Plan Barbería</Text>\n  <Text variant=\"muted\">Agenda, caja y reservas en línea.</Text>\n  <BorderBeam radius={16} />\n</View>"
+   },
+   {
+    "id": "border-beam-default",
+    "skip": "En la app el haz por defecto ya lleva los colores de la marca."
+   },
+   {
+    "id": "border-beam-slow",
+    "code": "<View className=\"gap-1 rounded-2xl bg-card p-card\">\n  <Text weight=\"semibold\">Meta de diciembre</Text>\n  <Text variant=\"muted\">Vas en US$ 8.200 de 10.000.</Text>\n  <BorderBeam radius={16} duration={20} />\n</View>"
+   },
+   {
+    "id": "border-beam-double",
+    "code": "<View className=\"gap-1 rounded-2xl bg-card p-card\">\n  <Text weight=\"semibold\">Reservas en línea</Text>\n  <Text variant=\"muted\">Ya están en tu plan.</Text>\n  <BorderBeam radius={16} duration={12} />\n  <BorderBeam radius={16} duration={12} delay={6} />\n</View>"
+   }
+  ],
+  "casos": [
+   {
+    "id": "brand",
+    "note": "Los colores salen del tema. El radio se pasa a mano: es el de la tarjeta.",
+    "code": "<View className=\"gap-1 rounded-2xl bg-card p-card\">\n  <Text weight=\"semibold\">Clipper</Text>\n  <Text variant=\"muted\">Pregunta por tus citas o pide una idea para llenar el martes.</Text>\n  <BorderBeam radius={16} />\n</View>"
+   },
+   {
+    "id": "double",
+    "code": "<View className=\"gap-1 rounded-2xl bg-card p-card\">\n  <Text weight=\"semibold\">Plan Barbería</Text>\n  <Text variant=\"muted\">Un mes gratis si empiezas en diciembre.</Text>\n  <BorderBeam radius={16} duration={12} />\n  <BorderBeam radius={16} duration={12} delay={6} />\n</View>"
+   },
+   {
+    "id": "toggle",
+    "note": "Se pone y se quita sin mover nada alrededor.",
+    "code": "function ToggledBeam() {\n  const [isActive, setIsActive] = React.useState(true);\n  return (\n    <View className=\"gap-3 rounded-2xl bg-card p-card\">\n      <Text weight=\"semibold\">Plan Barbería</Text>\n      <Text variant=\"muted\">Agenda, caja y reservas en línea.</Text>\n      <Button size=\"sm\" variant=\"outline\" onPress={() => setIsActive(!isActive)}>{isActive ? \"Quitar el haz\" : \"Destacar el plan\"}</Button>\n      {isActive ? <BorderBeam radius={16} /> : null}\n    </View>\n  );\n}"
+   }
+  ]
+ },
  "card": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Una superficie con borde y margen. En la app no trae franjas: pones dentro lo que haga falta.",
+    "parts": [
+     {
+      "mark": "El título: lo que se lee primero; una cifra o un hecho.",
+      "at": "Caja sin cerrar"
+     },
+     {
+      "mark": "El contexto, en texto secundario.",
+      "at": "Ayer, sucursal Centro"
+     },
+     {
+      "mark": "El cuerpo, con el mismo margen lateral.",
+      "at": "Quedan US$ 120 por cuadrar."
+     },
+     {
+      "mark": "La acción, opcional: abajo y a lo ancho.",
+      "at": "css:[data-testid=accion]"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "metric",
@@ -6944,180 +11051,27 @@
    }
   ]
  },
- "accordion": {
-  "tipos": [
-   {
-    "id": "single",
-    "code": "<Accordion items={FAQ} defaultOpen={[\"cancelar\"]} />"
-   },
-   {
-    "id": "multiple",
-    "code": "<Accordion type=\"multiple\" items={SECTIONS} defaultOpen={[\"horario\", \"avisos\"]} />"
-   }
-  ],
-  "casos": [
-   {
-    "id": "single",
-    "note": "Es lo normal en el teléfono, que tiene poco alto. Tocar la abierta la cierra.",
-    "code": "<Accordion items={FAQ} defaultOpen={[\"pago\"]} />"
-   },
-   {
-    "id": "multiple",
-    "note": "Cada sección se abre y se cierra sola.",
-    "code": "<Accordion type=\"multiple\" items={SECTIONS} defaultOpen={[\"horario\", \"pagos\"]} />"
-   },
-   {
-    "id": "controlled",
-    "note": "El estado vive fuera, en cada Collapsible: sirve para «Abrir todo».",
-    "code": "function ControlledSections() {\n  const [open, setOpen] = React.useState<readonly string[]>([\"horario\"]);\n  return (\n    <View className=\"gap-stack\">\n      <View className=\"flex-row gap-2\">\n        <Button size=\"sm\" variant=\"outline\" onPress={() => setOpen(SECTIONS.map((section) => section.id))}>Abrir todo</Button>\n        <Button size=\"sm\" variant=\"ghost\" onPress={() => setOpen([])}>Cerrar todo</Button>\n      </View>\n      <Card className=\"gap-0 py-0\">\n        {SECTIONS.map(({ id, title, summary, content }) => (\n          <Collapsible\n            key={id}\n            title={title}\n            summary={summary}\n            open={open.includes(id)}\n            onOpenChange={(isOpen) => setOpen(isOpen ? [...open, id] : open.filter((other) => other !== id))}\n          >\n            {content}\n          </Collapsible>\n        ))}\n      </Card>\n    </View>\n  );\n}"
-   }
-  ],
-  "estados": [
-   {
-    "id": "accordion-closed",
-    "note": "El título y su resumen: se decide sin abrir.",
-    "code": "<Accordion items={SECTIONS} />"
-   },
-   {
-    "id": "accordion-open",
-    "note": "El contenido aparece debajo y la flecha gira.",
-    "code": "<Accordion items={SECTIONS} defaultOpen={[\"horario\"]} />"
-   },
-   {
-    "id": "accordion-disabled",
-    "skip": "En la app una sección que no aplica no se pone."
-   }
-  ]
- },
- "alert-dialog": {
-  "tipos": [
-   {
-    "id": "destructive",
-    "skip": "Es la alerta del sistema: solo se ve en el teléfono."
-   },
-   {
-    "id": "confirm",
-    "skip": "Es la alerta del sistema: solo se ve en el teléfono."
-   },
-   {
-    "id": "media",
-    "skip": "La alerta del sistema no lleva icono."
-   },
-   {
-    "id": "sm",
-    "skip": "La alerta del sistema tiene un solo tamaño."
-   }
-  ],
-  "casos": [
-   {
-    "id": "confirm",
-    "hug": true,
-    "note": "Abre la alerta del sistema, con el verbo en rojo. Aquí sale la del navegador.",
-    "code": "function ConfirmDelete() {\n  const ask = async () => {\n    const isSure = await confirm({\n      title: \"¿Eliminar el servicio?\",\n      message: \"Las citas que ya lo tienen no cambian.\",\n      confirmLabel: \"Eliminar\",\n      destructive: true,\n    });\n    if (isSure) toast.success(\"Servicio eliminado\");\n  };\n  return <Button variant=\"destructive\" onPress={ask}>Eliminar servicio</Button>;\n}"
-   },
-   {
-    "id": "media-sm",
-    "skip": "La alerta del sistema no lleva icono ni cambia de tamaño."
-   },
-   {
-    "id": "async",
-    "hug": true,
-    "label": "Confirmar y esperar",
-    "note": "La alerta se cierra al confirmar; la espera se ve en el botón.",
-    "code": "function ConfirmThenWait() {\n  const [isSending, setIsSending] = React.useState(false);\n  const send = async () => {\n    if (!(await confirm({ title: \"¿Enviar a 42 clientes?\", message: \"Les llega un SMS ahora.\", confirmLabel: \"Enviar\" }))) return;\n    setIsSending(true);\n    setTimeout(() => setIsSending(false), 1500);\n  };\n  return <Button loading={isSending} loadingLabel=\"Enviando…\" onPress={send}>Enviar campaña</Button>;\n}"
-   }
-  ]
- },
- "avatar": {
-  "tipos": [
-   {
-    "id": "photo",
-    "skip": "La app admite foto con src, pero esta muestra no carga imágenes de la red."
-   },
-   {
-    "id": "initials",
-    "hug": true,
-    "code": "<Avatar name=\"Julián Mora\" />"
-   },
-   {
-    "id": "badge",
-    "skip": "En la app el avatar no lleva punto: el estado se dice con texto al lado."
-   },
-   {
-    "id": "group",
-    "skip": "En la app no hay grupo de avatares: las personas van en una lista."
-   }
-  ],
-  "casos": [
-   {
-    "id": "fallback",
-    "hug": true,
-    "note": "Sin foto, o si falla al cargar, salen las iniciales. El nombre siempre llega al lector.",
-    "code": "<View className=\"flex-row items-end gap-3\">\n  <Avatar size=\"sm\" name=\"Mateo Ruiz\" src={null} />\n  <Avatar name=\"Daniela Osorio\" src={null} />\n  <Avatar size=\"lg\" name=\"Hernán Moreno\" src={null} />\n</View>"
-   },
-   {
-    "id": "badge",
-    "skip": "En la app el avatar no lleva punto: el estado se dice con texto al lado."
-   },
-   {
-    "id": "group",
-    "skip": "En la app no hay grupo de avatares: las personas van en una lista."
-   }
-  ],
-  "estados": [
-   {
-    "id": "photo",
-    "skip": "La app admite foto con src, pero esta muestra no carga imágenes de la red."
-   },
-   {
-    "id": "initials",
-    "hug": true,
-    "code": "<Avatar size=\"lg\" name=\"Julián Mora\" />"
-   },
-   {
-    "id": "online",
-    "skip": "En la app el avatar no lleva punto: el estado se dice con texto al lado."
-   }
-  ]
- },
- "border-beam": {
-  "tipos": [
-   {
-    "id": "border-beam-brand",
-    "note": "El uso normal: sin colores propios, usa los de la marca en claro y en oscuro.",
-    "code": "<View className=\"gap-1 rounded-2xl bg-card p-card\">\n  <Text weight=\"semibold\">Plan Barbería</Text>\n  <Text variant=\"muted\">Agenda, caja y reservas en línea.</Text>\n  <BorderBeam radius={16} />\n</View>"
-   },
-   {
-    "id": "border-beam-default",
-    "skip": "En la app el haz por defecto ya lleva los colores de la marca."
-   },
-   {
-    "id": "border-beam-slow",
-    "code": "<View className=\"gap-1 rounded-2xl bg-card p-card\">\n  <Text weight=\"semibold\">Meta de diciembre</Text>\n  <Text variant=\"muted\">Vas en US$ 8.200 de 10.000.</Text>\n  <BorderBeam radius={16} duration={20} />\n</View>"
-   },
-   {
-    "id": "border-beam-double",
-    "code": "<View className=\"gap-1 rounded-2xl bg-card p-card\">\n  <Text weight=\"semibold\">Reservas en línea</Text>\n  <Text variant=\"muted\">Ya están en tu plan.</Text>\n  <BorderBeam radius={16} duration={12} />\n  <BorderBeam radius={16} duration={12} delay={6} />\n</View>"
-   }
-  ],
-  "casos": [
-   {
-    "id": "brand",
-    "note": "Los colores salen del tema. El radio se pasa a mano: es el de la tarjeta.",
-    "code": "<View className=\"gap-1 rounded-2xl bg-card p-card\">\n  <Text weight=\"semibold\">Clipper</Text>\n  <Text variant=\"muted\">Pregunta por tus citas o pide una idea para llenar el martes.</Text>\n  <BorderBeam radius={16} />\n</View>"
-   },
-   {
-    "id": "double",
-    "code": "<View className=\"gap-1 rounded-2xl bg-card p-card\">\n  <Text weight=\"semibold\">Plan Barbería</Text>\n  <Text variant=\"muted\">Un mes gratis si empiezas en diciembre.</Text>\n  <BorderBeam radius={16} duration={12} />\n  <BorderBeam radius={16} duration={12} delay={6} />\n</View>"
-   },
-   {
-    "id": "toggle",
-    "note": "Se pone y se quita sin mover nada alrededor.",
-    "code": "function ToggledBeam() {\n  const [isActive, setIsActive] = React.useState(true);\n  return (\n    <View className=\"gap-3 rounded-2xl bg-card p-card\">\n      <Text weight=\"semibold\">Plan Barbería</Text>\n      <Text variant=\"muted\">Agenda, caja y reservas en línea.</Text>\n      <Button size=\"sm\" variant=\"outline\" onPress={() => setIsActive(!isActive)}>{isActive ? \"Quitar el haz\" : \"Destacar el plan\"}</Button>\n      {isActive ? <BorderBeam radius={16} /> : null}\n    </View>\n  );\n}"
-   }
-  ]
- },
  "carousel": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Una ventana que pasa de página en página con el dedo y sus puntos debajo. No lleva flechas.",
+    "parts": [
+     {
+      "mark": "La ventana: recorta las páginas y se desliza con el dedo.",
+      "at": "css:[data-testid=carousel]"
+     },
+     {
+      "mark": "La página: una por vez; dentro va lo que tú pongas.",
+      "at": "css:[data-testid=pagina]"
+     },
+     {
+      "mark": "Los puntos: dicen en cuál vas. Tocar a un lado pasa una; con más de diez sale «2 de 14».",
+      "at": "Trabajo 1 de 4"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "single",
@@ -7151,6 +11105,34 @@
   ]
  },
  "checkbox": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Un cuadro de 24 que se marca, con su etiqueta. Se toca la fila entera.",
+    "parts": [
+     {
+      "mark": "El cuadro: el lector dice si está marcado, sin marcar o parcial.",
+      "at": "css:[role=checkbox] > div"
+     },
+     {
+      "mark": "La marca: un visto o, en parcial, un guion; nunca un visto para «algunos».",
+      "at": "css:[role=checkbox] svg"
+     },
+     {
+      "mark": "label: el nombre de lo que se marca.",
+      "at": "Cliente frecuente"
+     },
+     {
+      "mark": "La descripción (opcional), debajo de la etiqueta.",
+      "at": "Suma visitas para su membresía."
+     },
+     {
+      "mark": "La fila: 44 de alto como mínimo, y tocar en cualquier punto marca.",
+      "at": "css:[role=checkbox]"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "single",
@@ -7199,6 +11181,38 @@
   ]
  },
  "dropdown-menu": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Un botón «⋯» que sube una hoja con las opciones. En iPhone es el menú del sistema, pegado al botón.",
+    "parts": [
+     {
+      "mark": "El «⋯»: abre el menú; accessibilityLabel dice de qué es.",
+      "at": "Acciones de la cita"
+     },
+     {
+      "mark": "title: de qué es el menú. En iPhone no sale.",
+      "at": "Cita de Andrés"
+     },
+     {
+      "mark": "La opción: una fila de 48 que se toca entera.",
+      "at": "Reagendar ^1"
+     },
+     {
+      "mark": "Con children, los puntos suspensivos: abre una segunda hoja con sus opciones.",
+      "at": "Avisar… ^1"
+     },
+     {
+      "mark": "destructive: en rojo y la última.",
+      "at": "Cancelar la cita ^1"
+     },
+     {
+      "mark": "«Cancelar»: cierra la hoja sin hacer nada.",
+      "at": "Cancelar ^1"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "actions",
@@ -7251,6 +11265,29 @@
   ]
  },
  "input": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "parts": [
+     {
+      "mark": "label, en Field: el nombre del campo, siempre a la vista. Tocarlo lleva al campo.",
+      "at": "Celular"
+     },
+     {
+      "mark": "El campo: 44 de alto en iPhone y 48 en Android. El borde cambia con el foco y con el error.",
+      "at": "css:input ^1"
+     },
+     {
+      "mark": "El texto de ejemplo: muestra el formato, nunca la etiqueta.",
+      "at": "300 123 4567"
+     },
+     {
+      "mark": "La ayuda o el error, debajo: el lector lo dice después del nombre.",
+      "at": "Ahí llega el recordatorio."
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "text",
@@ -7314,6 +11351,26 @@
   ]
  },
  "label": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "La pone Field: nombra el control y, al tocarla, lleva a él.",
+    "parts": [
+     {
+      "mark": "El texto: nombra el dato, corto y sin dos puntos.",
+      "at": "Celular *"
+     },
+     {
+      "mark": "El asterisco de obligatorio: el lector dice «obligatorio» en su lugar.",
+      "at": "*"
+     },
+     {
+      "mark": "El control: dentro de Field toma el nombre solo, sin enlazarlo a mano.",
+      "at": "css:input ^1"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "field",
@@ -7379,6 +11436,41 @@
   ]
  },
  "moving-border-beam": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Un borde con los colores de Clipper. Con active, una luz lo recorre mientras la IA trabaja.",
+    "parts": [
+     {
+      "mark": "El contenedor: su radio se pasa a mano en radius.",
+      "at": "css:[data-testid=contenedor]"
+     },
+     {
+      "mark": "El haz: un trazo que ocupa el 30 % del borde. Sin active, el borde se queda quieto.",
+      "at": "css:[data-testid=haz]"
+     },
+     {
+      "mark": "El ritmo: duration, en milisegundos por vuelta. De serie, 6000.",
+      "at": "Resumiendo tu día…"
+     }
+    ]
+   }
+  ],
+  "tamanos": [
+   {
+    "id": "moving-border-beam-rest",
+    "label": "Reposo · quieto",
+    "note": "Sin active no corre: es solo un borde"
+   },
+   {
+    "id": "moving-border-beam-normal",
+    "label": "Normal · 6 s",
+    "note": "El de serie, con active"
+   },
+   {
+    "id": "moving-border-beam-working"
+   }
+  ],
   "tipos": [
    {
     "id": "moving-border-beam-line",
@@ -7430,6 +11522,31 @@
   ]
  },
  "popover": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "full": true,
+    "lead": "En el teléfono no hay globo: el botón sube una hoja con su título y una decisión.",
+    "parts": [
+     {
+      "mark": "El título: qué se ajusta, en la cabecera de la hoja.",
+      "at": "Duración"
+     },
+     {
+      "mark": "La descripción: una frase corta, si hace falta.",
+      "at": "Cuánto ocupa en la agenda."
+     },
+     {
+      "mark": "El cuerpo: una decisión, dos como mucho.",
+      "at": "css:[data-testid=cuerpo]"
+     },
+     {
+      "mark": "La acción, al pie. También se cierra al deslizar la hoja hacia abajo.",
+      "at": "Guardar ^1"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "header",
@@ -7471,6 +11588,29 @@
   ]
  },
  "progress": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Un carril y un indicador que lo llena; la cifra vive fuera, en el texto.",
+    "parts": [
+     {
+      "mark": "El carril: gris, 8 de alto y redondo.",
+      "at": "css:[role=progressbar]"
+     },
+     {
+      "mark": "El indicador: ocupa lo que diga value, siempre en el color de la marca.",
+      "at": "css:[role=progressbar] > div"
+     },
+     {
+      "mark": "La cifra y lo que se mide, escritos encima: la barra sola no dice cuánto.",
+      "at": [
+       "SMS del mes",
+       "184 de 250"
+      ]
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "progress-primary",
@@ -7526,6 +11666,30 @@
   ]
  },
  "radio-group": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Un grupo con nombre y, dentro, una fila por opción. Siempre en vertical.",
+    "parts": [
+     {
+      "mark": "RadioGroup: aria-label es el nombre que dice el lector.",
+      "at": "css:[role=radiogroup]"
+     },
+     {
+      "mark": "El círculo: elegido se rellena con el primario y lleva el punto.",
+      "at": "css:[role=radio] > div"
+     },
+     {
+      "mark": "label: el nombre de la opción.",
+      "at": "Correo"
+     },
+     {
+      "mark": "La fila: 44 de alto como mínimo, y se toca entera.",
+      "at": "No avisar ^2"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "list",
@@ -7583,6 +11747,44 @@
   ]
  },
  "select": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Cerrado es un campo con el valor; abierto, una hoja con las opciones. En iPhone es el menú del sistema.",
+    "parts": [
+     {
+      "mark": "label, en Field (o aria-label): el nombre de lo que se elige y el título de la hoja.",
+      "at": "Barbero"
+     },
+     {
+      "mark": "El valor: la opción elegida o el texto que invita a elegir.",
+      "at": "Mateo Ruiz"
+     },
+     {
+      "mark": "La flecha: dice que abre una lista. No gira.",
+      "at": "css:[role=combobox] svg"
+     },
+     {
+      "mark": "La hoja: hasta siete opciones de solo texto. Con más, se abre una pantalla.",
+      "at": "Daniela Osorio ^2"
+     },
+     {
+      "mark": "La elegida: lleva el visto junto al nombre.",
+      "at": "Mateo Ruiz ✓ ^1"
+     }
+    ]
+   }
+  ],
+  "tamanos": [
+   {
+    "id": "sm",
+    "skip": "En la app el campo tiene un solo tamaño, el que pide el dedo."
+   },
+   {
+    "id": "default",
+    "note": "44 de alto en iPhone y 48 en Android"
+   }
+  ],
   "tipos": [
    {
     "id": "simple",
@@ -7641,6 +11843,22 @@
   ]
  },
  "separator": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Una sola pieza: una línea de 1 del color del borde, que cambia de eje con vertical.",
+    "parts": [
+     {
+      "mark": "Horizontal (por defecto): todo el ancho; separa bloques.",
+      "at": "css:[role=separator]"
+     },
+     {
+      "mark": "vertical: toma el alto de la fila; separa piezas de una misma línea.",
+      "at": "css:[data-testid=fila] [role=separator]"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "horizontal",
@@ -7666,6 +11884,26 @@
   ]
  },
  "skeleton": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Bloques sueltos que laten despacio; juntos dibujan la fila que va a llegar.",
+    "parts": [
+     {
+      "mark": "El avatar: circle, del tamaño de la foto real.",
+      "at": "css:[data-testid=foto]"
+     },
+     {
+      "mark": "La línea principal: la altura del texto que vendrá, no más ancha que él.",
+      "at": "css:[data-testid=nombre]"
+     },
+     {
+      "mark": "La secundaria, más corta: así el ojo lee «nombre y detalle» antes de que lleguen.",
+      "at": "css:[data-testid=detalle]"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "skeleton-list",
@@ -7741,6 +11979,41 @@
   ]
  },
  "switch": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "El interruptor del teléfono con el color de la marca; la etiqueta nombra el ajuste.",
+    "parts": [
+     {
+      "mark": "La pista: del color de la marca encendida, gris apagada.",
+      "at": "css:div:has(> [role=switch]) > div"
+     },
+     {
+      "mark": "El tirador: se desliza solo, con el movimiento del sistema.",
+      "at": "css:div:has(> [role=switch]) > div:nth-of-type(2)"
+     },
+     {
+      "mark": "label: el nombre de lo que se enciende, no «Sí/No». Tocarlo también lo cambia.",
+      "at": "Agenda en línea"
+     },
+     {
+      "mark": "La descripción (opcional), debajo de la etiqueta.",
+      "at": "Tus clientes reservan sin llamarte."
+     }
+    ]
+   }
+  ],
+  "tamanos": [
+   {
+    "id": "sm",
+    "skip": "En la app el interruptor es el del sistema y tiene un solo tamaño."
+   },
+   {
+    "id": "default",
+    "hug": true,
+    "note": "Lo que mide lo pone el teléfono"
+   }
+  ],
   "tipos": [
    {
     "id": "inline",
@@ -7792,6 +12065,26 @@
   ]
  },
  "tabs": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Hasta cinco pestañas que quepan son un control segmentado. Si no, una tira que se desliza.",
+    "parts": [
+     {
+      "mark": "El carril: agrupa las pestañas; el lector dice su nombre.",
+      "at": "css:[role=tablist]"
+     },
+     {
+      "mark": "La pestaña activa: resaltada sobre el carril.",
+      "at": "css:[role=tab][aria-selected=true]"
+     },
+     {
+      "mark": "El contenido: lo pinta tu pantalla según la pestaña activa.",
+      "at": "css:[data-testid=contenido]"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "view",
@@ -7838,6 +12131,30 @@
   ]
  },
  "textarea": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Como el Input, pero alto: empieza en tres líneas y crece con el texto hasta ocho.",
+    "parts": [
+     {
+      "mark": "label, en Field: el nombre del campo.",
+      "at": "Mensaje"
+     },
+     {
+      "mark": "El área: minRows dice cuánto se espera; pasado maxRows, se desplaza por dentro.",
+      "at": "css:textarea ^1"
+     },
+     {
+      "mark": "El contador: con maxLength, sale cuando quedan 20 letras.",
+      "at": "46/60"
+     },
+     {
+      "mark": "La ayuda o el error, debajo: el lector lo dice después del nombre.",
+      "at": "Llega por SMS un día antes."
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "note",
@@ -7895,6 +12212,41 @@
   ]
  },
  "barberlytics-logo": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "hug": true,
+    "parts": [
+     {
+      "mark": "La flecha (el isotipo): sola es variant=\"mark\".",
+      "at": "css:[aria-label=Barberlytics] path"
+     },
+     {
+      "mark": "«Barber»: del color del texto del tema, o del que le pases en color.",
+      "at": "css:[aria-label=Barberlytics] path:nth-of-type(3)"
+     },
+     {
+      "mark": "«lytics»: como la flecha, lleva el gradiente de marca, el de IA o una tinta (gradient).",
+      "at": "css:[aria-label=Barberlytics] path:nth-of-type(2)"
+     }
+    ]
+   }
+  ],
+  "tamanos": [
+   {
+    "id": "barberlytics-logo-mark-16",
+    "hug": true
+   },
+   {
+    "id": "barberlytics-logo-word-20",
+    "hug": true
+   },
+   {
+    "id": "barberlytics-logo-word-32",
+    "hug": true,
+    "note": "El de serie"
+   }
+  ],
   "tipos": [
    {
     "id": "barberlytics-logo-wordmark",
@@ -7941,6 +12293,30 @@
   ]
  },
  "collapsible": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Una sola pieza: una fila que se toca y lo que se muestra debajo.",
+    "parts": [
+     {
+      "mark": "La fila: title en un botón de 48 de alto como mínimo. El lector dice si está abierta.",
+      "at": "Notas del barbero ^1"
+     },
+     {
+      "mark": "La flecha: gira al abrir.",
+      "at": "css:[aria-expanded=true] svg"
+     },
+     {
+      "mark": "El contenido: aparece debajo y, al cerrar, deja de estar en la pantalla.",
+      "at": "Degradado bajo, tijera arriba."
+     },
+     {
+      "mark": "summary, opcional: dice cuánto hay dentro y solo sale cerrado.",
+      "at": "2 puestos"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "block",
@@ -7984,6 +12360,30 @@
   ]
  },
  "context-menu": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Una fila que se mantiene pulsada y una hoja con sus acciones. En iPhone es el menú del sistema.",
+    "parts": [
+     {
+      "mark": "La fila: un toque la abre; mantenerla pulsada saca sus acciones.",
+      "at": "css:[data-testid=cita]"
+     },
+     {
+      "mark": "La hoja: sube desde abajo, no donde se tocó.",
+      "at": "Reagendar ^2"
+     },
+     {
+      "mark": "title: de qué son las acciones. En iPhone no sale.",
+      "at": "Cita de Andrés"
+     },
+     {
+      "mark": "Cada acción: una fila de 48. Tiene que estar también en otro sitio a la vista.",
+      "at": "Cobrar ^1"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "actions",
@@ -8017,6 +12417,41 @@
   ]
  },
  "toggle": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "hug": true,
+    "parts": [
+     {
+      "mark": "El icono: va solo, así que aria-label dice qué hace.",
+      "at": "css:[aria-label='Fijar la cita'] svg"
+     },
+     {
+      "mark": "El estado: puesto, el fondo y el icono toman el color de la marca, y el lector lo dice.",
+      "at": "Fijar la cita"
+     },
+     {
+      "mark": "Con texto es un Chip: nombra el filtro o el ajuste, no el estado.",
+      "at": "Mis citas ^1"
+     }
+    ]
+   }
+  ],
+  "tamanos": [
+   {
+    "id": "sm",
+    "skip": "En la app el Toggle tiene un solo tamaño."
+   },
+   {
+    "id": "default",
+    "hug": true,
+    "note": "36 a la vista; responde al dedo en 44 o 48"
+   },
+   {
+    "id": "lg",
+    "skip": "En la app el Toggle tiene un solo tamaño."
+   }
+  ],
   "tipos": [
    {
     "id": "default",
@@ -8079,6 +12514,43 @@
   ]
  },
  "toggle-group": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Con single es un control segmentado; con multiple, una fila de chips.",
+    "parts": [
+     {
+      "mark": "type=\"single\": un carril con una sola elegida.",
+      "at": "css:[role=tablist]"
+     },
+     {
+      "mark": "La elegida: resaltada. Tocarla otra vez no la suelta.",
+      "at": "css:[role=tab][aria-selected=true]"
+     },
+     {
+      "mark": "type=\"multiple\": chips sueltos; si no caben, se deslizan.",
+      "at": [
+       "Lavado ^1",
+       "Cejas ^1"
+      ]
+     },
+     {
+      "mark": "El chip puesto: se rellena con el primario y se quita con otro toque.",
+      "at": "Lavado ^1"
+     }
+    ]
+   }
+  ],
+  "tamanos": [
+   {
+    "id": "sm",
+    "skip": "En la app el grupo tiene un solo tamaño."
+   },
+   {
+    "id": "default",
+    "note": "Formularios y encima de una lista"
+   }
+  ],
   "tipos": [
    {
     "id": "single",
@@ -8146,6 +12618,48 @@
   ]
  },
  "icon-tile": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "hug": true,
+    "parts": [
+     {
+      "mark": "La baldosa: el tono al 10 % y el radio que sigue al tamaño.",
+      "at": "css:[data-testid=icono]"
+     },
+     {
+      "mark": "El glifo en el color pleno; su tamaño lo fija la baldosa.",
+      "at": "css:[data-testid=icono] svg"
+     },
+     {
+      "mark": "Con src: la foto cubre la baldosa; si falla, vuelve el icono.",
+      "at": "css:[data-testid=foto]"
+     }
+    ]
+   }
+  ],
+  "tamanos": [
+   {
+    "id": "sm",
+    "hug": true,
+    "label": "sm"
+   },
+   {
+    "id": "md",
+    "hug": true,
+    "label": "md"
+   },
+   {
+    "id": "lg",
+    "hug": true,
+    "label": "lg"
+   },
+   {
+    "id": "xl",
+    "hug": true,
+    "label": "xl"
+   }
+  ],
   "tipos": [
    {
     "id": "primary",
@@ -8201,6 +12715,26 @@
   ]
  },
  "tag": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "hug": true,
+    "parts": [
+     {
+      "mark": "El tono: fondo al 10 % y un borde suave del mismo color. El neutro va sin borde.",
+      "at": "Cliente fiel ^1"
+     },
+     {
+      "mark": "label: dos o tres palabras.",
+      "at": "Viene con su hijo"
+     },
+     {
+      "mark": "La equis (onRemove): se ve de 20 y responde en 44. El lector oye «Quitar…» y el nombre.",
+      "at": "Quitar Viene con su hijo"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "neutral",
@@ -8263,6 +12797,30 @@
   ]
  },
  "section-header": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Texto a la izquierda y una acción corta a la derecha, alineados por abajo. Sin raya: la lista que sigue marca el corte.",
+    "parts": [
+     {
+      "mark": "eyebrow: el tema, en pequeño.",
+      "at": "Hoy"
+     },
+     {
+      "mark": "title: qué sección es. El lector lo oye como encabezado.",
+      "at": "Próximas citas"
+     },
+     {
+      "mark": "description: qué hay debajo.",
+      "at": "Las tres que siguen."
+     },
+     {
+      "mark": "action: una sola y corta, no una fila de botones.",
+      "at": "Ver todo"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "plain",
@@ -8304,6 +12862,34 @@
   ]
  },
  "page-header": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "full": true,
+    "lead": "El título y las acciones van en la cabecera del sistema; lo demás, debajo. No hay migas: de dónde vienes lo dice «Atrás».",
+    "parts": [
+     {
+      "mark": "title: solo texto, en la cabecera del sistema. En iOS va grande y se encoge al bajar.",
+      "at": "Corte y barba"
+     },
+     {
+      "mark": "La acción principal a la vista y el resto en el «⋯».",
+      "at": [
+       "Publicar",
+       "Más acciones"
+      ]
+     },
+     {
+      "mark": "description: una frase bajo la cabecera. Si no cabe, sigue en otra línea.",
+      "at": "45 min · US$ 25. Lo hacen Daniela y Andrés."
+     },
+     {
+      "mark": "meta: datos cortos y el estado, que no cabe en el título.",
+      "at": "Borrador ^2"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "title",
@@ -8351,6 +12937,30 @@
   ]
  },
  "action-tile": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Una tarjeta que se toca entera: lo que la identifica, qué hace y hacia dónde lleva.",
+    "parts": [
+     {
+      "mark": "leading: un IconTile que dice de qué va.",
+      "at": "css:[data-testid=baldosa]"
+     },
+     {
+      "mark": "title: el verbo y la cosa.",
+      "at": "Enviar recibo"
+     },
+     {
+      "mark": "description: una pista corta, en tono apagado.",
+      "at": "Por correo o mensaje"
+     },
+     {
+      "mark": "La flecha: por defecto, solo en row. En stacked no va.",
+      "at": "css:[role=button] > svg"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "default",
@@ -8395,6 +13005,58 @@
   ]
  },
  "thema-icon": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "hug": true,
+    "parts": [
+     {
+      "mark": "El nombre semántico del registro (iconRegistry.ts), el mismo que en la web. Hoy, Hugeicons.",
+      "at": "css:[data-testid=nombre]"
+     },
+     {
+      "mark": "La talla: xs 14, sm 16, md 24, lg 32 y xl 40.",
+      "at": "css:[data-testid=tallas]"
+     },
+     {
+      "mark": "El tono: un token del sistema que sigue al tema y al modo.",
+      "at": "css:[data-testid=tonos]"
+     }
+    ]
+   }
+  ],
+  "tamanos": [
+   {
+    "id": "xs",
+    "hug": true,
+    "label": "xs",
+    "note": "14 · dentro de un texto pequeño"
+   },
+   {
+    "id": "sm",
+    "hug": true,
+    "label": "sm",
+    "note": "16 · botones y filas"
+   },
+   {
+    "id": "md",
+    "hug": true,
+    "label": "md",
+    "note": "24 · por defecto"
+   },
+   {
+    "id": "lg",
+    "hug": true,
+    "label": "lg",
+    "note": "32 · dentro de un botón grande"
+   },
+   {
+    "id": "xl",
+    "hug": true,
+    "label": "xl",
+    "note": "40 · vacíos pequeños"
+   }
+  ],
   "tipos": [
    {
     "id": "decorative",
@@ -8434,6 +13096,44 @@
   ]
  },
  "glass-icon": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "hug": true,
+    "lead": "Una mancha de luz detrás, la pieza de vidrio delante y el glifo del registro en blanco.",
+    "parts": [
+     {
+      "mark": "La mancha de atrás: un círculo difuminado con el color del tono.",
+      "at": "css:[data-testid=vidrio] svg > circle"
+     },
+     {
+      "mark": "La de delante, con el degradado del tono, el brillo de arriba y un filo claro.",
+      "at": "css:[data-testid=vidrio] svg > path"
+     },
+     {
+      "mark": "El glifo del registro en blanco, el mismo que usa ThemaIcon.",
+      "at": "css:[data-testid=vidrio] svg > g:last-child"
+     }
+    ]
+   }
+  ],
+  "tamanos": [
+   {
+    "id": "48",
+    "hug": true,
+    "label": "48"
+   },
+   {
+    "id": "64",
+    "hug": true,
+    "label": "64"
+   },
+   {
+    "id": "96",
+    "hug": true,
+    "label": "96"
+   }
+  ],
   "tipos": [
    {
     "id": "brand",
@@ -8481,6 +13181,29 @@
   ]
  },
  "hair-burst": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "El pelo que cae por encima y el logro dicho en texto. En la app cae una vez; aquí se repite para que lo veas.",
+    "parts": [
+     {
+      "mark": "La capa del pelo: cubre a su padre y cae desde arriba, por encima del contenido. El lector la salta.",
+      "at": "css:[data-testid=hair-burst]"
+     },
+     {
+      "mark": "El logro, en texto real: la ráfaga y la vibración solo lo acompañan.",
+      "at": [
+       "Reserva confirmada",
+       "Mañana a las 10:30 en Centro."
+      ]
+     },
+     {
+      "mark": "Lo de debajo se sigue tocando: la capa deja pasar el dedo.",
+      "at": "css:[role=button]"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "rain",
@@ -8528,6 +13251,29 @@
   ]
  },
  "barber-glyph": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Un trazo muy tenue en el color del texto, colocado por el padre y recortado por su borde.",
+    "parts": [
+     {
+      "mark": "El glifo: la navaja en línea, al 6 % de opacidad por defecto. Aquí va más marcada para que la veas.",
+      "at": "css:[data-testid=navaja]"
+     },
+     {
+      "mark": "El borde del contenedor (overflow-hidden) la recorta: se lee como algo que sigue fuera.",
+      "at": "css:[data-testid=panel]"
+     },
+     {
+      "mark": "El contenido, del lado limpio. El lector salta el glifo y oye solo esto.",
+      "at": [
+       "Sin citas hoy",
+       "Cuando alguien reserve, aparece aquí."
+      ]
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "razor",
@@ -8559,6 +13305,38 @@
   ]
  },
  "logo-motion": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "En la app solo late la flecha, mientras se comprueba el código de entrada. El logotipo completo no se mueve.",
+    "parts": [
+     {
+      "mark": "La flecha, en el degradado de marca: es lo único que late. Con «Reducir movimiento», quieta y con el giro del sistema.",
+      "at": "css:[data-testid=logo-motion]"
+     },
+     {
+      "mark": "Qué se está esperando, en texto. Con label, el lector también lo dice.",
+      "at": "Comprobando tu código"
+     }
+    ]
+   }
+  ],
+  "tamanos": [
+   {
+    "id": "20",
+    "skip": "Es una medida del logotipo completo, y en la app solo se mueve la flecha."
+   },
+   {
+    "id": "34",
+    "skip": "Es una medida del logotipo completo, y en la app solo se mueve la flecha."
+   },
+   {
+    "id": "56",
+    "hug": true,
+    "label": "56",
+    "note": "Por defecto de la flecha"
+   }
+  ],
   "tipos": [
    {
     "id": "heartbeat",
@@ -8589,6 +13367,30 @@
   ]
  },
  "enter": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Cada bloque de la portada en su propio Enter, con el retardo sumando de 40 en 40. Hasta cinco bloques.",
+    "parts": [
+     {
+      "mark": "El antetítulo, sin retardo.",
+      "at": "Barbería Centro"
+     },
+     {
+      "mark": "El titular, a 40 ms. Sube 14 puntos mientras aparece.",
+      "at": "Hola de nuevo"
+     },
+     {
+      "mark": "El párrafo, a 80 ms.",
+      "at": "Entra con tu celular y mira cómo va tu día."
+     },
+     {
+      "mark": "El botón, a 120 ms. Todo queda en su sitio antes de medio segundo.",
+      "at": "css:[role=button]"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "single",
@@ -8609,6 +13411,25 @@
   ]
  },
  "grain": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Un mosaico de ruido muy tenue sobre el fondo del inicio de sesión. Pareja en toda la superficie y siempre detrás del texto.",
+    "parts": [
+     {
+      "mark": "La capa de grano: cubre a su padre, al 6 % de opacidad. Quita lo plano a la luz del halo.",
+      "at": "css:[data-testid=grain]"
+     },
+     {
+      "mark": "El contenido va después, así que queda por delante y sin textura.",
+      "at": [
+       "Hola de nuevo",
+       "Entra con tu celular y mira cómo va tu día."
+      ]
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "halo",
@@ -8634,6 +13455,28 @@
   ]
  },
  "vignette": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "parts": [
+     {
+      "mark": "Los bordes y las esquinas, que se hunden, sobre todo abajo: sombra en oscuro, velo del primario en claro.",
+      "at": "css:[data-testid=vignette]"
+     },
+     {
+      "mark": "El centro, algo por encima de la mitad, queda limpio.",
+      "at": "css:[data-testid=centro]"
+     },
+     {
+      "mark": "El contenido, por delante de la viñeta.",
+      "at": [
+       "Hola de nuevo",
+       "Entra con tu celular y mira cómo va tu día."
+      ]
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "alone",
@@ -8656,6 +13499,25 @@
   ]
  },
  "halo": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "parts": [
+     {
+      "mark": "La elipse: size, con ancho y alto. Se funde en el fondo antes de llegar a su borde.",
+      "at": "css:[data-testid=halo] > div"
+     },
+     {
+      "mark": "La fuerza: strength, la opacidad del primario en el centro. Aquí va más alta para que la veas.",
+      "at": "css:[data-testid=fuerza]"
+     },
+     {
+      "mark": "El centro: x y y, sobre el contenedor.",
+      "at": "css:[data-testid=centro]"
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "title",
@@ -8692,6 +13554,33 @@
   ]
  },
  "vapor": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Nubes de color quietas detrás, un velo que aclara el centro y el contenido limpio delante. Solo en el inicio de sesión.",
+    "parts": [
+     {
+      "mark": "Las nubes, en SVG y con los colores de la marca: cubren a su padre, no se mueven y no se tocan.",
+      "at": "css:[data-testid=vapor]"
+     },
+     {
+      "mark": "El velo (veil): aclara el centro para que se lea lo que va encima.",
+      "at": "css:[data-testid=velo]"
+     },
+     {
+      "mark": "El fundido (fade=\"bottom\"): el borde de abajo se pierde en el fondo.",
+      "at": "css:[data-testid=fundido]"
+     },
+     {
+      "mark": "El contenido, por delante y con sus colores de siempre.",
+      "at": [
+       "Hola de nuevo",
+       "Entra con tu celular y mira cómo va tu día."
+      ]
+     }
+    ]
+   }
+  ],
   "tipos": [
    {
     "id": "full",

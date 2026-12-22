@@ -22,7 +22,9 @@ import { DosChip, DosDocLayout, type DosGroup, type DosSection } from "./DosDocL
 import { PlatformDiff, PlatformImport, PlatformViewBar, PlatformViewProvider } from "../../mobile/PlatformView";
 import { PlatformCompare, type PlatformAspect } from "../../mobile/PlatformCompare";
 import { NativePiece } from "../../mobile/NativePiece";
+import { NativeAnatomy } from "../../mobile/NativeAnatomy";
 import { NativeScene } from "../../mobile/NativeScene";
+import { nativeAnatomy } from "../../mobile/nativeScenes";
 import { NativePlayground } from "../../mobile/NativePlayground";
 import { diffSectionFor, MOBILE_LOOK_CLASS, usePlatformView } from "../../mobile/platformViewState";
 import { GlowCard } from "./DosBits";
@@ -140,64 +142,19 @@ function TypesGallery() {
 
 /* ── Uso · En una fila ─────────────────────────────────────────────────────────────────── */
 
-const MOBILE_ROW_MARKS = [
-  { n: 1, text: "La principal, arriba y a lo ancho" },
-  { n: 2, text: "La secundaria, debajo y en contorno" },
-  { n: 3, text: "«⋮» con lo demás, en la cabecera de la pantalla" },
-];
-
-function RowMark({ n }: { n: number }) {
-  return (
-    <span className="absolute -top-3 left-1/2 flex size-5 -translate-x-1/2 animate-bounce items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground [animation-delay:calc(var(--d)*180ms)] motion-reduce:animate-none" style={{ "--d": n - 1 } as React.CSSProperties}>
-      {n}
-    </span>
-  );
-}
-
-/** «En una fila» en el teléfono: no hay fila; se apilan y «⋮» sube a la cabecera. */
-function StackedRow() {
-  return (
-    <div className="w-full max-w-[300px] rounded-2xl border border-border/60 bg-surface shadow-premium">
-      <div className="flex items-center justify-between border-b border-border/60 p-4">
-        <div>
-          <p className="text-sm font-semibold text-text-primary">Editar servicio</p>
-          <p className="text-xs text-text-muted">Corte clásico · 45 min</p>
-        </div>
-        <span className="relative">
-          <Button variant="ghost" size="icon" aria-label="Más acciones">
-            <ThemaIcon name="more" />
-          </Button>
-          <RowMark n={3} />
-        </span>
-      </div>
-      <div className="flex flex-col gap-3 p-4 pt-5">
-        <span className="relative">
-          <Button className="w-full">Guardar</Button>
-          <RowMark n={1} />
-        </span>
-        <span className="relative">
-          <Button variant="outline" className="w-full">Cancelar</Button>
-          <RowMark n={2} />
-        </span>
-      </div>
-    </div>
-  );
-}
-
 function RowAnatomy() {
   const { view } = usePlatformView();
-  const stacked = view === "movil";
-  const marks = stacked
-    ? MOBILE_ROW_MARKS
-    : [
-        { n: 1, text: "«⋮» con lo demás, a la izquierda del grupo" },
-        { n: 2, text: "Las secundarias, en contorno" },
-        { n: 3, text: "La principal, siempre al final" },
-      ];
+  const app = view === "movil" ? nativeAnatomy("button") : undefined;
+  // En el teléfono no hay fila: se apilan y «⋮» sube a la cabecera.
+  if (app) return <NativeAnatomy piece="button" scene={`anatomia.${app.id}`} parts={app.parts} title="Los botones de una pantalla en la app" />;
+  const marks = [
+    { n: 1, text: "«⋮» con lo demás, a la izquierda del grupo" },
+    { n: 2, text: "Las secundarias, en contorno" },
+    { n: 3, text: "La principal, siempre al final" },
+  ];
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-center">
       <Stage className="min-h-[220px]">
-        {stacked ? <StackedRow /> : (
         <div className="w-full max-w-md rounded-2xl border border-border/60 bg-surface shadow-premium">
           <div className="border-b border-border/60 p-4">
             <p className="text-sm font-semibold text-text-primary">Editar servicio</p>
@@ -220,7 +177,6 @@ function RowAnatomy() {
             ))}
           </div>
         </div>
-        )}
       </Stage>
       <ol className="space-y-3">
         {marks.map((mark) => (
@@ -269,7 +225,7 @@ function SizesRuler() {
               <span className={cn("absolute -left-9 font-mono text-[10px] text-primary transition-opacity", hover === item.size ? "opacity-100" : "opacity-0")} style={{ bottom: item.px - 6 }}>
                 {item.px}
               </span>
-              <Button size={item.size}>Reservar</Button>
+              {view === "movil" ? <AppButton scene={`tamanos.${item.size}`} title={item.size} /> : <Button size={item.size}>Reservar</Button>}
             </div>
             <div className="text-center">
               <p className="font-mono text-xs font-semibold text-text-primary">{item.size}</p>
@@ -553,7 +509,7 @@ function DiffSizes({ heights }: { heights: readonly number[] }) {
 
 function DiffRowLayout({ stacked }: { stacked: boolean }) {
   return stacked ? (
-    <StackedRow />
+    <NativeScene piece="button" scene="anatomia.pieza" title="Los botones de una pantalla en la app" />
   ) : (
     <span className="flex items-center gap-2 rounded-2xl border border-border/60 bg-surface p-3 shadow-card">
       <Button variant="ghost" size="icon" aria-label="Más acciones">

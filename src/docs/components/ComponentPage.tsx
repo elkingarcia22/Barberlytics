@@ -27,6 +27,7 @@ import { diffSectionFor, MOBILE_LOOK_CLASS, usePlatformView } from "../mobile/pl
 import { NativePiece } from "../mobile/NativePiece";
 import { NativePlayground } from "../mobile/NativePlayground";
 import { nativeDemoId } from "../mobile/nativePreview";
+import { nativeLead } from "../mobile/nativeScenes";
 import { nativeSections } from "../mobile/nativeSections";
 import { pendingExamples } from "./entryCases";
 import { needsFullWidth } from "../mobile/wideCompare";
@@ -172,12 +173,12 @@ function useEntryGroups(entry: DocEntry): DosGroup[] {
   const info = showcase ? undefined : mobileInfo(entry.id);
   // «Pruébalo» es la pieza de la app, no una copia de la web.
   const demo = info && nativeDemoId(entry.id);
-  // Tipos, Casos y Estados: las muestras de la app, en las mismas tarjetas.
+  // Tipos, Anatomía, Tamaños, Casos y Estados: las muestras de la app, en las mismas tarjetas.
   const real: Readonly<Record<string, React.ReactNode>> = view === "movil" && demo ? { pruebalo: <NativePlayground id={demo} name={entry.name} />, ...nativeSections(demo) } : {};
   const looked = view === "movil" && info
     ? uso.map((section) =>
         real[section.id]
-          ? { ...section, title: section.id === "pruebalo" ? "Pruébalo" : section.title, content: real[section.id] }
+          ? { ...section, title: section.id === "pruebalo" ? "Pruébalo" : section.title, lead: (demo && nativeLead(demo, section.id)) ?? section.lead, content: real[section.id] }
           : { ...section, content: <div className={MOBILE_LOOK_CLASS}>{section.content}</div> }
       )
     : uso;

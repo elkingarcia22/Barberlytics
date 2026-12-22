@@ -1,7 +1,22 @@
 import type * as React from "react";
 
-/** Las tres secciones de la ficha que enseñan muestras sueltas. Un ejemplo sin sección propia va en «casos». */
-export type SceneSection = "tipos" | "casos" | "estados";
+/**
+ * Las secciones de la ficha que enseñan la pieza. Un ejemplo sin sección propia va en «casos». «anatomia» es una
+ * sola escena, `pieza`, con sus `parts`.
+ */
+export type SceneSection = "tipos" | "casos" | "estados" | "tamanos" | "anatomia";
+
+/** Una parte numerada de la anatomía. */
+export interface ScenePart {
+  /** Qué es, como se lee en la lista. */
+  mark: string;
+  /**
+   * Dónde está: un texto que se lee en ella tal cual, o `css:` y un selector para lo que no tiene texto. Con
+   * ` ^2` al final sube dos cajas (de un título a su fila). Con varios, la caja que los abarca.
+   * Lo resuelve la doc (`src/docs/mobile/partLocator.ts`); `e2e/anatomy.spec.ts` comprueba que existan todas.
+   */
+  at: string | readonly string[];
+}
 
 interface LiveScene {
   /** Se monta como componente: puede usar hooks. */
@@ -13,6 +28,10 @@ interface LiveScene {
   hug?: boolean;
   /** Una pantalla entera: ocupa el alto de un teléfono. */
   full?: boolean;
+  /** La entradilla de la sección, si la de la web ya no es cierta en la app. Basta en una escena. */
+  lead?: string;
+  /** Solo en «anatomia». */
+  parts?: readonly ScenePart[];
 }
 
 /** Lo que en la app no existe (pasar por encima, el foco del teclado): se dice por qué y la ficha no lo enseña. */

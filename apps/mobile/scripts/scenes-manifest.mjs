@@ -10,6 +10,9 @@ const APP = resolve(fileURLToPath(import.meta.url), "../..");
 const FOLDER = resolve(APP, "src/demos/scenes");
 export const MANIFEST = resolve(APP, "../../src/docs/mobile/nativeScenes.json");
 
+/** La doc no enseña el código de estas secciones. */
+const WITHOUT_CODE = new Set(["tamanos", "anatomia"]);
+
 const nameOf = (prop) => (ts.isIdentifier(prop.name) || ts.isStringLiteral(prop.name) ? prop.name.text : undefined);
 
 /** Quita la sangría común: la primera línea ya viene sin ella. */
@@ -56,7 +59,13 @@ export function readScenes(path) {
     }
     return dedent(body.getText());
   };
-  const textOf = (node) => (ts.isStringLiteralLike(node) ? node.text : node.kind === ts.SyntaxKind.TrueKeyword);
+  const valueOf = (node, where) => {
+    if (ts.isStringLiteralLike(node)) return node.text;
+    if (ts.isArrayLiteralExpression(node)) return node.elements.map((item) => valueOf(item, where));
+    if (ts.isObjectLiteralExpression(node)) return Object.fromEntries(objectOf(node, where).map(([key, value]) => [key, valueOf(value, where)]));
+    if (node.kind === ts.SyntaxKind.TrueKeyword || node.kind === ts.SyntaxKind.FalseKeyword) return node.kind === ts.SyntaxKind.TrueKeyword;
+    throw new Error(`${path}: «${where}» va escrito tal cual, no calculado.`);
+  };
 
   return objectOf(root, "defineScenes").map(([piece, sections]) => [
     piece,
@@ -64,8 +73,9 @@ export function readScenes(path) {
       objectOf(sections, piece).map(([section, scenes]) => [
         section,
         objectOf(scenes, `${piece}.${section}`).map(([id, scene]) => {
-          const fields = objectOf(scene, `${piece}.${section}.${id}`);
-          return { id, ...Object.fromEntries(fields.map(([key, value]) => (key === "render" ? ["code", withoutHeader(codeOf(value))] : [key, textOf(value)]))) };
+          const where = `${piece}.${section}.${id}`;
+          const fields = objectOf(scene, where).filter(([key]) => key !== "render" || !WITHOUT_CODE.has(section));
+          return { id, ...Object.fromEntries(fields.map(([key, value]) => (key === "render" ? ["code", withoutHeader(codeOf(value))] : [key, valueOf(value, where)]))) };
         }),
       ]),
     ),
@@ -75,9 +85,12 @@ export function readScenes(path) {
 export function buildManifest() {
   const files = readdirSync(FOLDER).filter((name) => name.endsWith(".tsx") && !name.endsWith(".test.tsx")).sort();
   const pieces = files.flatMap((name) => readScenes(resolve(FOLDER, name)));
-  const repeated = pieces.map(([id]) => id).filter((id, index, all) => all.indexOf(id) !== index);
-  if (repeated.length) throw new Error(`Piezas con escenas en dos archivos: ${repeated.join(", ")}.`);
-  return Object.fromEntries(pieces);
+  // Una pieza puede repartir sus secciones en dos archivos (`ui.tsx` y `ui.parts.tsx`), pero no la misma dos veces.
+  return pieces.reduce((all, [id, sections]) => {
+    const repeated = Object.keys(sections).filter((section) => all[id]?.[section]);
+    if (repeated.length) throw new Error(`«${id}» tiene ${repeated.join(", ")} en dos archivos.`);
+    return { ...all, [id]: { ...all[id], ...sections } };
+  }, {});
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

@@ -112,22 +112,28 @@ export function VariantsGallery({ items, label, layout = "compact", stage }: { i
 function SizeColumn({ item, active, onHover }: { item: DocVisualItem; active: boolean; onHover: (id: string | null) => void }) {
   const box = React.useRef<HTMLDivElement>(null);
   const [height, setHeight] = React.useState(0);
+  // La pieza de la app dice ella cuánto mide: aquí puede salir encogida.
+  const [real, setReal] = React.useState<number>();
   React.useLayoutEffect(() => {
     const node = box.current;
     if (!node) return;
-    const observer = new ResizeObserver(() => setHeight(Math.round(node.getBoundingClientRect().height)));
+    const observer = new ResizeObserver(() => {
+      setHeight(Math.round(node.getBoundingClientRect().height));
+      const told = node.querySelector<HTMLElement>("[data-piece-height]")?.dataset.pieceHeight;
+      setReal(told ? Number(told) : undefined);
+    });
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
   return (
-    <div className="flex flex-col items-center gap-3" onPointerEnter={() => onHover(item.id)} onPointerLeave={() => onHover(null)}>
-      <div className="relative flex items-end">
+    <div className="flex min-w-0 max-w-full flex-col items-center gap-3" onPointerEnter={() => onHover(item.id)} onPointerLeave={() => onHover(null)}>
+      <div className="relative flex max-w-full items-end">
         {/* La regla sube hasta la altura real, medida del componente pintado. */}
         <span className={cn("absolute -left-4 bottom-0 w-px origin-bottom bg-primary transition-transform duration-500 ease-out-expo motion-reduce:transition-none", active ? "scale-y-100" : "scale-y-0")} style={{ height }} />
         <span className={cn("absolute -left-11 w-6 text-right font-mono text-[10px] text-primary transition-opacity", active ? "opacity-100" : "opacity-0")} style={{ bottom: Math.max(height - 6, 0) }}>
-          {height}
+          {real ?? height}
         </span>
-        <div ref={box} className="flex">
+        <div ref={box} className="flex min-w-0">
           {item.render()}
         </div>
       </div>

@@ -27,6 +27,8 @@ export interface ThemaIconProps {
   tone?: IconTone;
   /** Un color propio (un token ya resuelto), cuando el tono no alcanza: el icono de un botón. */
   color?: string;
+  /** Relleno del mismo color: una estrella puesta. */
+  filled?: boolean;
   /** Sin `label` el icono es decorativo y el lector de pantalla lo salta. */
   label?: string;
 }
@@ -44,15 +46,17 @@ function a11yProps(label: string | undefined) {
     : { accessible: false, accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants" as const };
 }
 
-export function ThemaIcon({ name, size = "md", tone = "default", color, label }: ThemaIconProps) {
+export function ThemaIcon({ name, size = "md", tone = "default", color, filled = false, label }: ThemaIconProps) {
   const { theme } = useVahoTheme();
   const icon = iconRegistry[name] ?? IconFallback;
+  const ink = color ?? theme.colors[TONE_COLOR[tone]];
   return (
     <HugeiconsIcon
       icon={icon}
       size={ICON_PX[size]}
       strokeWidth={ICON_STROKE_WIDTH}
-      color={color ?? theme.colors[TONE_COLOR[tone]]}
+      color={ink}
+      fill={filled ? ink : "none"}
       {...a11yProps(label)}
     />
   );

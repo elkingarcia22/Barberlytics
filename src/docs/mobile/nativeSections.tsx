@@ -1,11 +1,13 @@
 import * as React from "react";
 
 import { entrySamples } from "../components/entryCases";
-import { CasesGrid, StatesCycler, VariantsGallery } from "../components/EntryVisuals";
+import { FitOverflow } from "../components/FitToBox";
+import { CasesGrid, SizesRuler, StatesCycler, VariantsGallery } from "../components/EntryVisuals";
 import { findEntry } from "../registry";
 import type { DocVisual, DocVisualItem } from "../registry/types";
 import { NativeScene } from "./NativeScene";
-import { nativeSceneItems, type NativeSceneItem, type NativeSceneSection } from "./nativeScenes";
+import { NativeAnatomy } from "./NativeAnatomy";
+import { nativeAnatomy, nativeSceneItems, type NativeSceneItem, type NativeSceneSection } from "./nativeScenes";
 
 type Layout = NonNullable<DocVisual["variants"]>["layout"];
 
@@ -13,7 +15,7 @@ type Layout = NonNullable<DocVisual["variants"]>["layout"];
 const layoutFor = (items: readonly NativeSceneItem[], web: Layout): Layout => (web === "showcase" || items.every((item) => item.hug) ? web : (web === "wide" || items.length > 1 ? "wide" : web));
 
 /**
- * Tipos, Casos y Estados con las muestras de la app, en las mismas tarjetas de la web. Solo trae las secciones
+ * Tipos, Anatomía, Tamaños, Casos y Estados con las muestras de la app, en las mismas tarjetas de la web. Solo trae las secciones
  * que la app tiene; las demás se quedan como están.
  */
 export function nativeSections(piece: string): Partial<Record<NativeSceneSection, React.ReactNode>> {
@@ -28,7 +30,11 @@ export function nativeSections(piece: string): Partial<Record<NativeSceneSection
   const tipos = itemsOf("tipos");
   const casos = itemsOf("casos");
   const estados = itemsOf("estados");
+  const tamanos = itemsOf("tamanos");
+  const anatomia = nativeAnatomy(piece);
   return {
+    ...(anatomia && { anatomia: <NativeAnatomy piece={piece} scene={`anatomia.${anatomia.id}`} parts={anatomia.parts} hug={anatomia.hug} title={`Anatomía de ${entry.name}`} /> }),
+    ...(tamanos && { tamanos: <SizesRuler items={tamanos.map((item) => ({ ...item, render: () => <div className="min-w-0 max-w-full"><FitOverflow>{item.render()}</FitOverflow></div> }))} /> }),
     ...(tipos && { tipos: <VariantsGallery items={tipos} label={`Tipos de ${entry.name}`} layout={layoutFor(tipos, entry.visual?.variants?.layout)} stage={stageOf("tipos")} /> }),
     ...(casos && { casos: <CasesGrid items={casos} wide={!entry.visual?.cases} /> }),
     ...(estados && { estados: <StatesCycler items={estados} stage={stageOf("estados")} /> }),

@@ -109,19 +109,39 @@ function keepRealPins(pins: Map<number, HTMLElement[]>, content: HTMLElement, co
   return kept;
 }
 
+/** Lo mínimo entre dos números puestos por el escenario, para que ninguno tape al otro. */
+const AUTO_PIN_GAP = 21;
+
+interface PinPosition {
+  left: number;
+  top: number;
+}
+
+/** La esquina de arriba a la derecha de cada parte; si ya hay un número ahí, se corre a la izquierda. */
+function placePins(spots: readonly (Spot | null)[], width: number): (PinPosition | null)[] {
+  return spots.reduce<(PinPosition | null)[]>((placed, spot) => {
+    if (!spot) return [...placed, null];
+    const top = Math.max(spot.y, AUTO_PIN_INSET);
+    let left = Math.min(spot.x + spot.width, width - AUTO_PIN_INSET);
+    const isTaken = () => placed.some((pin) => pin && Math.hypot(pin.left - left, pin.top - top) < AUTO_PIN_GAP);
+    while (isTaken() && left - AUTO_PIN_GAP > AUTO_PIN_INSET) left -= AUTO_PIN_GAP;
+    return [...placed, { left, top }];
+  }, []);
+}
+
 /** Los números que pone el escenario en las partes marcadas de una pieza que no trae los suyos. */
 function AutoPins({ spots, active, bounds }: { spots: (Spot | null)[]; active: number; bounds: { width: number; height: number } }) {
   return (
     <>
-      {spots.map((spot, index) =>
-        spot ? (
+      {placePins(spots, bounds.width).map((pin, index) =>
+        pin ? (
           <span
             key={index}
             aria-hidden="true"
             data-anatomy-pin=""
             data-anatomy-state={index === active ? "on" : "off"}
             className="pointer-events-none absolute z-raised flex size-5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground shadow-card ring-2 ring-background"
-            style={{ left: Math.min(spot.x + spot.width, bounds.width - AUTO_PIN_INSET), top: Math.max(spot.y, AUTO_PIN_INSET) }}
+            style={pin}
           >
             {index + 1}
           </span>
@@ -130,6 +150,9 @@ function AutoPins({ spots, active, bounds }: { spots: (Spot | null)[]; active: n
     </>
   );
 }
+
+/** Dónde está la parte (desde 0) en la ventana, para una pieza que no vive en esta página. */
+type LocatePart = (index: number) => DOMRect | null;
 
 interface SpotlightState {
   spot: Spot | null;
@@ -142,7 +165,8 @@ function useSpotlight(
   contentRef: React.RefObject<HTMLDivElement | null>,
   active: number,
   count: number,
-  parts: readonly (string | null)[] | undefined
+  parts: readonly (string | null)[] | undefined,
+  locate: LocatePart | undefined
 ): SpotlightState {
   const [state, setState] = React.useState<SpotlightState>({ spot: null, autoSpots: [], bounds: { width: 0, height: 0 } });
 
@@ -151,6 +175,14 @@ function useSpotlight(
     const content = contentRef.current;
     if (!stage || !content) return;
     const origin = stage.getBoundingClientRect();
+    if (locate) {
+      const spots = Array.from({ length: count }, (_, index) => {
+        const box = locate(index);
+        return box && { x: box.x - origin.x, y: box.y - origin.y, width: box.width, height: box.height, round: false };
+      });
+      setState({ spot: spots[active] ?? null, autoSpots: spots, bounds: { width: origin.width, height: origin.height } });
+      return;
+    }
     const pins = keepRealPins(findPins(content), content, count, parts, origin);
     pins.forEach((list, n) => list.forEach((pin) => pin.setAttribute("data-anatomy-state", n === active + 1 ? "on" : "off")));
     // Las partes sin número propio lo reciben del escenario, si la ficha dice dónde están.
@@ -162,7 +194,7 @@ function useSpotlight(
       autoSpots,
       bounds: { width: origin.width, height: origin.height },
     });
-  }, [stageRef, contentRef, active, count, parts]);
+  }, [stageRef, contentRef, active, count, parts, locate]);
 
   React.useLayoutEffect(() => {
     measure();
@@ -180,12 +212,19 @@ function useSpotlight(
   return state;
 }
 
-export function AnatomyStage({ render, marks, parts }: { render: () => React.ReactNode; marks: string[]; parts?: readonly (string | null)[] }) {
+interface AnatomyStageProps {
+  render: () => React.ReactNode;
+  marks: string[];
+  parts?: readonly (string | null)[];
+  locate?: LocatePart;
+}
+
+export function AnatomyStage({ render, marks, parts, locate }: AnatomyStageProps) {
   const [active, setActive] = React.useState(0);
   const stageRef = React.useRef<HTMLDivElement>(null);
   const contentRef = React.useRef<HTMLDivElement>(null);
   const listRef = React.useRef<HTMLOListElement>(null);
-  const { spot, autoSpots, bounds } = useSpotlight(stageRef, contentRef, active, marks.length, parts);
+  const { spot, autoSpots, bounds } = useSpotlight(stageRef, contentRef, active, marks.length, parts, locate);
 
   const onKeyDown = (event: React.KeyboardEvent) => {
     const step = event.key === "ArrowDown" || event.key === "ArrowRight" ? 1 : event.key === "ArrowUp" || event.key === "ArrowLeft" ? -1 : 0;

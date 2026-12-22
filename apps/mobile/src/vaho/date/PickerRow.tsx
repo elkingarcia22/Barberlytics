@@ -27,7 +27,7 @@ function PickerControl({ onClear, ...props }: Inner) {
     <View className="flex-row items-center gap-2">
       <SystemPicker {...props} hint={field?.hint} invalid={field?.invalid ?? false} disabled={disabled} />
       {onClear && props.value && !disabled ? (
-        <VahoPressable onPress={onClear} visualSize={{ height: 24, width: 24 }} accessibilityRole="button" accessibilityLabel={`Quitar ${props.label.toLocaleLowerCase("es")}`}>
+        <VahoPressable onPress={onClear} visualSize={{ height: 16, width: 16 }} accessibilityRole="button" accessibilityLabel={`Quitar ${props.label.toLocaleLowerCase("es")}`}>
           <ThemaIcon name="close" size="sm" tone="muted" />
         </VahoPressable>
       ) : null}

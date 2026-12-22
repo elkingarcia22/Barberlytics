@@ -58,7 +58,7 @@ export function Rating({ value, onChange, max = 5, size = onChange ? "lg" : "sm"
       {Array.from({ length: max }, (_, i) => (
         // `locationX` se mide desde la vista tocada: sin esto sería la estrella, no la fila.
         <View key={i} pointerEvents="none" style={{ width: STAR[size], height: STAR[size] }} className="items-center justify-center">
-          <ThemaIcon name="star" size={size === "lg" ? "lg" : "sm"} color={i < Math.round(value) ? theme.colors.warning : theme.colors.borderStrong} />
+          <ThemaIcon name="star" size={size === "lg" ? "lg" : "sm"} color={i < Math.round(value) ? theme.colors.warning : theme.colors.borderStrong} filled={i < Math.round(value)} />
         </View>
       ))}
     </View>

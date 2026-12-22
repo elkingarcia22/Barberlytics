@@ -1,0 +1,541 @@
+import { addDays, startOfDay } from "date-fns";
+import * as React from "react";
+import { Platform, View } from "react-native";
+
+import { toIsoDate } from "@/components/date/periodRange";
+import type { ScheduleEvent, ScheduleResource } from "@/components/scheduling/scheduleTypes";
+import { atMinutes } from "@/components/scheduling/scheduleUtils";
+import { Avatar, Badge, IconTile, JourneyLoop, ProgressRing, StatusBadge, TicketCard, Timeline, TimelineItem } from "~/vaho/data-display";
+import { FilterSheet } from "~/vaho/filters";
+import { Field } from "~/vaho/forms";
+import { ListItem, ListSection } from "~/vaho/lists";
+import { Menu, useMenuSheet, type MenuItem } from "~/vaho/overlays";
+import { Button } from "~/vaho/primitives";
+import { DayStrip, MonthOccupancyGrid, ResourceDayGrid, ShiftWeekCompact, TimeSlotGroups, TimeSlotPicker, type MonthOccupancyDay, type ShiftRow } from "~/vaho/scheduling";
+import { SearchField } from "~/vaho/search";
+import { RadioGroup, SelectMark } from "~/vaho/selection";
+import { Sortable } from "~/vaho/sortable";
+import { Text } from "~/vaho/typography";
+
+import { defineScenes } from "./types";
+
+const noop = () => undefined;
+
+/** Un miércoles fijo: las muestras no cambian cada día. */
+const TODAY = new Date(2026, 11, 16, 10, 20);
+const DECEMBER = new Date(2026, 11, 1);
+const WEEK = [14, 15, 16, 17, 18, 19, 20].map((day) => new Date(2026, 11, day));
+const at = (hour: number, minute = 0) => atMinutes(TODAY, hour * 60 + minute);
+
+const APPOINTMENT_ACTIONS: readonly MenuItem[] = [
+  { id: "open", label: "Ver la cita" },
+  { id: "charge", label: "Cobrar" },
+  { id: "cancel", label: "Cancelar la cita", destructive: true },
+];
+
+/** La hoja de acciones ya abierta, para señalar sus partes. Solo en la doc (web): en el teléfono la abre quien toca. */
+function useOpenMenu(title: string) {
+  const open = useMenuSheet(noop);
+  const [first] = React.useState(() => () => open(APPOINTMENT_ACTIONS, title));
+  React.useEffect(() => {
+    if (Platform.OS === "web") first();
+  }, [first]);
+}
+
+function OpenRowMenu() {
+  useOpenMenu("Cita de Santiago Pérez");
+  return (
+    <View className="flex-1 bg-background p-page">
+      <ListSection>
+        <ListItem title="Santiago Pérez" description="10:00 a. m. · Corte" onPress={noop} actions={<Menu items={APPOINTMENT_ACTIONS} onSelect={noop} accessibilityLabel="Acciones de Santiago Pérez" />} />
+      </ListSection>
+    </View>
+  );
+}
+
+function OpenContextMenu() {
+  useOpenMenu("Cita de Santiago Pérez");
+  return (
+    <View className="flex-1 bg-background p-page">
+      <View testID="registro">
+        <ListSection>
+          <ListItem leading={<Avatar name="Santiago Pérez" />} title="Santiago Pérez" description="10:00 a. m. · Corte" onPress={noop} />
+        </ListSection>
+      </View>
+    </View>
+  );
+}
+
+const ORDER_OPTIONS = [
+  { value: "recent", label: "Última visita, la más reciente" },
+  { value: "name", label: "Nombre, de la A a la Z" },
+];
+const BARBER_OPTIONS = [
+  { value: "all", label: "Todos" },
+  { value: "emilio", label: "Emilio Rojas" },
+];
+
+function OrderableServices() {
+  const [services, setServices] = React.useState(["Corte clásico", "Arreglo de barba", "Corte y barba"]);
+  return (
+    <View className="overflow-hidden rounded-2xl border border-border/60">
+      <Sortable items={services} getId={(name) => name} getLabel={(name) => name} editing onReorder={setServices} renderItem={(name) => <ListItem title={name} description="Se ve así en la reserva" />} />
+    </View>
+  );
+}
+
+/* ——— Agenda ——— */
+
+const HOURS = [{ start: "10:00", end: "13:00" }, { start: "14:00", end: "19:00" }];
+const BARBERS: readonly ScheduleResource[] = [
+  { id: "emilio", name: "Emilio Rojas", subtitle: "10:00 a. m. a 7:00 p. m.", workingHours: HOURS },
+  { id: "andres", name: "Andrés Beltrán", workingHours: HOURS },
+  { id: "daniela", name: "Daniela Osorio", workingHours: HOURS },
+];
+const DAY_EVENTS: readonly ScheduleEvent[] = [
+  { id: "1", resourceId: "emilio", start: at(11), end: at(12), title: "Mateo Vargas", subtitle: "Corte clásico", tone: "info", fill: "tone", status: { label: "Confirmada", tone: "positive" }, meta: "US$ 35" },
+  { id: "2", resourceId: "emilio", start: at(13), end: at(14), title: "Almuerzo", kind: "block", locked: true },
+];
+
+/** De domingo a sábado; `null`, no trabaja. */
+const LOAD = [null, 0.35, 0.42, 0.48, 0.55, 0.66, 0.84] as const;
+const MONTH: readonly MonthOccupancyDay[] = Array.from({ length: 31 }, (_, index) => addDays(DECEMBER, index)).map((date) => {
+  const occupancy = LOAD[date.getDay()];
+  return { date, occupancy, count: occupancy === null ? 0 : Math.round(occupancy * 16), marker: date.getDate() === 18 ? "Día pesado" : undefined };
+});
+
+const isTaken = (date: Date) => date.getHours() === 10 && date.getMinutes() === 30;
+
+/** Los días salen de hoy: solo así uno se llama «Hoy». */
+function StripFromToday() {
+  const [first] = React.useState(() => startOfDay(new Date()));
+  const [day, setDay] = React.useState(() => addDays(first, 2));
+  return <DayStrip first={first} count={14} value={day} onChange={setDay} marked={new Set([toIsoDate(addDays(first, 1))])} />;
+}
+
+const shiftRow = (id: string, name: string, start: string, end: string): ShiftRow => ({ id, name, days: WEEK.map((date) => ({ date, range: { start, end } })) });
+const SHIFTS: readonly ShiftRow[] = [
+  shiftRow("emilio", "Emilio Rojas", "09:00", "18:00"),
+  { id: "daniela", name: "Daniela Osorio", days: WEEK.map((date) => ({ date, range: { start: "10:00", end: "15:00" }, overridden: true })) },
+  { id: "andres", name: "Andrés Beltrán", days: WEEK.map((date) => ({ date, range: null })) },
+];
+
+/** Anatomía y tamaños de esta familia; sus muestras están en `data.tsx`. */
+export const DATA_PARTS = defineScenes({
+  "list-item": {
+    anatomia: {
+      pieza: {
+        parts: [
+          { mark: "leading: avatar, icono o IconTile.", at: "css:[data-testid=inicio]" },
+          { mark: "title: lo que identifica el registro.", at: "Corte clásico" },
+          { mark: "description: una línea, se corta con «…». Con `descriptionLines` puede ocupar más.", at: "30 min" },
+          { mark: "meta: un dato corto a la derecha. El estado va a su lado, en `badge`.", at: "US$ 35" },
+          { mark: "actions: el «⋯», al lado de la parte que se toca y no encima.", at: "Acciones de Corte clásico" },
+        ],
+        render: () => (
+          <ListSection>
+            <ListItem
+              leading={<View testID="inicio"><IconTile icon="scissors" /></View>}
+              title="Corte clásico"
+              description="30 min"
+              meta="US$ 35"
+              onPress={noop}
+              actions={<Menu items={[{ id: "edit", label: "Editar" }]} onSelect={noop} accessibilityLabel="Acciones de Corte clásico" />}
+            />
+          </ListSection>
+        ),
+      },
+    },
+    tamanos: {
+      sm: { note: "44 px de alto · paneles y listas largas", render: () => <ListSection><ListItem size="sm" title="Corte clásico" meta="US$ 35" accessory="chevron" onPress={noop} /></ListSection> },
+      default: { note: "56 px de alto · listas de pantalla", render: () => <ListSection><ListItem title="Corte clásico" description="30 min" meta="US$ 35" accessory="chevron" onPress={noop} /></ListSection> },
+    },
+  },
+  "status-badge": {
+    anatomia: {
+      pieza: {
+        hug: true,
+        lead: "Un Badge con el tono del estado: fondo y borde suaves y el texto en su color legible.",
+        parts: [
+          { mark: "El tono, que sale de `status`.", at: "Sin confirmar ^1" },
+          { mark: "El icono, si el vocabulario del módulo le pone uno.", at: "css:[data-testid=estado] svg" },
+          { mark: "El texto (`label`); sin él, el de por defecto («Pendiente»). Con `hint`, tocarla lo explica en un aviso.", at: "Sin confirmar" },
+        ],
+        render: () => (
+          <View testID="estado">
+            <StatusBadge status="pending" vocabulary={{ pending: { variant: "warning", icon: "clock", label: "Sin confirmar" } }} />
+          </View>
+        ),
+      },
+    },
+  },
+  "table-shell": {
+    anatomia: {
+      pieza: {
+        lead: "En la app la tabla es una sección de filas: título, marco y pie. No hay columnas.",
+        parts: [
+          { mark: "El buscador va encima de la sección, no dentro de su cabecera.", at: "css:[data-testid=buscador]" },
+          { mark: "title: un texto corto sobre el marco.", at: "Citas de hoy" },
+          { mark: "El marco rodea las filas; entre ellas solo hay una línea.", at: ["css:[data-testid=fila-1] ^3", "css:[data-testid=fila-2] ^3"] },
+          { mark: "footer: el resumen, debajo del marco.", at: "2 citas · US$ 85" },
+        ],
+        render: () => (
+          <View className="gap-section">
+            <View testID="buscador">
+              <SearchField value="" onChangeText={noop} placeholder="Buscar una cita" />
+            </View>
+            <ListSection title="Citas de hoy" footer="2 citas · US$ 85">
+              <ListItem leading={<View testID="fila-1"><Avatar name="Carlos Pérez" /></View>} title="Carlos Pérez" description="10:30 a. m. · Barba" meta="US$ 50" />
+              <ListItem leading={<View testID="fila-2"><Avatar name="Mateo Vargas" /></View>} title="Mateo Vargas" description="11:15 a. m. · Corte" meta="US$ 35" />
+            </ListSection>
+          </View>
+        ),
+      },
+    },
+  },
+  "table-header-controls": {
+    anatomia: {
+      pieza: {
+        lead: "Sin columnas no hay encabezado: marcar, filtrar y ordenar van cada uno en su control.",
+        parts: [
+          { mark: "«Todos» marca lo que ya está cargado. Sale al entrar en la selección.", at: "Todos ^1" },
+          { mark: "La casilla de cada fila; se toca la fila entera.", at: "css:[data-testid=casilla]" },
+          { mark: "«Filtros» abre una hoja con todos los criterios y cuenta los que están puestos.", at: "Filtros, 1 puesto" },
+          { mark: "El orden: una lista de opciones que dicen el campo y la dirección.", at: "css:[role=radiogroup]" },
+        ],
+        render: () => (
+          <View className="gap-section">
+            <View className="gap-2">
+              <View className="flex-row items-center justify-between">
+                <Button variant="ghost" size="sm">Todos</Button>
+                <Text weight="semibold">1 seleccionado</Text>
+                <Button variant="ghost" size="sm">Listo</Button>
+              </View>
+              <ListSection>
+                <ListItem leading={<View testID="casilla"><SelectMark kind="checkbox" checked /></View>} title="Carlos Pérez" selected onPress={noop} />
+                <ListItem leading={<SelectMark kind="checkbox" />} title="Mateo Vargas" onPress={noop} />
+              </ListSection>
+            </View>
+            <FilterSheet count={1} noun="cliente" onClear={noop}>
+              <Field label="Barbero">
+                <RadioGroup aria-label="Barbero" options={BARBER_OPTIONS} defaultValue="emilio" />
+              </Field>
+            </FilterSheet>
+            <Field label="Ordenar por">
+              <RadioGroup aria-label="Ordenar por" options={ORDER_OPTIONS} defaultValue="recent" />
+            </Field>
+          </View>
+        ),
+      },
+    },
+  },
+  "row-actions-menu": {
+    anatomia: {
+      pieza: {
+        full: true,
+        parts: [
+          { mark: "El «⋯», con nombre para el lector: «Acciones de Santiago Pérez».", at: "Acciones de Santiago Pérez" },
+          { mark: "En Android sale una hoja con el nombre de la fila. En iOS, el menú del sistema junto al botón.", at: "Cita de Santiago Pérez" },
+          { mark: "Cada acción con su verbo, sin icono, en el orden de uso.", at: ["Ver la cita ^1", "Cobrar ^1"] },
+          { mark: "Lo destructivo, al final y en rojo.", at: "Cancelar la cita ^1" },
+          { mark: "«Cancelar» cierra la hoja sin hacer nada. También sirve tocar fuera.", at: "Cancelar ^1" },
+        ],
+        render: () => <OpenRowMenu />,
+      },
+    },
+  },
+  "row-context-menu": {
+    anatomia: {
+      pieza: {
+        full: true,
+        lead: "Mantener pulsada la fila abre sus acciones, con lo destructivo al final.",
+        parts: [
+          { mark: "El registro: se mantiene pulsado. Un toque corto lo abre, como siempre.", at: "css:[data-testid=registro]" },
+          { mark: "title encabeza la hoja en Android: sobre qué se actúa. En iOS se ve la propia fila levantada.", at: "Cita de Santiago Pérez" },
+          { mark: "Las acciones regulares, en orden. Están también a la vista, en el «⋯» o en su ficha.", at: ["Ver la cita ^1", "Cobrar ^1"] },
+          { mark: "Lo destructivo, al final y en rojo.", at: "Cancelar la cita ^1" },
+        ],
+        render: () => <OpenContextMenu />,
+      },
+    },
+  },
+  timeline: {
+    anatomia: {
+      pieza: {
+        parts: [
+          { mark: "El punto en el tono del evento, con su icono de 14 px.", at: "css:[role=listitem] > div > div" },
+          { mark: "title y time: qué pasó y cuándo. Si no caben juntos, la hora baja.", at: ["Cambió los servicios", "9:14 a. m."] },
+          { mark: "description: el detalle, en las líneas que necesite.", at: "Se agregaron 2 a la cita." },
+          { mark: "children: un cuerpo extra (una insignia, una nota).", at: ["Arreglo de barba ^1", "Perfilado de cejas ^1"] },
+          { mark: "El tramo de línea hasta el siguiente.", at: "css:[role=listitem] > div > div + div" },
+        ],
+        render: () => (
+          <Timeline>
+            <TimelineItem icon="edit" tone="primary" title="Cambió los servicios" time="9:14 a. m." description="Se agregaron 2 a la cita.">
+              <View className="flex-row flex-wrap gap-1.5">
+                <Badge variant="secondary">Arreglo de barba</Badge>
+                <Badge variant="secondary">Perfilado de cejas</Badge>
+              </View>
+            </TimelineItem>
+            <TimelineItem icon="check" tone="positive" title="Confirmó la cita" time="6:04 p. m." />
+          </Timeline>
+        ),
+      },
+    },
+  },
+  sortable: {
+    anatomia: {
+      pieza: {
+        lead: "Cada fila lleva su contenido y, mientras se edita, el asa para moverla.",
+        parts: [
+          { mark: "El asa, de 56 px de ancho. Sale con `editing` y es el único sitio desde donde se arrastra.", at: "css:[aria-label^='Corte clásico, posición'] > div > div + div > div" },
+          { mark: "El contenido de la fila (`renderItem`).", at: "css:[aria-label^='Corte clásico, posición'] > div > div" },
+          { mark: "La fila entera se levanta al moverla y las demás se corren. El lector ofrece «Subir» y «Bajar».", at: "css:[aria-label^='Arreglo de barba, posición']" },
+        ],
+        render: () => <OrderableServices />,
+      },
+    },
+  },
+  "progress-ring": {
+    anatomia: {
+      pieza: {
+        hug: true,
+        lead: "Una pista, el arco de lo conseguido y, si hay, el tramo que suma ahora. Aquí, al doble de su tamaño.",
+        parts: [
+          { mark: "La pista, en el color del borde.", at: "css:[data-testid=pista]" },
+          { mark: "El arco de `value` en color pleno.", at: "css:[data-testid=arco]" },
+          { mark: "El tramo de `pending`, mismo color al 35 %.", at: "css:[data-testid=tramo]" },
+          { mark: "El centro (`children`): el conteo o un icono. El lector oye `label`.", at: "5/10" },
+        ],
+        // Los tres trazos comparten caja: estas zonas vacías dicen dónde cae cada uno.
+        render: () => (
+          <View className="h-32 w-32 items-center justify-center">
+            <View style={{ transform: [{ scale: 2 }] }}>
+              <ProgressRing size="lg" value={5} max={10} pending={2} label="5 de 10 visitas y dos por sumar">
+                <Text size="xs" weight="semibold" tabular>5/10</Text>
+              </ProgressRing>
+            </View>
+            <View testID="pista" pointerEvents="none" className="absolute left-0 top-0 h-20 w-16" />
+            <View testID="arco" pointerEvents="none" className="absolute right-0 top-0 h-32 w-16" />
+            <View testID="tramo" pointerEvents="none" className="absolute bottom-0 left-0 h-12 w-16" />
+          </View>
+        ),
+      },
+    },
+    tamanos: {
+      sm: { hug: true, render: () => <ProgressRing size="sm" value={7} max={10} label="7 de 10 visitas" /> },
+      md: { hug: true, render: () => <ProgressRing size="md" value={7} max={10} label="7 de 10 visitas" /> },
+      lg: { hug: true, render: () => <ProgressRing size="lg" value={7} max={10} label="7 de 10 visitas" /> },
+    },
+  },
+  "ticket-card": {
+    anatomia: {
+      pieza: {
+        parts: [
+          { mark: "El talón (`stub`), de 80 px: un número o una etiqueta. El lector lo salta.", at: "Parte ^1" },
+          { mark: "La perforación punteada con sus muescas recortadas.", at: "css:[data-testid=perforacion]" },
+          { mark: "El cuerpo (`children`): título, lo que sigue y las acciones.", at: "Corte clásico ^1" },
+        ],
+        render: () => (
+          <View>
+            <TicketCard
+              accessibilityLabel="Parte 1 de 2 de tu visita"
+              stub={
+                <>
+                  <Text size="xs" weight="semibold">Parte</Text>
+                  <Text size="xl" weight="semibold" tabular>1</Text>
+                  <Text size="xs">de 2</Text>
+                </>
+              }
+            >
+              <Text weight="semibold">Corte clásico</Text>
+              <Text variant="caption">Con Emilio, a las 10:30 a. m.</Text>
+              <Button variant="outline" size="sm">Juntar todo</Button>
+            </TicketCard>
+            {/* La línea es un trazo sin caja: esta zona vacía dice dónde cae, con sus muescas. */}
+            <View testID="perforacion" pointerEvents="none" className="absolute inset-y-0" style={{ left: 72, width: 16 }} />
+          </View>
+        ),
+      },
+    },
+  },
+  "journey-loop": {
+    anatomia: {
+      pieza: {
+        lead: "Dos listas de arriba abajo: el camino del cliente y el ciclo de quien se aleja y vuelve.",
+        parts: [
+          { mark: "Las paradas del camino (`path`): etiqueta, cifra y `caption`.", at: "Llegaron ^2" },
+          { mark: "Entre dos paradas, lo que pasa (`transitions`); la débil, en tono de aviso.", at: "Pasa el 53 % ^1" },
+          { mark: "La salida (`outLabel`) abre la segunda lista.", at: "Se alejan desde cualquier etapa ^1" },
+          { mark: "El ciclo (`loop`): se alejan, recuperados.", at: ["14 ^1", "5 ^1"] },
+          { mark: "La vuelta (`backLabel`) la cierra.", at: "Vuelven al camino ^1" },
+        ],
+        render: () => (
+          <JourneyLoop
+            path={[
+              { id: "new", label: "Nuevo", value: "120", caption: "Llegaron" },
+              { id: "retained", label: "Retenido", value: "64", highlight: true },
+              { id: "vip", label: "VIP", value: "18" },
+            ]}
+            transitions={["Pasa el 53 %", "Pasa el 28 %"]}
+            weakTransition={0}
+            loop={[
+              { id: "atRisk", label: "Se alejan", value: "14", tone: "warning" },
+              { id: "wonBack", label: "Recuperados", value: "5", tone: "brand" },
+            ]}
+            outLabel="Se alejan desde cualquier etapa"
+            backLabel="Vuelven al camino"
+            accessibilityLabel="El camino del cliente"
+          />
+        ),
+      },
+    },
+  },
+  "resource-day-grid": {
+    anatomia: {
+      pieza: {
+        full: true,
+        lead: "Un barbero por página: arriba el equipo; debajo, sus horas y sus citas.",
+        parts: [
+          { mark: "Las caras del equipo: toca una, o desliza la agenda de lado, para cambiar de persona.", at: "css:[role=tablist][aria-label='Agenda de']" },
+          { mark: "De quién es la agenda: nombre y horario. Si hay un aviso, ocupa el sitio del horario.", at: ["Emilio Rojas", "10:00 a. m. a 7:00 p. m."] },
+          { mark: "La regla de horas; cada franja mide `slotMinutes`.", at: ["10 a. m.", "1 p. m."] },
+          { mark: "La cita: cliente, hora, servicio y estado. Mantenla pulsada para moverla.", at: "css:[aria-label^='Mateo Vargas']" },
+          { mark: "La línea roja del ahora, con su punto en el borde de las horas.", at: "css:[data-testid=agenda] .bg-destructive" },
+          { mark: "Un bloqueo va rayado, igual que las horas fuera de la jornada.", at: "css:[aria-label*='Almuerzo']" },
+        ],
+        render: () => (
+          <View testID="agenda" className="flex-1">
+            <ResourceDayGrid date={TODAY} now={TODAY} resources={BARBERS} events={DAY_EVENTS} startHour={8} endHour={20} />
+          </View>
+        ),
+      },
+    },
+    tamanos: {
+      compact: { skip: "En la app cada franja mide 56 px: más baja no se acierta con el dedo." },
+      normal: {
+        full: true,
+        label: "Único",
+        note: "56 px por franja; crece con la letra del teléfono",
+        lead: "En la app la franja tiene un solo alto, pensado para el dedo.",
+        render: () => <ResourceDayGrid date={TODAY} now={TODAY} resources={BARBERS} events={DAY_EVENTS} startHour={8} endHour={20} />,
+      },
+      wide: { skip: "En la app la franja no se agranda a mano: crece sola con la letra del teléfono." },
+    },
+  },
+  "month-occupancy-grid": {
+    anatomia: {
+      pieza: {
+        lead: "Siete columnas de lunes a domingo. Cada día es un botón y el elegido se detalla debajo.",
+        parts: [
+          { mark: "Los días de la semana. El lector los salta: cada día ya dice el suyo.", at: ["lun", "dom"] },
+          { mark: "Cada día: número y porcentaje reservado. Desde el 80 %, en tono de aviso.", at: "css:[aria-label*='12 de diciembre']" },
+          { mark: "El de hoy, en círculo.", at: "css:[aria-label^='Hoy'] > div" },
+          { mark: "El elegido, teñido. El punto avisa de que hay algo que saber.", at: "css:[aria-label*='18 de diciembre']" },
+          { mark: "Un día sin jornada (`occupancy: null`) va sin porcentaje y apagado.", at: "css:[aria-label*='20 de diciembre']" },
+          { mark: "La franja del día elegido: su barra, sus citas y el texto de la marca.", at: "66 % ocupado · 11 citas ^2" },
+        ],
+        render: () => <MonthOccupancyGrid month={DECEMBER} days={MONTH} today={TODAY} selected={new Date(2026, 11, 18)} onSelectDay={noop} />,
+      },
+    },
+  },
+  "time-slot-picker": {
+    anatomia: {
+      pieza: {
+        lead: "Una tira de días que se desliza y, debajo, las horas de ese día por franja.",
+        parts: [
+          { mark: "Los días; los que no se pueden elegir salen apagados.", at: "css:[role=radiogroup][aria-label='Elige el día']" },
+          { mark: "El título de cada franja.", at: "Mañana" },
+          { mark: "Una hora ocupada o fuera de horario: tachada, y no responde.", at: "10:30 a. m. ^1" },
+          { mark: "La elegida, teñida y con su check.", at: "11:00 a. m. ^1" },
+        ],
+        render: () => <TimeSlotPicker startDate={TODAY} value={at(11)} onChange={noop} startHour={10} endHour={14} isSlotDisabled={isTaken} isDayDisabled={(day) => day.getDay() === 6} />,
+      },
+    },
+    tamanos: {
+      default: {
+        label: "Único",
+        note: "Días de 64 × 80 px y horas de 44; en Android, de 48",
+        lead: "En la app hay un solo tamaño, y ya es el del dedo.",
+        render: () => <TimeSlotPicker startDate={TODAY} value={at(11)} onChange={noop} startHour={10} endHour={14} />,
+      },
+      lg: { skip: "En la app hay un solo tamaño, y ya es el del dedo." },
+    },
+  },
+  "day-strip": {
+    anatomia: {
+      pieza: {
+        parts: [
+          { mark: "El día de la semana abreviado; el de hoy se llama «Hoy».", at: "Hoy" },
+          { mark: "El número grande: lo que se lee de lejos.", at: "css:[role=radio] > div + div" },
+          { mark: "El punto: ese día ya tiene algo apartado. El lector también lo dice.", at: "css:[role=radio] > div + div + div" },
+          { mark: "El elegido va relleno y se centra solo.", at: "css:[role=radio].bg-primary" },
+        ],
+        render: () => <StripFromToday />,
+      },
+    },
+    tamanos: {
+      default: {
+        label: "Único",
+        note: "64 × 80 px por día",
+        lead: "En la app hay un solo tamaño, y ya es el del dedo.",
+        render: () => <DayStrip first={TODAY} count={14} value={TODAY} onChange={noop} />,
+      },
+      lg: { skip: "En la app hay un solo tamaño, y ya es el del dedo." },
+    },
+  },
+  "time-slot-groups": {
+    anatomia: {
+      pieza: {
+        parts: [
+          { mark: "El título de la franja (Mañana, Tarde, Noche); una franja vacía no se dibuja.", at: "Mañana" },
+          { mark: "La pastilla de la hora, de 44 px de alto (48 en Android).", at: "9:00 a. m. ^1" },
+          { mark: "La elegida, teñida y con su check.", at: "9:30 a. m. ^1" },
+          { mark: "La ocupada, tachada. El lector dice el motivo (`reason`).", at: "10:30 a. m. ^1" },
+          { mark: "trailing: algo pequeño a la derecha, como la cara de quien atiende.", at: "css:[data-testid=quien]" },
+        ],
+        render: () => (
+          <TimeSlotGroups
+            onPick={noop}
+            groups={[
+              {
+                id: "morning",
+                label: "Mañana",
+                options: [
+                  { time: "09:00", label: "9:00 a. m." },
+                  { time: "09:30", label: "9:30 a. m.", selected: true },
+                  { time: "10:30", label: "10:30 a. m.", disabled: true, reason: "Ya está ocupada" },
+                ],
+              },
+              { id: "afternoon", label: "Tarde", options: [{ time: "14:00", label: "2:00 p. m.", trailing: <View testID="quien"><Avatar size="sm" name="Emilio Rojas" /></View> }] },
+            ]}
+          />
+        ),
+      },
+    },
+    tamanos: {
+      default: {
+        label: "Único",
+        note: "44 px de alto; en Android, 48",
+        lead: "En la app hay un solo tamaño, y ya es el del dedo.",
+        render: () => <TimeSlotGroups onPick={noop} groups={[{ id: "morning", label: "Mañana", options: [{ time: "09:00", label: "9:00 a. m." }, { time: "09:30", label: "9:30 a. m.", selected: true }] }]} />,
+      },
+      lg: { skip: "En la app hay un solo tamaño, y ya es el del dedo." },
+    },
+  },
+  "shift-week-compact": {
+    anatomia: {
+      pieza: {
+        lead: "Arriba se elige el día; debajo, una fila por persona con su turno de ese día.",
+        parts: [
+          { mark: "Los días de la semana; se abre en hoy. Un punto marca un cierre o un festivo.", at: "css:[role=radiogroup][aria-label='Día de la semana']" },
+          { mark: "El día que se mira, escrito entero.", at: "miércoles, 16 de diciembre" },
+          { mark: "La persona, con su foto o sus iniciales, y su turno. Tocar la fila lo abre.", at: "css:[aria-label^='Emilio Rojas']" },
+          { mark: "«Cambiado solo este día»: ese turno no es el de siempre.", at: "10:00 a. m. a 3:00 p. m. Cambiado solo este día" },
+          { mark: "«No trabaja» también se toca, para darle turno.", at: "No trabaja" },
+        ],
+        render: () => <ShiftWeekCompact days={WEEK} rows={SHIFTS} today={TODAY} onSelect={noop} />,
+      },
+    },
+  },
+});

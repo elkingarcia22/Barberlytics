@@ -25,6 +25,6 @@ export function pendingExamples(entry: DocEntry): DocVisualItem[] {
 }
 
 /** Las muestras de la web de cada sección, con las que se emparejan las de la app por id. */
-export function entrySamples(entry: DocEntry): Readonly<Record<"tipos" | "casos" | "estados", DocVisualItem[]>> {
-  return { tipos: entry.visual?.variants?.items ?? [], casos: entry.visual?.cases?.items ?? pendingExamples(entry), estados: entry.visual?.states?.items ?? [] };
+export function entrySamples(entry: DocEntry): Readonly<Record<"tipos" | "casos" | "estados" | "tamanos" | "anatomia", DocVisualItem[]>> {
+  return { tipos: entry.visual?.variants?.items ?? [], casos: entry.visual?.cases?.items ?? pendingExamples(entry), estados: entry.visual?.states?.items ?? [], tamanos: entry.visual?.sizes?.items ?? [], anatomia: entry.visual?.anatomy ? [{ id: "pieza", label: "Anatomía", render: entry.visual.anatomy.render }] : [] };
 }

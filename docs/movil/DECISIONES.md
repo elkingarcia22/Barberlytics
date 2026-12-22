@@ -291,3 +291,17 @@ Ninguna frena el trabajo de hoy: cada una tiene una opción por defecto en su in
 - **El vacío lleva la ilustración de vidrio**, como en la web. Antes la app ponía el icono en una caja gris.
 - **Necesita un teléfono:** arrastrar una cita dentro de la agenda que se desplaza, pasar de persona sin mover una
   cita, el fundido del estado con VoiceOver y el degradado del botón de IA en un Android sencillo.
+
+## Ola H · el chat y la voz (22 dic 2026)
+
+- **El orbe se dibuja en SVG**, no con Skia. Skia suma varios megas a la app y aquí solo pintaría una pieza.
+- **La web y la app comparten el chat entero menos lo que se ve.** Las acciones sobre la conversación
+  (`actions.ts`), la sesión de voz (`voiceSession.ts`) y el saludo son un solo código en `src/lib/chat`.
+- **La voz es la del sistema**, para oír y para hablar. La voz natural del servidor queda para cuando la app tenga
+  sesión.
+- **El hilo es una lista simple.** FlashList se guarda para conversaciones de cientos de mensajes.
+- **Copiar, leer y opinar están a la vista** en cada respuesta. En tu mensaje, salen al mantener pulsado.
+- **Adjuntar fotos espera a la ola I**, que trae la cámara y la galería.
+- **Las conversaciones se guardan en el teléfono** y no pasan a la web. Eso pide servidor.
+- **Necesita un teléfono:** los permisos del micrófono, oír y hablar, una llamada en medio, el teclado con la caja,
+  VoiceOver y el orbe en un Android sencillo. La voz pide una compilación propia, no Expo Go.

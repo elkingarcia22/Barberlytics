@@ -38,6 +38,13 @@ anillo. Desde 28 px cambia las franjas SVG por CSS. Lleva `aria-hidden`.
 
 Ninguna: igual, ola H, M.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- Se dibuja con `react-native-svg` y Reanimated, no con Skia: Skia suma varios megas a la app por un solo dibujo. El anillo son dos arcos que giran.
+- `live` es falso por defecto: solo el chat y la voz lo animan.
+
 ## Dudas abiertas
 
 - Si la ola H va antes que la F, Skia entra aquí (unos megas).

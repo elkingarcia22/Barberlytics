@@ -1533,13 +1533,18 @@ Cliente de API, consultas y utilidades sin interfaz.
 
 ### chat
 
+- **actions.ts** — Los motivos de un 👎. · `ChatFeedbackPayload`, `ChatActionsOptions`, `createChatActions`, `ChatActions`
 - **agentFocus.ts** — De qué está hablando el agente cuando una pantalla lo abre con algo en la mano: una cita, un cliente. · `AgentFocus`, `agentFocus`, `withAgentFocus`
 - **demoBackend.ts** — Respuestas de ejemplo mientras no hay un modelo detrás. · `DemoBackendOptions`, `createDemoBackend` · usa: @/lib/help
+- **greeting.ts** — El saludo según la hora: buenos días hasta las 12, buenas tardes hasta las 19. · `greetingKey`
 - **history.ts** — Las conversaciones por cuándo se tocaron: Hoy, Ayer, Últimos 7 días, Anteriores. · `ConversationGroupKey`, `ConversationGroup`, `groupConversations`
 - **question.ts** — Con `ChatQuestion.multiple`, la respuesta une las opciones elegidas con esto. · `CHAT_MULTIPLE_SEPARATOR`, `splitMultipleAnswer`, `CHAT_QUANTITY_MARK`, `splitQuantity`, `withQuantity`
-- **speech.ts** — Un reconocedor continuo con resultados parciales; `null` si el navegador no puede. · `isSpeechRecognitionSupported`, `Recognizer`, `RecognizerOptions`, `createRecognizer`, `isSpeechSynthesisSupported`, `VoiceLike`, `VoiceGender`, `pickVoice`, `toSpeech`, `loadVoices`, `SpeakOptions`, `speak` · usa: @/lib/api
+- **speech.ts** — Un reconocedor continuo con resultados parciales; `null` si el navegador no puede. · `isSpeechRecognitionSupported`, `createRecognizer`, `isSpeechSynthesisSupported`, `loadVoices`, `speak`, `browserVoice` · usa: @/lib/api
+- **spokenText.ts** — Elige la voz con la que habla Clipper: del mismo idioma (mejor de la misma región), natural si la hay y, entr… · `VoiceLike`, `pickVoice`, `toSpeech`
 - **store.ts** — Las conversaciones, en un solo sitio. · `ChatPersistence`, `ChatStoreOptions`, `createChatStore`, `ChatStore`
 - **types.ts** — El modelo de una conversación con el agente. · `ChatRole`, `ChatSource`, `ChatQuestion`, `ChatQuestionChoice`, `ChatCard`, `ChatAction`, `ChatLink`, `ChatMessageStatus`, `ChatMessage`, `Conversation`, `ChatReply`, `ChatBackend`, `ChatState`
+- **voiceSession.ts** — Los turnos de una conversación por voz, sin React ni navegador: escucha, entiende que la persona hizo una pau… · `VoiceStatus`, `VoiceSessionConfig`, `VoiceSessionState`, `VoiceSession`, `createVoiceSession`
+- **voiceTypes.ts** — Lo que el modo voz necesita de quien escucha y habla: el navegador en la web, el teléfono en la app. · `Recognizer`, `RecognizerOptions`, `VoiceGender`, `SpeakOptions`, `VoiceEngine`
 
 ### clipper
 

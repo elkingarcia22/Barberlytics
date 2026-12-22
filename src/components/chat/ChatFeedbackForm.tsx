@@ -4,12 +4,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Chip } from "@/components/ai-interaction/Chip";
 import { Text } from "@/components/typography";
 import { useT } from "@/i18n";
+import type { ChatFeedbackPayload } from "@/lib/chat";
 
-export interface ChatFeedbackPayload {
-  reasons: readonly string[];
-  comment: string;
-  share: boolean;
-}
+export type { ChatFeedbackPayload };
 
 const REASON_KEYS = ["chat.feedback.wrong", "chat.feedback.incomplete", "chat.feedback.offTopic", "chat.feedback.tone", "chat.feedback.other"] as const;
 

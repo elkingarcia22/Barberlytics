@@ -40,6 +40,15 @@
 
 Ninguna en clase (se transforma), ola (H) ni esfuerzo (L). En la web chica, el botón de enviar de 36 px no tiene `data-slot="button"` y no gana el área de 44: hay que arreglarlo.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- Va en `KeyboardStickyView`: la caja sube con el teclado y el hilo se ajusta por su cuenta.
+- Las fotos esperan a la ola I, que trae la cámara y la galería.
+- Corregir un mensaje llena la caja, con una línea encima que lo dice y «Cancelar».
+- Sin conexión se puede escribir, pero no enviar.
+
 ## Dudas abiertas
 
 - ¿Un solo botón que cambia (voz, enviar, detener) también en la web chica?

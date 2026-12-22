@@ -75,8 +75,8 @@ const RULES: readonly Rule[] = [
         kind: "bars",
         title: "Huecos libres el sábado",
         rows: [
-          { label: "Mañana", value: 1 },
-          { label: "Tarde", value: 4 },
+          { label: "Mañana", value: 1, display: "1" },
+          { label: "Tarde", value: 4, display: "4" },
         ],
       },
       sources: [{ label: "Agenda · sábado", detail: "Calendario › Semana" }],
@@ -111,10 +111,10 @@ const RULES: readonly Rule[] = [
         kind: "bars",
         title: "Clientes nuevos por barbero",
         rows: [
-          { label: "Mateo", value: 14 },
-          { label: "Daniela", value: 12 },
-          { label: "Andrés", value: 8 },
-          { label: "Camilo", value: 4 },
+          { label: "Mateo", value: 14, display: "14" },
+          { label: "Daniela", value: 12, display: "12" },
+          { label: "Andrés", value: 8, display: "8" },
+          { label: "Camilo", value: 4, display: "4" },
         ],
       },
       sources: [
@@ -134,6 +134,9 @@ const FALLBACK = (question: string): ChatReply => ({
   },
 });
 
+/** `DOMException` no existe en la app. */
+const abortError = (): Error => Object.assign(new Error("Aborted"), { name: "AbortError" });
+
 function pickDelay(delay: DemoBackendOptions["delay"]): number {
   if (typeof delay === "number") return delay;
   const [min, max] = delay ?? DEFAULT_DELAY;
@@ -144,7 +147,7 @@ export function createDemoBackend(options: DemoBackendOptions = {}): ChatBackend
   return {
     reply(question, history, signal) {
       return new Promise((resolve, reject) => {
-        if (signal.aborted) return reject(new DOMException("Aborted", "AbortError"));
+        if (signal.aborted) return reject(abortError());
         const timer = setTimeout(() => {
           // Una respuesta a una pregunta con opciones se decide por el pedido original.
           const answered = answeredQuestion(history);
@@ -155,7 +158,7 @@ export function createDemoBackend(options: DemoBackendOptions = {}): ChatBackend
         }, pickDelay(options.delay));
         signal.addEventListener("abort", () => {
           clearTimeout(timer);
-          reject(new DOMException("Aborted", "AbortError"));
+          reject(abortError());
         });
       });
     },

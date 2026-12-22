@@ -45,6 +45,14 @@ historial (`ChatHistoryPanel`), que se pliega. Al abrir y al cambiar de conversa
 Ninguna: se transforma, ola H, L. Confirmo que `chat-panel` se absorbe aquí y que la web bajo 1024 px
 use el corte único (hoy pasa a pantalla completa solo bajo 768).
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- `offline` llega como prop: la app todavía no mira la conexión.
+- El chat vive en `ChatProvider`, en la raíz. Las conversaciones se guardan en el teléfono.
+- Hoy contesta la demo de la web. Cambiar de servidor es cambiar `backend` en `src/agent/AgentProvider.tsx`.
+
 ## Dudas abiertas
 
 - ¿El botón del agente va en la cabecera de cada pantalla o como pestaña? Recomiendo la cabecera.

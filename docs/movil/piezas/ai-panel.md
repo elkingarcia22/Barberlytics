@@ -36,6 +36,12 @@
 
 Ninguna en clase (igual), ola (H) ni esfuerzo (M). Suma en la app el error con reintento dentro de la pieza.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- `error` y `onRetry` van dentro de la pieza. Actualizar tirando es de la pantalla que la contiene.
+
 ## Dudas abiertas
 
 - ¿El texto de carga fijo se quita también en la web, a favor del `Skeleton`?

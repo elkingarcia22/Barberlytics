@@ -20,7 +20,7 @@ export const SPECS_LOTE04: PieceSpecs = {
       },
       estados: {
         web: "Portada con orbe, saludo, caja e ideas; con hilo; contestando; y el historial abierto o plegado.",
-        app: "Portada, con hilo, contestando, error con «Intentar de nuevo» y sin conexión. Suma «sin leer» con un punto en el botón del agente.",
+        app: "Portada, con hilo, contestando, error con «Intentar de nuevo» y sin conexión. `AgentButton` suma un punto si hay una respuesta sin leer.",
       },
       disposicion: {
         web: "Historial en una columna a la izquierda que se pliega; el chat ocupa el resto, con la caja al pie.",
@@ -28,7 +28,7 @@ export const SPECS_LOTE04: PieceSpecs = {
       },
       lector: {
         web: "La caja tiene el foco al abrir y el hilo es un `role=\"log\"`. El historial es una lista de enlaces.",
-        app: "El foco va al título, que es encabezado; así el teclado no tapa el saludo. «Detener» se alcanza siempre.",
+        app: "El título de la cabecera es encabezado y el teclado no se abre solo, así no tapa el saludo.",
       },
       soloApp: {
         web: "No existen en la web: se cierra con el botón del shell y el teclado no tapa nada.",
@@ -55,15 +55,15 @@ export const SPECS_LOTE04: PieceSpecs = {
       },
       tocar: {
         web: "Copiar, editar y «Más» aparecen al pasar el puntero por el mensaje. El hilo sigue el final si estás a 120 px.",
-        app: "Mantener pulsado abre el menú con Copiar, Editar y Leer en voz alta. Copiar vibra suave.",
+        app: "Mantener pulsado tu mensaje abre Copiar, Editar y Leer en voz alta. En la respuesta son botones a la vista.",
       },
       estados: {
         web: "Pendiente, escribiéndose, detenida, con error, con pregunta, con cambios y con sugerencias.",
-        app: "Los mismos, más «Ir al final» cuando subiste a releer y llegó algo nuevo. No hay botones al pasar encima.",
+        app: "Los mismos, más «Ir al final» cuando subiste a releer. No hay botones al pasar encima.",
       },
       disposicion: {
         web: "Una columna dentro del `div` que desplaza su padre; las sugerencias solo bajo la última respuesta.",
-        app: "Una lista FlashList sin invertir, dentro de `KeyboardChatScrollView`; el hilo sube con el teclado si mirabas el final.",
+        app: "Una lista sin invertir dentro de `KeyboardChatScrollView`. El hilo sube con el teclado si mirabas el final.",
       },
       lector: {
         web: "`role=\"log\"` con `aria-live=\"polite\"`: el lector puede leer la respuesta a trozos mientras se escribe.",
@@ -71,11 +71,11 @@ export const SPECS_LOTE04: PieceSpecs = {
       },
       soloApp: {
         web: "No existen en la web: el hilo baja solo y las acciones salen con el puntero.",
-        app: "«Ir al final», el menú de pulsación larga y «Leer en voz alta», porque no hay puntero que flote.",
+        app: "«Ir al final» y el menú de pulsación larga, porque no hay puntero que flote.",
       },
       soloWeb: {
         web: "Las acciones al pasar el puntero y el seguimiento del final con `ResizeObserver`.",
-        app: "No existen en la app: lo hace `onEndVisible` de la lista y las acciones van en el menú.",
+        app: "Las acciones que salen al pasar el puntero y el formulario de comentario con texto.",
       },
     },
     references: [
@@ -98,11 +98,11 @@ export const SPECS_LOTE04: PieceSpecs = {
       },
       estados: {
         web: "Escuchando, pensando, hablando, en pausa y sin micrófono. Firefox no reconoce voz y ofrece «Escribir».",
-        app: "Suma pidiendo permiso, sin permiso con «Abrir Ajustes», sin red e interrumpido por una llamada, que no retoma solo.",
+        app: "Suma sin permiso con «Abrir Ajustes», teléfono que no escucha, sin red e interrumpido por otra app. No retoma solo.",
       },
       disposicion: {
         web: "Capa con `role=\"dialog\"` sobre la página, con un `backdrop` opcional detrás.",
-        app: "Ruta `/agente/voz` con `presentation: \"fullScreenModal\"`. Ondas al centro y controles abajo, al alcance del pulgar.",
+        app: "Ruta `/agente/voz` a pantalla completa. El orbe al centro y los controles abajo, al alcance del pulgar.",
       },
       lector: {
         web: "El titular se lee con `aria-live` y la escucha retoma sola tras cada respuesta.",
@@ -114,7 +114,7 @@ export const SPECS_LOTE04: PieceSpecs = {
       },
       soloWeb: {
         web: "`backdrop` para poner un fondo propio detrás de la capa.",
-        app: "No existe en la app: la pantalla completa lleva el fondo de la propia ruta.",
+        app: "La voz natural del servidor. La app habla con la voz del sistema.",
       },
     },
     references: [
@@ -177,7 +177,7 @@ export const SPECS_LOTE04: PieceSpecs = {
       },
       estados: {
         web: "Quieto, escuchando y pensando, todos animados con CSS. «Reducir movimiento» lo detiene.",
-        app: "Los mismos tres, vivos solo en el chat y la voz. En iconos y botones es una imagen quieta.",
+        app: "Los mismos tres, con movimiento solo si se pide `live`. En iconos y botones va quieto.",
       },
       disposicion: {
         web: "En línea junto a un texto, o al centro de la portada del chat y de la reserva.",
@@ -189,11 +189,11 @@ export const SPECS_LOTE04: PieceSpecs = {
       },
       soloApp: {
         web: "No existe en la web: el CSS no cuesta batería y se anima en todos lados.",
-        app: "Se queda quieto fuera del chat para ahorrar batería, y se pinta con Skia.",
+        app: "`live`: se mueve solo en el chat y en la voz, para ahorrar batería.",
       },
       soloWeb: {
         web: "Las franjas en SVG y el degradado cónico de CSS en `clipperOrb.css`.",
-        app: "No existen en la app: `react-native-svg` no hace degradado cónico, por eso va `SweepGradient` de Skia.",
+        app: "El degradado cónico. En la app el anillo son dos arcos en SVG que giran.",
       },
     },
     references: [

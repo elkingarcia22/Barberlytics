@@ -36,6 +36,13 @@
 
 Ninguna en clase (igual), ola (H) ni esfuerzo (M). En la web hay un fallo de lector: la versión simple no nombra la pregunta, sino la pista de teclas.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- La cantidad usa `NumberField`.
+- Una pregunta vieja sin responder se ve apagada y no se puede tocar.
+
 ## Dudas abiertas
 
 - Con más de 15 opciones, ¿sigue en el hilo o pasa a una pantalla de selección? Recomiendo el hilo con buscador.

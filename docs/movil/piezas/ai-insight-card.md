@@ -36,6 +36,13 @@
 
 Ninguna en clase (igual), ola (H) ni esfuerzo (M). Antes de portarla, los textos pasan a `i18n`.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- La vibración la pone la pantalla con el resultado, no la tarjeta.
+- Los textos siguen en español fijo: `i18n` llega a la app con los datos y la sesión.
+
 ## Dudas abiertas
 
 - ¿La tarjeta entera abre el detalle del hallazgo, o solo la acción? Hoy solo la acción.

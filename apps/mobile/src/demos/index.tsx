@@ -9,6 +9,7 @@ import { Accordion, Avatar, Badge, Card, Chip, Collapsible, IconTile, ProgressRi
 import { ModuleScreen, ThemaTabs } from "~/vaho/navigation";
 import { SegmentedControl } from "~/vaho/selection";
 import { CHART_DEMOS } from "./charts";
+import { CHAT_DEMOS } from "./chat";
 import { LOOSE_DEMOS } from "./loose";
 import { PANEL_DEMOS } from "./panels";
 import { DATE_DEMOS } from "./dates";
@@ -519,4 +520,5 @@ export const DEMOS: Readonly<Record<string, { title: string; Demo: () => React.R
   ...CHART_DEMOS,
   ...PANEL_DEMOS,
   ...LOOSE_DEMOS,
+  ...CHAT_DEMOS,
 };

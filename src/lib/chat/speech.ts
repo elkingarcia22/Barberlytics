@@ -7,6 +7,8 @@
  */
 
 import { serverFetch } from "@/lib/api/serverSession";
+import { pickVoice, toSpeech } from "./spokenText";
+import type { Recognizer, RecognizerOptions, SpeakOptions, VoiceEngine } from "./voiceTypes";
 
 interface SpeechRecognitionResultLike {
   isFinal: boolean;
@@ -40,20 +42,6 @@ function recognitionCtor(): SpeechRecognitionCtor | null {
 
 export function isSpeechRecognitionSupported(): boolean {
   return recognitionCtor() !== null;
-}
-
-export interface Recognizer {
-  start: () => void;
-  stop: () => void;
-}
-
-export interface RecognizerOptions {
-  lang: string;
-  /** Lo dicho hasta ahora: lo firme y lo que aún se está entendiendo. */
-  onTranscript: (finalText: string, interimText: string) => void;
-  /** `denied` si no hay permiso; el resto son fallos del servicio. */
-  onError?: (kind: "denied" | "unavailable" | "other") => void;
-  onEnd?: () => void;
 }
 
 /** Un reconocedor continuo con resultados parciales; `null` si el navegador no puede. */
@@ -96,55 +84,6 @@ export function isSpeechSynthesisSupported(): boolean {
 }
 
 /** Lo que se necesita de una voz del navegador (`SpeechSynthesisVoice`) para elegirla. */
-export interface VoiceLike {
-  name: string;
-  lang: string;
-  localService?: boolean;
-}
-
-export type VoiceGender = "male" | "female";
-
-/** Nombres de voces de sistema (macOS, Windows, Edge, Chrome) para reconocer si suenan a hombre o a mujer. */
-const MALE_NAMES = /\b(jorge|juan|diego|carlos|gonzalo|[aá]lvaro|ra[uú]l|pablo|dar[ií]o|gerardo|alonso|tom[aá]s|andr[eé]s|eddy|reed|rocko|grandpa|emilio|federico|lorenzo|mateo|sergio|jos[eé]|alex|arnau|manuel|enrique|guy|davis|andrew|brian|christopher|eric|daniel|fred|aaron|tom|liam|ryan)\b/i;
-const FEMALE_NAMES = /\b(paulina|m[oó]nica|marisol|elvira|dalia|salom[eé]|helena|laura|sabina|luc[ií]a|elena|ximena|camila|valentina|paloma|catalina|google espa[nñ]ol|samantha|victoria|karen|moira|tessa|zira|aria|jenny|michelle|sara|shelley|flo|sandy)\b/i;
-/** Las voces neuronales suenan mucho más naturales: «Online (Natural)» en Edge, «Premium/Enhanced» en macOS. */
-const NATURAL = /natural|neural|online|premium|enhanced|mejorad/i;
-
-/**
- * Elige la voz con la que habla Clipper: del mismo idioma (mejor de la misma región), natural si la
- * hay y, entre ellas, del género pedido. `null` si el navegador no tiene ninguna del idioma.
- */
-export function pickVoice(voices: readonly VoiceLike[], lang: string, gender: VoiceGender = "male"): VoiceLike | null {
-  const language = lang.slice(0, 2).toLowerCase();
-  const wanted = gender === "male" ? MALE_NAMES : FEMALE_NAMES;
-  const other = gender === "male" ? FEMALE_NAMES : MALE_NAMES;
-  const score = (voice: VoiceLike) =>
-    (voice.lang.toLowerCase().replace("_", "-") === lang.toLowerCase() ? 3 : 0) +
-    (NATURAL.test(voice.name) ? 4 : 0) +
-    (wanted.test(voice.name) ? 6 : 0) -
-    (other.test(voice.name) ? 6 : 0);
-  const candidates = voices.filter((voice) => voice.lang.toLowerCase().startsWith(language));
-  if (candidates.length === 0) return null;
-  return candidates.reduce((best, voice) => (score(voice) > score(best) ? voice : best));
-}
-
-/** El texto tal como se dice: sin markdown, enlaces, emoji ni flechas; los separadores se vuelven pausas. */
-export function toSpeech(text: string): string {
-  return text
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
-    .replace(/[*_`#>~]/g, "")
-    .replace(/(?:[•*]\s*){2,}/g, "")
-    .replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu, "")
-    .replace(/^\s*[-•]\s+/gm, "")
-    .replace(/([^.:!?\s])\s*\n+\s*/g, "$1. ")
-    .replace(/\s*\n+\s*/g, " ")
-    .replace(/\s*(→|·|•|—)\s*/g, ", ")
-    .replace(/\.{2,}/g, ".")
-    .replace(/\s+,/g, ",")
-    .replace(/\s{2,}/g, " ")
-    .trim();
-}
-
 /** Las voces del navegador; en Chrome llegan tarde, así que se espera a que estén (o a que pase un momento). */
 export function loadVoices(): Promise<readonly SpeechSynthesisVoice[]> {
   if (!isSpeechSynthesisSupported()) return Promise.resolve([]);
@@ -161,18 +100,6 @@ const VOICES_WAIT_MS = 1200;
 /** El tope para dar por dicho un texto: un margen más lo que tarda cada palabra a ritmo lento. */
 const SPEAK_GUARD_BASE_MS = 3000;
 const SPEAK_GUARD_PER_WORD_MS = 600;
-
-export interface SpeakOptions {
-  /** Con qué voz: Clipper habla con voz de hombre. */
-  gender?: VoiceGender;
-  /** Cada palabra que dice (para que las ondas se muevan con su voz). */
-  onWord?: () => void;
-  /**
-   * Con la voz natural del servicio de voz (`api/tts`) si está configurado; si no, la del navegador.
-   * La conversación por voz con Clipper la usa; leer un mensaje en el chat, no.
-   */
-  natural?: boolean;
-}
 
 /** El servicio de voz natural (función `api/tts`): voz neural de hombre, en español o inglés. */
 const TTS_ENDPOINT = "/api/tts";
@@ -236,7 +163,7 @@ export function speak(text: string, lang: string, onEnd?: () => void, options: S
     if (audioUrl) URL.revokeObjectURL(audioUrl);
   };
   /** La voz del navegador: la de siempre, o el respaldo si la natural no está. */
-  const browserVoice = () => {
+  const sayWithBrowser = () => {
     if (!hasBrowserVoice) return end();
     void loadVoices().then((voices) => {
       if (cancelled) return;
@@ -251,11 +178,11 @@ export function speak(text: string, lang: string, onEnd?: () => void, options: S
     window.speechSynthesis.speak(utterance);
     });
   };
-  if (!options.natural) browserVoice();
+  if (!options.natural) sayWithBrowser();
   else
     void naturalVoice(spoken, lang, controller.signal).then((blob) => {
       if (cancelled) return;
-      if (!blob) return browserVoice();
+      if (!blob) return sayWithBrowser();
       audioUrl = URL.createObjectURL(blob);
       audio = new Audio(audioUrl);
       const finish = () => {
@@ -268,7 +195,7 @@ export function speak(text: string, lang: string, onEnd?: () => void, options: S
       // Si el navegador no deja reproducir (sin un toque antes), se dice con su propia voz.
       audio.play().catch(() => {
         stopAudio();
-        browserVoice();
+        sayWithBrowser();
       });
     });
   return () => {
@@ -280,3 +207,6 @@ export function speak(text: string, lang: string, onEnd?: () => void, options: S
     if (hasBrowserVoice) window.speechSynthesis.cancel();
   };
 }
+
+/** El navegador como motor del modo voz. */
+export const browserVoice: VoiceEngine = { canListen: isSpeechRecognitionSupported, createRecognizer, speak };

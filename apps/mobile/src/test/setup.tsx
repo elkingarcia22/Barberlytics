@@ -38,3 +38,23 @@ jest.mock("expo-router", () => {
     usePreventRemove: jest.fn(),
   };
 });
+
+// La voz y el portapapeles son del teléfono. Aquí no hay micrófono, como en Expo Go.
+jest.mock("expo-speech", () => ({
+  maxSpeechInputLength: 4000,
+  speak: jest.fn(),
+  stop: jest.fn(() => Promise.resolve()),
+  getAvailableVoicesAsync: jest.fn(() => Promise.resolve([])),
+}));
+jest.mock("expo-speech-recognition", () => ({
+  ExpoSpeechRecognitionModule: {
+    isRecognitionAvailable: jest.fn(() => false),
+    supportsOnDeviceRecognition: jest.fn(() => false),
+    requestPermissionsAsync: jest.fn(() => Promise.resolve({ granted: true })),
+    getSupportedLocales: jest.fn(() => Promise.resolve({ locales: [], installedLocales: [] })),
+    addListener: jest.fn(() => ({ remove: jest.fn() })),
+    start: jest.fn(),
+    abort: jest.fn(),
+  },
+}));
+jest.mock("expo-clipboard", () => ({ setStringAsync: jest.fn(() => Promise.resolve(true)) }));

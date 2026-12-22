@@ -36,6 +36,12 @@
 
 Ninguna en clase (se transforma) ni ola (H). Ajusto el cómo, como la ola H: el aviso al tocar es el `hint` de `StatusBadge`, no una hoja propia. Carbon confirma que la marca de IA se pulsa para explicar.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- La marca es el orbe de 16. Al tocarla sale el aviso; `note` cambia su texto.
+
 ## Dudas abiertas
 
 - ¿La palabra «IA» va siempre junto al orbe en el teléfono, o solo con letra grande? Apple pide decirlo con claridad.

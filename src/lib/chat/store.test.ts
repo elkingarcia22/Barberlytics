@@ -179,3 +179,23 @@ describe("createChatStore", () => {
     expect(store.getState().activeId).toBeNull();
   });
 });
+
+describe("hydrate", () => {
+  test("suma lo guardado sin tocar lo que ya está en pantalla", () => {
+    const backend = { reply: () => new Promise<never>(() => {}) };
+    const old = createChatStore({ persistence: null, makeId: (() => { let n = 0; return () => `viejo-${n++}`; })() });
+    old.send("¿Quién sigue?", backend);
+    const saved = JSON.stringify(old.getState().conversations);
+
+    const store = createChatStore({ persistence: null });
+    const current = store.send("Hola", backend);
+    store.hydrate(saved);
+    store.hydrate(saved);
+    store.hydrate("esto no es JSON");
+
+    expect(store.getState().activeId).toBe(current);
+    expect(store.getState().conversations.map((item) => item.title)).toEqual(["Hola", "¿Quién sigue?"]);
+    // La respuesta que se quedó esperando ya no va a llegar.
+    expect(store.getState().conversations[1].messages.at(-1)?.status).toBe("error");
+  });
+});

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { pickVoice, toSpeech, type VoiceLike } from "./speech";
+import { pickVoice, toSpeech, type VoiceLike } from "./spokenText";
 
 const voice = (name: string, lang: string, localService = true): VoiceLike => ({ name, lang, localService });
 

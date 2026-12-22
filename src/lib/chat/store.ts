@@ -70,6 +70,17 @@ function isConversationList(value: unknown): value is Conversation[] {
   return Array.isArray(value) && value.every((item) => item && typeof item === "object" && typeof item.id === "string" && Array.isArray(item.messages));
 }
 
+/** Lo guardado, listo para usar. Un JSON roto no vale nada: se empieza de cero. */
+function parseSaved(raw: string | null | undefined): readonly Conversation[] {
+  if (!raw) return [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return isConversationList(parsed) ? parsed.map(settle) : [];
+  } catch {
+    return [];
+  }
+}
+
 export function createChatStore(options: ChatStoreOptions = {}) {
   const storageKey = options.storageKey ?? "thema-chat";
   const persistence = options.persistence === undefined ? localStoragePersistence() : options.persistence;
@@ -79,16 +90,7 @@ export function createChatStore(options: ChatStoreOptions = {}) {
   /** Las respuestas en curso, para poder cancelarlas. */
   const inflight = new Map<string, AbortController>();
 
-  let state: ChatState = { conversations: [], activeId: null };
-  const raw = persistence?.get(storageKey);
-  if (raw) {
-    try {
-      const parsed: unknown = JSON.parse(raw);
-      if (isConversationList(parsed)) state = { conversations: parsed.map(settle), activeId: null };
-    } catch {
-      // Un JSON roto no vale nada: se empieza de cero.
-    }
-  }
+  let state: ChatState = { conversations: parseSaved(persistence?.get(storageKey)), activeId: null };
 
   const persist = () => persistence?.set(storageKey, JSON.stringify(state.conversations));
 
@@ -158,6 +160,16 @@ export function createChatStore(options: ChatStoreOptions = {}) {
     subscribe(listener: () => void) {
       listeners.add(listener);
       return () => listeners.delete(listener);
+    },
+
+    /**
+     * Suma lo guardado cuando llega después de abrir (en el teléfono se lee aparte). Lo que ya está
+     * en pantalla manda.
+     */
+    hydrate(raw: string | null) {
+      const known = new Set(state.conversations.map((conversation) => conversation.id));
+      const saved = parseSaved(raw).filter((conversation) => !known.has(conversation.id));
+      if (saved.length > 0) setState((previous) => ({ ...previous, conversations: [...previous.conversations, ...saved] }));
     },
 
     /** Mirar una conversación (o `null` para una nueva). Mirarla la marca como leída. */

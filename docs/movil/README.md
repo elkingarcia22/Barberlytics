@@ -5,9 +5,9 @@ Matriz: `docs/movil/MATRIZ.md` (`npm run movil:matriz`) · App: `apps/mobile`.
 
 ## Balance del 22 dic 2026: qué falta para desarrollar pantallas
 
-De las 222 piezas que van a la app (206 del catálogo y 16 solo de móvil), **152 están hechas**, todas en
+De las 222 piezas que van a la app (206 del catálogo y 16 solo de móvil), **164 están hechas**, todas en
 `beta`; **34 no necesitan pieza propia** (otra hace su papel o nadie las usa; la lista está en la matriz) y
-**36 están por hacer**: H 12 · I 14 · J 10. Las olas A a G están completas. Las 262 fichas tienen su investigación. Las pestañas de la app todavía dicen «Pantalla en
+**24 están por hacer**: I 14 · J 10. Las olas A a H están completas. Las 262 fichas tienen su investigación. Las pestañas de la app todavía dicen «Pantalla en
 camino»: no hay ninguna pantalla de producto.
 
 | # | Bloque | Por qué va aquí | Termina cuando |

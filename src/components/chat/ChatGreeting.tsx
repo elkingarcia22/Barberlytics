@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 import { useT } from "@/i18n";
 import { Heading, Text } from "@/components/typography";
 import { ChatMark } from "./ChatMark";
-import { greetingKey } from "./greeting";
+import { greetingKey } from "@/lib/chat/greeting";
 import "./chat.css";
 
 export interface ChatGreetingProps {

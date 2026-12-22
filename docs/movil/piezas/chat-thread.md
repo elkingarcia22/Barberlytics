@@ -42,6 +42,13 @@ puntero. Lo usan `ChatScreen` y `ChatPanel`.
 
 Ninguna: igual, ola H, M. La lista cambia de motor por dentro; las props no.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- Es una lista simple, no FlashList: los mensajes tienen alto variable y la respuesta crece mientras se escribe. Si una conversación pasa de unos cientos de mensajes, se revisa.
+- 👎 abre una hoja con motivos y no pide texto.
+
 ## Dudas abiertas
 
 - ¿Se queda el efecto de escritura aunque la respuesta llegue entera? Recomiendo que sí.

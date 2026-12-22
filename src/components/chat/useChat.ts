@@ -1,6 +1,5 @@
 import * as React from "react";
-import type { ChatAction, ChatBackend, ChatMessage, ChatState, ChatStore, Conversation } from "@/lib/chat";
-import type { ChatFeedbackPayload } from "./ChatFeedbackForm";
+import { createChatActions, type ChatAction, type ChatActions, type ChatBackend, type ChatFeedbackPayload, type ChatMessage, type ChatState, type ChatStore, type Conversation } from "@/lib/chat";
 
 export interface ChatConnector {
   id: string;
@@ -65,36 +64,7 @@ export function useActiveConversation(): Conversation | null {
 }
 
 /** Las acciones del chat, ya atadas al almacén y a quien responde. */
-export function useChatActions() {
+export function useChatActions(): ChatActions {
   const { store, backend, onAction, onFeedback } = useChatContext();
-  return React.useMemo(
-    () => ({
-      /** Aplica o deshace un cambio propuesto; el estado va quedando en el mensaje. */
-      runAction: async (messageId: string, action: ChatAction, op: "apply" | "undo") => {
-        if (!onAction) return;
-        store.updateAction(messageId, action.id, { status: op === "apply" ? "applying" : "undoing", error: undefined });
-        try {
-          store.updateAction(messageId, action.id, await onAction(action, op));
-        } catch (error) {
-          store.updateAction(messageId, action.id, { status: op === "apply" ? "failed" : "applied", error: error instanceof Error ? error.message : String(error) });
-        }
-      },
-      discardAction: (messageId: string, actionId: string) => store.updateAction(messageId, actionId, { status: "discarded" }),
-      send: (text: string) => store.send(text, backend),
-      answer: (messageId: string, option: string) => store.answer(messageId, option, backend),
-      regenerate: () => store.regenerate(backend),
-      edit: (messageId: string, text: string) => store.edit(messageId, text, backend),
-      stop: store.stop,
-      finish: store.finish,
-      feedback: (messageId: string, value: "up" | "down" | undefined, detail?: ChatFeedbackPayload) => {
-        store.feedback(messageId, value);
-        const message = store.getState().conversations.flatMap((conversation) => conversation.messages).find((item) => item.id === messageId);
-        if (message) onFeedback?.(message, value, detail);
-      },
-      setActive: store.setActive,
-      remove: store.remove,
-      newConversation: () => store.setActive(null),
-    }),
-    [store, backend, onAction, onFeedback]
-  );
+  return React.useMemo(() => createChatActions({ store, backend, onAction, onFeedback }), [store, backend, onAction, onFeedback]);
 }

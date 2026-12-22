@@ -36,6 +36,13 @@
 
 Ninguna en clase (igual), ola (H) ni esfuerzo (M).
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- Las advertencias van en un bloque propio sobre los botones.
+- Si deshacer falla, vibra con error y dice que no se deshizo.
+
 ## Dudas abiertas
 
 - Una acción que no se deshace, ¿lleva el estilo destructivo en «Aplicar»? Recomiendo que sí, sin alerta extra.

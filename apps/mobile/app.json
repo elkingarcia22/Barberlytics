@@ -35,7 +35,14 @@
           "imageWidth": 76
         }
       ],
-      "expo-localization"
+      "expo-localization",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Clipper usa el micrófono para oír lo que le pides.",
+          "speechRecognitionPermission": "Clipper convierte en texto lo que dices para poder contestarte."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

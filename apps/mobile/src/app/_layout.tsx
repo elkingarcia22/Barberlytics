@@ -6,6 +6,7 @@ import * as React from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 
+import { AgentProvider } from "~/agent/AgentProvider";
 import { SessionProvider, useSession } from "~/session/SessionProvider";
 import { screenHeaderOptions } from "~/vaho/navigation";
 import { ActionSheetProvider, sheetScreenOptions } from "~/vaho/overlays";
@@ -88,6 +89,7 @@ function RootStack() {
       />
       {/* Modales con su propia pila dentro: la hoja de Android no la admite. */}
       <Stack.Screen name="panel/[id]" options={{ presentation: "modal", headerShown: false }} />
+      <Stack.Screen name="agente" options={{ presentation: "modal", headerShown: false }} />
       <Stack.Screen name="plantillas/[id]" options={{ presentation: "modal", headerShown: false }} />
       <Stack.Screen name="atencion/[id]" options={{ title: "Por atender" }} />
       <Stack.Screen
@@ -119,7 +121,9 @@ export default function RootLayout() {
           <NavigationTheme>
             <SessionProvider>
               <ActionSheetProvider>
-                <RootStack />
+                <AgentProvider>
+                  <RootStack />
+                </AgentProvider>
                 <ThemaToaster />
               </ActionSheetProvider>
             </SessionProvider>

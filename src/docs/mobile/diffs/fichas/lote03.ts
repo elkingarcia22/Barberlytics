@@ -35,7 +35,7 @@ export const SPECS_LOTE03: PieceSpecs = {
       },
       soloApp: {
         web: "No existe en la web: no hay límite de anuncios y el lector oye cada cambio de titular.",
-        app: "El límite de anuncios, para que VoiceOver no encadene titulares, y la barra sobre `Progress`, que escala con `transform`.",
+        app: "El límite de anuncios: como mucho uno cada 3 segundos, para que VoiceOver no encadene titulares.",
       },
       soloWeb: {
         web: "El borde con el degradado de IA y el brillo `shimmer-mirror` que recorre el panel.",
@@ -136,7 +136,7 @@ export const SPECS_LOTE03: PieceSpecs = {
       },
       tocar: {
         web: "Solo se pulsa la acción del pie. La tarjeta gana sombra al pasar encima, aunque no se pulse.",
-        app: "Solo se toca la fila de la acción, que vibra con su resultado. La tarjeta no responde al toque.",
+        app: "Solo se toca la fila de la acción. La tarjeta no responde al toque.",
       },
       estados: {
         web: "Cuatro tipos (hallazgo, riesgo, recomendación y oportunidad) y tres niveles de confianza, o sin ella.",
@@ -152,7 +152,7 @@ export const SPECS_LOTE03: PieceSpecs = {
       },
       soloApp: {
         web: "No existe en la web: la acción no vibra y la confianza va escrita en el archivo.",
-        app: "La vibración con el resultado de la acción y los textos de confianza en `i18n`.",
+        app: "La acción como fila entera al pie, para tocarla con el pulgar.",
       },
       soloWeb: {
         web: "La sombra al pasar encima y las dos columnas de evidencia e impacto.",
@@ -214,7 +214,7 @@ export const SPECS_LOTE03: PieceSpecs = {
       },
       tocar: {
         web: "La tarjeta no se pulsa. Las acciones de cabecera y pie son botones, con puntero y teclado.",
-        app: "La tarjeta no se toca y sus acciones son botones. Tirar de la pantalla que la contiene vuelve a pedir los hallazgos.",
+        app: "La tarjeta no se toca y sus acciones son botones. Al fallar, «Intentar de nuevo» vuelve a pedir los hallazgos.",
       },
       estados: {
         web: "Con contenido, cargando con giro y texto fijo, y vacío. El error lo pinta quien la usa.",
@@ -249,7 +249,7 @@ export const SPECS_LOTE03: PieceSpecs = {
     aspects: {
       medidas: {
         web: "Cuadrado de 42 px en el panel y de 18 en una línea. Bajo 32 va sin halo ni anillo.",
-        app: "Los mismos lados en pt, pintados con Skia. Bajo 32 pt va sin halo ni anillo; en `inline` crece con la letra.",
+        app: "Los mismos lados en pt, dibujados en SVG. Bajo 32 pt va sin halo ni anillo; con `scaled` crece con la letra.",
       },
       tocar: {
         web: "No se pulsa: es decorativa y el puntero la atraviesa.",
@@ -257,7 +257,7 @@ export const SPECS_LOTE03: PieceSpecs = {
       },
       estados: {
         web: "Uno: el orbe pensando, que gira rápido y aviva el halo. Queda quieto con «Reducir movimiento».",
-        app: "Pensando o quieto. Se anima solo mientras se ve y se para con «Reducir movimiento» del sistema.",
+        app: "Quieta por defecto. Con `live` gira, y se para con «Reducir movimiento» del sistema.",
       },
       disposicion: {
         web: "Dentro de `AiAnalyzingState`, del botón del agente y del buscador de Ayuda.",
@@ -269,11 +269,11 @@ export const SPECS_LOTE03: PieceSpecs = {
       },
       soloApp: {
         web: "No existe en la web: el giro sigue aunque el orbe quede fuera de la vista.",
-        app: "La pausa del giro cuando sale de la pantalla, para no gastar batería.",
+        app: "`live`: se mueve solo donde se pide, para no gastar batería.",
       },
       soloWeb: {
         web: "El dibujo con CSS sobre los tokens del degradado, sin peso extra.",
-        app: "No existe en la app: el CSS del orbe no corre en nativo y Skia lo sustituye.",
+        app: "El degradado cónico de CSS. En la app son franjas en SVG.",
       },
     },
     references: [
@@ -339,7 +339,7 @@ export const SPECS_LOTE03: PieceSpecs = {
       },
       disposicion: {
         web: "Al pie del panel o de la pantalla del chat, con los chips encima y el aviso de IA debajo.",
-        app: "Pegada al teclado con `KeyboardChatScrollView`, sin zona segura debajo. Los chips van en una fila que se desliza.",
+        app: "Pegada al teclado con `KeyboardStickyView`. Las sugerencias van encima, en una fila que se desliza.",
       },
       lector: {
         web: "El campo se llama «Mensaje para el agente»; enviar, voz y adjuntar llevan su `aria-label`.",
@@ -347,7 +347,7 @@ export const SPECS_LOTE03: PieceSpecs = {
       },
       soloApp: {
         web: "No existe en la web: enviar, detener y voz van en botones separados.",
-        app: "Un solo botón que cambia con el estado, y fotos de la galería o la cámara con `expo-image-picker`.",
+        app: "Un solo botón que cambia con el estado. Las fotos esperan a la ola I.",
       },
       soloWeb: {
         web: "Los atajos ⌘U y Shift+Intro, la pista `Kbd`, el menú «+» con conectores y el borde que recorre.",
@@ -414,7 +414,7 @@ export const SPECS_LOTE03: PieceSpecs = {
       },
       estados: {
         web: "Sin responder, respondida y plegada, varias elegidas, con cantidad, con buscador y apagada si no es la última.",
-        app: "Los mismos. La cantidad usa el `Stepper` de la app y «Otro» sube con el teclado.",
+        app: "Los mismos. La cantidad usa `NumberField` y «Otro» es un campo con su botón. Respondida, se pliega.",
       },
       disposicion: {
         web: "En el hilo, bajo la respuesta; la lista desplaza por dentro desde seis opciones.",
@@ -422,7 +422,7 @@ export const SPECS_LOTE03: PieceSpecs = {
       },
       lector: {
         web: "`group` con la pregunta como nombre y opciones con `aria-pressed`. La versión simple se llama «Pulsa el número de la opción».",
-        app: "La pregunta es encabezado. Cada opción es botón y, con varias, casilla que dice «seleccionada».",
+        app: "La pregunta es encabezado. Cada opción es un botón y, con varias, una casilla marcada o sin marcar.",
       },
       soloApp: {
         web: "No existe en la web: elegir no vibra.",

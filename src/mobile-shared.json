@@ -32,7 +32,18 @@
     "lib/charts/spec.ts",
     "components/action-rail/railTiers.ts",
     "components/templates/templateCatalog.ts",
-    "components/upload/fileInfo.ts"
+    "components/upload/fileInfo.ts",
+    "lib/help/text.ts",
+    "lib/chat/types.ts",
+    "lib/chat/store.ts",
+    "lib/chat/question.ts",
+    "lib/chat/history.ts",
+    "lib/chat/actions.ts",
+    "lib/chat/demoBackend.ts",
+    "lib/chat/greeting.ts",
+    "lib/chat/spokenText.ts",
+    "lib/chat/voiceTypes.ts",
+    "lib/chat/voiceSession.ts"
   ],
   "packages": [
     "zod",
@@ -44,6 +55,7 @@
     "react"
   ],
   "browserApiExceptions": {
+    "lib/chat/store.ts": "sin `persistence` guarda en localStorage; la app siempre le pasa la suya (AsyncStorage)",
     "themes/fonts.ts": "ensureFontLoaded y fontStylesheetUrl cargan la fuente en el navegador; la app no las llama (carga las fuentes con expo-font)",
     "i18n/locales.ts": "browserLocale lee navigator.languages; la app pide el idioma al sistema (expo-localization)",
     "themes/logoPalette.ts": "sacar la paleta de un logo usa un canvas del navegador; la app no lo hace (el tema llega ya calculado)"

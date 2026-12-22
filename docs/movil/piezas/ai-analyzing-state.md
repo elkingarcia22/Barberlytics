@@ -36,6 +36,13 @@
 
 Ninguna en clase (igual), ola (H) ni esfuerzo (S). Absorbe a `ai-loader` en la app.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- El titular nuevo se anuncia como mucho cada 3 segundos.
+- El halo es el del orbe; el panel no lleva el brillo que recorre.
+
 ## Dudas abiertas
 
 - ¿Cada cuántos segundos como máximo se anuncia un titular nuevo? Propongo 3.

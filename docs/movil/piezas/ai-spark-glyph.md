@@ -36,6 +36,13 @@
 
 Ninguna en clase (igual), ola (H) ni esfuerzo (S). Depende de Skia, que llega con el orbe.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- Se dibuja con `react-native-svg` y Reanimated, no con Skia: Skia suma varios megas a la app por un solo dibujo. El anillo son dos arcos que giran.
+- `scaled` la hace crecer con la letra del sistema.
+
 ## Dudas abiertas
 
 - Si la ola H va antes que la F, ¿se instala Skia aquí?

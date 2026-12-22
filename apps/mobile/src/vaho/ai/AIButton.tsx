@@ -1,6 +1,6 @@
 import * as React from "react";
 import { StyleSheet, View } from "react-native";
-import Svg, { Circle, ClipPath, Defs, G, LinearGradient, Path, Rect, Stop } from "react-native-svg";
+import Svg, { Defs, Path, Rect } from "react-native-svg";
 
 import type { IconName } from "@/icons/iconTypes";
 import { haptic, type HapticMoment } from "~/vaho/haptics/haptics";
@@ -10,6 +10,9 @@ import { Spinner, TOUCH_TARGET, VahoPressable, type VahoPressableProps } from "~
 import { useVahoTheme } from "~/vaho/theme";
 import { MAX_SCALE, Text } from "~/vaho/typography";
 import { cn } from "~/vaho/utils";
+
+import { useAiGradient } from "./aiGradient";
+import { ClipperOrb } from "./ClipperOrb";
 
 /**
  * AIButton: pedirle algo a Clipper (ola B). El principal es el poste con el degradado de IA; los de
@@ -44,7 +47,6 @@ const STRIPES = Array.from({ length: 30 }, (_, index) => {
   const x = index * STRIPE;
   return `M${x} 0h${STRIPE / 2}l-64 64h-${STRIPE / 2}Z`;
 }).join("");
-const ORB_STRIPES = Array.from({ length: 6 }, (_, index) => `M${index * 24} 0h11l-100 100h-11Z`).join("");
 
 export function AIButton({ children, variant = "primary", size = "md", loading = false, loadingLabel = "Generando…", leftIcon, rightIcon, helperText, fullWidth = false, haptic: moment, disabled, onPress, style, ...props }: AIButtonProps) {
   const { theme } = useVahoTheme();
@@ -85,7 +87,7 @@ export function AIButton({ children, variant = "primary", size = "md", loading =
         {!off && outlined ? <GradientEdge height={height} /> : null}
         {loading ? <Spinner tone={primary ? "aiInk" : "primary"} label={loadingLabel} /> : leftIcon ? icon(leftIcon) : primary ? null : (
           <View>
-            <Orb size={ORB[size]} />
+            <ClipperOrb size={ORB[size]} />
           </View>
         )}
         <Text size={LABEL[size]} weight="semibold" maxScale={MAX_SCALE.chrome} numberOfLines={2} style={{ color: ink }} className="shrink text-center">
@@ -100,21 +102,6 @@ export function AIButton({ children, variant = "primary", size = "md", loading =
       ) : null}
     </View>
   );
-}
-
-function useAiGradient() {
-  const { theme } = useVahoTheme();
-  const id = `ai-${React.useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
-  const { aiStop1, aiStop2, aiStop3, aiStop5 } = theme.colors;
-  const gradient = (
-    <LinearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-      <Stop offset="0" stopColor={aiStop1} />
-      <Stop offset="0.4" stopColor={aiStop2} />
-      <Stop offset="0.75" stopColor={aiStop3} />
-      <Stop offset="1" stopColor={aiStop5} />
-    </LinearGradient>
-  );
-  return { id, gradient, fill: `url(#${id})` };
 }
 
 function PoleFill() {
@@ -141,24 +128,5 @@ function GradientEdge({ height }: { height: number }) {
       </Svg>
       <View className="absolute inset-[1.5px] rounded-full bg-surface" />
     </View>
-  );
-}
-
-/** El orbe de Clipper, quieto y pequeño. El vivo llega con el chat (ola H). */
-function Orb({ size }: { size: number }) {
-  const { id, gradient, fill } = useAiGradient();
-  return (
-    <Svg width={size} height={size} viewBox="0 0 100 100" {...svgA11y()}>
-      <Defs>
-        {gradient}
-        <ClipPath id={`${id}-clip`}>
-          <Circle cx={50} cy={50} r={50} />
-        </ClipPath>
-      </Defs>
-      <G clipPath={`url(#${id}-clip)`}>
-        <Rect width={100} height={100} fill={fill} />
-        <Path d={ORB_STRIPES} fill="#fff" fillOpacity={0.45} />
-      </G>
-    </Svg>
   );
 }

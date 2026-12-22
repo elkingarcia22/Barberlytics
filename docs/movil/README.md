@@ -127,3 +127,20 @@ En la web chica: los avisos salen arriba al centro por debajo de 1024 px y, con 
 toca responde en 44 × 44 px (un `::after` invisible en `globals.css`; no cambia lo que se ve).
 
 Queda para el teléfono de verdad: sentir los hápticos y oír los anuncios del lector.
+
+## Fase 4 · Ola C (formularios) — hecha el 21 dic 2026, con dos pendientes
+
+Investigación en `docs/movil/olas/ola-c.md`; decisiones en `DECISIONES.md` («Ola C · formularios»).
+
+| Qué | Estado |
+|---|---|
+| Web chica: ningún campo por debajo de 16 px (Safari no hace zoom), con una regla en `globals.css` | ✅ |
+| `Field`, `Label`, `Input`, `Textarea` y `FormFocusScope` («Siguiente» en el teclado, foco al primer error) | ✅ |
+| `Switch` (el del sistema), `Checkbox`, `RadioGroup`, `SelectableRow`, `SelectMark` | ✅ |
+| `Select` (menú hasta 7, pantalla desde 8, buscador desde 11), `MultiSelect` y la pantalla de selección | ✅ |
+| `NumberField`, `PhoneInput` (países compartidos con la web) e `InputOtp` (autocompletar del SMS) | ✅ |
+| `ToggleGroup`, `Toggle`, `CardSelection`, `Rating`, `ColorPicker`, `FormSection`, `Stepper`, `FormSheet` | ✅ |
+| La prueba de la ola: «Crear cliente» en `/piezas/crear-cliente` | ✅ en la web; ⏳ en el teléfono |
+| `picker-field` | ⏳ espera a `panel-field` (ola G) |
+| `slider` y `range-slider` | Sin uso en el producto: se hacen cuando una pantalla los pida |
+| Menú de iOS del `Select` y selector de color del sistema | ⏳ compilan; probar en el teléfono |

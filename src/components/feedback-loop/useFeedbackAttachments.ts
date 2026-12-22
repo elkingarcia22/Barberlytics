@@ -1,4 +1,5 @@
 import * as React from "react"
+import { MAX_ATTACHMENTS } from "./feedbackText"
 import {
   captureScreenFrame,
   cropFrame,
@@ -8,7 +9,7 @@ import {
   type ScreenRecording,
 } from "./screenCapture"
 
-export const MAX_ATTACHMENTS = 4
+export { MAX_ATTACHMENTS }
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024
 export const MAX_RECORDING_SECONDS = 60
 export const ACCEPTED_IMAGE_TYPES = ["image/png", "image/jpeg"] as const

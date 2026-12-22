@@ -24,6 +24,7 @@ import { SPECS_LOTE22 } from "./lote22";
 import { SPECS_LOTE23 } from "./lote23";
 import { SPECS_LOTE24 } from "./lote24";
 import { SPECS_LOTE25 } from "./lote25";
+import { SPECS_LOTE26 } from "./lote26";
 
 /** Cada lote de la investigación por pieza se suma aquí. */
 export const PIECE_SPECS: PieceSpecs = {
@@ -52,4 +53,5 @@ export const PIECE_SPECS: PieceSpecs = {
   ...SPECS_LOTE23,
   ...SPECS_LOTE24,
   ...SPECS_LOTE25,
+  ...SPECS_LOTE26,
 };

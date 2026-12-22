@@ -61,6 +61,13 @@ y el código hace otra cosa.
 - El disparador es un `<button>` sin `data-slot="button"`: con dedo no llega a 44 px, se queda en 32.
 - El `aria-live` del resumen habla cada vez que cambia una cuenta, también entre estados que no importan.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- La tienda de la app (`processStore.ts`) repite la de la web. La de la web vive en una carpeta protegida y lleva React dentro: compartirla pide aprobación de ingeniería.
+- La subida que sigue con la app cerrada queda para cuando haya servidor.
+
 ## Dudas abiertas
 
 - La barra de 4 pt en la app no la vi en una página; Material da 4 dp por defecto según recuerdo.

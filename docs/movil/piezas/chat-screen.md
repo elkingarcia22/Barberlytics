@@ -49,7 +49,7 @@ use el corte único (hoy pasa a pantalla completa solo bajo 768).
 
 Esto manda sobre la decisión de arriba.
 
-- `offline` llega como prop: la app todavía no mira la conexión.
+- `offline` llega como prop: la ruta lo saca de `useOnline` (ola I).
 - El chat vive en `ChatProvider`, en la raíz. Las conversaciones se guardan en el teléfono.
 - Hoy contesta la demo de la web. Cambiar de servidor es cambiar `backend` en `src/agent/AgentProvider.tsx`.
 

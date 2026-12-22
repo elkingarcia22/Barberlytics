@@ -54,6 +54,15 @@ La matriz acierta: es nativa.
 
 Ninguna. Repito de la ola I: los seis `<input type="file">` sueltos de `features` deberían pasar a esta pieza.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- Es controlada: `files` y `onFilesChange`, con el mismo `FileItem` de los adjuntos.
+- La validación es la de la web (`src/components/upload/uploadUtils.ts`), compartida.
+- Una foto que pasa del tope se reduce sola, de 2048 a 800 de ancho, antes de rechazarla.
+- No sube nada: quien la usa sube y marca cada archivo.
+
 ## Dudas abiertas
 
 - No vi en Expo si `DocumentPicker` filtra por tamaño; la validación se hace al volver.

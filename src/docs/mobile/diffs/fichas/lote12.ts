@@ -166,7 +166,7 @@ export const SPECS_LOTE12: PieceSpecs = {
       },
       tocar: {
         web: "Clic en el botón abre el diálogo. El recorrido avanza con «Siguiente» y se cierra con Escape.",
-        app: "Tocar «Contar» abre la hoja; deslizar el aviso lo descarta y no vuelve en la misma semana.",
+        app: "«Contar» abre la hoja. La equis lo cierra, y no vuelve a salir para esa campaña.",
       },
       estados: {
         web: "Recorrido, botón que late, botón encogido y diálogo abierto.",
@@ -174,7 +174,7 @@ export const SPECS_LOTE12: PieceSpecs = {
       },
       disposicion: {
         web: "Botón fijo abajo a la derecha; el recorrido arranca solo a los 700 ms la primera vez.",
-        app: "Nada fijo. El aviso llega arriba tras la tercera visita a la pantalla y la hoja sube desde abajo.",
+        app: "Nada fijo. La tarjeta sale arriba de su pantalla tras la tercera visita, y la hoja sube desde abajo.",
       },
       lector: {
         web: "El botón lleva `aria-expanded`; el recorrido mueve el foco a cada tarjeta.",
@@ -182,7 +182,7 @@ export const SPECS_LOTE12: PieceSpecs = {
       },
       soloApp: {
         web: "No existe en la web: el botón está siempre y no hay regla de cuándo ofrecer.",
-        app: "`offerAfter`, la regla de cuándo ofrecer, y la vibración `success` al enviar.",
+        app: "`offerAfter` y `done`: cuándo ofrecerla, por visitas o al terminar una tarea.",
       },
       soloWeb: {
         web: "El recorrido, el botón que late y `startTourRef` para relanzarlo.",
@@ -201,7 +201,7 @@ export const SPECS_LOTE12: PieceSpecs = {
     aspects: {
       medidas: {
         web: "Diálogo de hasta 576 × 736 px, `rounded-2xl`, 24 de relleno y comentario de 96 de alto.",
-        app: "Hoja grande con cabecera de 44 pt, filas de 44 y la miniatura de la captura de 88 de alto.",
+        app: "Hoja a pantalla completa con filas de 44 y la miniatura de la captura de 88 de alto.",
       },
       tocar: {
         web: "Clic en los tipos, arrastrar para recortar un área y grabar la pantalla hasta 60 s.",
@@ -213,7 +213,7 @@ export const SPECS_LOTE12: PieceSpecs = {
       },
       disposicion: {
         web: "Diálogo centrado, con el cuerpo que se desplaza y el pie fijo.",
-        app: "Hoja de abajo. «Cancelar» y «Enviar» en la cabecera en iOS y en `keyboard-footer` en Android.",
+        app: "Hoja de abajo con «Cancelar» en la cabecera y «Enviar» en el pie, sobre el teclado, en los dos sistemas.",
       },
       lector: {
         web: "Tipos en `ToggleGroup`, error con `role=\"alert\"` y el contador de caracteres visible.",
@@ -221,7 +221,7 @@ export const SPECS_LOTE12: PieceSpecs = {
       },
       soloApp: {
         web: "No existe en la web: la captura se hace a mano, después de abrir el diálogo.",
-        app: "La captura con `captureRef` antes de abrir la hoja y el aviso tras una captura del sistema.",
+        app: "La captura se toma antes de abrir la hoja. Tras una captura del teléfono se ofrece contar algo, una vez al día.",
       },
       soloWeb: {
         web: "Recortar un área y grabar la pantalla con `getDisplayMedia`.",

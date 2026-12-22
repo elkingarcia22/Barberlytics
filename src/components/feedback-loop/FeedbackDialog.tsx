@@ -7,19 +7,13 @@ import { Textarea } from "@/components/ui/textarea"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { Spinner } from "@/components/feedback/Spinner"
 import { Text } from "@/components/typography"
-import { GlassIcon, ThemaIcon, type IconName } from "@/icons"
+import { GlassIcon, ThemaIcon } from "@/icons"
 import { useResetOnChange } from "@/lib/useResetOnChange"
 import { AreaSelector, type AreaSelectorLabels } from "./AreaSelector"
 import { FeedbackAttachments, RecordingPill, type FeedbackAttachmentsLabels } from "./FeedbackAttachments"
+import { FEEDBACK_PLACEHOLDER, FEEDBACK_TEXT, FEEDBACK_TYPE_LABEL, FEEDBACK_TYPES, tooShort, type FeedbackSectionOption, type FeedbackType } from "./feedbackText"
 import { isScreenCaptureSupported, isScreenRecordingSupported } from "./screenCapture"
 import { MAX_RECORDING_SECONDS, useFeedbackAttachments, type AttachmentMessages } from "./useFeedbackAttachments"
-
-export interface FeedbackSectionOption {
-  value: string
-  label: string
-}
-
-export type FeedbackType = "improvement" | "bug" | "idea"
 
 export interface FeedbackValues {
   type: FeedbackType
@@ -70,22 +64,12 @@ export interface FeedbackDialogProps {
   labels?: Partial<FeedbackDialogLabels>
 }
 
-const TYPES: readonly { value: FeedbackType; icon: IconName }[] = [
-  { value: "improvement", icon: "thumbsUp" },
-  { value: "bug", icon: "bug" },
-  { value: "idea", icon: "idea" },
-]
-
 const DEFAULT_LABELS: FeedbackDialogLabels = {
   title: "Enviar comentario",
-  description: "Cuéntanos qué funciona bien y qué podemos mejorar.",
+  description: FEEDBACK_TEXT.description,
   type: "Tipo de comentario",
-  types: { improvement: "Mejora", bug: "Error", idea: "Idea" },
-  placeholders: {
-    improvement: "¿Qué te costó o qué harías distinto? Cuéntanos qué intentabas hacer.",
-    bug: "¿Qué pasó y qué esperabas que pasara? Cuéntanos los pasos.",
-    idea: "¿Qué te gustaría poder hacer? Cuéntanos para qué lo usarías.",
-  },
+  types: FEEDBACK_TYPE_LABEL,
+  placeholders: FEEDBACK_PLACEHOLDER,
   section: "Sección a evaluar",
   comment: "Comentario",
   attachments: "Capturas y video (opcional)",
@@ -105,11 +89,11 @@ const DEFAULT_LABELS: FeedbackDialogLabels = {
   submit: "Enviar comentario",
   sending: "Enviando…",
   done: "Cerrar",
-  successTitle: "¡Gracias por tu comentario!",
-  successDescription: "Lo leemos junto con el de todo el equipo y lo convertimos en mejoras.",
+  successTitle: FEEDBACK_TEXT.successTitle,
+  successDescription: FEEDBACK_TEXT.successDescription,
   another: "Dejar otro comentario",
-  tooShort: (min) => `Escribe al menos ${min} caracteres.`,
-  genericError: "No se pudo enviar. Tu comentario sigue aquí; inténtalo de nuevo.",
+  tooShort,
+  genericError: FEEDBACK_TEXT.genericError,
   tooMany: (max) => `Puedes adjuntar hasta ${max} archivos.`,
   tooBig: (name) => `${name} pesa más de 5 MB.`,
   wrongType: (name) => `${name} no es una imagen JPG o PNG.`,
@@ -245,7 +229,7 @@ export function FeedbackDialog({
                     aria-label={text.type}
                     disabled={isSending}
                   >
-                    {TYPES.map((option) => (
+                    {FEEDBACK_TYPES.map((option) => (
                       <ToggleGroupItem key={option.value} value={option.value}>
                         <ThemaIcon name={option.icon} size="sm" /> {text.types[option.value]}
                       </ToggleGroupItem>

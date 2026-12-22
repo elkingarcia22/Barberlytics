@@ -199,7 +199,7 @@ export const SPECS_LOTE24: PieceSpecs = {
     aspects: {
       medidas: {
         web: "Botón `outline` de 40 px; filas de archivo con letra de 12 y equis de 20 px, sin toque de 44.",
-        app: "Botón de 44 pt (48 dp en Android) con letra de 17. Filas de 56 con la equis tocable en 44.",
+        app: "Botón de 44 pt (48 dp en Android) con letra de 17. La lista es `AttachmentList`, con la equis tocable en 44.",
       },
       tocar: {
         web: "Clic abre el diálogo de archivos del navegador. Clic en la equis quita uno.",
@@ -207,7 +207,7 @@ export const SPECS_LOTE24: PieceSpecs = {
       },
       estados: {
         web: "Vacío, elegido, archivo con error y desactivado. No tiene subiendo.",
-        app: "Vacío, elegido, con error, subiendo y sin conexión. Cancelar el selector no es error.",
+        app: "Vacío, elegido, rechazado con el motivo, lleno y desactivado. Una foto pesada se reduce sola. Cancelar no es error.",
       },
       disposicion: {
         web: "Botón de ancho justo (`w-fit`) y la lista de archivos debajo.",
@@ -316,11 +316,11 @@ export const SPECS_LOTE24: PieceSpecs = {
     aspects: {
       medidas: {
         web: "Título de 14, descripción de 12, icono de 16, porcentaje de 14 y barra de 8 px.",
-        app: "Barra de 8 pt, título de 17, descripción de 15 y porcentaje de 15 en cifras tabulares.",
+        app: "Barra de 8 pt, título de 17, texto de 15 y porcentaje de 17 en cifras tabulares.",
       },
       tocar: {
         web: "No se pulsa: solo informa.",
-        app: "No se toca. Con error, «Intentar de nuevo» va al lado y se toca en 44.",
+        app: "No se toca. Con error, «Intentar de nuevo» va debajo y se toca en 44.",
       },
       estados: {
         web: "Quieto, validando, subiendo, éxito y error.",

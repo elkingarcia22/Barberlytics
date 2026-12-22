@@ -8,6 +8,7 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 
 import { AgentProvider } from "~/agent/AgentProvider";
 import { SessionProvider, useSession } from "~/session/SessionProvider";
+import { SystemProvider } from "~/system/SystemProvider";
 import { screenHeaderOptions } from "~/vaho/navigation";
 import { ActionSheetProvider, sheetScreenOptions } from "~/vaho/overlays";
 import { ThemaToaster } from "~/vaho/feedback";
@@ -96,6 +97,9 @@ function RootStack() {
         name="visor/[id]"
         options={{ presentation: "transparentModal", animation: "fade", headerShown: false, contentStyle: { backgroundColor: "transparent" } }}
       />
+      <Stack.Screen name="comentario/[id]" options={sheetScreenOptions({ detents: ["full"] })} />
+      <Stack.Screen name="avisos/[topic]" options={sheetScreenOptions({ detents: ["fit"] })} />
+      <Stack.Screen name="procesos" options={{ ...sheetScreenOptions({ detents: ["half", "full"] }), headerShown: true, title: "Procesos" }} />
       <Stack.Screen
         name="cuenta"
         options={{
@@ -122,7 +126,9 @@ export default function RootLayout() {
             <SessionProvider>
               <ActionSheetProvider>
                 <AgentProvider>
-                  <RootStack />
+                  <SystemProvider>
+                    <RootStack />
+                  </SystemProvider>
                 </AgentProvider>
                 <ThemaToaster />
               </ActionSheetProvider>

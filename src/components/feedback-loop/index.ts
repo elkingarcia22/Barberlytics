@@ -1,6 +1,7 @@
 export * from "./GuidedTour"
 export * from "./FeedbackLauncher"
 export * from "./FeedbackDialog"
+export type { FeedbackSectionOption, FeedbackType } from "./feedbackText"
 export * from "./AreaSelector"
 export * from "./screenCapture"
 export { MAX_ATTACHMENTS, MAX_IMAGE_BYTES, MAX_RECORDING_SECONDS } from "./useFeedbackAttachments"

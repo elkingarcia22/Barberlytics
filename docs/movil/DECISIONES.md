@@ -305,3 +305,23 @@ Ninguna frena el trabajo de hoy: cada una tiene una opción por defecto en su in
 - **Las conversaciones se guardan en el teléfono** y no pasan a la web. Eso pide servidor.
 - **Necesita un teléfono:** los permisos del micrófono, oír y hablar, una llamada en medio, el teclado con la caja,
   VoiceOver y el orbe en un Android sencillo. La voz pide una compilación propia, no Expo Go.
+
+## Ola I · archivos, avisos y el teléfono (22 dic 2026)
+
+- **Lo del sistema es del sistema.** Fotos, archivos, cámara, recorte y compartir abren lo que el teléfono ya trae.
+  Fotos y Archivos no piden permiso.
+- **El permiso de avisos se pide cuando sirve**, con una pantalla previa y una vez por tema. «Ahora no» no gasta el
+  permiso del sistema.
+- **Hoy los avisos salen de la app.** Los que manda el servidor esperan a que exista uno.
+- **Sin conexión, unas cosas esperan y otras no se pueden.** Notas y comentarios van a una cola. Cobrar o mover
+  una cita se bloquea y dice por qué.
+- **Face ID es opcional** y siempre queda el código. Si el almacén seguro no contesta, se cierra. En el teléfono de
+  la sucursal va apagado. La pieza no está puesta en la app: falta el inicio de sesión.
+- **El widget y la cita en curso solo dicen el nombre de pila.** En la pantalla bloqueada, el widget ni eso.
+- **Los atajos llevan a su pestaña.** «Nueva cita», «Cobrar» y «Bloquear horario» abrirán su hoja cuando existan
+  esas pantallas (`?accion=`).
+- **Los procesos tienen su propia tienda en la app**, igual que la de la web. Unirlas toca una carpeta protegida.
+- **Necesita un teléfono y una compilación propia:** permisos, cámara, Face ID, avisos, widget, cita en curso y
+  atajos. `expo-quick-actions` todavía no declara compatibilidad con Expo 58.
+- **Por decidir:** si la captura de un comentario puede llevar datos de clientes, y el consentimiento para guardar
+  la foto del corte.

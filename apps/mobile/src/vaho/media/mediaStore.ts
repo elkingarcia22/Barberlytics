@@ -1,8 +1,7 @@
 import { router } from "expo-router";
 import * as React from "react";
-import { Platform, Share } from "react-native";
 
-import { toast } from "~/vaho/feedback";
+import { share, shareFile } from "~/vaho/device/share";
 
 export interface MediaItem {
   id: string;
@@ -40,12 +39,8 @@ export function useMediaRequest(id: string | undefined): MediaRequest | undefine
   return id ? requests.get(id) : undefined;
 }
 
-/** La hoja de compartir del sistema. Cerrarla sin elegir no es un error. */
+/** La hoja de compartir del sistema: un archivo del teléfono va como archivo; lo demás, como enlace. */
 export async function shareUrl(url: string, title: string): Promise<void> {
-  try {
-    // iOS comparte la dirección como archivo o enlace; Android solo conoce el texto.
-    await Share.share(Platform.OS === "ios" ? { url } : { title, message: url });
-  } catch {
-    toast.error("No se pudo compartir");
-  }
+  if (url.startsWith("file:")) await shareFile({ uri: url, dialogTitle: title });
+  else await share({ url, title });
 }

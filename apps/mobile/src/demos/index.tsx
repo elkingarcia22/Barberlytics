@@ -12,6 +12,7 @@ import { CHART_DEMOS } from "./charts";
 import { CHAT_DEMOS } from "./chat";
 import { LOOSE_DEMOS } from "./loose";
 import { PANEL_DEMOS } from "./panels";
+import { SYSTEM_DEMOS } from "./system";
 import { DATE_DEMOS } from "./dates";
 import { FORM_DEMOS } from "./forms";
 import { LIST_DEMOS } from "./lists";
@@ -521,4 +522,5 @@ export const DEMOS: Readonly<Record<string, { title: string; Demo: () => React.R
   ...PANEL_DEMOS,
   ...LOOSE_DEMOS,
   ...CHAT_DEMOS,
+  ...SYSTEM_DEMOS,
 };

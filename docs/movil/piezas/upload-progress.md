@@ -43,6 +43,13 @@ La matriz acierta: es la misma barra.
 
 Ninguna. Ola I, esfuerzo S.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- Suma `paused` a los estados de la web.
+- Mientras revisa el archivo no hay barra: todavía no hay avance que mostrar.
+
 ## Dudas abiertas
 
 - ¿«Validando» es indeterminada? Hoy la web le pone porcentaje; Apple pide indeterminada si no se sabe.

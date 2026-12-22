@@ -256,7 +256,7 @@ export const SPECS_LOTE15: PieceSpecs = {
       },
       disposicion: {
         web: "Popover bajo el botón, alineado a la derecha. Bajo 640 px el botón no se ve.",
-        app: "Hoja de abajo a media altura, que crece a completa si hay muchos procesos.",
+        app: "Hoja de abajo a media altura, en la ruta `/procesos`. Con un fallo, la acción va debajo del motivo.",
       },
       lector: {
         web: "«Procesos, 1 en curso» en el botón y el resumen con `aria-live`, que habla en cada cambio.",
@@ -264,7 +264,7 @@ export const SPECS_LOTE15: PieceSpecs = {
       },
       soloApp: {
         web: "No existen en la web: si la pestaña se cierra, el proceso no avisa.",
-        app: "El aviso local si la app quedó en segundo plano y la subida con `sessionType: BACKGROUND`.",
+        app: "El aviso del teléfono si la app quedó en segundo plano, y la pausa sin conexión.",
       },
       soloWeb: {
         web: "Plegar la lista con el chevron y el `title` del botón como tooltip.",

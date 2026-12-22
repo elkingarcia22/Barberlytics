@@ -44,6 +44,13 @@ La matriz acierta: nativa para lo cuadrado. El logo se queda en la web.
 
 Ninguna. En la web, `ImageCropDialog` ya apila las vistas debajo del lienzo por debajo de 768 px (`md:grid-cols`).
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- No hay pieza aparte: es `crop` en `FileUpload` o en `pickImages` (`square` o `circle`).
+- Con varias fotos a la vez no se recorta: el sistema no lo permite.
+
 ## Dudas abiertas
 
 - El diálogo mide `max-h-[92dvh]`, no pantalla completa: ¿pasa a hoja completa bajo 1024 px?

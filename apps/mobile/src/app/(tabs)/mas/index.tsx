@@ -5,13 +5,14 @@ import { moreEntriesFor } from "@/features/access/mobileTabs";
 import { tr } from "~/i18n";
 import { ROLE_LABEL, useSession } from "~/session/SessionProvider";
 import { Avatar } from "~/vaho/data-display";
+import { useFeedbackEntry } from "~/vaho/feedback-loop";
 import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
 import type { IconName } from "@/icons/iconTypes";
 
 /** Una fila que lleva a otra pantalla. Provisional hasta `list-item` (ola D). */
 function Row({ icon, label, detail, onPress }: { icon: IconName; label: string; detail?: string; onPress?: () => void }) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} className="min-h-[52px] flex-row items-center gap-3 px-card active:bg-muted">
+    <Pressable accessibilityRole="button" onPress={onPress} className="min-h-14 flex-row items-center gap-3 px-card active:bg-muted">
       <ThemaIcon name={icon} size="md" tone="muted" />
       <Text className="flex-1 font-body text-[17px] text-text-primary">{label}</Text>
       {detail ? <Text className="font-body text-[15px] text-text-muted">{detail}</Text> : null}
@@ -33,6 +34,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 export default function MoreScreen() {
   const { access, tabs, user, branch } = useSession();
   const entries = moreEntriesFor(access, tabs);
+  const openFeedback = useFeedbackEntry();
 
   return (
     <ScrollView className="flex-1 bg-background" contentContainerClassName="gap-section p-page" contentInsetAdjustmentBehavior="automatic">
@@ -52,6 +54,9 @@ export default function MoreScreen() {
         {entries.map((entry) => (
           <Row key={entry.href} icon={entry.icon as IconName} label={tr(entry.label)} />
         ))}
+      </Section>
+      <Section title="Ayúdanos a mejorar">
+        <Row icon="feedback" label="Contar algo" onPress={() => void openFeedback({ context: "Más", capture: false })} />
       </Section>
       <Section title="Demo">
         <Link href="/piezas" asChild>

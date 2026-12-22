@@ -48,11 +48,14 @@ function describeAccepted(accept: string): string {
   return `${labels.slice(0, -1).join(', ')} o ${labels[labels.length - 1]}`
 }
 
+/** Lo que hace falta saber de un archivo para validarlo: el `File` del navegador o el de la app. */
+export type ValidatableFile = Pick<File, 'name' | 'size' | 'type'>
+
 /**
  * Validate a list of files against rules.
  */
 export function validateFiles(
-  files: File[],
+  files: readonly ValidatableFile[],
   rules: FileValidationRules,
   currentCount: number = 0
 ): FileValidationResult {

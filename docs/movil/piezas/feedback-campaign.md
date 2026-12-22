@@ -52,6 +52,13 @@ Ninguna en clase ni ola. Confirmo el esfuerzo M de la ola I: lo difícil, la hoj
 
 Bajo 1024 px en la web propongo lo mismo que la app: sin recorrido. Ver `guided-tour`.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- Es una tarjeta en línea, no un aviso flotante: no tapa nada y no se va sola.
+- Cerrarla o enviar el comentario la apaga para siempre en ese teléfono. Con otro `id` empieza de cero.
+
 ## Dudas abiertas
 
 - ¿La memoria de «ya opiné» va al servidor, para no preguntar dos veces a quien usa web y teléfono?

@@ -54,6 +54,15 @@ La matriz acierta: hoja con la captura de la propia app.
 Ninguna en clase ni ola. Un ajuste técnico a la ola I: la doc de Expo 58 no cita `captureScreen`, solo
 `captureRef`. La captura se toma con `captureRef` sobre la vista raíz.
 
+## Al construirla (22 dic 2026)
+
+Esto manda sobre la decisión de arriba.
+
+- «Enviar» va en el pie en los dos sistemas, como el resto de hojas de la app.
+- La captura se puede quitar, y el texto pide hacerlo si se ven datos de un cliente.
+- Sin conexión queda en una cola guardada en el teléfono y se envía al volver.
+- `FeedbackProvider` toma la captura y abre la ruta `/comentario/[id]`. Hoy el envío es de demo.
+
 ## Dudas abiertas
 
 - ¿La captura puede llevar datos de clientes? Propongo difuminar nombres y teléfonos antes de enviar.

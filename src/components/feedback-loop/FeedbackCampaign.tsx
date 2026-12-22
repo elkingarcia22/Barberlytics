@@ -1,6 +1,7 @@
 import * as React from "react"
 import { FeedbackLauncher } from "./FeedbackLauncher"
-import { FeedbackDialog, type FeedbackDialogLabels, type FeedbackSectionOption, type FeedbackValues } from "./FeedbackDialog"
+import { FeedbackDialog, type FeedbackDialogLabels, type FeedbackValues } from "./FeedbackDialog"
+import type { FeedbackSectionOption } from "./feedbackText"
 import { GuidedTour, type GuidedTourLabels, type TourStep } from "./GuidedTour"
 import { useResetOnChange } from "@/lib/useResetOnChange"
 import { readCampaignFlag, writeCampaignFlag } from "./campaignMemory"

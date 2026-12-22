@@ -42,6 +42,50 @@
           "microphonePermission": "Clipper usa el micrófono para oír lo que le pides.",
           "speechRecognitionPermission": "Clipper convierte en texto lo que dices para poder contestarte."
         }
+      ],
+      "expo-secure-store",
+      "expo-quick-actions",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Barberlytics usa la cámara para guardar la foto del corte en la ficha del cliente.",
+          "photosPermission": "Barberlytics abre tus fotos para que elijas la que quieres subir.",
+          "microphonePermission": "Clipper usa el micrófono para oír lo que le pides."
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Barberlytics usa Face ID para abrir la app sin escribir el código."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#0C5BEF"
+        }
+      ],
+      [
+        "expo-widgets",
+        {
+          "enableAndroid": true,
+          "widgets": [
+            {
+              "name": "AgendaWidget",
+              "displayName": "Mi agenda de hoy",
+              "description": "Tu próxima cita y las que te quedan hoy.",
+              "ios": {
+                "supportedFamilies": ["systemSmall", "systemMedium", "accessoryRectangular"],
+                "initialLayout": "./src/vaho/widgets/agendaWidget.ios.tsx"
+              },
+              "android": {
+                "targetCellWidth": 3,
+                "targetCellHeight": 2,
+                "initialLayout": "./src/vaho/widgets/agendaWidget.android.tsx"
+              }
+            }
+          ]
+        }
       ]
     ],
     "experiments": {

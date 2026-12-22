@@ -5,7 +5,7 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { Button } from "@/components/ui/button";
 import { GlowCard } from "../pages/dos/DosBits";
 import { CodeBlock, CopyButton } from "./CodeBlock";
-import { FitToBox } from "./FitToBox";
+import { FitOverflow, FitToBox } from "./FitToBox";
 import { Knobs } from "./Knobs";
 import { VariantsShowcase } from "./VariantsShowcase";
 import { defaultValues } from "./knobValues";
@@ -201,7 +201,7 @@ export function StatesCycler({ items }: { items: DocVisualItem[] }) {
 export function InActionStage({ render, hint }: { render: () => React.ReactNode; hint?: string }) {
   return (
     <VisualStage className="min-h-[320px]">
-      <div className="flex w-full justify-center pb-6">{render()}</div>
+      <FitOverflow><div className="flex w-full justify-center pb-6">{render()}</div></FitOverflow>
       {hint && <span className="absolute bottom-4 left-5 font-mono text-[11px] text-text-muted">{hint}</span>}
     </VisualStage>
   );

@@ -6,6 +6,7 @@ import { ThemaIcon } from "@/icons";
 import { galleryFor, PRODUCT_PHOTOS, SERVICE_PHOTOS } from "@/mocks/media";
 import { cn } from "@/lib/utils";
 import { useInsideFit } from "../../components/fitContext";
+import { useGrownHeight } from "../../components/useGrownHeight";
 import type { DocVisual } from "../types";
 
 /**
@@ -51,7 +52,8 @@ const PRODUCT_ITEMS: MediaItem[] = [
 function Shrink({ width = 420, scale = 0.5, height = 136, className, children }: { width?: number; scale?: number; height?: number; className?: string; children: React.ReactNode }) {
   // Dentro de una caja que ya encoge (Tipos, Casos), a tamaño real: la caja la ajusta una sola vez.
   const fitted = useInsideFit();
-  if (fitted) return <div className={cn("overflow-hidden", className)} style={{ width, height: height / scale }}>{children}</div>;
+  const [frame, grownHeight] = useGrownHeight<HTMLDivElement>(height / scale);
+  if (fitted) return <div ref={frame} className={cn("overflow-hidden", className)} style={{ width, height: grownHeight }}>{children}</div>;
   return (
     <div className={cn("overflow-hidden", className)} style={{ width: width * scale, height }}>
       <div style={{ width, transform: `scale(${scale})`, transformOrigin: "top left" }}>{children}</div>

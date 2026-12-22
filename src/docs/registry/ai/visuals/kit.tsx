@@ -1,6 +1,7 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import { useInsideFit } from "../../../components/fitContext";
+import { useGrownHeight } from "../../../components/useGrownHeight";
 
 /**
  * Piezas compartidas por las fichas de IA, comentarios y feedback: el número de una parte en la
@@ -49,9 +50,11 @@ export const SCENE_CARD = "w-full max-w-sm rounded-3xl border border-border/60 b
  */
 export function Thumb({ width, height, scale, children }: { width: number; height: number; scale: number; children: React.ReactNode }) {
   // Dentro de una caja que ya encoge (Tipos, Casos), a tamaño real: la caja la ajusta una sola vez.
-  if (useInsideFit()) {
+  const fitted = useInsideFit();
+  const [frame, grownHeight] = useGrownHeight<HTMLDivElement>(height);
+  if (fitted) {
     return (
-      <div className="relative flex shrink-0 overflow-hidden" style={{ width, height }}>
+      <div ref={frame} className="relative flex shrink-0 overflow-hidden" style={{ width, height: grownHeight }}>
         {children}
       </div>
     );

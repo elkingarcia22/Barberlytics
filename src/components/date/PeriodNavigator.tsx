@@ -74,9 +74,9 @@ export function PeriodNavigator({
 
   return (
     /* En una sola línea a propósito: el grano, las flechas pegadas al rótulo y
-       «ir a hoy» son un solo control, no tres. Solo en un teléfono, donde no
-       cabe, el periodo baja a una segunda línea en vez de empujar la página. */
-    <div role="group" aria-label={labels.aria} className={cn("flex flex-wrap items-center gap-inline sm:flex-nowrap", className)}>
+       «ir a hoy» son un solo control, no tres. Donde no cabe (un teléfono, una
+       tarjeta estrecha), el periodo baja a una segunda línea en vez de salirse. */
+    <div role="group" aria-label={labels.aria} className={cn("flex flex-wrap items-center gap-inline", className)}>
       <SegmentedControl
         size="sm"
         ariaLabel={labels.aria}

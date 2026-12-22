@@ -5,8 +5,8 @@ import { MOBILE_LOOK_CLASS, usePlatformView } from "./platformViewState";
 
 /**
  * La misma pieza en la web y en la app, viva en los dos lados: se toca, se escribe y se abre en cada uno
- * por su cuenta. Las pastillas de arriba eligen qué comparar. Van lado a lado; si la pieza es ancha
- * (`wide`) o habría que encogerla demasiado, una encima de la otra a todo el ancho. Lo muy alto se desplaza
+ * por su cuenta. Las pastillas de arriba eligen qué comparar. Van lado a lado mientras quepan; si la
+ * pieza es ancha (`wide`) o habría que encogerla demasiado, una encima de la otra a todo el ancho. Lo muy alto se desplaza
  * dentro de su lado. La de la app pinta el mismo JSX con las medidas de la app (`MOBILE_LOOK_CLASS`). Va
  * primero la plataforma que se está viendo. Sin notas debajo: lo que cambia se ve en la pieza y el detalle
  * escrito está en el acordeón de `PlatformDiff`.
@@ -18,7 +18,7 @@ export interface PlatformAspect {
   app: React.ReactNode;
   /** Mide en vivo el alto de la pieza en cada lado y lo pone en la etiqueta. */
   measure?: boolean;
-  /** Una tabla, un tablero, una gráfica: siempre una encima de la otra. */
+  /** Un tablero, una agenda, una matriz: siempre una encima de la otra (`needsFullWidth`). */
   wide?: boolean;
 }
 
@@ -84,7 +84,7 @@ function Pane({ side, aspect, first, stacked, onScale }: PaneProps) {
       </span>
       <div ref={box} onClickCapture={keepLabelInside} className={cn("flex flex-1 justify-center overflow-y-auto px-5 py-6 [align-items:safe_center]", stacked ? "max-h-[22rem]" : "max-h-[28rem]", side === "app" && MOBILE_LOOK_CLASS)}>
         <FitToBox key={aspect.id} onScale={onScale}>
-          <div className={cn("dos-rise flex min-w-0 flex-wrap items-center justify-center gap-2", aspect.wide && "w-full")}>{aspect[side]}</div>
+          <div className={cn("dos-rise flex min-w-0 flex-wrap items-center gap-2 [justify-content:safe_center]", aspect.wide && "w-full")}>{aspect[side]}</div>
         </FitToBox>
       </div>
     </section>
@@ -140,15 +140,16 @@ export function PlatformCompare({ aspects }: { aspects: readonly PlatformAspect[
           </button>
         ))}
       </div>
-      {/* Mitad y mitad; una encima de la otra si la pieza es ancha o la pantalla es chica. */}
+      {/* Mitad y mitad mientras cada lado tenga 18rem: manda el sitio que hay, no la ventana. */}
       <div
         data-layout={stacked ? "stacked" : "side"}
         onPointerDownCapture={markInUse}
         onKeyDownCapture={markInUse}
-        className={cn("grid overflow-hidden rounded-[1.75rem] border border-border/60", !stacked && "md:grid-cols-2")}
+        className={cn("grid overflow-hidden rounded-[1.75rem] border border-border/60", stacked ? "grid-cols-1" : "grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))]")}
       >
         <Pane side={sides[0]} aspect={aspect} first stacked={stacked} onScale={onScale} />
-        <div className={cn("min-w-0 border-t border-border/60", !stacked && "md:border-l md:border-t-0")}>
+        {/* La línea es una sombra: queda arriba o a la izquierda, según caigan los lados. */}
+        <div className="min-w-0 shadow-[0_0_0_1px_hsl(var(--border)/0.6)]">
           <Pane side={sides[1]} aspect={aspect} first={false} stacked={stacked} onScale={onScale} />
         </div>
       </div>

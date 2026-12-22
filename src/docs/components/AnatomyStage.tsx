@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import { FitOverflow } from "./FitToBox";
 import { RuleText } from "./RuleText";
 import { AnatomyActiveContext } from "./anatomyActive";
 
@@ -207,7 +208,7 @@ export function AnatomyStage({ render, marks, parts }: { render: () => React.Rea
       >
         <AnatomyActiveContext.Provider value={active}>
           <div ref={contentRef} className="relative flex w-full min-w-0 items-center justify-center">
-            {render()}
+            <FitOverflow>{render()}</FitOverflow>
           </div>
         </AnatomyActiveContext.Provider>
         <AutoPins spots={autoSpots} active={active} bounds={bounds} />

@@ -12,6 +12,7 @@ import { Knobs } from "../../components/Knobs";
 import { defaultValues } from "../../components/knobValues";
 import { PropsTable } from "../../components/PropsTable";
 import { Guidelines } from "../../components/EntryVisuals";
+import { FitToBox } from "../../components/FitToBox";
 import { ButtonChecklist } from "./DosButtonA11y";
 import { LayeredContrast } from "../../components/EntryContrastLayers";
 import { FocusWalk } from "../../components/EntryA11y";
@@ -97,13 +98,13 @@ function TypesGallery() {
                     <div className="mt-2 h-2 w-3/4 rounded-full bg-surface-muted" />
                     <div className="mt-1.5 h-2 w-1/2 rounded-full bg-surface-muted" />
                     <div className="mt-3 flex justify-end gap-1.5">
-                      <Button asChild size="sm" variant="outline"><span>Cancelar</span></Button>
-                      <Button asChild size="sm"><span>Guardar</span></Button>
+                      {view === "web" && <Button asChild size="sm" variant="outline"><span>Cancelar</span></Button>}
+                      <Button asChild size="sm" className={view === "movil" ? "w-full" : undefined}><span>Guardar</span></Button>
                     </div>
                   </div>
                 ) : (
-                  <span inert className="transition-transform duration-300 group-hover/type:scale-110">
-                    <Button asChild variant={type.variant}><span>{type.label}</span></Button>
+                  <span inert className="w-full transition-transform duration-300 group-hover/type:scale-110">
+                    <FitToBox><Button asChild variant={type.variant}><span>{type.label}</span></Button></FitToBox>
                   </span>
                 )}
               </div>

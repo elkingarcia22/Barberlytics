@@ -1,0 +1,211 @@
+import type { PieceDiffs } from "./types";
+
+/** Piezas que aún no están en la app o que son solo de la web: lo decidido para la app. */
+export const DIFFS_IA: PieceDiffs = {
+  // ── La IA fuera del chat ──────────────────────────────────────────────────────────────
+  "ai-button": [
+    { label: "Pieza", web: "Píldora sobre `Button` con el degradado de IA y franjas que suben.", app: "Se arma sobre el `Button` nativo; el degradado sale de `aiGradientStart` y `aiGradientEnd` del tema." },
+    { label: "Alturas", web: "`xs` 28 · `sm` 32 · `md` 40 · `lg` 48 px.", app: "Las del `Button` de la app: los chicos se tocan en 44 pt." },
+    { label: "Al tocar", web: "`onClick`; al pasar encima brilla un poco más y al pulsar se encoge.", app: "`onPress` abre `/agente` con `router.push`; no vibra, el resultado avisa con su toast." },
+    { label: "Borde en movimiento", web: "El de contorno lleva un filo con el degradado que da la vuelta despacio.", app: "Aún sin decidir: el filo que gira cuesta en el teléfono y se probará con Reanimated." },
+    { label: "Solo en la web", web: "`type` elige `button` o `submit` dentro de un formulario.", app: "No existe `type`: en la app no hay formularios que se envíen solos." },
+  ],
+  "ai-loader": [
+    { label: "Pieza", web: "Tres formas: `inline`, `block` y `card`, con su propio giro y su barra.", app: "No existe en la app: se absorbe en `AiAnalyzingState`, la única espera de la IA." },
+    { label: "En su lugar", web: "`AiAnalyzingState` cubre lo mismo con otro dibujo.", app: "`AiAnalyzingState` con `inline` para una línea y `progress` para la barra." },
+    { label: "Textos", web: "`status` trae textos fijos, como «Pensando…» o «Revisando los datos…».", app: "El titular lo escribe quien la usa, concreto: «Buscando huecos para el martes»." },
+    { label: "En la web chica", web: "Se queda igual en la web; está por decidir si pasa a `RETIRED`.", app: "La app nunca la tendrá: dos piezas para la misma espera confunden." },
+  ],
+  "ai-analyzing-state": [
+    { label: "Movimiento", web: "El titular entra con un fundido de `framer-motion` y el halo late con CSS.", app: "El mismo fundido con Reanimated; con «Reducir movimiento» el titular cambia sin fundido." },
+    { label: "Medidas", web: "`panel` mide 300 px de alto como mínimo, con la chispa de 42 px.", app: "`panel` ocupa el hueco de la pantalla; la chispa mide 42 pt y crece con la letra." },
+    { label: "Lector de pantalla", web: "`role=\"status\"` con `aria-live`: lee cada titular nuevo.", app: "Anuncia el titular al cambiar, una vez cada pocos segundos como mucho." },
+    { label: "Barra", web: "Ancho que se anima con `transition-all`.", app: "Usa `Progress` de la app, que escala con `transform` y no anima el ancho." },
+  ],
+  "ai-generated-badge": [
+    { label: "Al tocar", web: "No se pulsa: un tooltip dice «Generado por Clipper» al pasar encima.", app: "Al tocar la chispa sale el mismo aviso que el `hint` de `StatusBadge`." },
+    { label: "Aviso", web: "El tooltip solo nombra a Clipper.", app: "El aviso dice «Lo escribió Clipper. Revísalo antes de enviarlo»." },
+    { label: "Letra grande", web: "La chispa de 14 px no crece con el zoom del texto.", app: "Con letra grande se suma la palabra «IA» junto a la chispa." },
+    { label: "Lector de pantalla", web: "Un texto oculto (`sr-only`) dice «Generado por Clipper».", app: "La chispa lleva `accessibilityLabel` «Escrito con IA» y se anuncia como botón." },
+  ],
+  "ai-spark-glyph": [
+    { label: "Pieza", web: "Es el `ClipperOrb` en estado pensando, dibujado con CSS.", app: "El mismo orbe pensando, pintado con Skia y animado con Reanimated." },
+    { label: "Tamaños", web: "42 px en el panel y 18 en una línea; bajo 32 va sin halo.", app: "Los mismos lados en pt; bajo 32 pt va sin halo ni anillo." },
+    { label: "Movimiento", web: "Gira rápido y aviva el halo; quieto con «Reducir movimiento».", app: "Gira solo donde se ve; con «Reducir movimiento» del sistema se queda quieto." },
+    { label: "Lector de pantalla", web: "Lleva `aria-hidden`: el nombre lo pone quien lo usa.", app: "Lleva `accessibilityElementsHidden`; el texto de al lado dice qué pasa." },
+  ],
+  "clipper-orb": [
+    { label: "Dibujo", web: "CSS en `clipperOrb.css`: diez degradados radiales, dos cónicos, desenfoque y mezcla.", app: "Skia con `SweepGradient`, `Blur` y modos de mezcla; `react-native-svg` no tiene degradado cónico." },
+    { label: "Dónde se mueve", web: "Se anima en todos los sitios donde aparece.", app: "Vivo solo en el chat y la voz; en iconos y botones es una imagen quieta." },
+    { label: "Tamaños chicos", web: "Desde 28 px hacia abajo cambia las franjas SVG por franjas de CSS.", app: "Bajo 32 pt va sin halo ni anillo, como en la web." },
+    { label: "Peso", web: "No suma nada: es CSS sobre los tokens del degradado.", app: "Skia suma unos megas a la app; se comparte con las gráficas." },
+    { label: "Lector de pantalla", web: "Lleva `aria-hidden`; es decorativo.", app: "Lleva `accessibilityElementsHidden`; el nombre lo pone la pieza que lo rodea." },
+  ],
+  "save-indicator": [
+    { label: "Dónde va", web: "Junto al formulario o en la barra de la pantalla, donde lo pongas.", app: "En la cabecera, junto al título de la pantalla." },
+    { label: "Sin conexión", web: "`offline` pinta «Sin conexión» con un icono de aviso.", app: "`offline` se enlaza con el aviso de sin conexión, que dice qué espera en cola." },
+    { label: "Haptic", web: "No existe en la web: el navegador no vibra.", app: "Vibra con `error` solo si falla; al guardar bien no vibra." },
+    { label: "Lector de pantalla", web: "`role=\"status\"`: lee cada cambio de estado.", app: "Anuncia «Guardado» una vez, sin repetirlo en cada cambio." },
+  ],
+  "ai-insight-card": [
+    { label: "Ancho", web: "Se pone en rejilla; evidencia e impacto van lado a lado desde 640 px.", app: "A todo el ancho; evidencia e impacto van siempre uno debajo del otro." },
+    { label: "Al tocar", web: "La acción es un botón fantasma de 36 px; la tarjeta gana sombra al pasar encima.", app: "La acción es una fila de 44 pt y vibra con su resultado; no hay sombra al pasar." },
+    { label: "Lector de pantalla", web: "Se lee en orden: rótulo, confianza, título y texto.", app: "El tipo y la confianza se leen antes del título, en una sola frase." },
+    { label: "Textos", web: "La confianza va escrita en el archivo y no pasa por `i18n`.", app: "Antes de portarla, sus textos pasan a `i18n` y la confianza baja se dice con palabra." },
+  ],
+  "ai-panel": [
+    { label: "Ancho", web: "Tarjeta dentro de la pantalla, con las acciones a la derecha del título.", app: "A todo el ancho; las acciones bajan debajo del título si no caben." },
+    { label: "Cargando", web: "Un giro de `Loader2` con una línea de texto.", app: "`Skeleton` de la app con la forma de las tarjetas que vienen." },
+    { label: "Vacío y error", web: "`EmptyState` sin borde; el error lo pinta quien la usa.", app: "`EmptyState` y `Alert` de la app, con «Reintentar» en el error." },
+    { label: "Pieza", web: "Se arma con `Card`, `CardHeader`, `CardContent` y `CardFooter`.", app: "Sobre la `Card` de la app, que es una sola pieza sin subpartes." },
+  ],
+  "ai-agent-drawer": [
+    { label: "Pieza", web: "Cajón lateral con un menú de acciones de IA.", app: "No existe en la app: el chat de Clipper (`chat-screen`) hace su trabajo." },
+    { label: "Textos", web: "Sus textos son de otro producto, como «¿Qué deseas hacer con tus encuestas?».", app: "No se porta un texto que no es de Barberlytics." },
+    { label: "Uso real", web: "Cero usos en el producto; es candidata a retirarse.", app: "No hace falta en la app: el agente se abre como `/agente`." },
+    { label: "En la web chica", web: "Bajo 1024 px pasaría a hoja de abajo, como todo cajón.", app: "En su lugar va la ruta modal del chat, con el gesto de cerrar del sistema." },
+  ],
+  // ── El chat ───────────────────────────────────────────────────────────────────────────
+  "chat-composer": [
+    { label: "Teclado", web: "Intro envía y Shift+Intro baja de línea; ⌘U adjunta.", app: "Intro baja de línea y se envía con el botón, como en Mensajes." },
+    { label: "Al escribir", web: "Al enfocar se encienden el borde que recorre y la malla.", app: "Sin borde ni malla: con el teclado abierto no se ven y cuestan." },
+    { label: "Botón", web: "Enviar y voz van como botones separados.", app: "Caja vacía, el botón es voz; con texto, «Enviar»; contestando, «Detener»." },
+    { label: "Adjuntar", web: "El menú «+» trae conectores y archivos (`File`).", app: "Sin conectores; con `attachKind=\"photos\"` abre la galería o la cámara con `expo-image-picker`." },
+    { label: "Posición", web: "Va al pie del panel o de la pantalla del chat.", app: "Va pegada al teclado con `KeyboardChatScrollView`; crece hasta seis líneas y luego desplaza." },
+    { label: "Lector de pantalla", web: "El campo usa el texto de ayuda como nombre.", app: "El campo se llama «Pregunta a Clipper» y el botón dice qué hace." },
+  ],
+  "chat-thread": [
+    { label: "Lista", web: "Un `div` que se desplaza; sigue el final con `ResizeObserver` a menos de 120 px.", app: "FlashList con `KeyboardChatScrollView`, sin invertir; sigue el final con `onEndVisible`." },
+    { label: "Copiar y editar", web: "Botones que aparecen al pasar el ratón por el mensaje.", app: "Pulsación larga abre el menú con Copiar, Editar y Leer en voz alta." },
+    { label: "Ir al final", web: "No existe en la web: el hilo baja solo si se mira el final.", app: "Sale un botón «Ir al final» si subiste a releer y llegó algo nuevo." },
+    { label: "Lector de pantalla", web: "`role=\"log\"` con `aria-live`: puede leer la respuesta a trozos.", app: "Lee la respuesta entera una vez al terminar; con VoiceOver aparece entera, sin efecto de escritura." },
+    { label: "Haptic", web: "No existe en la web: el navegador no vibra.", app: "Vibra suave al copiar; no vibra cuando llega una respuesta." },
+  ],
+  "chat-question-card": [
+    { label: "Al tocar", web: "Se contesta con clic o con la tecla del número de cada opción.", app: "Se contesta tocando; cada opción es un botón de 44 pt." },
+    { label: "Teclado", web: "Cada opción muestra su número con `Kbd`, hasta nueve.", app: "Sin números ni pista de teclas: en el teléfono no hay teclado físico." },
+    { label: "Lista larga", web: "Desde seis opciones la lista se desplaza por dentro, con buscador.", app: "Se queda en el hilo con buscador: salir del chat para elegir rompe la conversación." },
+    { label: "Cantidad", web: "Cada elegida trae sus botones − y +.", app: "Usa el `Stepper` de la app." },
+    { label: "Haptic", web: "No existe en la web: el navegador no vibra.", app: "Vibra de selección al marcar; no vibra al confirmar." },
+  ],
+  "chat-action-card": [
+    { label: "Antes y después", web: "Lado a lado desde 640 px, con el antes tachado.", app: "Lado a lado; con letra grande pasan a dos líneas." },
+    { label: "Lector de pantalla", web: "El tachado se lee como texto suelto.", app: "Cada fila se lee «Hora: antes 4:00, ahora 5:00»; el estado se anuncia al cambiar." },
+    { label: "Haptic", web: "No existe en la web: el navegador no vibra.", app: "Aplicado o deshecho vibra con `success`; si falla, con `error`." },
+    { label: "Ver el cambio", web: "«Ver» navega con `onNavigate` y el chat sigue abierto al lado.", app: "«Ver» cierra el chat y navega a la pantalla del cambio." },
+  ],
+  "chat-panel": [
+    { label: "Pieza", web: "Panel lateral de hasta 400 px que estrecha la pantalla al abrirse.", app: "No existe en la app: se absorbe en `chat-screen`, porque no hay columna al lado." },
+    { label: "Al abrir", web: "Empuja el contenido; bajo 768 px sube como hoja a pantalla completa.", app: "El chat se abre como ruta modal `/agente`, con su propia pila." },
+    { label: "Historial", web: "Un botón en la cabecera cambia el panel a la lista de chats.", app: "«Historial» en el menú «⋯» empuja la lista como otra pantalla." },
+    { label: "Cerrar", web: "Con Escape o con la equis de la cabecera.", app: "Con el gesto del sistema o «Cerrar» a la izquierda de la cabecera." },
+    { label: "En la web chica", web: "Hoy entre 768 y 1023 px deja una columna estrecha.", app: "Se propone el corte único de 1023 px: por debajo, hoja a pantalla completa." },
+  ],
+  "chat-screen": [
+    { label: "Al abrir", web: "Es el modo «Agente IA» del shell, a pantalla completa en la ventana.", app: "Ruta modal `/agente`: hoja grande en iOS, pantalla completa en Android." },
+    { label: "Historial", web: "Columna a la izquierda que se pliega.", app: "Botón «Historial» en la cabecera que empuja la lista." },
+    { label: "Foco", web: "Al abrir, el cursor va a la caja de escribir.", app: "El foco va al título: si no, el teclado tapa el saludo y las ideas." },
+    { label: "Gestos", web: "No existe en la web: se cierra con el botón del shell.", app: "Deslizar abajo cierra; con texto escrito pregunta «¿Descartar lo escrito?»." },
+    { label: "Teclado", web: "La caja se queda al pie de la ventana.", app: "Arrastrar el hilo hacia abajo cierra el teclado (`keyboardDismissMode=\"interactive\"`)." },
+    { label: "Ancho", web: "El hilo va en una columna de 768 px como mucho.", app: "A todo el ancho; en iPad, una columna de 720 pt centrada." },
+  ],
+  "chat-voice-mode": [
+    { label: "Escuchar", web: "Web Speech del navegador; Firefox no lo tiene y ofrece «Escribir».", app: "`expo-speech-recognition`, con reconocimiento en el teléfono cuando el idioma lo admite." },
+    { label: "Hablar", web: "La voz de ElevenLabs por `/api/tts` y, si falla, la del navegador.", app: "La misma voz con `expo-audio`; sin red, `expo-speech` usa la voz del sistema." },
+    { label: "Permisos", web: "El navegador pide el micrófono la primera vez.", app: "iOS pide micrófono y reconocimiento de voz; Android, solo el micrófono." },
+    { label: "Al abrir", web: "Capa sobre la página, con `backdrop` detrás; Escape la cierra.", app: "Ruta `/agente/voz` a pantalla completa; no existe `backdrop`." },
+    { label: "Interrupciones", web: "Sigue si cambias de pestaña mientras el navegador lo deje.", app: "Una llamada o bajar la app la pone en pausa y no retoma sola." },
+    { label: "Lector de pantalla", web: "El titular se lee con `aria-live` y la escucha retoma sola.", app: "Con VoiceOver o TalkBack no retoma sola: tocas «Hablar» cada vez y la respuesta queda escrita." },
+  ],
+  // ── Opinión del equipo ────────────────────────────────────────────────────────────────
+  "feedback-campaign": [
+    { label: "Pieza", web: "Recorrido guiado, botón flotante y diálogo, todo junto.", app: "Sin recorrido ni botón flotante: se ofrece una hoja en el momento justo." },
+    { label: "Cuándo sale", web: "El recorrido arranca solo la primera vez, tras `tourDelayMs`.", app: "`offerAfter` la ofrece una vez: tras tres visitas a la pantalla o tras una tarea." },
+    { label: "Solo en la web", web: "`tour`, `autoStartTour`, `startTourRef` y `tourLabels` mueven el recorrido.", app: "No existen en la app: Apple pide no encadenar avisos de bienvenida." },
+    { label: "Sin conexión", web: "No existe en la web: el envío falla y lo dice el diálogo.", app: "El envío espera en la cola del aviso de sin conexión." },
+    { label: "Lector de pantalla", web: "El recorrido mueve el foco a cada paso.", app: "El ofrecimiento es un aviso que se anuncia, no un modal que roba el foco." },
+  ],
+  "feedback-launcher": [
+    { label: "Pieza", web: "Botón flotante de 48 px en la esquina inferior derecha.", app: "No existe en la app: el pie es de las pestañas y de la barra de acciones." },
+    { label: "En su lugar", web: "Una sola puerta, siempre a la vista.", app: "Tres puertas: la fila «Contar algo» en «Más», la campaña y el aviso tras una captura." },
+    { label: "Captura de pantalla", web: "No existe en la web: el navegador no avisa de las capturas.", app: "Tras una captura del sistema pregunta «¿Quieres contarnos algo de esta pantalla?», una vez al día." },
+    { label: "Movimiento", web: "Con `highlight` late un pulso; con «Reducir movimiento» se apaga.", app: "Sin pulso: no hay botón que llame la atención." },
+    { label: "En la web chica", web: "Sube lo justo para no taparse con `ActionFab`.", app: "Agitar el teléfono queda apagado: no se descubre y se dispara sin querer." },
+  ],
+  "feedback-dialog": [
+    { label: "Al abrir", web: "Diálogo centrado de hasta 576 px de ancho.", app: "Hoja de abajo, con «Cancelar» y «Enviar» arriba." },
+    { label: "Captura", web: "«Recortar pantalla» usa `getDisplayMedia` donde el navegador lo admite.", app: "La captura sale de la app con `captureScreen`, tomada antes de abrir la hoja." },
+    { label: "Video", web: "«Grabar video» graba la pantalla desde el navegador.", app: "Se elige un video de Fotos con `expo-image-picker`, grabado con el sistema." },
+    { label: "Tipo", web: "`ToggleGroup` con borde para elegir el tipo.", app: "`SegmentedControl` de la app." },
+    { label: "Teclado", web: "El botón «Enviar» se queda al pie del diálogo.", app: "«Enviar» va en `KeyboardFooter`, sobre el teclado." },
+    { label: "Haptic", web: "No existe en la web: el navegador no vibra.", app: "Vibra con `success` al enviar y con `error` si falla." },
+  ],
+  "guided-tour": [
+    { label: "Pieza", web: "Velo con un recorte sobre el elemento y una tarjeta por paso.", app: "No existe en la app: el recorte no aguanta el giro, la letra grande ni VoiceOver." },
+    { label: "En su lugar", web: "Los pasos se encadenan con «Continuar» y «Atrás».", app: "Una hoja «Novedades» de una o dos páginas y, si hace falta, un `Alert` junto al control." },
+    { label: "Teclado", web: "Flechas y Escape mueven y cierran el recorrido.", app: "En el teléfono no hay recorrido que mover con teclas." },
+    { label: "En la web chica", web: "Bajo 1024 px no se muestra: la campaña se pide con una hoja.", app: "La app sigue la misma regla: pide opinión con una hoja, sin recorrido." },
+  ],
+  // ── Comentarios del equipo ───────────────────────────────────────────────────────────
+  "comments-panel": [
+    { label: "Pieza", web: "Panel lateral de 384 px con filtros, hilos y la caja para responder.", app: "No existe en la app: comentar sobre la pantalla es de la revisión interna en web." },
+    { label: "Al abrir", web: "Empuja el contenido; bajo 768 px ocupa la pantalla como cajón.", app: "En su lugar, la fila «Contar algo» de «Más» abre la hoja de opinión." },
+    { label: "En la web chica", web: "Bajo 1024 px pasa a pantalla completa, solo para revisión interna.", app: "El teléfono no tiene modo revisión: el equipo comenta desde la web." },
+  ],
+  "comments-toggle": [
+    { label: "Pieza", web: "Botón de cabecera con el número de hilos sin leer.", app: "No existe en la app: la cabecera del teléfono no tiene sitio para la revisión." },
+    { label: "Estado", web: "Queda presionado mientras el panel de comentarios está abierto.", app: "Sin panel en la app, no hay nada que mostrar presionado." },
+    { label: "En la web chica", web: "Se queda igual, con `iconOnly` para ahorrar sitio.", app: "La opinión del equipo entra por «Contar algo» en «Más»." },
+  ],
+  "comment-layer": [
+    { label: "Pieza", web: "Capa sobre la pantalla donde un clic deja un pin con su caja de texto.", app: "No existe en la app: un toque ya abre lo que hay debajo." },
+    { label: "Teclado", web: "`C` pasa a comentar y Escape vuelve a navegar.", app: "Sin teclado físico no hay atajos que cambien de modo." },
+    { label: "Dónde cae", web: "`locate` describe ruta, módulo, sección y elemento del clic.", app: "La hoja de opinión lleva la pantalla como `context` y la captura." },
+    { label: "En la web chica", web: "Se queda igual, para la revisión interna.", app: "Dejar pins con el dedo taparía lo que se comenta: se descartó." },
+  ],
+  // ── Archivos ─────────────────────────────────────────────────────────────────────────
+  "file-upload": [
+    { label: "Pieza", web: "Un botón de 40 px sobre `<input type=\"file\">`.", app: "Abre el selector del sistema: `expo-image-picker` para fotos y `expo-document-picker` para el resto." },
+    { label: "Permisos", web: "El navegador no pide permiso para elegir un archivo.", app: "El selector de fotos del sistema tampoco pide permiso: solo entrega lo elegido." },
+    { label: "Archivo", web: "Llega como `File` del navegador.", app: "Llega como `{ uri, name, mimeType, size }`; `File` no existe en React Native." },
+    { label: "Cámara", web: "`capture` en el input abre la cámara en el teléfono.", app: "`allowCamera` suma «Tomar foto» en una hoja antes del selector." },
+    { label: "Tamaño", web: "`maxSizeMB` valida en megas al elegir.", app: "`maxSize` va en bytes y se valida al volver del selector." },
+    { label: "Lector de pantalla", web: "El botón dice lo que pongas en `buttonLabel`.", app: "El botón dice qué elige, como «Elegir foto del corte»." },
+  ],
+  "upload-zone": [
+    { label: "Pieza", web: "Zona punteada donde se arrastra y se suelta un archivo.", app: "No existe en la app: en el teléfono no hay arrastrar y soltar." },
+    { label: "En su lugar", web: "Al hacer clic en la zona abre el selector.", app: "El botón de `FileUpload`, que abre el selector del sistema." },
+    { label: "Estilo de IA", web: "`isAI` pinta la zona con el degradado de IA.", app: "Sin zona no hay degradado: el botón de `FileUpload` es el de siempre." },
+    { label: "En la web chica", web: "Bajo 1024 px queda el botón de `FileUpload`, sin arrastrar.", app: "Lo mismo que la web chica: un botón que se toca." },
+  ],
+  "file-preview": [
+    { label: "Al tocar", web: "No se abre: solo muestra nombre, tipo y peso.", app: "Al tocar abre la hoja del sistema con «Abrir en…» (`expo-sharing`)." },
+    { label: "Quitar", web: "Una equis chica de 12 px que se pinta roja al pasar encima.", app: "La equis se toca en 44 pt y no cambia de color: no hay encima." },
+    { label: "Variantes", web: "`card`, `row` y `compact`.", app: "Las mismas tres; el icono del tipo de archivo sale de `ThemaIcon`." },
+    { label: "Uso real", web: "Solo lo usa `ImportCsvPanel`.", app: "Se construye cuando un adjunto llegue al teléfono." },
+  ],
+  "attachment-list": [
+    { label: "Disposición", web: "`list`, `grid` y `compact`; la rejilla cambia de columnas con el ancho.", app: "Las mismas tres; `grid` va a dos columnas en el teléfono." },
+    { label: "Quitar", web: "`onRemove` con la equis de cada `FilePreview`.", app: "La equis y también deslizar la fila, como en `SwipeRow`." },
+    { label: "Vacío", web: "`emptyState` pinta lo que pongas.", app: "Sin `emptyState` propio, usa el `EmptyState` de la app." },
+    { label: "Uso real", web: "Ningún uso en las pantallas hoy.", app: "Se construye cuando se pida, con la misma colección." },
+  ],
+  "upload-progress": [
+    { label: "Barra", web: "`Progress` de la web, con el porcentaje con `showValue`.", app: "Reutiliza el `Progress` de la app, que escala con `transform`." },
+    { label: "Sin conexión", web: "No existe en la web: la subida falla y pasa a `error`.", app: "La subida queda en pausa, no fallida, y sigue al volver la red." },
+    { label: "Lector de pantalla", web: "Lee el texto de estado al cambiar.", app: "`accessibilityRole=\"progressbar\"` con su valor; se anuncia al terminar o al fallar." },
+    { label: "Haptic", web: "No existe en la web: el navegador no vibra.", app: "Vibra con `success` al terminar y con `error` si falla." },
+  ],
+  "import-csv-panel": [
+    { label: "Pieza", web: "Panel con la zona para soltar el CSV, la tabla de vista previa y el progreso.", app: "No existe en la app: importar un CSV es trabajo de escritorio." },
+    { label: "Vista previa", web: "Una tabla con las columnas del archivo.", app: "En el teléfono una tabla ancha no se lee; se importa desde la web." },
+    { label: "En la web chica", web: "Bajo 1024 px se muestra a pantalla completa.", app: "Si llega un CSV por correo, `FileUpload` lo elige y se revisa en la web." },
+  ],
+  "image-cropper": [
+    { label: "Pieza", web: "Recortador sobre `react-easy-crop`, con barra de zoom y giro.", app: "El recorte del selector del sistema: `FileUpload` con `crop: \"square\"`." },
+    { label: "Proporción", web: "`aspect` libre y `cropShape` redondo o recto.", app: "iOS recorta solo en cuadrado; Android admite óvalo para la foto de perfil." },
+    { label: "Gestos", web: "Arrastre, rueda, pellizco y las teclas + y −.", app: "Los gestos del recorte del sistema; no hay teclas." },
+    { label: "Logo", web: "`allowFit` encaja un logo ancho con fondo transparente.", app: "El logo se recorta en la web: es ancho y se edita una vez." },
+    { label: "Tamaño", web: "`cropImage` reduce el recorte al tope de bytes.", app: "`expo-image-manipulator` reduce la foto después del recorte." },
+  ],
+};

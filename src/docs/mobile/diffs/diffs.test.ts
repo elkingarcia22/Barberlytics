@@ -1,19 +1,21 @@
 import { describe, expect, it } from "vitest";
 import { reviewText } from "../../../../scripts/lib/voice.mjs";
+import { ALL_ENTRIES } from "../../registry";
 import { NATIVE_IMPLEMENTATIONS } from "../nativeImplementations";
 import { PIECE_DIFFS } from "./index";
 
 type Finding = { rule: string; level: string };
 const MIN_ROWS = 3;
 
-describe("lo propio de cada pieza en la app", () => {
-  it("cada pieza que ya está en la app trae sus filas", () => {
-    const missing = Object.keys(NATIVE_IMPLEMENTATIONS).filter((id) => (PIECE_DIFFS[id]?.length ?? 0) < MIN_ROWS);
+describe("lo propio de cada pieza, web y app", () => {
+  it("cada ficha trae sus filas, esté o no en la app", () => {
+    const missing = ALL_ENTRIES.map((entry) => entry.id).filter((id) => (PIECE_DIFFS[id]?.length ?? 0) < MIN_ROWS);
     expect(missing).toEqual([]);
   });
 
-  it("no hay filas de piezas que no están en la app", () => {
-    expect(Object.keys(PIECE_DIFFS).filter((id) => !NATIVE_IMPLEMENTATIONS[id])).toEqual([]);
+  it("no hay filas de piezas que no existen (con ficha o solo en la app)", () => {
+    const ids = new Set([...ALL_ENTRIES.map((entry) => entry.id), ...Object.keys(NATIVE_IMPLEMENTATIONS)]);
+    expect(Object.keys(PIECE_DIFFS).filter((id) => !ids.has(id))).toEqual([]);
   });
 
   it("cada celda dice algo y pasa la voz (sin huecos, sin usted, frases cortas)", () => {

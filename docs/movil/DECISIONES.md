@@ -215,9 +215,10 @@ Ninguna frena el trabajo de hoy: cada una tiene una opción por defecto en su in
   listado en texto (`PlatformDiff`): las mismas cinco filas en todas las fichas (`diffRows.ts`) y ninguna
   celda vacía; lo que no aplica dice por qué (voz › «Nada vacío», vigilado por `diffRows.test.ts`). `.vaho-movil` en `dos.css` da las medidas de la app a botón, campos,
   select, interruptor (51 × 31), casilla, radio y toggle.
-- **Lo propio de cada pieza** vive en `src/docs/mobile/diffs/<grupo>.ts`: de 3 a 6 filas por cada pieza que ya
-  está en la app (84 al 2026-12-21), sacadas leyendo la pieza web y la nativa. Va delante de las cinco filas
-  comunes. Una pieza nueva en `nativeImplementations.ts` sin sus filas hace fallar `diffs.test.ts`.
+- **Lo propio de cada pieza** vive en `src/docs/mobile/diffs/<grupo>.ts`: de 3 a 6 filas por cada ficha (las 84 que ya
+  están en la app, leídas de la pieza web y la nativa, y las 180 restantes con lo decidido en la matriz y la
+  investigación de su ola; las solo web dicen qué usa la app en su lugar). Va delante de las cinco filas
+  comunes. Una ficha o pieza nativa nueva sin sus filas hace fallar `diffs.test.ts`.
 - **La cabecera de toda ficha es la misma** (`EntryHeaderActions`): «Copiar import», «Copiar para IA» y
   «Markdown», cada uno con menú Web o Móvil (app). El Markdown de la app sale de `mobileMarkdown.ts`; lo
   que aún no está en la app queda en el menú diciendo cuándo llega.

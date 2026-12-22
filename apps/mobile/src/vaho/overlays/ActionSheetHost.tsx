@@ -1,5 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
+import { BACKDROP_ID } from "~/embed/embed";
+
 import { DEFAULT_CANCEL_LABEL, type ActionSheetRequest } from "./actionSheetTypes";
 
 /**
@@ -12,7 +14,7 @@ export function ActionSheetHost({ request, onClose }: { request: ActionSheetRequ
     // Una capa dentro del árbol y no un Modal: el Modal de React Native para web sale del contexto
     // donde NativeWind resuelve las variables del tema, y la hoja se pintaba sin colores.
     <View style={StyleSheet.absoluteFill} className="z-50" accessibilityViewIsModal>
-      <Pressable accessibilityLabel={request.cancelLabel ?? DEFAULT_CANCEL_LABEL} className="flex-1 bg-black/40" onPress={onClose} />
+      <Pressable testID={BACKDROP_ID} accessibilityLabel={request.cancelLabel ?? DEFAULT_CANCEL_LABEL} className="flex-1 bg-black/40" onPress={onClose} />
       <View className="gap-2 rounded-t-3xl bg-surface p-card pb-10">
         {request.title ? <Text className="px-2 pb-1 text-center font-body-semibold text-[13px] text-text-muted">{request.title}</Text> : null}
         {request.message ? <Text className="px-2 pb-2 text-center font-body text-[13px] text-text-muted">{request.message}</Text> : null}

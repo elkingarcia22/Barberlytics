@@ -34,8 +34,8 @@ Nativa, como dice la matriz. Vaho pone la etiqueta, la ayuda y el error; el cale
 - **Estados.** Sin valor («Elegir»), con valor, error y desactivado. No hay texto de ejemplo libre.
 - **Disposición.** Etiqueta a la izquierda y valor a la derecha; con letra grande, la etiqueta sube.
 - **Lector.** «Fecha del bloqueo, miércoles, 23 de diciembre, botón», y el error como pista.
-- **Solo en la app.** `clearable` y escribir la fecha con teclado en Android.
-- **Solo en la web.** `placeholder`, `locale` y `className`.
+- **Solo en la app.** Escribir la fecha con teclado en Android.
+- **Solo en la web.** `pickYear`, `placeholder`, `locale` y `className`.
 
 ## Diferencias con la matriz
 

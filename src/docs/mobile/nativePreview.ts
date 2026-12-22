@@ -24,7 +24,7 @@ export interface NativeTheme {
   density: DensityScale;
 }
 
-export type NativeMessage = { type: "vaho:lista" } | { type: "vaho:alto"; height: number; width?: number; fullScreen: boolean } | { type: "vaho:abierto"; open: boolean };
+export type NativeMessage = { type: "vaho:lista" } | { type: "vaho:alto"; height: number; width?: number; fullScreen: boolean } | { type: "vaho:abierto"; open: boolean; floating: boolean };
 
 /** Lee un mensaje de la app; `undefined` si no es suyo o no tiene la forma esperada. */
 export function readNativeMessage(data: unknown): NativeMessage | undefined {
@@ -35,17 +35,14 @@ export function readNativeMessage(data: unknown): NativeMessage | undefined {
     const width = typeof message.width === "number" && Number.isFinite(message.width) ? { width: message.width } : {};
     return { type: "vaho:alto", height: message.height, ...width, fullScreen: message.fullScreen === true };
   }
-  if (message.type === "vaho:abierto" && typeof message.open === "boolean") return { type: "vaho:abierto", open: message.open };
+  if (message.type === "vaho:abierto" && typeof message.open === "boolean") return { type: "vaho:abierto", open: message.open, floating: message.floating === true };
   return undefined;
 }
 
 const MIN_HEIGHT = 120;
 const MAX_HEIGHT = 560;
 /** Una pantalla entera, o algo abierto encima: el alto de un teléfono chico. */
-const SCREEN_HEIGHT = 640;
+export const SCREEN_HEIGHT = 640;
 
-/** Cuánto mide el marco: lo que pide la pieza, con tope; una pantalla o una hoja abierta, todo el alto. */
-export function frameHeight({ height, fullScreen, open }: { height: number; fullScreen: boolean; open: boolean }): number {
-  if (fullScreen || open) return SCREEN_HEIGHT;
-  return Math.min(MAX_HEIGHT, Math.max(MIN_HEIGHT, height));
-}
+/** Cuánto mide el marco en su sitio: lo que pide la pieza, con tope. */
+export const frameHeight = (height: number): number => Math.min(MAX_HEIGHT, Math.max(MIN_HEIGHT, height));

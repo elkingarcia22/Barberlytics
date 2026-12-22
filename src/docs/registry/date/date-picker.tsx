@@ -2,6 +2,7 @@ import * as React from "react";
 import { addDays, format, startOfToday } from "date-fns";
 import { es } from "date-fns/locale";
 import { DatePicker } from "@/components/date";
+import { Field } from "@/components/forms";
 import { defineEntry, definePlayground } from "../types";
 import { datePickerVisual } from "./visuals/pickerVisuals";
 import { PICKER_FRAME, ValueReadout } from "./_shared";
@@ -74,6 +75,17 @@ function LocaleDemo() {
     <div className="grid w-full max-w-lg gap-6 sm:grid-cols-2">
       <DatePicker value={date} onChange={setDate} label="es-ES" locale="es-ES" />
       <DatePicker value={date} onChange={setDate} label="en-US (por defecto)" />
+    </div>
+  );
+}
+
+function BirthDateDemo() {
+  const [date, setDate] = React.useState<Date | undefined>(new Date(1990, 2, 15));
+  return (
+    <div className="w-72">
+      <Field label="Fecha de nacimiento">
+        <DatePicker value={date} onChange={setDate} maxDate={startOfToday()} pickYear clearable />
+      </Field>
     </div>
   );
 }
@@ -157,6 +169,17 @@ const [date, setDate] = React.useState<Date | undefined>(addDays(today, 3))
       render: () => <BoundedDemo />,
     },
     {
+      id: "birth-date",
+      title: "Una fecha lejana y opcional",
+      description: "`pickYear` deja elegir el mes y el año de una lista, y `clearable` suma la × para quitarla. Dentro de `Field`, la etiqueta la pone él.",
+      layout: "start",
+      frameClassName: PICKER_FRAME,
+      code: `<Field label="Fecha de nacimiento">
+  <DatePicker value={date} onChange={setDate} maxDate={startOfToday()} pickYear clearable />
+</Field>`,
+      render: () => <BirthDateDemo />,
+    },
+    {
       id: "states",
       title: "Descripción, error y deshabilitado",
       layout: "start",
@@ -186,6 +209,9 @@ const [date, setDate] = React.useState<Date | undefined>(addDays(today, 3))
     { name: "error", type: "string", description: "Mensaje de error; activa el estado destructivo del campo." },
     { name: "minDate", type: "Date", description: "Primer día seleccionable (inclusive)." },
     { name: "maxDate", type: "Date", description: "Último día seleccionable (inclusive)." },
+    { name: "clearable", type: "boolean", default: "false", description: "Cuando la fecha es opcional: una × en el campo para quitarla." },
+    { name: "pickYear", type: "boolean", default: "false", description: "Mes y año se eligen de una lista. Para fechas lejanas, como un nacimiento." },
+    { name: "id / aria-invalid / aria-describedby", type: "string | boolean", description: "Los pone `Field` al envolverlo: enlazan la etiqueta, la ayuda y el error con el botón." },
     { name: "disabled", type: "boolean", default: "false", description: "Desactiva el campo y baja la opacidad de la etiqueta." },
     { name: "locale", type: "string", default: '"en-US"', description: "Código Intl para formatear el valor; con `es*` el calendario también se traduce." },
     { name: "className", type: "string", description: "Clases extra para el contenedor." },

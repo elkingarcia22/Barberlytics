@@ -142,6 +142,7 @@ export const datePickerVisual: DocVisual = {
   ],
   history: [
     MOLD_HISTORY,
+    { date: "22 dic 2026", title: "Año a mano y fecha opcional", body: "pickYear elige mes y año de una lista, clearable quita la fecha y Field ya lo puede envolver. Abre en el mes de la fecha guardada." },
     { date: "25 nov 2026", title: "La altura de un campo", body: "Los selectores de fecha miden lo mismo que un Input y encajan en las filas de filtros." },
     { date: "20 sep 2026", title: "Nace DatePicker", body: "Popover + Calendar en un campo con etiqueta, ayuda y error, sobre Date nativo." },
   ],

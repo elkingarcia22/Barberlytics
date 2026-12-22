@@ -97,3 +97,9 @@ abierto con un valor por defecto**. Todo se puede cambiar; nada de esto ha llega
 | La cuenta es una hoja con la sucursal y el rol; «Ver como» se mudó ahí desde «Más» | Es lo que hace account-menu en la web; en el teléfono no cabe en un menú | Cuando haya login: «Ver como» solo en demo |
 | Cambiar de sucursal vuelve a montar la app, como cambiar de rol | Lo abierto era de la otra sucursal | Avisar si hay un formulario sin guardar |
 | Sucursales de demo («Centro», «Norte», «Chapinero») | Las del backend simulado no se comparten con la app | Fase 5, con la API |
+
+## Ola C · formularios (21 dic 2026)
+
+| Decisión | Por qué | Revisar |
+| --- | --- | --- |
+| Una regla global en `globals.css`: por debajo de 1024 px todo campo mide al menos 16 px | Son unos 100 campos (buscadores, comandos, grupos); uno por uno se escapaba alguno y Safari hace zoom | — |

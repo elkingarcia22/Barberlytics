@@ -1392,3 +1392,17 @@ main:has(> [data-shell-rail]:not(:empty)) > [data-shell-scroll] {
     min-height: 44px;
   }
 }
+
+/*
+ * Por debajo de 1024 px todo campo de texto mide al menos 16 px: con menos, Safari del iPhone hace
+ * zoom al enfocarlo (ola C). Una regla para los ~100 campos, en vez de uno por uno; el selector pesa
+ * más que una clase de Tailwind (`text-xs`) sin necesitar `!important`. No se quita el zoom del
+ * viewport: eso rompe la accesibilidad.
+ */
+@media (max-width: 1023px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+  textarea,
+  select {
+    font-size: max(16px, 1em);
+  }
+}

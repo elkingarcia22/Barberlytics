@@ -17,12 +17,12 @@ import { LayeredContrast } from "../../components/EntryContrastLayers";
 import { FocusWalk } from "../../components/EntryA11y";
 import { VisionLens } from "./DosColorLens";
 import { DosCompare } from "./DosCompare";
-import { CopyMenu, DosChip, DosDocLayout, type CopyOption, type DosGroup, type DosSection } from "./DosDocLayout";
-import { NATIVE_IMPLEMENTATIONS, nativeAiBrief } from "../../mobile/nativeImplementations";
-import { PlatformDiff, PlatformImport, PlatformViewBar, PlatformViewProvider, type DiffRow } from "../../mobile/PlatformView";
+import { DosChip, DosDocLayout, type DosGroup, type DosSection } from "./DosDocLayout";
+import { PlatformDiff, PlatformImport, PlatformViewBar, PlatformViewProvider } from "../../mobile/PlatformView";
 import { PlatformCompare, type PlatformAspect } from "../../mobile/PlatformCompare";
 import { diffSectionFor, MOBILE_LOOK_CLASS, usePlatformView } from "../../mobile/platformViewState";
 import { GlowCard } from "./DosBits";
+import { EntryHeaderActions } from "../../components/EntryHeaderActions";
 
 /* ── Lienzo: el fondo punteado donde vive cada demo ─────────────────────────────────────── */
 
@@ -627,15 +627,6 @@ const BUTTON_ASPECTS: PlatformAspect[] = [
   { id: "solo-app", label: "Solo en la app", web: { node: <DiffOnlyApp mobile={false} />, note: "No existen: la carga se pinta con Spinner a mano." }, app: { node: <DiffOnlyApp mobile />, note: "loading con loadingLabel, haptic y fullWidth vienen en la pieza." } },
 ];
 
-/** El listado: lo mismo, en texto, para buscarlo de un vistazo. */
-const BUTTON_DIFF: DiffRow[] = [
-  { label: "Alturas", web: "24 · 28 · 32 · 36 px", app: "28 · 36 · 44 · 52 pt; los chicos se tocan en 44" },
-  { label: "Al tocar", web: "onClick", app: "onPress, con una vibración suave (haptic)" },
-  { label: "Estados", web: "Reposo, encima, foco, presionado, cargando, desactivado", app: "Reposo, pulsado, cargando, desactivado" },
-  { label: "En una fila", web: "Principal al final, «⋮» a la izquierda", app: "Se apilan: principal arriba y a lo ancho; «⋮» en la cabecera" },
-  { label: "Solo icono", web: "aria-label y tooltip", app: "accessibilityLabel; no hay tooltip" },
-  { label: "Solo en la app", web: "No existen en la web: la carga se pinta con Spinner y el ancho, con w-full.", app: "loading con loadingLabel, haptic y fullWidth vienen en la pieza." },
-];
 
 function PropsSection() {
   const entry = findEntry("button");
@@ -674,17 +665,7 @@ function History() {
 /* ── La ficha ──────────────────────────────────────────────────────────────────────────── */
 
 const WEB_IMPORT = 'import { Button } from "@/components/ui/button"';
-const NATIVE_IMPORT = NATIVE_IMPLEMENTATIONS.button?.importPath ?? 'import { Button } from "~/vaho/primitives"';
-const COPY_IMPORT: CopyOption[] = [
-  { label: "Web", hint: WEB_IMPORT, text: WEB_IMPORT },
-  { label: "Móvil (app)", hint: NATIVE_IMPORT, text: NATIVE_IMPORT },
-];
 const WEB_AI = "Usa <Button> de @/components/ui/button. Variantes: default (una por pantalla), outline, secondary, ghost, destructive (borrar, con ConfirmDialog), link. Tamaños xs, sm, default, lg e icon-*. Etiquetas de 24 caracteres como máximo.";
-const NATIVE_AI = nativeAiBrief("button", "Botón") ?? NATIVE_IMPORT;
-const COPY_AI: CopyOption[] = [
-  { label: "Web", hint: "Variantes, tamaños y reglas para la web", text: WEB_AI },
-  { label: "Móvil (app)", hint: "Import de la app y en qué cambia", text: NATIVE_AI },
-];
 
 const GROUPS: DosGroup[] = [
   {
@@ -786,7 +767,7 @@ function DosButtonPage() {
   const diff: DosSection = { ...diffSectionFor(view), content: (
       <div className="space-y-5">
         <PlatformCompare aspects={BUTTON_ASPECTS} />
-        <PlatformDiff id="button" webImport={WEB_IMPORT} rows={BUTTON_DIFF} />
+        <PlatformDiff id="button" webImport={WEB_IMPORT} />
       </div>
     ) };
   const groups = byView.map((group) => (group.id === "uso" ? { ...group, sections: afterStates(group.sections, diff) } : group));
@@ -801,12 +782,7 @@ function DosButtonPage() {
           <DosChip>6 variantes · 8 tamaños</DosChip>
         </>
       }
-      actions={
-        <>
-          <CopyMenu label="Copiar import" options={COPY_IMPORT} />
-          <CopyMenu label="Copiar para IA" variant="ghost" options={COPY_AI} />
-        </>
-      }
+      actions={<EntryHeaderActions id="button" name="Botón" webImport={WEB_IMPORT} webAi={WEB_AI} />}
       toolbar={<PlatformViewBar />}
       groups={groups}
     />

@@ -1,0 +1,103 @@
+import type { PieceDiffs } from "./types";
+
+export const DIFFS_SELECCION: PieceDiffs = {
+  "selectable-row": [
+    { label: "Alturas", web: "56 px; con `size` «lg» sube a 64 para el dedo.", app: "56 pt; con `size` «sm» baja a 48." },
+    { label: "Al tocar", web: "`onClick`; el fondo se aclara bajo el puntero.", app: "`onPress`, con una vibración de selección (haptic)." },
+    { label: "Texto", web: "Va como hijos y `label` queda solo para el lector.", app: "Sale de `label` y `description`; el lector lee los dos juntos." },
+    { label: "Acción al lado", web: "`action` es un objeto con `label`, `ariaLabel` y `onClick`; se pinta como enlace bajo el texto.", app: "`action` recibe cualquier elemento y va a la derecha, junto a la marca." },
+    { label: "Forma", web: "Sin borde; elegida, el fondo se tiñe del primario.", app: "Tarjeta con borde; elegida, el borde pasa al primario." },
+  ],
+  "select-mark": [
+    { label: "Radio elegido", web: "El círculo se rellena y lleva el check.", app: "El círculo se rellena y lleva un punto, como los radios del teléfono." },
+    { label: "Borde", web: "De 1 px; se enciende cuando el puntero pasa por la fila.", app: "De 2 px; sin puntero, no cambia hasta que se elige." },
+    { label: "Estados", web: "Solo vacía o elegida.", app: "Suma `indeterminate`, `disabled` e `invalid`, este con el borde en rojo." },
+    { label: "Para el lector", web: "`aria-hidden`: el rol lo pone el botón que la contiene.", app: "Oculta con `accessibilityElementsHidden`; el rol lo pone la fila." },
+  ],
+  select: [
+    { label: "Al abrir", web: "La lista de Radix sale sobre el campo, alineada con la opción elegida.", app: "Hasta 7 opciones de texto, el menú del sistema en iOS o la hoja de acciones en Android." },
+    { label: "Muchas opciones", web: "La misma lista, con desplazamiento y flechas arriba y abajo.", app: "Desde 8, o con foto, detalle o secciones, abre la pantalla de selección." },
+    { label: "Opciones", web: "Se arman con hijos: `SelectItem`, `SelectGroup` y `SelectLabel`.", app: "Se pasan en `options`; `presentation` fuerza el menú o la pantalla." },
+    { label: "Alturas", web: "El campo mide 40 px.", app: "El campo mide 44 pt en iOS y 48 en Android." },
+    { label: "Al elegir", web: "Se cierra la lista y cambia el valor.", app: "Cambia el valor con una vibración de selección (haptic)." },
+  ],
+  "single-select": [
+    { label: "Pieza", web: "Propia: un popover con la lista de `Command`.", app: "No hay pieza aparte: es `Select`, que acaba en el mismo menú." },
+    { label: "Buscador", web: "Siempre arriba de la lista.", app: "Solo aparece con más de 10 opciones, en la pantalla de selección." },
+    { label: "Segunda línea", web: "`description` va bajo el nombre y `meta` a la derecha.", app: "`detail` va bajo el nombre y lleva la elección a la pantalla; no hay `meta`." },
+    { label: "Al abrir", web: "El popover cuelga del campo.", app: "Menú del sistema u hoja de acciones; con muchas opciones, la pantalla de selección." },
+  ],
+  "searchable-select": [
+    { label: "Al abrir", web: "Un popover bajo el campo con el buscador arriba.", app: "Siempre la pantalla de selección, con el buscador enfocado." },
+    { label: "Qué busca", web: "Nombre, descripción y `keywords` ocultas, como el correo o el celular.", app: "Nombre y `detail`, sin tildes; no hay `keywords`." },
+    { label: "Pieza", web: "Propia, con `defaultOpen` y `onOpenChange`.", app: "Es `Select` con `searchable`; no se abre sola al aparecer." },
+    { label: "Sin resultados", web: "El texto de `emptyMessage` dentro de la lista.", app: "Un `EmptyState` que repite lo que se escribió." },
+  ],
+  "multi-select": [
+    { label: "Al abrir", web: "Un popover con buscador y una marca por opción.", app: "Siempre la pantalla de selección con casillas: el menú del sistema no deja elegir varias." },
+    { label: "En el campo", web: "Una ficha por opción, con su «×» para quitarla.", app: "Un resumen, como «Centro, Norte +1»; los chips empujarían el formulario." },
+    { label: "Guardar", web: "Cada clic cambia el valor; el popover se cierra al salir.", app: "Cada toque guarda; «Listo (N)» y el gesto de atrás solo vuelven." },
+    { label: "Crear opción", web: "`onCreate` suma lo que se escribió en el buscador.", app: "No existe: la lista solo trae lo que llega en `options`." },
+    { label: "Todas", web: "Se ven todas las fichas una tras otra.", app: "`allLabel` dice «Todas las sucursales» cuando están todas elegidas." },
+  ],
+  "selection-screen": [
+    { label: "Pieza", web: "No existe: la pantalla es ancha y la lista cabe en un popover junto al campo.", app: "Una ruta de la pila que abren `Select` y `MultiSelect` con `openSelection`." },
+    { label: "Dónde sale", web: "Los popovers de `SingleSelect`, `MultiSelect` y `SearchableSelect` cuelgan del campo.", app: "Empuja una pantalla; dentro de una hoja sale como hoja grande." },
+    { label: "Buscador", web: "Cada pieza decide si lo trae.", app: "Aparece solo con más de 10 opciones o con `searchable`." },
+    { label: "Al elegir", web: "Se cierra el popover.", app: "En la simple, vuelve sola; en la múltiple, «Listo (N)» en la cabecera." },
+    { label: "Secciones", web: "Se agrupan con `SelectGroup` o `CommandGroup`.", app: "Cada opción trae su `section` y la lista pone el título." },
+  ],
+  "toggle-group": [
+    { label: "Una sola", web: "`type` «single» con la variante `segmented`, dibujada por Vaho.", app: "`type` «single» es el segmentado del sistema: UIKit en iOS y Material 3 en Android." },
+    { label: "Varias", web: "`type` «multiple» con botones pegados en una barra.", app: "`type` «multiple» es una fila de chips que se desplaza de lado." },
+    { label: "Apagar el activo", web: "En `single`, otro clic en el activo lo deja sin nada elegido.", app: "En `single`, tocar el activo no hace nada: siempre queda una elegida." },
+    { label: "Opciones", web: "Se arman con hijos `ToggleGroupItem`, con `variant` y `size`.", app: "Se pasan en `options`, con `count`; `aria-label` es obligatorio." },
+    { label: "Al tocar", web: "Clic o teclado, sin respuesta física.", app: "Cada cambio vibra como una selección (haptic)." },
+  ],
+  toggle: [
+    { label: "Alturas", web: "28 · 32 · 36 px, como `Button`.", app: "36 pt a la vista; el toque llega a 44 en iOS y a 48 en Android." },
+    { label: "Contenido", web: "Lo que vaya dentro: texto, icono o los dos.", app: "Solo un icono, que se pasa en `icon`." },
+    { label: "Variantes", web: "`default`, `outline` y `segmented`.", app: "Una sola: fondo del primario suave cuando está pulsado." },
+    { label: "Al tocar", web: "`onPressedChange` con clic o teclado.", app: "`onPressedChange` con una vibración corta (haptic `tap`)." },
+    { label: "Para el lector", web: "Botón con `aria-pressed`, de Radix; el nombre sale del texto.", app: "`togglebutton` con `aria-label` obligatorio, porque no hay texto." },
+  ],
+  "card-selection": [
+    { label: "Columnas", web: "Rejilla de 1 a 4 columnas con `columns`; en pantallas chicas, una.", app: "Una sola columna: `columns` no existe en el teléfono." },
+    { label: "Tarjeta", web: "Icono, `badge`, `eyebrow`, nombre y descripción, con el check en la esquina.", app: "Una `SelectableRow` de 56 con foto o icono, nombre, descripción y la marca a la derecha." },
+    { label: "Varias", web: "Solo una: para varias está `CheckboxCardGroup`.", app: "`mode` «multiple» deja elegir varias con la misma pieza." },
+    { label: "Etiqueta y error", web: "`label`, `description` y `error` vienen con su `Field`.", app: "No los trae: `aria-label` es obligatorio y el título va en el formulario." },
+    { label: "Al tocar", web: "Clic; el borde se tiñe bajo el puntero.", app: "Toque con una vibración de selección (haptic)." },
+  ],
+  "option-tile": [
+    { label: "Pieza", web: "Propia: una ficha suelta con `selected` y `onSelect`.", app: "No hay pieza aparte: se usa `CardSelection`, que pinta cada opción como fila." },
+    { label: "Disposición", web: "`layout` «row» o «stacked», y `compact` para listas densas.", app: "Siempre fila de 56; `compact` y `layout` no existen." },
+    { label: "Marca", web: "Un radio de 16 px a la derecha.", app: "La `SelectMark` de 24 a la derecha." },
+    { label: "Extras", web: "`badge` junto al nombre y un icono en recuadro.", app: "Sin `badge`; la foto o el icono van en `leading`." },
+  ],
+  "radio-card-group": [
+    { label: "Pieza", web: "Propia, sobre el `RadioGroup` de Radix.", app: "No hay pieza aparte: es `CardSelection` con una sola elegida." },
+    { label: "Teclado", web: "Las flechas mueven la elección entre tarjetas.", app: "No hay teclado: cada fila se toca, y el lector las recorre una a una." },
+    { label: "Formulario", web: "`name` la manda con el formulario HTML.", app: "No hay `name`: el valor se guarda con `onChange`." },
+    { label: "Columnas", web: "2 por defecto, de 1 a 4 con `columns`.", app: "Una columna de filas de 56." },
+  ],
+  "checkbox-card-group": [
+    { label: "Pieza", web: "Propia, con una casilla oculta tras cada tarjeta.", app: "No hay pieza aparte: es `CardSelection` con `mode` «multiple»." },
+    { label: "Marca", web: "Sin icono, la casilla va arriba a la izquierda.", app: "La casilla de `SelectMark` siempre a la derecha de la fila." },
+    { label: "Columnas", web: "2 por defecto, de 1 a 4 con `columns`.", app: "Una columna de filas de 56." },
+    { label: "Etiqueta y error", web: "`label`, `description` y `error` vienen con su `Field`.", app: "No los trae: `aria-label` es obligatorio y el error va en el formulario." },
+  ],
+  rating: [
+    { label: "Alturas", web: "Estrellas de 14 · 20 · 28 px.", app: "16 pt para leer; para calificar, cada estrella ocupa 44." },
+    { label: "Al tocar", web: "Clic en cada estrella; las flechas, Inicio y Fin mueven la nota.", app: "Se desliza el dedo y vibra en cada estrella (haptic)." },
+    { label: "Medias", web: "`allowHalf` deja notas de 0,5.", app: "Solo enteras: media estrella no se acierta con el dedo." },
+    { label: "Editable", web: "Con `readOnly` o `disabled` se apaga.", app: "Se edita si trae `onChange`; sin él solo se lee." },
+    { label: "Para el lector", web: "`radiogroup` con una estrella por opción; de solo lectura, imagen.", app: "`adjustable`: se sube y baja con el gesto del lector." },
+    { label: "Junto a la nota", web: "`showValue` escribe «4,2 de 5».", app: "`caption` escribe lo que se pase, como «4,8 · 120 reseñas»." },
+  ],
+  "color-picker": [
+    { label: "Espectro", web: "Un área de saturación y brillo y una barra de matiz.", app: "En iOS, el selector del sistema; en Android, solo muestras y HEX." },
+    { label: "Al tocar", web: "Ratón, dedo o flechas; con Mayús, de 10 en 10.", app: "Cada muestra vibra al elegirla (haptic)." },
+    { label: "Muestras", web: "Cuadros de 28 px con `aria-pressed`.", app: "Círculos de 36 pt con rol de radio dentro de un grupo." },
+    { label: "Código HEX", web: "Acepta 3 o 6 cifras y aplica al salir o con Enter.", app: "Solo 6 cifras y aplica al escribir la última; en iOS no hay campo." },
+  ],
+};

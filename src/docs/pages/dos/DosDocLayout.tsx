@@ -280,7 +280,10 @@ export interface CopyOption {
   label: string;
   /** Lo que se copia, en una línea, para elegir sin dudar. */
   hint?: string;
-  text: string;
+  /** Lo que se copia; si hay que traerlo (un Markdown publicado), una función que lo devuelve. */
+  text: string | (() => Promise<string>);
+  /** A la vista pero sin copiar: lo que aún no existe dice por qué en `hint`. */
+  disabled?: boolean;
 }
 
 /**
@@ -289,9 +292,11 @@ export interface CopyOption {
  */
 export function CopyMenu({ label, options, variant = "outline" }: { label: string; options: readonly CopyOption[]; variant?: "outline" | "default" | "ghost" }) {
   const [done, setDone] = React.useState(false);
-  if (options.length === 1) return <CopyAction text={options[0].text} label={label} variant={variant} />;
-  const copy = (text: string) => {
-    void navigator.clipboard?.writeText(text).then(
+  const only = options[0];
+  if (options.length === 1 && only && typeof only.text === "string" && !only.disabled) return <CopyAction text={only.text} label={label} variant={variant} />;
+  const copy = (source: CopyOption["text"]) => {
+    const read = typeof source === "string" ? Promise.resolve(source) : source();
+    void read.then((text) => navigator.clipboard?.writeText(text)).then(
       () => {
         setDone(true);
         window.setTimeout(() => setDone(false), 1600);
@@ -310,9 +315,9 @@ export function CopyMenu({ label, options, variant = "outline" }: { label: strin
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64">
         {options.map((option) => (
-          <DropdownMenuItem key={option.label} onSelect={() => copy(option.text)} className="flex-col items-start gap-0.5">
+          <DropdownMenuItem key={option.label} disabled={option.disabled} onSelect={() => copy(option.text)} className="flex-col items-start gap-0.5">
             <span className="font-medium">{option.label}</span>
-            {option.hint && <span className="w-full truncate font-mono text-[11px] text-text-muted">{option.hint}</span>}
+            {option.hint && <span className={cn("w-full text-[11px] text-text-muted", option.disabled ? "whitespace-normal" : "truncate font-mono")}>{option.hint}</span>}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

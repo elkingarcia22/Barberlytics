@@ -1,6 +1,4 @@
 import * as React from "react";
-import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ThemaIcon } from "@/icons";
 import { cn } from "@/lib/utils";
 import { useLocalizer } from "@/i18n";
@@ -12,8 +10,7 @@ import { LayeredContrast } from "./EntryContrastLayers";
 import { FocusWalk } from "./EntryA11y";
 import { VisionLens } from "../pages/dos/DosColorLens";
 import { AnatomyStage, CasesGrid, ExampleHero, Guidelines, HistoryList, InActionStage, PlaygroundCard, RecipeCard, RulesCompare, SizesRuler, StatesCycler, VariantsGallery } from "./EntryVisuals";
-import { CopyMenu, DosChip, DosDocLayout, type CopyOption, type DosGroup } from "../pages/dos/DosDocLayout";
-import { NATIVE_IMPLEMENTATIONS, nativeAiBrief } from "../mobile/nativeImplementations";
+import { DosChip, DosDocLayout, type DosGroup } from "../pages/dos/DosDocLayout";
 import { A11yChecklist, type A11yCheck } from "../pages/dos/contrastKit";
 import { DOC_GROUPS, type DocEntry, type DocExample, type DocVisualItem } from "../registry/types";
 import { findEntry, findGroup } from "../registry";
@@ -23,6 +20,7 @@ import { LivePreview } from "../pages/dos/LivePreview";
 import { routeToHash } from "../router";
 import { SHOWCASE_COMPONENT_IDS, SHOWCASE_GROUP_LABEL, useShowcaseMode } from "../showcase";
 import { mobileInfo } from "../mobile/mobilePlatform";
+import { EntryHeaderActions } from "./EntryHeaderActions";
 import { appChangeText } from "../mobile/diffRows";
 import { PlatformCompare, type PlatformAspect } from "../mobile/PlatformCompare";
 import { PlatformDiff, PlatformImport, PlatformViewBar, PlatformViewProvider } from "../mobile/PlatformView";
@@ -89,10 +87,6 @@ const CHECKS: readonly A11yCheck[] = [
 ];
 
 /** La versión de la web y, si la pieza ya está en la app, la de móvil. */
-function copyOptions(web: string, mobile: string | undefined): CopyOption[] {
-  return [{ label: "Web", hint: web, text: web }, ...(mobile ? [{ label: "Móvil (app)", hint: mobile, text: mobile }] : [])];
-}
-
 function aiBrief(entry: DocEntry, description: string): string {
   const lines = [`Usa ${entry.name}: ${entry.importPath}.`, description];
   if (entry.choose) {
@@ -335,22 +329,7 @@ function EntryPage({ entry }: { entry: DocEntry }) {
           {entry.tags?.slice(0, 3).map((tag) => <DosChip key={tag}>{tag}</DosChip>)}
         </>
       }
-      actions={
-        <>
-          <CopyMenu label="Copiar import" options={copyOptions(entry.importPath, NATIVE_IMPLEMENTATIONS[entry.id]?.importPath)} />
-          <CopyMenu label="Copiar para IA" variant="ghost" options={copyOptions(aiBrief(entry, description), nativeAiBrief(entry.id, entry.name))} />
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button variant="ghost" size="icon" asChild>
-                <a href={`/vaho/components/${entry.id}.md`} target="_blank" rel="noreferrer" aria-label="Ver en Markdown">
-                  <ThemaIcon name="file" />
-                </a>
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Ver en Markdown</TooltipContent>
-          </Tooltip>
-        </>
-      }
+      actions={<EntryHeaderActions id={entry.id} name={entry.name} webImport={entry.importPath} webAi={aiBrief(entry, description)} />}
       toolbar={!showcase && mobileInfo(entry.id) ? <PlatformViewBar /> : undefined}
       groups={groups}
     />

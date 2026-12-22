@@ -7,6 +7,7 @@ import { ImportCard } from "../components/EntryVisuals";
 import type { DocEntry } from "../registry";
 import { mobileInfo, type MobileInfo } from "./mobilePlatform";
 import { baseDiffTexts } from "./diffRows";
+import { PIECE_DIFFS } from "./diffs";
 import { NATIVE_IMPLEMENTATIONS } from "./nativeImplementations";
 import { setDocsPlatform, useDocsPlatform } from "./platformPreference";
 import { MOBILE_LOOK_CLASS, PlatformViewContext, usePlatformView, type PlatformView } from "./platformViewState";
@@ -97,8 +98,9 @@ export function PlatformDiff({ id, webImport, rows = [] }: { id: string; webImpo
   const { view } = usePlatformView();
   const info = mobileInfo(id);
   if (!info) return null;
-  // Con filas propias, «En qué cambia» ya está contado en ellas.
-  const all = [...rows, ...baseRows(info, webImport, rows.length === 0)];
+  // Lo propio de la pieza (`diffs/`) va delante; con filas propias, «En qué cambia» ya está contado en ellas.
+  const own: DiffRow[] = rows.length ? [...rows] : (PIECE_DIFFS[id] ?? []).map((row) => ({ label: row.label, web: withCode(row.web), app: withCode(row.app) }));
+  const all = [...own, ...baseRows(info, webImport, own.length === 0)];
   const columns = view === "movil" ? (["app", "web"] as const) : (["web", "app"] as const);
   const title = { web: "Web", app: "App (iOS y Android)" } as const;
   return (

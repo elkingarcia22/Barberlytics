@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ThemeProvider } from "@/themes";
 
@@ -42,15 +42,10 @@ const show = (entry: DocEntry) =>
 const withoutOwnPiece = ALL_ENTRIES.filter((entry) => mobileInfo(entry.id) && nativeDemoId(entry.id) !== entry.id);
 
 describe("la vista Móvil de una pieza que la app no tiene", () => {
+  beforeAll(() => vi.stubGlobal("IntersectionObserver", NoObserver));
+  afterAll(() => vi.unstubAllGlobals());
   // `setup.ts` vacía el almacenamiento entre pruebas: la vista se elige en cada una.
-  beforeEach(() => {
-    vi.stubGlobal("IntersectionObserver", NoObserver);
-    setDocsPlatform("movil");
-  });
-  afterEach(() => {
-    vi.unstubAllGlobals();
-    setDocsPlatform("web");
-  });
+  beforeEach(() => setDocsPlatform("movil"));
 
   it("la marca funciona: con «Web» sí sale la de la web", () => {
     setDocsPlatform("web");

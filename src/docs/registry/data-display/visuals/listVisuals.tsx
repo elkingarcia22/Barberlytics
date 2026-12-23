@@ -133,7 +133,7 @@ export const listItemVisual: DocVisual = {
       good: { note: "Servicio y ritmo primero: si se corta, se corta lo que sobra.", render: () => <ListItemGroup className="w-[270px]"><ListItem leading={<Person name="Santiago Pérez" />} title="Santiago Pérez" description="Fade bajo · cada 3 semanas · con Camilo" /></ListItemGroup> },
     },
   ],
-  history: [{ date: "22 dic 2026", title: "Un bloque en pantalla chica", body: "Por debajo de 1024 px, `ListItemGroup` junta sus filas en un bloque con líneas. Llega `badge`: el estado va con la cifra en escritorio y baja a la línea del detalle en el teléfono." }, BASE_HISTORY, BORN_0922("ListItem", "Fila con leading, título, descripción, meta y acciones; enlace estirado sin anidar controles.")],
+  history: [{ date: "22 dic 2026", title: "Un bloque en pantalla chica", body: "Por debajo de 1024 px, `ListItemGroup` junta sus filas en un bloque con líneas. Llega `badge`: el estado va con la cifra en escritorio y baja a la línea del detalle en el teléfono. Con `plain`, el grupo deja las filas sin borde en escritorio." }, BASE_HISTORY, BORN_0922("ListItem", "Fila con leading, título, descripción, meta y acciones; enlace estirado sin anidar controles.")],
 };
 
 /* ── Timeline ──────────────────────────────────────────────────────────────────────────── */

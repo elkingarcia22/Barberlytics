@@ -6,6 +6,7 @@ import { Platform, RefreshControl, View } from "react-native";
 
 import { selectionLabel } from "@/components/action-rail/railTiers";
 import { Button } from "~/vaho/primitives";
+import { SCREEN_MARGIN } from "~/vaho/theme/spacing";
 import { ActionFab, fabActionOf, HeaderActions, runAction, SelectionToolbar, useFabScroll, type RailAction } from "~/vaho/actions";
 import { EmptyState, SkeletonRow, toast } from "~/vaho/feedback";
 import { haptic } from "~/vaho/haptics/haptics";
@@ -26,6 +27,9 @@ import { SwipeRow, type SwipeAction } from "./SwipeRow";
  *
  * Las filas forman un bloque con margen de 16, borde y una línea entre ellas, igual que `ListSection`.
  */
+
+/** El alto del botón redondo (56) con su margen por debajo y por encima: así la última fila nunca queda tapada. */
+const FAB_SPACE = 56 + SCREEN_MARGIN * 2;
 
 /** El mismo contrato que `useServerList` en la web (`src/components/blocks/dataListServer.ts`). */
 export interface DataListServer {
@@ -282,6 +286,7 @@ export function DataList<T>({
         contentInsetAdjustmentBehavior="automatic"
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ paddingBottom: fab ? FAB_SPACE : SCREEN_MARGIN }}
         ListHeaderComponent={listHeader}
         ListFooterComponent={footer}
         ListEmptyComponent={empty}

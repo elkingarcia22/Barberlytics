@@ -17,7 +17,7 @@ Decisiones tomadas aquí, para no volver a discutirlas:
 
 | pieza | respuesta de la regla 1 | qué estaba mal | qué se hizo | estado |
 |---|---|---|---|---|
-| `DataList` | Tocar abre, deslizar actúa, mantener pulsado selecciona | Filas pegadas a los dos lados | Bloque a 16 del borde sin perder el reciclado: la primera y la última fila lo redondean | hecho |
+| `DataList` | Tocar abre, deslizar actúa, mantener pulsado selecciona | Filas pegadas a los dos lados | Bloque a 16 del borde sin perder el reciclado: la primera y la última fila lo redondean. Abajo queda libre el alto del botón redondo, solo si la pantalla lo tiene | hecho |
 | `ListItem` | Una fila, un toque | El nombre se cortaba con cifra e insignia al lado | Título en dos líneas; la insignia baja; con letra grande se apila | hecho |
 | `ListSection` | No se toca | Título alineado con el borde y no con el texto | Título y nota con `px-card` | hecho |
 | `SwipeRow` | Deslizar | Las acciones salían por fuera de la esquina | Se recortan dentro del bloque | hecho |

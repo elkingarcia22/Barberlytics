@@ -10,18 +10,27 @@ import { ListItem, ListItemGroup } from "@/components/data-display/ListItem"
 
 ## Props
 
+### `ListItem`
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `leading` | `React.ReactNode` |  | Avatar, icono o IconTile a la izquierda, con 12px hasta el texto. |
-| `title` | `React.ReactNode` |  | Una línea; se trunca con elipsis. |
+| `title` | `React.ReactNode` |  | Una línea que se corta con «…»; hasta dos por debajo de 1024 px. |
 | `description` | `React.ReactNode` |  | Línea secundaria, 4px bajo el título. |
 | `meta` | `React.ReactNode` |  | Texto o badge alineado a la derecha, con dígitos tabulares. |
+| `badge` | `React.ReactNode` |  | El estado de la fila. En escritorio va antes de `meta`; por debajo de 1024 px baja a la línea del detalle, para que el nombre se lea entero. |
 | `actions` | `React.ReactNode` |  | Botones a la derecha. Quedan fuera del área clicable. |
 | `href` | `string` |  | Convierte la fila en un `<a>` estirado. |
 | `onClick` | `React.MouseEventHandler` |  | Convierte la fila en un `<button>` (o se añade al `<a>` si hay `href`). |
 | `selected` | `boolean` | `false` | Tinte primario y barra a la izquierda; `aria-pressed` / `aria-current` en el control. |
 | `size` | `"sm" \| "default"` | `"default"` | Alto de ~40px o ~56px. |
 | `ListItemGroup` | `React.HTMLAttributes<"div">` |  | Contenedor con `role="list"` que apila las filas con espacio entre ellas (cada fila trae su propio borde y radio `xl`). No pone padding lateral: las tarjetas llegan hasta donde llegue su contenedor. |
+
+### `ListItemGroup`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `plain` | `boolean` | `false` | En escritorio, filas sin borde, para una lista dentro de una tarjeta o un panel. Por debajo de 1024 px no cambia nada: sigue siendo un bloque. |
 
 ## Cuándo usarlo
 

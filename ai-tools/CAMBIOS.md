@@ -4,9 +4,16 @@
 
 - El punto separa los miles — «25.000» se lee como veinticinco mil. Antes se guardaba 25. La coma sigue siendo el decimal. [NumberField]
 - Pegar un número con prefijo — «+57 300 123 4567» entra completo y, si trae otro prefijo, cambia el país. Antes el prefijo ocupaba el lugar de los últimos dígitos. [PhoneInput]
+- Se suma a la hoja de la lista — Dentro de `DataListBlock` y por debajo de 1024 px no abre su propia hoja: sus criterios salen en la de «Filtros». [FilterPanel]
 - Admite un motor propio y llena la pantalla en el teléfono — Con `engine`, la búsqueda responde preguntas, enseña la frase donde aparece lo buscado y corrige lo mal escrito. Por debajo de 1024 px ocupa la pantalla entera y se cierra con «Cancelar». [GlobalSearch]
+- Un bloque en pantalla chica — Por debajo de 1024 px, `ListItemGroup` junta sus filas en un bloque con líneas. Llega `badge`: el estado va con la cifra en escritorio y baja a la línea del detalle en el teléfono. Con `plain`, el grupo deja las filas sin borde en escritorio. [ListItem]
+- Sin marco en pantalla chica — Por debajo de 1024 px, `surface="header"` deja título, controles y el bloque de filas, sin una tarjeta alrededor. [TableShell]
 - Año a mano y fecha opcional — pickYear elige mes y año de una lista, clearable quita la fecha y Field ya lo puede envolver. Abre en el mes de la fecha guardada. [DatePicker]
 - Cabe en una tarjeta — Baja a una segunda línea cuando le falta sitio, también dentro de una tarjeta estrecha en una pantalla grande. [PeriodNavigator]
+- Sin salirse del margen — Lleva 16 de relleno en todos los anchos y ya no sobresale 4 px en el teléfono. [PanelCard]
+- La misma forma que una lista — Por debajo de 1024 px lleva 16 de relleno y la esquina de los bloques de lista. [PanelBox]
+- Llega al borde — Por debajo de 1024 px la fila empieza en el margen y se desliza hasta el borde. [FilterTiles]
+- Una lista, una forma — Por debajo de 1024 px las filas van en un bloque con líneas y la cabecera cabe en una: buscador y «Filtros» con su cifra. Vistas, orden y «Seleccionar» pasan a la hoja. `filterCount` cuenta los filtros que no usan `FilterPanel`. [DataListBlock]
 
 ## 2026-12-21
 

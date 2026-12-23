@@ -1,5 +1,5 @@
 {
-  "sourceHash": "922a7074fdb44605",
+  "sourceHash": "cd9e37659fe0f86f",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -4540,6 +4540,12 @@
           "description": "Los filtros: el botón «Filtros» con su panel y, si hace falta, uno a la vista (un rango de fechas con `size=\"sm\"`, una categoría con `h-8`). Van después del buscador y de las vistas."
         },
         {
+          "name": "filterCount",
+          "type": "number",
+          "default": null,
+          "description": "Cuántos filtros hay puestos, para la cifra de «Filtros» en pantalla chica. Solo si no usas `FilterPanel`, que ya los cuenta."
+        },
+        {
           "name": "fit",
           "type": "boolean",
           "default": "false",
@@ -8993,7 +8999,7 @@
           "name": "title",
           "type": "React.ReactNode",
           "default": null,
-          "description": "Una línea; se trunca con elipsis."
+          "description": "Una línea que se corta con «…»; hasta dos por debajo de 1024 px."
         },
         {
           "name": "description",
@@ -9006,6 +9012,12 @@
           "type": "React.ReactNode",
           "default": null,
           "description": "Texto o badge alineado a la derecha, con dígitos tabulares."
+        },
+        {
+          "name": "badge",
+          "type": "React.ReactNode",
+          "default": null,
+          "description": "El estado de la fila. En escritorio va antes de `meta`; por debajo de 1024 px baja a la línea del detalle, para que el nombre se lea entero."
         },
         {
           "name": "actions",
@@ -9036,6 +9048,12 @@
           "type": "\"sm\" | \"default\"",
           "default": "\"default\"",
           "description": "Alto de ~40px o ~56px."
+        },
+        {
+          "name": "ListItemGroup.plain",
+          "type": "boolean",
+          "default": "false",
+          "description": "En escritorio, filas sin borde, para una lista dentro de una tarjeta o un panel. Por debajo de 1024 px no cambia nada: sigue siendo un bloque."
         },
         {
           "name": "ListItemGroup",
@@ -29645,12 +29663,45 @@
         },
         {
           "kind": "change",
+          "title": "Se suma a la hoja de la lista",
+          "body": "Dentro de `DataListBlock` y por debajo de 1024 px no abre su propia hoja: sus criterios salen en la de «Filtros».",
+          "pieces": [
+            {
+              "id": "filter-panel",
+              "name": "FilterPanel"
+            }
+          ]
+        },
+        {
+          "kind": "change",
           "title": "Admite un motor propio y llena la pantalla en el teléfono",
           "body": "Con `engine`, la búsqueda responde preguntas, enseña la frase donde aparece lo buscado y corrige lo mal escrito. Por debajo de 1024 px ocupa la pantalla entera y se cierra con «Cancelar».",
           "pieces": [
             {
               "id": "global-search",
               "name": "GlobalSearch"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Un bloque en pantalla chica",
+          "body": "Por debajo de 1024 px, `ListItemGroup` junta sus filas en un bloque con líneas. Llega `badge`: el estado va con la cifra en escritorio y baja a la línea del detalle en el teléfono. Con `plain`, el grupo deja las filas sin borde en escritorio.",
+          "pieces": [
+            {
+              "id": "list-item",
+              "name": "ListItem"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Sin marco en pantalla chica",
+          "body": "Por debajo de 1024 px, `surface=\"header\"` deja título, controles y el bloque de filas, sin una tarjeta alrededor.",
+          "pieces": [
+            {
+              "id": "table-shell",
+              "name": "TableShell"
             }
           ]
         },
@@ -29673,6 +29724,50 @@
             {
               "id": "period-navigator",
               "name": "PeriodNavigator"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Sin salirse del margen",
+          "body": "Lleva 16 de relleno en todos los anchos y ya no sobresale 4 px en el teléfono.",
+          "pieces": [
+            {
+              "id": "panel-card",
+              "name": "PanelCard"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "La misma forma que una lista",
+          "body": "Por debajo de 1024 px lleva 16 de relleno y la esquina de los bloques de lista.",
+          "pieces": [
+            {
+              "id": "panel-box",
+              "name": "PanelBox"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Llega al borde",
+          "body": "Por debajo de 1024 px la fila empieza en el margen y se desliza hasta el borde.",
+          "pieces": [
+            {
+              "id": "filter-tiles",
+              "name": "FilterTiles"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Una lista, una forma",
+          "body": "Por debajo de 1024 px las filas van en un bloque con líneas y la cabecera cabe en una: buscador y «Filtros» con su cifra. Vistas, orden y «Seleccionar» pasan a la hoja. `filterCount` cuenta los filtros que no usan `FilterPanel`.",
+          "pieces": [
+            {
+              "id": "data-list-block",
+              "name": "DataListBlock"
             }
           ]
         }

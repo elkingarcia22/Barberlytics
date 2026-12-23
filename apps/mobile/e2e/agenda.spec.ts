@@ -34,9 +34,9 @@ async function openNextDay(page: Page, phone: string) {
   await expect(page.getByRole("button", { name: "Día siguiente" })).toBeVisible(FIRST);
   for (let step = 0; step < 7; step += 1) {
     await page.getByRole("button", { name: "Día siguiente" }).click();
-    await expect(tile(page, /^Todas/).or(page.getByText(/nadie trabaja|no trabajas/))).toBeVisible(FIRST);
+    await expect(slots(page).or(events(page)).or(page.getByText(/nadie trabaja|no trabajas/)).first()).toBeVisible(FIRST);
     await settle(page);
-    if ((await tile(page, /^Por llegar/).count()) && (await slots(page).count())) return;
+    if ((await events(page).count()) && (await slots(page).count())) return;
   }
   throw new Error("Ningún día de la semana tiene citas y huecos");
 }
@@ -231,9 +231,19 @@ test("un barbero en renta bloquea un rato libre y lo quita", async ({ page }, in
 
 test("un filtro atenúa las demás y un día cerrado lo dice", async ({ page }, info) => {
   await openNextDay(page, OWNER);
+  await page.getByRole("button", { name: "Más acciones" }).last().dispatchEvent("click");
+  await page.getByText("Filtros", { exact: true }).last().click();
   await tile(page, /^Por llegar/).click();
-  await expect(tile(page, /^Por llegar/)).toBeChecked();
-  await tile(page, /^Todas/).click();
+  await settle(page);
+  await page.screenshot({ path: info.outputPath("filtros.png") });
+  await page.getByRole("button", { name: /^Ver \d+ citas?$/ }).click();
+  // Lo puesto se ve sobre la agenda y se quita ahí mismo.
+  const applied = page.getByRole("button", { name: /^Quitar Por llegar/ });
+  await expect(applied).toBeVisible();
+  await settle(page);
+  await page.screenshot({ path: info.outputPath("filtrada.png") });
+  await applied.click();
+  await expect(applied).toHaveCount(0);
   for (let step = 0; step < 7; step += 1) {
     if (await page.getByText("Este día nadie trabaja").count()) break;
     await page.getByRole("button", { name: "Día siguiente" }).click();

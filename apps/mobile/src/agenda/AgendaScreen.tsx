@@ -18,11 +18,13 @@ import { PeriodStepper } from "~/vaho/date";
 import { OfflineBanner } from "~/vaho/device";
 import { useOnline } from "~/vaho/device/network";
 import { EmptyState, toast, toastError } from "~/vaho/feedback";
-import { FilterTiles } from "~/vaho/filters";
+import { FilterChips, useFilterSheet } from "~/vaho/filters";
+import { Field } from "~/vaho/forms";
 import { ModuleScreen } from "~/vaho/navigation";
 import { confirm, notify, type MenuItem } from "~/vaho/overlays";
 import { Button } from "~/vaho/primitives";
 import { dropText, ResourceDayGrid } from "~/vaho/scheduling";
+import { RadioGroup } from "~/vaho/selection";
 
 import { agendaNotice } from "./agendaNotice";
 import { buildGrid, focusTiles, type AgendaFocus } from "./agendaGrid";
@@ -126,22 +128,41 @@ export function AgendaScreen() {
     return [main, ...rest, ...secondary, ...more].map((id) => ({ id, label: actionLabel(id), destructive: DANGER.has(id), disabled: busy }));
   };
 
+  const tiles = grid ? focusTiles(grid, focus) : [];
+  const openFilters = useFilterSheet({
+    title: "Filtros",
+    count: focus === "all" ? 0 : 1,
+    resultCount: tiles.find((item) => item.value === focus)?.count,
+    noun: "cita",
+    nounPlural: "citas",
+    onClear: () => pickFocus("all"),
+    render: () => (
+      <Field label="Momento de la cita">
+        <RadioGroup aria-label={t("calendar.pulse.aria")} options={tiles.map(({ value, label, count }) => ({ value, label: `${label}, ${count}` }))} value={focus} onValueChange={(next) => pickFocus(next as AgendaFocus)} />
+      </Field>
+    ),
+  });
+
   const actions: RailAction[] = [
     { id: "create", label: t("calendar.create.title"), icon: "plus", scope: ["screen"], primary: true, create: true, blockedReason: isOffline ? "Sin conexión. Crear una cita necesita internet." : null, onSelect: () => newAppointment({ date: dateKey, barberId: grid?.resources.some(({ id }) => id === barberId) ? barberId : undefined }) },
-    ...(can.canCreateBlock ? [{ id: "block", label: t("calendar.block.title"), icon: "lock" as const, scope: ["screen" as const], blockedReason: isOffline ? "Sin conexión. Bloquear un rato necesita internet." : null, onSelect: () => newBlock(dateKey, barberId) }] : []),
-    { id: "refresh", label: "Actualizar", icon: "refresh", scope: ["screen"], onSelect: () => void refetch() },
+    { id: "filters", label: "Filtros", icon: "filter", scope: ["screen"], group: "view", value: focus === "all" ? undefined : "1 puesto", onSelect: openFilters },
+    ...(can.canCreateBlock ? [{ id: "block", group: "do" as const, label: t("calendar.block.title"), icon: "lock" as const, scope: ["screen" as const], blockedReason: isOffline ? "Sin conexión. Bloquear un rato necesita internet." : null, onSelect: () => newBlock(dateKey, barberId) }] : []),
+    { id: "refresh", group: "view", label: "Actualizar", icon: "refresh", scope: ["screen"], onSelect: () => void refetch() },
   ];
 
   const isToday = isSameDay(date, now);
+  const applied = tiles.find((item) => item.value === focus);
   const pulse = grid?.pulse;
   // Cuántas citas hay lo dicen los filtros; aquí, lo que lleva cobrado el día.
   const summary = ctx && pulse?.total && can.showTotals ? `Cobrados ${ctx.formatMoney(pulse.collected)} de ${ctx.formatMoney(pulse.expected)}` : undefined;
   const isDemo = status === "demo";
 
   return (
-    <ModuleScreen title="Agenda" scroll={false} actions={actions}>
-      <OfflineBanner lastSync={updatedAt} />
-      <View className="gap-2 px-2 pb-3">
+    <ModuleScreen
+      title="Agenda"
+      scroll={false}
+      actions={actions}
+      control={
         <PeriodStepper
           label={dayText(date, now)}
           caption={summary}
@@ -151,7 +172,9 @@ export function AgendaScreen() {
           today={isToday ? undefined : { label: "Hoy", onSelect: () => goTo(new Date()) }}
           picker={{ selected: date, onSelect: goTo, ariaLabel: "Elegir otro día" }}
         />
-      </View>
+      }
+    >
+      <OfflineBanner lastSync={updatedAt} />
       {error ? (
         <EmptyState
           icon="warning"
@@ -167,9 +190,10 @@ export function AgendaScreen() {
         <EmptyState icon="calendar" title={can.ownBarberId ? "Este día no trabajas" : "Este día nadie trabaja"} description="No hay citas ni horario. Prueba con otro día." />
       ) : (
         <>
-          {grid && grid.pulse.total + grid.closed > 0 ? (
-            <View className="pb-3">
-              <FilterTiles items={focusTiles(grid, focus)} value={focus} onChange={pickFocus} label={t("calendar.pulse.aria")} />
+          {/* Un filtro puesto se ve y se quita aquí: sin él, la agenda atenuada parecería vacía. */}
+          {applied && focus !== "all" ? (
+            <View className="pb-2">
+              <FilterChips filters={[{ id: "focus", label: `${applied.label}, ${applied.count}`, onRemove: () => pickFocus("all") }]} />
             </View>
           ) : null}
           <ResourceDayGrid
@@ -185,6 +209,7 @@ export function AgendaScreen() {
             offline={isOffline}
             resourceId={barberId}
             onResourceChange={setBarberId}
+            onDayStep={(direction) => goTo(addDays(date, direction))}
             onSlotPress={({ start, resourceId }) => newAppointment({ date: dateKey, time: toLocalIso(start).slice(11), barberId: resourceId })}
             onEventPress={(event) => (event.kind === "block" ? void openBlock(event) : openAppointment(event.id, dateKey))}
             eventActions={menuOf}

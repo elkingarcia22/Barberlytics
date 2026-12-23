@@ -397,7 +397,7 @@ export const DATA_PARTS = defineScenes({
         full: true,
         lead: "Un barbero por página: arriba el equipo; debajo, sus horas y sus citas.",
         parts: [
-          { mark: "Las caras del equipo: toca una, o desliza la agenda de lado, para cambiar de persona.", at: "css:[role=tablist][aria-label='Agenda de']" },
+          { mark: "Las caras del equipo: toca una para cambiar de persona. En la agenda, deslizar de lado pasa de día.", at: "css:[role=tablist][aria-label='Agenda de']" },
           { mark: "De quién es la agenda: nombre y horario. Si hay un aviso, ocupa el sitio del horario.", at: ["Emilio Rojas", "10:00 a. m. a 7:00 p. m."] },
           { mark: "La regla de horas; cada franja mide `slotMinutes`.", at: ["10 a. m.", "1 p. m."] },
           { mark: "La cita: cliente, hora, servicio y estado. Mantenla pulsada para moverla.", at: "css:[aria-label^='Mateo Vargas']" },

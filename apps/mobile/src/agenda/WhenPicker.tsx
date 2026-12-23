@@ -76,7 +76,7 @@ export function WhenPicker({ value, onChange, agenda, barberId, durationMin, exc
 
   return (
     <PanelQuestion title={t("calendar.createV.whenTitle")}>
-      <View className="-mx-4">
+      <View className="-mx-page">
         <DayStrip first={strip.first} count={strip.count} value={parseISO(value.date)} onChange={(next) => onChange({ date: dayKey(next), time: value.time })} />
       </View>
       {/* La tira no dice el mes: con una fecha lejana, «12» a secas no se entiende. */}

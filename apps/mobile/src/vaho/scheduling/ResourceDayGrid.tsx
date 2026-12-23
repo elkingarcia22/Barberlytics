@@ -4,11 +4,13 @@ import { ScrollView, View } from "react-native";
 
 import type { ScheduleDrop, ScheduleDropValidator, ScheduleEvent, ScheduleResource, ScheduleSlot } from "@/components/scheduling/scheduleTypes";
 import { atMinutes, earliestWorkingMinute, minutesOfDay, nowPercent, slotMinutes as slotsOf } from "@/components/scheduling/scheduleUtils";
+import { FAB_CLEARANCE } from "~/vaho/actions";
 import { Avatar } from "~/vaho/data-display";
 import { DATE_LOCALE } from "~/vaho/date/dateText";
 import { PeriodSwipe } from "~/vaho/date/PeriodSwipe";
 import { Alert, LoadingRegion, Skeleton } from "~/vaho/feedback";
 import type { MenuItem } from "~/vaho/overlays";
+import { SCREEN_MARGIN } from "~/vaho/theme/spacing";
 import { MAX_SCALE, Text, useFontScale } from "~/vaho/typography";
 
 import { columnsPerPage, GUTTER } from "./dayGridMath";
@@ -17,7 +19,7 @@ import { ResourceStrip } from "./ResourceStrip";
 
 /**
  * ResourceDayGrid: la agenda del día (ola E). En el teléfono, una persona por página: arriba la tira de
- * caras y debajo su día. Deslizar de lado pasa a la siguiente. Tocar un hueco agenda y tocar una cita la
+ * caras y debajo su día. Deslizar de lado pasa de día (`onDayStep`) o, sin él, a la siguiente persona. Tocar un hueco agenda y tocar una cita la
  * abre; mantenerla abre sus acciones, y mantener y mover la cambia de hora. Sin conexión, solo se lee.
  */
 export interface ResourceDayGridProps {
@@ -31,6 +33,8 @@ export interface ResourceDayGridProps {
   /** De quién es la primera columna. Sin él, la pieza lo lleva sola. */
   resourceId?: string;
   onResourceChange?: (id: string) => void;
+  /** Deslizar de lado pasa de día y la persona se elige en la tira. Las flechas de la fecha hacen lo mismo. */
+  onDayStep?: (direction: 1 | -1) => void;
   onSlotPress?: (slot: ScheduleSlot) => void;
   onEventPress?: (event: ScheduleEvent) => void;
   /** Lo que sale al mantener una cita. «Mover» lo pone la pieza si hay `onEventMove`. */
@@ -61,7 +65,7 @@ function useNow(fixed: Date | undefined): Date {
 
 const hourText = (day: Date, minute: number) => new Intl.DateTimeFormat(DATE_LOCALE, { hour: "numeric" }).format(atMinutes(day, minute)).replace(/\s/g, " ");
 
-export function ResourceDayGrid({ date, resources, events, startHour = 6, endHour = 24, slotMinutes: step = 30, now: nowProp, resourceId, onResourceChange, onSlotPress, offline = false, loading = false, onEventMove, eventActions, ...actions }: ResourceDayGridProps) {
+export function ResourceDayGrid({ date, resources, events, startHour = 6, endHour = 24, slotMinutes: step = 30, now: nowProp, resourceId, onResourceChange, onDayStep, onSlotPress, offline = false, loading = false, onEventMove, eventActions, ...actions }: ResourceDayGridProps) {
   const now = useNow(nowProp);
   const scale = Math.min(Math.max(1, useFontScale()), MAX_SCALE.chrome);
   const slotHeight = Math.round(SLOT_HEIGHT * scale);
@@ -92,7 +96,7 @@ export function ResourceDayGrid({ date, resources, events, startHour = 6, endHou
   const placed = React.useRef(false);
 
   if (loading) return <GridSkeleton />;
-  if (resources.length === 0) return <Text tone="muted" className="p-4">Todavía no hay nadie en el equipo.</Text>;
+  if (resources.length === 0) return <Text tone="muted" className="p-page">Todavía no hay nadie en el equipo.</Text>;
 
   const [only] = page;
   const nowTop = (resource: ScheduleResource) => {
@@ -106,7 +110,7 @@ export function ResourceDayGrid({ date, resources, events, startHour = 6, endHou
     <View className="flex-1" onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
       {resources.length > perPage ? <ResourceStrip resources={resources} shown={new Set(page.map((resource) => resource.id))} onPick={go} /> : null}
       {offline ? (
-        <Alert tone="warning" title="Sin conexión" className="mx-4 mb-3">
+        <Alert tone="warning" title="Sin conexión" className="mx-page mb-3">
           Puedes ver la agenda. Para cambiarla, espera a que vuelva el internet.
         </Alert>
       ) : null}
@@ -125,7 +129,7 @@ export function ResourceDayGrid({ date, resources, events, startHour = 6, endHou
           ))}
         </View>
       ) : only ? (
-        <View className="flex-row items-baseline gap-2 border-b border-border/60 px-4 pb-2.5">
+        <View className="flex-row items-baseline gap-2 border-b border-border/60 px-page pb-2.5">
           <Text weight="semibold" numberOfLines={1} className="shrink">
             {only.name}
           </Text>
@@ -141,9 +145,9 @@ export function ResourceDayGrid({ date, resources, events, startHour = 6, endHou
           placed.current = true;
           scroll.current?.scrollTo({ y: opensAt, animated: false });
         }}
-        contentContainerStyle={{ paddingBottom: 96, paddingTop: 8 }}
+        contentContainerStyle={{ paddingBottom: FAB_CLEARANCE, paddingTop: 8 }}
       >
-        <PeriodSwipe enabled={!dragging && resources.length > perPage} onStep={(direction) => go(first + direction * perPage)} nextDisabled={first + perPage >= resources.length}>
+        <PeriodSwipe enabled={!dragging && (Boolean(onDayStep) || resources.length > perPage)} onStep={onDayStep ?? ((direction) => go(first + direction * perPage))} nextDisabled={!onDayStep && first + perPage >= resources.length}>
           <View className="flex-row">
             <View style={{ width: GUTTER, height }} aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
               {slots
@@ -190,13 +194,13 @@ const SKELETON_CARDS = [1, 2, 1.5, 1] as const;
 
 function GridSkeleton() {
   return (
-    <LoadingRegion className="flex-1 gap-4 p-4">
+    <LoadingRegion className="flex-1 gap-4 p-page">
       <View className="flex-row gap-4">
         {SKELETON_CARDS.map((_, index) => (
           <Skeleton key={index} circle height={40} />
         ))}
       </View>
-      <View style={{ paddingLeft: GUTTER - 16 }} className="gap-3">
+      <View style={{ paddingLeft: GUTTER - SCREEN_MARGIN }} className="gap-3">
         {SKELETON_CARDS.map((size, index) => (
           <Skeleton key={index} height={size * SLOT_HEIGHT} className="rounded-lg" />
         ))}

@@ -1005,7 +1005,7 @@ export const DATA_SCENES = defineScenes({
   },
   "resource-day-grid": {
     tipos: {
-      team: { full: true, note: "Un barbero por página: arriba, las caras del equipo; de lado se pasa al siguiente.", render: () => <ResourceDayGrid date={TODAY} now={TODAY} resources={BARBERS} events={DAY_EVENTS} startHour={8} endHour={20} /> },
+      team: { full: true, note: "Un barbero por página, elegido en las caras de arriba. Deslizar pasa al siguiente o, con `onDayStep`, de día.", render: () => <ResourceDayGrid date={TODAY} now={TODAY} resources={BARBERS} events={DAY_EVENTS} startHour={8} endHour={20} /> },
       week: { full: true, note: "Con resource.date, cada página es un día de la misma persona.", render: () => <ResourceDayGrid date={TODAY} now={TODAY} resources={WEEK_RESOURCES} resourceId="2026-12-16" events={WEEK_EVENTS} startHour={8} endHour={20} /> },
       proposal: { full: true, render: () => <ResourceDayGrid date={TODAY} now={TODAY} resources={[NICOLAS, EMILIO]} events={PROPOSAL_EVENTS} startHour={8} endHour={20} /> },
       compact: { skip: "En la app cada franja mide 56 puntos: más baja no se acierta con el dedo." },

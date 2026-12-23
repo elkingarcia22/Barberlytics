@@ -100,3 +100,53 @@ test("arrastrar la cabecera hacia abajo cierra la hoja", async ({ page }) => {
   await page.mouse.up();
   await expect(sheet).toBeHidden();
 });
+
+/** Lo que está bajo el dedo: en el centro de cada control de la ventana de encima tiene que estar ese control y no otro. */
+async function expectTouchable(page: Page) {
+  const covered = () => page.evaluate(() => {
+    const sheet = [...document.querySelectorAll<HTMLElement>('[data-compact-sheet]:not([data-covered]):not([data-state="closed"])')].at(-1);
+    if (!sheet) return ["no hay ventana"];
+    if (sheet.getAnimations({ subtree: true }).some((animation) => animation.playState === "running" && animation.effect?.getComputedTiming().iterations !== Infinity)) return ["sigue entrando"];
+    return [...sheet.querySelectorAll<HTMLElement>('button, a[href], [role^="menuitem"], [role="option"], input')].flatMap((control) => {
+      const box = control.getBoundingClientRect();
+      const x = box.left + box.width / 2;
+      const y = box.top + box.height / 2;
+      const isOnScreen = box.width > 4 && box.height > 4 && x > 0 && x < innerWidth && y > 0 && y < innerHeight;
+      if (!isOnScreen || control.closest('[inert], [aria-hidden="true"]') || getComputedStyle(control).pointerEvents === "none") return [];
+      // Lo que el scroll dejó fuera de su caja no se ve: no cuenta.
+      for (let box = control.parentElement; box && box !== sheet.parentElement; box = box.parentElement) {
+        const edge = box.getBoundingClientRect();
+        if (getComputedStyle(box).overflowY !== "visible" && (y < edge.top || y > edge.bottom || x < edge.left || x > edge.right)) return [];
+      }
+      const hit = document.elementFromPoint(x, y);
+      const other = hit?.closest<HTMLElement>("button, a");
+      const name = (element: HTMLElement) => element.getAttribute("aria-label") || element.innerText.trim() || element.tagName;
+      return other && other !== control && !control.contains(other) && !other.contains(control) ? [`«${name(control)}» lo tapa «${name(other)}»`] : [];
+    });
+  });
+  await expect.poll(covered).toEqual([]);
+}
+
+test("el «⋮» de una fila: tocar una opción la hace, no cancela", async ({ page }) => {
+  await page.goto("/servicios");
+  await page.getByRole("button", { name: /^Acciones de / }).first().click();
+  await expectTouchable(page);
+  await page.getByRole("dialog").getByRole("button", { name: "Editar" }).click();
+  await expect(page.getByRole("dialog", { name: /Editar/ })).toBeVisible();
+});
+
+for (const { name, path, open } of [
+  { name: "los filtros de una lista", path: "/servicios", open: (page: Page) => page.getByRole("button", { name: /^(Filtros|Opciones)/ }).first() },
+  { name: "los filtros de Clientes", path: "/clientes", open: (page: Page) => page.getByRole("button", { name: /^(Filtros|Opciones)/ }).first() },
+  { name: "un formulario", path: "/configuracion/cupones", open: (page: Page) => page.getByRole("button", { name: "Crear cupón" }) },
+  { name: "un modal", path: "/docs#/components/modal-shell", open: (page: Page) => page.locator('main button[aria-haspopup="dialog"]').first() },
+  { name: "un cajón", path: "/docs#/components/drawer-shell", open: (page: Page) => page.locator('main button[aria-haspopup="dialog"]').first() },
+  { name: "un globo", path: "/docs#/components/popover", open: (page: Page) => page.locator('main button[aria-haspopup="dialog"]').first() },
+  { name: "un menú", path: "/docs#/components/dropdown-menu", open: (page: Page) => page.locator('main button[aria-haspopup="menu"]').first() },
+]) {
+  test(`${name}: cada botón responde a su propio toque`, async ({ page }) => {
+    await page.goto(path);
+    await open(page).click();
+    await expectTouchable(page);
+  });
+}

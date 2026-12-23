@@ -103,7 +103,7 @@ export function ResourceDayGrid({ date, resources, events, startHour = 6, endHou
   const nowDot = only ? nowTop(only) : null;
   const readOnly = offline;
   return (
-    <View className="flex-1 bg-background" onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
+    <View className="flex-1" onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
       {resources.length > perPage ? <ResourceStrip resources={resources} shown={new Set(page.map((resource) => resource.id))} onPick={go} /> : null}
       {offline ? (
         <Alert tone="warning" title="Sin conexión" className="mx-4 mb-3">

@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
 import { DemoButton, DemoLongContent, DemoStats, ShellFrame } from "./layoutDemo";
+import { SHOP_SHELL } from "./shopShell";
 import { adminShellVisual } from "./visuals/shellVisuals";
 
 const ICON = "h-[20px] w-[20px]";
@@ -16,7 +17,7 @@ const ICON = "h-[20px] w-[20px]";
 function DashboardDemo({ scrollContent = true, showFooter }: { scrollContent?: boolean; showFooter?: boolean }) {
   return (
     <ShellFrame height={560}>
-      <AdminShell scrollContent={scrollContent} showFooter={showFooter}>
+      <AdminShell config={SHOP_SHELL} scrollContent={scrollContent} showFooter={showFooter}>
         <div className="flex h-full flex-col gap-3 overflow-y-auto pt-1">
           <DemoStats />
           <DemoLongContent rows={4} />
@@ -31,7 +32,7 @@ function AppScreenDemo() {
   const [homeClicks, setHomeClicks] = React.useState(0);
   return (
     <ShellFrame height={560}>
-      <AdminShell scrollContent={false} onNavigateHome={() => setHomeClicks((value) => value + 1)}>
+      <AdminShell config={SHOP_SHELL} scrollContent={false} onNavigateHome={() => setHomeClicks((value) => value + 1)}>
         <ShellHeaderSlot>
           <span className="truncate text-sm font-semibold text-text-primary">Agenda de diciembre 2026</span>
           <Badge variant="secondary">Borrador</Badge>
@@ -65,7 +66,7 @@ function SidePanelDemo() {
   const [open, setOpen] = React.useState(false);
   return (
     <ShellFrame height={480}>
-      <AdminShell scrollContent={false} showFooter={false}>
+      <AdminShell config={SHOP_SHELL} scrollContent={false} showFooter={false}>
         <div className="flex h-full flex-col gap-3 rounded-2xl border border-border/60 bg-surface p-4 shadow-card">
           <Button className="self-start" variant={open ? "outline" : "default"} onClick={() => setOpen((value) => !value)}>
             {open ? "Cerrar panel" : "Abrir panel lateral"}

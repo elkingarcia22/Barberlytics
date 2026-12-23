@@ -21,6 +21,8 @@ export interface NativeFrameSize {
   leaving: boolean;
   /** De qué pieza es el alto: mientras no sea la pedida, no se enseña. */
   piece?: string;
+  /** Lo mismo, si es una muestra: «pieza/escena». */
+  sample?: string;
 }
 
 const CLOSED = { content: SCREEN_HEIGHT, open: false, lifted: false, floating: false, screen: false, leaving: false } as const;
@@ -31,7 +33,7 @@ export function nextSize(prev: NativeFrameSize, message: NativeMessage, isTouche
     case "vaho:alto":
       // Con una pantalla encima, la pieza de atrás está escondida y mide cualquier cosa.
       if (prev.open && prev.screen && message.piece === prev.piece) return prev;
-      return { ...prev, ...(message.piece !== prev.piece && CLOSED), piece: message.piece, height: message.height, width: message.width, fullScreen: message.fullScreen };
+      return { ...prev, ...(message.piece !== prev.piece && CLOSED), piece: message.piece, sample: message.sample, height: message.height, width: message.width, fullScreen: message.fullScreen };
     case "vaho:contenido":
       // Solo crece: con el marco ya a su medida, la app contesta lo mismo que mide.
       return message.height > prev.content ? { ...prev, content: message.height } : prev;

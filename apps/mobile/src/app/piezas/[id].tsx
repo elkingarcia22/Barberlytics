@@ -25,7 +25,7 @@ export default function PieceDemo() {
     return (
       <>
         <Stack.Screen options={{ title: demo?.title ?? "Pieza", ...(isEmbedded ? EMBED_OPTIONS : null) }} />
-        <SceneStage key={escena} scene={scene} />
+        <SceneStage key={`${id}/${escena}`} sample={`${id}/${escena}`} scene={scene} />
       </>
     );
   }

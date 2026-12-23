@@ -121,6 +121,7 @@ export type IconName =
   | 'chat'
   | 'feedback'
   | 'pointer'
+  | 'handPointer'
   | 'compass'
   | 'rocket'
   // Feedback

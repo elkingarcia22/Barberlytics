@@ -28,7 +28,7 @@ export interface NativeTheme {
 export type NativeMessage =
   | { type: "vaho:lista" }
   | { type: "vaho:pintada" }
-  | { type: "vaho:alto"; piece?: string; height: number; width?: number; fullScreen: boolean }
+  | { type: "vaho:alto"; piece?: string; /** «pieza/escena», si es una muestra. */ sample?: string; height: number; width?: number; fullScreen: boolean }
   /** Lo que tendría que medir la ventana de la app para que nada quede escondido tras un scroll. */
   | { type: "vaho:contenido"; height: number }
   | { type: "vaho:abierto"; open: boolean; floating: boolean; screen: boolean }
@@ -45,8 +45,9 @@ export function readNativeMessage(data: unknown): NativeMessage | undefined {
   if (message.type === "vaho:contenido" && isSize(message.height)) return { type: "vaho:contenido", height: message.height };
   if (message.type === "vaho:alto" && isSize(message.height)) {
     const piece = typeof message.piece === "string" ? { piece: message.piece } : {};
+    const sample = typeof message.sample === "string" ? { sample: message.sample } : {};
     const width = isSize(message.width) ? { width: message.width } : {};
-    return { type: "vaho:alto", ...piece, height: message.height, ...width, fullScreen: message.fullScreen === true };
+    return { type: "vaho:alto", ...piece, ...sample, height: message.height, ...width, fullScreen: message.fullScreen === true };
   }
   if (message.type === "vaho:abierto" && typeof message.open === "boolean") return { type: "vaho:abierto", open: message.open, floating: message.floating === true, screen: message.screen === true };
   return undefined;

@@ -12,10 +12,10 @@ export * from "./registerModel";
 
 export const registerApi = {
   day: (branchId: string, date: string, signal?: AbortSignal) => api.get<RegisterDay>("/register", { query: { branchId, date }, schema: registerDaySchema, signal }),
-  close: (input: RegisterCloseInput) => api.post<RegisterClosure>("/register/close", input, { schema: registerClosureSchema }),
+  close: (input: RegisterCloseInput) => api.post<RegisterClosure>("/register/close", input, { schema: registerClosureSchema, idempotent: true }),
   /** Carga el faltante del cierre a la nómina de esa persona (en su ciclo de pago). */
-  chargeShortage: (closureId: string, memberId: string) => api.post<RegisterClosure>(`/register/${closureId}/shortage`, { memberId }, { schema: registerClosureSchema }),
-  addMovement: (input: CashMovementInput) => api.post<CashMovement>("/register/movements", input, { schema: cashMovementSchema }),
+  chargeShortage: (closureId: string, memberId: string) => api.post<RegisterClosure>(`/register/${closureId}/shortage`, { memberId }, { schema: registerClosureSchema, idempotent: true }),
+  addMovement: (input: CashMovementInput) => api.post<CashMovement>("/register/movements", input, { schema: cashMovementSchema, idempotent: true }),
 };
 
 const registerKeys = { day: (branchId: string, date: string) => ["register", branchId, date] as const };

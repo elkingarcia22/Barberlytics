@@ -26,6 +26,7 @@ Cualquier estado ≥ 400 devuelve:
 | HTTP | `code` | Uso |
 |---|---|---|
 | 400 / 422 | `validation` | `fields` con mensajes por campo; el formulario los pinta en su sitio. |
+| 409 | `already_saved` | La clave ya guardó otro contenido. Ver «Envíos que no se repiten». |
 | 401 | `unauthorized` | Token ausente, inválido o caducado. |
 | 403 | `forbidden` | El rol no puede hacer esto. |
 | 404 | `not_found` | |
@@ -34,6 +35,29 @@ Cualquier estado ≥ 400 devuelve:
 | 5xx | `server` | El cliente reintenta dos veces con espera creciente. |
 
 `message` debe ser una frase apta para mostrar; el front la usa tal cual cuando existe.
+
+## Envíos que no se repiten
+
+Lo que mueve dinero lleva la cabecera `Idempotency-Key`, única por intento. Si la respuesta se pierde (se cortó la red, tardó
+más de la cuenta o falló con `5xx`), el reintento repite la clave y **no crea otro registro**.
+
+| Llega | El servidor |
+|---|---|
+| Una clave nueva | Lo procesa y guarda su respuesta junto con la clave **en la misma transacción** que el registro. |
+| La misma clave, con la misma ruta y el mismo cuerpo | Devuelve la respuesta guardada, con `Idempotency-Replayed: true`. |
+| La misma clave, con otro cuerpo u otra ruta | `409 { "code": "already_saved" }`. No guarda nada. |
+| La misma clave mientras la primera sigue en curso | Espera a que termine y contesta como en los casos anteriores. |
+
+La clave es de quien la manda (dos cuentas pueden repetirla) y vale 24 horas. Un rechazo (`4xx`) no la gasta: el envío corregido
+la vuelve a usar. Los permisos se revisan siempre. Con otro origen, CORS admite `Idempotency-Key` y expone `Idempotency-Replayed`.
+El cliente lo hace solo con `idempotent: true` (`src/lib/api/attempts.ts`): si la repetición llega más de un minuto después del
+fallo, avisa de que lo anterior sí quedó guardado, porque puede ser otra venta igual.
+
+La llevan, todas por `POST`: `/sales`, `/appointments`, `/appointments/:id/checkout`, `/visits/checkout`, `/appointments/:id/refund`,
+`/appointments/:id/void-payment`, `/register/movements`, `/register/close`, `/register/:id/shortage`, `/expenses`,
+`/expenses/:id/payments`, `/payroll/adjustments`, `/payroll/loans`, `/payroll/rent-payments`, `/payroll/runs`,
+`/payroll/runs/:id/pay`, `/booking/reservations`, `/booking/packages/buy`, `/booking/gift-cards`,
+`/booking/appointments/:id/cancel` y `/booking/deposit/pay`.
 
 ## Auth
 

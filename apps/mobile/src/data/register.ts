@@ -104,7 +104,7 @@ export function useAddMovement() {
   const refresh = useRefreshRegister();
   const { branch } = useSession();
   return useMutation({
-    mutationFn: (input: Omit<CashMovementInput, "branchId">) => api.post<CashMovement>("/register/movements", { ...input, branchId: branch?.id }, { schema: cashMovementSchema }),
+    mutationFn: (input: Omit<CashMovementInput, "branchId">) => api.post<CashMovement>("/register/movements", { ...input, branchId: branch?.id }, { schema: cashMovementSchema, idempotent: true }),
     onSuccess: refresh,
     // Si otra persona cerró la caja mientras tanto, la pantalla tiene que enseñarlo.
     onError: refresh,
@@ -115,7 +115,7 @@ export function useCloseRegister() {
   const refresh = useRefreshRegister();
   const { branch } = useSession();
   return useMutation({
-    mutationFn: (input: Omit<RegisterCloseInput, "branchId">) => api.post<RegisterClosure>("/register/close", { ...input, branchId: branch?.id }, { schema: registerClosureSchema }),
+    mutationFn: (input: Omit<RegisterCloseInput, "branchId">) => api.post<RegisterClosure>("/register/close", { ...input, branchId: branch?.id }, { schema: registerClosureSchema, idempotent: true }),
     onSuccess: refresh,
     // Si alguien la cerró antes, la pantalla tiene que enseñarlo.
     onError: refresh,
@@ -125,7 +125,7 @@ export function useCloseRegister() {
 export function useChargeShortage() {
   const refresh = useRefreshRegister();
   return useMutation({
-    mutationFn: ({ closureId, memberId }: { closureId: string; memberId: string }) => api.post<RegisterClosure>(`/register/${encodeURIComponent(closureId)}/shortage`, { memberId }, { schema: registerClosureSchema }),
+    mutationFn: ({ closureId, memberId }: { closureId: string; memberId: string }) => api.post<RegisterClosure>(`/register/${encodeURIComponent(closureId)}/shortage`, { memberId }, { schema: registerClosureSchema, idempotent: true }),
     onSuccess: refresh,
   });
 }
@@ -140,7 +140,7 @@ export function useCreateSale() {
   const refresh = useRefreshRegister();
   const { branch } = useSession();
   return useMutation({
-    mutationFn: (input: SaleInput) => api.post<Sale>("/sales", { ...input, branchId: branch?.id }, { schema: saleSchema }),
+    mutationFn: (input: SaleInput) => api.post<Sale>("/sales", { ...input, branchId: branch?.id }, { schema: saleSchema, idempotent: true }),
     onSuccess: refresh,
   });
 }
@@ -149,7 +149,7 @@ export function useCreateSale() {
 export function useRefund() {
   const refresh = useRefreshCalendar();
   return useMutation({
-    mutationFn: ({ appointmentId, input }: { appointmentId: string; input: RefundInput }) => api.post<Appointment>(`/appointments/${encodeURIComponent(appointmentId)}/refund`, input, { schema: appointmentSchema }),
+    mutationFn: ({ appointmentId, input }: { appointmentId: string; input: RefundInput }) => api.post<Appointment>(`/appointments/${encodeURIComponent(appointmentId)}/refund`, input, { schema: appointmentSchema, idempotent: true }),
     onSuccess: refresh,
     onError: refresh,
   });

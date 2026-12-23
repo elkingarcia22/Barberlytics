@@ -55,6 +55,7 @@ import { settlementsOf } from "./settlement";
 import { productPriceIn } from "../catalogPrices";
 import { DEMO_GUESTS, DEMO_GUESTS_CLIENT, DEMO_OTP, type MockBookingLine, type MockReservation } from "./state";
 import { mockLatency } from "../latency";
+import { idempotent } from "../idempotency";
 
 /**
  * La reserva en línea del backend simulado (docs/API_CONTRACT.md, «Reserva en
@@ -443,7 +444,7 @@ export const bookingHandlers = [
     return HttpResponse.json(result.promo);
   }),
 
-  http.post(`${BASE}/reservations`, async ({ request }) => {
+  http.post(`${BASE}/reservations`, idempotent(async ({ request }) => {
     await delay(PAY_LATENCY_MS);
     const input = asRecord(await request.json().catch(() => ({})));
     // Quien reserva es el de la sesión, con o sin código; cobrarle una tarjeta guardada, su saldo, sus
@@ -596,7 +597,7 @@ export const bookingHandlers = [
     rememberGuests(client, plan.planned);
     db.persist();
     return HttpResponse.json(reservationView(reservation), { status: 201 });
-  }),
+  })),
 
   http.post(`${BASE}/phone/check`, async ({ request }) => {
     await delay(LATENCY_MS);
@@ -710,7 +711,7 @@ export const bookingHandlers = [
     return HttpResponse.json(funnelSummary(days));
   }),
 
-  http.post(`${BASE}/packages/buy`, async ({ request }) => {
+  http.post(`${BASE}/packages/buy`, idempotent(async ({ request }) => {
     await delay(PAY_LATENCY_MS);
     // Con tarjeta nueva, sin código; con una guardada, verificada (`chargeCard`).
     const client = previewClient(request);
@@ -726,7 +727,7 @@ export const bookingHandlers = [
     db.persist();
     const { id, name, serviceId, remaining, total, expiresAt } = owned;
     return HttpResponse.json({ package: { id, name, serviceId, remaining, total, expiresAt }, paidWith: `${charged.brand} •••• ${charged.last4}` }, { status: 201 });
-  }),
+  })),
 
   http.post(`${BASE}/gift-cards/check`, async ({ request }) => {
     await delay(LATENCY_MS);
@@ -737,7 +738,7 @@ export const bookingHandlers = [
     return HttpResponse.json({ code: card.code, balance: card.balance });
   }),
 
-  http.post(`${BASE}/gift-cards`, async ({ request }) => {
+  http.post(`${BASE}/gift-cards`, idempotent(async ({ request }) => {
     await delay(PAY_LATENCY_MS);
     // Con tarjeta nueva, sin código; con una guardada, verificada (`chargeCard`).
     const client = previewClient(request);
@@ -760,7 +761,7 @@ export const bookingHandlers = [
     sendGiftCard(card, client.name, text(input.branchId) || "ma", client.name);
     db.persist();
     return HttpResponse.json({ code: card.code, amount: card.initial, sentTo: `•••• ${recipientContact.replace(/\D/g, "").slice(-4)}`, paidWith: `${charged.brand} •••• ${charged.last4}` }, { status: 201 });
-  }),
+  })),
 
   http.get(`${BASE}/barbers/:id/reviews`, async ({ request, params }) => {
     await delay(LATENCY_MS);
@@ -805,7 +806,7 @@ export const bookingHandlers = [
     return HttpResponse.json({ created: created.map(bookedOf), skipped }, { status: 201 });
   }),
 
-  http.post(`${BASE}/appointments/:id/cancel`, async ({ request, params }) => {
+  http.post(`${BASE}/appointments/:id/cancel`, idempotent(async ({ request, params }) => {
     await delay(LATENCY_MS);
     const client = sessionClient(request);
     if (!client) return error(403, "booking_session", "Vuelve a pedir el código para cancelar.");
@@ -835,7 +836,7 @@ export const bookingHandlers = [
     offerFreedSlot(existing);
     db.persist();
     return HttpResponse.json({ appointment: bookedOf(updated), fee: terms.fee, refund: terms.refund, refundTo });
-  }),
+  })),
 
   // Nota y fotos para el barbero, ya con la reserva hecha (con o sin código: es la suya): se suman a las de sus citas.
   http.post(`${BASE}/reservations/:id/details`, async ({ request, params }) => {

@@ -17,6 +17,7 @@
     "icons/stroke.ts",
     "lib/haptics/haptics.ts",
     "lib/api/errors.ts",
+    "lib/api/attempts.ts",
     "lib/api/client.ts",
     "lib/query/queryPolicy.ts",
     "features/auth/types.ts",

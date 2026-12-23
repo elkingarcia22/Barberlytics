@@ -30,7 +30,7 @@ export function AiContext() {
   const layer = LAYERS.find((item) => item.id === active) ?? LAYERS[0];
   return (
     <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-      <GuideDeck layers={LAYERS} active={active} onActive={pick} />
+      <GuideDeck view="file" layers={LAYERS} active={active} onActive={pick} />
       <div className="space-y-4">
         <ol className="grid gap-1" onPointerLeave={resume}>
           {LAYERS.map((item) => {

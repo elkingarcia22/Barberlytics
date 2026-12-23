@@ -49,7 +49,7 @@ export function MetricStrip({ title, label, items, loading = false, className, t
         <span className={cn("grid min-w-0 flex-1 gap-x-3 gap-y-2", STRIP_COLUMNS[shown.length] ?? "grid-cols-2")}>
           {shown.map((item) => (
             <span key={item.label} className="flex min-w-0 flex-col gap-0.5">
-              {loading ? <Skeleton className="h-6 w-14" /> : <span className="text-base font-semibold tabular-nums leading-tight text-text-primary [overflow-wrap:anywhere]">{item.value}</span>}
+              {loading ? <Skeleton className="h-6 w-14" /> : <span className="text-base font-semibold tabular-nums leading-tight max-[359px]:text-sm text-text-primary [overflow-wrap:anywhere]">{item.value}</span>}
               <span className="line-clamp-2 text-xs leading-tight text-text-secondary">{item.label}</span>
             </span>
           ))}

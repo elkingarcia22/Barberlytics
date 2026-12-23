@@ -205,9 +205,10 @@ export function CustomerGuestsTab({ customer }: { customer: CustomerDetail }) {
         open={adding}
         onOpenChange={(open) => (open ? setAdding(true) : closeForm())}
         size="md"
+        compactAs="full"
         compactCancelLabel={t("common.cancel")}
         closeDisabled={addGuest.isPending}
-        confirmDiscard={name.trim() !== ""}
+        confirmDiscard={Boolean(name.trim() || relation.trim())}
         title={t("customers.guests.add")}
         description={t("customers.guests.addHint", { name: customer.name })}
         actions={

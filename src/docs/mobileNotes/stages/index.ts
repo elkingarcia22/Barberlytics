@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { PartsStage, SummaryStage } from "./DashboardStages";
+import { PartsStage, SummaryStage, WideTableStage } from "./DashboardStages";
 import { DragStage, SlotStage, TapStage, TrackpadStage } from "./CursorStages";
 import { EntranceStage, FollowStage, LessMotionStage, LoadingStage, ScreensStage } from "./MotionStages";
 import { ListRadiusStage, ShadowStage, SheetRadiusStage, TouchRadiusStage } from "./RadiusStages";
@@ -38,6 +38,7 @@ const STAGES = {
   "puntero.externo": TrackpadStage,
   "tablero.resumen": SummaryStage,
   "tablero.partes": PartsStage,
+  "tablero.ancha": WideTableStage,
   "voz.lector": ReaderStage,
   "flujo.carpeta": stepsStage({
     web: [{ icon: "folderAdd", text: "La raíz del repo" }, { icon: "code", text: "Node 20", code: true }, { icon: "download", text: "npm ci --legacy-peer-deps", code: true }],

@@ -2,6 +2,8 @@ import type * as React from "react";
 import { MetricRow } from "@/components/blocks";
 import { DashboardPartTabs } from "@/components/blocks/DashboardParts";
 import { MetricStrip } from "@/components/blocks/MetricSummary";
+import { FAVORABILITY_BANDS, HeatmapExplorer, type HeatmapColumn, type HeatmapRow } from "@/components/charts";
+import { CohortCards } from "@/features/customers2/retention/CohortCards";
 import { ThemaIcon } from "@/icons";
 import { cn } from "@/lib/utils";
 import { DEMO_PARTS } from "../../registry/blocks/visuals/dashboardPartsVisuals";
@@ -55,6 +57,33 @@ export function PartsStage(props: StageProps) {
       faces={{
         web: <Miniature width={640} height={760} scale={0.22}><div className="flex flex-col gap-section">{DEMO_PARTS.map((part) => <div key={part.id}>{part.content}</div>)}</div></Miniature>,
         app: <Phone height={380}><DashboardPartTabs parts={DEMO_PARTS} /></Phone>,
+      }}
+    />
+  );
+}
+
+const RETURNS: readonly HeatmapColumn[] = [
+  { id: "d30", label: "A 30 días" },
+  { id: "d60", label: "A 60 días" },
+  { id: "d90", label: "A 90 días" },
+  { id: "active", label: "Siguen viniendo" },
+];
+const MONTHS: readonly HeatmapRow[] = [
+  { id: "jun", label: "jun 2026", total: 7, values: { d30: 29, d60: 43, d90: 43, active: 43 } },
+  { id: "jul", label: "jul 2026", total: 12, values: { d30: 58, d60: 75, d90: 83, active: 67 } },
+  { id: "ago", label: "ago 2026", total: 9, values: { d30: 67, d60: 89, d90: 89, active: 78 } },
+];
+const TABLE = { title: "¿Vuelven los nuevos?", description: "28 nuevos en 3 grupos" } as const;
+const percent = (value: number) => `${value} %`;
+const noop = () => undefined;
+
+export function WideTableStage(props: StageProps) {
+  return (
+    <TwoFaces
+      {...props}
+      faces={{
+        web: <Miniature width={820} height={440} scale={0.17}><HeatmapExplorer {...TABLE} columns={RETURNS} rows={MONTHS} rowHeaderLabel="Mes" totalColumn={{ label: "Nuevos", tone: "plain", formatValue: String }} expandable={false} /></Miniature>,
+        app: <Phone height={480}><CohortCards {...TABLE} groupLabel="Mes" actions={null} columns={RETURNS} rows={MONTHS} bands={FAVORABILITY_BANDS} formatValue={percent} onOpen={noop} /></Phone>,
       }}
     />
   );

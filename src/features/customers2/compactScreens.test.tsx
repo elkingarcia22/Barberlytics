@@ -159,4 +159,17 @@ describe("Pantallas de clientes en el teléfono", () => {
     },
     PAGE_TIMEOUT,
   );
+
+  test(
+    "Clientes › Métricas: las cohortes van con el mes encima de sus celdas y cada una abre a sus clientes",
+    async () => {
+      show("/clientes/metricas?seccion=nuevos");
+      const table = await screen.findByTestId("cohort-cards", {}, LOAD);
+      expect(within(table).getAllByRole("columnheader")).toHaveLength(4);
+      expect(screen.queryByTestId("heatmap-expand")).not.toBeInTheDocument();
+      await userEvent.click(within(table).getAllByRole("button", { name: /siguen viniendo/i })[0]);
+      expect(await within(await screen.findByRole("dialog")).findByTestId("retention-people")).toBeInTheDocument();
+    },
+    PAGE_TIMEOUT,
+  );
 });

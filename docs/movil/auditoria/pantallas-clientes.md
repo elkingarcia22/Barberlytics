@@ -30,6 +30,7 @@ Ninguna pantalla se sale por los lados, ni a 320.
 | Seguimiento con barbero | Ver los míos | Tres renglones de aviso de solo lectura antes de la lista | El aviso baja al final | hecho |
 | Por barbero (1803) | Comparar al equipo | Cifras primero y una tabla cortada por la derecha | Primero lo urgente, luego las cifras en una línea y una fila por barbero que abre su cartera | hecho |
 | Métricas › Clientela (4289), Hoy (2219), Nuevos (1666), Camino (1274) | Ver una sola respuesta | Pestañas, fichas de sección y tres o cuatro selectores apilados | La vista se elige en un selector, junto a «Filtros». Una línea dice sucursal, periodo y corte. Clientela va por partes. Miden 1326, 1935, 1426 y 1034 | hecho |
+| Métricas › Nuevos: tabla de cohortes | Ver si vuelven los que llegaron cada mes | Cinco columnas: había que deslizar de lado para llegar a «Siguen viniendo» | El mes va encima de sus cuatro porcentajes, que ocupan todo el ancho, miden 44 px y abren a esas personas. Se compara hacia abajo. Sin «Personalizar» ni pantalla completa: ya no queda nada fuera | hecho |
 | Métricas › Seguimiento (1926) | Ver si llamar sirve | Cuatro selectores apilados | El mismo selector y los cuatro filtros en la hoja | hecho |
 | Mi cartera, con barbero (1966) | Ver mi clientela | Cuatro cifras apiladas y una descripción de tres renglones | Las cuatro cifras son filas que abren a esas personas; sin descripción | hecho |
 
@@ -58,9 +59,14 @@ Ninguna pantalla se sale por los lados, ni a 320.
 | pieza | respuesta de la regla 1 | qué estaba mal | qué se hizo | estado |
 |---|---|---|---|---|
 | Filtros de la lista, de Seguimiento y de las métricas | Acotar lo que veo | En las métricas no había hoja | Una sola hoja, que los quita todos a la vez | hecho |
-| Por atender | Ver qué urge | Se abre en la misma pantalla y baja la lista | | pendiente: lo cambia `movil-hojas` |
-| Vistazo, caso, personas de una cifra, cartera de un barbero, satisfacción de un cliente | Mirar a alguien | Se miran pero son hojas altas; la ✕ mide 28 px | | pendiente: `DetailDrawer` es de `movil-hojas` |
-| Crear cliente, Nueva campaña, Reglas, Configurar | Llenar algo | Hoja, como toca; la ✕ mide 28 px | Nueva campaña ya se abre desde el botón redondo | pendiente: la ✕ es de `movil-hojas` |
+| Por atender | Ver qué urge | Se abre en la misma pantalla y baja la lista | Un tema abre una pantalla con sus casos y «Volver»; la lista no se mueve (lo hizo `movil-hojas`) | hecho |
+| Vistazo, caso, personas de una cifra, cartera de un barbero, satisfacción, visita, fórmula, solicitudes de datos | Mirar a alguien | Se miran, pero eran hojas altas | Una pantalla con «Volver»; lo de dentro (una cita, una lista) vuelve un paso | hecho |
+| El mensaje de una regla | Ver y ajustar el texto | Una hoja baja encima de otra | Una pantalla con «Volver» a las reglas | hecho |
+| Crear y editar cliente, nota, actitud, invitado, fórmula, Nueva campaña, Condiciones, Importar, Reglas, Configurar | Llenar algo | Hoja con ✕: se podía perder lo escrito | Hoja completa con «Cancelar» y un botón abajo. Si hay algo escrito, pregunta antes de cerrar | hecho |
+| WhatsApp a uno o a varios, etiquetas y anotar una solicitud | Una o dos preguntas | Cerrar perdía el texto | Hoja al alto de lo que tiene, con «Cancelar»; con texto propio, pregunta antes de cerrar | hecho |
+| Borrar datos, bloquear y borrar cliente | Confirmar | Nada | Se queda en un aviso centrado: interrumpe a propósito | no hacía falta |
+| Configurar fidelización (320) | Elegir cuándo sale la encuesta | Las opciones de tres o más se cortaban y había que deslizarlas | En el teléfono son un selector | hecho |
+| Visita (320) | Ver esa cita | La fecha larga empujaba el cajón de lado | Fecha corta: «dom, 29 de nov, 9:00 a. m.» | hecho |
 | Detalle de una gráfica (métricas, fidelización, campaña, ficha) | Ver qué hay detrás | Ya abre una hoja y no otra pantalla. En una campaña, «Ver detalle» estrecha el texto | | pendiente: la cabecera de la gráfica es de `movil-datos` |
 
 ## App
@@ -79,11 +85,15 @@ Revisada en el código; no se abrió en un teléfono ni en el simulador.
 - `ModuleShell` quita «Atrás» cuando la pantalla tiene dos o más pestañas. Una ficha con pestañas se queda sin salida:
   en la campaña se resolvió poniendo las pestañas dentro.
 - El botón «⋮» de las filas mide 28 px.
+- La hoja del menú «⋯» de la ficha repite «Acciones»: una vez como título y otra encima del primer grupo.
+- `SettingsSwitch` deja el interruptor debajo de su texto en el teléfono; en una fila se lee mejor a la derecha.
+- `MetricSummary` baja la cifra a 14 px por debajo de 360 px: «US$ 9.451» se partía en dos líneas.
 - `DashboardSection` esconde su título dentro de `DashboardParts`: es el único cambio en una pieza que ya existía.
 
 ## Lo que no se comprobó
 
 - La app en un teléfono o en el simulador: sus pantallas se revisaron leyendo el código.
 - La letra del sistema al 130 %.
-- El modo claro, solo en seis pantallas del dueño a 375 px.
-- Los menús «⋯» de la lista y de la ficha, abiertos: no se capturaron.
+- El modo claro: seis pantallas y diez ventanas a 375 px. A 320 px, solo en oscuro.
+- Las ventanas de aprobar mensajes, responder, etiquetas y WhatsApp a varios: la demo no las ofrecía al recorrerla.
+- Las ventanas con el rol de barbero.

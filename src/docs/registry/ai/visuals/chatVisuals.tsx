@@ -729,5 +729,5 @@ export const chatVoiceModeVisual: DocVisual = {
     { id: "visible", title: "El estado también se lee", detail: "«Escuchando», «En pausa»: no solo el punto y las ondas.", code: "chat.voiceActive" },
     { id: "motion", title: "Quieto con «reducir movimiento»", detail: "Las ondas y el punto se calman con la preferencia activa.", code: "prefers-reduced-motion" },
   ],
-  history: [MOLD_HISTORY, { date: "17 oct 2026", title: "La voz de Clipper", body: "appearance=\"page\" sobre la rejilla de puntos, como la reserva." }, { date: "29 sep 2026", title: "Nace ChatVoiceMode", body: "Modo voz a pantalla completa con reconocimiento del navegador." }],
+  history: [{ date: "23 dic 2026", title: "La misma onda en la app", body: "En el teléfono la voz se mueve igual que en la web. Antes salía un orbe." }, MOLD_HISTORY, { date: "17 oct 2026", title: "La voz de Clipper", body: "appearance=\"page\" sobre la rejilla de puntos, como la reserva." }, { date: "29 sep 2026", title: "Nace ChatVoiceMode", body: "Modo voz a pantalla completa con reconocimiento del navegador." }],
 };

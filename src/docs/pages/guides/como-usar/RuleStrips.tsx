@@ -45,7 +45,7 @@ export function RuleStrips() {
                   </span>
                   <h3 className="flex items-center gap-2.5 font-heading text-2xl font-bold tracking-tight text-text-primary">
                     <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-                      <ThemaIcon name={rule.icon} size="sm" />
+                      <ThemaIcon name={rule.icon} size="sm" className="text-current" />
                     </span>
                     {rule.title}
                   </h3>

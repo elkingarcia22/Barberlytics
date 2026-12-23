@@ -263,7 +263,7 @@ export const progressRingVisual: DocVisual = {
       good: { note: "primary para el avance normal; destructive para el paquete que se agota.", render: () => <MembershipRing /> },
     },
   ],
-  history: [BASE_HISTORY, { date: "8 oct 2026", title: "Nace ProgressRing", body: "El anillo de la membresía en el pago, con el tramo pendiente en tono suave." }],
+  history: [BASE_HISTORY, { date: "23 dic 2026", title: "Se llena al entrar", body: "El arco crece hasta su valor, en la web y en la app. Quieto con «reducir movimiento»." }, { date: "8 oct 2026", title: "Nace ProgressRing", body: "El anillo de la membresía en el pago, con el tramo pendiente en tono suave." }],
 };
 
 /* ── TicketCard ────────────────────────────────────────────────────────────────────────── */

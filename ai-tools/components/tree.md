@@ -1,6 +1,6 @@
 # Tree
 
-Árbol jerárquico con expansión y selección: empresa → áreas → equipos, o cualquier estructura anidada que haya que recorrer o elegir. Implementa el patrón ARIA `tree` completo (foco itinerante, `aria-level`, indeterminado en la selección múltiple) para navegarse entero con el teclado.
+Árbol jerárquico con expansión y selección: barbería → sedes → personas, o cualquier estructura anidada que haya que recorrer o elegir. Implementa el patrón ARIA `tree` completo (foco itinerante, `aria-level`, indeterminado en la selección múltiple) para navegarse entero con el teclado.
 
 Familia: Datos · Doc: `/docs#/components/tree` · Fuente: `src/components/data-display/Tree.tsx`
 
@@ -30,7 +30,7 @@ import { Tree } from "@/components/data-display/Tree"
 | `id` | `string` |  | Identificador estable del nodo. |
 | `label` | `string` |  | Etiqueta visible y accesible del nodo. |
 | `icon` | `React.ReactNode` |  | Icono de 16px a la izquierda de la etiqueta. |
-| `count` | `number` |  | Contador a la derecha, p. ej. cuántas personas cuelgan del nodo. |
+| `count` | `number` |  | Contador a la derecha, p. ej. cuántos clientes tiene. |
 | `disabled` | `boolean` |  | El nodo (y su rama) no se enfoca, no se selecciona y no cuenta para sus ancestros. |
 | `children` | `TreeNode[]` |  | Nodos hijos; su presencia añade el chevron de expandir. |
 
@@ -56,17 +56,17 @@ Relacionados: list-item, checkbox, badge
 
 ## Ejemplos
 
-### Selección de audiencia
+### Elegir a quién le llega un mensaje
 
-Marcar «Tecnología» selecciona sus tres equipos y deja a «Acme» indeterminado. El nodo deshabilitado (Nómina) no cuenta ni se puede marcar.
+Marcar «Sede Centro» selecciona a sus tres barberos y deja a «El Corte» indeterminado. El nodo deshabilitado (Sergio) no cuenta ni se puede marcar.
 
 ```tsx
-const [selectedIds, setSelectedIds] = React.useState(["frontend", "backend"]);
+const [selectedIds, setSelectedIds] = React.useState(["mateo", "daniela"]);
 
 <Tree
   nodes={nodes}
   selectable="multiple"
-  defaultExpandedIds={["acme", "tecnologia", "personas"]}
+  defaultExpandedIds={["corte", "centro", "norte"]}
   selectedIds={selectedIds}
   onSelectedChange={setSelectedIds}
 />
@@ -74,29 +74,29 @@ const [selectedIds, setSelectedIds] = React.useState(["frontend", "backend"]);
 
 ### Selección única
 
-`selectable="single"` quita la casilla y marca un solo nodo a la vez; útil para elegir a quién reporta algo.
+`selectable="single"` quita la casilla y marca un solo nodo a la vez; útil para elegir quién atiende.
 
 ```tsx
-const [selected, setSelected] = React.useState(["frontend"]);
+const [selected, setSelected] = React.useState(["mateo"]);
 
 <Tree nodes={nodes} selectable="single" selectedIds={selected} onSelectedChange={setSelected} />
 ```
 
 ### Con iconos y un nodo deshabilitado
 
-El icono va a 16px a la izquierda de la etiqueta. «Nómina» está `disabled`: no se enfoca, no se selecciona y no cuenta para el indeterminado de su padre.
+El icono va a 16px a la izquierda de la etiqueta. «Sergio» está `disabled`: no se enfoca, no se selecciona y no cuenta para el indeterminado de su padre.
 
 ```tsx
 <Tree
   nodes={[
-    { id: "acme", label: "Acme", icon: <Building2 />, children: [
-      { id: "personas", label: "Personas", icon: <Boxes />, children: [
-        { id: "talento", label: "Talento", icon: <Users />, count: 4 },
-        { id: "nomina", label: "Nómina", icon: <Users />, count: 3, disabled: true },
+    { id: "corte", label: "El Corte", icon: <Building2 />, children: [
+      { id: "norte", label: "Sede Norte", icon: <Boxes />, children: [
+        { id: "felipe", label: "Felipe", icon: <Users />, count: 4 },
+        { id: "sergio", label: "Sergio (de vacaciones)", icon: <Users />, count: 3, disabled: true },
       ]},
     ]},
   ]}
-  defaultExpandedIds={["acme", "personas"]}
+  defaultExpandedIds={["corte", "norte"]}
 />
 ```
 
@@ -105,5 +105,5 @@ El icono va a 16px a la izquierda de la etiqueta. «Nómina» está `disabled`: 
 Con `nodes` vacío se muestra `emptyLabel` en lugar de un árbol en blanco.
 
 ```tsx
-<Tree nodes={[]} emptyLabel="Sin áreas para esta empresa" />
+<Tree nodes={[]} emptyLabel="Aún no hay sucursales" />
 ```

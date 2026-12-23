@@ -4,12 +4,12 @@ import { resizableVisual } from "./visuals/pageVisuals";
 
 const DIRECTIONS = ["horizontal", "vertical"] as const;
 
-const CANDIDATES = ["Renata Méndez", "Carlos Rojas", "Ana Torres", "Diego Salazar", "Valentina Ruiz"];
+const CLIENTS = ["Andrés Gómez", "Julián Torres", "Santiago Pérez", "Felipe Castro", "Nicolás Herrera"];
 
-function CandidateList() {
+function ClientList() {
   return (
     <ul className="flex h-full flex-col gap-1 overflow-auto p-3 text-sm">
-      {CANDIDATES.map((name) => (
+      {CLIENTS.map((name) => (
         <li
           key={name}
           className="cursor-default rounded-md px-2 py-1.5 text-text-secondary first:bg-primary/10 first:font-medium first:text-primary"
@@ -21,13 +21,13 @@ function CandidateList() {
   );
 }
 
-function CandidateDetail() {
+function ClientDetail() {
   return (
     <div className="flex h-full flex-col gap-2 overflow-auto p-4">
-      <p className="text-sm font-medium text-text-primary">Renata Méndez</p>
-      <p className="text-sm text-text-secondary">Producto · 4 años de experiencia · Bogotá</p>
+      <p className="text-sm font-medium text-text-primary">Andrés Gómez</p>
+      <p className="text-sm text-text-secondary">Cada 3 semanas · con Mateo · Chapinero</p>
       <p className="text-sm text-text-secondary">
-        Entrevistada el 12 de marzo. Referencias verificadas y prueba técnica completa con 88/100.
+        Última visita el 2 de diciembre: fade bajo y barba. Le gusta la cita de las 9:00.
       </p>
     </div>
   );
@@ -45,11 +45,11 @@ function MasterDetailPlayground({
   return (
     <ResizableGroup direction={direction} className="h-full rounded-xl border border-border">
       <ResizablePanel defaultSize={30} minSize={15} maxSize={70} collapsible={collapsible}>
-        <CandidateList />
+        <ClientList />
       </ResizablePanel>
       <ResizableHandle withGrip={withGrip} />
       <ResizablePanel defaultSize={70} minSize={20}>
-        <CandidateDetail />
+        <ClientDetail />
       </ResizablePanel>
     </ResizableGroup>
   );
@@ -60,16 +60,16 @@ function EditorPreview() {
     <ResizableGroup direction="vertical" className="h-full rounded-xl border border-border">
       <ResizablePanel defaultSize={55} minSize={20}>
         <div className="h-full overflow-auto p-4 font-mono text-xs text-text-secondary">
-          ## Política de vacaciones{"\n\n"}
-          El equipo puede solicitar días libres con 5 días de anticipación...
+          Te esperamos el sábado{"\n\n"}
+          Hola, Andrés. Ya pasaron 3 semanas: tienes hueco con Mateo a las 9:00.
         </div>
       </ResizablePanel>
       <ResizableHandle withGrip />
       <ResizablePanel defaultSize={45} minSize={20}>
         <div className="h-full overflow-auto p-4">
-          <h3 className="text-base font-semibold text-text-primary">Política de vacaciones</h3>
+          <h3 className="text-base font-semibold text-text-primary">Te esperamos el sábado</h3>
           <p className="mt-2 text-sm text-text-secondary">
-            El equipo puede solicitar días libres con 5 días de anticipación...
+            Hola, Andrés. Ya pasaron 3 semanas: tienes hueco con Mateo a las 9:00.
           </p>
         </div>
       </ResizablePanel>
@@ -81,11 +81,11 @@ function CollapsibleSidebar() {
   return (
     <ResizableGroup direction="horizontal" className="h-full rounded-xl border border-border">
       <ResizablePanel defaultSize={22} minSize={15} collapsible>
-        <CandidateList />
+        <ClientList />
       </ResizablePanel>
       <ResizableHandle withGrip />
       <ResizablePanel defaultSize={78} minSize={30}>
-        <CandidateDetail />
+        <ClientDetail />
       </ResizablePanel>
     </ResizableGroup>
   );
@@ -122,11 +122,11 @@ export const resizableEntry = defineEntry({
       const attrs = [direction !== "horizontal" ? `direction="${direction}"` : ""].filter(Boolean);
       return `<ResizableGroup ${attrs.join(" ")}>
   <ResizablePanel defaultSize={30} minSize={15} maxSize={70}${collapsible ? " collapsible" : ""}>
-    <CandidateList />
+    <ClientList />
   </ResizablePanel>
   <ResizableHandle${withGrip ? " withGrip" : ""} />
   <ResizablePanel defaultSize={70} minSize={20}>
-    <CandidateDetail />
+    <ClientDetail />
   </ResizablePanel>
 </ResizableGroup>`;
     },
@@ -134,18 +134,18 @@ export const resizableEntry = defineEntry({
   examples: [
     {
       id: "master-detail",
-      title: "Maestro-detalle de candidatos",
+      title: "Lista y ficha de clientes",
       description:
         "El caso base: una lista angosta a la izquierda y la ficha a la derecha. `minSize` en ambos paneles evita que uno aplaste al otro.",
       layout: "stretch",
       frameClassName: "min-h-[320px]",
       code: `<ResizableGroup direction="horizontal" className="h-full rounded-xl border border-border">
   <ResizablePanel defaultSize={30} minSize={15} maxSize={70}>
-    <CandidateList />
+    <ClientList />
   </ResizablePanel>
   <ResizableHandle />
   <ResizablePanel defaultSize={70} minSize={20}>
-    <CandidateDetail />
+    <ClientDetail />
   </ResizablePanel>
 </ResizableGroup>`,
       render: () => (
@@ -154,7 +154,7 @@ export const resizableEntry = defineEntry({
     },
     {
       id: "editor-preview",
-      title: "Editor de contenido con vista previa",
+      title: "Mensaje con vista previa",
       description:
         "`direction=\"vertical\"` apila el editor sobre la vista previa; el tirador (`withGrip`) deja claro que el borde se puede arrastrar.",
       layout: "stretch",
@@ -179,11 +179,11 @@ export const resizableEntry = defineEntry({
       frameClassName: "min-h-[320px]",
       code: `<ResizableGroup direction="horizontal" className="h-full rounded-xl border border-border">
   <ResizablePanel defaultSize={22} minSize={15} collapsible>
-    <CandidateList />
+    <ClientList />
   </ResizablePanel>
   <ResizableHandle withGrip />
   <ResizablePanel defaultSize={78} minSize={30}>
-    <CandidateDetail />
+    <ClientDetail />
   </ResizablePanel>
 </ResizableGroup>`,
       render: () => <CollapsibleSidebar />,
@@ -195,6 +195,12 @@ export const resizableEntry = defineEntry({
       type: '"horizontal" | "vertical"',
       default: '"horizontal"',
       description: "Eje del reparto. Horizontal pone los paneles en fila; vertical, en columna.",
+    },
+    {
+      name: "ResizableGroup — stackUnder",
+      type: "number",
+      default: "480",
+      description: "Por debajo de este ancho en píxeles, los paneles en fila se apilan. Con `0` no se apilan nunca.",
     },
     {
       name: "ResizableGroup — onLayout",

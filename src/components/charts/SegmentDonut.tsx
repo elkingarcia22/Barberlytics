@@ -1,5 +1,6 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
+import { useArcEntrance } from "./motion"
 
 export interface DonutSegment {
   id: string
@@ -46,6 +47,7 @@ const FOCUS_GROW = 6
  * </SegmentDonut>
  */
 export function SegmentDonut({ segments, size = 208, thickness = 26, half = false, focusId = null, onFocusChange, onSelect, children, className }: SegmentDonutProps) {
+  const drawing = useArcEntrance<SVGSVGElement>()
   const radius = (size - thickness - FOCUS_GROW) / 2
   const circumference = 2 * Math.PI * radius
   // Lo que se reparte: la vuelta entera o la mitad de arriba.
@@ -60,7 +62,7 @@ export function SegmentDonut({ segments, size = 208, thickness = 26, half = fals
 
   return (
     <div className={cn("relative shrink-0", className)} style={{ width: size, height: half ? size / 2 : size }}>
-      <svg width={size} height={half ? size / 2 : size} viewBox={`0 0 ${size} ${half ? size / 2 : size}`} aria-hidden>
+      <svg ref={drawing} width={size} height={half ? size / 2 : size} viewBox={`0 0 ${size} ${half ? size / 2 : size}`} aria-hidden>
         <g transform={`rotate(${half ? 180 : -90} ${center} ${center})`}>
           <circle cx={center} cy={center} r={radius} fill="none" strokeWidth={thickness} strokeDasharray={half ? `${sweep} ${circumference}` : undefined} className="stroke-border/40" />
           {arcs.map((arc) => (
@@ -79,6 +81,7 @@ export function SegmentDonut({ segments, size = 208, thickness = 26, half = fals
               onMouseLeave={onFocusChange ? () => onFocusChange(null) : undefined}
               onClick={onSelect ? () => onSelect(arc.id) : undefined}
               data-segment={arc.id}
+              data-arc
             />
           ))}
         </g>

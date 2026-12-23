@@ -390,6 +390,7 @@ export const actionFabVisual: DocVisual = {
     { id: "gender", title: "El recuento concuerda", detail: "«2 seleccionados» para clientes.", code: 'gender="m"' },
   ],
   history: [
+    { date: "23 dic 2026", title: "El icono se lee", body: "Va oscuro sobre el dorado, como en la app. Antes salía blanco y se perdía." },
     HISTORY_MOLD,
     { date: "22 dic 2026", title: "Una sola acción, sin abanico", body: "El botón hace la acción principal. Las demás pasan al «⋯» de la cabecera y la selección tiene su barra.", breaking: "Marca con `primary` la acción principal de cada pantalla: sin ella no hay botón." },
     { date: "22 sep 2026", title: "Nace ActionFab", body: "El botón flotante que sustituye a la barra por debajo de 1024 px." },

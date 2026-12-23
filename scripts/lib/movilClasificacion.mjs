@@ -137,7 +137,7 @@ export const CLASIFICACION = [
   ["table-shell", "transforma", "D", "M", "p", "Sección de lista con título y su estado vacío", ["list-item"]],
   ["ticket-card", "igual", "G", "M", "r", "Misma entrada; puede ir a la billetera del teléfono más adelante"],
   ["timeline", "igual", "G", "M", "pr", "Misma línea de tiempo"],
-  ["tree", "web", "—", "", "", "Solo web hasta que una pantalla lo pida; un nivel por pantalla (ola-g.md)"],
+  ["tree", "transforma", "G", "M", "p", "Acordeones anidados: cada rama se abre en su sitio y su casilla marca todo lo de dentro", ["collapsible"]],
 
   // ── date ────────────────────────────────────────────────────────────────────
   ["date-filter-bar", "transforma", "E", "S", "p", "Se absorbe en `date-range-picker` (sus atajos): sin uso en el producto", ["date-range-picker"]],
@@ -317,7 +317,7 @@ export const CLASIFICACION = [
   ["attachment-list", "igual", "G", "M", "p", "Misma colección"],
   ["file-preview", "igual", "G", "S", "p", "Misma ficha; al tocar, la vista previa del sistema"],
   ["file-upload", "nativa", "I", "M", "pr", "Selector de fotos y documentos del sistema"],
-  ["image-cropper", "nativa", "I", "M", "pr", "Recorte cuadrado del selector de fotos del sistema; el del logo (ancho) queda en la web"],
+  ["image-cropper", "igual", "I", "M", "pr", "El mismo recorte, con el dedo: arrastrar, pellizcar y girar de 90 en 90. Para una foto suelta sirve el del sistema"],
   ["import-csv-panel", "web", "—", "", "", "Importar CSV es trabajo de escritorio"],
   ["upload-progress", "igual", "I", "S", "p", "Misma barra"],
   ["upload-zone", "web", "—", "", "", "No hay arrastrar y soltar: file-upload"],

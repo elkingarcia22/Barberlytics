@@ -1,13 +1,14 @@
 import * as React from "react";
 import { View } from "react-native";
 import { GestureDetector, useTapGesture } from "react-native-gesture-handler";
-import Svg, { Circle, G } from "react-native-svg";
+import Animated, { useAnimatedProps, type SharedValue } from "react-native-reanimated";
+import Svg, { Circle, G, type CircleProps } from "react-native-svg";
 import { scheduleOnRN } from "react-native-worklets";
 
 import { haptic } from "~/vaho/haptics/haptics";
 
-import { ChartEntrance } from "./ChartEntrance";
-import { RING_GROW, ringArcs, ringRadius, segmentAt, type RingSegment } from "./geometry";
+import { useChartEntrance } from "./ChartEntrance";
+import { RING_GROW, ringArcs, ringRadius, segmentAt, type RingArc, type RingSegment } from "./geometry";
 import { useChartColors } from "./useChartColors";
 
 export type DonutSegment = RingSegment;
@@ -28,13 +29,34 @@ export interface SegmentDonutProps {
 
 const DIMMED = 0.3;
 
-/** SegmentDonut: el dibujo de un reparto. Va oculto al lector: lo que se lee y se toca con él es `ChartLegend`. */
+const AnimatedCircle = Animated.createAnimatedComponent(Circle);
+
+interface DonutArcProps extends CircleProps {
+  arc: RingArc;
+  progress: SharedValue<number>;
+  sweep: number;
+  circumference: number;
+  center: number;
+}
+
+/** Una porción. El anillo se llena de corrido: cada una empieza cuando la vuelta llega a su sitio. */
+function DonutArc({ arc: { dash, offset }, progress, sweep, circumference, center, ...circle }: DonutArcProps) {
+  const animatedProps = useAnimatedProps(() => ({ strokeDashoffset: dash - Math.max(0, Math.min(dash, progress.get() * sweep - offset)) }));
+  return (
+    <G transform={`rotate(${(offset / circumference) * 360} ${center} ${center})`}>
+      <AnimatedCircle {...circle} strokeDasharray={[dash, circumference]} animatedProps={animatedProps} />
+    </G>
+  );
+}
+
+/** SegmentDonut: el dibujo de un reparto. Se llena al entrar y al cambiar los datos. Va oculto al lector: lo que se lee y se toca con él es `ChartLegend`. */
 export function SegmentDonut({ segments, size = 160, thickness = 20, half = false, focusId = null, onFocusChange, children }: SegmentDonutProps) {
   const colors = useChartColors();
   const radius = ringRadius(size, thickness);
   const circumference = 2 * Math.PI * radius;
   const sweep = half ? circumference / 2 : circumference;
   const arcs = ringArcs(segments, sweep);
+  const progress = useChartEntrance({ pace: "draw", playKey: JSON.stringify(segments.map((segment) => segment.value)) });
   const height = half ? size / 2 : size;
   const center = size / 2;
   const pick = (x: number, y: number) => {
@@ -44,30 +66,31 @@ export function SegmentDonut({ segments, size = 160, thickness = 20, half = fals
     haptic("selection");
     onFocusChange?.(next);
   };
-  const tap = useTapGesture({ enabled: Boolean(onFocusChange), onActivate: (event) => scheduleOnRN(pick, event.x, event.y) });
+  const tap = useTapGesture({ testID: "chart-tap", enabled: Boolean(onFocusChange), onActivate: (event) => scheduleOnRN(pick, event.x, event.y) });
   const circle = { cx: center, cy: center, r: radius, fill: "none" } as const;
   return (
     <View style={{ width: size, height }}>
       <GestureDetector gesture={tap}>
         <View style={{ width: size, height }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden testID="donut">
-          <ChartEntrance>
-            <Svg width={size} height={height}>
-              <G transform={`rotate(${half ? 180 : -90} ${center} ${center})`}>
-                <Circle {...circle} stroke={colors.grid} strokeOpacity={0.4} strokeWidth={thickness} strokeDasharray={half ? `${sweep} ${circumference}` : undefined} />
-                {arcs.map((arc) => (
-                  <Circle
-                    key={arc.id}
-                    {...circle}
-                    stroke={arc.color}
-                    strokeWidth={focusId === arc.id ? thickness + RING_GROW : thickness}
-                    strokeOpacity={focusId && focusId !== arc.id ? DIMMED : 1}
-                    strokeDasharray={`${arc.dash} ${circumference - arc.dash}`}
-                    strokeDashoffset={-arc.offset}
-                  />
-                ))}
-              </G>
-            </Svg>
-          </ChartEntrance>
+          <Svg width={size} height={height}>
+            <G transform={`rotate(${half ? 180 : -90} ${center} ${center})`}>
+              <Circle {...circle} stroke={colors.grid} strokeOpacity={0.4} strokeWidth={thickness} strokeDasharray={half ? `${sweep} ${circumference}` : undefined} />
+              {arcs.map((arc) => (
+                <DonutArc
+                  key={arc.id}
+                  arc={arc}
+                  progress={progress}
+                  sweep={sweep}
+                  circumference={circumference}
+                  center={center}
+                  {...circle}
+                  stroke={arc.color}
+                  strokeWidth={focusId === arc.id ? thickness + RING_GROW : thickness}
+                  strokeOpacity={focusId && focusId !== arc.id ? DIMMED : 1}
+                />
+              ))}
+            </G>
+          </Svg>
         </View>
       </GestureDetector>
       {children ? (

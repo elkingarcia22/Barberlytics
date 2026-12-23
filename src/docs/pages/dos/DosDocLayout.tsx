@@ -219,7 +219,7 @@ export function DosDocLayout({ title, lead, chips, actions, toolbar, groups: own
                 <span className="mt-1 block font-heading text-2xl font-bold text-text-primary">{next.label}</span>
               </span>
               <span className="flex size-11 items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform duration-300 group-hover/next:translate-x-1">
-                <ThemaIcon name="arrowRight" className="size-5" />
+                <ThemaIcon name="arrowRight" className="text-current size-5" />
               </span>
             </button>
           )}

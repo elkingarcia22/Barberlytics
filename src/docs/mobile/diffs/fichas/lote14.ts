@@ -67,7 +67,7 @@ export const SPECS_LOTE14: PieceSpecs = {
         app: "`color` con un token ya resuelto y la escala con la letra del sistema.",
       },
       soloWeb: {
-        web: "`decorative`, `className` y el orbe de Clipper en `sparkles`.",
+        web: "`decorative` y `className`.",
         app: "No existen en la app: el estilo va por props y `sparkles` es aún el glifo.",
       },
     },

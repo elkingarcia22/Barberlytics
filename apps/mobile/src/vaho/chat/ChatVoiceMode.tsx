@@ -3,7 +3,7 @@ import { Linking, Platform, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { VoiceSessionState } from "@/lib/chat/voiceSession";
-import { ClipperOrb, type ClipperOrbState } from "~/vaho/ai";
+import type { VoiceWavesState } from "@/components/chat/waveMath";
 import { haptic } from "~/vaho/haptics/haptics";
 import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
 import { Button, VahoPressable } from "~/vaho/primitives";
@@ -13,6 +13,7 @@ import { cn } from "~/vaho/utils";
 import { askInChat, useChat } from "./chatContext";
 import { ChatCardView } from "./ChatCardView";
 import { ChatMarkdown } from "./ChatMarkdown";
+import { ChatVoiceWaves } from "./ChatVoiceWaves";
 import { useVoiceSession } from "./useVoiceSession";
 import { SCREEN_MARGIN } from "~/vaho/theme/spacing";
 
@@ -53,7 +54,7 @@ function SideButton({ icon, label, disabled, onPress }: { icon: "edit" | "send";
   );
 }
 
-const ORB: Partial<Record<VoiceSessionState["status"], ClipperOrbState>> = { listening: "listening", speaking: "listening", thinking: "thinking" };
+const WAVES: Partial<Record<VoiceSessionState["status"], VoiceWavesState>> = { listening: "listening", speaking: "listening", thinking: "thinking" };
 
 export function ChatVoiceMode({ onClose, onWrite }: ChatVoiceModeProps) {
   const { store, backend, lang, voice } = useChat();
@@ -83,9 +84,10 @@ export function ChatVoiceMode({ onClose, onWrite }: ChatVoiceModeProps) {
       </View>
 
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "center", width: "100%", maxWidth: 720, alignSelf: "center", paddingHorizontal: SCREEN_MARGIN, paddingVertical: 24, gap: 28 }}>
-        <View className="items-center py-6">
-          <ClipperOrb size={showReply ? 96 : 152} state={ORB[status] ?? "idle"} live={!blocked && status !== "paused"} />
-        </View>
+        {/* Tocarlas pausa o retoma, como el botón grande: por eso no se anuncian aparte. */}
+        <VahoPressable aria-hidden focusable={false} accessible={false} importantForAccessibility="no-hide-descendants" disabled={blocked || status === "thinking"} onPress={session.toggleMic}>
+          <ChatVoiceWaves state={WAVES[status] ?? "idle"} pulse={said} />
+        </VahoPressable>
         <View accessible accessibilityLiveRegion="polite" className="gap-2">
           <Heading level={2} className="text-center">
             {said && !showReply ? `«${said}»` : title}

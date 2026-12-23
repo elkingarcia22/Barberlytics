@@ -71,7 +71,7 @@ function FabDemo() {
     <ModuleScreen title="Citas" actions={RAIL}>
       <ListSection title="Hoy">
         {[...PEOPLE, ...PEOPLE, ...PEOPLE].map((person, index) => (
-          <ListItem key={index} leading={<Avatar name={person.name} size="md" />} title={person.name} description={person.detail} />
+          <ListItem key={index} leading={<Avatar name={person.name} size="md" />} title={person.name} description={person.detail} onPress={say(`Abre la cita de ${person.name}`)} />
         ))}
       </ListSection>
     </ModuleScreen>
@@ -79,12 +79,13 @@ function FabDemo() {
 }
 
 function ShellDemo() {
+  const [count, setCount] = React.useState(3);
   return (
     <View className="flex-1 justify-between bg-background">
       <Text tone="muted" className="p-page">
-        Tres citas marcadas. La barra ocupa el lugar de las pestañas.
+        {count ? "Tres citas marcadas. La barra ocupa el lugar de las pestañas." : "Nada marcado. Vuelven las pestañas."}
       </Text>
-      <SelectionToolbar actions={RAIL} selectedCount={3} gender="f" />
+      {count ? <SelectionToolbar actions={RAIL} selectedCount={count} gender="f" onDone={() => setCount(0)} /> : <Button className="m-page" variant="outline" onPress={() => setCount(3)}>Marcar tres citas</Button>}
     </View>
   );
 }
@@ -319,7 +320,7 @@ function SettingsDemo() {
       <SettingsBlock title="Reserva en línea" footer="Los cambios se ven enseguida en tu página.">
         <SettingsSwitch icon="globe" label="Recibir reservas" hint="Tus clientes reservan sin llamarte" checked={online} onCheckedChange={setOnline} />
         <SettingsRow icon="clock" label="Con cuánta anticipación" value="2 horas" onPress={say("Abre la anticipación")} />
-        <SettingsRow label="Sucursal" value="Centro" />
+        <SettingsRow label="Sucursal" value="Centro" onPress={say("Abre las sucursales")} />
       </SettingsBlock>
       <SettingsBlock title="Pagos">
         <SettingsSwitch label="Cobrar al reservar" disabled disabledReason="Conecta primero tu cuenta de pagos" checked={false} onCheckedChange={() => undefined} />
@@ -337,7 +338,7 @@ function CoverDemo() {
       </InfoCard>
       <ListSection title="Barberos">
         {[...PEOPLE, ...PEOPLE].map((person, index) => (
-          <ListItem key={index} leading={<Avatar name={person.name} size="md" />} title={person.name} description="Disponible hoy" />
+          <ListItem key={index} leading={<Avatar name={person.name} size="md" />} title={person.name} description="Disponible hoy" onPress={say(`Abre la ficha de ${person.name}`)} />
         ))}
       </ListSection>
     </CoverHero>

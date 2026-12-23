@@ -6,44 +6,44 @@ import { Tree, type TreeNode, type TreeSelectable } from "@/components/data-disp
 import { defineEntry, definePlayground } from "../types";
 import { treeVisual } from "./visuals/listVisuals";
 
-/** Empresa → áreas → equipos, con contadores de personas y un equipo deshabilitado. */
+/** Barbería → sedes → personas, con cuántos clientes tiene cada uno y una persona deshabilitada. */
 const AUDIENCE_TREE: TreeNode[] = [
   {
-    id: "acme",
-    label: "Acme",
+    id: "corte",
+    label: "El Corte",
     icon: <Building2 />,
     children: [
       {
-        id: "tecnologia",
-        label: "Tecnología",
+        id: "centro",
+        label: "Sede Centro",
         icon: <Boxes />,
         children: [
-          { id: "frontend", label: "Frontend", icon: <Users />, count: 8 },
-          { id: "backend", label: "Backend", icon: <Users />, count: 12 },
-          { id: "datos", label: "Datos", icon: <Users />, count: 5 },
+          { id: "mateo", label: "Mateo", icon: <Users />, count: 8 },
+          { id: "daniela", label: "Daniela", icon: <Users />, count: 12 },
+          { id: "camilo", label: "Camilo", icon: <Users />, count: 5 },
         ],
       },
       {
-        id: "personas",
-        label: "Personas",
+        id: "norte",
+        label: "Sede Norte",
         icon: <Boxes />,
         children: [
-          { id: "talento", label: "Talento", icon: <Users />, count: 4 },
-          { id: "nomina", label: "Nómina", icon: <Users />, count: 3, disabled: true },
+          { id: "felipe", label: "Felipe", icon: <Users />, count: 4 },
+          { id: "sergio", label: "Sergio (de vacaciones)", icon: <Users />, count: 3, disabled: true },
         ],
       },
-      { id: "ventas", label: "Ventas", icon: <Users />, count: 15 },
+      { id: "reservas", label: "Reservas en línea", icon: <Users />, count: 15 },
     ],
   },
 ];
 
 const LEAF_COUNTS: Record<string, number> = {
-  frontend: 8,
-  backend: 12,
-  datos: 5,
-  talento: 4,
-  nomina: 3,
-  ventas: 15,
+  mateo: 8,
+  daniela: 12,
+  camilo: 5,
+  felipe: 4,
+  sergio: 3,
+  reservas: 15,
 };
 
 function stripCounts(nodes: readonly TreeNode[]): TreeNode[] {
@@ -64,7 +64,7 @@ function findNode(nodes: readonly TreeNode[], id: string): TreeNode | undefined 
 }
 
 function AudienceSelector() {
-  const [selectedIds, setSelectedIds] = React.useState<string[]>(["frontend", "backend"]);
+  const [selectedIds, setSelectedIds] = React.useState<string[]>(["mateo", "daniela"]);
   const total = selectedIds.reduce((sum, id) => sum + (LEAF_COUNTS[id] ?? 0), 0);
 
   return (
@@ -72,17 +72,17 @@ function AudienceSelector() {
       <Tree
         nodes={AUDIENCE_TREE}
         selectable="multiple"
-        defaultExpandedIds={["acme", "tecnologia", "personas"]}
+        defaultExpandedIds={["corte", "centro", "norte"]}
         selectedIds={selectedIds}
         onSelectedChange={setSelectedIds}
       />
-      <p className="text-xs text-text-muted">{total} personas en la audiencia seleccionada.</p>
+      <p className="text-xs text-text-muted">{total} clientes recibirían el mensaje.</p>
     </div>
   );
 }
 
 function TeamPicker() {
-  const [selected, setSelected] = React.useState<string[]>(["frontend"]);
+  const [selected, setSelected] = React.useState<string[]>(["mateo"]);
   const selectedNode = selected[0] ? findNode(AUDIENCE_TREE, selected[0]) : undefined;
 
   return (
@@ -90,11 +90,11 @@ function TeamPicker() {
       <Tree
         nodes={AUDIENCE_TREE}
         selectable="single"
-        defaultExpandedIds={["acme", "tecnologia", "personas"]}
+        defaultExpandedIds={["corte", "centro", "norte"]}
         selectedIds={selected}
         onSelectedChange={setSelected}
       />
-      <p className="text-xs text-text-muted">{selectedNode ? `Reporta a: ${selectedNode.label}` : "Elige un equipo."}</p>
+      <p className="text-xs text-text-muted">{selectedNode ? `Atiende: ${selectedNode.label}` : "Elige un barbero."}</p>
     </div>
   );
 }
@@ -104,7 +104,7 @@ export const treeEntry = defineEntry({
   name: "Tree",
   group: "data-display",
   description:
-    "Árbol jerárquico con expansión y selección: empresa → áreas → equipos, o cualquier estructura anidada que haya que recorrer o elegir. Implementa el patrón ARIA `tree` completo (foco itinerante, `aria-level`, indeterminado en la selección múltiple) para navegarse entero con el teclado.",
+    "Árbol jerárquico con expansión y selección: barbería → sedes → personas, o cualquier estructura anidada que haya que recorrer o elegir. Implementa el patrón ARIA `tree` completo (foco itinerante, `aria-level`, indeterminado en la selección múltiple) para navegarse entero con el teclado.",
   importPath: 'import { Tree } from "@/components/data-display/Tree"',
   sourcePath: "src/components/data-display/Tree.tsx",
   status: "stable",
@@ -122,7 +122,7 @@ export const treeEntry = defineEntry({
         nodes={withCounts ? AUDIENCE_TREE : stripCounts(AUDIENCE_TREE)}
         selectable={selectable as TreeSelectable}
         size={size as "default" | "sm"}
-        defaultExpandedIds={expandAll ? ["acme", "tecnologia", "personas"] : ["acme"]}
+        defaultExpandedIds={expandAll ? ["corte", "centro", "norte"] : ["corte"]}
         className="w-full max-w-sm"
       />
     ),
@@ -130,7 +130,7 @@ export const treeEntry = defineEntry({
       const attrs = [
         selectable !== "none" ? `selectable="${selectable}"` : "",
         size !== "default" ? `size="${size}"` : "",
-        `defaultExpandedIds={${expandAll ? '["acme", "tecnologia", "personas"]' : '["acme"]'}}`,
+        `defaultExpandedIds={${expandAll ? '["corte", "centro", "norte"]' : '["corte"]'}}`,
       ].filter(Boolean);
       return `<Tree
   nodes={${withCounts ? "nodes" : "nodesSinContadores"}}
@@ -141,16 +141,16 @@ export const treeEntry = defineEntry({
   examples: [
     {
       id: "audience-selection",
-      title: "Selección de audiencia",
-      description: "Marcar «Tecnología» selecciona sus tres equipos y deja a «Acme» indeterminado. El nodo deshabilitado (Nómina) no cuenta ni se puede marcar.",
+      title: "Elegir a quién le llega un mensaje",
+      description: "Marcar «Sede Centro» selecciona a sus tres barberos y deja a «El Corte» indeterminado. El nodo deshabilitado (Sergio) no cuenta ni se puede marcar.",
       layout: "start",
       frameClassName: "min-h-[320px] items-start",
-      code: `const [selectedIds, setSelectedIds] = React.useState(["frontend", "backend"]);
+      code: `const [selectedIds, setSelectedIds] = React.useState(["mateo", "daniela"]);
 
 <Tree
   nodes={nodes}
   selectable="multiple"
-  defaultExpandedIds={["acme", "tecnologia", "personas"]}
+  defaultExpandedIds={["corte", "centro", "norte"]}
   selectedIds={selectedIds}
   onSelectedChange={setSelectedIds}
 />`,
@@ -159,10 +159,10 @@ export const treeEntry = defineEntry({
     {
       id: "single-select",
       title: "Selección única",
-      description: "`selectable=\"single\"` quita la casilla y marca un solo nodo a la vez; útil para elegir a quién reporta algo.",
+      description: "`selectable=\"single\"` quita la casilla y marca un solo nodo a la vez; útil para elegir quién atiende.",
       layout: "start",
       frameClassName: "min-h-[320px] items-start",
-      code: `const [selected, setSelected] = React.useState(["frontend"]);
+      code: `const [selected, setSelected] = React.useState(["mateo"]);
 
 <Tree nodes={nodes} selectable="single" selectedIds={selected} onSelectedChange={setSelected} />`,
       render: () => <TeamPicker />,
@@ -170,24 +170,24 @@ export const treeEntry = defineEntry({
     {
       id: "icons-and-disabled",
       title: "Con iconos y un nodo deshabilitado",
-      description: "El icono va a 16px a la izquierda de la etiqueta. «Nómina» está `disabled`: no se enfoca, no se selecciona y no cuenta para el indeterminado de su padre.",
+      description: "El icono va a 16px a la izquierda de la etiqueta. «Sergio» está `disabled`: no se enfoca, no se selecciona y no cuenta para el indeterminado de su padre.",
       layout: "start",
       frameClassName: "min-h-[280px] items-start",
       code: `<Tree
   nodes={[
-    { id: "acme", label: "Acme", icon: <Building2 />, children: [
-      { id: "personas", label: "Personas", icon: <Boxes />, children: [
-        { id: "talento", label: "Talento", icon: <Users />, count: 4 },
-        { id: "nomina", label: "Nómina", icon: <Users />, count: 3, disabled: true },
+    { id: "corte", label: "El Corte", icon: <Building2 />, children: [
+      { id: "norte", label: "Sede Norte", icon: <Boxes />, children: [
+        { id: "felipe", label: "Felipe", icon: <Users />, count: 4 },
+        { id: "sergio", label: "Sergio (de vacaciones)", icon: <Users />, count: 3, disabled: true },
       ]},
     ]},
   ]}
-  defaultExpandedIds={["acme", "personas"]}
+  defaultExpandedIds={["corte", "norte"]}
 />`,
       render: () => (
         <Tree
           nodes={[AUDIENCE_TREE[0].children![1]]}
-          defaultExpandedIds={["personas"]}
+          defaultExpandedIds={["norte"]}
           className="w-full max-w-sm"
         />
       ),
@@ -196,8 +196,8 @@ export const treeEntry = defineEntry({
       id: "empty",
       title: "Sin elementos",
       description: "Con `nodes` vacío se muestra `emptyLabel` en lugar de un árbol en blanco.",
-      code: `<Tree nodes={[]} emptyLabel="Sin áreas para esta empresa" />`,
-      render: () => <Tree nodes={[]} emptyLabel="Sin áreas para esta empresa" className="w-full max-w-sm" />,
+      code: `<Tree nodes={[]} emptyLabel="Aún no hay sucursales" />`,
+      render: () => <Tree nodes={[]} emptyLabel="Aún no hay sucursales" className="w-full max-w-sm" />,
     },
   ],
   props: [
@@ -212,7 +212,7 @@ export const treeEntry = defineEntry({
     { name: "TreeNode.id", type: "string", description: "Identificador estable del nodo." },
     { name: "TreeNode.label", type: "string", description: "Etiqueta visible y accesible del nodo." },
     { name: "TreeNode.icon", type: "React.ReactNode", description: "Icono de 16px a la izquierda de la etiqueta." },
-    { name: "TreeNode.count", type: "number", description: "Contador a la derecha, p. ej. cuántas personas cuelgan del nodo." },
+    { name: "TreeNode.count", type: "number", description: "Contador a la derecha, p. ej. cuántos clientes tiene." },
     { name: "TreeNode.disabled", type: "boolean", description: "El nodo (y su rama) no se enfoca, no se selecciona y no cuenta para sus ancestros." },
     { name: "TreeNode.children", type: "TreeNode[]", description: "Nodos hijos; su presencia añade el chevron de expandir." },
   ],

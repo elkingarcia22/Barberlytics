@@ -2,7 +2,7 @@ import * as React from "react";
 import { View } from "react-native";
 
 import type { ChartSpec } from "@/lib/charts/spec";
-import { AreaChart, BarChart, BarList, CartesianChart, ChartCard, ChartLegend, ChartShell, CompositionDonut, DeltaPill, DistributionBar, formatNumber, HeatmapChart, MetricCard, SegmentDonut, SparklineChart, useChartColors, WaffleChart } from "~/vaho/charts";
+import { AreaChart, BarChart, BarList, CartesianChart, ChartCard, ChartLegend, ChartShell, CompositionDonut, DeltaPill, DistributionBar, formatNumber, HeatmapChart, MetricCard, SegmentDonut, SparklineChart, useChartColors, WaffleChart, type SparklineChartProps, type SparklineDatum } from "~/vaho/charts";
 import { Card, ProgressRing } from "~/vaho/data-display";
 import { Progress, toast } from "~/vaho/feedback";
 import { ListItem } from "~/vaho/lists";
@@ -10,6 +10,7 @@ import { Menu } from "~/vaho/overlays";
 import { Heading, Text } from "~/vaho/typography";
 
 import { Live } from "../Live";
+import { say } from "../samples";
 import { defineScenes } from "./types";
 
 const miles = (value: number) => `$${formatNumber(value)} mil`;
@@ -234,58 +235,65 @@ function HalfRingMetric() {
   return <MetricCard label="Satisfacción" value={88} delta={2} deltaLabel="+2" icon="star" chart={<SegmentDonut half size={96} thickness={10} segments={parts} />} />;
 }
 
+// SparklineChart
+
+/** La línea con su dato escrito encima: al tocarla o arrastrar, dice el de ese punto. */
+function TouchSparkline({ rest, formatValue = formatNumber, ...chart }: Omit<SparklineChartProps, "onPointChange" | "label"> & { rest: string }) {
+  const [point, setPoint] = React.useState<SparklineDatum | null>(null);
+  return (
+    <View className="gap-2">
+      <Text size="sm" tone={point ? "default" : "secondary"} tabular>{point ? `${point.label} · ${formatValue(point.value)}` : rest}</Text>
+      <SparklineChart {...chart} formatValue={formatValue} label={rest} onPointChange={setPoint} />
+    </View>
+  );
+}
+
 // SegmentDonut
 
-function FullDonut() {
-  const clientela = useClientela();
+interface DonutPart {
+  id: string;
+  label: string;
+  value: number;
+  color: string;
+}
+
+/** El anillo con su cifra en el centro: al tocar una porción, dice la suya. */
+function TouchDonut({ parts, center, caption, start = null, size, thickness, half }: { parts: readonly DonutPart[]; center?: string; caption?: string; start?: string | null; size?: number; thickness?: number; half?: boolean }) {
+  const [focus, setFocus] = React.useState<string | null>(start);
+  const shown = parts.find((part) => part.id === focus);
+  const value = shown ? String(shown.value) : center;
+  const label = shown?.label ?? caption;
   return (
-    <SegmentDonut segments={clientela}>
-      <Text size="xl" weight="bold" tabular>243</Text>
+    <SegmentDonut segments={parts} size={size} thickness={thickness} half={half} focusId={focus} onFocusChange={setFocus}>
+      {value ? <Text size={half || size ? "lg" : "xl"} weight="bold" tabular>{value}</Text> : null}
+      {label && !size ? <Text variant="caption" numberOfLines={1}>{label}</Text> : null}
     </SegmentDonut>
   );
+}
+
+function FullDonut() {
+  return <TouchDonut parts={useClientela()} center="243" />;
 }
 
 function HalfDonut() {
   const { gold, grid } = useChartColors();
-  return (
-    <SegmentDonut half segments={[{ id: "done", value: 34, color: gold[0] }, { id: "left", value: 7, color: grid }]}>
-      <Text size="lg" weight="bold" tabular>34/41</Text>
-    </SegmentDonut>
-  );
+  return <TouchDonut half center="34/41" parts={[{ id: "done", label: "Resueltos", value: 34, color: gold[0] }, { id: "left", label: "Por resolver", value: 7, color: grid }]} />;
 }
 
 function FocusedDonut() {
-  const clientela = useClientela();
-  return (
-    <SegmentDonut segments={clientela} focusId="lost">
-      <Text size="xl" weight="bold" tabular>22</Text>
-    </SegmentDonut>
-  );
+  return <TouchDonut parts={useClientela()} start="lost" center="243" />;
 }
 
 function ThinDonut() {
-  const resenas = useResenas();
-  return <SegmentDonut segments={resenas} size={96} thickness={8} />;
+  return <TouchDonut parts={useResenas()} size={96} thickness={8} />;
 }
 
 function RestDonut() {
-  const clientela = useClientela();
-  return (
-    <SegmentDonut segments={clientela}>
-      <Text size="xl" weight="bold" tabular>243</Text>
-      <Text variant="caption">clientes</Text>
-    </SegmentDonut>
-  );
+  return <TouchDonut parts={useClientela()} center="243" caption="clientes" />;
 }
 
 function DueDonut() {
-  const clientela = useClientela();
-  return (
-    <SegmentDonut segments={clientela} focusId="due">
-      <Text size="xl" weight="bold" tabular>48</Text>
-      <Text variant="caption">Le toca</Text>
-    </SegmentDonut>
-  );
+  return <TouchDonut parts={useClientela()} start="due" center="243" caption="clientes" />;
 }
 
 function DonutWithLegend() {
@@ -307,12 +315,7 @@ function DonutWithLegend() {
 
 function SinglePartDonut() {
   const { gold } = useChartColors();
-  return (
-    <SegmentDonut segments={[{ id: "ok", value: 41, color: gold[0] }]}>
-      <Text size="xl" weight="bold" tabular>41</Text>
-      <Text variant="caption">al día</Text>
-    </SegmentDonut>
-  );
+  return <TouchDonut center="41" caption="al día" parts={[{ id: "ok", label: "Al día", value: 41, color: gold[0] }]} />;
 }
 
 function EmptyDonut() {
@@ -327,19 +330,29 @@ function EmptyDonut() {
 
 // WaffleChart
 
-function HundredWaffle() {
+/** La cuadrícula con su dato escrito debajo: al tocar una parte, dice cuál es y cuánto pesa. */
+function TouchWaffle({ start = null, side, size }: { start?: string | null; side?: number; size?: number }) {
   const resenas = useResenas();
-  return <WaffleChart segments={resenas} />;
+  const [focus, setFocus] = React.useState<string | null>(start);
+  const shown = resenas.find((part) => part.id === focus);
+  return (
+    <View className="items-center gap-2">
+      <WaffleChart segments={resenas} side={side} size={size} focusId={focus} onFocusChange={setFocus} />
+      <Text variant="caption" tabular>{shown ? `${shown.label} · ${shown.value} %` : "Reseñas del mes"}</Text>
+    </View>
+  );
+}
+
+function HundredWaffle() {
+  return <TouchWaffle />;
 }
 
 function CoarseWaffle() {
-  const resenas = useResenas();
-  return <WaffleChart side={5} size={88} segments={resenas} />;
+  return <TouchWaffle side={5} size={88} />;
 }
 
 function FocusedWaffle() {
-  const resenas = useResenas();
-  return <WaffleChart focusId="negative" segments={resenas} />;
+  return <TouchWaffle start="negative" />;
 }
 
 function WaffleWithLegend() {
@@ -427,7 +440,7 @@ function FilteringLegend() {
 
 function DisabledLegend() {
   const { tones } = useChartColors();
-  return <ChartLegend items={[{ id: "lost", label: "Se perdió", value: "0", color: tones.negative, disabled: true }]} onSelect={() => undefined} />;
+  return <ChartLegend items={[{ id: "lost", label: "Se perdió", value: "0", color: tones.negative, disabled: true }]} onSelect={say("Abre su detalle")} />;
 }
 
 export const CHARTS_SCENES = defineScenes({
@@ -483,7 +496,7 @@ export const CHARTS_SCENES = defineScenes({
       data: { render: () => <ChartShell><CartesianChart spec={CITAS} /></ChartShell> },
       loading: { render: () => <ChartShell loading /> },
       empty: { render: () => <ChartShell empty emptyLabel="Este mes la sucursal estuvo cerrada" /> },
-      error: { note: "error dice qué falló, en palabras.", render: () => <ChartShell error="No se pudo traer el reporte de la sucursal. Inténtalo de nuevo en un momento." onRetry={() => undefined} /> },
+      error: { note: "error dice qué falló, en palabras.", render: () => <ChartShell error="No se pudo traer el reporte de la sucursal. Inténtalo de nuevo en un momento." onRetry={say("Vuelve a pedir los datos")} /> },
     },
   },
   "chart-card": {
@@ -540,7 +553,7 @@ export const CHARTS_SCENES = defineScenes({
       data: { render: () => <ChartCard title="Citas por día" spec={CITAS} /> },
       loading: { render: () => <ChartCard title="Citas por día" loading loadingShape="bar" /> },
       empty: { render: () => <ChartCard title="Citas por día" empty emptyLabel="Sin citas esta semana" /> },
-      error: { render: () => <ChartCard title="Citas por día" error="No se pudo traer el reporte de la sucursal. Inténtalo de nuevo en un momento." onRetry={() => undefined} /> },
+      error: { render: () => <ChartCard title="Citas por día" error="No se pudo traer el reporte de la sucursal. Inténtalo de nuevo en un momento." onRetry={say("Vuelve a pedir los datos")} /> },
     },
   },
   "bar-chart": {
@@ -587,7 +600,7 @@ export const CHARTS_SCENES = defineScenes({
       data: { note: "Las barras con su titular encima.", render: () => <BarChart title="Citas por día" seriesName="Citas" data={CITAS_POR_DIA} /> },
       loading: { render: () => <BarChart title="Citas por día" seriesName="Citas" data={[]} loading /> },
       empty: { render: () => <BarChart title="Citas por día" seriesName="Citas" data={[]} emptyLabel="Sin citas esta semana" /> },
-      error: { render: () => <BarChart title="Citas por día" seriesName="Citas" data={[]} error="No se pudo traer el reporte de la sucursal. Inténtalo de nuevo en un momento." onRetry={() => undefined} /> },
+      error: { render: () => <BarChart title="Citas por día" seriesName="Citas" data={[]} error="No se pudo traer el reporte de la sucursal. Inténtalo de nuevo en un momento." onRetry={say("Vuelve a pedir los datos")} /> },
     },
   },
   "area-chart": {
@@ -617,19 +630,19 @@ export const CHARTS_SCENES = defineScenes({
       data: { note: "El área con su titular encima.", render: () => <AreaChart title="Ingresos por mes" seriesName="Ingresos (M)" data={INGRESOS_POR_MES} /> },
       loading: { render: () => <AreaChart title="Ingresos por mes" seriesName="Ingresos (M)" data={[]} loading /> },
       empty: { note: "Sin ingresos en el periodo, un aviso en lugar de ejes vacíos.", render: () => <AreaChart title="Ingresos por mes" seriesName="Ingresos (M)" data={[]} /> },
-      error: { render: () => <AreaChart title="Ingresos por mes" seriesName="Ingresos (M)" data={[]} error="No se pudo traer el reporte de la sucursal. Inténtalo de nuevo en un momento." onRetry={() => undefined} /> },
+      error: { render: () => <AreaChart title="Ingresos por mes" seriesName="Ingresos (M)" data={[]} error="No se pudo traer el reporte de la sucursal. Inténtalo de nuevo en un momento." onRetry={say("Vuelve a pedir los datos")} /> },
     },
   },
   "sparkline-chart": {
     tipos: {
-      trend: { note: "La línea con su relleno que se desvanece. tone le da el color.", render: () => <SparklineChart data={INGRESOS_POR_MES} tone="positive" /> },
-      neutral: { note: "tone=\"neutral\": contexto, sin juicio.", render: () => <SparklineChart data={CITAS_POR_DIA} tone="neutral" /> },
-      rolling: { render: () => <SparklineChart data={CITAS_14_DIAS} rolling={3} /> },
-      raw: { render: () => <SparklineChart data={CITAS_14_DIAS} /> },
+      trend: { note: "La línea con su relleno que se desvanece. tone le da el color. Tócala: onPointChange dice qué punto es.", render: () => <TouchSparkline rest="Ingresos por mes" data={INGRESOS_POR_MES} tone="positive" formatValue={millones} /> },
+      neutral: { note: "tone=\"neutral\": contexto, sin juicio.", render: () => <TouchSparkline rest="Citas por día" data={CITAS_POR_DIA} tone="neutral" /> },
+      rolling: { render: () => <TouchSparkline rest="Citas de dos semanas" data={CITAS_14_DIAS} rolling={3} /> },
+      raw: { render: () => <TouchSparkline rest="Citas de dos semanas" data={CITAS_14_DIAS} /> },
     },
     casos: {
       inline: {
-        note: "Lo más común: la cifra en grande y la línea al lado, como contexto.",
+        note: "Lo más común: la cifra en grande y la línea al lado. Al tocar la línea, la tarjeta escribe el dato de ese día.",
         render: () => <MetricCard label="Citas de la semana" value={166} delta={12} deltaLabel="+12" chart={<SparklineChart data={CITAS_POR_DIA} width={112} tone="positive" />} />,
       },
       table: {
@@ -648,11 +661,11 @@ export const CHARTS_SCENES = defineScenes({
           </View>
         ),
       },
-      tooltip: { skip: "En la app no se toca: la cifra va escrita al lado. Para leer cada punto está AreaChart." },
+      tooltip: { skip: "En la app no hay globo: al tocar la línea, el dato se escribe en la tarjeta o donde diga onPointChange." },
     },
     estados: {
-      data: { render: () => <SparklineChart data={INGRESOS_POR_MES} /> },
-      tooltip: { skip: "Con el dedo no hay «encima»: la cifra va escrita al lado." },
+      data: { render: () => <TouchSparkline rest="Ingresos por mes" data={INGRESOS_POR_MES} formatValue={millones} /> },
+      tooltip: { skip: "Con el dedo no hay «encima»: se toca, y el dato se escribe al lado." },
       loading: { render: () => <SparklineChart data={[]} loading /> },
       empty: {
         note: "Con menos de dos puntos no se pinta: lo dice la tarjeta.",
@@ -668,7 +681,7 @@ export const CHARTS_SCENES = defineScenes({
         render: () => <MetricCard label="Ocupación" value="82 %" delta={4} deltaLabel="+4 pp" tone="positive" icon="barberChair" chart={<ProgressRing value={82} size="lg" label="Ocupación" />} />,
       },
       bottom: {
-        render: () => <MetricCard label="Ingresos del mes" value="$24,5 M" delta={7.5} deltaLabel="+7,5 %" icon="wallet" chartPlacement="bottom" chart={<SparklineChart data={INGRESOS_POR_MES} height={44} />} />,
+        render: () => <MetricCard label="Ingresos del mes" value="$24,5 M" delta={7.5} deltaLabel="+7,5 %" icon="wallet" chartPlacement="bottom" chart={<SparklineChart data={INGRESOS_POR_MES} height={44} formatValue={millones} />} />,
       },
       dial: { label: "Medio anillo", note: "SegmentDonut con half para una nota de 0 a 100.", render: () => <HalfRingMetric /> },
     },
@@ -678,7 +691,7 @@ export const CHARTS_SCENES = defineScenes({
         render: () => (
           <View className="gap-3">
             <MetricCard label="Ocupación" value="82 %" delta={4} deltaLabel="+4 pp" caption="esta semana" chart={<ProgressRing value={82} size="lg" label="Ocupación" />} />
-            <MetricCard label="Ingresos" value="$7,4 M" delta={12} deltaLabel="+12 %" caption="frente a la semana pasada" chartPlacement="bottom" chart={<SparklineChart data={INGRESOS_POR_DIA} height={44} />} />
+            <MetricCard label="Ingresos" value="$7,4 M" delta={12} deltaLabel="+12 %" caption="frente a la semana pasada" chartPlacement="bottom" chart={<SparklineChart data={INGRESOS_POR_DIA} height={44} formatValue={miles} />} />
             <MetricCard label="Clientes que vuelven" value="63 %" delta={-4.1} deltaLabel="-4,1 %" caption="153 de 243 clientes" tone="warning" chart={<ProgressRing value={63} size="lg" color="warning" label="Clientes que vuelven" />} />
           </View>
         ),
@@ -763,7 +776,7 @@ export const CHARTS_SCENES = defineScenes({
       data: { note: "La cuadrícula con su titular y su escala.", render: () => <HeatmapChart title="Ocupación de sillas" description="Semana del 14 al 19 de dic · % de sillas ocupadas" min={0} max={100} xLabels={DAYS} yLabels={HORAS} data={SILLAS_OCUPADAS} seriesName="Ocupación" formatValue={percent} /> },
       loading: { render: () => <HeatmapChart title="Ocupación de sillas" xLabels={DAYS} yLabels={HORAS} data={[]} loading /> },
       empty: { note: "Sin citas en el periodo, un aviso en lugar de una cuadrícula vacía.", render: () => <HeatmapChart title="Ocupación de sillas" xLabels={DAYS} yLabels={HORAS} data={[]} emptyLabel="Sin citas en diciembre" /> },
-      error: { render: () => <HeatmapChart title="Ocupación de sillas" xLabels={DAYS} yLabels={HORAS} data={[]} error="No se pudo traer el reporte de la sucursal. Inténtalo de nuevo en un momento." onRetry={() => undefined} /> },
+      error: { render: () => <HeatmapChart title="Ocupación de sillas" xLabels={DAYS} yLabels={HORAS} data={[]} error="No se pudo traer el reporte de la sucursal. Inténtalo de nuevo en un momento." onRetry={say("Vuelve a pedir los datos")} /> },
     },
   },
   "segment-donut": {

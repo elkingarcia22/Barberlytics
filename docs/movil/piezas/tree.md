@@ -27,21 +27,17 @@ indeterminado. Sin usos en el producto.
 
 ## Decisión para Vaho
 
-Solo web, como dice la matriz. Si una pantalla lo pide, un nivel por pantalla, como Archivos de iOS.
+Acordeones anidados: cada rama se abre en su sitio, a cualquier nivel (23 dic 2026). Antes era «solo web»; se cambió
+porque una pantalla por nivel esconde el resto y para elegir varias personas hay que ver las sedes juntas.
 
-- **Medidas.** En la app no hay árbol. Cada nivel es una lista de `NavRow` de 56 pt.
-- **Al tocar.** Tocar una fila entra al nivel siguiente; volver es el gesto del sistema.
-- **Estados.** Ninguno propio: cada nivel es una pantalla con su lista.
-- **Disposición.** Una pantalla por nivel, en una columna.
-- **Lector.** La profundidad la da la pila: cada pantalla lleva su título.
-- **Solo en la app.** Nada: no se construye.
-- **Solo en la web.** Abrir en su sitio, flechas del teclado y la selección en cascada.
+- **Medidas.** Filas de 48 pt, letra de 17, tarjeta con radio de 16. Cada nivel entra 24 pt con su línea guía.
+- **Al tocar.** La rama abre o cierra; la hoja se elige. Con `multiple`, la casilla de la rama marca todo lo de dentro.
+- **Estados.** Abierto, cerrado, marcado, a medias, apagado y vacío.
+- **Disposición.** Una columna. La flecha va a la derecha, como en `Accordion`.
+- **Lector.** Nombre, cuenta, nivel y si está abierta. La casilla de una rama dice «con todo lo que tiene dentro».
+- **Solo en la app.** Casilla y fila son dos toques distintos en una rama.
+- **Solo en la web.** El teclado, `size="sm"`, `expandedIds` y elegir una rama con `single`.
 
-## Diferencias con la matriz
+Dos o tres niveles. Con más, el nombre queda arrinconado: parte en pasos o usa el buscador.
 
-Ninguna en clase. Un ajuste a `WEB_COMPACTA`: con dedo, las filas de 32 px son chicas. Deben llegar a
-44 px de toque.
-
-## Dudas abiertas
-
-- La selección múltiple con propagación no tiene forma clara en la pila. Se decide si llega.
+La cascada de la selección es la misma de la web: `src/components/data-display/treeSelection.ts`.

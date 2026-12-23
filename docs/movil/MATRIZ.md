@@ -15,10 +15,10 @@ La ficha de investigación de cada pieza (`docs/movil/piezas/<id>.md`, fase 4) p
 
 | Clase | Piezas |
 |---|---|
-| Igual | 78 |
-| Se transforma | 113 |
-| Nativa del sistema | 17 |
-| Solo web | 50 |
+| Igual | 79 |
+| Se transforma | 114 |
+| Nativa del sistema | 16 |
+| Solo web | 49 |
 | Solo móvil (nueva) | 16 |
 
 ### Por ola
@@ -31,7 +31,7 @@ La ficha de investigación de cada pieza (`docs/movil/piezas/<id>.md`, fase 4) p
 | D | Listas | 18 | 6 | 9 | 3 |
 | E | Fechas y agenda | 16 | 7 | 8 | 1 |
 | F | Datos y gráficas | 22 | 13 | 8 | 1 |
-| G | Paneles y bloques | 37 | 15 | 19 | 3 |
+| G | Paneles y bloques | 38 | 15 | 20 | 3 |
 | H | IA y chat | 14 | 5 | 6 | 3 |
 | I | Solo móvil | 15 | 4 | 9 | 2 |
 | J | Atmósfera | 11 | 9 | 1 | 1 |
@@ -86,7 +86,7 @@ Plataforma: la app de todos los roles. Reserva: la del cliente (hoy `src/booking
 
 | Alcance | Piezas | Solo ese |
 |---|---|---|
-| plataforma | 218 | 114 |
+| plataforma | 219 | 115 |
 | reserva | 109 | 5 |
 
 Sin alcance que la pida todavía: `barber-glyph`.
@@ -283,6 +283,7 @@ Sin alcance que la pida todavía: `barber-glyph`.
 | TaskPanel `task-panel` | blocks | Se transforma | L | plataforma | Pantalla modal de pasos con un solo botón final | Como en la app | `keyboard-footer` |
 | TicketCard `ticket-card` | data-display | Igual | M | reserva | Misma entrada; puede ir a la billetera del teléfono más adelante | Igual |  |
 | Timeline `timeline` | data-display | Igual | M | plataforma, reserva | Misma línea de tiempo | Igual |  |
+| Tree `tree` | data-display | Se transforma | M | plataforma | Acordeones anidados: cada rama se abre en su sitio y su casilla marca todo lo de dentro | Sangría menor; cada nivel se abre en su sitio | `collapsible` |
 | AttentionCenter `attention-center` | feedback | Se transforma | L | plataforma | Lista de temas; cada tema abre sus casos en una pantalla | Como en la app |  |
 | AttentionStrip `attention-strip` | feedback | Igual | M | plataforma | Misma franja, con scroll horizontal si no cabe | Igual |  |
 | Settings `settings` | forms | Se transforma | M | plataforma | Lista agrupada con controles nativos (interruptor, menú) | Como en la app | `switch` |
@@ -337,7 +338,7 @@ Sin alcance que la pida todavía: `barber-glyph`.
 | FeedbackLauncher `feedback-launcher` | feedback-loop | Se transforma | S | plataforma | Se absorbe en una fila «Contar algo» de «Más» y en la campaña; no hay botón flotante | Como en la app | `feedback-campaign` |
 | ProcessCenter `process-center` | layout | Se transforma | M | plataforma | Avisos del sistema cuando termina algo largo (importaciones) | Como en la app | `notification-prompt` |
 | FileUpload `file-upload` | upload | Nativa del sistema | M | plataforma, reserva | Selector de fotos y documentos del sistema | `<input type="file">` con `accept` y `capture`: abre la cámara o las fotos |  |
-| ImageCropper `image-cropper` | upload | Nativa del sistema | M | plataforma, reserva | Recorte cuadrado del selector de fotos del sistema; el del logo (ancho) queda en la web | El ImageCropper de hoy, a pantalla completa |  |
+| ImageCropper `image-cropper` | upload | Igual | M | plataforma, reserva | El mismo recorte, con el dedo: arrastrar, pellizcar y girar de 90 en 90. Para una foto suelta sirve el del sistema | El ImageCropper de hoy, a pantalla completa |  |
 | UploadProgress `upload-progress` | upload | Igual | S | plataforma | Misma barra | Igual |  |
 | **offline-banner** (nueva) | — | Solo móvil (nueva) | M | plataforma, reserva | Aviso de sin conexión y cola de lo que espera enviarse | Igual (eventos online/offline) |  |
 | **notification-prompt** (nueva) | — | Solo móvil (nueva) | M | plataforma, reserva | Pedir permiso de avisos explicando para qué, antes del diálogo del sistema | Notificaciones web (en iPhone solo con la web instalada) |  |
@@ -370,7 +371,7 @@ Sin alcance que la pida todavía: `barber-glyph`.
 |---|---|---|---|---|---|---|---|
 | Utilidades de fecha `date-utils` | date | Igual | S | plataforma, reserva | Funciones puras: se comparten tal cual | Igual |  |
 
-## Solo web (50)
+## Solo web (49)
 
 No tienen versión en la app nativa. Si la app la necesita, se reclasifica. En la web en pantalla chica se resuelven así:
 
@@ -398,7 +399,6 @@ No tienen versión en la app nativa. Si la app la necesita, se reclasifica. En l
 | CommentsToggle `comments-toggle` | comments | Revisión interna en web | Igual (revisión interna) |
 | Kanban `kanban` | data-display | Solo web hasta que una pantalla lo pida; la forma está en ola-g.md | Columnas con scroll lateral; mover con el menú de la tarjeta |
 | Tabla configurable `table-config` | data-display | En móvil no hay columnas que configurar | Se oculta: la lista no tiene columnas |
-| Tree `tree` | data-display | Solo web hasta que una pantalla lo pida; un nivel por pantalla (ola-g.md) | Sangría menor; cada nivel se abre en su sitio |
 | DualDateRangePicker `dual-date-range-picker` | date | Dos campos con calendario doble: de escritorio | Pasa a DateRangePicker a pantalla completa |
 | EventCalendar `event-calendar` | date | Sin uso: la agenda del producto es `resource-day-grid` y la vista Agenda | No se usa en el producto; en pantalla chica, la vista Agenda del calendario |
 | GuidedTour `guided-tour` | feedback-loop | Sin uso directo; Apple pide no encadenar avisos de bienvenida | No se muestra por debajo de 1024 px: la campaña se pide con una hoja, sin recorrido |

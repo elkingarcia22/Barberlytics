@@ -75,11 +75,12 @@ function MetricRowDemo() {
 }
 
 function SparklineDemo() {
+  const [point, setPoint] = React.useState<(typeof TREND)[number] | null>(null);
   return (
     <Card>
       <View className="gap-4">
-        <Text tone="secondary">Reservas de los últimos siete días</Text>
-        <SparklineChart data={TREND} />
+        <Text tone="secondary">{point ? `${point.label}: ${point.value} reservas` : "Reservas de los últimos siete días"}</Text>
+        <SparklineChart data={TREND} label="Reservas de los últimos siete días" onPointChange={setPoint} />
         <Text tone="secondary">La misma línea, suavizada con tres puntos</Text>
         <SparklineChart data={TREND} rolling={3} tone="neutral" />
       </View>
@@ -150,6 +151,7 @@ function DetailDrawerDemo() {
 
 function SegmentDonutDemo() {
   const parts = useParts();
+  const [half, setHalf] = React.useState<string | null>(null);
   const [focus, setFocus] = React.useState<string | null>(null);
   const shown = parts.find((part) => part.id === focus);
   return (
@@ -164,8 +166,8 @@ function SegmentDonutDemo() {
       </View>
       <ChartLegend items={parts.map((part) => ({ ...part, value: String(part.value) }))} focusId={focus} onFocusChange={setFocus} />
       <View className="items-center">
-        <SegmentDonut half segments={parts.slice(0, 2)}>
-          <Text weight="bold">72 %</Text>
+        <SegmentDonut half segments={parts.slice(0, 2)} focusId={half} onFocusChange={setHalf}>
+          <Text weight="bold">{`${parts.find((part) => part.id === half)?.value ?? 72} %`}</Text>
         </SegmentDonut>
       </View>
     </View>

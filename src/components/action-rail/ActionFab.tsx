@@ -52,7 +52,7 @@ export function ActionFab({ actions, selectedCount, onClearSelection, gender = "
         disabled={Boolean(primary.blockedReason)}
         title={primary.blockedReason ?? undefined}
         aria-label={primary.label}
-        className="pointer-events-auto flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-rail transition-transform duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:scale-95 disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none [&_svg]:size-6"
+        className="pointer-events-auto flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-rail transition-transform duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:scale-95 disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none [&_svg]:size-6 [&_svg]:text-current"
       >
         {primary.icon}
       </button>
@@ -67,7 +67,7 @@ function SelectionBar({ actions, count, onClear, gender, className }: { actions:
   // `railSelectionTiers` deja a la vista un único sobrante; aquí no cabe un cuarto icono.
   const shown = inline.slice(0, SELECTION_INLINE_LIMIT)
   const rest = [...inline.slice(SELECTION_INLINE_LIMIT), ...folded]
-  const iconButton = "flex size-11 shrink-0 items-center justify-center rounded-xl transition-colors hover:bg-nav-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nav-foreground/30 disabled:opacity-40 [&_svg]:size-5"
+  const iconButton = "flex size-11 shrink-0 items-center justify-center rounded-xl transition-colors hover:bg-nav-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nav-foreground/30 disabled:opacity-40 [&_svg]:size-5 [&_svg]:text-current"
 
   return (
     <TooltipProvider>

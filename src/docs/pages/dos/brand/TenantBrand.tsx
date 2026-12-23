@@ -87,7 +87,7 @@ export function TenantBrand() {
                 item.id === active.id ? "bg-primary text-primary-foreground" : "text-text-secondary hover:bg-muted"
               )}
             >
-              {item.bad && <ThemaIcon name="warning" size="xs" />}
+              {item.bad && <ThemaIcon name="warning" size="xs" className="text-current" />}
               {item.title}
             </button>
           ))}

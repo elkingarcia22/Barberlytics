@@ -3,8 +3,13 @@ import echarts from "./registerECharts"
 import type { EChartsInstance, EChartProps } from "./types"
 import { getChartTheme } from "./theme"
 import { useThemeKey } from "./useThemeKey"
+import { chartMotion } from "./motion"
 import { cn } from "@/lib/utils"
 import { SkeletonChartArea, type SkeletonChartShape } from "@/components/feedback/Skeletons"
+
+/** ECharts anima barras, líneas y porciones, pero pinta las celdas de un mapa de golpe: ese entra con un fundido. */
+const isHeatmap = (option: EChartProps["option"]): boolean =>
+  Array.isArray(option.series) && option.series.some((series: { type?: string }) => series.type === "heatmap")
 
 /**
  * EChart
@@ -16,6 +21,8 @@ import { SkeletonChartArea, type SkeletonChartShape } from "@/components/feedbac
  * initializes exactly once on mount regardless of the initial loading or
  * empty state. Loading and empty states are rendered as absolute overlays,
  * avoiding the lifecycle bug where chartRef.current would be null on init.
+ *
+ * La gráfica entra animada y vuelve a hacerlo al cambiar los datos; con «reducir movimiento» sale quieta.
  *
  * @example
  * <EChart option={{ ... }} height={400} />
@@ -59,7 +66,7 @@ export function EChart({
     const instance = echarts.init(chartRef.current, getChartTheme())
     instanceRef.current = instance
 
-    instance.setOption(optionRef.current)
+    instance.setOption({ ...chartMotion(), ...optionRef.current })
     readyRef.current?.(instance)
 
     return () => {
@@ -76,7 +83,7 @@ export function EChart({
    */
   React.useEffect(() => {
     if (instanceRef.current && !loading && !empty) {
-      instanceRef.current.setOption(option, true)
+      instanceRef.current.setOption({ ...chartMotion(), ...option }, true)
     }
   }, [option, loading, empty])
 
@@ -103,6 +110,8 @@ export function EChart({
     }
   }, [])
 
+  const isShown = !loading && !empty
+
   return (
     <div
       className={cn("relative w-full", className)}
@@ -115,7 +124,7 @@ export function EChart({
        */}
       <div
         ref={chartRef}
-        className="w-full h-full"
+        className={cn("w-full h-full", isShown && isHeatmap(option) && "animate-in fade-in-0 duration-500 motion-reduce:animate-none")}
         style={{ visibility: loading || empty ? 'hidden' : 'visible' }}
       />
 

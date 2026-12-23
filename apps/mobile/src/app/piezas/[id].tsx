@@ -4,7 +4,7 @@ import { ScrollView } from "react-native";
 
 import { DEMOS } from "~/demos";
 import { findScene } from "~/demos/scenes";
-import { isEmbedded, tellDocs } from "~/embed/embed";
+import { isEmbedded, SAMPLE_ID, tellDocs } from "~/embed/embed";
 import { SceneStage } from "~/embed/SceneStage";
 import { cn } from "~/vaho/utils";
 import { Text } from "~/vaho/typography";
@@ -42,6 +42,7 @@ export default function PieceDemo() {
   return (
     <ScrollView
       key={id}
+      testID={SAMPLE_ID}
       className={cn("flex-1", !isEmbedded && "bg-background")}
       contentContainerClassName={cn("gap-section", isEmbedded ? "p-1" : "p-page")}
       contentInsetAdjustmentBehavior="automatic"

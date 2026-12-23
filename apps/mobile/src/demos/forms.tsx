@@ -12,6 +12,7 @@ import { Button } from "~/vaho/primitives";
 import { Avatar } from "~/vaho/data-display";
 import { CardSelection, Checkbox, ColorPicker, MultiSelect, RadioGroup, Rating, Select, SelectableRow, SelectMark, Switch, Toggle, ToggleGroup, type SelectOption } from "~/vaho/selection";
 import { Text } from "~/vaho/typography";
+import { Live } from "./Live";
 
 /** Las demos de la ola C (formularios). Se suman a DEMOS en `index.tsx`. */
 export type DemoEntry = { title: string; Demo: () => React.ReactElement; fullScreen?: boolean };
@@ -178,7 +179,7 @@ function CheckboxDemo() {
   return (
     <View className="gap-1">
       <Checkbox label="Acepta recibir promociones" description="Por SMS y correo; puede darse de baja." checked={terms} onCheckedChange={(c) => setTerms(c === true)} />
-      <Checkbox label="Todos los servicios" checked="indeterminate" />
+      <Live<boolean | "indeterminate"> start="indeterminate">{(value, setValue) => <Checkbox label="Todos los servicios" checked={value} onCheckedChange={setValue} />}</Live>
       <Checkbox label="Cliente menor de edad" disabled />
       <Field label="Política de datos" error="Hace falta aceptarla para crear el cliente.">
         <Checkbox label="El cliente aceptó la política de datos" />

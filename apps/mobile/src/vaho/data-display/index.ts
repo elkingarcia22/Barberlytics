@@ -10,4 +10,5 @@ export { StatusBadge, type StatusBadgeProps, type StatusStyle, type StatusType, 
 export { Tag, type TagProps, type TagTone } from "./Tag";
 export { JourneyLoop, type JourneyLoopProps, type JourneyLoopStep, type JourneyLoopTone } from "./JourneyLoop";
 export { TicketCard, ticketPaths, type TicketCardProps } from "./TicketCard";
+export { Tree, type TreeNode, type TreeProps } from "./Tree";
 export { Timeline, TimelineItem, type TimelineItemProps, type TimelineTone } from "./Timeline";

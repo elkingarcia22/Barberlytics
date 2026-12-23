@@ -11,6 +11,7 @@ import { TOUCH_TARGET, VahoPressable } from "~/vaho/primitives/VahoPressable";
 import { LARGE_TEXT_SCALE, MAX_SCALE, Text, useFontScale } from "~/vaho/typography";
 import { cn } from "~/vaho/utils";
 
+import { ChartHostContext, useChartHost } from "./ChartHost";
 import { DeltaPill, deltaSpoken } from "./DeltaPill";
 import { formatNumber } from "./geometry";
 import { useChartColors } from "./useChartColors";
@@ -30,7 +31,7 @@ export interface MetricCardProps {
   hint?: string;
   tone?: ChartTone;
   icon?: IconName;
-  /** Una gráfica pequeña: `SparklineChart` o un anillo. */
+  /** Una gráfica pequeña: `SparklineChart` o un anillo. Si la tarjeta no se abre, tocar la línea escribe aquí el dato de ese punto. */
   chart?: React.ReactNode;
   /** `side`, junto a la cifra; `bottom`, a sangre por el borde de abajo. */
   chartPlacement?: "side" | "bottom";
@@ -59,6 +60,8 @@ export function figureSize(text: string, width: number): number {
 export function MetricCard({ label, value, delta, deltaLabel, deltaTone, caption, hint, tone = "brand", icon, chart, chartPlacement = "side", loading = false, onOpen, className }: MetricCardProps) {
   const colors = useChartColors();
   const [room, setRoom] = React.useState(0);
+  // Si la tarjeta se abre, el toque es suyo: la gráfica no lo recibe.
+  const { host, point, reader } = useChartHost(!onOpen);
   const largeText = useFontScale() >= LARGE_TEXT_SCALE;
   const text = value === null ? "Sin datos" : typeof value === "number" ? formatNumber(value) : value;
   const variation = value !== null && delta !== undefined ? { value: delta, label: deltaLabel, tone: deltaTone } : null;
@@ -66,6 +69,10 @@ export function MetricCard({ label, value, delta, deltaLabel, deltaTone, caption
   const size = figureSize(text, room);
   const bleeds = chartPlacement === "bottom" && Boolean(chart);
   const spoken = loading ? `${label}, cargando` : [label, text, variation && deltaSpoken(variation), caption].filter(Boolean).join(", ");
+
+  const plot = chart ? <ChartHostContext value={host}>{chart}</ChartHostContext> : null;
+  const hasNotes = Boolean(variation || caption);
+  const figure = point ? (hasNotes ? point.text : `${point.label}: ${point.text}`) : text;
 
   const body = (
     <>
@@ -97,16 +104,28 @@ export function MetricCard({ label, value, delta, deltaLabel, deltaTone, caption
                 maxScale={MAX_SCALE.h2}
                 style={value === null ? undefined : { fontSize: size, lineHeight: Math.round(size * LINE_SHARE) }}
               >
-                {text}
+                {figure}
               </Text>
-              {variation ? <DeltaPill {...variation} /> : null}
-              {caption ? <Text variant="caption">{caption}</Text> : null}
+              {hasNotes ? (
+                <View>
+                  {/* Las notas guardan su sitio mientras se lee un punto: la tarjeta no salta. */}
+                  <View className="gap-1.5" style={{ opacity: point ? 0 : 1 }}>
+                    {variation ? <DeltaPill {...variation} /> : null}
+                    {caption ? <Text variant="caption">{caption}</Text> : null}
+                  </View>
+                  {point ? (
+                    <Text variant="caption" numberOfLines={1} className="absolute inset-x-0 top-0">
+                      {point.label}
+                    </Text>
+                  ) : null}
+                </View>
+              ) : null}
             </View>
-            {chart && !bleeds ? <View>{chart}</View> : null}
+            {chart && !bleeds ? <View>{plot}</View> : null}
           </View>
         )}
       </View>
-      {bleeds && !loading ? <View className="mt-auto">{chart}</View> : null}
+      {bleeds && !loading ? <View className="mt-auto">{plot}</View> : null}
     </>
   );
   const box = "grow overflow-hidden rounded-2xl border border-border/60 bg-card";
@@ -117,7 +136,7 @@ export function MetricCard({ label, value, delta, deltaLabel, deltaTone, caption
           {body}
         </VahoPressable>
       ) : (
-        <View accessible accessibilityLabel={spoken} className={box}>
+        <View accessible accessibilityLabel={spoken} {...reader} className={box}>
           {body}
         </View>
       )}

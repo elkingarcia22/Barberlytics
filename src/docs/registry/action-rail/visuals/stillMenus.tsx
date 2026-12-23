@@ -101,7 +101,7 @@ export function FabPlaceStill() {
         {["w-32", "w-24", "w-28", "w-20"].map((width) => <span key={width} className={cn("block h-3 rounded-full bg-surface-subtle", width)} />)}
       </div>
       <span data-anatomy-part="1" className="absolute bottom-16 right-4 flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-rail">
-        <ThemaIcon name="userAdd" className="size-6" />
+        <ThemaIcon name="userAdd" className="text-current size-6" />
       </span>
       <div data-anatomy-part="3" className="absolute inset-x-0 bottom-0 flex h-12 items-center justify-around border-t border-border/60 bg-surface text-text-muted">
         {PHONE_TABS.map((icon) => <ThemaIcon key={icon} name={icon} className="size-5" />)}
@@ -115,7 +115,7 @@ export function FabFloatingMenuStill() {
   return (
     <div className="flex w-[200px] justify-end p-4" aria-hidden="true">
       <span className="flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-rail">
-        <ThemaIcon name="more" className="size-6" />
+        <ThemaIcon name="more" className="text-current size-6" />
       </span>
     </div>
   );

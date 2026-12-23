@@ -1,4 +1,4 @@
-import { router, Stack } from "expo-router";
+import { Stack } from "expo-router";
 import * as React from "react";
 import { SectionList, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -8,6 +8,7 @@ import { Input } from "~/vaho/forms/Input";
 import { haptic } from "~/vaho/haptics/haptics";
 import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
 import { ListBlockRow } from "~/vaho/lists/ListBlockRow";
+import { goBack } from "~/vaho/navigation/goBack";
 import { Button } from "~/vaho/primitives";
 import { VahoPressable } from "~/vaho/primitives/VahoPressable";
 import { Text } from "~/vaho/typography";
@@ -49,7 +50,7 @@ export function SelectionScreen({ request }: { request: SelectionRequest }) {
     haptic("selection");
     if (mode === "single") {
       onChange(option.value);
-      router.back();
+      goBack();
       openNext?.();
       return;
     }
@@ -69,7 +70,7 @@ export function SelectionScreen({ request }: { request: SelectionRequest }) {
           headerRight:
             mode === "multiple"
               ? () => (
-                  <Button variant="ghost" size="sm" onPress={() => router.back()} accessibilityLabel={`Listo, ${value.length} elegidas`}>
+                  <Button variant="ghost" size="sm" onPress={() => goBack()} accessibilityLabel={`Listo, ${value.length} elegidas`}>
                     {value.length ? `Listo (${value.length})` : "Listo"}
                   </Button>
                 )
@@ -133,7 +134,7 @@ export function SelectionScreen({ request }: { request: SelectionRequest }) {
                 accessibilityRole="button"
                 onPress={() => {
                   // Primero se vuelve: lo que abra la acción va sobre el panel, no sobre la lista.
-                  router.back();
+                  goBack();
                   footerAction.onPress();
                 }}
                 pressedClassName="active:bg-muted"
@@ -162,7 +163,7 @@ export function SelectionScreen({ request }: { request: SelectionRequest }) {
               </Text>
             ) : null}
           </View>
-          <Button onPress={() => router.back()}>Listo</Button>
+          <Button onPress={() => goBack()}>Listo</Button>
         </View>
       ) : null}
     </View>

@@ -572,5 +572,5 @@ export const distributionBarVisual: DocVisual = {
     { id: "order", title: "En un orden que signifique", detail: "Las franjas del día en orden; los orígenes de mayor a menor.", code: "segments={franjasEnOrden}" },
     { id: "contrast", title: "Tramos distinguibles", detail: "3:1 entre tramos vecinos: mídelo abajo.", code: "AA · elementos gráficos" },
   ],
-  history: [MOLD_HISTORY, { date: "25 nov 2026", title: "Barra más fina", body: "Leyenda en dos líneas, para tarjetas estrechas." }, { date: "30 sep 2026", title: "Nace DistributionBar", body: "La barra partida de la pantalla de Métricas." }],
+  history: [MOLD_HISTORY, { date: "23 dic 2026", title: "La barra se toca en la app", body: "Tocar un tramo destaca su fila en la leyenda. La barra crece al entrar." }, { date: "25 nov 2026", title: "Barra más fina", body: "Leyenda en dos líneas, para tarjetas estrechas." }, { date: "30 sep 2026", title: "Nace DistributionBar", body: "La barra partida de la pantalla de Métricas." }],
 };

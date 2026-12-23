@@ -55,7 +55,6 @@ export const APP_STAND_INS: Readonly<Record<string, readonly AppStandIn[]>> = {
   "comments-toggle": [{ label: "Contar algo", text: "La revisión sobre la pantalla se hace en la web; desde el teléfono se envía un comentario.", piece: "feedback-dialog", scene: "casos.menu" }],
   "comment-layer": [{ label: "Contar algo", text: "La revisión sobre la pantalla se hace en la web; desde el teléfono se envía un comentario.", piece: "feedback-dialog", scene: "casos.menu" }],
   "table-config": [{ label: "La lista", text: "No hay columnas que ordenar u ocultar: cada fila ya trae lo que importa.", piece: "data-list-block", scene: "tipos.full" }],
-  tree: [{ label: "Un nivel por pantalla", text: "Las ramas abiertas no caben: cada fila lleva a su nivel.", piece: "list-item", scene: "tipos.clickable" }],
   kanban: [{ label: "Una columna a la vez", text: "Las columnas no caben lado a lado: cada estado es una vista de la lista.", piece: "data-list-block", scene: "tipos.views" }],
   "import-csv-panel": [{ label: "En el computador", text: "No va: el archivo y sus columnas se revisan en la web, con la tabla entera a la vista." }],
   "heatmap-matrix": [{ label: "El mapa del día y la hora", text: "Una tabla ancha se corta: el mapa cabe entero y se toca para leer el dato.", piece: "heatmap-chart", scene: "tipos.auto" }],

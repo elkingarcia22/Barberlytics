@@ -638,7 +638,7 @@ export const DATA_EXAMPLES = defineScenes({
             <Tag label="No vino" tone="danger" />
             <Tag label="Lleva 45 días" tone="warning" />
             <Tag label="Primera visita" tone="info" />
-            <Chip icon={<ClipperOrb size={16} />}>Sugerido por Clipper</Chip>
+            <Chip icon={<ClipperOrb size={16} />} onPress={() => toast("Muestra lo que sugiere Clipper")}>Sugerido por Clipper</Chip>
           </View>
         ),
       },

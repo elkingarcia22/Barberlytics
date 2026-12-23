@@ -3,10 +3,12 @@ import { Stack } from "expo-router";
 import * as React from "react";
 import { View } from "react-native";
 
+import { matchesSearchText } from "@/lib/search/personSearch";
 import AccountScreen from "~/app/cuenta";
 import { ActionFab, DataListActionRail, RailButton, type RailAction } from "~/vaho/actions";
 import { ProcessCenter, ProcessCenterButton, publishProcess, removeProcess } from "~/vaho/app-shell";
 import { Avatar, Badge, IconTile } from "~/vaho/data-display";
+import { toast } from "~/vaho/feedback";
 import { Field, Input, Stepper } from "~/vaho/forms";
 import { CoverHero, InfoCard, Stat } from "~/vaho/layout";
 import { DataList, ListItem, ListSection, NavRow, type DataListServer } from "~/vaho/lists";
@@ -17,9 +19,9 @@ import { GlobalSearch, SearchField, type SearchNavigateItem, type SearchObjectIt
 
 import { Live } from "../Live";
 import { SHOP_PHOTO } from "../photos";
+import { say } from "../samples";
 import { defineScenes } from "./types";
 
-const noop = () => undefined;
 /** Dentro de la ficha la cabecera del sistema va apagada; aquí es parte de la pieza. */
 const HEADER = { headerShown: true };
 
@@ -27,8 +29,8 @@ const HEADER = { headerShown: true };
 
 const RECENTS_KEY = "vaho.escena.recientes";
 const RECENTS = JSON.stringify([{ kind: "object", id: "carlos" }, { kind: "navigate", id: "nomina" }]);
-const FOUND: readonly SearchObjectItem[] = [{ id: "carlos", title: "Carlos Pérez", meta: ["300 100 4000", "Hace 12 días"], kind: "Cliente", group: "Clientes", leading: <Avatar name="Carlos Pérez" />, onSelect: noop }];
-const SCREENS: readonly SearchNavigateItem[] = [{ id: "nomina", path: ["Más", "Nómina"], onSelect: noop }];
+const FOUND: readonly SearchObjectItem[] = [{ id: "carlos", title: "Carlos Pérez", meta: ["300 100 4000", "Hace 12 días"], kind: "Cliente", group: "Clientes", leading: <Avatar name="Carlos Pérez" />, onSelect: say("Abre la ficha de Carlos Pérez") }];
+const SCREENS: readonly SearchNavigateItem[] = [{ id: "nomina", path: ["Más", "Nómina"], onSelect: say("Abre Nómina") }];
 const QUESTIONS = ["¿Cuánto llevo vendido hoy?"];
 
 /** Con algo ya abierto antes: así se ven los recientes sin tener que escribir. */
@@ -37,14 +39,14 @@ function SearchWithRecents() {
   React.useEffect(() => {
     let alive = true;
     AsyncStorage.setItem(RECENTS_KEY, RECENTS)
-      .catch(noop)
+      .catch(() => toast.error("No se guardaron los recientes"))
       .finally(() => alive && setIsReady(true));
     return () => {
       alive = false;
     };
   }, []);
   if (!isReady) return <View className="flex-1 bg-background" />;
-  return <GlobalSearch objects={FOUND} navigate={SCREENS} onAsk={noop} askSuggestions={QUESTIONS} recentsKey={RECENTS_KEY} />;
+  return <GlobalSearch objects={FOUND} navigate={SCREENS} onAsk={(question) => toast(`Le preguntas a Clipper: ${question}`)} askSuggestions={QUESTIONS} recentsKey={RECENTS_KEY} />;
 }
 
 /* Listas y acciones */
@@ -57,31 +59,35 @@ const PEOPLE = [
 type Person = (typeof PEOPLE)[number];
 const personId = (person: Person) => person.id;
 const personRow = (person: Person) => ({ title: person.name, description: person.detail, leading: <Avatar name={person.name} /> });
-const LOADING_MORE: DataListServer = { total: 60, hasMore: true, loadingMore: true, onLoadMore: noop, search: "", onSearchChange: noop, resetKey: "citas" };
+const findPeople = (search: string) => PEOPLE.filter((person) => matchesSearchText(`${person.name} ${person.detail}`, search));
+/** Se queda cargando: es la parte que señala la anatomía. */
+const loadingMore = (search: string, onSearchChange: (text: string) => void): DataListServer => ({ total: 60, hasMore: true, loadingMore: true, onLoadMore: say("Llegan más citas"), search, onSearchChange, resetKey: "citas" });
 
 const ACTIONS: readonly RailAction[] = [
-  { id: "new", label: "Nueva cita", icon: "plus", scope: ["screen"], primary: true, onSelect: noop },
-  { id: "export", label: "Exportar", icon: "download", scope: ["screen"], onSelect: noop },
-  { id: "rules", label: "Reglas de la agenda", icon: "settings", scope: ["screen"], overflow: true, onSelect: noop },
-  { id: "confirm", label: "Confirmar", icon: "check", scope: ["single", "bulk"], onSelect: noop },
-  { id: "message", label: "Mensaje", icon: "chat", scope: ["single", "bulk"], onSelect: noop },
-  { id: "copy", label: "Duplicar", icon: "copy", scope: ["single", "bulk"], onSelect: noop },
-  { id: "move", label: "Reagendar", icon: "calendar", scope: ["single", "bulk"], onSelect: noop },
-  { id: "cancel", label: "Cancelar", icon: "close", scope: ["single", "bulk"], tone: "danger", onSelect: noop },
+  { id: "new", label: "Nueva cita", icon: "plus", scope: ["screen"], primary: true, onSelect: say("Abre la cita nueva") },
+  { id: "export", label: "Exportar", icon: "download", scope: ["screen"], onSelect: say("Prepara el archivo") },
+  { id: "rules", label: "Reglas de la agenda", icon: "settings", scope: ["screen"], overflow: true, onSelect: say("Abre las reglas de la agenda") },
+  { id: "confirm", label: "Confirmar", icon: "check", scope: ["single", "bulk"], onSelect: say("Citas confirmadas") },
+  { id: "message", label: "Mensaje", icon: "chat", scope: ["single", "bulk"], onSelect: say("Abre el mensaje") },
+  { id: "copy", label: "Duplicar", icon: "copy", scope: ["single", "bulk"], onSelect: say("Citas duplicadas") },
+  { id: "move", label: "Reagendar", icon: "calendar", scope: ["single", "bulk"], onSelect: say("Abre las horas libres") },
+  { id: "cancel", label: "Cancelar", icon: "close", scope: ["single", "bulk"], tone: "danger", onSelect: say("Citas canceladas") },
 ];
 
-function Visits({ marked }: { marked: readonly string[] }) {
+function Visits({ start }: { start: readonly string[] }) {
+  const [marked, setMarked] = React.useState(start);
+  const toggle = (id: string) => setMarked(marked.includes(id) ? marked.filter((other) => other !== id) : [...marked, id]);
   return (
     <View className="flex-1 bg-background">
       <Stack.Screen options={HEADER} />
       <View className="flex-1 p-page">
         <ListSection title="Hoy">
           {PEOPLE.map((person) => (
-            <ListItem key={person.id} leading={<Avatar name={person.name} />} title={person.name} description={person.detail} selected={marked.includes(person.id)} accessory="check" />
+            <ListItem key={person.id} leading={<Avatar name={person.name} />} title={person.name} description={person.detail} selected={marked.includes(person.id)} accessory="check" onPress={() => toggle(person.id)} />
           ))}
         </ListSection>
       </View>
-      <DataListActionRail title="Citas" gender="f" actions={ACTIONS} selectedCount={marked.length} onClearSelection={noop} />
+      <DataListActionRail title="Citas" gender="f" actions={ACTIONS} selectedCount={marked.length} onClearSelection={() => setMarked([])} />
     </View>
   );
 }
@@ -143,11 +149,11 @@ export const LAYOUT_PARTS = defineScenes({
           { mark: "La lupa: dice que es un buscador. Tocarla también abre el teclado.", at: "css:svg" },
           { mark: "Lo escrito, o el texto de ejemplo que dice qué se busca.", at: "css:input" },
         ],
-        render: () => <SearchField value="barba" onChangeText={noop} placeholder="Buscar un servicio" />,
+        render: () => <Live start="barba">{(value, setValue) => <SearchField value={value} onChangeText={setValue} placeholder="Buscar un servicio" />}</Live>,
       },
     },
     tamanos: {
-      md: { lead: "Uno solo, el que pide el dedo.", note: "44 pt de alto en iPhone y 48 en Android, en hojas y fichas.", render: () => <SearchField value="" onChangeText={noop} placeholder="Buscar cliente" /> },
+      md: { lead: "Uno solo, el que pide el dedo.", note: "44 pt de alto en iPhone y 48 en Android, en hojas y fichas.", render: () => <Live start="">{(value, setValue) => <SearchField value={value} onChangeText={setValue} placeholder="Buscar cliente" />}</Live> },
       sm: { skip: "En la app no hay uno más bajo: costaría acertarle con el dedo." },
     },
   },
@@ -162,7 +168,7 @@ export const LAYOUT_PARTS = defineScenes({
         ],
         render: () => (
           <View testID="lista" className="h-[424px]">
-            <DataList rows={PEOPLE} getRowId={personId} item={personRow} noun="cita" summary="60 citas" server={LOADING_MORE} />
+            <Live start="">{(value, setValue) => <DataList rows={findPeople(value)} getRowId={personId} item={personRow} noun="cita" summary="60 citas" server={loadingMore(value, setValue)} />}</Live>
           </View>
         ),
       },
@@ -182,11 +188,6 @@ export const LAYOUT_PARTS = defineScenes({
     tamanos: {
       sm: { skip: "En la app hay un solo tamaño, y ya es compacto." },
       default: { lead: "Uno solo, para hojas y pantallas.", note: "Ocupa todo el ancho, con una barra de 4 px.", render: () => <Stepper steps={STEPS} current={1} /> },
-    },
-  },
-  "thema-mobile-tab-bar": {
-    anatomia: {
-      pieza: { skip: "Las pestañas las pinta el teléfono, abajo y con sus iconos: aquí no se verían así." },
     },
   },
   "thema-tabs": {
@@ -213,7 +214,7 @@ export const LAYOUT_PARTS = defineScenes({
           { mark: "La barra: solo lo que se hace con lo marcado.", at: "css:[role=toolbar]" },
           { mark: "«Más»: lo que no cabe. Se ven tres en iPhone y cuatro en Android.", at: "css:[aria-label='Más acciones']" },
         ],
-        render: () => <Visits marked={["1", "2"]} />,
+        render: () => <Visits start={["1", "2"]} />,
       },
     },
   },
@@ -227,7 +228,7 @@ export const LAYOUT_PARTS = defineScenes({
           { mark: "La principal: el botón redondo. Solo una por pantalla.", at: "css:[aria-label='Nueva cita']" },
           { mark: "El «⋯»: abre la hoja con las demás, por grupos.", at: "Más acciones" },
         ],
-        render: () => <Visits marked={[]} />,
+        render: () => <Visits start={[]} />,
       },
     },
   },
@@ -239,7 +240,7 @@ export const LAYOUT_PARTS = defineScenes({
           { mark: "El botón: redondo, de 56, abajo a la derecha, cerca del pulgar.", at: "css:[role=button]" },
           { mark: "El icono dice qué hace. Su nombre lo lee el lector de pantalla.", at: "css:[role=button] svg" },
         ],
-        render: () => <View className="h-24"><ActionFab label="Nueva cita" onPress={noop} /></View>,
+        render: () => <View className="h-24"><ActionFab label="Nueva cita" onPress={say("Abre la cita nueva")} /></View>,
       },
     },
   },
@@ -255,9 +256,9 @@ export const LAYOUT_PARTS = defineScenes({
         ],
         render: () => (
           <View className="flex-row rounded-2xl bg-card p-2">
-            <RailButton icon="check" label="Confirmar" onPress={noop} />
-            <RailButton icon="close" label="Cancelar" tone="danger" onPress={noop} />
-            <RailButton icon="calendar" label="Reagendar" blockedReason="La cita ya se cobró" onPress={noop} />
+            <RailButton icon="check" label="Confirmar" onPress={say("Cita confirmada")} />
+            <RailButton icon="close" label="Cancelar" tone="danger" onPress={say("Cita cancelada")} />
+            <RailButton icon="calendar" label="Reagendar" blockedReason="La cita ya se cobró" onPress={say("Abre las horas libres")} />
           </View>
         ),
       },
@@ -272,7 +273,7 @@ export const LAYOUT_PARTS = defineScenes({
           { mark: "El recuento: a cuántas va a afectar la siguiente acción.", at: "3 seleccionadas" },
           { mark: "«Listo»: suelta las marcas sin tocar las filas.", at: "Listo" },
         ],
-        render: () => <Visits marked={["1", "2", "3"]} />,
+        render: () => <Visits start={["1", "2", "3"]} />,
       },
     },
   },
@@ -319,7 +320,7 @@ export const LAYOUT_PARTS = defineScenes({
           <CoverHero imageUrl={SHOP_PHOTO} title="Barbería El Poste" lead="Calle 10 # 43-12, Medellín" aside={<Badge variant="positive">3 libres hoy</Badge>}>
             <ListSection title="Elige tu barbero">
               {["Daniela Osorio", "Mateo Ruiz", "Camilo Rojas"].map((name) => (
-                <ListItem key={name} leading={<Avatar name={name} />} title={name} description="Disponible hoy" />
+                <ListItem key={name} leading={<Avatar name={name} />} title={name} description="Disponible hoy" onPress={say(`Elegiste a ${name}`)} />
               ))}
             </ListSection>
           </CoverHero>
@@ -342,8 +343,8 @@ export const LAYOUT_PARTS = defineScenes({
           <PanelCard>
             <PanelCardHead eyebrow="Nueva cita" title="Hoy · 1:00 p. m." lead="Con Mateo Ruiz · 45 min" aside={<Badge variant="positive">Su hora</Badge>} />
             <View testID="preguntas" className="gap-stack">
-              <PanelQuestion title="¿Quién viene?"><PanelField eyebrow="Cliente" round value="Andrés Gómez" detail="301 555 0199" onOpen={noop} /></PanelQuestion>
-              <PanelQuestion title="¿Qué se va a hacer?"><PanelField eyebrow="Servicios" value="Corte y barba" detail="45 min · $ 45.000" onOpen={noop} /></PanelQuestion>
+              <PanelQuestion title="¿Quién viene?"><PanelField eyebrow="Cliente" round value="Andrés Gómez" detail="301 555 0199" onOpen={say("Abre la lista de clientes")} /></PanelQuestion>
+              <PanelQuestion title="¿Qué se va a hacer?"><PanelField eyebrow="Servicios" value="Corte y barba" detail="45 min · $ 45.000" onOpen={say("Abre la lista de servicios")} /></PanelQuestion>
             </View>
           </PanelCard>
         ),
@@ -363,7 +364,7 @@ export const LAYOUT_PARTS = defineScenes({
         render: () => (
           <View testID="caja">
             <PanelBox>
-              <PanelBoxHead leading={<View testID="icono"><IconTile icon="wallet" /></View>} title="$ 20.000 a favor" description="De una cita que canceló" action={<Button testID="accion" size="sm" variant="outline">Usar</Button>} />
+              <PanelBoxHead leading={<View testID="icono"><IconTile icon="wallet" /></View>} title="$ 20.000 a favor" description="De una cita que canceló" action={<Button testID="accion" size="sm" variant="outline" onPress={say("Usas los $ 20.000")}>Usar</Button>} />
             </PanelBox>
           </View>
         ),
@@ -379,8 +380,8 @@ export const LAYOUT_PARTS = defineScenes({
           { mark: "El contenido: uno o varios campos. La caja es de ellos.", at: "Barbero: Mateo Ruiz ^1" },
         ],
         render: () => (
-          <PanelQuestion title="¿Con quién se corta?" aside={<Button testID="todos" variant="link" size="sm">Ver todos</Button>}>
-            <PanelField eyebrow="Barbero" round value="Mateo Ruiz" onOpen={noop} />
+          <PanelQuestion title="¿Con quién se corta?" aside={<Button testID="todos" variant="link" size="sm" onPress={say("Abre todos los barberos")}>Ver todos</Button>}>
+            <PanelField eyebrow="Barbero" round value="Mateo Ruiz" onOpen={say("Abre la lista de barberos")} />
           </PanelQuestion>
         ),
       },
@@ -399,7 +400,7 @@ export const LAYOUT_PARTS = defineScenes({
         render: () => (
           <View testID="fila">
             <ListSection>
-              <NavRow leading={<View testID="icono"><IconTile icon="calendar" /></View>} title="Sus citas" description="2 próximas · la siguiente, hoy" onPress={noop} />
+              <NavRow leading={<View testID="icono"><IconTile icon="calendar" /></View>} title="Sus citas" description="2 próximas · la siguiente, hoy" onPress={say("Abre sus citas")} />
             </ListSection>
           </View>
         ),
@@ -419,7 +420,7 @@ export const LAYOUT_PARTS = defineScenes({
         ],
         render: () => (
           <>
-            <PanelSubpage title="Enviar recibo" aside={<Button testID="historial" variant="ghost" size="sm">Ver recibo</Button>} footer={<Button testID="enviar" fullWidth>Enviar a Andrés</Button>}>
+            <PanelSubpage title="Enviar recibo" aside={<Button testID="historial" variant="ghost" size="sm" onPress={say("Abre el recibo")}>Ver recibo</Button>} footer={<Button testID="enviar" fullWidth onPress={say("Recibo enviado a Andrés")}>Enviar a Andrés</Button>}>
               <View testID="contenido">
                 <Field label="Correo" description="Le llega con el detalle de lo que pagó."><Input inputMode="email" defaultValue="andres@correo.com" /></Field>
               </View>
@@ -440,7 +441,7 @@ export const LAYOUT_PARTS = defineScenes({
           { mark: "El contenido: cifras, una lista, una gráfica pequeña.", at: "css:[data-testid=cifras]" },
         ],
         render: () => (
-          <InfoCard title="Su ritmo" description="Los últimos doce meses" actions={<Button testID="visitas" size="sm" variant="outline">Ver visitas</Button>}>
+          <InfoCard title="Su ritmo" description="Los últimos doce meses" actions={<Button testID="visitas" size="sm" variant="outline" onPress={say("Abre sus visitas")}>Ver visitas</Button>}>
             <View testID="cifras" className="flex-row flex-wrap gap-4">
               <Stat label="Visitas" value="14" />
               <Stat label="Vuelve cada" value="24 días" hint="Antes, 21" />

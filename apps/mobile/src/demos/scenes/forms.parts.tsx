@@ -10,9 +10,8 @@ import { ColorPicker, MultiSelect, Rating, Select, SelectionScreen, Switch, type
 import { Heading, Text } from "~/vaho/typography";
 
 import { Live } from "../Live";
+import { LiveFilters, NOTICE_CHANNELS, PickRow, say } from "../samples";
 import { defineScenes } from "./types";
-
-const noop = () => undefined;
 
 const BARBERS: readonly SelectOption[] = [
   { value: "mateo", label: "Mateo", detail: "Sede Centro · 6 citas" },
@@ -149,20 +148,7 @@ export const FORMS_PARTS = defineScenes({
           { mark: "«Limpiar filtros»: sale con dos fichas o más y vacía todo de una vez.", at: "Limpiar filtros ^1" },
         ],
         render: () => (
-          <View className="gap-3">
-            <SearchField value="" onChangeText={noop} placeholder="Buscar cliente" />
-            <FilterSheet count={2} noun="cliente" onClear={noop}>{null}</FilterSheet>
-            <View className="-mx-4">
-              <FilterChips
-                filters={[
-                  { id: "barber", label: "Barbero: Mateo", onRemove: noop },
-                  { id: "status", label: "Estado: Sin confirmar", onRemove: noop },
-                ]}
-                onClear={noop}
-                clearLabel="Limpiar filtros"
-              />
-            </View>
-          </View>
+          <LiveFilters searchable chips start={{ barber: "mateo", status: "pending" }} />
         ),
       },
     },
@@ -181,7 +167,7 @@ export const FORMS_PARTS = defineScenes({
           <FormSection
             title="Horario de la sucursal"
             description="Lo que ve el cliente al reservar."
-            actions={<Button size="sm" variant="outline">Copiar de Norte</Button>}
+            actions={<Button size="sm" variant="outline" onPress={say("Horario copiado de Norte")}>Copiar de Norte</Button>}
           >
             <View testID="abre">
               <Field label="Abre"><Input defaultValue="9:00" /></Field>
@@ -210,7 +196,7 @@ export const FORMS_PARTS = defineScenes({
               </Field>
             </View>
             <View testID="lista" className="flex-1">
-              <SelectionScreen request={{ title: "Servicios", mode: "multiple", options: SERVICES, value: ["cut", "beard", "combo"], onChange: noop }} />
+              <Live<string | readonly string[]> start={["cut", "beard", "combo"]}>{(value, setValue) => <SelectionScreen request={{ title: "Servicios", mode: "multiple", options: SERVICES, value, onChange: setValue }} />}</Live>
             </View>
           </View>
         ),
@@ -232,11 +218,11 @@ export const FORMS_PARTS = defineScenes({
           <View className="flex-1">
             <View className="p-4">
               <Field label="Cliente">
-                <Select searchable options={CLIENTS} value="andres" />
+                <Live start="andres">{(value, setValue) => <Select searchable options={CLIENTS} value={value} onValueChange={setValue} />}</Live>
               </Field>
             </View>
             <View testID="lista" className="flex-1">
-              <SelectionScreen request={{ title: "Cliente", mode: "single", options: CLIENTS, value: "andres", onChange: noop, searchPlaceholder: "Nombre o celular" }} />
+              <Live<string | readonly string[]> start={"andres"}>{(value, setValue) => <SelectionScreen request={{ title: "Cliente", mode: "single", options: CLIENTS, value, onChange: setValue, searchPlaceholder: "Nombre o celular" }} />}</Live>
             </View>
           </View>
         ),
@@ -258,11 +244,11 @@ export const FORMS_PARTS = defineScenes({
           <View className="flex-1">
             <View className="p-4">
               <Field label="Barbero">
-                <Select options={BARBERS} value="mateo" />
+                <Live start="mateo">{(value, setValue) => <Select options={BARBERS} value={value} onValueChange={setValue} />}</Live>
               </Field>
             </View>
             <View testID="lista" className="flex-1">
-              <SelectionScreen request={{ title: "Barbero", mode: "single", options: BARBERS, value: "mateo", onChange: noop }} />
+              <Live<string | readonly string[]> start={"mateo"}>{(value, setValue) => <SelectionScreen request={{ title: "Barbero", mode: "single", options: BARBERS, value, onChange: setValue }} />}</Live>
             </View>
           </View>
         ),
@@ -302,7 +288,7 @@ export const FORMS_PARTS = defineScenes({
         ],
         render: () => (
           <View testID="codigo">
-            <InputOtp autoFocus={false} value="246810" />
+            <Live start="246810">{(value, setValue) => <InputOtp autoFocus={false} value={value} onChange={setValue} />}</Live>
           </View>
         ),
       },
@@ -342,7 +328,7 @@ export const FORMS_PARTS = defineScenes({
         render: () => (
           <View className="gap-stack">
             <Field label="Celular del cliente">
-              <PhoneInput value="+573001234567" />
+              <Live start="+573001234567">{(value, setValue) => <PhoneInput value={value} onValueChange={setValue} />}</Live>
             </Field>
             <View className="flex-row items-center gap-2">
               <Text variant="caption">Se guarda</Text>
@@ -384,11 +370,11 @@ export const FORMS_PARTS = defineScenes({
         ],
         render: () => (
           <View className="gap-stack">
-            <FilterSheet count={2} resultCount={12} noun="cliente" onClear={noop}>{null}</FilterSheet>
+            <LiveFilters start={{ barber: "mateo", isVip: true }} />
             <Card>
-              <Field label="Barbero"><Select options={BARBERS} value="mateo" inSheet /></Field>
+              <Field label="Barbero"><Live start="mateo">{(value, setValue) => <Select options={BARBERS} value={value} onValueChange={setValue} inSheet />}</Live></Field>
               <Live start={true}>{(value, setValue) => <Switch label="Solo VIP" description="Los que más vuelven · 12" checked={value} onCheckedChange={setValue} />}</Live>
-              <Button fullWidth>Ver 12 clientes</Button>
+              <Button fullWidth onPress={say("Cierra la hoja y enseña 12 clientes")}>Ver 12 clientes</Button>
             </Card>
           </View>
         ),
@@ -411,11 +397,11 @@ export const FORMS_PARTS = defineScenes({
           <SettingsBlock
             title="Recordatorios"
             hint="Lo que recibe el cliente antes de su cita."
-            action={<Button size="sm" variant="outline">Probar</Button>}
+            action={<Button size="sm" variant="outline" onPress={say("Te enviamos un SMS de prueba")}>Probar</Button>}
             footer="Los cambios valen para las citas nuevas."
           >
             <Live start={true}>{(value, setValue) => <SettingsSwitch testID="aviso" label="Avisar un día antes" hint="Con la hora y el barbero." checked={value} onCheckedChange={setValue} />}</Live>
-            <SettingsRow label="Por dónde" value="SMS" onPress={noop} />
+            <PickRow label="Por dónde" options={NOTICE_CHANNELS} start="sms" />
           </SettingsBlock>
         ),
       },
@@ -428,7 +414,7 @@ export const FORMS_PARTS = defineScenes({
         render: () => (
           <SettingsBlock title="Recordatorios">
             <Live start={true}>{(value, setValue) => <SettingsSwitch label="Avisar un día antes" hint="Con la hora y el barbero." checked={value} onCheckedChange={setValue} />}</Live>
-            <SettingsRow label="Por dónde" value="SMS" onPress={noop} />
+            <PickRow label="Por dónde" options={NOTICE_CHANNELS} start="sms" />
           </SettingsBlock>
         ),
       },

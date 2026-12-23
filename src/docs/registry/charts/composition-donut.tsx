@@ -148,7 +148,7 @@ export const compositionDonutEntry = defineEntry({
       "Úsalo para un reparto de dos a cinco partes; a partir de seis, la leyenda deja de caber al lado y el anillo deja de leerse.",
       "Da tono a las porciones que son estados (positivo, aviso, negativo) y déjalo vacío cuando solo son «otra parte».",
       "Pasa `center` cuando el total tiene otra unidad o nombre que la suma: 303 clientes sobre 369 citas.",
-      "Formatea el valor con la misma función que el resto del tablero. Así «US$ 14.641» se escribe igual en la tarjeta y en la leyenda.",
+      "Formatea el valor con la misma función que el resto del tablero. Así «$14.641.000» se escribe igual en la tarjeta y en la leyenda.",
     ],
     dont: [
       "No lo uses para analizar una distribución con etiquetas sobre las porciones: para eso está `DonutChart`.",

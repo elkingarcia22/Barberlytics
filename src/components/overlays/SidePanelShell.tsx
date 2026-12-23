@@ -32,7 +32,7 @@ import { PANEL_FOOTER_SLOT_CLASS, PanelFooterSlotProvider, usePanelFooterSlot } 
  * la vez; quien lo monta decide cuál.
  */
 
-export type SidePanelShellProps = Pick<DrawerShellProps, "open" | "onOpenChange" | "title" | "description" | "leading" | "headerActions" | "children" | "loading" | "footer" | "actions" | "size" | "className" | "showCloseButton" | "disablePadding">;
+export type SidePanelShellProps = Pick<DrawerShellProps, "open" | "onOpenChange" | "title" | "description" | "leading" | "headerActions" | "children" | "loading" | "footer" | "actions" | "size" | "className" | "showCloseButton" | "disablePadding" | "compactAs" | "compactCancelLabel" | "closeDisabled" | "confirmDiscard" | "compactBack">;
 
 /** A partir de este ancho de ventana caben la página y el panel uno junto al otro. */
 const SIDE_BY_SIDE_QUERY = WIDE_QUERY;

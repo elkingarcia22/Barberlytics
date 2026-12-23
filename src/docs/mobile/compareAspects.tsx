@@ -2,10 +2,9 @@ import * as React from "react";
 
 import { defaultValues } from "../components/knobValues";
 import type { DocEntry } from "../registry/types";
-import { LivePiece, StandIn } from "./AppStandInSamples";
-import { standInsFor } from "./appStandIns";
+import { AppReason, LivePiece } from "./AppStandInSamples";
 import { comparePairs } from "./comparePairs";
-import { mobileInfo } from "./mobilePlatform";
+import { isBrowserOnly, mobileInfo, replacedOnSmall } from "./mobilePlatform";
 import { NativePiece } from "./NativePiece";
 import { NativeScene } from "./NativeScene";
 import { nativeDemoId } from "./nativePreview";
@@ -18,9 +17,12 @@ const COMPARE_EXAMPLES = 4;
 /** La anatomía de la web trae los números de cada parte: comparando no señalan nada. */
 const WITHOUT_PINS = "flex w-full justify-center [&_[data-anatomy-pin]]:hidden [&_span.absolute.rounded-full.bg-primary]:hidden";
 
+/** El ancho de un teléfono, para la pieza que solo vive en el navegador. */
+const PHONE_WIDTH = "flex w-full max-w-[343px] min-w-0 flex-wrap items-center justify-center gap-2";
+
 /**
  * Qué se compara, una muestra a la vez y la misma a los dos lados. Del lado de la app va siempre la pieza real; si la app no
- * la tiene, la que hace su papel, nunca la de la web con otra etiqueta.
+ * la tiene, el otro lado es «Responsive»: la misma pieza de la web en pantalla chica, o qué hay en su lugar.
  */
 export function compareAspects(entry: DocEntry): PlatformAspect[] {
   const { playground, examples } = entry;
@@ -51,13 +53,12 @@ export function compareAspects(entry: DocEntry): PlatformAspect[] {
     app,
   });
 
-  const standIns = standInsFor(mobileInfo(entry.id));
-  if (standIns) {
-    // Solo los casos que tienen algo propio que comparar: la misma respuesta en cuatro pestañas no dice nada.
-    return web.flatMap((item, index) => {
-      const standIn = standIns.find(({ example }) => (example ? example === item.id : index === 0));
-      return standIn ? [toAspect(item, <StandIn item={standIn} name={entry.name} />)] : [];
-    });
+  const info = mobileInfo(entry.id);
+  if (isBrowserOnly(info)) {
+    const instead = replacedOnSmall(info);
+    // Sin pieza en pantalla chica, la misma respuesta en cuatro pestañas no dice nada: basta la primera.
+    if (instead) return web.slice(0, 1).map((item) => toAspect(item, <AppReason>{instead}</AppReason>));
+    return web.map((item) => toAspect(item, <div className={PHONE_WIDTH}><LivePiece render={item.render} /></div>));
   }
   const demo = nativeDemoId(entry.id);
   return demo ? web.slice(0, 1).map((item) => toAspect(item, <NativePiece id={demo} name={entry.name} />)) : [];

@@ -7,14 +7,14 @@ import { DEFAULT_CANCEL_LABEL, type ActionSheetOption, type ActionSheetRequest }
 
 /**
  * La hoja de acciones pintada por Vaho: la de la vista previa web y la de las muestras de la doc. En el teléfono la
- * pinta el sistema. El título y las filas comparten borde izquierdo; la marca y la flecha van a la derecha.
+ * pinta el sistema. Título, filas y «Cancelar» empiezan a 16 del borde; el fondo al tocar una fila se sale de esa línea.
  */
 export function ActionSheetPanel({ request, onClose }: { request: ActionSheetRequest; onClose: () => void }) {
   return (
-    <View className="rounded-t-[28px] border-t border-border bg-surface px-3 pb-5 pt-2.5">
+    <View className="rounded-t-[28px] border-t border-border bg-surface px-4 pb-5 pt-2.5">
       <View className="mb-2 h-1 w-10 self-center rounded-full bg-border-strong" />
       {request.title || request.message ? (
-        <View className="gap-0.5 px-3 pb-2 pt-1">
+        <View className="gap-0.5 pb-2 pt-1">
           {request.title ? <Text className="font-body-semibold text-[15px] text-text-secondary">{request.title}</Text> : null}
           {request.message ? <Text className="font-body text-[13px] leading-[18px] text-text-muted">{request.message}</Text> : null}
         </View>
@@ -42,12 +42,12 @@ function OptionRow({ option, isApart, onPress }: { option: ActionSheetOption; is
   const { label, destructive, disabled, checked, opens } = option;
   return (
     <>
-      {isApart ? <View className="mx-3 my-1 h-px bg-border" /> : null}
+      {isApart ? <View className="my-1 h-px bg-border" /> : null}
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ disabled, selected: checked }}
         disabled={disabled}
-        className={cn("min-h-[48px] flex-row items-center justify-between gap-3 rounded-2xl px-3 active:bg-muted", disabled && "opacity-40")}
+        className={cn("-mx-3 min-h-[48px] flex-row items-center justify-between gap-3 rounded-2xl px-3 active:bg-muted", disabled && "opacity-40")}
         onPress={onPress}
       >
         <Text className={cn("shrink text-[16px]", checked ? "font-body-semibold" : "font-body-medium", destructive ? "text-destructive-text" : "text-text-primary")}>{label}</Text>

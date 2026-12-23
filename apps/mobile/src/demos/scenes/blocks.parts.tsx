@@ -20,6 +20,7 @@ import { RadioGroup, SelectionScreen } from "~/vaho/selection";
 import { useTemplateCatalog } from "~/vaho/templates";
 import { Text } from "~/vaho/typography";
 
+import { Live } from "../Live";
 import { defineScenes } from "./types";
 
 const noop = () => undefined;
@@ -72,12 +73,13 @@ const SERVICES = [
   { id: "barba", label: "Corte y barba", value: 96 },
 ];
 const RULES: readonly SettingsIndexItem[] = [
-  { id: "away", icon: "clock", tone: "warning", title: "Van tarde", summary: "A los 45 días sin venir" },
-  { id: "birthday", icon: "award", title: "Cumpleaños", summary: "Un mensaje ese día" },
+  { id: "away", icon: "clock", tone: "warning", title: "Van tarde", summary: "Escribir a los 7 días de pasar su ritmo" },
+  { id: "birthday", icon: "star", title: "Cumpleaños", summary: "Un mensaje 3 días antes" },
+  { id: "first", icon: "users", title: "Primera visita", summary: "Apagado", off: true },
 ];
 const SETTINGS_TABS = [
-  { id: "rules", label: "Reglas" },
-  { id: "notices", label: "Avisos" },
+  { id: "when", label: "Cuándo avisar" },
+  { id: "general", label: "General" },
 ];
 const PAY_OPTIONS = [
   { value: "cash", label: "En efectivo" },
@@ -118,23 +120,32 @@ function OpenCatalog() {
   return <Reopen onPress={open} />;
 }
 
+function AwayRows({ names }: { names: readonly string[] }) {
+  return (
+    <ListSection>
+      {names.map((name) => (
+        <ListItem key={name} leading={<Avatar name={name} size="md" />} title={name} description="Con Mateo · hace 2 meses" onPress={noop} />
+      ))}
+    </ListSection>
+  );
+}
+
 function OpenDetail() {
   const open = useDetailDrawer({
     title: "Se están alejando",
-    description: "Diciembre · Sucursal Centro",
+    description: "Toda la barbería · diciembre",
     hero: {
-      eyebrow: "Pasaron su ritmo",
-      value: "4 clientes",
-      lead: "No vuelven desde hace más de lo que acostumbran",
-      trend: <DeltaPill value={2} label="+2" tone="negative" />,
+      eyebrow: "Pasaron su ritmo de siempre",
+      value: "5 clientes",
+      trend: <DeltaPill value={12} tone="negative" />,
       stats: [
-        { label: "Dejaron de gastar", value: "$ 240.000", tone: "negative" },
-        { label: "Con cita próxima", value: "1" },
+        { label: "Dejan al año", value: "$ 2.700.000" },
+        { label: "Promedio sin venir", value: "69 días" },
       ],
     },
     tabs: [
-      { id: "month", label: "Este mes", count: 2, body: <View testID="personas"><ClientRows clients={CLIENTS.slice(2)} /></View> },
-      { id: "before", label: "Antes", count: 2, body: <ClientRows clients={CLIENTS.slice(0, 2)} /> },
+      { id: "late", label: "Van tarde", count: 3, body: <View testID="personas"><AwayRows names={["Julián Torres", "Felipe Moreno", "Andrés Gómez"]} /></View> },
+      { id: "lost", label: "Se perdieron", count: 2, body: <AwayRows names={["Camilo Díaz", "Mateo Rojas"]} /> },
     ],
     destination: { id: "followup", label: "Ver en Seguimiento", onSelect: noop },
   });
@@ -143,16 +154,17 @@ function OpenDetail() {
 }
 
 function OpenSettings() {
-  const [tab, setTab] = React.useState("rules");
+  const [tab, setTab] = React.useState("when");
   const open = useSettingsDrawer({
-    title: "Configurar fidelización",
+    title: "Configurar seguimiento",
+    description: "A quién avisar y cuándo",
     tabs: SETTINGS_TABS,
     tab,
     onTabChange: setTab,
     dirty: true,
     onSave: noop,
     onDiscard: noop,
-    children: <SettingsIndex title="Momentos" hint="2 de 2 activos" items={RULES} onOpen={noop} />,
+    children: <SettingsIndex title="Momentos" hint="2 de 3 activos" items={RULES} onOpen={noop} />,
   });
   useOpenAtStart(open);
   return <Reopen onPress={open} />;
@@ -279,9 +291,9 @@ export const BLOCKS_PARTS = defineScenes({
         render: () => (
           <>
             <Stack.Screen options={HEADER} />
-            <ModuleScreen title="Clientes" description="Quién viene, quién falta y a quién llamar." actions={MODULE_ACTIONS} tabs={MODULE_TABS} tab="list" onTabChange={noop}>
+            <Live start="list">{(value, setValue) => <ModuleScreen title="Clientes" description="Quién viene, quién falta y a quién llamar." actions={MODULE_ACTIONS} tabs={MODULE_TABS} tab={value} onTabChange={setValue}>
               <View testID="pantalla"><ClientRows /></View>
-            </ModuleScreen>
+            </ModuleScreen>}</Live>
           </>
         ),
       },
@@ -341,7 +353,7 @@ export const BLOCKS_PARTS = defineScenes({
           { mark: "La elegida, rellena.", at: "css:[role=radio][aria-checked=true]" },
           { mark: "Cuántos hay en cada una.", at: "6" },
         ],
-        render: () => <FilterTiles label="Categorías" items={CATEGORIES} value="corte" onChange={noop} />,
+        render: () => <Live start="corte">{(value, setValue) => <FilterTiles label="Categorías" items={CATEGORIES} value={value} onChange={setValue} />}</Live>,
       },
     },
   },
@@ -352,7 +364,7 @@ export const BLOCKS_PARTS = defineScenes({
         lead: "Una sola lista, sin columnas: la cabecera del sistema arriba y las filas debajo.",
         parts: [
           { mark: "El título de la pantalla.", at: "Clientes" },
-          { mark: "«Seleccionar»: aparecen las casillas y, abajo, la barra con lo que se puede hacer.", at: "Seleccionar" },
+          { mark: "El menú de la pantalla. Con «Seleccionar» salen las casillas y, abajo, la barra con lo que se puede hacer.", at: "Más acciones" },
           { mark: "El buscador. En el teléfono es el de la cabecera del sistema.", at: "css:input ^1" },
           { mark: "Las vistas, encima de las filas.", at: "css:[role=radiogroup]" },
           { mark: "El total. La lista sigue al bajar: no hay páginas.", at: "4 clientes" },
@@ -361,7 +373,7 @@ export const BLOCKS_PARTS = defineScenes({
         render: () => (
           <>
             <Stack.Screen options={HEADER} />
-            <DataList title="Clientes" noun="cliente" rows={CLIENTS} getRowId={clientId} item={clientItem} searchBy={clientText} selectable actions={CLIENT_ACTIONS} summary="4 clientes" header={<FilterTiles label="Vistas" items={VIEWS} value="all" onChange={noop} />} onRowPress={noop} />
+            <DataList title="Clientes" noun="cliente" rows={CLIENTS} getRowId={clientId} item={clientItem} searchBy={clientText} selectable actions={CLIENT_ACTIONS} summary="4 clientes" header={<Live start="all">{(value, setValue) => <FilterTiles label="Vistas" items={VIEWS} value={value} onChange={setValue} />}</Live>} onRowPress={noop} />
           </>
         ),
       },
@@ -374,8 +386,8 @@ export const BLOCKS_PARTS = defineScenes({
         lead: "Una hoja que abre a media altura con la cifra. Al subirla salen las personas y a dónde ir.",
         parts: [
           { mark: "El título: lo mismo que decía la tarjeta.", at: "Se están alejando" },
-          { mark: "La cifra en grande, idéntica a la que se tocó, y hacia dónde va.", at: "4 clientes ^1" },
-          { mark: "Los números que la explican, de dos en dos.", at: ["Dejaron de gastar ^1", "Con cita próxima ^1"] },
+          { mark: "La cifra en grande, idéntica a la que se tocó, y hacia dónde va.", at: "5 clientes ^1" },
+          { mark: "Los números que la explican, de dos en dos.", at: ["Dejan al año ^1", "Promedio sin venir ^1"] },
           { mark: "Las pestañas con su conteo. La que trae cero no sale.", at: "css:[role=tablist]" },
           { mark: "Las personas o los casos. Tocar uno abre su página en la misma hoja.", at: "css:[data-testid=personas]" },
           { mark: "Un solo botón: la pantalla donde eso se trabaja.", at: "Ver en Seguimiento" },
@@ -414,9 +426,9 @@ export const BLOCKS_PARTS = defineScenes({
         lead: "Un modal: se entra a una regla, se cambia y se vuelve. Nada se guarda hasta el final.",
         parts: [
           { mark: "Cancelar. Con cambios, pregunta antes de descartarlos.", at: "Cancelar" },
-          { mark: "Qué se configura.", at: "Configurar fidelización" },
+          { mark: "Qué se configura.", at: "Configurar seguimiento" },
           { mark: "Las pestañas, si hay más de un tema.", at: "css:[role=tablist]" },
-          { mark: "Una regla: su nombre y lo que dice hoy. Se abre como página.", at: "Van tarde, activa, A los 45 días sin venir" },
+          { mark: "Una regla: su nombre y lo que dice hoy. Se abre como página.", at: "Van tarde, activa, Escribir a los 7 días de pasar su ritmo" },
           { mark: "Si hay algo sin guardar.", at: "Tienes cambios sin guardar" },
           { mark: "Guardar, para todo el modal.", at: "Guardar" },
         ],

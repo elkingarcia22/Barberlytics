@@ -46,13 +46,16 @@ export const GUIDE_NOTES: Readonly<Record<string, PageMobileNotes>> = {
     ],
   },
   ventanas: {
-    lead: "Casi todo es una hoja que sube. La alerta del sistema queda para lo que no se puede deshacer.",
+    lead: "Lo que se llena es una hoja; lo que se mira, una pantalla. La alerta queda para lo que no se puede deshacer.",
     items: [
       { id: "modal", title: "Modal", web: "Ventana centrada; bajo 1024 px, hoja de abajo.", app: "Hoja a la altura de su contenido. Se cierra tirando de ella.", piece: "bottom-sheet", webPiece: "modal-shell" },
-      { id: "cajon", title: "Cajón", web: "A la derecha, sin tapar la página.", app: "Hoja con dos alturas: media para mirar, completa para trabajar.", piece: "detail-drawer", scene: "casos.single" },
+      { id: "cajon", title: "Cajón", web: "A la derecha. Bajo 1024 px, hoja si se llena y pantalla con «Volver» si solo se mira.", app: "Un formulario es una hoja completa. Un detalle es una pantalla con «Atrás».", piece: "detail-drawer", scene: "casos.single" },
       { id: "confirmar", title: "Confirmar", web: "Diálogo con el verbo en el botón.", app: "La alerta del sistema, con el mismo verbo. Si algo se borra, vibra «aviso».", piece: "confirm-dialog", scene: "casos.destructive" },
-      { id: "menu", title: "Menú", web: "Se abre pegado a su botón.", app: "Menú del sistema en iPhone; hoja de acciones en Android.", piece: "action-sheet", webPiece: "dropdown-menu" },
+      { id: "menu", title: "Menú", web: "Se abre pegado a su botón. Bajo 1024 px, hoja de acciones.", app: "Menú del sistema en iPhone; hoja de acciones en Android.", piece: "action-sheet", webPiece: "dropdown-menu" },
       { id: "sin-guardar", title: "Cambios sin guardar", web: "Pregunta al cerrar.", app: "También pregunta si tiras de la hoja: «¿Descartar los cambios?».", piece: "form-drawer" },
+      { id: "segundo-paso", title: "Un segundo paso", web: "Una página dentro del mismo cajón. Bajo 1024 px, otra ventana reemplaza a la primera, con «Volver».", app: "Nunca una hoja sobre otra: el paso nuevo ocupa su sitio, con «Atrás». Solo la alerta y la hoja de acciones salen encima.", piece: "panel-subpage", scene: "tipos.flow" },
+      { id: "cancelar", title: "Dónde va «Cancelar»", web: "En el pie. Bajo 1024 px, arriba a la derecha: la izquierda es de «Volver».", app: "Arriba a la izquierda, como en el resto del teléfono.", piece: "form-drawer" },
+      { id: "pie", title: "El pie", web: "Los botones, a la derecha. Bajo 1024 px, una línea: el principal se lleva el ancho.", app: "Un solo botón a lo ancho. Sube con el teclado.", piece: "keyboard-footer", webPiece: "action-footer" },
     ],
   },
   estados: {
@@ -114,12 +117,12 @@ export const GUIDE_NOTES: Readonly<Record<string, PageMobileNotes>> = {
     ],
   },
   detalle: {
-    lead: "Tocar una cifra sube una hoja; tocar a una persona abre su pantalla.",
+    lead: "Un detalle es una pantalla con «Atrás», venga de una cifra o de una persona.",
     items: [
-      { id: "cifra", title: "Desde una cifra", web: "Un cajón a la derecha.", app: "Una hoja a media altura. Si la subes, sale la gráfica grande.", piece: "detail-drawer", scene: "casos.single" },
+      { id: "cifra", title: "Desde una cifra", web: "Un cajón a la derecha. Bajo 1024 px, una pantalla con «Volver».", app: "Una pantalla que entra de lado, con «Atrás».", piece: "detail-drawer", scene: "casos.single" },
       { id: "ficha", title: "Desde una fila", web: "Un cajón con el resumen y luego la ficha.", app: "Entra de lado a la ficha. «Atrás» te deja en la misma fila.", piece: "list-item", scene: "tipos.clickable" },
       { id: "grafica", title: "Desde una gráfica", web: "Tocar la gráfica abre su cajón.", app: "El dedo ya la recorre: el detalle va en «Ver detalle».", piece: "chart-card", scene: "tipos.actions" },
-      { id: "dentro", title: "Un paso más adentro", web: "Una página dentro del mismo cajón.", app: "El contenido cambia dentro de la misma hoja, con «Atrás» arriba.", piece: "panel-subpage", scene: "tipos.flow" },
+      { id: "dentro", title: "Un paso más adentro", web: "Una página dentro del mismo cajón.", app: "Otra pantalla, o el mismo sitio si ya hay una hoja. Siempre con «Atrás» arriba.", piece: "panel-subpage", scene: "tipos.flow" },
     ],
   },
   seguimiento: {
@@ -127,7 +130,7 @@ export const GUIDE_NOTES: Readonly<Record<string, PageMobileNotes>> = {
     items: [
       { id: "atender", title: "Por atender", web: "Un acordeón sobre la lista.", app: "Una tarjeta arriba que entra a sus temas y de ahí a cada caso.", piece: "attention-center", scene: "tipos.closed" },
       { id: "resolver", title: "Resolver un caso", web: "El botón de la fila.", app: "El botón o deslizar la fila. Se puede deshacer desde el aviso.", piece: "swipe-row", webPiece: "list-item", webScene: "tipos.actions" },
-      { id: "caso", title: "El caso", web: "Un panel al lado de la lista.", app: "Una hoja: la lista sigue detrás.", piece: "task-panel", scene: "casos.tone" },
+      { id: "caso", title: "El caso", web: "Un panel al lado de la lista. Bajo 1024 px, una pantalla con «Volver».", app: "Una pantalla que sube, con sus pasos dentro y un solo botón final.", piece: "task-panel", scene: "casos.tone" },
       { id: "avisar", title: "Que no se pase", web: "Un punto en el menú.", app: "Una notificación, si la persona dijo que sí.", piece: "notification-prompt", webPiece: "thema-tabs", webScene: "estados.badge" },
     ],
   },

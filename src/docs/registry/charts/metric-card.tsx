@@ -133,17 +133,17 @@ export const metricCardEntry = defineEntry({
       layout: "stretch",
       frameClassName: "min-h-[200px]",
       code: `<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-  <MetricCard label="Horas de formación" value="5,1 h" delta={0.3} deltaLabel="+0,3 h" caption="Promedio por colaborador" tone="brand" icon="graduation" />
-  <MetricCard label="Cursos completados" value={1284} delta={12.4} deltaLabel="+12,4 %" caption="Acumulado del trimestre" tone="positive" icon="award" />
+  <MetricCard label="Horas de silla" value="5,1 h" delta={0.3} deltaLabel="+0,3 h" caption="Promedio por barbero" tone="brand" icon="clock" />
+  <MetricCard label="Citas atendidas" value={1284} delta={12.4} deltaLabel="+12,4 %" caption="Acumulado del trimestre" tone="positive" icon="award" />
   <MetricCard label="Evaluaciones vencidas" value={37} delta={6} deltaLabel="+6" caption="Con más de 15 días de retraso" tone="warning" deltaTone="negative" icon="warning" />
-  <MetricCard label="Encuestas sin respuesta" value={214} delta={-18} deltaLabel="-18" caption="Frente al envío anterior" tone="negative" icon="survey" />
+  <MetricCard label="Mensajes sin respuesta" value={214} delta={-18} deltaLabel="-18" caption="Frente al envío anterior" tone="negative" icon="survey" />
 </div>`,
       render: () => (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <MetricCard label="Horas de formación" value="5,1 h" delta={0.3} deltaLabel="+0,3 h" caption="Promedio por colaborador" tone="brand" icon="graduation" />
-          <MetricCard label="Cursos completados" value={1284} delta={12.4} deltaLabel="+12,4 %" caption="Acumulado del trimestre" tone="positive" icon="award" />
+          <MetricCard label="Horas de silla" value="5,1 h" delta={0.3} deltaLabel="+0,3 h" caption="Promedio por barbero" tone="brand" icon="clock" />
+          <MetricCard label="Citas atendidas" value={1284} delta={12.4} deltaLabel="+12,4 %" caption="Acumulado del trimestre" tone="positive" icon="award" />
           <MetricCard label="Evaluaciones vencidas" value={37} delta={6} deltaLabel="+6" caption="Con más de 15 días de retraso" tone="warning" deltaTone="negative" icon="warning" />
-          <MetricCard label="Encuestas sin respuesta" value={214} delta={-18} deltaLabel="-18" caption="Frente al envío anterior" tone="negative" icon="survey" />
+          <MetricCard label="Mensajes sin respuesta" value={214} delta={-18} deltaLabel="-18" caption="Frente al envío anterior" tone="negative" icon="survey" />
         </div>
       ),
     },
@@ -151,16 +151,16 @@ export const metricCardEntry = defineEntry({
       id: "metrica-invertida",
       title: "Métricas invertidas y sin dato",
       description:
-        "En una rotación que sube, el signo miente: `deltaTone` separa «hacia dónde se movió» de «si eso es bueno». Cuando todavía no hay nada que medir, la tarjeta baja a neutro con una raya en lugar del número. No lleva píldora ni gráfico: nunca un cero que se lee como un dato real.",
+        "En unas inasistencias que suben, el signo miente: `deltaTone` separa «hacia dónde se movió» de «si eso es bueno». Cuando todavía no hay nada que medir, la tarjeta baja a neutro con una raya en lugar del número. No lleva píldora ni gráfico: nunca un cero que se lee como un dato real.",
       layout: "stretch",
       frameClassName: "min-h-[180px]",
       code: `<div className="grid gap-4 sm:grid-cols-2">
-  <MetricCard label="Rotación voluntaria" value="4,8 %" delta={1.7} deltaLabel="+1,7 pp" deltaTone="negative" caption="Acumulado del trimestre" tone="negative" icon="users" />
+  <MetricCard label="Inasistencias" value="4,8 %" delta={1.7} deltaLabel="+1,7 pp" deltaTone="negative" caption="Acumulado del trimestre" tone="negative" icon="users" />
   <MetricCard label="Satisfacción del ciclo" value={<span className="text-text-muted">—</span>} caption="Sin ciclos cerrados todavía" tone="neutral" icon="survey" />
 </div>`,
       render: () => (
         <div className="grid gap-4 sm:grid-cols-2">
-          <MetricCard label="Rotación voluntaria" value="4,8 %" delta={1.7} deltaLabel="+1,7 pp" deltaTone="negative" caption="Acumulado del trimestre" tone="negative" icon="users" />
+          <MetricCard label="Inasistencias" value="4,8 %" delta={1.7} deltaLabel="+1,7 pp" deltaTone="negative" caption="Acumulado del trimestre" tone="negative" icon="users" />
           <MetricCard label="Satisfacción del ciclo" value={<span className="text-text-muted">—</span>} caption="Sin ciclos cerrados todavía" tone="neutral" icon="survey" />
         </div>
       ),
@@ -197,7 +197,7 @@ export const metricCardEntry = defineEntry({
     { name: "value", type: "React.ReactNode", description: "El valor principal. Un número se formatea en es-ES; cualquier otro nodo se pinta tal cual, así que el símbolo y la unidad los pone quien llama. Siempre visible como texto." },
     { name: "delta", type: "number", description: "La variación con signo frente al periodo anterior, en su propia unidad. Si falta, no hay píldora." },
     { name: "deltaLabel", type: "string", description: "El texto de la píldora con su unidad, p. ej. «+3,2 pp». Sin él se formatea `delta` en es-ES." },
-    { name: "deltaTone", type: '"positive" | "negative" | "neutral"', description: "Fuerza el tono de la píldora cuando el signo miente: una rotación que sube es una mala noticia." },
+    { name: "deltaTone", type: '"positive" | "negative" | "neutral"', description: "Fuerza el tono de la píldora cuando el signo miente: unas inasistencias que suben son una mala noticia." },
     { name: "caption", type: "string", description: "Una línea apagada bajo el número: sobre qué se calcula o con qué compara." },
     { name: "hint", type: "string", description: "Qué mide exactamente. Monta un icono de información con tooltip junto al título." },
     { name: "tone", type: '"brand" | "positive" | "warning" | "negative" | "neutral"', default: '"brand"', description: "Tiñe el acento vertical, el chip del icono y el gráfico. Sale de `lib/tone`, así que sigue al tema." },
@@ -215,7 +215,7 @@ export const metricCardEntry = defineEntry({
       "Formatea el valor antes de pasarlo: «72 %», «5,1 h», «1.740». La tarjeta solo formatea si le llega un número pelado.",
       "Elige el tono por lo que significa el dato hoy, no por lo que mide: la misma métrica pasa de positive a warning cuando baja.",
       "Da a cada escala su gráfico. Anillo para un reparto sobre el total, línea a sangre para una serie en el tiempo y medidor para un 0–100 por zonas.",
-      "Usa `deltaTone` en las métricas invertidas (rotación, incidencias, bajas) para que el verde no premie una mala noticia.",
+      "Usa `deltaTone` en las métricas invertidas (inasistencias, cancelaciones, gastos) para que el verde no premie una mala noticia.",
       "Mantén el mismo `chartPlacement` en toda una fila; mezclar `side` y `bottom` descuadra las alturas.",
     ],
     dont: [

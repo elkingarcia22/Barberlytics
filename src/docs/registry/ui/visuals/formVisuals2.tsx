@@ -179,8 +179,8 @@ function CheckLine({ id, label, hint, checked }: { id: string; label: string; hi
   return (
     <div className="flex items-start gap-2.5">
       <Checkbox id={id} defaultChecked={checked} className="mt-0.5" />
-      <div className="flex flex-col gap-0.5">
-        <Label htmlFor={id}>{label}</Label>
+      <div className="flex flex-col">
+        <Label htmlFor={id} className="leading-5">{label}</Label>
         {hint && <span className="text-xs text-text-muted">{hint}</span>}
       </div>
     </div>
@@ -230,8 +230,8 @@ export const checkboxMolde: Molde = {
       <div className="relative pt-4">
         <div className="flex items-start gap-2.5">
           <span className="relative mt-0.5"><Checkbox id="cb2-a" defaultChecked /><AnatomyPin n={1} className="-left-3 -top-5" /><AnatomyPin n={2} className="left-3 -top-5" /></span>
-          <div className="flex flex-col gap-0.5">
-            <Label htmlFor="cb2-a" className="relative w-fit pr-6">Acepta recibir recordatorios<AnatomyPin n={3} className="right-0 -top-2" /></Label>
+          <div className="flex flex-col">
+            <Label htmlFor="cb2-a" className="relative w-fit pr-6 leading-5">Acepta recibir recordatorios<AnatomyPin n={3} className="right-0 -top-2" /></Label>
             <span className="relative w-fit pr-6 text-xs text-text-muted">Le llegará un aviso 24 h antes.<AnatomyPin n={4} className="right-0 -top-1" /></span>
           </div>
         </div>

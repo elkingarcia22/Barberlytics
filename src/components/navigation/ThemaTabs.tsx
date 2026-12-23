@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import { useCompactViewport } from "@/lib/viewport";
 import { toneChip, type Tone } from "@/lib/tone";
 
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -80,13 +81,24 @@ export const ThemaTabs: React.FC<ThemaTabsProps> = ({
   variant = "view",
   fitContent = false,
   hideEmpty = false,
-  scrollable = false,
+  scrollable: scrollableProp = false,
 }) => {
+  const compact = useCompactViewport();
+  const stripRef = React.useRef<HTMLDivElement>(null);
+  // En pantalla chica, columnas iguales montan un nombre sobre otro: cada pestaña mide lo suyo y la tira se desliza.
+  const scrollable = scrollableProp || (compact && !fitContent);
+  // La elegida siempre a la vista. Se mueve la tira y no la página, que es lo que haría `scrollIntoView`.
+  React.useEffect(() => {
+    const strip = stripRef.current;
+    const active = strip?.querySelector<HTMLElement>('[data-state="active"]');
+    if (!compact || !strip || !active) return;
+    strip.scrollLeft = active.offsetLeft - (strip.clientWidth - active.clientWidth) / 2;
+  }, [activeTabId, compact]);
   const shown = hideEmpty ? tabs.filter((tab) => tab.count !== 0) : tabs;
   if (hideEmpty && shown.length < 2) return null;
   const isGrid = !fitContent && !scrollable;
   return (
-    <Tabs value={activeTabId} onValueChange={onTabChange} className={cn("mb-8 w-full", (scrollable || fitContent) && "overflow-x-auto [scrollbar-width:none]", className)}>
+    <Tabs ref={stripRef} value={activeTabId} onValueChange={onTabChange} className={cn("mb-8 w-full", (scrollable || fitContent) && "overflow-x-auto [scrollbar-width:none]", className)}>
       <TabsList
         variant={variant}
         className={cn(isGrid ? "grid w-full" : scrollable ? "w-full min-w-max" : "inline-flex w-auto")}

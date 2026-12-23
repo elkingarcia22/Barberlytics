@@ -217,7 +217,7 @@ export const confirmDialogVisual: DocVisual = {
     { id: "typed", title: "Escribir solo para lo irreversible", detail: "confirmationText para borrar una sucursal, no para cancelar una cita.", code: 'confirmationText="Sucursal Norte"' },
     { id: "undo", title: "Si se puede deshacer, no preguntes", detail: "Para lo reversible, hazlo y ofrece Deshacer en un toast.", code: 'toast("Cita cancelada", { action: "Deshacer" })' },
   ],
-  history: [HISTORY_MOLD],
+  history: [{ date: "22 dic 2026", title: "Los dos botones, en una línea", body: "En pantalla chica miden lo mismo y van lado a lado. Solo se apilan si el texto no cabe." }, HISTORY_MOLD],
 };
 
 /* ── DrawerShell ───────────────────────────────────────────────────────────────────────── */
@@ -322,7 +322,7 @@ export const drawerShellVisual: DocVisual = {
     { id: "forms", title: "Formularios como páginas del panel", detail: "Reagendar o enviar un recibo es una página dentro, no un modal encima.", code: "<DrawerShell>{page === 'reagendar' && …}</DrawerShell>" },
     { id: "mobile", title: "Abajo en el celular", detail: "Revísalo a 375 px: side=bottom o SidePanelShell lo hacen solo.", code: 'side="bottom"' },
   ],
-  history: [HISTORY_MOLD, { date: "21 dic 2026", title: "Hoja de abajo en pantalla chica", body: "Por debajo de 1024 px el cajón sube desde abajo, pegado al borde, con un asa que se arrastra para cerrar. Al abrir no levanta el teclado: el foco va a la hoja. Con `onOpenAutoFocus` se sigue eligiendo." }],
+  history: [{ date: "22 dic 2026", title: "En pantalla chica: hoja, formulario o pantalla", body: "`compactAs` elige hoja al alto de su contenido, formulario completo o pantalla con «Volver». El pie es una línea con un solo principal y sube con el teclado." }, HISTORY_MOLD, { date: "21 dic 2026", title: "Hoja de abajo en pantalla chica", body: "Por debajo de 1024 px el cajón sube desde abajo, pegado al borde, con un asa que se arrastra para cerrar. Al abrir no levanta el teclado: el foco va a la hoja. Con `onOpenAutoFocus` se sigue eligiendo." }],
 };
 
 /* ── DrawerSection ─────────────────────────────────────────────────────────────────────── */
@@ -521,7 +521,7 @@ export const modalShellVisual: DocVisual = {
     { id: "one", title: "Uno a la vez", detail: "Nunca un modal encima de otro: la segunda tarea va como página del primero.", code: "open={step === 'confirmar'}" },
     { id: "size", title: "El tamaño que pide el contenido", detail: "sm para un campo; full solo para fichas y informes.", code: 'size="sm"' },
   ],
-  history: [HISTORY_MOLD, { date: "21 dic 2026", title: "Hoja de abajo en pantalla chica", body: "Por debajo de 1024 px el modal deja de estar centrado: sube desde abajo, a todo el ancho y con asa. `size=\"full\"` se queda igual." }],
+  history: [{ date: "22 dic 2026", title: "En pantalla chica, una hoja con pie de una línea", body: "Cabecera fija, cuerpo con su scroll y un solo principal. «Cancelar» sube a la cabecera con `compactCancelLabel`." }, HISTORY_MOLD, { date: "21 dic 2026", title: "Hoja de abajo en pantalla chica", body: "Por debajo de 1024 px el modal deja de estar centrado: sube desde abajo, a todo el ancho y con asa. `size=\"full\"` se queda igual." }],
 };
 
 /* ── RecordModal ───────────────────────────────────────────────────────────────────────── */
@@ -743,7 +743,7 @@ export const sidePanelShellVisual: DocVisual = {
     { id: "pages", title: "Formularios como páginas", detail: "Reagendar o enviar recibo es una página dentro del panel, nunca un modal.", code: "{page === 'reagendar' && <Reagendar />}" },
     { id: "mobile", title: "Revísalo a 375 px", detail: "Abajo, la hoja no debe tapar la acción principal.", code: 'maxHeight: "calc(100dvh - 4rem)"' },
   ],
-  history: [HISTORY_MOLD],
+  history: [{ date: "22 dic 2026", title: "Las mismas opciones que DrawerShell en pantalla chica", body: "Acepta `compactAs`, `compactCancelLabel`, `confirmDiscard` y `compactBack`." }, HISTORY_MOLD],
 };
 
 /* ── TemplateCatalogDrawer ─────────────────────────────────────────────────────────────── */

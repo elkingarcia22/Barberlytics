@@ -83,7 +83,7 @@ function CheckboxListDemo() {
             {name}
           </Text>
           <Text as="span" size="xs" tone="muted">
-            30 min · desde US$ 26
+            30 min · desde $26.000
           </Text>
         </SelectableRow>
       ))}

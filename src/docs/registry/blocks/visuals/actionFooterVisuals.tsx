@@ -105,5 +105,5 @@ export const actionFooterVisual: DocVisual = {
     { id: "verb", title: "Un verbo por acción", detail: "«Agendar», no «Agenda».", code: 'label: "Agendar"' },
     { id: "busy", title: "No se hacen dos a la vez", detail: "Apaga el pie mientras una está en curso.", code: "busy={accion.isPending}" },
   ],
-  history: [{ date: "18 dic 2026", title: "Nacen ActionFooter y ActionMenu", body: "El caso de Seguimiento, el panel de la cita y DetailDrawer tenían cada uno su menú de tres puntos." }],
+  history: [{ date: "22 dic 2026", title: "En pantalla chica, una sola línea", body: "El principal se lleva el ancho; lo demás va en el «⋮»." }, { date: "18 dic 2026", title: "Nacen ActionFooter y ActionMenu", body: "El caso de Seguimiento, el panel de la cita y DetailDrawer tenían cada uno su menú de tres puntos." }],
 };

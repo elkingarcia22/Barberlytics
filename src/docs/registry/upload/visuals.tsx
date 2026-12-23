@@ -18,6 +18,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { ThemaIcon } from "@/icons";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { TEAM_PHOTOS } from "@/mocks/media";
 import type { DocRuleCase, DocVisual } from "../types";
 import { CARD, MOLD_HISTORY, Mini, Pinned, Zoomed } from "../date/visuals/kit";
 import { makeFile } from "./fixtures";
@@ -644,6 +645,9 @@ export const importCsvPanelVisual: DocVisual = {
 /* ── ImageCropper ──────────────────────────────────────────────────────────────────────── */
 
 const SAMPLE = "/login-barberia.webp";
+/** La sede y el retrato de Mateo: las mismas fotos que recorta la app. */
+const SHOP_SAMPLE = "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=900&q=60";
+const PORTRAIT_SAMPLE = TEAM_PHOTOS["team-04"];
 
 function LogoCrop() {
   const [value, setValue] = React.useState<ImageCropValue | null>(null);
@@ -678,8 +682,8 @@ export const imageCropperVisual: DocVisual = {
   variants: {
     lead: "La imagen bajo un marco fijo, con zoom y giro. Lo que cambia es la forma del hueco. Toca uno.",
     items: [
-      { id: "square", label: "Cuadrado", note: "aspect={1}: el isologo de la barbería.", code: "<ImageCropper image={src} aspect={1} />", render: () => miniCropper({ aspect: 1 }) },
-      { id: "round", label: "Redondo", note: "cropShape=\"round\": la foto de perfil de un barbero.", code: '<ImageCropper image={src} aspect={1} cropShape="round" />', render: () => miniCropper({ aspect: 1, cropShape: "round" }) },
+      { id: "square", label: "Cuadrado", note: "aspect={1}: el isologo de la barbería.", code: "<ImageCropper image={src} aspect={1} />", render: () => miniCropper({ image: SHOP_SAMPLE, aspect: 1 }) },
+      { id: "round", label: "Redondo", note: "cropShape=\"round\": la foto de perfil de un barbero.", code: '<ImageCropper image={src} aspect={1} cropShape="round" />', render: () => miniCropper({ image: PORTRAIT_SAMPLE, aspect: 1, cropShape: "round" }) },
       { id: "wide", label: "Portada", note: "aspect={16 / 9}: la portada de la reserva online.", code: "<ImageCropper image={src} aspect={16 / 9} />", render: () => miniCropper({ aspect: 16 / 9 }) },
       { id: "simple", label: "Sin extras", note: "Sin giro fino ni «Encajar entera»: solo mover y acercar.", code: "<ImageCropper fineRotation={false} allowFit={false} />", render: () => miniCropper({ aspect: 1, fineRotation: false, allowFit: false }) },
     ],
@@ -700,8 +704,8 @@ export const imageCropperVisual: DocVisual = {
   },
   states: {
     items: [
-      { id: "rect", label: "Recorte cuadrado", render: () => miniCropper({ aspect: 1 }) },
-      { id: "round", label: "Guía redonda", note: "El resultado sigue siendo rectangular.", render: () => miniCropper({ aspect: 1, cropShape: "round" }) },
+      { id: "rect", label: "Recorte cuadrado", render: () => miniCropper({ image: SHOP_SAMPLE, aspect: 1 }) },
+      { id: "round", label: "Guía redonda", note: "El resultado sigue siendo rectangular.", render: () => miniCropper({ image: PORTRAIT_SAMPLE, aspect: 1, cropShape: "round" }) },
       { id: "wide", label: "Portada", render: () => miniCropper({ aspect: 16 / 9 }) },
     ],
   },

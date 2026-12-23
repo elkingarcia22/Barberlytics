@@ -379,9 +379,15 @@ export function DataListBlock<T>({
   // En pantalla chica las casillas no están siempre a la vista: «Seleccionar» las muestra y «Listo»
   // suelta lo marcado y las esconde, como en el teléfono (ola D de Vaho en móvil).
   const [compactSelecting, setCompactSelecting] = React.useState(false);
-  const showsCheckboxes = usesCheckbox && (!compact || compactSelecting || selected.size > 0);
+  // Abrir el «⋮» de una fila la deja marcada para que la acción caiga sobre ella, pero no es ponerse a
+  // marcar: si salieran las casillas, el menú se iría antes de abrirse.
+  const [menuRowId, setMenuRowId] = React.useState<string | null>(null);
+  const isMenuRowOnly = compact && !compactSelecting && menuRowId !== null && selected.size === 1 && selected.has(menuRowId);
+  const isMarking = selected.size > 0 && !isMenuRowOnly;
+  const showsCheckboxes = usesCheckbox && (!compact || compactSelecting || isMarking);
 
   const toggleRow = (id: string) => {
+    setMenuRowId(null);
     const next = new Set(selected);
     if (next.has(id)) next.delete(id);
     else next.add(id);
@@ -410,7 +416,7 @@ export function DataListBlock<T>({
   // descripción, suma el recuento con su «soltar», las acciones de lo marcado
   // (si van en el marco) y «Ver seleccionados». Se apartan las vistas y las
   // acciones propias de la lista, que no hablan de lo marcado.
-  const selecting = usesCheckbox && selected.size > 0;
+  const selecting = usesCheckbox && isMarking;
   const showsRecordActions = selecting && config.actions === "inline";
   // El mismo reparto que hace la barra: con un registro entran también las
   // individuales; con varios se caen y el recuento pasa a la etiqueta.
@@ -458,6 +464,7 @@ export function DataListBlock<T>({
      fila —el «⋮» o el clic derecho— la deja como la única marcada, igual que
      en un explorador de archivos: así la acción cae sobre esa fila. */
   const focusRow = (id: string) => (open: boolean) => {
+    if (open) setMenuRowId(id);
     if (open && !(selected.size === 1 && selected.has(id)))
       commitSelected(new Set([id]));
   };

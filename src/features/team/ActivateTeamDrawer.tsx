@@ -8,13 +8,13 @@ import { SegmentedControl } from "@/components/selection";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { Switch } from "@/components/ui/switch";
 import { Text } from "@/components/typography";
-import { useCompactViewport } from "@/lib/viewport";
 import { useAccess } from "@/features/access";
 import { useOpenKey } from "@/features/calendar/calendarFormat";
 import { managesRole, seesManagers } from "./teamAccess";
 import { useMembersQuery, useSetActivation } from "./queries";
 import { ListGroupSkeleton, MemberAvatar, RoleBadge } from "./teamShared";
-import { isBarberRole, memberName, type TeamMember } from "./types";
+import { TEAM_ROLE_KEYS, isBarberRole, memberName, type TeamMember } from "./types";
+import { useCompactViewport } from "@/lib/viewport";
 import { branchName } from "./teamUtils";
 import { FormDrawer } from "@/components/blocks";
 
@@ -90,13 +90,13 @@ function ActivatePanel({ open, onOpenChange, branchId }: ActivateTeamDrawerProps
             <ListItemGroup>
               {visible.map((member: TeamMember) => {
                 const others = member.branchIds.filter((id) => id !== branchId).map(branchName);
+                const where = others.length > 0 ? t("teamActivate.alsoIn", { branches: others.join(", ") }) : t("teamActivate.onlyHere");
                 return (
                   <ListItem
                     key={member.id}
                     leading={<MemberAvatar member={member} />}
                     title={memberName(member)}
-                    description={others.length > 0 ? t("teamActivate.alsoIn", { branches: others.join(", ") }) : t("teamActivate.onlyHere")}
-                    // En el teléfono el rol ya lo dice el filtro de arriba y aquí partía el nombre.
+                    description={compact ? `${t(TEAM_ROLE_KEYS[member.role])} · ${where}` : where}
                     meta={compact ? undefined : <RoleBadge role={member.role} />}
                     actions={<Switch aria-label={`${memberName(member)} · ${branchName(branchId)}`} checked={active.has(member.id)} disabled={!managesRole(access, member.role)} onCheckedChange={(checked) => toggle(member.id, checked)} />}
                   />

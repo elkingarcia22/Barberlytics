@@ -93,6 +93,7 @@ export function ServicesForm({ services, value, onChange, formatMoney }: Service
         open={Boolean(editing && draft)}
         onOpenChange={(open) => !open && setEditing(null)}
         size="lg"
+        compactCancelLabel={t("common.cancel")}
         title={editing ? t("teamMember.services.adjustTitle", { service: editing.name }) : ""}
         description={t("teamMember.services.adjustHint")}
         actions={
@@ -100,7 +101,7 @@ export function ServicesForm({ services, value, onChange, formatMoney }: Service
             <Button variant="ghost" onClick={() => editing && setDraft(EMPTY_OVERRIDE(editing.id, true))}>
               {t("teamMember.services.reset")}
             </Button>
-            <Button variant="outline" onClick={() => setEditing(null)}>
+            <Button variant="outline" data-sheet-cancel onClick={() => setEditing(null)}>
               {t("common.cancel")}
             </Button>
             <Button

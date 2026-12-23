@@ -36,6 +36,7 @@ export function EditShiftDrawer({ open, onOpenChange, row, day, onOpenAppointmen
     <DrawerShell
       open={open}
       onOpenChange={onOpenChange}
+      compactCancelLabel={t("common.cancel")}
       title={row ? t("hours.editor.title", { name: row.name.split(" ")[0] }) : t("teamHours.editTitle")}
       description={day ? capitalize(format(day.date, "EEEE, d 'de' MMMM", { locale: calendarLocale(locale) })) : undefined}
     >

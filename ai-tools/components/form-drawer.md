@@ -37,6 +37,7 @@ import { FormDrawer } from "@/components/blocks"
 | `formId` | `string` |  | El `id` de un `<form>` que ya está dentro. Sin él, el bloque pone el suyo. |
 | `disabled` | `boolean` | `false` | Falta algo: el principal se apaga. |
 | `pending` | `boolean` | `false` | Se está guardando: el pie no responde y la ventana no se cierra. |
+| `dirty` | `boolean` |  | Hay algo escrito. Bajo 1024 px, cerrar pregunta antes de perderlo. Sin esto lo nota solo: basta con escribir o elegir algo. |
 | `tone` | `"danger"` |  | Lo que hace no se puede deshacer, o quita algo: el principal va en rojo y Enter no envía. |
 
 ### Contenido y pruebas
@@ -60,6 +61,7 @@ Es otra pieza si:
 
 Trampas:
 
+- En el teléfono, deslizar o cancelar con algo escrito pregunta «¿Descartar los cambios?». Lo nota solo; pasa `dirty` si tu campo no es un `input`.
 - No cierra al enviar: ciérralo tú cuando el guardado salga bien.
 - Un botón de dentro sin `type="button"` no envía el formulario: solo el del pie, o Enter.
 

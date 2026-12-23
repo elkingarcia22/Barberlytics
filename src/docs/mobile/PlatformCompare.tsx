@@ -62,27 +62,30 @@ function useMeasuredHeight(box: React.RefObject<HTMLDivElement | null>, active: 
 
 type Side = "web" | "app";
 
-const SIDE_LABEL: Readonly<Record<Side, string>> = { web: "Web", app: "App" };
+/** Contra qué se compara la web: la app o, si la pieza no está allí, la misma web en pantalla chica. */
+export type OtherSide = "App" | "Responsive";
 
 interface PaneProps {
   side: Side;
+  label: string;
+  unit: "pt" | "px";
   aspect: PlatformAspect;
   first: boolean;
   stacked: boolean;
   onScale: (scale: number) => void;
 }
 
-function Pane({ side, aspect, first, stacked, onScale }: PaneProps) {
+function Pane({ side, label, unit, aspect, first, stacked, onScale }: PaneProps) {
   const box = React.useRef<HTMLDivElement>(null);
   const height = useMeasuredHeight(box, Boolean(aspect.measure), `${aspect.id}-${side}`);
   return (
     <section
-      aria-label={SIDE_LABEL[side]}
+      aria-label={label}
       className={cn("flex h-full min-w-0 flex-col bg-[radial-gradient(hsl(var(--border))_1px,transparent_1px)] [background-size:16px_16px]", first ? "bg-card/40" : "bg-muted/60")}
     >
       <span className={cn("m-4 mb-0 w-fit rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide", first ? "bg-primary/15 text-primary" : "bg-surface-subtle text-text-muted")}>
-        {SIDE_LABEL[side]}
-        {height !== null && height > 0 && <span className="ml-2 font-mono normal-case tracking-normal"><span className="sr-only">alto </span>{height} {side === "app" ? "pt" : "px"}</span>}
+        {label}
+        {height !== null && height > 0 && <span className="ml-2 font-mono normal-case tracking-normal"><span className="sr-only">alto </span>{height} {unit}</span>}
       </span>
       <div ref={box} onClickCapture={keepLabelInside} className={cn("flex flex-1 justify-center overflow-y-auto px-5 py-6 [align-items:safe_center]", stacked ? "max-h-[22rem]" : "max-h-[36rem]", side === "app" && MOBILE_LOOK_CLASS)}>
         {/* Un texto con «…» se queda como es: ensanchar la pieza para enseñarlo la dejaba diminuta. */}
@@ -95,7 +98,7 @@ function Pane({ side, aspect, first, stacked, onScale }: PaneProps) {
   );
 }
 
-export function PlatformCompare({ aspects }: { aspects: readonly PlatformAspect[] }) {
+export function PlatformCompare({ aspects, other = "App" }: { aspects: readonly PlatformAspect[]; other?: OtherSide }) {
   const { view } = usePlatformView();
   const sides: readonly [Side, Side] = view === "movil" ? ["app", "web"] : ["web", "app"];
   const [index, setIndex] = React.useState(0);
@@ -117,6 +120,7 @@ export function PlatformCompare({ aspects }: { aspects: readonly PlatformAspect[
     if (stacked || inUse.current || scale >= MIN_SIDE_SCALE) return;
     setTooWide((prev) => (prev.has(aspect.id) ? prev : new Set([...prev, aspect.id])));
   };
+  const paneOf = (side: Side) => ({ side, label: side === "web" ? "Web" : other, unit: side === "app" && other === "App" ? ("pt" as const) : ("px" as const), aspect, stacked });
   const markInUse = () => {
     inUse.current = true;
   };
@@ -151,10 +155,10 @@ export function PlatformCompare({ aspects }: { aspects: readonly PlatformAspect[
         onKeyDownCapture={markInUse}
         className={cn("grid overflow-hidden rounded-[1.75rem] border border-border/60", stacked ? "grid-cols-1" : "grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))]")}
       >
-        <Pane side={sides[0]} aspect={aspect} first stacked={stacked} onScale={onScale} />
+        <Pane {...paneOf(sides[0])} onScale={onScale} first />
         {/* La línea es una sombra: queda arriba o a la izquierda, según caigan los lados. */}
         <div className="min-w-0 shadow-[0_0_0_1px_hsl(var(--border)/0.6)]">
-          <Pane side={sides[1]} aspect={aspect} first={false} stacked={stacked} onScale={onScale} />
+          <Pane {...paneOf(sides[1])} onScale={onScale} first={false} />
         </div>
       </div>
     </div>

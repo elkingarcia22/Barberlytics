@@ -82,13 +82,13 @@ export function FilterPanel({ count, onClear, label = "Filtros", ariaLabel, clea
       <FilterPanelSurface.Provider value="sheet">
         <Sheet>
           <SheetTrigger asChild>{trigger}</SheetTrigger>
-          <SheetContent side="bottom" className="max-h-[85dvh] gap-0 rounded-t-2xl" data-testid={contentTestId ?? testId}>
+          <SheetContent side="bottom" className="gap-0" data-testid={contentTestId ?? testId}>
             <SheetHeader className="flex-row items-center justify-between gap-2">
               <SheetTitle>{label}</SheetTitle>
               <SheetDescription className="sr-only">{t("blocks.filtersApplyOnChange")}</SheetDescription>
               {clear}
             </SheetHeader>
-            <div className="space-y-4 overflow-y-auto px-4 pb-2">{children}</div>
+            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 pb-2">{children}</div>
             <SheetFooter>
               <SheetClose asChild>
                 <Button className="min-h-12 w-full">{t("blocks.done")}</Button>

@@ -405,11 +405,11 @@ export const SPECS_LOTE19: PieceSpecs = {
         app: "Pie con `border-t`, `px-4 pt-3` y botón de 48 a lo ancho. Con el teclado cerrado, sobre el área segura.",
       },
       tocar: {
-        web: "Clic en el botón del pie. Con el teclado abierto, en un teléfono, el pie queda tapado.",
+        web: "Clic en el botón del pie. Con el teclado abierto, en un teléfono, el pie de la hoja sube con él.",
         app: "El botón se toca sin cerrar el teclado. Tocar fuera de un campo lo baja.",
       },
       estados: {
-        web: "Un solo estado: fijo abajo del panel, haya teclado o no.",
+        web: "Fijo abajo del panel. Bajo 1024 px, encima del teclado cuando está abierto.",
         app: "Teclado cerrado, abierto y letra grande. Sigue al teclado cuadro a cuadro.",
       },
       disposicion: {
@@ -421,7 +421,7 @@ export const SPECS_LOTE19: PieceSpecs = {
         app: "El botón sigue al último campo en el orden del lector y no se esconde mientras se escribe.",
       },
       soloApp: {
-        web: "No existe en la web: no hay `visualViewport` ni `interactive-widget` que suban el pie.",
+        web: "No existe en la web: allí el pie lo sube la hoja, que mide `visualViewport`.",
         app: "`KeyboardStickyView` de react-native-keyboard-controller y `offset` para la barra de pestañas.",
       },
       soloWeb: {

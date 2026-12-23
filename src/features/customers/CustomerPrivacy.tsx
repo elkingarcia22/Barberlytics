@@ -232,9 +232,10 @@ function LogRequestDialog({ customer, onClose }: { customer: CustomerDetail; onC
       title={t("customers.privacy.logTitle", { name: customer.name })}
       description={t("customers.privacy.logHint")}
       size="md"
+      compactCancelLabel={t("common.cancel")}
       actions={
         <>
-          <Button variant="outline" onClick={onClose}>
+          <Button variant="outline" data-sheet-cancel onClick={onClose}>
             {t("common.cancel")}
           </Button>
           <Button onClick={submit} disabled={log.isPending} data-testid="privacy-log-submit">

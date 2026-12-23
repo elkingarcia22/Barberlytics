@@ -107,7 +107,7 @@ function TabHeader({ title, badge }: { title: string; badge?: string }) {
         items={[{ id: "alerts", label: "Avisos" }, { id: "news", label: "Novedades" }, { id: "help", label: "Ayuda" }]}
         onSelect={noop}
       />
-      <Avatar name="Laura Mejía" size="sm" />
+      <Avatar name="Julián Torres" size="sm" />
     </View>
   );
 }
@@ -146,8 +146,8 @@ export const SHEETS_SCENES = defineScenes({
   sheet: {
     tipos: {
       right: { label: "Una ficha", note: "Lo que en la web sale por la derecha, en el teléfono es una pantalla con «Atrás».", lead: "En el teléfono no hay lados: un detalle es una pantalla y lo demás sube desde abajo.", render: () => <PhoneScreen title="Santiago Pérez"><ClientFacts /></PhoneScreen> },
-      bottom: { label: "Una hoja corta", note: "Sube desde abajo y mide lo que mide su contenido.", render: () => <PhoneSheet title="Elegir barbero"><ListSection><ListItem title="Mateo" description="6 citas" accessory="check" selected onPress={noop} /><ListItem title="Camilo" description="4 citas" onPress={noop} /></ListSection></PhoneSheet> },
-      left: { label: "Filtros", note: "Los filtros también suben desde abajo, con su botón.", render: () => <PhoneSheet title="Filtros" submitLabel="Ver 24 clientes"><ListSection><ListItem title="Sede" meta="Centro" accessory="chevron" onPress={noop} /><ListItem title="Barbero" meta="Todos" accessory="chevron" onPress={noop} /></ListSection></PhoneSheet> },
+      bottom: { label: "Una hoja corta", note: "Sube desde abajo y mide lo que mide su contenido.", render: () => <PhoneSheet title="Elegir barbero"><ListSection><ListItem title="Mateo" description="6 citas" accessory="check" selected onPress={noop} /></ListSection></PhoneSheet> },
+      left: { label: "Filtros", note: "Los filtros también suben desde abajo, con su botón.", render: () => <PhoneSheet title="Filtros" submitLabel="Ver 24 clientes"><ListSection><ListItem title="Sede" meta="Centro" accessory="chevron" onPress={noop} /></ListSection></PhoneSheet> },
       top: { skip: "En el teléfono no hay lados: la hoja sube siempre desde abajo." },
     },
     casos: {
@@ -170,7 +170,7 @@ export const SHEETS_SCENES = defineScenes({
   "drawer-shell": {
     tipos: {
       right: { label: "Una ficha", note: "Un detalle es una pantalla con «Atrás».", lead: "En el teléfono no sale de un lado: un detalle es una pantalla y lo demás sube desde abajo.", render: () => <PhoneScreen title="Santiago Pérez"><ClientFacts /></PhoneScreen> },
-      bottom: { render: () => <PhoneSheet title="Elegir barbero"><ListSection><ListItem title="Mateo" description="6 citas" accessory="check" selected onPress={noop} /><ListItem title="Camilo" description="4 citas" onPress={noop} /></ListSection></PhoneSheet> },
+      bottom: { render: () => <PhoneSheet title="Elegir barbero"><ListSection><ListItem title="Mateo" description="6 citas" accessory="check" selected onPress={noop} /></ListSection></PhoneSheet> },
       left: { label: "Filtros", note: "Suben desde abajo, con su botón.", render: () => <PhoneSheet title="Filtros" submitLabel="Ver 24 clientes"><ListSection><ListItem title="Sede" meta="Centro" accessory="chevron" onPress={noop} /></ListSection></PhoneSheet> },
       full: { note: "Quién es, sus datos, el siguiente paso abajo y lo demás en el «⋯».", render: () => <PhoneScreen title="Santiago Pérez" action="Agendar otra" menu={CLIENT_MENU}><ClientHead name="Santiago Pérez" detail="Cliente desde marzo" /><ClientFacts /></PhoneScreen> },
     },
@@ -236,7 +236,7 @@ export const SHEETS_SCENES = defineScenes({
   "side-panel-shell": {
     tipos: {
       side: { skip: "En un teléfono no caben dos a la vez: la cita se abre en su pantalla." },
-      bottom: { label: "Su pantalla", note: "La cita se abre entera y «Atrás» devuelve a la agenda.", lead: "En un teléfono no caben la agenda y el panel: la cita es una pantalla.", render: () => <PhoneScreen title="Cita de Julián"><AppointmentFacts /></PhoneScreen> },
+      bottom: { label: "Su pantalla", note: "La cita se abre entera y «Atrás» devuelve a la agenda.", lead: "En un teléfono no caben la agenda y el panel: la cita es una pantalla.", render: () => <PhoneScreen title="Cita de Julián"><ListSection><ListItem title="Hora" meta="11:15" /></ListSection></PhoneScreen> },
     },
     casos: {
       basic: { label: "Con su siguiente paso", note: "Abajo, lo que toca hacer; lo demás, en el «⋯».", render: () => <PhoneScreen title="Cita de Julián" action="Cobrar $ 38.000" menu={[{ id: "move", label: "Reagendar" }, { id: "cancel", label: "Cancelar la cita", destructive: true }]}><ClientHead name="Julián Torres" detail="Llegó a las 11:10" /><AppointmentFacts /></PhoneScreen> },
@@ -305,7 +305,7 @@ export const SHEETS_SCENES = defineScenes({
           { mark: "El título, entero: nunca lo cortan los botones.", at: "Agenda de hoy" },
           { mark: "El estado o la sede, si hace falta.", at: "Chapinero" },
           { mark: "El «⋯»: avisos, novedades y ayuda, en una hoja.", at: "css:[aria-label=\"Más acciones\"]" },
-          { mark: "La cuenta: la persona, la sede y el rol.", at: "css:[aria-label=\"Laura Mejía\"]" },
+          { mark: "La cuenta: la persona, la sede y el rol.", at: "css:[aria-label=\"Julián Torres\"]" },
         ],
         render: () => <TabHeader title="Agenda de hoy" badge="Chapinero" />,
       },

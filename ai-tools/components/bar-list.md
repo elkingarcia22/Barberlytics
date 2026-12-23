@@ -42,9 +42,9 @@ Relacionados: bar-chart, composition-donut, distribution-bar, table-shell
 
 ```tsx
 const servicios = [
-  { id: "maintenance", label: "Corte de mantenimiento", value: 148, meta: "US$ 6.660" },
-  { id: "cut-beard", label: "Corte + barba", value: 68, meta: "US$ 4.420" },
-  { id: "kids", label: "Corte infantil", value: 17, meta: "US$ 544" },
+  { id: "maintenance", label: "Corte de mantenimiento", value: 148, meta: "$6.660.000" },
+  { id: "cut-beard", label: "Corte + barba", value: 68, meta: "$4.420.000" },
+  { id: "kids", label: "Corte infantil", value: 17, meta: "$544.000" },
 ];
 
 <BarList title="Servicios más vendidos" count={247} items={servicios} tone="positive" />
@@ -57,7 +57,7 @@ Con `sorted={false}` las filas se quedan como llegan: un desglose del ingreso se
 ```tsx
 <BarList
   title="Origen del ingreso"
-  count="US$ 15.642"
+  count="$15.642.000"
   items={ingreso}
   formatValue={money}
   sorted={false}

@@ -62,7 +62,7 @@ function ButtonDemo() {
             setTimeout(() => setBusy(false), 1500);
           }}
         >
-          Cobrar US$ 44
+          Cobrar $45.000
         </Button>
       </Group>
     </View>
@@ -74,7 +74,7 @@ function TextDemo() {
     <View className="gap-3">
       <Text variant="eyebrow">Falta cobrar</Text>
       <Text size="xl" weight="bold" tabular>
-        US$ 1.537,64
+        $3.840.000
       </Text>
       <Text>Corte y barba con Daniela, a las 10:30.</Text>
       <Text variant="lead">El cuerpo es de 17, como en iOS; crece con la letra del sistema.</Text>
@@ -150,7 +150,7 @@ function CardDemo() {
       <Card>
         <Text variant="eyebrow">Falta cobrar</Text>
         <Text size="xl" weight="bold" tabular>
-          US$ 310
+          $310.000
         </Text>
         <Separator />
         <Text variant="muted">7 cuentas abiertas de hoy</Text>
@@ -215,7 +215,7 @@ function AlertDemo() {
     <View className="gap-3">
       <Alert tone="info" title="La agenda de mañana está abierta">Los clientes ya pueden reservar en línea.</Alert>
       <Alert tone="warning" title="Caja sin cerrar" action={<Button size="sm" variant="outline">Cerrar caja</Button>}>
-        Quedan US$ 120 por cuadrar de ayer.
+        Quedan $120.000 por cuadrar de ayer.
       </Alert>
       <Alert tone="negative" title="No se pudo enviar el recordatorio">El número de Andrés no tiene WhatsApp.</Alert>
     </View>
@@ -461,8 +461,18 @@ function ModuleScreenDemo() {
   );
 }
 
-function ForbiddenDemo() {
-  return <ModuleScreen title="Nómina" forbidden="La nómina la ven el dueño y quien administra. Pídele acceso a tu dueño." />;
+/** La cabecera sola, sin pestañas: el título, qué es y qué se hace aquí. */
+function PageHeaderDemo() {
+  return (
+    <ModuleScreen
+      title="Corte y barba"
+      description="45 min · US$ 25. Lo hacen Daniela y Andrés."
+      actions={[
+        { id: "edit", label: "Editar", icon: "edit", scope: ["screen"], primary: true, onSelect: () => toast("Editar") },
+        { id: "export", label: "Exportar", icon: "download", scope: ["screen"], onSelect: () => toast("Exportar") },
+      ]}
+    />
+  );
 }
 
 function KeyboardFooterDemo() {
@@ -519,7 +529,7 @@ export const DEMOS: Readonly<Record<string, { title: string; Demo: () => React.R
   tabs: { title: "Tabs", Demo: ThemaTabsDemo },
   "dropdown-menu": { title: "Menú", Demo: MenuDemo },
   "module-shell": { title: "Clientes", Demo: ModuleScreenDemo, fullScreen: true },
-  "page-header": { title: "Nómina", Demo: ForbiddenDemo, fullScreen: true },
+  "page-header": { title: "Corte y barba", Demo: PageHeaderDemo, fullScreen: true },
   "keyboard-footer": { title: "Pie con teclado", Demo: KeyboardFooterDemo, fullScreen: true },
   "alert-dialog": { title: "Confirmar", Demo: ConfirmDemo },
   "screen-header": { title: "Clientes", Demo: ModuleScreenDemo, fullScreen: true },

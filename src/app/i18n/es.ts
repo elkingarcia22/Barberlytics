@@ -1836,7 +1836,7 @@ export const appEs = {
   "campaigns.who.chosen": "Elegido",
   "campaigns.who.more": "Se ven {shown} de {total}: busca o filtra para encontrar a los demás. La casilla de arriba los incluye a todos.",
   "campaigns.who.pickSomeone": "Elige al menos un cliente",
-  "campaigns.who.next": "Siguiente · {count} clientes",
+  "campaigns.who.next": "Siguiente ({count})",
   "campaigns.sendNobodyEligible": "Ninguno puede recibirla",
   "campaigns.build.followUp": "Seguimiento",
   "campaigns.build.barber": "Su barbero",

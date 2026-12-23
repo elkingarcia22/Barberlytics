@@ -1,5 +1,8 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
+import { Button } from "@/components/ui/button"
+import { useT } from "@/i18n"
+import { ChevronLeft } from "@/icons/glyphs/ChevronLeft"
 import { useCompactViewport } from "@/lib/viewport"
 import { LoadingRegion, SkeletonPanel } from "@/components/feedback/Skeletons"
 import {
@@ -12,6 +15,7 @@ import {
   SheetTrigger,
   useBodyScrollLock,
 } from "@/components/ui/sheet"
+import { useDiscardGuard } from "./useDiscardGuard"
 import { PANEL_FOOTER_SLOT_CLASS, PanelFooterSlotProvider, usePanelFooterSlot } from "./PanelFooter"
 
 export interface DrawerShellProps {
@@ -75,6 +79,19 @@ export interface DrawerShellProps {
    *  drawer, como el panel del Agente IA. */
   overlayClassName?: string
   /**
+   * Qué forma toma por debajo de 1024 px: `fit`, una hoja al alto de su contenido (por defecto); `full`, la hoja
+   * completa de un formulario; `page`, una pantalla con «Volver», para un detalle.
+   */
+  compactAs?: "fit" | "full" | "page"
+  /** En pantalla chica, el cierre es este texto («Cancelar») en vez de la X. Es de los formularios. */
+  compactCancelLabel?: string
+  /** El cierre no responde: se está guardando. */
+  closeDisabled?: boolean
+  /** Hay algo escrito sin guardar: en pantalla chica, deslizar, tocar fuera o cancelar pregunta antes de cerrar. */
+  confirmDiscard?: boolean
+  /** En pantalla chica, «Volver» de una página de dentro: sustituye al cierre mientras está abierta. */
+  compactBack?: () => void
+  /**
    * Estilo en línea del cajón y de su velo.
    *
    * Existe para el movimiento: un drawer que se corre para hacerle sitio a
@@ -122,22 +139,6 @@ const sideSizeClasses = {
   },
 }
 
-/**
- * En el teléfono, abrir la hoja no levanta el teclado: el foco va a la hoja (el lector lee su
- * título) y no al primer campo. Quien sí lo quiera, pasa su propio `onOpenAutoFocus`.
- */
-function focusSheetNotField(event: Event) {
-  event.preventDefault()
-  if (event.target instanceof HTMLElement) event.target.focus({ preventScroll: true })
-}
-
-/**
- * La hoja de la web chica: pegada abajo y a los lados, esquinas de arriba redondas, deja ver 4rem
- * de la pantalla de atrás y respeta la zona segura del iPhone.
- */
-const COMPACT_BOTTOM_SHEET_CLASS =
-  "inset-x-0 bottom-0 max-h-[calc(100dvh-4rem)] rounded-b-none rounded-t-2xl border-x-0 border-b-0 pb-[env(safe-area-inset-bottom)]"
-
 export function DrawerShell({
   open,
   onOpenChange,
@@ -160,15 +161,25 @@ export function DrawerShell({
   onOpenAutoFocus,
   modal = true,
   overlayClassName,
+  compactAs = "fit",
+  compactCancelLabel,
+  closeDisabled = false,
+  confirmDiscard = false,
+  compactBack,
   contentStyle,
   overlayStyle,
 }: DrawerShellProps) {
+  const t = useT()
   // Por debajo de 1024 px el cajón lateral sube desde abajo, pegado al borde, como la hoja de la
   // app (ola A). Lo hace solo: ninguna pantalla tiene que pedirlo.
   const compact = useCompactViewport()
   const effectiveSide = compact && (side === "right" || side === "left") ? "bottom" : side
   const sizeClass = sideSizeClasses[effectiveSide][size]
-  const compactSheetClass = compact && effectiveSide === "bottom" ? COMPACT_BOTTOM_SHEET_CLASS : undefined
+  // El cierre propio de la cabecera: «Cancelar» en un formulario, «Volver» en una página de dentro.
+  const ownClose = compact && Boolean(compactBack || compactCancelLabel)
+  const { guard, dialog } = useDiscardGuard(compact && confirmDiscard, onOpenChange)
+  // Con «Cancelar» al lado del título, la descripción va debajo y a todo el ancho: en una columna se partía en cuatro líneas.
+  const wideDescription = compact && Boolean(compactCancelLabel && !compactBack && !leading && description)
   const [footerSlot, setFooterSlot] = usePanelFooterSlot()
 
   // Un drawer no modal tapa la página igual que uno modal, pero Radix ya no le
@@ -176,29 +187,42 @@ export function DrawerShell({
   useBodyScrollLock(open === true && !modal)
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} modal={modal}>
+    <Sheet open={open} onOpenChange={compact ? guard : onOpenChange} modal={modal}>
       {trigger && <SheetTrigger asChild>{trigger}</SheetTrigger>}
       <SheetContent 
         side={effectiveSide} 
-        className={cn(sizeClass, compactSheetClass, className)}
-        showCloseButton={showCloseButton}
+        className={cn(sizeClass, compact && "gap-0", className)}
+        compactKind={compactAs === "page" ? "page" : "step"}
+        data-sheet-size={compact && compactAs === "full" ? "full" : undefined}
+        showCloseButton={showCloseButton && !ownClose}
         modal={modal}
-        style={contentStyle}
+        style={compact ? undefined : contentStyle}
         overlayClassName={overlayClassName}
         overlayStyle={overlayStyle}
         aria-describedby={undefined}
         onInteractOutside={onInteractOutside}
-        onOpenAutoFocus={compact && !onOpenAutoFocus ? focusSheetNotField : onOpenAutoFocus}
+        onOpenAutoFocus={onOpenAutoFocus}
       >
         {(title || description) && (
-          <SheetHeader className={cn("border-b bg-muted/30", (leading || headerActions) && "flex-row items-center gap-3")}>
+          <SheetHeader className={cn("border-b bg-muted/30", (leading || headerActions || ownClose) && "flex-row items-center gap-3", wideDescription && "flex-wrap gap-y-1")}>
+            {compact && compactBack && (
+              <Button type="button" variant="ghost" size="icon" className="-ml-2 shrink-0" onClick={compactBack} aria-label={t("common.back")}>
+                <ChevronLeft />
+              </Button>
+            )}
             {leading && <div className="shrink-0">{leading}</div>}
-            <div className={cn((leading || headerActions) && "min-w-0 flex-1 space-y-1.5")}>
+            <div className={cn((leading || headerActions || ownClose) && "min-w-0 flex-1 space-y-1.5")}>
               {title && <SheetTitle>{title}</SheetTitle>}
-              {description && <SheetDescription>{description}</SheetDescription>}
+              {description && !wideDescription && <SheetDescription>{description}</SheetDescription>}
             </div>
             {/* El cierre de la hoja va en la esquina: las acciones le dejan su sitio. */}
-            {headerActions && <div className={cn("flex shrink-0 items-center gap-1", showCloseButton && "mr-8")}>{headerActions}</div>}
+            {headerActions && <div className={cn("flex shrink-0 items-center gap-1", showCloseButton && !compact && "mr-8")}>{headerActions}</div>}
+            {compact && compactCancelLabel && !compactBack && (
+              <Button type="button" variant="ghost" className="-my-1 -mr-2 shrink-0 self-start text-base text-text-secondary" disabled={closeDisabled} onClick={() => guard(false)}>
+                {compactCancelLabel}
+              </Button>
+            )}
+            {wideDescription && <SheetDescription className="basis-full">{description}</SheetDescription>}
           </SheetHeader>
         )}
         
@@ -234,6 +258,7 @@ export function DrawerShell({
             {actions}
           </SheetFooter>
         ) : null}
+        {dialog}
       </SheetContent>
     </Sheet>
   )

@@ -1,11 +1,9 @@
 import * as React from "react";
-import { ClipboardList } from "@/icons/glyphs/ClipboardList";
-import { MessageSquare } from "@/icons/glyphs/MessageSquare";
 import { Sparkles } from "@/icons/glyphs/Sparkles";
 import { ThumbsDown } from "@/icons/glyphs/ThumbsDown";
 import { ThumbsUp } from "@/icons/glyphs/ThumbsUp";
-import { Users } from "@/icons/glyphs/Users";
 import { MagicCard } from "@/components/ui/magic-card";
+import { ThemaIcon } from "@/icons";
 import type { Tone } from "@/lib/tone";
 import { defineEntry, definePlayground } from "../types";
 import { magicCardVisual } from "./visuals/brandVisuals";
@@ -22,13 +20,13 @@ interface ToneOption {
 }
 
 const TONE_OPTIONS: ToneOption[] = [
-  { id: "pulse", tone: "brand", icon: <ClipboardList className="size-4" />, title: "Pulso", hint: "Cinco preguntas, cada semana." },
-  { id: "climate", tone: "positive", icon: <Users className="size-4" />, title: "Clima", hint: "La foto completa del equipo." },
-  { id: "feedback", tone: "warning", icon: <MessageSquare className="size-4" />, title: "Comentarios", hint: "Abierta, sin estructura." },
+  { id: "return", tone: "brand", icon: <ThemaIcon name="loyalClients" className="size-4" />, title: "Que vuelvan", hint: "Clientes que pasaron su ritmo." },
+  { id: "birthday", tone: "positive", icon: <ThemaIcon name="award" className="size-4" />, title: "Cumpleaños", hint: "Un detalle la semana de su día." },
+  { id: "review", tone: "warning", icon: <ThemaIcon name="star" className="size-4" />, title: "Reseña", hint: "Pedirla al día siguiente." },
 ];
 
 function ToneOptions() {
-  const [selected, setSelected] = React.useState("pulse");
+  const [selected, setSelected] = React.useState("return");
   return (
     <div className="grid w-full max-w-xl gap-3 sm:grid-cols-3">
       {TONE_OPTIONS.map((option) => (
@@ -46,6 +44,12 @@ function ToneOptions() {
       ))}
     </div>
   );
+}
+
+/** La del banco de pruebas: el control la pone elegida o no, y tocarla la cambia. */
+function PressableCard({ isSelected = false, ...props }: React.ComponentProps<typeof MagicCard>) {
+  const [selected, setSelected] = React.useState(isSelected);
+  return <MagicCard {...props} isSelected={selected} aria-pressed={selected} onClick={() => setSelected((value) => !value)} />;
 }
 
 function YesNoPair() {
@@ -71,7 +75,7 @@ function AiCard() {
       <span className="flex items-center gap-2 text-sm font-semibold">
         <Sparkles className="size-4" /> Generar con Clipper
       </span>
-      <span className="text-xs text-text-secondary">Redactamos las preguntas a partir de tu objetivo.</span>
+      <span className="text-xs text-text-secondary">Escribe la campaña a partir de tu objetivo.</span>
     </MagicCard>
   );
 }
@@ -81,7 +85,7 @@ export const magicCardEntry = defineEntry({
   name: "MagicCard",
   group: "ui",
   description:
-    "Tarjeta seleccionable con barrido de luz al pasar el cursor, leve elevación y un estado seleccionado que no mueve el contenido. Úsala cuando la persona elige una opción entre varias tarjetas (tipos de encuesta, formas de convocar) o en pares sí/no.",
+    "Tarjeta seleccionable con barrido de luz al pasar el cursor, leve elevación y un estado seleccionado que no mueve el contenido. Úsala cuando la persona elige una opción entre varias tarjetas (tipos de campaña, formas de avisar) o en pares sí/no.",
   importPath: 'import { MagicCard } from "@/components/ui/magic-card"',
   sourcePath: "src/components/ui/magic-card.tsx",
   status: "stable",
@@ -91,10 +95,11 @@ export const magicCardEntry = defineEntry({
       variant: { type: "select", options: VARIANTS, default: "primary" },
       tone: { type: "select", options: TONES, default: "ninguno" },
       isSelected: { type: "boolean", label: "Seleccionada", default: false },
-      title: { type: "text", label: "Título", default: "Encuesta de clima" },
+      title: { type: "text", label: "Título", default: "Cumpleaños" },
     },
     render: ({ variant, tone, isSelected, title }) => (
-      <MagicCard
+      <PressableCard
+        key={String(isSelected)}
         variant={variant as (typeof VARIANTS)[number]}
         tone={tone === "ninguno" ? undefined : (tone as Tone)}
         isSelected={isSelected}
@@ -102,8 +107,8 @@ export const magicCardEntry = defineEntry({
         contentClassName="flex-col gap-1"
       >
         <span className="text-sm font-semibold">{title}</span>
-        <span className="text-xs text-text-secondary">Pasa el cursor para ver el barrido.</span>
-      </MagicCard>
+        <span className="text-xs text-text-secondary">Un detalle la semana de su día.</span>
+      </PressableCard>
     ),
     code: ({ variant, tone, isSelected, title }) => {
       const attrs = [
@@ -115,7 +120,7 @@ export const magicCardEntry = defineEntry({
         .join(" ");
       return `<MagicCard ${attrs ? `${attrs} ` : ""}onClick={select} contentClassName="flex-col gap-1">
   <span className="text-sm font-semibold">${title}</span>
-  <span className="text-xs text-text-secondary">Pasa el cursor para ver el barrido.</span>
+  <span className="text-xs text-text-secondary">Un detalle la semana de su día.</span>
 </MagicCard>`;
     },
   }),
@@ -124,15 +129,15 @@ export const magicCardEntry = defineEntry({
       id: "toned-set",
       title: "Conjunto con tonos",
       description: "Cada tarjeta se selecciona en su propio color; el chip revela el tono al pasar el cursor.",
-      code: `const [selected, setSelected] = React.useState("pulse");
+      code: `const [selected, setSelected] = React.useState("return");
 
-<MagicCard tone="brand" isSelected={selected === "pulse"} onClick={() => setSelected("pulse")} contentClassName="flex-col items-start gap-2">
-  <span className="tone-reveal-chip flex size-8 items-center justify-center rounded-lg"><ClipboardList className="size-4" /></span>
-  <span className="text-sm font-semibold">Pulso</span>
-  <span className="text-xs text-text-secondary">Cinco preguntas, cada semana.</span>
+<MagicCard tone="brand" isSelected={selected === "return"} onClick={() => setSelected("return")} contentClassName="flex-col items-start gap-2">
+  <span className="tone-reveal-chip flex size-8 items-center justify-center rounded-lg"><ThemaIcon name="loyalClients" className="size-4" /></span>
+  <span className="text-sm font-semibold">Que vuelvan</span>
+  <span className="text-xs text-text-secondary">Clientes que pasaron su ritmo.</span>
 </MagicCard>
-<MagicCard tone="positive" isSelected={selected === "climate"} onClick={() => setSelected("climate")}>…</MagicCard>
-<MagicCard tone="warning" isSelected={selected === "feedback"} onClick={() => setSelected("feedback")}>…</MagicCard>`,
+<MagicCard tone="positive" isSelected={selected === "birthday"} onClick={() => setSelected("birthday")}>…</MagicCard>
+<MagicCard tone="warning" isSelected={selected === "review"} onClick={() => setSelected("review")}>…</MagicCard>`,
       render: () => <ToneOptions />,
     },
     {
@@ -155,7 +160,7 @@ export const magicCardEntry = defineEntry({
       description: "Malla de color y anillo degradado al seleccionar. Reservada a la superficie de IA del producto.",
       code: `<MagicCard variant="ai" isSelected={selected} onClick={toggle} contentClassName="flex-col gap-1.5">
   <span className="flex items-center gap-2 text-sm font-semibold"><Sparkles className="size-4" /> Generar con Clipper</span>
-  <span className="text-xs text-text-secondary">Redactamos las preguntas a partir de tu objetivo.</span>
+  <span className="text-xs text-text-secondary">Escribe la campaña a partir de tu objetivo.</span>
 </MagicCard>`,
       render: () => <AiCard />,
     },

@@ -1,5 +1,5 @@
 {
-  "sourceHash": "95fe9a60146a02a7",
+  "sourceHash": "cc5cea27141d5ea2",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -995,7 +995,7 @@
           "id": "basic",
           "title": "Acciones plegadas",
           "description": "El menú se cierra al elegir y llama al `onClick` de la fila. Una fila con `blockedReason` se desactiva y explica el motivo en su `title`.",
-          "code": "<RailOverflowMenu\n  items={[\n    { id: \"duplicate\", label: \"Duplicar\", icon: <Copy />, onClick: duplicate },\n    { id: \"share\", label: \"Compartir\", icon: <Share2 />, onClick: share },\n    { id: \"archive\", label: \"Archivar\", icon: <Archive />, onClick: archive, blockedReason: \"La encuesta sigue activa\" },\n    { id: \"delete\", label: \"Eliminar\", icon: <Trash2 />, onClick: remove, tone: \"danger\" },\n  ]}\n/>"
+          "code": "<RailOverflowMenu\n  items={[\n    { id: \"duplicate\", label: \"Duplicar\", icon: <Copy />, onClick: duplicate },\n    { id: \"share\", label: \"Compartir\", icon: <Share2 />, onClick: share },\n    { id: \"archive\", label: \"Archivar\", icon: <Archive />, onClick: archive, blockedReason: \"Tiene citas reservadas\" },\n    { id: \"delete\", label: \"Eliminar\", icon: <Trash2 />, onClick: remove, tone: \"danger\" },\n  ]}\n/>"
         },
         {
           "id": "sub-items",
@@ -4818,6 +4818,7 @@
           }
         ],
         "pitfalls": [
+          "Bajo 1024 px y en la app es una pantalla con «Volver» o «Atrás», no una hoja: un detalle se lee, no se despacha.",
           "Las pestañas en cero no salen: si todas lo están, se ve `empty`.",
           "`actions` sustituye a `destination`: no se pintan los dos."
         ]
@@ -5086,6 +5087,12 @@
           "description": "Se está guardando: el pie no responde y la ventana no se cierra."
         },
         {
+          "name": "dirty",
+          "type": "boolean",
+          "default": null,
+          "description": "Hay algo escrito. Bajo 1024 px, cerrar pregunta antes de perderlo. Sin esto lo nota solo: basta con escribir o elegir algo."
+        },
+        {
           "name": "cancelLabel",
           "type": "string",
           "default": "\"Cancelar\"",
@@ -5139,6 +5146,7 @@
           }
         ],
         "pitfalls": [
+          "En el teléfono, deslizar o cancelar con algo escrito pregunta «¿Descartar los cambios?». Lo nota solo; pasa `dirty` si tu campo no es un `input`.",
           "No cierra al enviar: ciérralo tú cuando el guardado salga bien.",
           "Un botón de dentro sin `type=\"button\"` no envía el formulario: solo el del pie, o Enter."
         ]
@@ -6396,13 +6404,13 @@
           "id": "ranking",
           "title": "Ranking con importe al lado",
           "description": "`meta` pone un segundo dato apagado junto al valor: las unidades mandan en la barra y el importe acompaña. El título lleva la cifra total en su badge.",
-          "code": "const servicios = [\n  { id: \"maintenance\", label: \"Corte de mantenimiento\", value: 148, meta: \"US$ 6.660\" },\n  { id: \"cut-beard\", label: \"Corte + barba\", value: 68, meta: \"US$ 4.420\" },\n  { id: \"kids\", label: \"Corte infantil\", value: 17, meta: \"US$ 544\" },\n];\n\n<BarList title=\"Servicios más vendidos\" count={247} items={servicios} tone=\"positive\" />"
+          "code": "const servicios = [\n  { id: \"maintenance\", label: \"Corte de mantenimiento\", value: 148, meta: \"$6.660.000\" },\n  { id: \"cut-beard\", label: \"Corte + barba\", value: 68, meta: \"$4.420.000\" },\n  { id: \"kids\", label: \"Corte infantil\", value: 17, meta: \"$544.000\" },\n];\n\n<BarList title=\"Servicios más vendidos\" count={247} items={servicios} tone=\"positive\" />"
         },
         {
           "id": "desglose",
           "title": "Desglose en el orden del negocio",
           "description": "Con `sorted={false}` las filas se quedan como llegan: un desglose del ingreso se lee en el orden contable —servicios, productos, impuestos—, no de mayor a menor. `formatValue` escribe la moneda.",
-          "code": "<BarList\n  title=\"Origen del ingreso\"\n  count=\"US$ 15.642\"\n  items={ingreso}\n  formatValue={money}\n  sorted={false}\n/>"
+          "code": "<BarList\n  title=\"Origen del ingreso\"\n  count=\"$15.642.000\"\n  items={ingreso}\n  formatValue={money}\n  sorted={false}\n/>"
         },
         {
           "id": "sin-tarjeta",
@@ -6928,7 +6936,7 @@
           "Úsalo para un reparto de dos a cinco partes; a partir de seis, la leyenda deja de caber al lado y el anillo deja de leerse.",
           "Da tono a las porciones que son estados (positivo, aviso, negativo) y déjalo vacío cuando solo son «otra parte».",
           "Pasa `center` cuando el total tiene otra unidad o nombre que la suma: 303 clientes sobre 369 citas.",
-          "Formatea el valor con la misma función que el resto del tablero. Así «US$ 14.641» se escribe igual en la tarjeta y en la leyenda."
+          "Formatea el valor con la misma función que el resto del tablero. Así «$14.641.000» se escribe igual en la tarjeta y en la leyenda."
         ],
         "dont": [
           "No lo uses para analizar una distribución con etiquetas sobre las porciones: para eso está `DonutChart`.",
@@ -7887,8 +7895,8 @@
       "choose": null,
       "guidelines": {
         "do": [
-          "Formatea el valor antes de pasarlo: «1.740», «5,1 h», «72 %». La tarjeta no formatea.",
-          "Elige `trend` por lo que significa el cambio, no por su signo: una rotación que sube es negativa.",
+          "Formatea el valor antes de pasarlo: «$5.470.000», «165», «63 %». La tarjeta no formatea.",
+          "Elige `trend` por lo que significa el cambio, no por su signo: más clientes que no vinieron es negativo.",
           "Mantén la misma altura en una fila pasando o no `sparklineData` a todas las tarjetas."
         ],
         "dont": [
@@ -7906,19 +7914,19 @@
           "id": "dashboard-row",
           "title": "Fila de indicadores",
           "description": "Tres o cuatro KpiCard en una cuadrícula abren casi todo dashboard. La tendencia colorea solo el delta.",
-          "code": "<div className=\"grid gap-4 md:grid-cols-3\">\n  <KpiCard title=\"Colaboradores activos\" value=\"1.740\" delta=\"+8,5 %\" trend=\"positive\" description=\"Frente a la semana anterior\" sparklineData={activosPorSemana} />\n  <KpiCard title=\"Horas por colaborador\" value=\"5,1 h\" delta=\"+0,3 h\" trend=\"positive\" description=\"Promedio semanal\" sparklineData={horasPorSemana} />\n  <KpiCard title=\"Rotación voluntaria\" value=\"4,8 %\" delta=\"+1,7 pp\" trend=\"negative\" description=\"Acumulado del trimestre\" sparklineData={rotacionPorSemana} />\n</div>"
+          "code": "<div className=\"grid gap-4 md:grid-cols-3\">\n  <KpiCard title=\"Ventas\" value=\"$5.470.000\" delta=\"+12 %\" trend=\"positive\" description=\"frente a la semana pasada\" sparklineData={ventasPorSemana} />\n  <KpiCard title=\"Citas\" value={165} delta=\"+8 %\" trend=\"positive\" sparklineData={citasPorSemana} />\n  <KpiCard title=\"No vino\" value={9} delta=\"+3\" trend=\"negative\" sparklineData={noVinoPorSemana} />\n</div>"
         },
         {
           "id": "plain",
           "title": "Sin sparkline",
           "description": "Cuando no hay serie histórica la tarjeta sigue funcionando: valor, delta y descripción bastan.",
-          "code": "<div className=\"grid gap-4 md:grid-cols-2\">\n  <KpiCard title=\"Objetivos activos\" value={214} description=\"En 5 equipos\" />\n  <KpiCard title=\"Cumplimiento\" value=\"72 %\" delta=\"±0 pp\" trend=\"neutral\" description=\"Sin cambios frente al mes anterior\" />\n</div>"
+          "code": "<div className=\"grid gap-4 md:grid-cols-2\">\n  <KpiCard title=\"Metas activas\" value={14} description=\"En 5 barberos\" />\n  <KpiCard title=\"Cumplimiento\" value=\"72 %\" delta=\"Sin cambio\" trend=\"neutral\" description=\"frente a noviembre\" />\n</div>"
         },
         {
           "id": "with-actions",
           "title": "Con acciones y footer",
           "description": "Las acciones van a la derecha del título; el footer, separado por una línea, sirve para la fecha de corte o un enlace al detalle.",
-          "code": "<KpiCard\n  className=\"max-w-xs\"\n  title=\"Cumplimiento de objetivos\"\n  value=\"72 %\"\n  delta=\"+1 pp\"\n  trend=\"positive\"\n  description=\"Objetivos cerrados sobre el total\"\n  sparklineData={cumplimientoPorSemana}\n  actions={<Button variant=\"ghost\" size=\"icon-xs\" aria-label=\"Más opciones\"><EllipsisVertical /></Button>}\n  footer=\"Corte al 30 de septiembre · ver detalle\"\n/>"
+          "code": "<KpiCard\n  className=\"max-w-xs\"\n  title=\"Clientes que vuelven\"\n  value=\"63 %\"\n  delta=\"+2 puntos\"\n  trend=\"positive\"\n  description=\"Este mes\"\n  sparklineData={vuelvenPorCorte}\n  actions={<Button variant=\"ghost\" size=\"icon-xs\" aria-label=\"Más opciones\"><EllipsisVertical /></Button>}\n  footer=\"Corte al 9 de diciembre\"\n/>"
         }
       ],
       "recipes": [],
@@ -8125,7 +8133,7 @@
           "name": "deltaTone",
           "type": "\"positive\" | \"negative\" | \"neutral\"",
           "default": null,
-          "description": "Fuerza el tono de la píldora cuando el signo miente: una rotación que sube es una mala noticia."
+          "description": "Fuerza el tono de la píldora cuando el signo miente: unas inasistencias que suben son una mala noticia."
         },
         {
           "name": "caption",
@@ -8200,7 +8208,7 @@
           "Formatea el valor antes de pasarlo: «72 %», «5,1 h», «1.740». La tarjeta solo formatea si le llega un número pelado.",
           "Elige el tono por lo que significa el dato hoy, no por lo que mide: la misma métrica pasa de positive a warning cuando baja.",
           "Da a cada escala su gráfico. Anillo para un reparto sobre el total, línea a sangre para una serie en el tiempo y medidor para un 0–100 por zonas.",
-          "Usa `deltaTone` en las métricas invertidas (rotación, incidencias, bajas) para que el verde no premie una mala noticia.",
+          "Usa `deltaTone` en las métricas invertidas (inasistencias, cancelaciones, gastos) para que el verde no premie una mala noticia.",
           "Mantén el mismo `chartPlacement` en toda una fila; mezclar `side` y `bottom` descuadra las alturas."
         ],
         "dont": [
@@ -8228,13 +8236,13 @@
           "id": "tonos",
           "title": "El tono dice qué pasa, no qué mide",
           "description": "Sin gráfico la tarjeta sigue en pie: acento, número, píldora y pie bastan. El tono tiñe el acento y el chip; el número se queda neutro siempre, que es lo que deja comparar cuatro tarjetas de un vistazo.",
-          "code": "<div className=\"grid gap-4 sm:grid-cols-2 lg:grid-cols-4\">\n  <MetricCard label=\"Horas de formación\" value=\"5,1 h\" delta={0.3} deltaLabel=\"+0,3 h\" caption=\"Promedio por colaborador\" tone=\"brand\" icon=\"graduation\" />\n  <MetricCard label=\"Cursos completados\" value={1284} delta={12.4} deltaLabel=\"+12,4 %\" caption=\"Acumulado del trimestre\" tone=\"positive\" icon=\"award\" />\n  <MetricCard label=\"Evaluaciones vencidas\" value={37} delta={6} deltaLabel=\"+6\" caption=\"Con más de 15 días de retraso\" tone=\"warning\" deltaTone=\"negative\" icon=\"warning\" />\n  <MetricCard label=\"Encuestas sin respuesta\" value={214} delta={-18} deltaLabel=\"-18\" caption=\"Frente al envío anterior\" tone=\"negative\" icon=\"survey\" />\n</div>"
+          "code": "<div className=\"grid gap-4 sm:grid-cols-2 lg:grid-cols-4\">\n  <MetricCard label=\"Horas de silla\" value=\"5,1 h\" delta={0.3} deltaLabel=\"+0,3 h\" caption=\"Promedio por barbero\" tone=\"brand\" icon=\"clock\" />\n  <MetricCard label=\"Citas atendidas\" value={1284} delta={12.4} deltaLabel=\"+12,4 %\" caption=\"Acumulado del trimestre\" tone=\"positive\" icon=\"award\" />\n  <MetricCard label=\"Evaluaciones vencidas\" value={37} delta={6} deltaLabel=\"+6\" caption=\"Con más de 15 días de retraso\" tone=\"warning\" deltaTone=\"negative\" icon=\"warning\" />\n  <MetricCard label=\"Mensajes sin respuesta\" value={214} delta={-18} deltaLabel=\"-18\" caption=\"Frente al envío anterior\" tone=\"negative\" icon=\"survey\" />\n</div>"
         },
         {
           "id": "metrica-invertida",
           "title": "Métricas invertidas y sin dato",
-          "description": "En una rotación que sube, el signo miente: `deltaTone` separa «hacia dónde se movió» de «si eso es bueno». Cuando todavía no hay nada que medir, la tarjeta baja a neutro con una raya en lugar del número. No lleva píldora ni gráfico: nunca un cero que se lee como un dato real.",
-          "code": "<div className=\"grid gap-4 sm:grid-cols-2\">\n  <MetricCard label=\"Rotación voluntaria\" value=\"4,8 %\" delta={1.7} deltaLabel=\"+1,7 pp\" deltaTone=\"negative\" caption=\"Acumulado del trimestre\" tone=\"negative\" icon=\"users\" />\n  <MetricCard label=\"Satisfacción del ciclo\" value={<span className=\"text-text-muted\">—</span>} caption=\"Sin ciclos cerrados todavía\" tone=\"neutral\" icon=\"survey\" />\n</div>"
+          "description": "En unas inasistencias que suben, el signo miente: `deltaTone` separa «hacia dónde se movió» de «si eso es bueno». Cuando todavía no hay nada que medir, la tarjeta baja a neutro con una raya en lugar del número. No lleva píldora ni gráfico: nunca un cero que se lee como un dato real.",
+          "code": "<div className=\"grid gap-4 sm:grid-cols-2\">\n  <MetricCard label=\"Inasistencias\" value=\"4,8 %\" delta={1.7} deltaLabel=\"+1,7 pp\" deltaTone=\"negative\" caption=\"Acumulado del trimestre\" tone=\"negative\" icon=\"users\" />\n  <MetricCard label=\"Satisfacción del ciclo\" value={<span className=\"text-text-muted\">—</span>} caption=\"Sin ciclos cerrados todavía\" tone=\"neutral\" icon=\"survey\" />\n</div>"
         },
         {
           "id": "delta-pill",
@@ -12587,6 +12595,7 @@
           }
         ],
         "pitfalls": [
+          "Bajo 1024 px, los temas y sus casos ocupan la pantalla. Un solo «Volver» sube un nivel: del caso al tema y de ahí a la página.",
           "No filtra la lista de abajo: los casos se atienden dentro de su panel."
         ]
       },
@@ -16030,7 +16039,7 @@
           "id": "app-screen",
           "title": "Pantalla tipo app con los tres slots",
           "description": "`scrollContent={false}`: la pantalla gestiona su scroll. ShellHeaderSlot pone el nombre y el estado junto al header; ShellRailSlot deja la barra flotante fuera del scroller, así no se va con la tabla.",
-          "code": "<AdminShell scrollContent={false} onNavigateHome={goHome}>\n  <ShellHeaderSlot>\n    <span className=\"text-sm font-semibold\">Ciclo de desempeño 2026</span>\n    <Badge variant=\"secondary\">Borrador</Badge>\n  </ShellHeaderSlot>\n\n  <div className=\"flex h-full flex-col\">{/* contenido con su propio overflow-y-auto */}</div>\n\n  <ShellRailSlot>\n    <ActionRailShell persistent={<ScreenActions />} />\n  </ShellRailSlot>\n</AdminShell>"
+          "code": "<AdminShell scrollContent={false} onNavigateHome={goHome}>\n  <ShellHeaderSlot>\n    <span className=\"text-sm font-semibold\">Agenda de diciembre 2026</span>\n    <Badge variant=\"secondary\">Borrador</Badge>\n  </ShellHeaderSlot>\n\n  <div className=\"flex h-full flex-col\">{/* contenido con su propio overflow-y-auto */}</div>\n\n  <ShellRailSlot>\n    <ActionRailShell persistent={<ScreenActions />} />\n  </ShellRailSlot>\n</AdminShell>"
         },
         {
           "id": "side-panel",
@@ -16443,9 +16452,9 @@
       "examples": [
         {
           "id": "default",
-          "title": "Menú y cambio de empresa",
-          "description": "Abre el menú y pasa por «Cambiar de empresa»: el submenú sale al lado y marca la activa con un check. Muestra el plan y las personas de cada una. Elegir otra dispara `onSelectCompany` y cierra todo.",
-          "code": "const [activeId, setActiveId] = React.useState(COMPANIES[0].id);\nconst activeCompany = COMPANIES.find((c) => c.id === activeId) ?? COMPANIES[0];\n\n<CompanyMenu\n  companies={COMPANIES}\n  activeCompany={activeCompany}\n  onSelectCompany={setActiveId}\n  links={COMPANY_MENU_LINKS}\n/>"
+          "title": "Menú y cambio de sucursal",
+          "description": "Abre el menú y pasa por «Cambiar de sucursal»: el submenú sale al lado y marca la activa con un check. Muestra la dirección y las sillas de cada una. Elegir otra dispara `onSelectCompany` y cierra todo.",
+          "code": "const [activeId, setActiveId] = React.useState(BRANCHES[0].id);\nconst activeBranch = BRANCHES.find((b) => b.id === activeId) ?? BRANCHES[0];\n\n<CompanyMenu\n  companies={BRANCHES}\n  activeCompany={activeBranch}\n  onSelectCompany={setActiveId}\n  links={[]}\n  showUsage={false}\n  labels={{ entity: \"Sucursal\", change: \"Cambiar de sucursal\", list: \"Tus sucursales\" }}\n/>"
         },
         {
           "id": "branches",
@@ -16990,7 +16999,7 @@
           "id": "list",
           "title": "Una lista",
           "description": "`divided` pone el separador y el relleno de cada fila. Para filas que se tocan está ListItem.",
-          "code": "<PanelBox as=\"ul\" divided>\n  <li><PanelBoxHead title=\"Corte clásico\" description=\"29 nov · Mateo\" action=\"US$ 68\" /></li>\n</PanelBox>"
+          "code": "<PanelBox as=\"ul\" divided>\n  <li><PanelBoxHead title=\"Corte clásico\" description=\"29 nov · Mateo\" action=\"$ 45.000\" /></li>\n</PanelBox>"
         },
         {
           "id": "switch",
@@ -17073,7 +17082,7 @@
           "id": "basic",
           "title": "Cabecera, preguntas y campos",
           "description": null,
-          "code": "<PanelCard>\n  <PanelCardHead eyebrow=\"Nueva cita\" title=\"Mié 25 nov · 1:00 p. m.\" lead=\"Con Valeria Marín · 45 min\" />\n  <PanelQuestion title=\"¿Quién viene?\"><PanelField … /></PanelQuestion>\n</PanelCard>"
+          "code": "<PanelCard>\n  <PanelCardHead eyebrow=\"Nueva cita\" title=\"Mié 25 nov · 1:00 p. m.\" lead=\"Con Mateo Ruiz · 45 min\" />\n  <PanelQuestion title=\"¿Quién viene?\"><PanelField … /></PanelQuestion>\n</PanelCard>"
         }
       ],
       "recipes": [],
@@ -18262,19 +18271,19 @@
           "id": "cards",
           "title": "Sección de tarjetas",
           "description": "El caso típico: título, acción a la derecha y tres tarjetas por vista en escritorio.",
-          "code": "<ThemaCarousel\n  title=\"Cursos recomendados\"\n  description=\"Seleccionados según tu rol.\"\n  actions={<Button size=\"sm\" variant=\"outline\"><Plus /> Añadir</Button>}\n  itemClassName=\"md:basis-1/2 lg:basis-1/3\"\n>\n  {courses.map((item) => (\n    <PreviewCard key={item.id} item={item} />\n  ))}\n</ThemaCarousel>"
+          "code": "<ThemaCarousel\n  title=\"Trabajos recientes\"\n  description=\"Lo último de Mateo\"\n  actions={<Button size=\"sm\" variant=\"outline\">Ver todos</Button>}\n  itemClassName=\"md:basis-1/2 lg:basis-1/3\"\n>\n  {works.map((item) => (\n    <PreviewCard key={item.id} item={item} />\n  ))}\n</ThemaCarousel>"
         },
         {
           "id": "hero",
           "title": "Banner a pantalla completa con puntos",
           "description": "Un slide por vista, `loop` y puntos en lugar de flechas: el patrón de banner de portada.",
-          "code": "// Placeholder SVG inline; en producción `src` es la URL real\nconst placeholder = (label: string) =>\n  \"data:image/svg+xml;charset=utf-8,\" +\n  encodeURIComponent(`<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"640\" height=\"360\">\n    <rect width=\"640\" height=\"360\" fill=\"#2563eb\"/>\n    <text x=\"320\" y=\"180\" fill=\"#fff\" font-size=\"40\" text-anchor=\"middle\">${label}</text>\n  </svg>`);\n\n<ThemaCarousel loop showControls={false} showDots ariaLabel=\"Novedades\">\n  {[\"Onboarding\", \"Liderazgo\", \"Bienestar\"].map((label) => (\n    <img key={label} src={placeholder(label)} alt={label} className=\"aspect-[21/9] w-full rounded-lg object-cover\" />\n  ))}\n</ThemaCarousel>"
+          "code": "<ThemaCarousel loop showControls={false} showDots ariaLabel=\"Novedades\">\n  {news.map((item) => (\n    <div key={item.id}>\n      <img src={item.src} alt=\"\" className=\"aspect-[21/9] w-full rounded-lg object-cover\" />\n      <p className=\"mt-2 text-sm font-semibold\">{item.title}</p>\n      <p className=\"text-sm text-text-secondary\">{item.detail}</p>\n    </div>\n  ))}\n</ThemaCarousel>"
         },
         {
           "id": "vertical",
           "title": "Vertical",
           "description": "En vertical el contenedor necesita una altura fija vía `contentClassName`; cada ítem toma su fracción con `basis-*`.",
-          "code": "<ThemaCarousel orientation=\"vertical\" contentClassName=\"h-[260px]\" itemClassName=\"basis-1/2\">\n  {slides.map((slide) => (\n    <img key={slide} src={placeholder(slide)} alt={slide} className=\"h-full w-full rounded-lg object-cover\" />\n  ))}\n</ThemaCarousel>"
+          "code": "<ThemaCarousel orientation=\"vertical\" contentClassName=\"h-[260px]\" itemClassName=\"basis-1/2\">\n  {works.map((work) => (\n    <img key={work.id} src={work.src} alt={work.title} className=\"h-full w-full rounded-lg object-cover\" />\n  ))}\n</ThemaCarousel>"
         }
       ],
       "recipes": [],
@@ -18489,6 +18498,7 @@
           }
         ],
         "pitfalls": [
+          "Bajo 1024 px ocupa la pantalla, con el campo arriba y los resultados sobre el teclado.",
           "Filtra en el navegador: con más de unos cientos de registros, filtra en el servidor y pasa el resultado.",
           "Con `engine`, `objects` y `navigate` no se usan: todo lo que se encuentra lo da el motor."
         ]
@@ -18937,7 +18947,9 @@
             "use": "progress"
           }
         ],
-        "pitfalls": []
+        "pitfalls": [
+          "Bajo 1024 px, en horizontal, se resume en «Paso 2 de 4» y una barra. Ahí `onStepClick` no aplica: pon «Volver» en la cabecera o en el pie."
+        ]
       },
       "guidelines": {
         "do": [
@@ -18947,7 +18959,7 @@
         ],
         "dont": [
           "No marques `error` en un paso pendiente; solo en uno que ya se intentó completar.",
-          "No ocultes el stepper en móvil sin dejar un indicador «Paso 2 de 4»."
+          "No lo ocultes en el teléfono: ya se resume solo."
         ]
       },
       "related": [
@@ -19146,14 +19158,14 @@
         {
           "id": "basic",
           "title": "Cinco destinos con badges",
-          "description": "Un contador en Tareas y un punto en Avisos. La pantalla cambia con la pestaña activa.",
-          "code": "const [active, setActive] = React.useState(\"home\");\n\n<ThemaMobileTabBar\n  items={[\n    { id: \"home\", label: \"Inicio\", icon: \"home\" },\n    { id: \"learning\", label: \"Aprender\", icon: \"graduation\" },\n    { id: \"tasks\", label: \"Tareas\", icon: \"layers\", badge: { count: 3 } },\n    { id: \"alerts\", label: \"Avisos\", icon: \"notification\", badge: { dot: true } },\n    { id: \"profile\", label: \"Perfil\", icon: \"users\" },\n  ]}\n  activeItemId={active}\n  onItemSelect={setActive}\n/>"
+          "description": "Un contador en Clientes y un punto en Avisos. La pantalla cambia con la pestaña activa.",
+          "code": "const [active, setActive] = React.useState(\"home\");\n\n<ThemaMobileTabBar\n  items={[\n    { id: \"home\", label: \"Inicio\", icon: \"home\" },\n    { id: \"agenda\", label: \"Agenda\", icon: \"calendar\" },\n    { id: \"clients\", label: \"Clientes\", icon: \"users\", badge: { count: 3 } },\n    { id: \"alerts\", label: \"Avisos\", icon: \"notification\", badge: { dot: true } },\n    { id: \"till\", label: \"Caja\", icon: \"cashRegister\" },\n  ]}\n  activeItemId={active}\n  onItemSelect={setActive}\n/>"
         },
         {
           "id": "three",
           "title": "Tres destinos",
           "description": "Con menos ítems cada uno ocupa más ancho; el componente reparte el espacio con `flex-1`.",
-          "code": "<ThemaMobileTabBar\n  items={[\n    { id: \"home\", label: \"Inicio\", icon: \"home\" },\n    { id: \"learning\", label: \"Aprender\", icon: \"graduation\" },\n    { id: \"profile\", label: \"Perfil\", icon: \"users\" },\n  ]}\n  activeItemId={active}\n  onItemSelect={setActive}\n/>"
+          "code": "<ThemaMobileTabBar\n  items={[\n    { id: \"home\", label: \"Inicio\", icon: \"home\" },\n    { id: \"agenda\", label: \"Agenda\", icon: \"calendar\" },\n    { id: \"till\", label: \"Caja\", icon: \"cashRegister\" },\n  ]}\n  activeItemId={active}\n  onItemSelect={setActive}\n/>"
         }
       ],
       "recipes": [],
@@ -19321,7 +19333,9 @@
             "use": "stepper"
           }
         ],
-        "pitfalls": []
+        "pitfalls": [
+          "Bajo 1024 px, cada pestaña mide lo suyo y la tira se desliza; la elegida queda a la vista. Con `fitContent` conserva su ancho."
+        ]
       },
       "guidelines": {
         "do": [
@@ -19469,6 +19483,7 @@
           }
         ],
         "pitfalls": [
+          "En el teléfono, los dos botones van iguales y en una línea. Se apilan si un texto no cabe: deja el verbo y quita el resto.",
           "En modo controlado no se cierra solo: pon `open` en false cuando la operación termine."
         ]
       },
@@ -19502,7 +19517,7 @@
           "id": "three-buttons",
           "title": "Tres botones",
           "description": "El tercer botón va entre cancelar y confirmar; aquí una salida destructiva junto a un «Guardar y salir» primario.",
-          "code": "<ConfirmDialog\n  open={open}\n  onOpenChange={setOpen}\n  trigger={<Button variant=\"outline\">Salir del editor</Button>}\n  variant=\"warning\"\n  title=\"Tienes cambios sin guardar\"\n  cancelLabel=\"Seguir editando\"\n  secondaryLabel=\"Salir sin guardar\"\n  secondaryVariant=\"destructive\"\n  onSecondary={() => { discard(); setOpen(false); }}\n  confirmLabel=\"Guardar y salir\"\n  onConfirm={() => { save(); setOpen(false); }}\n/>"
+          "code": "<ConfirmDialog\n  open={open}\n  onOpenChange={setOpen}\n  trigger={<Button variant=\"outline\">Salir del editor</Button>}\n  variant=\"warning\"\n  title=\"Tienes cambios sin guardar\"\n  cancelLabel=\"Seguir aquí\"\n  secondaryLabel=\"Salir sin guardar\"\n  secondaryVariant=\"destructive\"\n  onSecondary={() => { discard(); setOpen(false); }}\n  confirmLabel=\"Guardar y salir\"\n  onConfirm={() => { save(); setOpen(false); }}\n/>"
         }
       ],
       "recipes": [
@@ -19773,6 +19788,36 @@
           "type": "(e: Event) => void",
           "default": null,
           "description": "Dónde cae el foco al abrir. Cancélalo si lo primero es un buscador: en un celular sube el teclado y tapa la lista."
+        },
+        {
+          "name": "compactAs",
+          "type": "\"fit\" | \"full\" | \"page\"",
+          "default": "\"fit\"",
+          "description": "Qué es bajo 1024 px. `fit`: hoja al alto de su contenido. `full`: hoja completa, para un formulario. `page`: pantalla con «Volver», para un detalle."
+        },
+        {
+          "name": "compactCancelLabel",
+          "type": "string",
+          "default": null,
+          "description": "Bajo 1024 px, el cierre es este texto («Cancelar») en vez de la X. Es de los formularios. El «Cancelar» del pie lleva `data-sheet-cancel` para que no salga dos veces."
+        },
+        {
+          "name": "closeDisabled",
+          "type": "boolean",
+          "default": "false",
+          "description": "Bajo 1024 px, «Cancelar» no responde: se está guardando."
+        },
+        {
+          "name": "confirmDiscard",
+          "type": "boolean",
+          "default": "false",
+          "description": "Hay algo escrito: bajo 1024 px, deslizar, tocar fuera o cancelar pregunta antes de cerrar."
+        },
+        {
+          "name": "compactBack",
+          "type": "() => void",
+          "default": null,
+          "description": "Bajo 1024 px, «Volver» de una página de dentro. Mientras está, reemplaza al cierre."
         }
       ],
       "choose": {
@@ -19802,12 +19847,18 @@
           }
         ],
         "pitfalls": [
+          "Bajo 1024 px es una hoja. Di con `compactAs` qué es: `full` si se llena, `page` si solo se mira.",
+          "Bajo 1024 px, otro cajón abierto desde este lo reemplaza y trae «Volver». La alerta y el menú sí salen encima: duran un toque.",
           "Al abrir, el foco va a lo primero enfocable: si es un buscador, en el celular sube el teclado. Se cambia con `onOpenAutoFocus`.",
           "Dentro de un marco (la reserva, un widget) se abre en la ventana si no lo envuelves en `PortalContainerProvider`."
         ]
       },
       "guidelines": {
         "do": [
+          "En el teléfono, un solo botón principal en una línea. Si el texto no cabe, acórtalo.",
+          "En el teléfono, un aviso va en el cuerpo, no entre los botones del pie.",
+          "En una lista dentro de la hoja, el nombre se lleva el ancho. La cifra baja a la segunda línea; editar y borrar van en el «⋮».",
+          "Al formulario ponle `compactCancelLabel` y `confirmDiscard`: «Cancelar» queda arriba a la derecha y no se pierde lo escrito.",
           "Compón el cuerpo con `DrawerSection` para que todos los paneles se lean igual.",
           "Las acciones van en el pie, en una fila alineada a la derecha. Primero el «⋮» con lo demás, luego las secundarias como `outline` y la primaria al final.",
           "El cierre es un botón secundario (`secondary`, `icon-sm`) y lo pone el drawer: no lo cambies.",
@@ -19944,6 +19995,24 @@
           "type": "\"body\" | \"content\"",
           "default": "\"body\"",
           "description": "Solo en `full`: se desplaza todo el cuerpo, o el cuerpo queda fijo y el contenido reparte su propio scroll."
+        },
+        {
+          "name": "compactCancelLabel",
+          "type": "string",
+          "default": null,
+          "description": "Bajo 1024 px, el cierre es este texto («Cancelar») en vez de la X. Es de los formularios. El «Cancelar» del pie lleva `data-sheet-cancel` para que no salga dos veces."
+        },
+        {
+          "name": "closeDisabled",
+          "type": "boolean",
+          "default": "false",
+          "description": "Bajo 1024 px, «Cancelar» no responde: se está guardando."
+        },
+        {
+          "name": "confirmDiscard",
+          "type": "boolean",
+          "default": "false",
+          "description": "Hay algo escrito: bajo 1024 px, deslizar, tocar fuera o cancelar pregunta antes de cerrar."
         }
       ],
       "choose": {
@@ -19968,7 +20037,9 @@
             "use": "popover"
           }
         ],
-        "pitfalls": []
+        "pitfalls": [
+          "Bajo 1024 px es una hoja al alto de su contenido, pegada abajo. Se cierra deslizando la cabecera."
+        ]
       },
       "guidelines": {
         "do": [
@@ -20205,6 +20276,36 @@
           "type": "boolean",
           "default": "false",
           "description": "Mientras llega el contenido: la cabecera se queda y el cuerpo es el skeleton del panel."
+        },
+        {
+          "name": "compactAs",
+          "type": "\"fit\" | \"full\" | \"page\"",
+          "default": "\"fit\"",
+          "description": "Qué es bajo 1024 px. `fit`: hoja al alto de su contenido. `full`: hoja completa, para un formulario. `page`: pantalla con «Volver», para un detalle."
+        },
+        {
+          "name": "compactCancelLabel",
+          "type": "string",
+          "default": null,
+          "description": "Bajo 1024 px, el cierre es este texto («Cancelar») en vez de la X. Es de los formularios. El «Cancelar» del pie lleva `data-sheet-cancel` para que no salga dos veces."
+        },
+        {
+          "name": "closeDisabled",
+          "type": "boolean",
+          "default": "false",
+          "description": "Bajo 1024 px, «Cancelar» no responde: se está guardando."
+        },
+        {
+          "name": "confirmDiscard",
+          "type": "boolean",
+          "default": "false",
+          "description": "Hay algo escrito: bajo 1024 px, deslizar, tocar fuera o cancelar pregunta antes de cerrar."
+        },
+        {
+          "name": "compactBack",
+          "type": "() => void",
+          "default": null,
+          "description": "Bajo 1024 px, «Volver» de una página de dentro. Mientras está, reemplaza al cierre."
         }
       ],
       "choose": {
@@ -20222,7 +20323,7 @@
           }
         ],
         "pitfalls": [
-          "Por debajo de 1024 px, o sin el shell alrededor, se vuelve una hoja que sube desde abajo: pruébalo también así."
+          "Por debajo de 1024 px, o sin el shell alrededor, se vuelve una hoja que tapa la página. Si es un detalle, usa `compactAs=\"page\"`: ocupa la pantalla, con «Volver»."
         ]
       },
       "guidelines": {
@@ -20792,7 +20893,7 @@
           "id": "basic",
           "title": "El día por barbero",
           "description": "Cada recurso trae sus franjas de trabajo; fuera de ellas la columna se oscurece y se raya. Tomás no tiene horario y su columna lo dice. Las citas cuentan el cliente, el servicio y el siguiente paso; el bloqueo del almuerzo va tachado y no se toca.",
-          "code": "<ResourceDayGrid\n  date={hoy}\n  resources={[\n    { id: \"andres\", name: \"Andrés Beltrán\", workingHours: [{ start: \"09:00\", end: \"19:00\" }] },\n    { id: \"tomas\", name: \"Tomás Peña\", workingHours: [] },\n  ]}\n  events={[\n    { id: \"e1\", resourceId: \"andres\", start, end, title: \"Marcela Gómez\", subtitle: \"Corte clásico · US$ 35\", badge: { label: \"VIP\", tone: \"warning\" }, action: { label: \"Ingresar\", onClick } },\n    { id: \"b1\", resourceId: \"andres\", start, end, title: \"Almuerzo\", kind: \"block\", locked: true },\n  ]}\n  startHour={8}\n  endHour={20}\n/>"
+          "code": "<ResourceDayGrid\n  date={hoy}\n  resources={[\n    { id: \"andres\", name: \"Andrés Beltrán\", workingHours: [{ start: \"09:00\", end: \"19:00\" }] },\n    { id: \"tomas\", name: \"Tomás Peña\", workingHours: [] },\n  ]}\n  events={[\n    { id: \"e1\", resourceId: \"andres\", start, end, title: \"Marcela Gómez\", subtitle: \"Corte clásico · $35.000\", badge: { label: \"VIP\", tone: \"warning\" }, action: { label: \"Ingresar\", onClick } },\n    { id: \"b1\", resourceId: \"andres\", start, end, title: \"Almuerzo\", kind: \"block\", locked: true },\n  ]}\n  startHour={8}\n  endHour={20}\n/>"
         },
         {
           "id": "week",
@@ -20822,7 +20923,7 @@
           "id": "segments",
           "title": "Una cita con varios servicios",
           "description": "No es lo mismo que un grupo. Una sola cita con varios servicios ocupa un solo hueco: con `segments` ({ id, label, minutes, color }[]) una línea punteada marca por dentro dónde empieza cada servicio, a la altura de su minuto, y cada tramo lleva su nombre; `meta` pone el total en la fila de abajo (cede si ya van estado y acción). Cada tramo lleva el círculo del color de su servicio y el nombre del cliente ninguno. Un grupo, en cambio, son citas aparte enlazadas: cada una en su hueco, con su icono de enlace «1/2».",
-          "code": "<ResourceDayGrid\n  date={hoy}\n  resources={barberos}\n  events={[\n    {\n      id: \"s1\", resourceId: \"andres\", start, end, title: \"Mariana Rodríguez\",\n      segments: [\n        { id: \"corte\", label: \"Corte clásico · 30 min\", minutes: 30, color: 1 },\n        { id: \"barba\", label: \"Arreglo de barba · 30 min\", minutes: 30, color: 2 },\n      ],\n      meta: \"US$ 65\",\n    },\n    { id: \"s2\", resourceId: \"nicolas\", start, end, title: \"Laura Rincón\", group: { id: \"laura\", index: 1, size: 2, color: 3 } },\n    { id: \"s3\", resourceId: \"nicolas\", start, end, title: \"Laura Rincón\", group: { id: \"laura\", index: 2, size: 2, color: 3 } },\n  ]}\n/>"
+          "code": "<ResourceDayGrid\n  date={hoy}\n  resources={barberos}\n  events={[\n    {\n      id: \"s1\", resourceId: \"andres\", start, end, title: \"Mariana Rodríguez\",\n      segments: [\n        { id: \"corte\", label: \"Corte clásico · 30 min\", minutes: 30, color: 1 },\n        { id: \"barba\", label: \"Arreglo de barba · 30 min\", minutes: 30, color: 2 },\n      ],\n      meta: \"$65.000\",\n    },\n    { id: \"s2\", resourceId: \"nicolas\", start, end, title: \"Laura Rincón\", group: { id: \"laura\", index: 1, size: 2, color: 3 } },\n    { id: \"s3\", resourceId: \"nicolas\", start, end, title: \"Laura Rincón\", group: { id: \"laura\", index: 2, size: 2, color: 3 } },\n  ]}\n/>"
         },
         {
           "id": "proposals",
@@ -23126,7 +23227,7 @@
           "id": "confirm",
           "title": "Confirmar una acción destructiva",
           "description": "La acción hereda las variantes de Button; usa `destructive` para dejar claro el riesgo.",
-          "code": "<AlertDialog>\n  <AlertDialogTrigger asChild>\n    <Button variant=\"destructive\"><Trash2 /> Eliminar curso</Button>\n  </AlertDialogTrigger>\n  <AlertDialogContent>\n    <AlertDialogHeader>\n      <AlertDialogTitle>¿Eliminar este curso?</AlertDialogTitle>\n      <AlertDialogDescription>\n        Los 230 colaboradores inscritos perderán su progreso. Esta acción no se puede deshacer.\n      </AlertDialogDescription>\n    </AlertDialogHeader>\n    <AlertDialogFooter>\n      <AlertDialogCancel>Cancelar</AlertDialogCancel>\n      <AlertDialogAction variant=\"destructive\">Eliminar</AlertDialogAction>\n    </AlertDialogFooter>\n  </AlertDialogContent>\n</AlertDialog>"
+          "code": "<AlertDialog>\n  <AlertDialogTrigger asChild>\n    <Button variant=\"destructive\"><Trash2 /> Eliminar servicio</Button>\n  </AlertDialogTrigger>\n  <AlertDialogContent>\n    <AlertDialogHeader>\n      <AlertDialogTitle>¿Eliminar el servicio?</AlertDialogTitle>\n      <AlertDialogDescription>\n        Las citas que ya lo tienen no cambian.\n      </AlertDialogDescription>\n    </AlertDialogHeader>\n    <AlertDialogFooter>\n      <AlertDialogCancel>Cancelar</AlertDialogCancel>\n      <AlertDialogAction variant=\"destructive\">Eliminar</AlertDialogAction>\n    </AlertDialogFooter>\n  </AlertDialogContent>\n</AlertDialog>"
         },
         {
           "id": "media-sm",
@@ -23138,7 +23239,7 @@
           "id": "async",
           "title": "Controlado con acción asíncrona",
           "description": "Con `open`/`onOpenChange` el diálogo espera a que termine la petición antes de cerrarse; `preventDefault` evita el cierre automático.",
-          "code": "const [open, setOpen] = React.useState(false);\nconst [pending, setPending] = React.useState(false);\n\nconst confirm = async (event: React.MouseEvent) => {\n  event.preventDefault(); // evita que Radix cierre antes de terminar\n  setPending(true);\n  await deleteTeam();\n  setPending(false);\n  setOpen(false);\n};\n\n<AlertDialog open={open} onOpenChange={setOpen}>\n  <AlertDialogTrigger asChild>\n    <Button variant=\"destructive\"><Trash2 /> Eliminar equipo</Button>\n  </AlertDialogTrigger>\n  <AlertDialogContent>\n    …\n    <AlertDialogFooter>\n      <AlertDialogCancel disabled={pending}>Cancelar</AlertDialogCancel>\n      <AlertDialogAction variant=\"destructive\" onClick={confirm} disabled={pending}>\n        {pending && <Loader2 className=\"animate-spin\" />}\n        {pending ? \"Eliminando…\" : \"Sí, eliminar\"}\n      </AlertDialogAction>\n    </AlertDialogFooter>\n  </AlertDialogContent>\n</AlertDialog>"
+          "code": "const [open, setOpen] = React.useState(false);\nconst [pending, setPending] = React.useState(false);\n\nconst confirm = async (event: React.MouseEvent) => {\n  event.preventDefault(); // evita que Radix cierre antes de terminar\n  setPending(true);\n  await deleteTemplate();\n  setPending(false);\n  setOpen(false);\n};\n\n<AlertDialog open={open} onOpenChange={setOpen}>\n  <AlertDialogTrigger asChild>\n    <Button variant=\"destructive\"><Trash2 /> Eliminar plantilla</Button>\n  </AlertDialogTrigger>\n  <AlertDialogContent>\n    …\n    <AlertDialogFooter>\n      <AlertDialogCancel disabled={pending}>Cancelar</AlertDialogCancel>\n      <AlertDialogAction variant=\"destructive\" onClick={confirm} disabled={pending}>\n        {pending && <Loader2 className=\"animate-spin\" />}\n        {pending ? \"Eliminando…\" : \"Sí, eliminar\"}\n      </AlertDialogAction>\n    </AlertDialogFooter>\n  </AlertDialogContent>\n</AlertDialog>"
         }
       ],
       "recipes": [],
@@ -24114,7 +24215,7 @@
         "do": [
           "Coloca siempre una etiqueta visible o `aria-label`.",
           "Usa `indeterminate` solo en casillas que resumen un grupo.",
-          "Alinea la casilla con la primera línea del texto cuando la etiqueta es larga."
+          "Alinea la casilla con la primera línea del texto: fila `items-start`, casilla con `mt-0.5` y `Label` con `leading-5`."
         ],
         "dont": [
           "No hagas depender el envío del formulario de una única casilla sin explicar por qué.",
@@ -24131,7 +24232,7 @@
           "id": "with-label",
           "title": "Con etiqueta y descripción",
           "description": "Asocia el `id` con `htmlFor` para que la etiqueta también active la casilla.",
-          "code": "const [accepted, setAccepted] = React.useState(false);\n\n<div className=\"flex items-start gap-3\">\n  <Checkbox id=\"terms\" checked={accepted} onCheckedChange={(checked) => setAccepted(checked === true)} />\n  <div className=\"grid gap-1\">\n    <Label htmlFor=\"terms\">Acepto los términos y la política de privacidad</Label>\n    <p className=\"text-[13px] text-text-muted\">Es necesario para crear la cuenta.</p>\n  </div>\n</div>"
+          "code": "const [accepted, setAccepted] = React.useState(false);\n\n<div className=\"flex items-start gap-3\">\n  <Checkbox id=\"terms\" checked={accepted} onCheckedChange={(checked) => setAccepted(checked === true)} className=\"mt-0.5\" />\n  <div className=\"grid\">\n    <Label htmlFor=\"terms\" className=\"leading-5\">Acepto los términos y la política de privacidad</Label>\n    <p className=\"text-[13px] text-text-muted\">Es necesario para crear la cuenta.</p>\n  </div>\n</div>"
         },
         {
           "id": "select-all",
@@ -24342,7 +24443,9 @@
             "use": "dropdown-menu"
           }
         ],
-        "pitfalls": []
+        "pitfalls": [
+          "Bajo 1024 px, `CommandDialog` ocupa la pantalla: con el teclado abierto, una ventana no deja ver los resultados."
+        ]
       },
       "guidelines": {
         "do": [
@@ -24560,6 +24663,12 @@
           "description": "Sobrescribe el ancho (`sm:max-w-*`) u otros estilos del panel."
         },
         {
+          "name": "DialogContent.compactAs",
+          "type": "\"sheet\" | \"page\"",
+          "default": null,
+          "description": "Qué es bajo 1024 px: una hoja con asa o la pantalla entera. Sin esto se queda como está, como un visor de fotos."
+        },
+        {
           "name": "DialogFooter.showCloseButton",
           "type": "boolean",
           "default": "false",
@@ -24590,7 +24699,9 @@
             "use": "drawer-shell"
           }
         ],
-        "pitfalls": []
+        "pitfalls": [
+          "Bajo 1024 px es una hoja pegada abajo. Abierto desde otra hoja, la reemplaza y trae «Volver»."
+        ]
       },
       "guidelines": {
         "do": [
@@ -24728,7 +24839,9 @@
             "use": "popover"
           }
         ],
-        "pitfalls": []
+        "pitfalls": [
+          "Bajo 1024 px es una hoja de acciones con filas de 48 px. Sale encima de otra hoja y se cierra al elegir."
+        ]
       },
       "guidelines": {
         "do": [
@@ -25379,7 +25492,7 @@
       "id": "magic-card",
       "name": "MagicCard",
       "group": "ui",
-      "description": "Tarjeta seleccionable con barrido de luz al pasar el cursor, leve elevación y un estado seleccionado que no mueve el contenido. Úsala cuando la persona elige una opción entre varias tarjetas (tipos de encuesta, formas de convocar) o en pares sí/no.",
+      "description": "Tarjeta seleccionable con barrido de luz al pasar el cursor, leve elevación y un estado seleccionado que no mueve el contenido. Úsala cuando la persona elige una opción entre varias tarjetas (tipos de campaña, formas de avisar) o en pares sí/no.",
       "import": "import { MagicCard } from \"@/components/ui/magic-card\"",
       "source": "src/components/ui/magic-card.tsx",
       "status": "stable",
@@ -25442,7 +25555,7 @@
           "id": "toned-set",
           "title": "Conjunto con tonos",
           "description": "Cada tarjeta se selecciona en su propio color; el chip revela el tono al pasar el cursor.",
-          "code": "const [selected, setSelected] = React.useState(\"pulse\");\n\n<MagicCard tone=\"brand\" isSelected={selected === \"pulse\"} onClick={() => setSelected(\"pulse\")} contentClassName=\"flex-col items-start gap-2\">\n  <span className=\"tone-reveal-chip flex size-8 items-center justify-center rounded-lg\"><ClipboardList className=\"size-4\" /></span>\n  <span className=\"text-sm font-semibold\">Pulso</span>\n  <span className=\"text-xs text-text-secondary\">Cinco preguntas, cada semana.</span>\n</MagicCard>\n<MagicCard tone=\"positive\" isSelected={selected === \"climate\"} onClick={() => setSelected(\"climate\")}>…</MagicCard>\n<MagicCard tone=\"warning\" isSelected={selected === \"feedback\"} onClick={() => setSelected(\"feedback\")}>…</MagicCard>"
+          "code": "const [selected, setSelected] = React.useState(\"return\");\n\n<MagicCard tone=\"brand\" isSelected={selected === \"return\"} onClick={() => setSelected(\"return\")} contentClassName=\"flex-col items-start gap-2\">\n  <span className=\"tone-reveal-chip flex size-8 items-center justify-center rounded-lg\"><ThemaIcon name=\"loyalClients\" className=\"size-4\" /></span>\n  <span className=\"text-sm font-semibold\">Que vuelvan</span>\n  <span className=\"text-xs text-text-secondary\">Clientes que pasaron su ritmo.</span>\n</MagicCard>\n<MagicCard tone=\"positive\" isSelected={selected === \"birthday\"} onClick={() => setSelected(\"birthday\")}>…</MagicCard>\n<MagicCard tone=\"warning\" isSelected={selected === \"review\"} onClick={() => setSelected(\"review\")}>…</MagicCard>"
         },
         {
           "id": "yes-no",
@@ -25454,7 +25567,7 @@
           "id": "ai",
           "title": "Variante IA",
           "description": "Malla de color y anillo degradado al seleccionar. Reservada a la superficie de IA del producto.",
-          "code": "<MagicCard variant=\"ai\" isSelected={selected} onClick={toggle} contentClassName=\"flex-col gap-1.5\">\n  <span className=\"flex items-center gap-2 text-sm font-semibold\"><Sparkles className=\"size-4\" /> Generar con Clipper</span>\n  <span className=\"text-xs text-text-secondary\">Redactamos las preguntas a partir de tu objetivo.</span>\n</MagicCard>"
+          "code": "<MagicCard variant=\"ai\" isSelected={selected} onClick={toggle} contentClassName=\"flex-col gap-1.5\">\n  <span className=\"flex items-center gap-2 text-sm font-semibold\"><Sparkles className=\"size-4\" /> Generar con Clipper</span>\n  <span className=\"text-xs text-text-secondary\">Escribe la campaña a partir de tu objetivo.</span>\n</MagicCard>"
         }
       ],
       "recipes": [],
@@ -25705,6 +25818,24 @@
           "type": "boolean / (open) => void",
           "default": null,
           "description": "Estado controlado, en `Popover`."
+        },
+        {
+          "name": "Popover.anchored",
+          "type": "boolean",
+          "default": "false",
+          "description": "Bajo 1024 px se queda como globo en vez de abrirse como hoja. Solo para una pista de una línea."
+        },
+        {
+          "name": "sheetTitle",
+          "type": "string",
+          "default": null,
+          "description": "El título de la hoja bajo 1024 px. Sin él usa el `PopoverTitle` de dentro o el nombre del botón que lo abre."
+        },
+        {
+          "name": "sheetClassName",
+          "type": "string",
+          "default": null,
+          "description": "Clases de la hoja bajo 1024 px, para un globo con otra superficie, como los de la barra de acciones."
         }
       ],
       "choose": {
@@ -25729,7 +25860,9 @@
             "use": "single-select"
           }
         ],
-        "pitfalls": []
+        "pitfalls": [
+          "Bajo 1024 px es una hoja con título y cierre. Con `anchored` sigue junto a su botón: solo para una pista de una línea."
+        ]
       },
       "guidelines": {
         "do": [
@@ -25765,7 +25898,7 @@
           "id": "detail",
           "title": "El detalle de una cifra",
           "description": "Se abre al tocar, así que sirve en el celular; un tooltip no. Con `side=\"right\"` no tapa la fila de abajo.",
-          "code": "<Popover>\n  <PopoverTrigger asChild><Button variant=\"link\">US$ 46</Button></PopoverTrigger>\n  <PopoverContent side=\"right\" align=\"start\" className=\"w-56\">\n    <PopoverHeader><PopoverTitle>Cómo sale el total</PopoverTitle></PopoverHeader>\n    <dl className=\"grid grid-cols-[1fr_auto] gap-y-1 text-sm tabular-nums\">\n      <dt>Corte clásico</dt><dd>US$ 26</dd>\n      <dt>Barba</dt><dd>US$ 20</dd>\n    </dl>\n  </PopoverContent>\n</Popover>"
+          "code": "<Popover>\n  <PopoverTrigger asChild><Button variant=\"link\">$46.000</Button></PopoverTrigger>\n  <PopoverContent side=\"right\" align=\"start\" className=\"w-56\">\n    <PopoverHeader><PopoverTitle>Cómo sale el total</PopoverTitle></PopoverHeader>\n    <dl className=\"grid grid-cols-[1fr_auto] gap-y-1 text-sm tabular-nums\">\n      <dt>Corte clásico</dt><dd>$26.000</dd>\n      <dt>Barba</dt><dd>$20.000</dd>\n    </dl>\n  </PopoverContent>\n</Popover>"
         }
       ],
       "recipes": [],
@@ -26273,6 +26406,12 @@
           "description": "Debe coincidir con el `modal` de `Sheet`. En `false` el componente pinta su propio velo (z-40) para no dejar la página clicable."
         },
         {
+          "name": "compactKind",
+          "type": "\"step\" | \"page\" | \"menu\"",
+          "default": "\"step\"",
+          "description": "Qué es bajo 1024 px: un paso, que reemplaza a la hoja de debajo; una pantalla con «Volver»; o la hoja de acciones, que dura un toque."
+        },
+        {
           "name": "overlayClassName / overlayStyle",
           "type": "string / CSSProperties",
           "default": null,
@@ -26310,6 +26449,7 @@
           }
         ],
         "pitfalls": [
+          "Bajo 1024 px, `left` y `right` también suben desde abajo; solo `top` se queda arriba.",
           "`modal={false}` va también en SheetContent; solo en Sheet no basta."
         ]
       },
@@ -29704,6 +29844,28 @@
         },
         {
           "kind": "change",
+          "title": "En pantalla chica, «Paso 2 de 4» y una barra",
+          "body": "Los círculos en fila se cortaban. En vertical sigue igual.",
+          "pieces": [
+            {
+              "id": "stepper",
+              "name": "Stepper"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "En pantalla chica la tira se desliza",
+          "body": "Con contadores, los nombres se montaban unos sobre otros.",
+          "pieces": [
+            {
+              "id": "thema-tabs",
+              "name": "ThemaTabs"
+            }
+          ]
+        },
+        {
+          "kind": "change",
           "title": "Llega `phoneDescription`",
           "body": "En el teléfono, la descripción puede ser otra o no salir.",
           "pieces": [
@@ -29750,6 +29912,61 @@
             {
               "id": "app-header",
               "name": "AppHeader"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "El buscador ocupa la pantalla en el teléfono",
+          "body": "Con el teclado abierto, una ventana flotante no cabía.",
+          "pieces": [
+            {
+              "id": "command",
+              "name": "Command"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Llega `compactAs`",
+          "body": "Bajo 1024 px un diálogo hecho a mano puede ser hoja o pantalla entera.",
+          "pieces": [
+            {
+              "id": "dialog",
+              "name": "Dialog"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Bajo 1024 px es la hoja de acciones",
+          "body": "Filas de 48 px y «Cancelar», como en la app.",
+          "pieces": [
+            {
+              "id": "dropdown-menu",
+              "name": "DropdownMenu"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Bajo 1024 px se abre como hoja",
+          "body": "Con título, cierre y todo el ancho. `anchored` lo deja como globo.",
+          "pieces": [
+            {
+              "id": "popover",
+              "name": "Popover"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Nunca una hoja sobre otra",
+          "body": "Bajo 1024 px el segundo paso reemplaza al primero y trae «Volver». La cabecera entera se arrastra para cerrar.",
+          "pieces": [
+            {
+              "id": "sheet",
+              "name": "Sheet"
             }
           ]
         },
@@ -29838,6 +30055,72 @@
             {
               "id": "thema-mobile-tab-bar",
               "name": "ThemaMobileTabBar"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Los dos botones, en una línea",
+          "body": "En pantalla chica miden lo mismo y van lado a lado. Solo se apilan si el texto no cabe.",
+          "pieces": [
+            {
+              "id": "confirm-dialog",
+              "name": "ConfirmDialog"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "En pantalla chica: hoja, formulario o pantalla",
+          "body": "`compactAs` elige hoja al alto de su contenido, formulario completo o pantalla con «Volver». El pie es una línea con un solo principal y sube con el teclado.",
+          "pieces": [
+            {
+              "id": "drawer-shell",
+              "name": "DrawerShell"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "En pantalla chica, una hoja con pie de una línea",
+          "body": "Cabecera fija, cuerpo con su scroll y un solo principal. «Cancelar» sube a la cabecera con `compactCancelLabel`.",
+          "pieces": [
+            {
+              "id": "modal-shell",
+              "name": "ModalShell"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Las mismas opciones que DrawerShell en pantalla chica",
+          "body": "Acepta `compactAs`, `compactCancelLabel`, `confirmDiscard` y `compactBack`.",
+          "pieces": [
+            {
+              "id": "side-panel-shell",
+              "name": "SidePanelShell"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "En pantalla chica, temas y casos son pantallas",
+          "body": "«Volver» sube un nivel; antes había una flecha y una X.",
+          "pieces": [
+            {
+              "id": "attention-center",
+              "name": "AttentionCenter"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "En pantalla chica, una hoja con un solo botón",
+          "body": "El pie va en una línea y sube con el teclado.",
+          "pieces": [
+            {
+              "id": "feedback-dialog",
+              "name": "FeedbackDialog"
             }
           ]
         },
@@ -29948,6 +30231,50 @@
             {
               "id": "data-list-block",
               "name": "DataListBlock"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "En pantalla chica, una pantalla con «Volver»",
+          "body": "Un detalle deja de ser una hoja.",
+          "pieces": [
+            {
+              "id": "detail-drawer",
+              "name": "DetailDrawer"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "En pantalla chica, «Cancelar» arriba y un botón abajo",
+          "body": "Ocupa la hoja completa y pregunta antes de perder lo escrito.",
+          "pieces": [
+            {
+              "id": "form-drawer",
+              "name": "FormDrawer"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "En pantalla chica, «Cancelar» arriba y un solo «Guardar»",
+          "body": "Los ajustes ocupan la hoja completa y las páginas de dentro traen «Volver».",
+          "pieces": [
+            {
+              "id": "settings-drawer",
+              "name": "SettingsDrawer"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "En pantalla chica, una sola línea",
+          "body": "El principal se lleva el ancho; lo demás va en el «⋮».",
+          "pieces": [
+            {
+              "id": "action-footer",
+              "name": "ActionFooter"
             }
           ]
         }
@@ -30659,10 +30986,6 @@
               "name": "ColorPicker"
             },
             {
-              "id": "command",
-              "name": "Command"
-            },
-            {
               "id": "comment-layer",
               "name": "CommentLayer"
             },
@@ -30727,10 +31050,6 @@
               "name": "DayStrip"
             },
             {
-              "id": "dialog",
-              "name": "Dialog"
-            },
-            {
               "id": "distribution-bar",
               "name": "DistributionBar"
             },
@@ -30749,10 +31068,6 @@
             {
               "id": "drawer-shell",
               "name": "DrawerShell"
-            },
-            {
-              "id": "dropdown-menu",
-              "name": "DropdownMenu"
             },
             {
               "id": "dual-date-range-picker",
@@ -31035,10 +31350,6 @@
               "name": "PoleRing"
             },
             {
-              "id": "popover",
-              "name": "Popover"
-            },
-            {
               "id": "preview-card",
               "name": "PreviewCard"
             },
@@ -31169,10 +31480,6 @@
             {
               "id": "separator",
               "name": "Separator"
-            },
-            {
-              "id": "sheet",
-              "name": "Sheet"
             },
             {
               "id": "sidebar-icon-rail",
@@ -31537,17 +31844,6 @@
         {
           "kind": "change",
           "title": "Al ancho de su texto",
-          "body": "Menús y listas toman el ancho de lo que dicen; nada se corta.",
-          "pieces": [
-            {
-              "id": "dropdown-menu",
-              "name": "DropdownMenu"
-            }
-          ]
-        },
-        {
-          "kind": "change",
-          "title": "Al ancho de su texto",
           "body": "El menú y sus submenús miden lo que su texto pide.",
           "pieces": [
             {
@@ -31572,17 +31868,6 @@
     {
       "iso": "2026-12-08",
       "changes": [
-        {
-          "kind": "change",
-          "title": "Cierre secundario y acciones en el pie",
-          "body": "Los cajones llevan su «Cerrar» y las acciones abajo.",
-          "pieces": [
-            {
-              "id": "sheet",
-              "name": "Sheet"
-            }
-          ]
-        },
         {
           "kind": "change",
           "title": "Atajos dentro del selector",
@@ -32247,28 +32532,6 @@
         },
         {
           "kind": "change",
-          "title": "Se abre dentro del dispositivo",
-          "body": "En la reserva, la ventana vive dentro del marco del celular o la tablet.",
-          "pieces": [
-            {
-              "id": "dialog",
-              "name": "Dialog"
-            }
-          ]
-        },
-        {
-          "kind": "change",
-          "title": "Se abre dentro del dispositivo",
-          "body": "En la reserva, el cajón vive dentro del marco del celular o la tablet.",
-          "pieces": [
-            {
-              "id": "sheet",
-              "name": "Sheet"
-            }
-          ]
-        },
-        {
-          "kind": "change",
           "title": "Para la reserva online",
           "body": "day/onDayChange, isDayDisabled, hideUnavailable, loading y size lg.",
           "pieces": [
@@ -32448,17 +32711,6 @@
             {
               "id": "time-slot-picker",
               "name": "TimeSlotPicker"
-            }
-          ]
-        },
-        {
-          "kind": "change",
-          "title": "Overlays del marco",
-          "body": "El velo y la caja se ajustan al marco de la app.",
-          "pieces": [
-            {
-              "id": "dialog",
-              "name": "Dialog"
             }
           ]
         },
@@ -32705,17 +32957,6 @@
         },
         {
           "kind": "change",
-          "title": "Ajustes de la paleta",
-          "body": "Filas con el fondo que se desliza y el diálogo con título accesible.",
-          "pieces": [
-            {
-              "id": "command",
-              "name": "Command"
-            }
-          ]
-        },
-        {
-          "kind": "change",
           "title": "Textos en español",
           "body": "Anterior y Siguiente con text, y el salto con su etiqueta oculta.",
           "pieces": [
@@ -32901,10 +33142,6 @@
               "name": "Chip"
             },
             {
-              "id": "command",
-              "name": "Command"
-            },
-            {
               "id": "confirm-action-popover",
               "name": "ConfirmActionPopover"
             },
@@ -32921,20 +33158,12 @@
               "name": "DateRangePicker"
             },
             {
-              "id": "dialog",
-              "name": "Dialog"
-            },
-            {
               "id": "donut-chart",
               "name": "DonutChart"
             },
             {
               "id": "drawer-action-rail",
               "name": "DrawerActionRail"
-            },
-            {
-              "id": "dropdown-menu",
-              "name": "DropdownMenu"
             },
             {
               "id": "dual-date-range-picker",
@@ -33049,10 +33278,6 @@
               "name": "PeriodSelector"
             },
             {
-              "id": "popover",
-              "name": "Popover"
-            },
-            {
               "id": "preview-card",
               "name": "PreviewCard"
             },
@@ -33123,10 +33348,6 @@
             {
               "id": "separator",
               "name": "Separator"
-            },
-            {
-              "id": "sheet",
-              "name": "Sheet"
             },
             {
               "id": "sidebar-icon-rail",
@@ -33219,17 +33440,6 @@
             {
               "id": "date-utils",
               "name": "Utilidades de fecha"
-            }
-          ]
-        },
-        {
-          "kind": "change",
-          "title": "Submenús al lado",
-          "body": "Los submenús salen junto al menú padre, no encima.",
-          "pieces": [
-            {
-              "id": "dropdown-menu",
-              "name": "DropdownMenu"
             }
           ]
         },

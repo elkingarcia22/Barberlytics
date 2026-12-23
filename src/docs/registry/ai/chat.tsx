@@ -469,7 +469,7 @@ export const chatQuestionCardEntry = defineEntry({
             title: "¿Qué te vas a hacer?",
             hint: "Puedes elegir varios.",
             options: ["Corte clásico", "Arreglo de barba", "Diseño de cejas"],
-            details: { "Corte clásico": { description: "30 min · desde US$ 35" }, "Arreglo de barba": { description: "30 min · desde US$ 30" }, "Diseño de cejas": { description: "15 min · desde US$ 12" } },
+            details: { "Corte clásico": { description: "30 min · desde $35.000" }, "Arreglo de barba": { description: "30 min · desde $30.000" }, "Diseño de cejas": { description: "15 min · desde $12.000" } },
             multiple: { confirmLabel: "Continuar" },
           }}
         />
@@ -487,7 +487,7 @@ export const chatQuestionCardEntry = defineEntry({
             title: "¿Qué productos agrego?",
             hint: "Lo recoges el día de tu cita.",
             options: ["Cera mate", "Shampoo de barba", "Aceite para barba"],
-            details: { "Cera mate": { description: "US$ 18" }, "Shampoo de barba": { description: "US$ 15" }, "Aceite para barba": { description: "US$ 22" } },
+            details: { "Cera mate": { description: "$18.000" }, "Shampoo de barba": { description: "$15.000" }, "Aceite para barba": { description: "$22.000" } },
             multiple: { confirmLabel: "Agregar" },
             quantity: { max: 9 },
           }}

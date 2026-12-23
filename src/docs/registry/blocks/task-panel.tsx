@@ -24,7 +24,7 @@ export const taskPanelEntry = defineEntry({
     },
     render: ({ eyebrow, title, action, tone, withTotal }) => (
       <div className="w-full max-w-sm">
-        <TaskCard head={{ eyebrow, title, lead: "Con Mateo · 75 min" }} tone={tone as "primary"} summary={withTotal ? { label: "2 servicios", value: "US$ 40" } : null} action={{ label: action, onClick: noop }}>
+        <TaskCard head={{ eyebrow, title, lead: "Con Mateo · 75 min" }} tone={tone as "primary"} summary={withTotal ? { label: "2 servicios", value: "$ 68.000" } : null} action={{ label: action, onClick: noop }}>
           <PanelQuestion title="¿Qué se hizo?">
             <PanelField eyebrow="Servicios" value="Corte + Barba" detail="75 min" icon="scissors" onOpen={noop} />
           </PanelQuestion>
@@ -35,7 +35,7 @@ export const taskPanelEntry = defineEntry({
   open={open}
   onOpenChange={setOpen}
   title="${eyebrow}"
-  head={{ eyebrow: "${eyebrow}", title: "${title}", lead: "Con Mateo · 75 min" }}${tone === "primary" ? "" : `\n  tone="${tone}"`}${withTotal ? '\n  summary={{ label: "2 servicios", value: "US$ 40" }}' : ""}
+  head={{ eyebrow: "${eyebrow}", title: "${title}", lead: "Con Mateo · 75 min" }}${tone === "primary" ? "" : `\n  tone="${tone}"`}${withTotal ? '\n  summary={{ label: "2 servicios", value: "$ 68.000" }}' : ""}
   action={{ label: "${action}", onClick: registrar, pending: crear.isPending }}
 >
   <PanelQuestion title="¿Qué se hizo?">

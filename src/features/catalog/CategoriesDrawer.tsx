@@ -6,6 +6,7 @@ import { Trash2 } from "@/icons/glyphs/Trash2";
 import { toast } from "sonner";
 import { describeError, isApiError } from "@/lib/api";
 import { ListItem } from "@/components/data-display/ListItem";
+import { RowActionsMenu } from "@/components/data-display/RowActionsMenu";
 import { Field } from "@/components/forms";
 import { ConfirmDialog, DrawerShell } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,8 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Text } from "@/components/typography";
+import { useT } from "@/i18n";
+import { useCompactViewport } from "@/lib/viewport";
 
 /**
  * Las categorías de un catálogo —servicios, productos— en un solo panel: la
@@ -95,6 +98,8 @@ const EMPTY: CategoryDraft = { name: "", description: "", visibility: "public" }
 const MIN_NAME_LENGTH = 2;
 
 export function CategoriesDrawer({ open, onOpenChange, categories, countOf, fixedId, withVisibility = false, messages, saving, removing: removingBusy, onSave, onRemove, renderBadge, canCreate = true, canEdit = true, canDelete = true }: CategoriesDrawerProps) {
+  const t = useT();
+  const compact = useCompactViewport();
   /* `null` = la lista; `"new"` = alta; una categoría = edición. */
   const [editing, setEditing] = React.useState<CatalogCategory | "new" | null>(null);
   const [draft, setDraft] = React.useState<CategoryDraft>(EMPTY);
@@ -139,12 +144,13 @@ export function CategoriesDrawer({ open, onOpenChange, categories, countOf, fixe
         open={open}
         onOpenChange={close}
         size="md"
+        compactBack={isForm ? backToList : undefined}
         title={isForm ? (editing === "new" ? messages.createTitle : messages.editTitle) : messages.title}
         description={isForm ? messages.formHint : messages.hint}
         actions={
           isForm ? (
             <>
-              <Button type="button" variant="outline" onClick={backToList} disabled={saving}>
+              <Button type="button" variant="outline" data-sheet-cancel onClick={backToList} disabled={saving}>
                 <ArrowLeft /> {messages.back}
               </Button>
               <Button type="submit" form={FORM_ID} disabled={saving} data-testid="category-form-submit">
@@ -193,22 +199,30 @@ export function CategoriesDrawer({ open, onOpenChange, categories, countOf, fixe
           <div className="space-y-2" data-testid="categories-list">
             {categories.map((category) => {
               const fixed = category.id === fixedId;
+              const hint = fixed ? messages.uncategorizedHint : category.description || undefined;
+              const count = messages.count(countOf(category.id));
+              // En el teléfono el nombre manda: la cuenta baja a la segunda línea y editar y borrar van en el «⋮».
+              const rowActions = [
+                ...(canEdit ? [{ id: "edit", label: t("common.edit"), icon: <Pencil />, onSelect: () => startEdit(category) }] : []),
+                ...(canDelete ? [{ id: "remove", label: messages.remove, icon: <Trash2 />, tone: "danger" as const, onSelect: () => setRemoving(category) }] : []),
+              ];
               return (
                 <ListItem
                   key={category.id}
                   title={category.name}
-                  description={fixed ? messages.uncategorizedHint : category.description || undefined}
-                  meta={<span className="whitespace-nowrap tabular-nums">{messages.count(countOf(category.id))}</span>}
+                  description={compact ? count : hint}
+                  meta={compact ? undefined : <span className="whitespace-nowrap tabular-nums">{count}</span>}
                   actions={
                     fixed ? null : (
                       <>
                         {renderBadge?.(category)}
-                        {canEdit && (
+                        {compact && <RowActionsMenu actions={rowActions} rowLabel={category.name} />}
+                        {!compact && canEdit && (
                           <Button variant="ghost" size="icon-sm" aria-label={messages.editAria(category.name)} onClick={() => startEdit(category)}>
                             <Pencil />
                           </Button>
                         )}
-                        {canDelete && (
+                        {!compact && canDelete && (
                           <Button variant="destructive" size="icon-sm" aria-label={messages.removeAria(category.name)} onClick={() => setRemoving(category)}>
                             <Trash2 />
                           </Button>

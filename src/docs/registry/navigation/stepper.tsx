@@ -148,10 +148,11 @@ export const stepperEntry = defineEntry({
       { need: "Es lo que ya pasó", use: "timeline" },
       { need: "Solo importa cuánto falta", use: "progress" },
     ],
+    pitfalls: ["Bajo 1024 px, en horizontal, se resume en «Paso 2 de 4» y una barra. Ahí `onStepClick` no aplica: pon «Volver» en la cabecera o en el pie."],
   },
   guidelines: {
     do: ["Usa entre 3 y 6 pasos; con más, agrúpalos o cambia a una lista de tareas.", "Etiqueta cada paso con un sustantivo corto («Requisitos»), no con una frase.", "Permite volver atrás con `onStepClick`; avanzar debe pasar por la validación del paso actual."],
-    dont: ["No marques `error` en un paso pendiente; solo en uno que ya se intentó completar.", "No ocultes el stepper en móvil sin dejar un indicador «Paso 2 de 4»."],
+    dont: ["No marques `error` en un paso pendiente; solo en uno que ya se intentó completar.", "No lo ocultes en el teléfono: ya se resume solo."],
   },
   visual: stepperVisual,
   related: ["tabs-nav", "thema-tabs", "progress", "breadcrumbs"],

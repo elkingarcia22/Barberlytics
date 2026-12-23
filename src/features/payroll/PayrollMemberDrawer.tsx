@@ -55,6 +55,7 @@ export function PayrollMemberDrawer({ member, onClose, formatMoney, showRulesLin
       open={member !== null}
       onOpenChange={(open) => !open && onClose()}
       size="xl"
+      compactAs="page"
       title={member?.name}
       description={member ? t(PAYOUT_KEYS[member.payout]) : undefined}
       actions={

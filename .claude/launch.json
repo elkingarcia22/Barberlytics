@@ -148,6 +148,36 @@
         "--strictPort"
       ],
       "port": 5242
+    },
+    {
+      "name": "cabecera-web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5207",
+        "--strictPort"
+      ],
+      "port": 5207
+    },
+    {
+      "name": "cabecera-app",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "PATH=/Users/ub-col-pro-lf4/.nvm/versions/node/v22.24.0/bin:/usr/bin:/bin:/usr/sbin:/sbin",
+        "EXPO_PUBLIC_API_URL=http://localhost:8790/api",
+        "npm",
+        "--prefix",
+        "apps/mobile",
+        "run",
+        "web",
+        "--",
+        "--port",
+        "8096"
+      ],
+      "port": 8096
     }
   ]
 }

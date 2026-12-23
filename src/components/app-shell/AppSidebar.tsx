@@ -113,7 +113,10 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
     settings,
     settingsAll,
     workspaceMenuExtra,
+    mobileTabs,
   } = useShellConfig();
+  // Con pestañas abajo, Clipper ya tiene la suya: aquí no se repite.
+  const hasMobileTabs = Boolean(mobileTabs?.length);
   const [openSections, setOpenSections] = React.useState<Record<string, boolean>>(() => {
     const opened = rootsHolding(navigation, activeNavId);
     return opened.length > 0 ? Object.fromEntries(opened.map((id) => [id, true])) : { desempeno: true };
@@ -414,7 +417,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
 
       {/* ---------- Workspace / Agente IA segmented ---------- */}
       {chrome.modeSwitch && (
-        <div className="relative mb-4 flex shrink-0 rounded-md bg-background p-1">
+        <div className={cn("relative mb-4 flex shrink-0 rounded-md bg-background p-1", hasMobileTabs && "max-lg:hidden")}>
             <span
               className="absolute bottom-1 left-1 top-1 z-0 w-[calc(50%-4px)] rounded-lg bg-surface shadow-card transition-transform duration-300 [transition-timing-function:cubic-bezier(.34,1.4,.5,1)]"
               style={{ transform: mode === "agent" ? "translateX(100%)" : "translateX(0)" }}

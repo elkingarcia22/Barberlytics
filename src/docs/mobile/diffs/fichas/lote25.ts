@@ -45,23 +45,23 @@ export const SPECS_LOTE25: PieceSpecs = {
     aspects: {
       medidas: {
         web: "Título `h1` de 24 en negrita y descripción de 16 en una línea. Separación de 16 y 24 px abajo.",
-        app: "El título lo pinta la cabecera del sistema, grande en iOS. Descripción de 15; la acción se toca en 44/48.",
+        app: "El título lo pinta la cabecera del sistema, grande en iOS. Descripción de 15 y «⋯» de 44/48.",
       },
       tocar: {
         web: "Clic en las migas y en los botones de acción. Con teclado, Tab entre ellos.",
-        app: "Un toque en la acción de la cabecera o en el «⋯», que abre el menú. Volver es el gesto del sistema.",
+        app: "Un toque en el «⋯» abre la hoja; la acción principal está abajo. Volver es el gesto del sistema.",
       },
       estados: {
-        web: "Con o sin migas, acciones, `extras` y `meta`. La descripción cortada muestra su tooltip con el puntero.",
+        web: "Con o sin migas, acciones, `extras` y `meta`. En pantalla chica la descripción salta de línea en vez de cortarse.",
         app: "Normal, sin permiso con `forbidden` y título plegado al hacer scroll. No hay tooltip: el texto se ve entero.",
       },
       disposicion: {
-        web: "Título y acciones en fila desde 768 px; debajo, apilados. Las migas van arriba y `meta` abajo.",
-        app: "El título en la barra, una acción a la derecha y el resto en el «⋯». Descripción y `meta` arriba del contenido.",
+        web: "Título y acciones en fila, migas arriba y `meta` abajo. Por debajo de 1024 px el título sube a la cabecera del marco.",
+        app: "El título en la barra, con el «⋯» a la derecha. La acción principal, en el botón redondo de abajo.",
       },
       lector: {
         web: "El título es `h1`. La descripción se lee entera aunque se corte, porque el corte es CSS.",
-        app: "La cabecera del sistema anuncia el título como encabezado. La acción lee su texto.",
+        app: "La cabecera del sistema anuncia el título como encabezado.",
       },
       soloApp: {
         web: "No existen en la web: el título no se pliega y el permiso lo resuelve la página.",
@@ -69,7 +69,7 @@ export const SPECS_LOTE25: PieceSpecs = {
       },
       soloWeb: {
         web: "Migas, `extras` con el agente de IA y varias acciones en fila.",
-        app: "No existen en la app: las migas las hace «Atrás» y el agente de IA espera a la ola H.",
+        app: "No existen en la app: las migas las hace «Atrás» y Clipper tiene su pestaña.",
       },
     },
     references: [

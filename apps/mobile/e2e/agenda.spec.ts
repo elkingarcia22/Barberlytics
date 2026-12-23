@@ -211,7 +211,7 @@ test("un barbero en renta bloquea un rato libre y lo quita", async ({ page }, in
   const free = (await slots(page).last().getAttribute("aria-label")) ?? "";
   const [, from, to] = /Libre de (.+) a (.+) con/.exec(free) ?? [];
   const before = await events(page).count();
-  await page.getByRole("button", { name: /Más/ }).first().click();
+  await page.getByRole("button", { name: "Más acciones" }).last().dispatchEvent("click");
   await page.getByText("Crear bloqueo", { exact: true }).last().click();
   await expect(page.getByText("Bloqueas en tu columna")).toBeVisible();
   await page.getByLabel("Hora de inicio").click();

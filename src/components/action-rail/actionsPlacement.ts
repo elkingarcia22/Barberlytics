@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useCompactViewport } from "@/lib/viewport";
 
 /**
  * Dónde viven las acciones de una pantalla: en la barra flotante o en el
@@ -46,8 +47,17 @@ function subscribe(listener: () => void): () => void {
   };
 }
 
-/** La preferencia compartida y cómo cambiarla. */
+/**
+ * Dónde van las acciones ahora mismo y cómo cambiarlo. En pantalla chica la preferencia no aplica: siempre son el
+ * botón redondo de abajo y el «⋯» de la cabecera, que es lo que pinta la barra.
+ */
 export function useActionsPlacement(): readonly [ActionsPlacement, (value: ActionsPlacement) => void] {
+  const [value, setValue] = useActionsPlacementPreference();
+  return [useCompactViewport() ? "rail" : value, setValue];
+}
+
+/** Lo que eligió la persona, sin mirar el ancho: para el control que lo cambia. */
+export function useActionsPlacementPreference(): readonly [ActionsPlacement, (value: ActionsPlacement) => void] {
   const value = React.useSyncExternalStore(subscribe, () => placement, () => DEFAULT_ACTIONS_PLACEMENT);
   return [value, setActionsPlacement];
 }

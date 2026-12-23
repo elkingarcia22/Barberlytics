@@ -398,15 +398,15 @@ export const SPECS_LOTE06: PieceSpecs = {
       },
       tocar: {
         web: "Clic en las migas, las acciones y las pestañas, o Tab y flechas con el teclado.",
-        app: "Atrás y el gesto del borde. Una acción de texto arriba y el «⋯»; cambiar de pestaña vibra.",
+        app: "Atrás y el gesto del borde. La acción principal es el botón redondo de abajo y el «⋯» abre la hoja; cambiar de pestaña vibra.",
       },
       estados: {
         web: "Con pestañas, una sola (sin tira), cargando (solo las migas) y sin permiso con candado.",
         app: "Con pestañas, una sola y cargando. Sin permiso dice «No tienes acceso» y el motivo.",
       },
       disposicion: {
-        web: "Migas en la cabecera del marco, el título con sus acciones a la derecha y la tira debajo.",
-        app: "Título en la cabecera del sistema; debajo, la descripción y las pestañas.",
+        web: "Migas en la cabecera del marco, el título con sus acciones a la derecha y la tira debajo. En pantalla chica, el título sube a la cabecera y no hay migas.",
+        app: "Título en la cabecera del sistema; debajo, una sola fila de control: las pestañas o lo que la pantalla ponga en `control`.",
       },
       lector: {
         web: "El título es `h1` y las pestañas, un `tablist`.",
@@ -414,7 +414,7 @@ export const SPECS_LOTE06: PieceSpecs = {
       },
       soloApp: {
         web: "No existe en la web: las acciones van libres junto al título.",
-        app: "`primaryAction`, `menu` y `scroll={false}` para una lista que ya hace scroll.",
+        app: "`actions`, `control` y `scroll={false}` para una lista que ya hace scroll.",
       },
       soloWeb: {
         web: "`breadcrumbs`, `leading` y `actions` libres.",

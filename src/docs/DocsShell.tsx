@@ -7,6 +7,7 @@ import { Link } from "react-router";
 import { AppWindow } from "@/icons/glyphs/AppWindow";
 import { AdminShell, ShellHeaderSlot, type ShellConfigOverrides } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
+import { PageTitleSlotProvider } from "@/components/utility/pageTitleSlot";
 import { Breadcrumbs, type BreadcrumbItem } from "@/components/navigation";
 import { ThemeModeToggle, ThemeSelector, useTheme } from "@/themes";
 import { LanguageSelector, resolveLocalized, useLocale, type LocaleId } from "@/i18n";
@@ -198,7 +199,8 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
         <Breadcrumbs items={crumbs} className="min-w-0 max-w-[45vw] overflow-hidden whitespace-nowrap sm:max-w-none" />
       </ShellHeaderSlot>
       <ScrollToTop signal={pageHash(route)} />
-      {children}
+      {/* Los `PageHeader` de la documentación son ejemplos: su título se queda en el ejemplo, no sube a la cabecera. */}
+      <PageTitleSlotProvider value={null}>{children}</PageTitleSlotProvider>
       <NavPreview />
     </AdminShell>
   );

@@ -13,6 +13,7 @@ import { Breadcrumbs } from "@/components/navigation"
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `items` | `(string \| { label: string; onClick?: () => void })[]` |  | Cada nivel, de la raíz a la página actual. Un string es solo contexto; con `onClick` el tramo navega. El último elemento nunca es clicable, aunque traiga `onClick`. |
+| `back` | `boolean` | `true` | Por debajo de 1024px, dentro del marco, las migas son el título de la pantalla con «Atrás» al tramo anterior que navega. Con `false` queda solo el título, para una pantalla que es raíz de su pestaña. |
 | `className` | `string` |  | Clases extra para el <nav>. |
 | `...props` | `React.HTMLAttributes<HTMLDivElement>` |  | Cualquier atributo nativo; el `aria-label` ya viene puesto. |
 

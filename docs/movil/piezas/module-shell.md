@@ -1,5 +1,9 @@
 # ModuleShell en móvil
 
+> **Desde el 22 dic 2026 manda `docs/movil/REGLAS.md`, reglas 3 y 4.** Lo de abajo es la investigación; donde la contradiga, vale esto:
+> título en la cabecera, el «⋯» con la hoja y **una** fila de control debajo: las pestañas o lo que la pantalla ponga en `control`.
+> `ModuleScreen` recibe todas las acciones en `actions` y él las reparte.
+
 ## Pieza web actual
 
 `src/components/blocks/ModuleShell.tsx`. El marco de las pantallas de un módulo: migas en la cabecera

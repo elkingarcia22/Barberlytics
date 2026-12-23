@@ -56,7 +56,7 @@ export const dataListActionRailEntry = defineEntry({
   name: "DataListActionRail",
   group: "action-rail",
   description:
-    "La barra flotante de una pantalla con lista, ya cableada: concentra todo lo que se puede hacer y cambia de contenido según lo marcado. Por debajo de 1024px se vuelve un solo botón flotante que despliega las mismas acciones hacia arriba, con la principal destacada —el reparto lo decide el mismo código, así que girar el teléfono no cambia lo que se puede hacer. Sin selección muestra las acciones de la pantalla y su primaria; con un registro esas desaparecen —no se apilan— y entran el recuento y lo que se puede hacer con él; con varios se caen las individuales y el recuento pasa a la etiqueta. Quien la usa declara las acciones y su ámbito; los modos, el escalonado de entrada y el plegado los resuelve la barra.",
+    "La barra flotante de una pantalla con lista, ya cableada: concentra todo lo que se puede hacer y cambia de contenido según lo marcado. Por debajo de 1024px la principal pasa al botón redondo de abajo (`ActionFab`) y el resto, al «⋯» de la cabecera; el reparto lo decide el mismo código, así que girar el teléfono no cambia lo que se puede hacer. Sin selección muestra las acciones de la pantalla y su primaria; con un registro esas desaparecen —no se apilan— y entran el recuento y lo que se puede hacer con él; con varios se caen las individuales y el recuento pasa a la etiqueta. Quien la usa declara las acciones y su ámbito; los modos, el escalonado de entrada y el plegado los resuelve la barra.",
   importPath: 'import { DataListActionRail } from "@/components/action-rail"',
   sourcePath: "src/components/action-rail/DataListActionRail.tsx",
   status: "stable",
@@ -123,12 +123,13 @@ export const dataListActionRailEntry = defineEntry({
     },
   ],
   props: [
-    { name: "—", type: "responsive", description: "No hay nada que configurar. Por debajo de 1024px, el mismo corte que vuelve el sidebar un cajón, la barra se sustituye sola por `ActionFab`, el botón flotante. Se puede montar `ActionFab` a mano donde no haya barra." },
+    { name: "—", type: "responsive", description: "No hay nada que configurar. Por debajo de 1024px, el mismo corte que vuelve el sidebar un cajón, la barra deja su sitio al botón redondo (`ActionFab`) con la `primary`, y las demás van a la hoja del «⋯» de la cabecera." },
     { name: "actions", type: "RailActionSpec[]", description: "Lo que se puede hacer, declarado una vez. Cada una dice su `scope`, y la barra elige cuáles enseña." },
     { name: "RailActionSpec.scope", type: '("screen" | "single" | "bulk")[]', description: "`screen` sin selección; `single` solo con un registro; `bulk` con varios. Duplicar suele ser `[\"single\", \"bulk\"]`." },
     { name: "RailActionSpec.primary", type: "boolean", description: "La acción rellena que cierra la fila. Solo una, y solo con `scope: [\"screen\"]`." },
     { name: "RailActionSpec.overflow", type: "boolean", description: "La pliega en el menú «más acciones» en vez de darle sitio en la barra. Es para lo que se configura una vez, como un alta de catálogo o una regla. Sigue estando, pero no compite con lo que se hace a diario. El plegado por `inlineLimit` es otra cosa: aquel es por sitio, este es por peso." },
     { name: "RailActionSpec.filter / active", type: "boolean / boolean", description: "Un filtro rápido de la pantalla («Sin confirmar»), no una acción: no sale en la barra hasta que alguien lo elige en «Editar acciones» (ajustes de la barra), y entonces se enciende y se apaga desde ahí. `active` lo pinta pulsado. Sigue también en el panel de Filtros de la pantalla. Se declara con `railFilterAction({ id, label, icon, active, onToggle })`." },
+    { name: "RailActionSpec.group / value", type: '"view" | "do" | "settings" / string', description: "En pantalla chica, en qué grupo de la hoja del «⋯» sale y qué valor enseña a la derecha («Día»). Sin `group`, un filtro va a «Ver» y lo demás a «Hacer»; lo peligroso siempre va al final." },
     { name: "RailActionSpec.tone", type: '"default" | "danger"', default: '"default"', description: "`danger` tiñe la acción destructiva." },
     { name: "RailActionSpec.countInLabel", type: "boolean", description: "Añade el recuento a la etiqueta con varios marcados: «Duplicar (3)»." },
     { name: "RailActionSpec.confirm", type: "{ title: string; description?: string; confirmLabel?: string; cancelLabel?: string }", description: "Pide el sí antes de correr, para lo que no tiene vuelta (cancelar envíos, borrar). Pasa las acciones por `useRailConfirm(actions)` y monta el `dialog` que devuelve: la barra, el botón flotante y la cabecera preguntan con la misma ventana; `tone: \"danger\"` la vuelve destructiva." },

@@ -12,9 +12,12 @@ const KEEPERS = [
   { name: "recepción", phone: FRONT_DESK, blind: true },
 ] as const;
 
+/** Solo recepción la tiene de pestaña; al dueño y a administración les queda dentro de «Más». */
+const registerPath = (phone: string) => (phone === FRONT_DESK ? "/caja" : "/mas/caja");
+
 async function openRegister(page: Page, phone: string) {
   await signIn(page, phone);
-  await page.goto("/caja");
+  await page.goto(registerPath(phone));
   await expect(page.getByTestId("caja-entradas")).toBeVisible(FIRST);
 }
 
@@ -56,7 +59,7 @@ for (const [name, phone] of [["comisión", COMMISSION_BARBER], ["renta", RENT_BA
   test(`barbero por ${name}: no entra a la caja ni con el enlace`, async ({ page }) => {
     await signIn(page, phone);
     // Su barra no tiene la pestaña: el enlace a la caja o a una cuenta lo deja en su agenda.
-    for (const path of ["/caja", "/caja/x"]) {
+    for (const path of ["/caja", "/caja/x", "/mas/caja", "/mas/caja/x"]) {
       await page.goto(path);
       await expect(page.getByRole("button", { name: "Día siguiente" }).filter({ visible: true }).or(page.getByText(NO_ACCESS)).first(), path).toBeVisible(FIRST);
       await settle(page);

@@ -1,7 +1,11 @@
+import type { RailActionGroupId } from "@/components/action-rail/railGroups";
 import type { RailTierAction } from "@/components/action-rail/railTiers";
 import type { IconName } from "@/icons/iconTypes";
 import { toast } from "~/vaho/feedback";
 import { confirm } from "~/vaho/overlays";
+
+/** En qué bloque de la hoja del «⋯» va: lo que cambia la vista, lo que se hace o los ajustes. */
+export type ActionGroupId = RailActionGroupId;
 
 /**
  * Una acción de pantalla o de selección. Se declara igual que en la web (`RailActionSpec`) y se reparte
@@ -11,9 +15,13 @@ export interface RailAction extends RailTierAction {
   id: string;
   icon: IconName;
   tone?: "default" | "danger";
-  /** La principal crea algo («Nueva cita»): en Android es el botón flotante; en iOS, la cabecera. */
+  /** La principal crea algo («Nueva cita»). */
   create?: boolean;
-  /** Con `filter`: el filtro está puesto. */
+  /** Su bloque en la hoja del «⋯». Por defecto, «Acciones», o «Ver» si es un filtro. */
+  group?: ActionGroupId;
+  /** En la hoja, a la derecha: cómo está ahora («Semana», «2 puestos»). */
+  value?: string;
+  /** Está puesta o elegida: lleva el visto. Con `false` se lee como una opción sin marcar. */
   active?: boolean;
   /** Por qué no se puede ahora. Sigue a la vista y tocarla lo dice. */
   blockedReason?: string | null;

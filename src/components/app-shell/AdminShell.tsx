@@ -6,10 +6,12 @@ import { BarberlyticsLogo } from "@/components/ui/BarberlyticsLogo";
 import { Vapor } from "@/components/atmosphere";
 import { AppSidebar } from "./AppSidebar";
 import { AppHeader } from "./AppHeader";
+import { CompactHeader } from "./CompactHeader";
 import { AgentView } from "./AgentView";
 import { ShellHeaderSlotProvider } from "./shellHeaderSlot";
 import { ShellRailSlotProvider } from "./shellRailSlot";
 import { PageActionsSlotProvider } from "@/components/utility/pageActionsSlot";
+import { PageTitleSlotProvider } from "@/components/utility/pageTitleSlot";
 import { ShellAgentPanelSlotProvider, ShellSidePanelSlotProvider } from "./shellAgentPanelSlot";
 import type { ShellMode } from "./shellTypes";
 import { ShellConfigContext, resolveShellConfig, type ShellConfig, type ShellConfigOverrides, type ShellContentWidth } from "./shellConfig";
@@ -35,7 +37,7 @@ const CONTENT_WIDTH_CLASSES: Record<ShellContentWidth, string> = {
   full: "max-w-full",
 };
 import type { GlobalSearchProps } from "@/components/search";
-import { isCompactViewport } from "@/lib/viewport";
+import { isCompactViewport, useCompactViewport } from "@/lib/viewport";
 import { ThemaMobileTabBar } from "@/components/navigation/ThemaMobileTabBar";
 
 interface AdminShellProps {
@@ -86,6 +88,8 @@ export const AdminShell: React.FC<AdminShellProps> = ({
     [resolved.navigation, resolved.activeNavId]
   );
   const [headerSlot, setHeaderSlot] = React.useState<HTMLDivElement | null>(null);
+  const [titleSlot, setTitleSlot] = React.useState<HTMLDivElement | null>(null);
+  const isCompact = useCompactViewport();
   const [railSlot, setRailSlot] = React.useState<HTMLDivElement | null>(null);
   const [agentPanelSlot, setAgentPanelSlot] = React.useState<HTMLDivElement | null>(null);
   const [sidePanelSlot, setSidePanelSlot] = React.useState<HTMLDivElement | null>(null);
@@ -164,7 +168,8 @@ export const AdminShell: React.FC<AdminShellProps> = ({
 
   const config = React.useMemo<ShellConfig>(() => ({ ...resolved, search }), [resolved, search]);
 
-  const footerVisible = showFooter ?? (scrollContent || isAgent);
+  // En pantalla chica el chat se queda con todo el alto: el pie legal sigue al final de cualquier otra pantalla.
+  const footerVisible = showFooter ?? ((isAgent && !isCompact) || (scrollContent && !isAgent));
   /*
    * El pie legal, extraído para poder montarlo en dos sitios distintos según
    * el caso: dentro del scroller (para que quede al final de la página, no
@@ -238,11 +243,11 @@ export const AdminShell: React.FC<AdminShellProps> = ({
           theme's halo runs from the top of the screen down into the page
           without a tonal step where the header ends. */}
       <div className="page-atmosphere flex min-w-0 flex-1 flex-col">
-        <AppHeader
-          onToggleSidebar={toggleSidebar}
-          onOpenNews={() => {/* handled inside AppHeader */}}
-          onSlotRef={setHeaderSlot}
-        />
+        {isCompact ? (
+          <CompactHeader onOpenMenu={toggleSidebar} onSlotRef={setHeaderSlot} onTitleRef={setTitleSlot} title={isAgent ? (config.mobileTabs?.find((tab) => tab.id === config.activeMobileTabId)?.label ?? t("shell.mode.agent")) : undefined} />
+        ) : (
+          <AppHeader onSlotRef={setHeaderSlot} />
+        )}
 
         {/* Bajo la cabecera, la pantalla y su panel de trabajo van en fila: el
             panel (ver `SidePanelShell`) le quita ancho a la pantalla sin
@@ -251,6 +256,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({
         <main className="relative flex min-h-0 min-w-0 flex-1 flex-col">
           <ShellSidePanelSlotProvider value={sidePanelSlot}>
           <ShellHeaderSlotProvider value={headerSlot}>
+          <PageTitleSlotProvider value={isCompact ? titleSlot : null}>
             <ShellRailSlotProvider value={railSlot}>
               <PageActionsSlotProvider>
               <ShellAgentPanelSlotProvider value={agentPanelSlot}>
@@ -293,6 +299,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({
               </ShellAgentPanelSlotProvider>
               </PageActionsSlotProvider>
             </ShellRailSlotProvider>
+          </PageTitleSlotProvider>
           </ShellHeaderSlotProvider>
           </ShellSidePanelSlotProvider>
 
@@ -303,7 +310,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({
           <div
             ref={setRailSlot}
             data-shell-rail
-            className="pointer-events-none absolute inset-x-0 bottom-0 z-50 flex justify-center"
+            className={cn("pointer-events-none absolute inset-x-0 bottom-0 z-50 flex justify-center", mobileOpen && "max-lg:invisible")}
           />
         </main>
         <div ref={setSidePanelSlot} className="flex min-h-0 shrink-0 empty:hidden" />
@@ -317,14 +324,19 @@ export const AdminShell: React.FC<AdminShellProps> = ({
 
         {/* Por debajo de 1024 px, las pestañas del teléfono: las mismas que la app nativa. «Más»
             (sin ruta) abre el menú entero en el cajón, que sigue siendo el mapa completo. */}
-        {config.mobileTabs && config.mobileTabs.length > 0 && !isAgent && (
+        {config.mobileTabs && config.mobileTabs.length > 0 && (
           <ThemaMobileTabBar
             className="shrink-0 lg:hidden"
-            items={config.mobileTabs.map((tab) => ({ id: tab.id, label: tab.label, icon: tab.icon }))}
-            activeItemId={mobileOpen ? config.mobileTabs.find((tab) => !tab.path)?.id : config.activeMobileTabId}
+            items={config.mobileTabs.map((tab) => ({ id: tab.id, label: tab.label, icon: tab.icon, badge: tab.dot ? { dot: true } : undefined }))}
+            activeItemId={mobileOpen ? config.mobileTabs.find((tab) => !tab.path && !tab.onSelect)?.id : config.activeMobileTabId}
             onItemSelect={(id) => {
               const tab = config.mobileTabs?.find((item) => item.id === id);
               if (!tab) return;
+              if (tab.onSelect) {
+                setMobileOpen(false);
+                tab.onSelect();
+                return;
+              }
               if (!tab.path) {
                 setMobileOpen((open) => !open);
                 return;

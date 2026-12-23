@@ -18,6 +18,10 @@ for (const { name, phone } of [{ name: "dueña", phone: OWNER }, { name: "admini
     await card.click();
     await expect(page.getByTestId("caja-entradas")).toBeVisible(FIRST);
     await expect(page.getByText(collected).filter({ visible: true }).first()).toBeVisible();
+    await expect(page).toHaveURL(/\/mas\/caja/);
+    // Caja vive en «Más»: «Atrás» lleva allí, no a una pantalla sin salida.
+    await page.locator("[aria-label*='back' i], [aria-label*='Atrás']").filter({ visible: true }).first().dispatchEvent("click");
+    await expect(page.getByText("En la web", { exact: true })).toBeVisible();
   });
 }
 
@@ -73,6 +77,11 @@ test("Más: lo que vive en la web se abre en el navegador", async ({ page, conte
   await expect(page.getByText("En la web", { exact: true })).toBeVisible(FIRST);
   await settle(page);
   await page.screenshot({ path: info.outputPath("mas.png") });
+  await expect(page.getByRole("button", { name: /^Tu cuenta/ }).filter({ visible: true })).toHaveCount(1);
+  // La Caja ya es de la app: se abre aquí y «Más» queda detrás.
+  await page.getByRole("button", { name: /^Caja/ }).click();
+  await expect(page.getByTestId("caja-entradas")).toBeVisible(FIRST);
+  await page.goto("/mas");
   await context.route("**/gastos", (route) => route.fulfill({ contentType: "text/html", body: "Gastos" }));
   const opened = context.waitForEvent("page");
   await page.getByRole("button", { name: "Gastos" }).click();

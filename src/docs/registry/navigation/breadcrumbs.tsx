@@ -131,6 +131,12 @@ export const breadcrumbsEntry = defineEntry({
       type: "(string | { label: string; onClick?: () => void })[]",
       description: "Cada nivel, de la raíz a la página actual. Un string es solo contexto; con `onClick` el tramo navega. El último elemento nunca es clicable, aunque traiga `onClick`.",
     },
+    {
+      name: "back",
+      type: "boolean",
+      default: "true",
+      description: "Por debajo de 1024px, dentro del marco, las migas son el título de la pantalla con «Atrás» al tramo anterior que navega. Con `false` queda solo el título, para una pantalla que es raíz de su pestaña.",
+    },
     { name: "className", type: "string", description: "Clases extra para el <nav>." },
     { name: "...props", type: 'React.HTMLAttributes<HTMLDivElement>', description: "Cualquier atributo nativo; el `aria-label` ya viene puesto." },
   ],

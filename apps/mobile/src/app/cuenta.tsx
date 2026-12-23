@@ -2,9 +2,11 @@ import { router } from "expo-router";
 import * as React from "react";
 import { ScrollView, View } from "react-native";
 
+import type { IconName } from "@/icons/iconTypes";
 import { ROLE_LABEL, useSession, type TeamRole } from "~/session/SessionProvider";
 import { Avatar } from "~/vaho/data-display";
 import { Alert, Skeleton, toast } from "~/vaho/feedback";
+import { useFeedbackEntry } from "~/vaho/feedback-loop";
 import { haptic } from "~/vaho/haptics/haptics";
 import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
 import { confirm } from "~/vaho/overlays";
@@ -36,6 +38,22 @@ function Choice({ label, detail, selected, onPress }: { label: string; detail?: 
   );
 }
 
+function Door({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
+  return (
+    <VahoPressable accessibilityRole="button" onPress={onPress} className="min-h-12 flex-row items-center gap-3 px-card py-2" pressedClassName="active:bg-muted">
+      <ThemaIcon name={icon} tone="muted" />
+      <Text className="flex-1">{label}</Text>
+      <ThemaIcon name="chevronRight" size="sm" tone="muted" />
+    </VahoPressable>
+  );
+}
+
+/** Una hoja no se abre sobre otra: la cuenta se cierra antes. */
+const leaveTo = (open: () => void) => {
+  router.back();
+  open();
+};
+
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <View className="gap-2">
@@ -49,6 +67,8 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
 
 export default function AccountScreen() {
   const { status, user, access, branch, branches, branchesFailed, retryBranches, viewableRoles, setBranch, setRole, signOut: closeSession } = useSession();
+
+  const openFeedback = useFeedbackEntry();
 
   const changeBranch = (id: string) => {
     if (id === branch?.id) return;
@@ -107,6 +127,13 @@ export default function AccountScreen() {
           ))}
         </Group>
       ) : null}
+
+      <Group title="Pendiente y ayuda">
+        <Door icon="queue" label="Procesos" onPress={() => leaveTo(() => router.push("/procesos"))} />
+        <View className="border-t border-border/60">
+          <Door icon="feedback" label="Contar algo" onPress={() => leaveTo(() => void openFeedback({ context: "Cuenta", capture: false }))} />
+        </View>
+      </Group>
 
       <View className="overflow-hidden rounded-2xl bg-card">
         <VahoPressable role="button" onPress={signOut} className="min-h-12 flex-row items-center px-card" pressedClassName="active:bg-muted">

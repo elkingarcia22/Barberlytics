@@ -5,18 +5,18 @@ import { canOpen, type Access, type AccessArea } from "./access";
 /**
  * Las pestañas de abajo en el teléfono: la app de iOS y Android y la web por debajo de 1024 px
  * calculan las mismas desde aquí. Una sola app para todos los roles: cada rol ve sus destinos diarios
- * (como máximo cuatro) y una quinta, «Más», con el resto de lo que puede abrir.
+ * (como máximo tres), Clipper en el centro y «Más», con el resto de lo que puede abrir.
  *
  * Se calculan una vez, al entrar: las pestañas nativas no se pueden añadir ni quitar en caliente, así
  * que cambiar de rol o de sucursal vuelve a montar la app (docs/movil/olas/ola-a.md, decisión 4).
  * Es lógica pura: la lee la app (`src/mobile-shared.json`), no puede tocar el DOM.
  */
 
-export type MobileTabId = "inicio" | "agenda" | "clientes" | "caja" | "cartera" | "pago" | "mas";
+export type MobileTabId = "inicio" | "agenda" | "clientes" | "caja" | "cartera" | "pago" | "clipper" | "mas";
 
 export interface MobileTab {
   id: MobileTabId;
-  /** La ruta de la web: la misma pantalla en las dos. */
+  /** La ruta de la web: la misma pantalla en las dos. Clipper y «Más» no navegan en la web: abren el chat y el menú. */
   href: string;
   label: Localized<string>;
   /** Concepto del registro de iconos (la web y el contenido de la app). */
@@ -25,7 +25,7 @@ export interface MobileTab {
   sf: { default: string; selected: string };
   /** Símbolo de Material para la barra de Android. */
   md: string;
-  /** El área que la abre; «Más» no tiene. */
+  /** El área que la abre; Clipper y «Más» no tienen. */
   area?: AccessArea;
 }
 
@@ -37,31 +37,41 @@ export const MOBILE_TABS: Readonly<Record<MobileTabId, MobileTab>> = {
   caja: { id: "caja", href: "/transacciones", label: { es: "Caja", en: "Sales" }, icon: "cashRegister", sf: { default: "creditcard", selected: "creditcard.fill" }, md: "point_of_sale", area: "transactions" },
   cartera: { id: "cartera", href: "/mi-cartera", label: { es: "Mi cartera", en: "My clients" }, icon: "loyalClients", sf: { default: "person.crop.circle", selected: "person.crop.circle.fill" }, md: "account_circle", area: "myPortfolio" },
   pago: { id: "pago", href: "/mi-pago", label: { es: "Mi pago", en: "My pay" }, icon: "wallet", sf: { default: "banknote", selected: "banknote.fill" }, md: "payments", area: "myPay" },
+  clipper: { id: "clipper", href: "/clipper", label: { es: "Clipper", en: "Clipper" }, icon: "sparkles", sf: { default: "sparkles", selected: "sparkles" }, md: "auto_awesome" },
   mas: { id: "mas", href: "/mas", label: { es: "Más", en: "More" }, icon: "more", sf: { default: "ellipsis.circle", selected: "ellipsis.circle.fill" }, md: "more_horiz" },
 };
 
-/** Los destinos diarios de cada rol, antes de mirar sus permisos. El primero es donde aterriza. */
+/** Los destinos diarios de cada rol (al dueño, Caja le queda en «Más» y en Inicio), antes de mirar sus permisos. El primero es donde aterriza. */
 const DAILY: Readonly<Record<TeamRole, readonly MobileTabId[]>> = {
-  owner: ["inicio", "agenda", "clientes", "caja"],
-  admin: ["inicio", "agenda", "clientes", "caja"],
+  owner: ["inicio", "agenda", "clientes"],
+  admin: ["inicio", "agenda", "clientes"],
   recepcion: ["agenda", "clientes", "caja"],
   "barbero-comision": ["agenda", "cartera", "pago"],
   "barbero-renta": ["agenda", "cartera", "pago"],
 };
 
+/** Si el rol tiene ese destino de pestaña propia. Lo que no, se abre desde «Más». */
+export function hasOwnTab(role: TeamRole, id: MobileTabId): boolean {
+  return DAILY[role].includes(id);
+}
+
 /** Lo máximo que admite Android y lo que pide Material (de tres a cinco). */
 export const MAX_MOBILE_TABS = 5;
 
+/** Clipper y «Más» están siempre. */
+const FIXED_TABS = 2;
+
 /**
- * Las pestañas de una persona: sus destinos diarios que sus permisos dejan abrir, y «Más» al final.
- * Un permiso quitado quita la pestaña; nunca quedan más de cinco.
+ * Las pestañas de una persona: sus destinos diarios que sus permisos dejan abrir, Clipper en el centro
+ * y «Más» al final. Un permiso quitado quita la pestaña; nunca quedan más de cinco.
  */
 export function mobileTabsFor(access: Access): readonly MobileTab[] {
   const daily = DAILY[access.role]
     .map((id) => MOBILE_TABS[id])
     .filter((tab) => !tab.area || canOpen(access, tab.area))
-    .slice(0, MAX_MOBILE_TABS - 1);
-  return [...daily, MOBILE_TABS.mas];
+    .slice(0, MAX_MOBILE_TABS - FIXED_TABS);
+  const middle = Math.ceil(daily.length / 2);
+  return [...daily.slice(0, middle), MOBILE_TABS.clipper, ...daily.slice(middle), MOBILE_TABS.mas];
 }
 
 /** Lo que va en «Más»: lo que la persona puede abrir y no tiene pestaña propia. */

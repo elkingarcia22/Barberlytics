@@ -35,7 +35,7 @@ export function SystemProvider({ children }: { children: React.ReactNode }) {
   useQuickActions(status === "authenticated" ? access.role : null);
   React.useEffect(() => feedbackQueue.start(), []);
 
-  const sections = React.useMemo(() => tabs.filter((tab) => tab.id !== "mas").map((tab) => ({ value: tab.id, label: tr(tab.label) })), [tabs]);
+  const sections = React.useMemo(() => tabs.filter((tab) => tab.id !== "mas" && tab.id !== "clipper").map((tab) => ({ value: tab.id, label: tr(tab.label) })), [tabs]);
   const current = Object.values(MOBILE_TABS).find((tab) => pathname.startsWith(`/${tab.id}`));
   return (
     <FeedbackProvider sections={sections} context={current && tr(current.label)} onSubmit={(values, context) => feedbackQueue.submit({ values, context })}>

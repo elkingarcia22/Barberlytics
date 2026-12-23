@@ -83,7 +83,7 @@ function RegisterHome() {
   return (
     <ModuleScreen title="Caja" actions={actions}>
       <OfflineBanner lastSync={Number.isFinite(syncedAt) ? new Date(syncedAt) : undefined} />
-      <View className="gap-section pb-24">
+      <View className="gap-section">
         <PeriodStepper
           label={dayText(date, now)}
           caption={caption}
@@ -200,6 +200,7 @@ interface AccountsProps {
 const FILTER_LABEL: Readonly<Record<AccountStatus, string>> = { open: t(ACCOUNT_STATUS_KEYS.open), paid: "Cobradas", refunded: "Devueltas", void: "Cuentas anuladas" };
 
 function Accounts({ accounts, filter, onFilter, dateKey, loading, error, onRetry }: AccountsProps) {
+  const { access } = useSession();
   const { formatMoney } = useRegisterAccess();
   if (error) return <LoadFailure error={error} onRetry={onRetry} />;
   if (loading) {
@@ -239,7 +240,7 @@ function Accounts({ accounts, filter, onFilter, dateKey, loading, error, onRetry
               descriptionLines={2}
               meta={formatMoney(account.total)}
               accessory="chevron"
-              onPress={() => openAccount(account.id, dateKey)}
+              onPress={() => openAccount(access.role, account.id, dateKey)}
             />
           );
         })}

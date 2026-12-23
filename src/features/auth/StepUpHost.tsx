@@ -79,9 +79,10 @@ export function StepUpHost() {
       title={t("auth.stepUp.title")}
       description={hint ? t("auth.stepUp.hint", { phone: hint }) : t("auth.stepUp.hintNoPhone")}
       size="sm"
+      compactCancelLabel={t("common.cancel")}
       actions={
         <>
-          <Button variant="outline" onClick={() => finish(false)}>
+          <Button variant="outline" data-sheet-cancel onClick={() => finish(false)}>
             {t("common.cancel")}
           </Button>
           <Button onClick={() => void verify()} disabled={busy || code.length !== CODE_LENGTH} data-testid="step-up-confirm">

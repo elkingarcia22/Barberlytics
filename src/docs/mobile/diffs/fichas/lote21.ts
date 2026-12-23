@@ -400,7 +400,7 @@ export const SPECS_LOTE21: PieceSpecs = {
         app: "Abierto, desactivada, destructiva y elegida con «✓». No hay fila activa: el dedo no la recorre.",
       },
       disposicion: {
-        web: "Globo anclado al disparador con `align` y `side`. Bajo 1024 px sigue anclado.",
+        web: "Globo anclado al disparador con `align` y `side`. Bajo 1024 px es la hoja de acciones, con filas de 48 y «Cancelar».",
         app: "iOS: menú anclado al «⋯». Android: hoja de acciones desde abajo.",
       },
       lector: {
@@ -408,8 +408,8 @@ export const SPECS_LOTE21: PieceSpecs = {
         app: "El disparador dice «Más acciones» y cada fila, su verbo. El sistema anuncia el menú.",
       },
       soloApp: {
-        web: "No existe en la web: el menú no lleva título.",
-        app: "El título de la hoja en Android y la vibración que pone el sistema.",
+        web: "No existe en la web: el navegador no vibra.",
+        app: "La vibración que pone el sistema.",
       },
       soloWeb: {
         web: "Atajos, `inset`, `align`, `side`, `sideOffset`, el resaltado que sigue al puntero y submenús anidados.",

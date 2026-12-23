@@ -155,7 +155,7 @@ export const attentionCenterEntry = defineEntry({
       { need: "Es un mensaje fijo, sin casos", use: "alert" },
       { need: "Hay que filtrar la lista", use: "filter-panel" },
     ],
-    pitfalls: ["No filtra la lista de abajo: los casos se atienden dentro de su panel."],
+    pitfalls: ["Bajo 1024 px, los temas y sus casos ocupan la pantalla. Un solo «Volver» sube un nivel: del caso al tema y de ahí a la página.", "No filtra la lista de abajo: los casos se atienden dentro de su panel."],
   },
   guidelines: {
     do: [

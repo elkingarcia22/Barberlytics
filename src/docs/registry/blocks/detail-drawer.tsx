@@ -160,7 +160,7 @@ export const detailDrawerEntry = defineEntry({
       { need: "Se edita un registro", use: "drawer-shell" },
       { need: "La cifra se entiende con una frase", use: "tooltip" },
     ],
-    pitfalls: ["Las pestañas en cero no salen: si todas lo están, se ve `empty`.", "`actions` sustituye a `destination`: no se pintan los dos."],
+    pitfalls: ["Bajo 1024 px y en la app es una pantalla con «Volver» o «Atrás», no una hoja: un detalle se lee, no se despacha.", "Las pestañas en cero no salen: si todas lo están, se ve `empty`.", "`actions` sustituye a `destination`: no se pintan los dos."],
   },
   guidelines: {
     do: ["Saca la cifra y la lista del mismo cálculo: si la tarjeta dice 5, adentro hay 5.", "Lleva los filtros al destino: si se abrió desde un barbero, la otra pantalla abre con ese barbero."],

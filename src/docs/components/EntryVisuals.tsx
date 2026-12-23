@@ -315,7 +315,8 @@ export function PlaygroundCard({ playground, compact = false }: { playground: Do
     <div className="overflow-hidden rounded-3xl border border-border/60 bg-surface shadow-card">
       <div className={cn("grid", !isWide && "xl:grid-cols-[minmax(0,1fr)_260px]")}>
         <VisualStage className={cn("min-h-[280px] rounded-none border-0 border-b border-border/60", !isWide && "xl:border-b-0 xl:border-r")}>
-          <div className="flex w-full min-w-0 justify-center">{playground.render(typed)}</div>
+          {/* En pantalla chica, la pieza ancha no pasa del marco: centrada, se cortaba por la izquierda. */}
+          <div className={cn("flex w-full min-w-0 justify-center", isWide && "max-lg:[&>*]:max-w-full")}>{playground.render(typed)}</div>
         </VisualStage>
         <div className="space-y-4 p-5">
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-text-muted">Controles</p>

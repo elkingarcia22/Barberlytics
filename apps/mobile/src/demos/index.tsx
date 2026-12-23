@@ -461,8 +461,18 @@ function ModuleScreenDemo() {
   );
 }
 
-function ForbiddenDemo() {
-  return <ModuleScreen title="Nómina" forbidden="La nómina la ven el dueño y quien administra. Pídele acceso a tu dueño." />;
+/** La cabecera sola, sin pestañas: el título, qué es y qué se hace aquí. */
+function PageHeaderDemo() {
+  return (
+    <ModuleScreen
+      title="Corte y barba"
+      description="45 min · US$ 25. Lo hacen Daniela y Andrés."
+      actions={[
+        { id: "edit", label: "Editar", icon: "edit", scope: ["screen"], primary: true, onSelect: () => toast("Editar") },
+        { id: "export", label: "Exportar", icon: "download", scope: ["screen"], onSelect: () => toast("Exportar") },
+      ]}
+    />
+  );
 }
 
 function KeyboardFooterDemo() {
@@ -519,7 +529,7 @@ export const DEMOS: Readonly<Record<string, { title: string; Demo: () => React.R
   tabs: { title: "Tabs", Demo: ThemaTabsDemo },
   "dropdown-menu": { title: "Menú", Demo: MenuDemo },
   "module-shell": { title: "Clientes", Demo: ModuleScreenDemo, fullScreen: true },
-  "page-header": { title: "Nómina", Demo: ForbiddenDemo, fullScreen: true },
+  "page-header": { title: "Corte y barba", Demo: PageHeaderDemo, fullScreen: true },
   "keyboard-footer": { title: "Pie con teclado", Demo: KeyboardFooterDemo, fullScreen: true },
   "alert-dialog": { title: "Confirmar", Demo: ConfirmDemo },
   "screen-header": { title: "Clientes", Demo: ModuleScreenDemo, fullScreen: true },

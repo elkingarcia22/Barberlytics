@@ -1404,7 +1404,7 @@
   "ejemplos": [
    {
     "id": "open",
-    "note": "Toca una: su detalle sale en una hoja.",
+    "note": "Toca una: su detalle abre su pantalla.",
     "code": "function MetricsWithDetail() {\n  const metrics = [\n    { label: \"Van tarde\", value: 3, people: [\"Julián Mora\", \"Felipe Moreno\", \"Daniel Vargas\"] },\n    { label: \"Volvieron\", value: 2, people: [\"Carlos Rojas\", \"Tomás Mejía\"] },\n  ];\n  const [picked, setPicked] = React.useState(metrics[0]);\n  const openDetail = useDetailDrawer({\n    title: picked.label,\n    hero: { eyebrow: \"En diciembre\", value: `${picked.value} clientes` },\n    children: (\n      <ListSection>\n        {picked.people.map((name) => (\n          <ListItem key={name} leading={<Avatar name={name} size=\"md\" />} title={name} description=\"Con Mateo Ruiz\" />\n        ))}\n      </ListSection>\n    ),\n  });\n\n  return (\n    <MetricRow\n      label=\"Cómo va la clientela\"\n      items={metrics.map((metric) => ({\n        label: metric.label,\n        value: metric.value,\n        onOpen: () => {\n          setPicked(metric);\n          openDetail();\n        },\n      }))}\n    />\n  );\n}"
    },
    {
@@ -2361,7 +2361,7 @@
     "hug": true,
     "label": "Tres salidas",
     "note": "Con más de dos salidas, la hoja de acciones en vez de la alerta.",
-    "code": "function ThreeWaysOut() {\n  const { show } = useActionSheet();\n  const leave = () =>\n    show({\n      title: \"Tienes cambios sin guardar\",\n      cancelLabel: \"Seguir editando\",\n      options: [\n        { label: \"Guardar y salir\", onPress: say(\"Cambios guardados\") },\n        { label: \"Salir sin guardar\", destructive: true, onPress: NOOP },\n      ],\n    });\n  return <Button variant=\"outline\" onPress={leave}>Salir del editor</Button>;\n}"
+    "code": "function ThreeWaysOut() {\n  const { show } = useActionSheet();\n  const leave = () =>\n    show({\n      title: \"Tienes cambios sin guardar\",\n      cancelLabel: \"Seguir aquí\",\n      options: [\n        { label: \"Guardar y salir\", onPress: say(\"Cambios guardados\") },\n        { label: \"Salir sin guardar\", destructive: true, onPress: NOOP },\n      ],\n    });\n  return <Button variant=\"outline\" onPress={leave}>Salir del editor</Button>;\n}"
    },
    {
     "id": "default",

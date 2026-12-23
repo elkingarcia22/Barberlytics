@@ -6,6 +6,7 @@ import { DrawerShell } from "@/components/overlays/DrawerShell"
 import { PanelCard, PanelCardHead, PanelSubpage, type PanelCardTone } from "@/components/panel"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+import { useCompactViewport } from "@/lib/viewport"
 import { ActionMenu } from "./ActionFooter"
 
 export interface DetailTab {
@@ -151,15 +152,20 @@ export interface DetailDrawerProps {
  */
 export function DetailDrawer({ open, onClose, title, description, leading, hero, tabs, tab, onTabChange, empty, destination, moreDestinations = [], moreLabel, actions, subpage, loading, children, testId }: DetailDrawerProps) {
   const [ownTab, setOwnTab] = React.useState<string | null>(null)
+  // En pantalla chica el detalle es una pantalla: una sola cabecera, que dice dónde se está y vuelve un paso.
+  const page = useCompactViewport() ? subpage : null
   return (
     <DrawerShell
       open={open}
       onOpenChange={(next) => !next && onClose()}
-      title={title}
-      description={description}
-      leading={leading}
+      title={page ? page.title : title}
+      description={page ? undefined : description}
+      leading={page ? undefined : leading}
+      headerActions={page?.aside}
       loading={loading}
       size="lg"
+      compactAs="page"
+      compactBack={page?.onBack}
       actions={
         actions ? (
           actions
@@ -173,7 +179,9 @@ export function DetailDrawer({ open, onClose, title, description, leading, hero,
         ) : undefined
       }
     >
-      {subpage ? (
+      {page ? (
+        page.content
+      ) : subpage ? (
         <PanelSubpage key={subpage.title} title={subpage.title} onBack={subpage.onBack} aside={subpage.aside}>
           {subpage.content}
         </PanelSubpage>

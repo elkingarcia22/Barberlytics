@@ -55,10 +55,11 @@ Ninguna.
 
 Esto manda sobre la decisión de arriba.
 
-- Se abre con `useDetailDrawer`, sobre la misma hoja viva que los filtros (`overlays/liveSheet.ts`).
-- La gráfica va debajo de la cifra: a media altura asoma y al subir se ve entera.
-- El destino cierra la hoja antes de abrir la otra pantalla. El atrás de Android sale primero de la subpágina.
+- **23 dic 2026: es una pantalla con «Atrás», ya no una hoja** (`REGLAS.md`, regla 5). Las dos alturas se quitaron.
+- Se abre con `useDetailDrawer`; el contenido sigue vivo (`overlays/liveSheet.ts`).
+- La gráfica va debajo de la cifra.
+- El destino cierra el detalle antes de abrir la otra pantalla. El atrás de Android sale primero de la subpágina.
 
 ## Dudas abiertas
 
-- ¿A media altura se ve la gráfica grande o solo la cifra? Propongo solo la cifra; la gráfica al subir.
+Ninguna.

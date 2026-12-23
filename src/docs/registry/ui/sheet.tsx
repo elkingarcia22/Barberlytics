@@ -222,6 +222,7 @@ export const sheetEntry = defineEntry({
     { name: "side", type: '"top" | "right" | "bottom" | "left"', default: '"right"', description: "Lado de anclaje; fija posición, radio, borde y la animación de entrada/salida." },
     { name: "showCloseButton", type: "boolean", default: "true", description: "Botón X fantasma en la esquina superior derecha." },
     { name: "modal", type: "boolean", default: "true", description: "Debe coincidir con el `modal` de `Sheet`. En `false` el componente pinta su propio velo (z-40) para no dejar la página clicable." },
+    { name: "compactKind", type: '"step" | "page" | "menu"', default: '"step"', description: "Qué es bajo 1024 px: un paso, que reemplaza a la hoja de debajo; una pantalla con «Volver»; o la hoja de acciones, que dura un toque." },
     { name: "overlayClassName / overlayStyle", type: "string / CSSProperties", description: "Recortan o desplazan el velo cuando el panel convive con algo fuera de él (p. ej. el Agente IA)." },
     { name: "open / onOpenChange", type: "boolean / (open) => void", description: "Estado controlado, en `Sheet`." },
     { name: "useBodyScrollLock(active)", type: "hook", description: "Exportado del mismo archivo: bloquea el scroll del body en drawers no modales, con contador para varios a la vez." },
@@ -233,7 +234,7 @@ export const sheetEntry = defineEntry({
       { need: "Es una confirmación", use: "confirm-dialog" },
       { need: "Debe dejar usable lo de atrás", use: "side-panel-shell" },
     ],
-    pitfalls: ["`modal={false}` va también en SheetContent; solo en Sheet no basta."],
+    pitfalls: ["Bajo 1024 px, `left` y `right` también suben desde abajo; solo `top` se queda arriba.", "`modal={false}` va también en SheetContent; solo en Sheet no basta."],
   },
   guidelines: {
     do: ["Usa `right` para editar, `left` para navegar y `bottom` para acciones en móvil.", "Cierra con SheetClose desde los botones del footer.", "Pon siempre SheetTitle: Radix lo exige para accesibilidad."],

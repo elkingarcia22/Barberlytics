@@ -51,7 +51,7 @@ const REASON_KEYS: Readonly<Record<ImportReason, AppMessageKey>> = {
 export function CustomerImportDrawer({ open, onOpenChange, branchId }: CustomerImportDrawerProps) {
   const t = useAppT();
   return (
-    <DrawerShell open={open} onOpenChange={onOpenChange} size="lg" title={t("customers.import.title")} description={t("customers.import.description")}>
+    <DrawerShell open={open} onOpenChange={onOpenChange} size="lg" compactAs="full" compactCancelLabel={t("common.cancel")} title={t("customers.import.title")} description={t("customers.import.description")}>
       {open && <ImportBody branchId={branchId} onDone={() => onOpenChange(false)} />}
     </DrawerShell>
   );

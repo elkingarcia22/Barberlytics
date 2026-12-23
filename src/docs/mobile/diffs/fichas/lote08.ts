@@ -217,7 +217,7 @@ export const SPECS_LOTE08: PieceSpecs = {
       },
       tocar: {
         web: "La tarjeta no se pulsa; la línea abre su globo al pasar el ratón.",
-        app: "Toda la tarjeta abre su hoja de detalle, con estado pulsado. La línea no se toca.",
+        app: "Toda la tarjeta abre su detalle, con estado pulsado. La línea no se toca.",
       },
       estados: {
         web: "Solo el estado lleno: no tiene carga ni «sin datos».",
@@ -393,7 +393,7 @@ export const SPECS_LOTE08: PieceSpecs = {
       },
       soloWeb: {
         web: "`showTooltip` y `empty`, que escribe un aviso en 32 px.",
-        app: "No existen en la app: una línea de 32 pt no se recorre con el dedo y el detalle está en la hoja.",
+        app: "No existen en la app: una línea de 32 pt no se recorre con el dedo y el detalle está en su pantalla.",
       },
     },
     references: [

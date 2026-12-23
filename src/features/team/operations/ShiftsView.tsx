@@ -22,7 +22,7 @@ import { rangesOf } from "../shiftRanges";
 import { isBarberRole, type TeamMember } from "../types";
 import { useShiftActions, useShifts, type OpenShift, type ShiftRequest, type Shifts } from "./operationsApi";
 import { InfoCard } from "@/components/layout";
-import { DrawerShell } from "@/components/overlays";
+import { FormDrawer } from "@/components/blocks";
 import { useCompactViewport } from "@/lib/viewport";
 
 const DAY: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short" };
@@ -189,24 +189,25 @@ function SwapForm({ memberId, barbers }: { memberId: string; barbers: readonly T
   const [withMemberId, setWithMemberId] = React.useState("");
   const [withDate, setWithDate] = React.useState("");
   const ready = date && withMemberId && withDate;
-  const submit = (event: React.FormEvent) => {
-    event.preventDefault();
+  const close = () => {
+    setDate("");
+    setWithDate("");
+    setWithMemberId("");
+    setOpen(false);
+  };
+  const submit = () =>
     swap.mutate(
       { date, withMemberId, withDate },
       {
         onSuccess: () => {
           toast.success(t("team.shiftReq.swapSent"));
-          setDate("");
-          setWithDate("");
-          setWithMemberId("");
-          setOpen(false);
+          close();
         },
         onError: fail,
       }
     );
-  };
-  const form = (
-      <form className="grid gap-3 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end" onSubmit={submit} data-testid="shift-swap-form">
+  const fields = (
+      <>
         <Field label={t("team.shiftReq.myDay")}>
           <DatePicker value={fromIsoDate(date)} onChange={(next) => setDate(next ? toIsoDate(next) : "")} />
         </Field>
@@ -229,10 +230,7 @@ function SwapForm({ memberId, barbers }: { memberId: string; barbers: readonly T
         <Field label={t("team.shiftReq.theirDay")}>
           <DatePicker value={fromIsoDate(withDate)} onChange={(next) => setWithDate(next ? toIsoDate(next) : "")} />
         </Field>
-        <Button type="submit" className="max-lg:h-11" disabled={!ready || swap.isPending} data-testid="shift-swap-send">
-          <ArrowLeftRight /> {t("team.shiftReq.propose")}
-        </Button>
-      </form>
+      </>
   );
   // En el teléfono son tres campos y un calendario: van en una hoja y la pantalla se queda con las solicitudes.
   return (
@@ -242,12 +240,24 @@ function SwapForm({ memberId, barbers }: { memberId: string; barbers: readonly T
           <ArrowLeftRight /> {t("team.shiftReq.propose")}
         </Button>
       ) : (
-        form
+        <form
+          className="grid gap-3 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end"
+          onSubmit={(event) => {
+            event.preventDefault();
+            submit();
+          }}
+          data-testid="shift-swap-form"
+        >
+          {fields}
+          <Button type="submit" disabled={!ready || swap.isPending} data-testid="shift-swap-send">
+            <ArrowLeftRight /> {t("team.shiftReq.propose")}
+          </Button>
+        </form>
       )}
       {compact && (
-        <DrawerShell open={open} onOpenChange={setOpen} title={t("team.shiftReq.swapTitle")}>
-          {form}
-        </DrawerShell>
+        <FormDrawer open={open} onClose={close} title={t("team.shiftReq.swapTitle")} submitLabel={t("team.shiftReq.propose")} submitIcon={<ArrowLeftRight />} disabled={!ready} pending={swap.isPending} onSubmit={submit} testId="shift-swap-form" submitTestId="shift-swap-send">
+          {fields}
+        </FormDrawer>
       )}
     </InfoCard>
   );

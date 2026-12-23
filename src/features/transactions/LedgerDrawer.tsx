@@ -3,6 +3,7 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { downloadCsv, toCsv } from "@/lib/csv";
 import { QueryBoundary } from "@/lib/query";
+import { useCompactViewport } from "@/lib/viewport";
 import { cn } from "@/lib/utils";
 import { DrawerShell } from "@/components/overlays";
 import { Badge } from "@/components/ui/badge";
@@ -29,6 +30,7 @@ const WHEN: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", hour:
  * Es de solo lectura: aquí nada se edita; una corrección se hace con una devolución desde la cuenta.
  */
 export function LedgerDrawer({ open, onOpenChange, branchId, from, to, formatMoney }: LedgerDrawerProps) {
+  const compact = useCompactViewport();
   const t = useAppT();
   const { formatDate } = useLocale();
   const query = useLedgerQuery(branchId, from, to, open);
@@ -46,7 +48,7 @@ export function LedgerDrawer({ open, onOpenChange, branchId, from, to, formatMon
     );
 
   return (
-    <DrawerShell open={open} onOpenChange={onOpenChange} size="lg" title={t("transactions.ledger.title")} description={t("transactions.ledger.hint")}>
+    <DrawerShell open={open} onOpenChange={onOpenChange} size="lg" compactAs="page" title={t("transactions.ledger.title")} description={t("transactions.ledger.hint")}>
       <QueryBoundary query={query} loading={<LedgerSkeleton />}>
         {(data) => (
           <div className="space-y-5" data-testid="ledger">
@@ -76,12 +78,16 @@ export function LedgerDrawer({ open, onOpenChange, branchId, from, to, formatMon
               <ul className="divide-y divide-border/60 rounded-xl border border-border/60">
                 {data.entries.map((entry) => (
                   <li key={entry.id} className="flex items-start gap-3 px-3 py-2.5 text-sm" data-testid="ledger-entry">
-                    <Badge variant={KIND_BADGE[entry.kind]} className="mt-0.5 shrink-0">
-                      {t(LEDGER_KIND_KEYS[entry.kind])}
-                    </Badge>
+                    {!compact && (
+                      <Badge variant={KIND_BADGE[entry.kind]} className="mt-0.5 shrink-0">
+                        {t(LEDGER_KIND_KEYS[entry.kind])}
+                      </Badge>
+                    )}
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-text-primary">{entry.concept || t("transactions.counterSale")}</p>
                       <p className="text-xs text-text-muted">
+                        {/* En el teléfono el tipo va escrito: como insignia, cada nombre empezaba en un sitio distinto. */}
+                        {compact && `${t(LEDGER_KIND_KEYS[entry.kind])} · `}
                         {formatDate(new Date(entry.at), WHEN)} · {methodLabel(entry.method)}
                         {entry.by ? ` · ${entry.by}` : ""}
                       </p>

@@ -469,6 +469,7 @@ export function TeamHomePage() {
               badge={compact && row.status === "active" ? undefined : <StatusBadge status={row.status === "active" ? "active" : row.status === "invited" ? "pending" : "inactive"} label={t(TEAM_STATUS_KEYS[row.status])} />}
               actions={state.menu}
               selected={state.selected}
+              onClick={compact && !state.checkbox ? () => navigate(`/usuarios/miembros/${row.id}`) : undefined}
             />
           )}
         />

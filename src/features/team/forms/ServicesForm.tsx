@@ -94,6 +94,7 @@ export function ServicesForm({ services, value, onChange, formatMoney }: Service
         onOpenChange={(open) => !open && setEditing(null)}
         size="lg"
         compactCancelLabel={t("common.cancel")}
+        confirmDiscard={Boolean(editing && draft && JSON.stringify(draft) !== JSON.stringify(overrideFor(value, editing.id)))}
         title={editing ? t("teamMember.services.adjustTitle", { service: editing.name }) : ""}
         description={t("teamMember.services.adjustHint")}
         actions={

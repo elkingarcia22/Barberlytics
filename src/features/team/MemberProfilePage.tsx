@@ -90,7 +90,7 @@ export function MemberProfilePage() {
               title={t("teamMember.notFound")}
               description={`${t("teamMember.notFoundHint")} ${describeError(error).description}`}
               action={
-                <div className="flex gap-2">
+                <div className="flex flex-wrap justify-center gap-2">
                   <Button variant="outline" onClick={() => navigate("/usuarios")}>
                     <ArrowLeft /> {t("teamMember.back")}
                   </Button>

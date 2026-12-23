@@ -9,6 +9,7 @@ import { Field, NumberField } from "@/components/forms";
 import { ConfirmDialog } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useCompactViewport } from "@/lib/viewport";
 import { Text } from "@/components/typography";
 import { useCurrencyInput } from "@/features/branches";
 import { ListGroupSkeleton } from "@/features/team/teamShared";
@@ -33,6 +34,7 @@ const MIN_NOTE = 3;
  */
 export function PayrollLoans({ member, period, canManage, formatMoney }: PayrollLoansProps) {
   const t = useAppT();
+  const compact = useCompactViewport();
   const { formatDate } = useLocale();
   const money = useCurrencyInput();
   const query = useLoansQuery(period.branchId, member.memberId);
@@ -64,13 +66,13 @@ export function PayrollLoans({ member, period, canManage, formatMoney }: Payroll
   if (loans.length === 0 && !canManage) return null;
   return (
     <section aria-label={t("payroll.loan.title")} className="space-y-3" data-testid="payroll-loans">
-      <div className="flex items-start justify-between gap-2">
+      <div className="flex items-start justify-between gap-2 max-lg:flex-col">
         <div>
           <Text variant="label">{t("payroll.loan.title")}</Text>
           <Text variant="muted">{t("payroll.loan.hint")}</Text>
         </div>
         {canManage && !adding && (
-          <Button size="xs" variant="ghost" onClick={() => setAdding(true)} data-testid="payroll-loan-new">
+          <Button size={compact ? "lg" : "xs"} variant={compact ? "outline" : "ghost"} className="max-lg:w-full" onClick={() => setAdding(true)} data-testid="payroll-loan-new">
             <Plus /> {t("payroll.loan.new")}
           </Button>
         )}

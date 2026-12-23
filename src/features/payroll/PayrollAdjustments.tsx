@@ -9,6 +9,8 @@ import { SegmentedControl } from "@/components/selection";
 import { ConfirmDialog } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useCompactViewport } from "@/lib/viewport";
 import { Text } from "@/components/typography";
 import { useAddAdjustment, useRemoveAdjustment } from "./queries";
 import { ADJUSTMENT_KEYS, ADJUSTMENT_VIEW_KEYS, adjustmentKindSchema, type AdjustmentKind, type PayrollMember } from "./types";
@@ -31,6 +33,7 @@ const MIN_NOTE = 3;
  */
 export function PayrollAdjustments({ member, period, locked, canManage, formatMoney }: PayrollAdjustmentsProps) {
   const t = useAppT();
+  const compact = useCompactViewport();
   const { formatDate } = useLocale();
   const add = useAddAdjustment();
   const remove = useRemoveAdjustment();
@@ -91,15 +94,30 @@ export function PayrollAdjustments({ member, period, locked, canManage, formatMo
       )}
       {editable && (
         <div className="space-y-3 rounded-xl border border-border/60 p-3">
+          {compact ? (
+            // Los cuatro nombres no caben en una tira de teléfono: «Faltante de caja» quedaba fuera.
+            <Select value={kind} onValueChange={(value) => setKind(value as AdjustmentKind)}>
+              <SelectTrigger className="w-full" aria-label={t("payroll.adjustment.kind")}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {adjustmentKindSchema.options.map((value) => (
+                  <SelectItem key={value} value={value}>
+                    {t(ADJUSTMENT_KEYS[value])}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          ) : (
           <SegmentedControl
             size="sm"
             variant="outline"
-            className="max-lg:[&_button]:px-1.5"
             value={kind}
             onChange={(value) => setKind(value as AdjustmentKind)}
             options={adjustmentKindSchema.options.map((value) => ({ value, label: t(ADJUSTMENT_KEYS[value]) }))}
             ariaLabel={t("payroll.adjustment.kind")}
           />
+          )}
           <div className="grid gap-3 sm:grid-cols-[10rem_1fr]">
             <Field label={t("payroll.adjustment.amount")} required>
               <NumberField value={amount} onValueChange={setAmount} min={0} precision={2} data-testid="payroll-adjustment-amount" />

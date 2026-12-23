@@ -1,5 +1,5 @@
 {
-  "sourceHash": "4b9b468a015a109a",
+  "sourceHash": "922a7074fdb44605",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -29082,6 +29082,7 @@
     "google",
     "graduation",
     "grooming",
+    "handPointer",
     "help",
     "home",
     "idea",

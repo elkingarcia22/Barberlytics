@@ -33,7 +33,7 @@ Es otra pieza si:
 
 - Sí: Coloca siempre una etiqueta visible o `aria-label`.
 - Sí: Usa `indeterminate` solo en casillas que resumen un grupo.
-- Sí: Alinea la casilla con la primera línea del texto cuando la etiqueta es larga.
+- Sí: Alinea la casilla con la primera línea del texto: fila `items-start`, casilla con `mt-0.5` y `Label` con `leading-5`.
 - No: No hagas depender el envío del formulario de una única casilla sin explicar por qué.
 - No: No lo hagas más pequeño de 16px: el área táctil ya es mínima.
 
@@ -49,9 +49,9 @@ Asocia el `id` con `htmlFor` para que la etiqueta también active la casilla.
 const [accepted, setAccepted] = React.useState(false);
 
 <div className="flex items-start gap-3">
-  <Checkbox id="terms" checked={accepted} onCheckedChange={(checked) => setAccepted(checked === true)} />
-  <div className="grid gap-1">
-    <Label htmlFor="terms">Acepto los términos y la política de privacidad</Label>
+  <Checkbox id="terms" checked={accepted} onCheckedChange={(checked) => setAccepted(checked === true)} className="mt-0.5" />
+  <div className="grid">
+    <Label htmlFor="terms" className="leading-5">Acepto los términos y la política de privacidad</Label>
     <p className="text-[13px] text-text-muted">Es necesario para crear la cuenta.</p>
   </div>
 </div>

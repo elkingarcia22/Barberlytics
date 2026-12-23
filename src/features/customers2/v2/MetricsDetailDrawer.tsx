@@ -235,7 +235,7 @@ function WrittenRows({ items }: { items: readonly WrittenItem[] }) {
           title={item.title}
           description={item.detail}
           meta={formatDate(new Date(item.at), WHEN)}
-          actions={item.failed ? <Badge variant="negative">{t("calendar.messages.status.failed")}</Badge> : undefined}
+          badge={item.failed ? <Badge variant="negative">{t("calendar.messages.status.failed")}</Badge> : undefined}
         />
       ))}
     </ListItemGroup>

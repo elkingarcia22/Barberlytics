@@ -1,3 +1,4 @@
+import { Image } from "expo-image";
 import { router } from "expo-router";
 import * as React from "react";
 import { View } from "react-native";
@@ -20,6 +21,8 @@ import { useVahoTheme } from "~/vaho/theme";
 import { Text } from "~/vaho/typography";
 
 import { SheetPhone } from "../SheetPhone";
+import { Live } from "../Live";
+import { BEARD_PHOTO, CUT_PHOTO, DANIELA_PHOTO, FADE_PHOTO, MATEO_PHOTO, PREMIUM_PHOTO, SHAVE_PHOTO } from "../photos";
 import { defineScenes } from "./types";
 
 const noop = () => undefined;
@@ -27,9 +30,9 @@ const noop = () => undefined;
 /* ---------- Datos ---------- */
 
 const FAQ = [
-  { id: "cancelar", title: "¿Hasta cuándo puedo cancelar?", content: <Text variant="muted">Hasta 2 horas antes, sin costo.</Text> },
-  { id: "pago", title: "¿Cómo se paga?", content: <Text variant="muted">En efectivo o con tarjeta, al terminar.</Text> },
-  { id: "tarde", title: "¿Y si llego tarde?", content: <Text variant="muted">Guardamos tu silla 10 minutos.</Text> },
+  { id: "cancelar", title: "¿Puedo cancelar?", content: <Text variant="muted">Hasta 2 horas antes de la cita.</Text> },
+  { id: "tarde", title: "¿Y si llego tarde?", content: <Text variant="muted">Te esperamos 10 minutos.</Text> },
+  { id: "pago", title: "¿Cómo pago?", content: <Text variant="muted">Efectivo, tarjeta o transferencia.</Text> },
 ];
 
 const SECTIONS = [
@@ -38,21 +41,48 @@ const SECTIONS = [
   { id: "avisos", title: "Avisos", summary: "SMS", content: <Text variant="muted">Un recordatorio 24 horas antes.</Text> },
 ];
 
-const WORKS = ["Corte degradado bajo", "Barba perfilada", "Corte clásico con raya", "Corte con textura"];
+const ACTIVITY = [
+  {
+    id: "hoy",
+    title: "Actividad de hoy",
+    summary: "4 sin revisar",
+    content: (
+      <View>
+        <ListItem leading={<ThemaIcon name="appointment" size="sm" tone="primary" />} title="Reserva nueva" description="Carlos Rojas · mañana 10:30 con Mateo." meta="Justo ahora" />
+        <ListItem leading={<ThemaIcon name="cashRegister" size="sm" tone="positive" />} title="Cobro registrado" description="Corte y barba · $45.000 en efectivo." meta="Hace 8 min" />
+        <ListItem leading={<ThemaIcon name="clock" size="sm" tone="warning" />} title="Llega tarde" description="Andrés Gómez avisó 15 minutos de retraso." meta="Hace 20 min" />
+        <ListItem leading={<ThemaIcon name="warning" size="sm" tone="negative" />} title="No vino" description="Julián Mora · 9:00 con Daniela." meta="Hace 2 h" />
+      </View>
+    ),
+  },
+];
 
-const SERVICES = ["Corte clásico", "Barba", "Afeitado con toalla"];
+const WORKS = [
+  { name: "Fade", photo: FADE_PHOTO },
+  { name: "Corte clásico", photo: CUT_PHOTO },
+  { name: "Barba", photo: BEARD_PHOTO },
+  { name: "Afeitado", photo: SHAVE_PHOTO },
+  { name: "Premium", photo: PREMIUM_PHOTO },
+];
+
+const SERVICES = ["Corte clásico", "Arreglo de barba", "Lavado"];
 
 const BARBERS: readonly SelectOption[] = [
   { value: "daniela", label: "Daniela Osorio" },
   { value: "mateo", label: "Mateo Ruiz" },
-  { value: "camilo", label: "Camilo Rojas" },
+  { value: "camilo", label: "Camilo Vargas" },
+];
+
+const SERVICE_OPTIONS: readonly SelectOption[] = [
+  { value: "cut", label: "Corte clásico" },
+  { value: "beard", label: "Arreglo de barba" },
+  { value: "combo", label: "Corte + barba" },
 ];
 
 const BARBERS_BY_BRANCH: readonly SelectOption[] = [
-  { value: "daniela", label: "Daniela Osorio", section: "Sucursal Centro" },
+  { value: "daniela", label: "Daniela Osorio", section: "Sucursal Norte" },
+  { value: "camilo", label: "Camilo Vargas", section: "Sucursal Norte" },
   { value: "mateo", label: "Mateo Ruiz", section: "Sucursal Centro" },
-  { value: "camilo", label: "Camilo Rojas", section: "Sucursal Norte" },
-  { value: "julian", label: "Julián Mora", section: "Sucursal Norte" },
 ];
 
 const REMINDERS = [
@@ -62,13 +92,13 @@ const REMINDERS = [
 ];
 
 const REMINDERS_EXPLAINED = [
-  { value: "sms", label: "SMS", description: "Llega aunque no tenga internet." },
+  { value: "sms", label: "SMS", description: "Llega aunque no tenga datos." },
   { value: "none", label: "No avisar", description: "Solo si el cliente lo pide." },
 ];
 
 const PAYMENTS = [
-  { value: "cash", label: "Efectivo", description: "Se cuenta al cerrar la caja." },
-  { value: "card", label: "Tarjeta", description: "Entra a tu cuenta en dos días." },
+  { value: "cash", label: "Efectivo" },
+  { value: "card", label: "Tarjeta" },
 ];
 
 const VIEWS = [
@@ -77,11 +107,13 @@ const VIEWS = [
   { value: "mes", label: "Mes" },
 ];
 
-const VIEW_TABS = [
-  { id: "dia", label: "Día" },
-  { id: "semana", label: "Semana" },
-  { id: "mes", label: "Mes" },
+const PERIODS = [
+  { id: "hoy", label: "Hoy", count: "12", revenue: "$540.000" },
+  { id: "semana", label: "Semana", count: "68", revenue: "$3,1 M" },
+  { id: "mes", label: "Mes", count: "284", revenue: "$12,8 M" },
 ];
+
+const VIEW_TABS = PERIODS.map(({ id, label }) => ({ id, label }));
 
 const CLIENT_TABS = [
   { id: "resumen", label: "Resumen" },
@@ -164,13 +196,19 @@ function ConfirmDelete() {
 }
 
 function ConfirmThenWait() {
-  const [isSending, setIsSending] = React.useState(false);
-  const send = async () => {
-    if (!(await confirm({ title: "¿Enviar a 42 clientes?", message: "Les llega un SMS ahora.", confirmLabel: "Enviar" }))) return;
-    setIsSending(true);
-    setTimeout(() => setIsSending(false), 1500);
+  const [isDeleting, setIsDeleting] = React.useState(false);
+  const remove = async () => {
+    const isSure = await confirm({
+      title: "¿Eliminar la plantilla «Te extrañamos»?",
+      message: "Deja de enviarse a los clientes. No se puede deshacer.",
+      confirmLabel: "Sí, eliminar",
+      destructive: true,
+    });
+    if (!isSure) return;
+    setIsDeleting(true);
+    setTimeout(() => setIsDeleting(false), 1500);
   };
-  return <Button loading={isSending} loadingLabel="Enviando…" onPress={send}>Enviar campaña</Button>;
+  return <Button variant="destructive" loading={isDeleting} loadingLabel="Eliminando…" onPress={remove}>Eliminar plantilla</Button>;
 }
 
 function ToggledBeam() {
@@ -185,11 +223,11 @@ function ToggledBeam() {
   );
 }
 
-function Work({ name }: { name: string }) {
+function Work({ name, photo }: { name: string; photo: string }) {
   return (
-    <View className="h-48 items-center justify-center gap-2 rounded-2xl bg-muted">
-      <ThemaIcon name="scissors" size="lg" tone="muted" />
-      <Text variant="muted">{name}</Text>
+    <View className="overflow-hidden rounded-2xl border border-border bg-card">
+      <Image source={{ uri: photo }} accessibilityLabel={name} contentFit="cover" style={{ width: "100%", aspectRatio: 16 / 10 }} />
+      <Text weight="medium" className="px-3 py-2">{name}</Text>
     </View>
   );
 }
@@ -199,7 +237,7 @@ function ControlledCarousel() {
   return (
     <View className="gap-2">
       <Carousel itemLabel="Trabajo" index={index} onIndexChange={setIndex}>
-        {WORKS.map((name) => <Work key={name} name={name} />)}
+        {WORKS.map((work) => <Work key={work.name} {...work} />)}
       </Carousel>
       <View className="flex-row items-center justify-between">
         <Button size="sm" variant="outline" disabled={index === 0} onPress={() => setIndex(index - 1)}>Anterior</Button>
@@ -211,7 +249,7 @@ function ControlledCarousel() {
 }
 
 function SelectAllServices() {
-  const [selected, setSelected] = React.useState<readonly string[]>(["Barba"]);
+  const [selected, setSelected] = React.useState<readonly string[]>(["Corte clásico", "Arreglo de barba"]);
   const hasAll = selected.length === SERVICES.length;
   return (
     <View>
@@ -312,24 +350,21 @@ function NotificationsLabel() {
 }
 
 function DurationSheet() {
+  const [minutes, setMinutes] = React.useState("45");
   const open = useDetailDrawer({
     title: "Duración",
-    description: "Cuánto ocupa en la agenda.",
-    children: <NumberField aria-label="Duración" defaultValue={45} step={5} suffix="min" unit="minutos" />,
+    description: "Cuánto bloquea en la agenda.",
+    children: <SegmentedControl accessibilityLabel="Duración en minutos" options={["30", "45", "60", "90"].map((value) => ({ value, label: value }))} value={minutes} onChange={setMinutes} />,
   });
-  return <Button variant="outline" onPress={open}>Duración: 45 min</Button>;
+  return <Button variant="outline" onPress={open}>{`${minutes} min`}</Button>;
 }
 
-function TipExplanation() {
+function PriceExplanation() {
   const open = useDetailDrawer({
-    title: "Propina sugerida",
-    children: <Text>Es la que más eligen tus clientes. Puedes cambiarla en el cobro.</Text>,
+    title: "¿Por qué $36.000?",
+    children: <Text>Corte clásico $30.000 + 20 % de recargo de festivo.</Text>,
   });
-  return (
-    <SettingsBlock title="Cobro">
-      <SettingsRow label="Propina sugerida" value="15 %" onPress={open} />
-    </SettingsBlock>
-  );
+  return <Button variant="outline" onPress={open}>¿Por qué $36.000?</Button>;
 }
 
 function ServiceFormSheet() {
@@ -339,7 +374,7 @@ function ServiceFormSheet() {
     children: (
       <>
         <Field label="Duración"><NumberField defaultValue={45} step={5} suffix="min" unit="minutos" /></Field>
-        <Field label="Precio"><NumberField defaultValue={25} prefix="US$" unit="dólares" /></Field>
+        <Field label="Precio"><NumberField defaultValue={45000} step={1000} prefix="$" unit="pesos" /></Field>
       </>
     ),
   });
@@ -358,17 +393,17 @@ function ArchiveSheet() {
 function PriceDetail() {
   const open = useDetailDrawer({
     title: "Cómo sale el cobro",
-    hero: { eyebrow: "Total", value: "US$ 46" },
+    hero: { eyebrow: "Total", value: "$52.000" },
     children: (
       <ListSection>
-        <ListItem title="Corte y barba" meta="US$ 40" />
-        <ListItem title="Propina" meta="US$ 6" />
+        <ListItem title="Corte y barba" meta="$45.000" />
+        <ListItem title="Propina" meta="$7.000" />
       </ListSection>
     ),
   });
   return (
     <ListSection>
-      <ListItem title="Andrés Gómez" description="Corte y barba" meta="US$ 46" accessory="chevron" onPress={open} />
+      <ListItem title="Andrés Gómez" description="Corte y barba" meta="$52.000" accessory="chevron" onPress={open} />
     </ListSection>
   );
 }
@@ -431,7 +466,7 @@ function ClientRow() {
 
 function OnlineSwitch() {
   const [isOnline, setIsOnline] = React.useState(true);
-  return <Switch label="Agenda en línea" description="Tus clientes reservan sin llamarte." checked={isOnline} onCheckedChange={setIsOnline} />;
+  return <Switch label="Agenda online" description="Tus clientes reservan sin llamarte." checked={isOnline} onCheckedChange={setIsOnline} />;
 }
 
 function PreferenceList() {
@@ -445,9 +480,30 @@ function PreferenceList() {
   );
 }
 
+function PeriodFigures({ period }: { period: string }) {
+  const { count, revenue } = PERIODS.find((item) => item.id === period) ?? PERIODS[0];
+  return (
+    <View className="flex-row gap-3">
+      <Card className="flex-1 gap-0">
+        <Text variant="caption">Citas</Text>
+        <Text size="xl" weight="bold" tabular>{count}</Text>
+      </Card>
+      <Card className="flex-1 gap-0">
+        <Text variant="caption">Ingresos</Text>
+        <Text size="xl" weight="bold" tabular>{revenue}</Text>
+      </Card>
+    </View>
+  );
+}
+
 function ViewTabs() {
-  const [view, setView] = React.useState("dia");
-  return <ThemaTabs accessibilityLabel="Vista de la agenda" tabs={VIEW_TABS} activeTabId={view} onTabChange={setView} />;
+  const [view, setView] = React.useState("hoy");
+  return (
+    <View className="gap-3">
+      <ThemaTabs accessibilityLabel="Periodo" tabs={VIEW_TABS} activeTabId={view} onTabChange={setView} />
+      <PeriodFigures period={view} />
+    </View>
+  );
 }
 
 function ClientTabs() {
@@ -502,7 +558,7 @@ function MoreDetails() {
   const [isOpen, setIsOpen] = React.useState(false);
   return (
     <Card>
-      <Text weight="semibold">Corte y barba · US$ 25</Text>
+      <Text weight="semibold">Corte y barba · $45.000</Text>
       <Collapsible title={isOpen ? "Ver menos detalles" : "Ver más detalles"} open={isOpen} onOpenChange={setIsOpen}>
         <Text variant="muted">Dura 45 minutos. Incluye lavado y toalla caliente.</Text>
       </Collapsible>
@@ -576,6 +632,17 @@ function PinnedAppointment() {
       </View>
       <Toggle icon="flag" aria-label="Fijar la cita" pressed={isPinned} onPressedChange={setIsPinned} />
     </Card>
+  );
+}
+
+function AppointmentChips() {
+  const [on, setOn] = React.useState<readonly string[]>(["Mis citas"]);
+  return (
+    <View className="flex-row gap-2">
+      {["Mis citas", "Sin confirmar"].map((name) => (
+        <Chip key={name} selected={on.includes(name)} onPress={() => setOn(on.includes(name) ? on.filter((other) => other !== name) : [...on, name])}>{name}</Chip>
+      ))}
+    </View>
   );
 }
 
@@ -662,7 +729,7 @@ export const UI_SCENES = defineScenes({
     estados: {
       failed: { render: () => <Alert tone="negative" title="No se pudo cobrar" action={<Button size="sm" variant="outline">Intentar de nuevo</Button>}>Revisa la conexión.</Alert> },
       retrying: { render: () => <Alert tone="negative" title="No se pudo cobrar" action={<Button size="sm" variant="outline" loading loadingLabel="Cobrando…">Intentar de nuevo</Button>}>Revisa la conexión.</Alert> },
-      solved: { render: () => <Alert tone="positive" title="Cobro registrado">US$ 44 con tarjeta.</Alert> },
+      solved: { render: () => <Alert tone="positive" title="Cobro registrado">$45.000 con tarjeta.</Alert> },
     },
   },
   badge: {
@@ -687,27 +754,30 @@ export const UI_SCENES = defineScenes({
       metric: {
         render: () => (
           <Card>
-            <Text variant="caption">Citas de hoy</Text>
-            <Text size="xl" weight="bold" tabular>24</Text>
+            <Text variant="caption">Ingresos de hoy</Text>
+            <Text size="xl" weight="bold" tabular>$540.000</Text>
+            <View className="flex-row"><Badge variant="positive">+12 % vs. ayer</Badge></View>
           </Card>
         ),
       },
       action: {
         render: () => (
           <Card>
-            <Text weight="semibold">Caja sin cerrar</Text>
-            <Text variant="muted">Quedan US$ 120 por cuadrar de ayer.</Text>
-            <Button size="sm">Cerrar caja</Button>
+            <Text weight="semibold">3 citas sin confirmar</Text>
+            <Text variant="muted">Mañana antes de las 11. Un recordatorio suele bastar.</Text>
+            <Button size="sm">Enviar recordatorio</Button>
+            <Button size="sm" variant="ghost">Ver citas</Button>
           </Card>
         ),
       },
       media: {
         render: () => (
           <Card className="gap-0 overflow-hidden p-0">
-            <View className="h-28 items-center justify-center bg-muted"><ThemaIcon name="scissors" size="lg" tone="muted" /></View>
+            <Image source={{ uri: FADE_PHOTO }} accessibilityLabel="Fade" contentFit="cover" style={{ width: "100%", height: 120 }} />
             <View className="gap-1 p-card">
-              <Text weight="semibold">Corte y barba</Text>
-              <Text variant="caption">45 min · US$ 25</Text>
+              <Text weight="semibold">Fade</Text>
+              <Text variant="caption">45 min</Text>
+              <Text weight="semibold" tabular>$35.000</Text>
             </View>
           </Card>
         ),
@@ -744,7 +814,7 @@ export const UI_SCENES = defineScenes({
           <Card>
             <Text weight="semibold">Reporte semanal</Text>
             <Text variant="muted">Generado el lunes a las 8:00.</Text>
-            <Button variant="link" className="self-start px-0">Abrir reporte</Button>
+            <Button variant="link" className="self-start px-0" onPress={() => toast("Abre el reporte")}>Abrir reporte</Button>
           </Card>
         ),
       },
@@ -758,7 +828,7 @@ export const UI_SCENES = defineScenes({
   accordion: {
     tipos: {
       single: { render: () => <Accordion items={FAQ} defaultOpen={["cancelar"]} /> },
-      multiple: { render: () => <Accordion type="multiple" items={SECTIONS} defaultOpen={["horario", "avisos"]} /> },
+      multiple: { render: () => <Accordion type="multiple" items={FAQ} defaultOpen={["cancelar", "tarde"]} /> },
     },
     casos: {
       single: { note: "Es lo normal en el teléfono, que tiene poco alto. Tocar la abierta la cierra.", render: () => <Accordion items={FAQ} defaultOpen={["pago"]} /> },
@@ -768,6 +838,8 @@ export const UI_SCENES = defineScenes({
     estados: {
       "accordion-closed": { note: "El título y su resumen: se decide sin abrir.", render: () => <Accordion items={SECTIONS} /> },
       "accordion-open": { note: "El contenido aparece debajo y la flecha gira.", render: () => <Accordion items={SECTIONS} defaultOpen={["horario"]} /> },
+      "activity-closed": { label: "Actividad, cerrada", note: "Cerrada, dice cuántas quedan sin revisar.", render: () => <Accordion items={ACTIVITY} /> },
+      "activity-open": { label: "Actividad, abierta", note: "Lo de hoy, lo más reciente arriba.", render: () => <Accordion items={ACTIVITY} defaultOpen={["hoy"]} /> },
       "accordion-disabled": { skip: "En la app una sección que no aplica no se pone." },
     },
   },
@@ -786,8 +858,8 @@ export const UI_SCENES = defineScenes({
   },
   avatar: {
     tipos: {
-      photo: { skip: "La app admite foto con src, pero esta muestra no carga imágenes de la red." },
-      initials: { hug: true, render: () => <Avatar name="Julián Mora" /> },
+      photo: { hug: true, render: () => <Avatar size="lg" name="Daniela Osorio" src={DANIELA_PHOTO} /> },
+      initials: { hug: true, render: () => <Avatar size="lg" name="Julián Mora" /> },
       badge: { skip: "En la app el avatar no lleva punto: el estado se dice con texto al lado." },
       group: { skip: "En la app no hay grupo de avatares: las personas van en una lista." },
     },
@@ -807,7 +879,7 @@ export const UI_SCENES = defineScenes({
       group: { skip: "En la app no hay grupo de avatares: las personas van en una lista." },
     },
     estados: {
-      photo: { skip: "La app admite foto con src, pero esta muestra no carga imágenes de la red." },
+      photo: { hug: true, render: () => <Avatar size="lg" name="Mateo Ruiz" src={MATEO_PHOTO} /> },
       initials: { hug: true, render: () => <Avatar size="lg" name="Julián Mora" /> },
       online: { skip: "En la app el avatar no lleva punto: el estado se dice con texto al lado." },
     },
@@ -819,7 +891,7 @@ export const UI_SCENES = defineScenes({
         render: () => (
           <View className="gap-1 rounded-2xl bg-card p-card">
             <Text weight="semibold">Plan Barbería</Text>
-            <Text variant="muted">Agenda, caja y reservas en línea.</Text>
+            <Text variant="muted">El que más eligen las barberías de 2 sucursales.</Text>
             <BorderBeam radius={16} />
           </View>
         ),
@@ -828,8 +900,8 @@ export const UI_SCENES = defineScenes({
       "border-beam-slow": {
         render: () => (
           <View className="gap-1 rounded-2xl bg-card p-card">
-            <Text weight="semibold">Meta de diciembre</Text>
-            <Text variant="muted">Vas en US$ 8.200 de 10.000.</Text>
+            <Text weight="semibold">Cierre del mes</Text>
+            <Text variant="muted">Tu resumen está listo.</Text>
             <BorderBeam radius={16} duration={20} />
           </View>
         ),
@@ -837,8 +909,8 @@ export const UI_SCENES = defineScenes({
       "border-beam-double": {
         render: () => (
           <View className="gap-1 rounded-2xl bg-card p-card">
-            <Text weight="semibold">Reservas en línea</Text>
-            <Text variant="muted">Ya están en tu plan.</Text>
+            <Text weight="semibold">Barberlytics 3.0</Text>
+            <Text variant="muted">Lo nuevo, en una página.</Text>
             <BorderBeam radius={16} duration={12} />
             <BorderBeam radius={16} duration={12} delay={6} />
           </View>
@@ -871,11 +943,11 @@ export const UI_SCENES = defineScenes({
   },
   carousel: {
     tipos: {
-      single: { render: () => <Carousel itemLabel="Trabajo">{WORKS.map((name) => <Work key={name} name={name} />)}</Carousel> },
+      single: { render: () => <Carousel itemLabel="Trabajo">{WORKS.map((work) => <Work key={work.name} {...work} />)}</Carousel> },
       peek: { skip: "En la app se pasa una página entera; los puntos dicen que hay más." },
     },
     casos: {
-      basic: { note: "Se pasa con el dedo. Tocar a un lado de los puntos también pasa una.", render: () => <Carousel itemLabel="Trabajo">{WORKS.map((name) => <Work key={name} name={name} />)}</Carousel> },
+      basic: { note: "Se pasa con el dedo. Tocar a un lado de los puntos también pasa una.", render: () => <Carousel itemLabel="Trabajo">{WORKS.map((work) => <Work key={work.name} {...work} />)}</Carousel> },
       multiple: { skip: "En el teléfono va una por página: dos no se ven bien." },
       api: { label: "Controlado", note: "Con index y onIndexChange, unos botones mueven las páginas igual que el dedo.", render: () => <ControlledCarousel /> },
       vertical: { skip: "En la app solo va de lado: en vertical se desplaza la pantalla." },
@@ -884,17 +956,10 @@ export const UI_SCENES = defineScenes({
   checkbox: {
     tipos: {
       single: { render: () => <Checkbox label="Enviar recordatorio por SMS" defaultChecked /> },
-      hint: { render: () => <Checkbox label="Cliente frecuente" description="Suma visitas para su membresía." defaultChecked /> },
+      hint: { render: () => <Checkbox label="Cliente frecuente" description="Aparece primero en la búsqueda." defaultChecked /> },
       group: {
         note: "La de arriba queda parcial si solo hay algunas.",
-        render: () => (
-          <View>
-            <Checkbox label="Todos los servicios" checked="indeterminate" />
-            <Separator />
-            <Checkbox label="Corte clásico" checked />
-            <Checkbox label="Barba" checked={false} />
-          </View>
-        ),
+        render: () => <SelectAllServices />,
       },
     },
     casos: {
@@ -997,8 +1062,8 @@ export const UI_SCENES = defineScenes({
     tipos: {
       field: { note: "Encima del campo, a la izquierda. La pone Field.", render: () => <Field label="Nombre"><Input placeholder="Andrés Gómez" /></Field> },
       check: { note: "A la derecha de la casilla; toda la fila marca.", render: () => <Checkbox label="Enviar recordatorio por SMS" defaultChecked /> },
-      switch: { note: "En filas de ajustes: el nombre a la izquierda y el interruptor al final.", render: () => <Switch label="Agenda en línea" checked onCheckedChange={noop} /> },
-      required: { note: "Un asterisco a la vista; el lector dice «obligatorio».", render: () => <Field label="Celular" required><Input inputMode="tel" placeholder="300 123 4567" /></Field> },
+      switch: { note: "En filas de ajustes: el nombre a la izquierda y el interruptor al final.", render: () => <Live start={true}>{(value, setValue) => <Switch label="Agenda online" checked={value} onCheckedChange={setValue} />}</Live> },
+      required: { note: "Un asterisco a la vista; el lector dice «obligatorio».", render: () => <Field label="Celular" description="Le llega el recordatorio de la cita." required><Input inputMode="tel" /></Field> },
     },
     casos: {
       input: { label: "Con un campo", note: "El patrón base. Tocar la etiqueta lleva al campo.", render: () => <Field label="Correo"><Input inputMode="email" placeholder="nombre@correo.com" /></Field> },
@@ -1018,8 +1083,9 @@ export const UI_SCENES = defineScenes({
         label: "Trazo",
         note: "La única forma en la app: una luz que recorre el borde.",
         render: () => (
-          <View className="rounded-[22px] bg-surface px-4 py-3">
-            <Text tone="muted">Pregunta lo que quieras</Text>
+          <View className="flex-row items-center justify-center gap-2 rounded-[22px] bg-surface px-4 py-3">
+            <ThemaIcon name="sparkles" size="sm" />
+            <Text weight="medium">Resumir con IA</Text>
             <MovingBorderBeam radius={22} active />
           </View>
         ),
@@ -1086,7 +1152,7 @@ export const UI_SCENES = defineScenes({
   popover: {
     tipos: {
       header: { hug: true, label: "Con título", note: "En el teléfono no hay globo: sube una hoja con su título y lo que se ajusta.", render: () => <DurationSheet /> },
-      info: { note: "La fila abre una hoja con el porqué del dato.", render: () => <TipExplanation /> },
+      info: { hug: true, note: "El dato abre una hoja con su porqué.", render: () => <PriceExplanation /> },
       end: { skip: "La hoja ocupa todo el ancho: no se alinea con el botón." },
     },
     casos: {
@@ -1171,10 +1237,10 @@ export const UI_SCENES = defineScenes({
   },
   "radio-group": {
     tipos: {
-      list: { note: "Una debajo de otra; la fila entera se toca.", render: () => <RadioGroup aria-label="Cómo avisar" defaultValue="sms" options={REMINDERS} /> },
+      list: { note: "Una debajo de otra; la fila entera se toca.", render: () => <RadioGroup aria-label="Cómo avisar" defaultValue="sms" options={REMINDERS.slice(0, 2)} /> },
       hint: { render: () => <RadioGroup aria-label="Cómo avisar" defaultValue="none" options={REMINDERS_EXPLAINED} /> },
       inline: { skip: "En la app siempre va en vertical; dos o tres opciones cortas van en SegmentedControl." },
-      cards: { note: "Con CardSelection la tarjeta se toca entera.", render: () => <CardSelection aria-label="Cómo paga" options={PAYMENTS} value="card" onChange={noop} /> },
+      cards: { note: "Con CardSelection la tarjeta se toca entera.", render: () => <Live start="card">{(value, setValue) => <CardSelection aria-label="Cómo paga" options={PAYMENTS} value={value} onChange={setValue} />}</Live> },
     },
     casos: {
       controlled: { note: "Con value y onValueChange, la elección vive fuera.", render: () => <ReminderChoice /> },
@@ -1193,8 +1259,8 @@ export const UI_SCENES = defineScenes({
   select: {
     tipos: {
       simple: { note: "Hasta siete opciones de solo texto, abre el menú del teléfono.", render: () => <Field label="Barbero"><Select options={BARBERS} value="mateo" /></Field> },
-      groups: { note: "Con section en cada opción, abre una pantalla con títulos por sucursal.", render: () => <Field label="Barbero"><Select options={BARBERS_BY_BRANCH} value="camilo" /></Field> },
-      placeholder: { note: "El texto invita a elegir; no hay opción por defecto.", render: () => <Field label="Barbero"><Select options={BARBERS} value={null} placeholder="Elige un barbero" /></Field> },
+      groups: { note: "Con section en cada opción, abre una pantalla con títulos por sucursal.", render: () => <Field label="Barbero"><Select options={BARBERS_BY_BRANCH} value="daniela" /></Field> },
+      placeholder: { note: "El texto invita a elegir; no hay opción por defecto.", render: () => <Field label="Servicio"><Select options={SERVICE_OPTIONS} value={null} placeholder="Elige un servicio" /></Field> },
     },
     casos: {
       controlled: { label: "Controlado con etiqueta", note: "La etiqueta de Field es también el título del menú.", render: () => <BarberSelect /> },
@@ -1213,9 +1279,9 @@ export const UI_SCENES = defineScenes({
       horizontal: {
         render: () => (
           <View className="gap-3">
-            <View className="flex-row justify-between"><Text>Corte y barba</Text><Text tabular>US$ 40</Text></View>
+            <Text tone="muted">Corte + barba</Text>
             <Separator />
-            <View className="flex-row justify-between"><Text weight="semibold">Total</Text><Text weight="semibold" tabular>US$ 40</Text></View>
+            <Text weight="semibold" tabular>Total $45.000</Text>
           </View>
         ),
       },
@@ -1225,7 +1291,9 @@ export const UI_SCENES = defineScenes({
           <View className="h-6 flex-row items-center gap-3">
             <Text size="sm">45 min</Text>
             <Separator vertical />
-            <Text size="sm">US$ 25</Text>
+            <Text size="sm">Mateo</Text>
+            <Separator vertical />
+            <Text size="sm">Sede Centro</Text>
           </View>
         ),
       },
@@ -1261,7 +1329,7 @@ export const UI_SCENES = defineScenes({
   skeleton: {
     tipos: {
       "skeleton-list": { render: () => <LoadingRegion><SkeletonRow /><SkeletonRow /><SkeletonRow /></LoadingRegion> },
-      "skeleton-metric": { note: "El título ya se sabe; solo espera el número.", render: () => <MetricCard label="Citas de hoy" value={null} icon="calendar" loading /> },
+      "skeleton-metric": { note: "El título ya se sabe; solo espera el número.", render: () => <MetricCard label="Ingresos de hoy" value={null} icon="cashRegister" loading /> },
       "skeleton-chart": { note: "La gráfica espera con su forma: barras, línea o dona.", render: () => <BarChart title="Citas por día" seriesName="Citas" data={[]} height={140} loading /> },
       "skeleton-table": { skip: "En el teléfono no hay tablas: una tabla es una lista." },
     },
@@ -1279,7 +1347,7 @@ export const UI_SCENES = defineScenes({
       },
       metrics: {
         note: "MetricRow con loading conserva los títulos y solo espera los números.",
-        render: () => <MetricRow label="Hoy" loading items={[{ label: "Citas", icon: "calendar" }, { label: "Por cobrar", icon: "wallet" }]} />,
+        render: () => <MetricRow label="Hoy" loading items={[{ label: "Citas", icon: "calendar" }, { label: "Caja", icon: "wallet" }]} />,
       },
       charts: {
         note: "Las gráficas lo ponen solas con loading; loadingShape cambia la silueta.",
@@ -1308,9 +1376,9 @@ export const UI_SCENES = defineScenes({
   },
   switch: {
     tipos: {
-      inline: { note: "El nombre a la izquierda y el interruptor al final.", render: () => <Switch label="Agenda online" checked onCheckedChange={noop} /> },
-      row: { note: "En Configuración: el nombre, su ayuda y el interruptor al final.", render: () => <SettingsBlock title="Mensajes"><SettingsSwitch label="Recordatorio 24 h antes" hint="Baja las ausencias." checked onCheckedChange={noop} /></SettingsBlock> },
-      table: { label: "En una lista", note: "Sin label, con accessibilityLabel que dice de qué fila es.", render: () => <ListSection><ListItem title="Corte clásico" description="45 min · US$ 25" actions={<Switch accessibilityLabel="Activar Corte clásico" checked onCheckedChange={noop} />} /></ListSection> },
+      inline: { note: "El nombre a la izquierda y el interruptor al final.", render: () => <Live start={true}>{(value, setValue) => <Switch label="Agenda online" checked={value} onCheckedChange={setValue} />}</Live> },
+      row: { note: "En Configuración: el nombre, su ayuda y el interruptor al final.", render: () => <SettingsBlock title="Mensajes"><Live start={true}>{(value, setValue) => <SettingsSwitch label="Recordatorio 24 h antes" hint="Baja las ausencias." checked={value} onCheckedChange={setValue} />}</Live></SettingsBlock> },
+      table: { label: "En una lista", note: "Sin label, con accessibilityLabel que dice de qué fila es.", render: () => <ListSection><ListItem title="Corte clásico" actions={<Live start={true}>{(value, setValue) => <Switch accessibilityLabel="Activar Corte clásico" checked={value} onCheckedChange={setValue} />}</Live>} /></ListSection> },
     },
     casos: {
       labelled: { note: "Tocar el texto también cambia el interruptor.", render: () => <OnlineSwitch /> },
@@ -1318,15 +1386,15 @@ export const UI_SCENES = defineScenes({
       compact: { skip: "En la app el interruptor es el del sistema y tiene un solo tamaño." },
     },
     estados: {
-      off: { render: () => <Switch label="Agenda en línea" checked={false} onCheckedChange={noop} /> },
-      on: { note: "Con el color de la marca: está funcionando.", render: () => <Switch label="Agenda en línea" checked onCheckedChange={noop} /> },
-      disabled: { render: () => <Switch label="Agenda en línea" checked={false} disabled onCheckedChange={noop} /> },
+      off: { render: () => <Live start={false}>{(value, setValue) => <Switch label="Agenda online" checked={value} onCheckedChange={setValue} />}</Live> },
+      on: { note: "Con el color de la marca: está funcionando.", render: () => <Live start={true}>{(value, setValue) => <Switch label="Agenda online" checked={value} onCheckedChange={setValue} />}</Live> },
+      disabled: { render: () => <Switch label="Agenda online" checked={false} disabled onCheckedChange={noop} /> },
     },
   },
   tabs: {
     tipos: {
-      view: { render: () => <ThemaTabs accessibilityLabel="Vista de la agenda" tabs={VIEW_TABS} activeTabId="dia" onTabChange={noop} /> },
-      page: { note: "Las secciones de una pantalla. Si no caben, se deslizan con una raya debajo.", render: () => <ThemaTabs accessibilityLabel="Ficha del cliente" tabs={CLIENT_TABS} activeTabId="resumen" onTabChange={noop} /> },
+      view: { render: () => <ViewTabs /> },
+      page: { note: "Las secciones de una pantalla. Si caben, salen igual; si no, se deslizan con una raya debajo.", render: () => <ViewTabs /> },
     },
     casos: {
       view: { label: "Pocas pestañas", note: "Si caben, son el control segmentado del sistema.", render: () => <ViewTabs /> },
@@ -1334,7 +1402,7 @@ export const UI_SCENES = defineScenes({
       controlled: { note: "Anterior y Siguiente cambian la pestaña igual que un toque.", render: () => <StepTabs /> },
     },
     estados: {
-      active: { render: () => <ThemaTabs accessibilityLabel="Vista de la agenda" tabs={VIEW_TABS} activeTabId="semana" onTabChange={noop} /> },
+      active: { render: () => <Live start="semana">{(value, setValue) => <ThemaTabs accessibilityLabel="Vista de la agenda" tabs={VIEW_TABS} activeTabId={value} onTabChange={setValue} />}</Live> },
       focus: { skip: "El anillo es del teclado: con el dedo no sale." },
       disabled: { skip: "En la app una pestaña que aún no tiene datos no se muestra." },
     },
@@ -1343,7 +1411,7 @@ export const UI_SCENES = defineScenes({
     tipos: {
       note: { render: () => <Field label="Notas"><Textarea placeholder="Alergias, preferencias, lo que el barbero debe saber" /></Field> },
       short: { note: "Una o dos frases: minRows baja la altura.", render: () => <Field label="Motivo de la cancelación"><Textarea minRows={2} defaultValue="El cliente tuvo un viaje." /></Field> },
-      counter: { note: "Con maxLength, la cuenta sale debajo cuando quedan 20 letras.", render: () => <Field label="Mensaje del SMS"><Textarea minRows={2} maxLength={70} defaultValue="Hola Santiago, te esperamos mañana a las 10:30 con Mateo." /></Field> },
+      counter: { note: "Con maxLength, la cuenta sale debajo solo cuando quedan 20 letras: antes no estorba.", render: () => <Field label="Mensaje del SMS"><Textarea minRows={2} maxLength={160} defaultValue="Hola Santiago, te esperamos mañana a las 10:30 con Mateo." /></Field> },
     },
     casos: {
       "with-label": { render: () => <Field label="Notas internas" description="Solo las ve tu equipo."><Textarea placeholder="Lo que conviene recordar" /></Field> },
@@ -1393,12 +1461,14 @@ export const UI_SCENES = defineScenes({
   },
   collapsible: {
     tipos: {
-      block: { note: "Una fila con la cuenta a la derecha: filtros, opciones avanzadas.", render: () => <Card className="py-0"><Collapsible title="Filtros" summary="2 puestos"><Text variant="muted">Barbero y última visita.</Text></Collapsible></Card> },
+      block: { note: "Una fila con la cuenta a la derecha: filtros, opciones avanzadas.", render: () => <Card className="py-0"><Collapsible title="Filtros" summary="2"><View className="flex-row flex-wrap gap-2"><Badge variant="outline">Barbero: Mateo</Badge><Badge variant="outline">Solo confirmadas</Badge></View></Collapsible></Card> },
       more: {
         render: () => (
           <Card className="gap-0">
-            <Text>Corte y barba</Text>
-            <Collapsible title="Ver 2 servicios más"><Text>Afeitado con toalla</Text></Collapsible>
+            <Text weight="semibold">Notas de Carlos Rojas</Text>
+            <Text variant="caption">Última visita: hace 3 semanas</Text>
+            <Text className="pt-3">Prefiere degradado bajo</Text>
+            <Collapsible title="Ver 2 notas más"><View className="gap-2"><Text>Alérgico a la cera</Text><Text>Trae foto de referencia</Text></View></Collapsible>
           </Card>
         ),
       },
@@ -1472,8 +1542,8 @@ export const UI_SCENES = defineScenes({
   },
   toggle: {
     tipos: {
-      default: { hug: true, label: "Icono", note: "Sin borde. Puesto, toma el color de la marca.", render: () => <Toggle icon="flag" aria-label="Fijar la cita" pressed onPressedChange={noop} /> },
-      outline: { hug: true, label: "Con texto", note: "Con texto es un Chip: filtros sueltos encima de una lista.", render: () => <Chip selected>Mis citas</Chip> },
+      default: { hug: true, label: "Icono", note: "Sin borde. Puesto, toma el color de la marca.", render: () => <Live start={true}>{(value, setValue) => <Toggle icon="flag" aria-label="Fijar la cita" pressed={value} onPressedChange={setValue} />}</Live> },
+      outline: { hug: true, label: "Con texto", note: "Con texto es un Chip: filtros sueltos encima de una lista.", render: () => <AppointmentChips /> },
     },
     casos: {
       formatting: { hug: true, label: "Varios iconos", note: "Cada uno se pone y se quita solo.", render: () => <IconToggles /> },
@@ -1481,16 +1551,16 @@ export const UI_SCENES = defineScenes({
       "outline-with-text": { hug: true, label: "Con texto", note: "Si va solo y lleva texto, usa Chip.", render: () => <PriceChip /> },
     },
     estados: {
-      off: { hug: true, render: () => <Toggle icon="flag" aria-label="Fijar la cita" pressed={false} onPressedChange={noop} /> },
-      on: { hug: true, note: "El fondo y el icono quedan marcados mientras vale.", render: () => <Toggle icon="flag" aria-label="Fijar la cita" pressed onPressedChange={noop} /> },
+      off: { hug: true, render: () => <Live start={false}>{(value, setValue) => <Toggle icon="flag" aria-label="Fijar la cita" pressed={value} onPressedChange={setValue} />}</Live> },
+      on: { hug: true, note: "El fondo y el icono quedan marcados mientras vale.", render: () => <Live start={true}>{(value, setValue) => <Toggle icon="flag" aria-label="Fijar la cita" pressed={value} onPressedChange={setValue} />}</Live> },
       focus: { skip: "El anillo es del teclado: con el dedo no sale." },
       disabled: { hug: true, render: () => <Toggle icon="flag" aria-label="Fijar la cita" pressed={false} disabled onPressedChange={noop} /> },
     },
   },
   "toggle-group": {
     tipos: {
-      single: { note: "Es el control segmentado del sistema: elegir una suelta la otra.", render: () => <ToggleGroup type="single" aria-label="Vista de la agenda" options={VIEWS} value="dia" onValueChange={noop} /> },
-      multiple: { note: "Una fila de chips: cada uno se pone y se quita solo.", render: () => <ToggleGroup type="multiple" aria-label="Días que trabaja" options={DAYS} value={["lun", "mar", "jue"]} onValueChange={noop} /> },
+      single: { note: "Es el control segmentado del sistema: elegir una suelta la otra.", render: () => <Live start="dia">{(value, setValue) => <ToggleGroup type="single" aria-label="Vista de la agenda" options={VIEWS} value={value} onValueChange={setValue} />}</Live> },
+      multiple: { note: "Una fila de chips: cada uno se pone y se quita solo.", render: () => <Live start={["lun", "mar", "jue"]}>{(value, setValue) => <ToggleGroup type="multiple" aria-label="Días que trabaja" options={DAYS} value={value} onValueChange={setValue} />}</Live> },
       segmented: { skip: "En la app «una opción» ya es el control segmentado." },
       icons: { skip: "En la app las opciones llevan texto; un icono suelto es Toggle." },
     },
@@ -1502,8 +1572,8 @@ export const UI_SCENES = defineScenes({
       disabled: { note: "disabled en el grupo bloquea todas las opciones.", render: () => <ToggleGroup type="single" aria-label="Vista de la agenda" options={VIEWS} value="semana" onValueChange={noop} disabled /> },
     },
     estados: {
-      none: { render: () => <ToggleGroup type="multiple" aria-label="Días que trabaja" options={DAYS} value={[]} onValueChange={noop} /> },
-      some: { render: () => <ToggleGroup type="multiple" aria-label="Días que trabaja" options={DAYS} value={["lun", "mie", "vie"]} onValueChange={noop} /> },
+      none: { render: () => <Live<string[]> start={[]}>{(value, setValue) => <ToggleGroup type="multiple" aria-label="Días que trabaja" options={DAYS} value={value} onValueChange={setValue} />}</Live> },
+      some: { render: () => <Live start={["lun", "mie", "vie"]}>{(value, setValue) => <ToggleGroup type="multiple" aria-label="Días que trabaja" options={DAYS} value={value} onValueChange={setValue} />}</Live> },
       disabled: { render: () => <ToggleGroup type="single" aria-label="Vista de la agenda" options={VIEWS} value="dia" onValueChange={noop} disabled /> },
     },
   },

@@ -179,7 +179,7 @@ export const filterPanelVisual: DocVisual = {
     { id: "name", title: "Nombre propio si hay dos", detail: "Con dos paneles en la pantalla, cada botón se anuncia distinto.", code: 'ariaLabel="Filtros de la lista"' },
     { id: "empty", title: "Vacío con salida", detail: "Sin resultados, la lista ofrece limpiar los filtros.", code: '<EmptyState variant="filtered" … />' },
   ],
-  history: [
+  history: [{ date: "22 dic 2026", title: "Se suma a la hoja de la lista", body: "Dentro de `DataListBlock` y por debajo de 1024 px no abre su propia hoja: sus criterios salen en la de «Filtros»." },
     { date: "21 dic 2026", title: "Hoja de abajo en pantalla chica", body: "Por debajo de 1024 px los filtros salen en una hoja desde abajo, con «Listo» al pie, como en la app. `FilterPanelAction` cierra la que esté abierta." },
     { date: "18 dic 2026", title: "Ficha completa", body: "Tipos, anatomía, casos, estados, escena, haz y evita, teclado y lista propia." },
     { date: "18 dic 2026", title: "Pasa de Clientes al sistema", body: "El panel de filtros de la lista de clientes pasa al sistema para usarse en cualquier lista." },

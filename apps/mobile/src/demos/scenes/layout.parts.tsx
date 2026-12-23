@@ -15,6 +15,8 @@ import { PanelBox, PanelBoxHead, PanelCard, PanelCardHead, PanelField, PanelQues
 import { Button } from "~/vaho/primitives";
 import { GlobalSearch, SearchField, type SearchNavigateItem, type SearchObjectItem } from "~/vaho/search";
 
+import { Live } from "../Live";
+import { SHOP_PHOTO } from "../photos";
 import { defineScenes } from "./types";
 
 const noop = () => undefined;
@@ -114,8 +116,6 @@ const TABS = [
   { id: "tarde", label: "Tarde", count: 3 },
   { id: "listas", label: "Listas", count: 9 },
 ];
-/** La misma foto de la entrada de la web: la sirve la propia doc. */
-const SHOP_PHOTO = "/login-barberia.webp";
 
 /** Anatomía y tamaños de esta familia; sus muestras están en `layout.tsx`. */
 export const LAYOUT_PARTS = defineScenes({
@@ -198,7 +198,7 @@ export const LAYOUT_PARTS = defineScenes({
           { mark: "La pestaña activa, con el relleno.", at: "css:[role=tab][aria-selected=true]" },
           { mark: "El contador: cuántos hay dentro. Va sin color.", at: "9" },
         ],
-        render: () => <ThemaTabs tabs={TABS} activeTabId="hoy" onTabChange={noop} accessibilityLabel="Citas" />,
+        render: () => <Live start="hoy">{(value, setValue) => <ThemaTabs tabs={TABS} activeTabId={value} onTabChange={setValue} accessibilityLabel="Citas" />}</Live>,
       },
     },
   },

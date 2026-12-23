@@ -35,7 +35,7 @@ export interface PanelBoxProps {
 }
 
 export function PanelBox({ tone = "default", divided = false, onPress, checked, disabled, accessibilityLabel, className, testID, children }: PanelBoxProps) {
-  const base = cn("overflow-hidden rounded-xl border", TONE[tone], !divided && "gap-3 p-4", className);
+  const base = cn("overflow-hidden rounded-2xl border", TONE[tone], !divided && "gap-3 p-card", className);
   if (onPress) {
     return (
       <VahoPressable
@@ -63,8 +63,8 @@ export function PanelBox({ tone = "default", divided = false, onPress, checked, 
   return (
     <View testID={testID} role="list" accessibilityLabel={accessibilityLabel} className={base}>
       {React.Children.toArray(children).map((child, index) => (
-        <View key={React.isValidElement(child) && child.key ? child.key : index} role="listitem" className={cn("min-h-11 justify-center px-4 py-2.5", index > 0 && "border-t border-border/60")}>
-          {child}
+        <View key={React.isValidElement(child) && child.key ? child.key : index} role="listitem" className="pl-card">
+          <View className={cn("min-h-11 justify-center py-2.5 pr-card", index > 0 && "border-t border-border/60")}>{child}</View>
         </View>
       ))}
     </View>

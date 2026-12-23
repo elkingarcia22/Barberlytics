@@ -62,7 +62,7 @@ function ButtonDemo() {
             setTimeout(() => setBusy(false), 1500);
           }}
         >
-          Cobrar US$ 44
+          Cobrar $45.000
         </Button>
       </Group>
     </View>
@@ -74,7 +74,7 @@ function TextDemo() {
     <View className="gap-3">
       <Text variant="eyebrow">Falta cobrar</Text>
       <Text size="xl" weight="bold" tabular>
-        US$ 1.537,64
+        $3.840.000
       </Text>
       <Text>Corte y barba con Daniela, a las 10:30.</Text>
       <Text variant="lead">El cuerpo es de 17, como en iOS; crece con la letra del sistema.</Text>
@@ -150,7 +150,7 @@ function CardDemo() {
       <Card>
         <Text variant="eyebrow">Falta cobrar</Text>
         <Text size="xl" weight="bold" tabular>
-          US$ 310
+          $310.000
         </Text>
         <Separator />
         <Text variant="muted">7 cuentas abiertas de hoy</Text>
@@ -215,7 +215,7 @@ function AlertDemo() {
     <View className="gap-3">
       <Alert tone="info" title="La agenda de mañana está abierta">Los clientes ya pueden reservar en línea.</Alert>
       <Alert tone="warning" title="Caja sin cerrar" action={<Button size="sm" variant="outline">Cerrar caja</Button>}>
-        Quedan US$ 120 por cuadrar de ayer.
+        Quedan $120.000 por cuadrar de ayer.
       </Alert>
       <Alert tone="negative" title="No se pudo enviar el recordatorio">El número de Andrés no tiene WhatsApp.</Alert>
     </View>
@@ -354,7 +354,6 @@ function SegmentedDemo() {
         value={who}
         onChange={setWho}
       />
-      <Text variant="muted">Elegido: {view} · {who}</Text>
     </View>
   );
 }

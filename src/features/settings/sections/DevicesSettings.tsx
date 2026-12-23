@@ -40,7 +40,7 @@ export function DevicesSettings() {
             SN {item.serial} · TPN {item.tpn}
           </span>
         ),
-        meta: <Badge variant={item.hasAuthKey ? "positive" : "neutral"}>{t(item.hasAuthKey ? "cfg.devices.withKey" : "cfg.devices.withoutKey")}</Badge>,
+        badge: <Badge variant={item.hasAuthKey ? "positive" : "neutral"}>{t(item.hasAuthKey ? "cfg.devices.withKey" : "cfg.devices.withoutKey")}</Badge>,
       })}
       emptyDraft={EMPTY}
       toDraft={({ name, serial, tpn }) => ({ name, serial, tpn, authKey: "" })}

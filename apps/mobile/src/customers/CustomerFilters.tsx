@@ -1,5 +1,4 @@
 import * as React from "react";
-import { View } from "react-native";
 
 import { SOURCE_KEYS } from "@/features/customers/customerLabels";
 import { CUSTOMER_SOURCES } from "@/features/customers/loyaltyModel";
@@ -7,7 +6,7 @@ import { RESTRICTION_KEYS, RESTRICTIONS, STAGE_KEYS, STAGES, tagCountsOf, UNKNOW
 import type { BookBarber, BookRow } from "@/features/customers2/types";
 import { t } from "~/i18n";
 import { useSession } from "~/session/SessionProvider";
-import { FilterChips, FilterSheet, FilterTiles, type ActiveFilter } from "~/vaho/filters";
+import { FilterChip, FilterSheet, FilterTiles, type ActiveFilter } from "~/vaho/filters";
 import { Field } from "~/vaho/forms";
 import { Select, type SelectOption } from "~/vaho/selection";
 
@@ -59,16 +58,11 @@ export function CustomerFilters({ rows, barbers, list, showMoney, loading }: { r
   ];
 
   return (
-    <View className="gap-3">
-      <FilterTiles
-        label={t("book.column.condition")}
-        loading={loading}
-        items={list.tiles.map(({ value, count }) => ({ value, count, label: value === "all" ? t("book.stage.all") : (CONDITION_VOCABULARY[value].label ?? value) }))}
-        value={filters.condition ?? "all"}
-        onChange={(value) => setFilter("condition", value === "all" ? null : value)}
-      />
-      <View className="flex-row items-center">
-        <View className="pl-4">
+    <FilterTiles
+      label={t("book.column.condition")}
+      loading={loading}
+      leading={
+        <>
           <FilterSheet label="Filtros y orden" count={active.length} resultCount={list.visible.length} noun="cliente" onClear={list.clearFilters}>
             <Field label="Ordenar por">
               <Select options={orders} value={order} onValueChange={setOrder} inSheet />
@@ -79,11 +73,14 @@ export function CustomerFilters({ rows, barbers, list, showMoney, loading }: { r
               </Field>
             ))}
           </FilterSheet>
-        </View>
-        <View className="flex-1">
-          <FilterChips filters={active} onClear={list.clearFilters} />
-        </View>
-      </View>
-    </View>
+          {active.map((filter) => (
+            <FilterChip key={filter.id} filter={filter} />
+          ))}
+        </>
+      }
+      items={list.tiles.map(({ value, count }) => ({ value, count, label: value === "all" ? t("book.stage.all") : (CONDITION_VOCABULARY[value].label ?? value) }))}
+      value={filters.condition ?? "all"}
+      onChange={(value) => setFilter("condition", value === "all" ? null : value)}
+    />
   );
 }

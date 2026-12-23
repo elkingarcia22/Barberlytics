@@ -86,13 +86,13 @@ export function BranchesSettings() {
         leading: <IconTile icon={<Building2 />} tone="primary" />,
         description: [item.address, item.city, item.state].filter(Boolean).join(", "),
         meta: (
-          <span className="flex items-center gap-3 whitespace-nowrap">
-            <span className="text-xs text-text-muted">
-              {t("cfg.branches.team", { count: item.teamSize ?? 0 })} · {formatDate(new Date(item.createdAt), DATE_OPTIONS)}
-            </span>
-            <StatusBadge status={item.status === "active" ? "active" : "inactive"} label={t(item.status === "active" ? "cfg.active" : "cfg.inactive")} />
+          // La fecha en que se creó no cabe junto al nombre en un teléfono y se ve al abrirla.
+          <span className="whitespace-nowrap">
+            {t("cfg.branches.team", { count: item.teamSize ?? 0 })}
+            <span className="max-lg:hidden"> · {formatDate(new Date(item.createdAt), DATE_OPTIONS)}</span>
           </span>
         ),
+        badge: <StatusBadge status={item.status === "active" ? "active" : "inactive"} label={t(item.status === "active" ? "cfg.active" : "cfg.inactive")} />,
       })}
       emptyDraft={{ ...EMPTY, currency: pricing.data?.currency ?? EMPTY.currency }}
       toDraft={({ name, legalName, taxId, country: written, state, city, address, zipcode, phone, currency, language, timezone, taxGroupId, gatewayId, description, hours }) => ({ name, legalName, taxId, country: packCountryOf(written) ?? written, state, city, address, zipcode, phone, currency, language, timezone, taxGroupId, gatewayId, description, hours })}

@@ -193,7 +193,7 @@ Sin alcance que la pida todavía: `barber-glyph`.
 | Switch `switch` | ui | Nativa del sistema | S | plataforma, reserva | Interruptor del sistema | El Switch de hoy con blanco táctil de 44 |  |
 | Textarea `textarea` | ui | Igual | S | plataforma, reserva | Mismo campo; crece con el texto | Igual |  |
 | Toggle `toggle` | ui | Igual | S | plataforma | Mismo botón de dos estados | Igual |  |
-| ToggleGroup `toggle-group` | ui | Se transforma | S | plataforma | Control segmentado | Como en la app | `segmented-control` |
+| ToggleGroup `toggle-group` | ui | Se transforma | S | plataforma | Una opción: control segmentado. Varias: chips que pasan de línea, y los días en siete casillas | Como en la app | `segmented-control` |
 | **selection-screen** (nueva) | — | Solo móvil (nueva) | M | plataforma, reserva | Pantalla para elegir entre muchas: se empuja en la pila, con buscador desde 11 y «Listo (N)» en la múltiple | Hoja grande con la misma lista, con buscador desde 11 opciones |  |
 
 ## Ola D · Listas

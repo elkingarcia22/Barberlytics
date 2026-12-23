@@ -437,7 +437,7 @@ export const tableShellVisual: DocVisual = {
       good: { note: "loading: filas de skeleton con la forma de lo que viene.", render: () => <TableShell className="w-[290px]" title="Citas de hoy" loading loadingRows={3}><VisitsTable /></TableShell> },
     },
   ],
-  history: [
+  history: [{ date: "22 dic 2026", title: "Sin marco en pantalla chica", body: "Por debajo de 1024 px, `surface=\"header\"` deja título, controles y el bloque de filas, sin una tarjeta alrededor." },
     BASE_HISTORY,
     {
       date: "16 dic 2026",

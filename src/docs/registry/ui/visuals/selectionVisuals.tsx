@@ -41,7 +41,7 @@ function RadioRow({ id, value, label, hint, disabled }: { id: string; value: str
     <div className="flex items-start gap-2.5">
       <RadioGroupItem id={id} value={value} disabled={disabled} className="mt-0.5" />
       <div className="flex flex-col">
-        <Label htmlFor={id} className={cn(disabled && "opacity-50")}>{label}</Label>
+        <Label htmlFor={id} className={cn("leading-5", disabled && "opacity-50")}>{label}</Label>
         {hint && <span className="text-xs text-text-muted">{hint}</span>}
       </div>
     </div>
@@ -331,6 +331,7 @@ function ShiftScene() {
 }
 
 export const toggleGroupVisual: DocVisual = {
+  history: [{ date: "22 dic 2026", title: "En la app se ven todas las opciones", body: "Los chips pasan a otra línea y los días de la semana se reparten el ancho en una fila. Antes se deslizaban y el domingo quedaba escondido." }],
   ...toggleGroupMolde,
   variants: {
     layout: "wide",

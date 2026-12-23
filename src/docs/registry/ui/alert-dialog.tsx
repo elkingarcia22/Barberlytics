@@ -36,7 +36,7 @@ function AsyncDeleteDialog() {
   if (deleted) {
     return (
       <Button variant="outline" onClick={() => setDeleted(false)}>
-        Restaurar equipo
+        Restaurar plantilla
       </Button>
     );
   }
@@ -45,19 +45,19 @@ function AsyncDeleteDialog() {
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger asChild>
         <Button variant="destructive">
-          <Trash2 /> Eliminar equipo
+          <Trash2 /> Eliminar plantilla
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>¿Borrar el equipo «Ventas LATAM»?</AlertDialogTitle>
-          <AlertDialogDescription>Se perderán sus 14 asignaciones y el historial de progreso. Esta acción no se puede deshacer.</AlertDialogDescription>
+          <AlertDialogTitle>¿Eliminar la plantilla «Te extrañamos»?</AlertDialogTitle>
+          <AlertDialogDescription>Deja de enviarse a los clientes. No se puede deshacer.</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel disabled={pending}>Cancelar</AlertDialogCancel>
           <AlertDialogAction variant="destructive" onClick={confirm} disabled={pending}>
             {pending && <Loader2 className="animate-spin" />}
-            {pending ? "Eliminando…" : "Sí, borrar"}
+            {pending ? "Eliminando…" : "Sí, eliminar"}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -127,13 +127,13 @@ export const alertDialogEntry = defineEntry({
       description: "La acción hereda las variantes de Button; usa `destructive` para dejar claro el riesgo.",
       code: `<AlertDialog>
   <AlertDialogTrigger asChild>
-    <Button variant="destructive"><Trash2 /> Eliminar curso</Button>
+    <Button variant="destructive"><Trash2 /> Eliminar servicio</Button>
   </AlertDialogTrigger>
   <AlertDialogContent>
     <AlertDialogHeader>
-      <AlertDialogTitle>¿Eliminar este curso?</AlertDialogTitle>
+      <AlertDialogTitle>¿Eliminar el servicio?</AlertDialogTitle>
       <AlertDialogDescription>
-        Los 230 colaboradores inscritos perderán su progreso. Esta acción no se puede deshacer.
+        Las citas que ya lo tienen no cambian.
       </AlertDialogDescription>
     </AlertDialogHeader>
     <AlertDialogFooter>
@@ -146,13 +146,13 @@ export const alertDialogEntry = defineEntry({
         <AlertDialog>
           <AlertDialogTrigger asChild>
             <Button variant="destructive">
-              <Trash2 /> Eliminar curso
+              <Trash2 /> Eliminar servicio
             </Button>
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>¿Borrar este curso?</AlertDialogTitle>
-              <AlertDialogDescription>Los 230 colaboradores inscritos perderán su progreso. Esta acción no se puede deshacer.</AlertDialogDescription>
+              <AlertDialogTitle>¿Eliminar el servicio?</AlertDialogTitle>
+              <AlertDialogDescription>Las citas que ya lo tienen no cambian.</AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>Cancelar</AlertDialogCancel>
@@ -215,14 +215,14 @@ const [pending, setPending] = React.useState(false);
 const confirm = async (event: React.MouseEvent) => {
   event.preventDefault(); // evita que Radix cierre antes de terminar
   setPending(true);
-  await deleteTeam();
+  await deleteTemplate();
   setPending(false);
   setOpen(false);
 };
 
 <AlertDialog open={open} onOpenChange={setOpen}>
   <AlertDialogTrigger asChild>
-    <Button variant="destructive"><Trash2 /> Eliminar equipo</Button>
+    <Button variant="destructive"><Trash2 /> Eliminar plantilla</Button>
   </AlertDialogTrigger>
   <AlertDialogContent>
     …

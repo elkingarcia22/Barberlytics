@@ -83,7 +83,7 @@ export function ChatComposer({ value, onChangeText, onSend, busy = false, onStop
     <KeyboardStickyView offset={{ closed: 0, opened: below ?? bottom - MIN_BOTTOM }}>
       <View style={{ paddingBottom: bottom }} className="gap-2 bg-background pt-2">
         {suggestions?.length && !editing ? (
-          <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2 px-4" accessibilityLabel="Sugerencias para seguir">
+          <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2 px-page" accessibilityLabel="Sugerencias para seguir">
             {suggestions.map((suggestion) => (
               <Button key={suggestion} size="sm" variant="outline" className="rounded-full" disabled={offline || busy} onPress={() => onSend(suggestion)}>
                 {suggestion}
@@ -91,7 +91,7 @@ export function ChatComposer({ value, onChangeText, onSend, busy = false, onStop
             ))}
           </ScrollView>
         ) : null}
-        <View className="w-full max-w-[720px] gap-2 self-center px-4">
+        <View className="w-full max-w-[720px] gap-2 self-center px-page">
           {offline ? (
             <Text size="sm" tone="muted" accessibilityLiveRegion="polite">
               Sin conexión. Lo que escribas se queda aquí.

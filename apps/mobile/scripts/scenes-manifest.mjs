@@ -53,6 +53,20 @@ function openedBy(piece, code) {
   return `<Menu${props}${onSelect}${props.includes("\n") ? "\n" : " "}/>`;
 }
 
+/** `Live` solo da estado a la muestra: lo que se copia es la pieza que lleva dentro. */
+function textOf(node) {
+  const wrappers = [];
+  const visit = (child) => {
+    if (ts.isJsxElement(child) && child.openingElement.tagName.getText() === "Live") {
+      let body = child.children.find(ts.isJsxExpression).expression.body;
+      while (ts.isParenthesizedExpression(body)) body = body.expression;
+      wrappers.push({ from: child.getStart(), to: child.end, text: textOf(body) });
+    } else child.forEachChild(visit);
+  };
+  visit(node);
+  return wrappers.reduceRight((text, item) => text.slice(0, item.from - node.getStart()) + item.text + text.slice(item.to - node.getStart()), node.getText());
+}
+
 /** Quita la sangría común: la primera línea ya viene sin ella. */
 function dedent(text) {
   const [first, ...rest] = text.split("\n");
@@ -91,15 +105,15 @@ export function readScenes(path) {
   const withoutHeader = (text) => text.replace(/^[ \t]*<(?:Stack\.Screen options=\{(?:HEADER|\{ headerShown: true \})\}|SystemHeader) \/>\n/gm, "");
   /** El JSX de la escena; si la pinta un componente del archivo, ese componente. */
   const codeOf = (node) => {
-    if (ts.isIdentifier(node) && functions.has(node.text)) return dedent(functions.get(node.text).getText());
-    if (!ts.isArrowFunction(node)) return dedent(node.getText());
+    if (ts.isIdentifier(node) && functions.has(node.text)) return dedent(textOf(functions.get(node.text)));
+    if (!ts.isArrowFunction(node)) return dedent(textOf(node));
     let body = node.body;
     while (ts.isParenthesizedExpression(body)) body = body.expression;
     if (ts.isJsxSelfClosingElement(body)) {
       const used = functions.get(body.tagName.getText());
-      if (used && !body.attributes.properties.length) return dedent(used.getText());
+      if (used && !body.attributes.properties.length) return dedent(textOf(used));
     }
-    return dedent(body.getText());
+    return dedent(textOf(body));
   };
   /** Las declaraciones del archivo que usa un nodo, y las que usan ellas. */
   const usedBy = (node, found = new Set()) => {
@@ -116,7 +130,7 @@ export function readScenes(path) {
   };
   const wholeCodeOf = (node) => {
     const main = codeOf(node);
-    const parts = [...usedBy(node)].sort((a, b) => a.pos - b.pos).map((item) => dedent(item.getText())).filter((text) => text !== main);
+    const parts = [...usedBy(node)].sort((a, b) => a.pos - b.pos).map((item) => dedent(textOf(item))).filter((text) => text !== main);
     const code = [...parts, main].join("\n\n");
     return /\b[A-Z_]+_PHOTO\b/.test(code) ? `// Las constantes _PHOTO son las direcciones de tus fotos.\n${code}` : code;
   };

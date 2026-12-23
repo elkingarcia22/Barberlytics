@@ -31,7 +31,7 @@ Relacionados: thema-tabs, tabs-nav, badge
 
 ### Cinco destinos con badges
 
-Un contador en Tareas y un punto en Avisos. La pantalla cambia con la pestaña activa.
+Un contador en Clientes y un punto en Avisos. La pantalla cambia con la pestaña activa.
 
 ```tsx
 const [active, setActive] = React.useState("home");
@@ -39,10 +39,10 @@ const [active, setActive] = React.useState("home");
 <ThemaMobileTabBar
   items={[
     { id: "home", label: "Inicio", icon: "home" },
-    { id: "learning", label: "Aprender", icon: "graduation" },
-    { id: "tasks", label: "Tareas", icon: "layers", badge: { count: 3 } },
+    { id: "agenda", label: "Agenda", icon: "calendar" },
+    { id: "clients", label: "Clientes", icon: "users", badge: { count: 3 } },
     { id: "alerts", label: "Avisos", icon: "notification", badge: { dot: true } },
-    { id: "profile", label: "Perfil", icon: "users" },
+    { id: "till", label: "Caja", icon: "cashRegister" },
   ]}
   activeItemId={active}
   onItemSelect={setActive}
@@ -57,8 +57,8 @@ Con menos ítems cada uno ocupa más ancho; el componente reparte el espacio con
 <ThemaMobileTabBar
   items={[
     { id: "home", label: "Inicio", icon: "home" },
-    { id: "learning", label: "Aprender", icon: "graduation" },
-    { id: "profile", label: "Perfil", icon: "users" },
+    { id: "agenda", label: "Agenda", icon: "calendar" },
+    { id: "till", label: "Caja", icon: "cashRegister" },
   ]}
   activeItemId={active}
   onItemSelect={setActive}

@@ -7,6 +7,7 @@ import { EmptyState } from "~/vaho/feedback";
 import { Input } from "~/vaho/forms/Input";
 import { haptic } from "~/vaho/haptics/haptics";
 import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
+import { ListBlockRow } from "~/vaho/lists/ListBlockRow";
 import { Button } from "~/vaho/primitives";
 import { VahoPressable } from "~/vaho/primitives/VahoPressable";
 import { Text } from "~/vaho/typography";
@@ -90,12 +91,12 @@ export function SelectionScreen({ request }: { request: SelectionRequest }) {
           withSearch || description ? (
             <View>
               {description ? (
-                <Text size="sm" tone="muted" className="px-4 pb-1 pt-3">
+                <Text size="sm" tone="muted" className="px-page pb-1 pt-3">
                   {description}
                 </Text>
               ) : null}
               {withSearch ? (
-                <View className="px-4 pb-2 pt-3">
+                <View className="px-page pb-3 pt-3">
                   <Input
                     inputMode="search"
                     clearable
@@ -113,38 +114,44 @@ export function SelectionScreen({ request }: { request: SelectionRequest }) {
         }
         renderSectionHeader={({ section }) =>
           section.title ? (
-            <Text variant="eyebrow" className="px-4 pb-1.5 pt-5">
-              {section.title}
-            </Text>
+            <View className="px-page pb-1.5 pt-5">
+              <Text variant="eyebrow" className="px-card">
+                {section.title}
+              </Text>
+            </View>
           ) : null
         }
         renderItem={({ item, index, section }) => (
-          <OptionRow option={item} mode={mode} checked={value.includes(item.value)} last={index === section.data.length - 1} onPress={() => pick(item)} />
+          <ListBlockRow first={index === 0} last={index === section.data.length - 1}>
+            <OptionRow option={item} mode={mode} checked={value.includes(item.value)} last={index === section.data.length - 1} onPress={() => pick(item)} />
+          </ListBlockRow>
         )}
         ListFooterComponent={
           footerAction ? (
-            <VahoPressable
-              accessibilityRole="button"
-              onPress={() => {
-                // Primero se vuelve: lo que abra la acción va sobre el panel, no sobre la lista.
-                router.back();
-                footerAction.onPress();
-              }}
-              pressedClassName="active:bg-muted"
-              className="mt-2 min-h-14 flex-row items-center gap-3 border-t border-border/60 bg-card px-4"
-            >
-              <ThemaIcon name={footerAction.icon ?? "plus"} size="sm" tone="primary" />
-              <Text weight="medium" tone="primary">
-                {footerAction.label}
-              </Text>
-            </VahoPressable>
+            <ListBlockRow first last className="mt-4">
+              <VahoPressable
+                accessibilityRole="button"
+                onPress={() => {
+                  // Primero se vuelve: lo que abra la acción va sobre el panel, no sobre la lista.
+                  router.back();
+                  footerAction.onPress();
+                }}
+                pressedClassName="active:bg-muted"
+                className="min-h-14 flex-row items-center gap-3 px-card"
+              >
+                <ThemaIcon name={footerAction.icon ?? "plus"} size="sm" tone="primary" />
+                <Text weight="medium" tone="primary">
+                  {footerAction.label}
+                </Text>
+              </VahoPressable>
+            </ListBlockRow>
           ) : undefined
         }
         ListEmptyComponent={<EmptyState icon="search" title={emptyMessage} description={query ? `Nada con «${query}».` : undefined} />}
         contentContainerStyle={{ paddingBottom: 32 }}
       />
       {total ? (
-        <View style={{ paddingBottom: Math.max(insets.bottom, 12) }} className="flex-row items-center gap-3 border-t border-border/60 bg-surface px-4 pt-3">
+        <View style={{ paddingBottom: Math.max(insets.bottom, 12) }} className="flex-row items-center gap-3 border-t border-border/60 bg-surface px-page pt-3">
           <View className="flex-1" accessible accessibilityLiveRegion="polite">
             <Text size="xs" tone="muted">
               {total.label}
@@ -171,10 +178,10 @@ function OptionRow({ option, mode, checked, last, onPress }: { option: SelectOpt
       accessibilityState={{ checked, disabled: option.disabled }}
       accessibilityLabel={option.detail ? `${option.label}, ${option.detail}` : option.label}
       pressedClassName="active:bg-muted"
-      className={cn("min-h-12 flex-row items-center gap-3 bg-card pl-4", option.disabled && "opacity-50")}
+      className={cn("min-h-12 flex-row items-center gap-3 pl-card", option.disabled && "opacity-50")}
     >
       {option.leading}
-      <View className={cn("min-h-12 flex-1 flex-row items-center gap-3 py-2.5 pr-4", !last && "border-b border-border/60")}>
+      <View className={cn("min-h-12 flex-1 flex-row items-center gap-3 py-2.5 pr-card", !last && "border-b border-border/60")}>
         <View className="flex-1 gap-0.5">
           <Text>{option.label}</Text>
           {option.detail ? <Text size="sm" tone="muted">{option.detail}</Text> : null}

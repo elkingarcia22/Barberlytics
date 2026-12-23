@@ -74,7 +74,7 @@ export function OfflineBanner({ pending = 0, lastSync, online: onlineProp }: Off
   if (phase === "online") return null;
   const look = LOOK[phase];
   return (
-    <View accessible accessibilityLabel={text} className={cn("min-h-10 flex-row items-center justify-center gap-2 border-b px-4 py-2", look.box)}>
+    <View accessible accessibilityLabel={text} className={cn("min-h-10 flex-row items-center justify-center gap-2 border-b px-page py-2", look.box)}>
       {phase === "sending" ? <Spinner size="small" /> : <ThemaIcon name={look.icon} size="sm" tone={look.tone} />}
       <Text size="sm" weight="medium" className={cn("shrink", look.text)}>
         {/* La cuenta no se separa de su palabra al partir la línea. */}

@@ -15,11 +15,8 @@ import { BarberlyticsLogo, Button } from "~/vaho/primitives";
 import { Heading, Text } from "~/vaho/typography";
 import { ActionTile } from "~/vaho/utility";
 
+import { FADE_PHOTO } from "../photos";
 import { defineScenes } from "./types";
-
-/** La foto de un servicio, dentro del archivo: una muestra no depende de la red. */
-const SERVICE_PHOTO =
-  "data:image/jpeg;base64,/9j/wAARCABgAGADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9sAQwAHBwcHBwcMBwcMEQwMDBEXERERERceFxcXFxceJB4eHh4eHiQkJCQkJCQkKysrKysrMjIyMjI4ODg4ODg4ODg4/9sAQwEJCQkODQ4ZDQ0ZOyghKDs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7/90ABAAG/9oADAMBAAIRAxEAPwDIuvEGl6eN2mwFjEwGWYkc+wOP1NYep+Kb25cJLMdobAUHsR09P0rkNYlnt3KSEK0mHwvbPTPb34rKj3zTbc5O04J9SPWgC/c6rMxPl8bu568cUlo7sXkdTLtXcRz0HXpW3p/hOe4x9uJiHlF1wQcgVp6FFpyBLW5RnkK5XYcFgxPDcHIxxigCDTNLl1O1+0xSIkaKxJY4xt5P6Vfs7hHQRR3dpB8hXIU5JP8AF8wODUcNzLbTPCmmmWNHYL90kLngfdrTF1ppAe70OYDuREhH/oC/zoAS6gaFFn+2JcM3H7pxnp3AUcfjXOQa9r7zNplncvFbj5dpbCAd66bTPENhpF5d3VjGtuSQkYRRwFHXknk98Gqdpo1xqe/VJ8bLgPIJN4JQDOSydeeg6UASaDKv/CT2gYgNtfIHqRUfxFk26zAU+95Q/mawLa9vbXUodRjtwXizgHvxjtUPiHUNQ1q9S5njELBNoA6YHPegDHklw4d1LEDjJ7/jXufhLTmuPC8upIxgVizBFAwQv1Hc14Xb6ddXNwltCS0khAUDuTxX1TLZrovhE2CnmKAKT6nv+ZoA/9Dxu8gnvGt535e4JI9OOMfhXWaXpV5E6siW7StGSu5TtIVT19xj061zUl7Fg2LSsGB2q4QDGMgjg96jfUxbny/tUhJXbuUcryRjk+lAHc61qUtpp8T2pLXPkKmFGcbic9OnHNcPF4g1i1lSS2aSF1ULkIueDnrtHGelRRajEvK6hPGf+uf+BrTj1WVsBdZX6SxN/gaAMqS+u/PdpnlDEliNmOTz0DcVpWurzrHKRLIFVeQdwBzx3JzWklxI/W70m4HpIu0/qg/nWXrrbYFKx2sWc5+yyb1PuRuOP0oA5gzyMxYHknNek6U7W2mRCL53u5sHA5KRDOMf7xH5V5jGMuB7163phhhv9Nil+VI4WkPOOZCQP0AoA0rT7QZVkaKEkf3jt/nWnc2cE5DsiKx4IQhgPxroXs4pRvhiRwR/Ey/41Se1uYztWCNFyM7SM4/CgDItIY7S7juYlCtGeCAM10/iu6uZ/Ds4jdmLqBgdeSKzfJJyU5Iz1rUJL6YQeooA/9HyzwxZ2uoySXN8iMUZQu84BJySTzyABW9Npvh7y2xDA7jONrMPp0NcNaymzt0E6sElyykDrjj9K1YNY0+I85H1WgCpNpW++8uO3IhK4DLnrjr19az7rTJIwZkicR4Gcg8H8a7a38TaenRk/Ef41u23irTTgGKJ/pigDxxUUnHOfSrywW5QKXYM3Ygdfzr2afUfD+o25Wa1QHHGQGH5/eH4GvFr6SM3LrHH5SgnC5Jx+J5oA2joX2eyTUluVcs21UA5yeOea9N0bT3vtYvfLBItkjgGAD90AH+RryvQoJJNRt0bIjeRCR6hTnNeteEp2s2lS7E0ctxIZSUI79M5BoA7i30+VE2zSyKB6Ko/pVaexhEgbzZGHfJx/ICtvyYJcM1xcAHtlf6LWZeWFi55eR/992/kDigCn5JLh0YY9RzVragtnXgnuKRFhEflQbQF6AcVUm3r+8HQcEUAf//S8n8T27YtbeJcC2tlyPryf8a4zPvXoPiKZn1i5hX/AFaFUwP9lQMVlJNGPlESfivNAHJZo611cxSXC+Uo/wB1cGoxbQjkx0AYMckkQzGxX6GtC1Qzt9qnboOvt6mtFoLcqRsA96fZK4nWMtvjPBQgYI9DQB0/h77E6+dKVWSJtqsxIBGO/BFelacqSYaJ49w6ctj9FxXNalaRTWoso0CmNsKycbOmeAO9aekeHJsLLb3QAP3g3HPrigDuCuqGMFI7ccdSz/8AxIrOuLfVNv7ySBOf4VZv5sK044bm2jEby+YB39ay71psE7toHrQBUj0tlkWeaZ5GXkAAKufoOf1qw8W4k9M9a5+TWktjt88Z9Ac/pXQ2V1Ld26TSJ5bN2Ydff8aAP//T4HSoo9U1q5up8GMysVDdMk4H5CtjUbO1js5nREGI3OR9K5nREnSFmiGcHk+9S6rcSjTJpM46KMe5waAPPVmmJ++35mrwuJ1tm+ds7gOp9DUMX2XeN4fGOcY61pxyWcsE1pbREs6ghnI4II6fhQBQSe6Yffc/ia9Bgl06OziZ4gZdq7slhz61xMenXUjRQ7wcnG0HJXnngV6rPo+hmCI215NC6oFZGjZs47gkjr6UAZdvqVtHJ5nkk56kSMCa7fRdS0O5fy5EuFY9hOwrlDodhNbMsUkjS9nICnPbIB6fnVyy0Agjy2bevP5UAejDTtHuASFn6/xTOf8A2ao20bQQCGgQnHV8t/Mmm2lrKkCyPkcc81BcSsDjmgBotrS2P+jRxr/uAD+VPgkJJjPUGsaaRs5NU11OWzcyg7gOzUAf/9Tg9AmItnWIbVLkD3AA6/WofE8wTSzCoH3l5xW7LqNoJCwjGM5J4rhPEerQ3WLWAfdO5j79hQByy1r6RFLLclYAC5U4zxWMDWzpRC3Kuj7G6Z9M0Ab9vpuqWzb4YwD7EGtiAa2CPNgLD6jP86pC51eJipJDL15pzalrES7mlYg9R1xQB1Ful/IgdLaYj/Z2n/2auisBrIOY7C6fHHCj8utee2PiXVLTo3yt6gYP6V6V4c8YX+0+RsYnqGU8fkRQBfa61uNCn9lTnH99kXH6ms138RzsRHp8ae7yj+ldyuqTXQBmjQZ67T/jVD7Xbwsyy5z6jmgDhp9M8RTH99LBCPRAWP64pkXh6LeGvpZJz6H5V/If4111zcWcgykgz6Hj+dVGQooOelAH/9k=";
 
 const GLASS: readonly { name: IconName; tone: GlassTone }[] = [
   { name: "survey", tone: "violet" },
@@ -33,7 +30,7 @@ const GLASS: readonly { name: IconName; tone: GlassTone }[] = [
 ];
 
 const CLIENT_ACTIONS: readonly RailAction[] = [
-  { id: "new", label: "Agregar", icon: "userAdd", scope: ["screen"], primary: true },
+  { id: "new", label: "Agregar cliente", icon: "userAdd", scope: ["screen"], primary: true },
   { id: "import", label: "Importar", icon: "upload", scope: ["screen"], overflow: true },
   { id: "export", label: "Exportar", icon: "download", scope: ["screen"], overflow: true },
 ];
@@ -91,7 +88,7 @@ function PublishScreen() {
       <SystemHeader />
       <ModuleScreen
         title="Corte y barba"
-        description="45 min · US$ 25. Lo hacen Daniela y Andrés."
+        description="45 min · $ 45.000. Lo hacen Daniela y Andrés."
         meta={
           <View className="flex-row items-center gap-2">
             <Badge variant={published ? "positive" : "neutral"}>{published ? "Publicado" : "Borrador"}</Badge>
@@ -152,9 +149,9 @@ export const UTILITY_SCENES = defineScenes({
       ai: { hug: true, render: () => <IconTile tone="ai" icon="sparkles" /> },
     },
     casos: {
-      photo: { hug: true, render: () => <IconTile size="lg" src={SERVICE_PHOTO} icon="scissors" /> },
+      photo: { hug: true, render: () => <IconTile size="lg" src={FADE_PHOTO} icon="scissors" /> },
       circle: { hug: true, render: () => <IconTile shape="circle" tone="info" icon="notification" /> },
-      row: { render: () => <ListItem leading={<IconTile tone="positive" icon="cashRegister" />} title="Pago recibido" description="Andrés Gómez · Corte y barba" meta="US$ 44" separator={false} /> },
+      row: { render: () => <ListItem leading={<IconTile tone="positive" icon="cashRegister" />} title="Pago recibido" description="Andrés Gómez · Corte y barba" meta="$ 45.000" separator={false} /> },
     },
   },
   tag: {
@@ -206,9 +203,9 @@ export const UTILITY_SCENES = defineScenes({
   "section-header": {
     tipos: {
       plain: { render: () => <SectionHeader title="Horario de la semana" /> },
-      description: { render: () => <SectionHeader title="Servicios" description="Lo que se puede reservar en línea." /> },
-      eyebrow: { note: "Agrupa varias secciones de un mismo tema.", render: () => <SectionHeader eyebrow="Reserva en línea" title="Apariencia" /> },
-      actions: { label: "Con acción", note: "Una sola, a la derecha: lo que opera esa sección.", render: () => <SectionHeader title="Equipo" action={<Button size="sm">Invitar</Button>} /> },
+      description: { render: () => <SectionHeader title="Servicios que hace" description="Lo que Camilo puede atender en la reserva." /> },
+      eyebrow: { note: "Agrupa varias secciones de un mismo tema.", render: () => <SectionHeader eyebrow="Reserva en línea" title="Apariencia" description="Colores, logo e idioma de la página de reserva." /> },
+      actions: { label: "Con acción", note: "Una sola, a la derecha: lo que opera esa sección.", render: () => <SectionHeader title="Equipo" description="6 barberos en esta sede" action={<Button size="sm" variant="outline">Invitar</Button>} /> },
     },
     casos: {
       basic: { render: () => <SectionHeader title="Actividad reciente" description="Últimos 30 días." /> },
@@ -228,9 +225,7 @@ export const UTILITY_SCENES = defineScenes({
         render: () => (
           <>
             <SystemHeader />
-            <ModuleScreen title="Hoy" description="Jueves 17 de diciembre">
-              <TodayList />
-            </ModuleScreen>
+            <ModuleScreen title="Hoy" description="Martes 17 de diciembre · 14 citas" />
           </>
         ),
       },
@@ -240,9 +235,7 @@ export const UTILITY_SCENES = defineScenes({
         render: () => (
           <>
             <SystemHeader />
-            <ModuleScreen title="Clientes" description="Quién viene, quién falta y a quién llamar." actions={CLIENT_ACTIONS}>
-              <TodayList />
-            </ModuleScreen>
+            <ModuleScreen title="Clientes" description="412 clientes · 38 nuevos este mes" actions={CLIENT_ACTIONS} />
           </>
         ),
       },
@@ -253,7 +246,7 @@ export const UTILITY_SCENES = defineScenes({
         render: () => (
           <>
             <SystemHeader />
-            <ModuleScreen title="Nómina" description="Se paga el viernes." meta={<Text variant="caption">Semana 51 · 8 barberos</Text>} />
+            <ModuleScreen title="Nómina" description="Calculada sobre las citas cobradas" meta={<Text variant="caption">Semana 51 · 6 barberos</Text>} />
           </>
         ),
       },
@@ -296,14 +289,14 @@ export const UTILITY_SCENES = defineScenes({
   },
   "action-tile": {
     tipos: {
-      default: { render: () => <ActionTile leading={<IconTile icon="mail" />} title="Enviar recibo" description="Por correo o mensaje" /> },
-      dashed: { render: () => <ActionTile tone="dashed" leading={<IconTile icon="notification" tone="neutral" />} title="Avísame si se libera una hora" description="Te escribimos apenas haya sitio" /> },
-      accent: { render: () => <ActionTile tone="accent" leading={<IconTile icon="plus" />} title="Agregar otra cita" description="Para otro día o para quien viene contigo" /> },
+      default: { render: () => <ActionTile leading={<IconTile icon="mail" />} title="Enviar recibo" description="Al correo del cliente" /> },
+      dashed: { render: () => <ActionTile tone="dashed" leading={<IconTile icon="clock" tone="neutral" />} title="Avísame si se libera una hora" description="Te escribimos al instante" /> },
+      accent: { render: () => <ActionTile tone="accent" leading={<IconTile icon="plus" />} title="Agregar otra cita" description="Para otra persona o en otro horario" /> },
       stacked: {
         render: () => (
           <View className="flex-row gap-2">
-            <ActionTile layout="stacked" leading={<IconTile shape="circle" icon="mail" />} title="Enviar recibo" description="Por correo o mensaje" />
-            <ActionTile layout="stacked" leading={<IconTile shape="circle" icon="refresh" />} title="Dejarla fija" description="Cada tres semanas" />
+            <ActionTile layout="stacked" leading={<IconTile icon="scissors" />} title="Corte" description="30 min" />
+            <ActionTile layout="stacked" leading={<IconTile icon="mustache" />} title="Barba" description="20 min" />
           </View>
         ),
       },
@@ -321,10 +314,10 @@ export const UTILITY_SCENES = defineScenes({
       },
     },
     estados: {
-      rest: { render: () => <ActionTile leading={<IconTile icon="mail" />} title="Enviar recibo" description="Por correo o mensaje" /> },
+      rest: { render: () => <ActionTile leading={<IconTile icon="mail" />} title="Enviar recibo" description="Al correo del cliente" /> },
       hover: { skip: "Con el dedo no hay «encima»: la tarjeta responde al pulsarla." },
       focus: { skip: "En el teléfono no se recorre con el teclado." },
-      disabled: { render: () => <ActionTile disabled leading={<IconTile icon="mail" />} title="Enviar recibo" description="Primero cobra la cita" /> },
+      disabled: { render: () => <ActionTile disabled leading={<IconTile icon="mail" />} title="Enviar recibo" description="El cliente no tiene correo" /> },
     },
   },
   "thema-icon": {
@@ -335,7 +328,7 @@ export const UTILITY_SCENES = defineScenes({
         render: () => (
           <View className="flex-row items-center gap-1.5">
             <ThemaIcon name="clock" size="sm" tone="muted" />
-            <Text>10:30</Text>
+            <Text>10:30 · 45 min</Text>
           </View>
         ),
       },
@@ -399,7 +392,7 @@ export const UTILITY_SCENES = defineScenes({
         note: "Cae una vez desde arriba, a todo lo ancho, y se apaga.",
         render: () => (
           <View className="h-80 items-center justify-center overflow-hidden rounded-2xl border border-border bg-background">
-            <Text weight="semibold">Reserva confirmada</Text>
+            <Text weight="semibold">¡Cita agendada!</Text>
             <HairBurst />
           </View>
         ),
@@ -409,7 +402,7 @@ export const UTILITY_SCENES = defineScenes({
         note: "count={10}: para un espacio pequeño. El tope son 40 pelos.",
         render: () => (
           <View className="h-48 items-center justify-center overflow-hidden rounded-2xl border border-border bg-background">
-            <Text weight="semibold">Cita creada</Text>
+            <Text weight="semibold">¡Cita agendada!</Text>
             <HairBurst count={10} />
           </View>
         ),
@@ -423,7 +416,7 @@ export const UTILITY_SCENES = defineScenes({
       falling: {
         render: () => (
           <View className="h-80 items-center justify-center overflow-hidden rounded-2xl border border-border bg-background">
-            <Text weight="semibold">Reserva confirmada</Text>
+            <Text weight="semibold">¡Cita agendada!</Text>
             <HairBurst count={40} />
           </View>
         ),
@@ -432,7 +425,7 @@ export const UTILITY_SCENES = defineScenes({
         note: "El pelo se quita solo y avisa con onDone. La pantalla queda limpia.",
         render: () => (
           <View className="h-80 items-center justify-center overflow-hidden rounded-2xl border border-border bg-background">
-            <Text weight="semibold">Reserva confirmada</Text>
+            <Text weight="semibold">¡Cita agendada!</Text>
           </View>
         ),
       },
@@ -441,9 +434,9 @@ export const UTILITY_SCENES = defineScenes({
   },
   "barber-glyph": {
     tipos: {
-      razor: { note: "La navaja abierta, detrás de un vacío grande. Aquí va más marcada para que se vea.", render: () => <View className="items-center py-4"><BarberGlyph kind="razor" rotate={-8} opacity={0.3} /></View> },
-      comb: { note: "El peine, a lo ancho. Aquí va más marcado para que se vea.", render: () => <View className="items-center py-4"><BarberGlyph kind="comb" rotate={4} opacity={0.3} /></View> },
-      floating: { render: () => <View className="items-center py-6"><BarberGlyph kind="razor" floating rotate={-8} opacity={0.3} /></View> },
+      razor: { note: "La navaja abierta, detrás de un vacío grande. Aquí va más marcada para que se vea.", render: () => <View className="items-center justify-center py-4"><BarberGlyph kind="razor" rotate={-8} opacity={0.3} /><Heading level={3} className="absolute">El acuerdo</Heading></View> },
+      comb: { note: "El peine, a lo ancho. Aquí va más marcado para que se vea.", render: () => <View className="items-center justify-center py-4"><BarberGlyph kind="comb" rotate={4} opacity={0.3} /><Heading level={3} className="absolute">El camino</Heading></View> },
+      floating: { render: () => <View className="items-center justify-center py-6"><BarberGlyph kind="razor" floating rotate={-8} opacity={0.3} /><Heading level={3} className="absolute">Lo que ponemos</Heading></View> },
     },
     casos: {
       "razor-corner": {
@@ -498,17 +491,17 @@ export const UTILITY_SCENES = defineScenes({
         note: "Sin delay: entra al abrir la pantalla.",
         render: () => (
           <Enter>
-            <Heading level={2}>Hola de nuevo</Heading>
+            <Heading level={2}>Pocas sillas, mucha voz.</Heading>
           </Enter>
         ),
       },
       step60: {
         label: "Escalonado 40 ms",
-        note: "El paso de la app: titular, texto y botón. Hasta cinco bloques.",
+        note: "El paso de la app: antetítulo, titular y botón. Hasta cinco bloques.",
         render: () => (
           <View className="gap-3">
-            <Enter><Heading level={2}>Hola de nuevo</Heading></Enter>
-            <Enter delay={40}><Text tone="secondary">Entra con tu celular y mira cómo va tu día.</Text></Enter>
+            <Enter><Text variant="eyebrow">Beta privada</Text></Enter>
+            <Enter delay={40}><Heading level={2}>Tu barbería, con IA.</Heading></Enter>
             <Enter delay={80}><Button>Entrar</Button></Enter>
           </View>
         ),
@@ -517,9 +510,38 @@ export const UTILITY_SCENES = defineScenes({
         note: "Más pausa entre bloques: úsalo con dos o tres.",
         render: () => (
           <View className="gap-3">
-            <Enter><Heading level={2}>Hola de nuevo</Heading></Enter>
-            <Enter delay={120}><Text tone="secondary">Entra con tu celular y mira cómo va tu día.</Text></Enter>
+            <Enter><Text variant="eyebrow">Beta privada</Text></Enter>
+            <Enter delay={120}><Heading level={2}>Tu barbería, con IA.</Heading></Enter>
             <Enter delay={240}><Button>Entrar</Button></Enter>
+          </View>
+        ),
+      },
+    },
+    casos: {
+      block: {
+        label: "Un bloque",
+        render: () => (
+          <Enter>
+            <View className="items-center gap-1">
+              <Heading level={2}>La construimos juntos.</Heading>
+              <Text variant="muted">Entra al canal y preséntate.</Text>
+            </View>
+          </Enter>
+        ),
+      },
+      grid: {
+        label: "Tarjetas escalonadas",
+        note: "Cada fila entra 40 ms después de la anterior.",
+        render: () => (
+          <View className="gap-3">
+            {["Corte clásico", "Fade bajo", "Barba perfilada", "Corte + barba"].map((name, index) => (
+              <Enter key={name} delay={index * 40}>
+                <Card>
+                  <Text weight="semibold">{name}</Text>
+                  <Text variant="muted">30–60 min</Text>
+                </Card>
+              </Enter>
+            ))}
           </View>
         ),
       },
@@ -529,16 +551,18 @@ export const UTILITY_SCENES = defineScenes({
     tipos: {
       halo: {
         render: () => (
-          <View className="h-48 overflow-hidden rounded-2xl border border-border bg-background">
+          <View className="h-48 items-center justify-center overflow-hidden rounded-2xl border border-border bg-background">
             <Halo y="50%" size={{ width: "120%", height: 260 }} strength={0.3} />
             <Grain />
+            <Heading level={3}>Superficie con material</Heading>
           </View>
         ),
       },
       flat: {
         render: () => (
-          <View className="h-48 overflow-hidden rounded-2xl border border-border bg-background">
+          <View className="h-48 items-center justify-center overflow-hidden rounded-2xl border border-border bg-background">
             <Grain />
+            <Heading level={3}>Fondo plano</Heading>
           </View>
         ),
       },
@@ -565,18 +589,20 @@ export const UTILITY_SCENES = defineScenes({
     tipos: {
       alone: {
         render: () => (
-          <View className="h-80 overflow-hidden rounded-2xl border border-border bg-background">
+          <View className="h-80 items-center justify-center overflow-hidden rounded-2xl border border-border bg-background">
             <Vignette />
+            <Heading level={3}>El centro respira</Heading>
           </View>
         ),
       },
       landing: {
         note: "Las tres juntas, detrás del inicio de sesión.",
         render: () => (
-          <View className="h-80 overflow-hidden rounded-2xl border border-border bg-background">
+          <View className="h-80 items-center justify-center overflow-hidden rounded-2xl border border-border bg-background">
             <Halo y="50%" size={{ width: "120%", height: 320 }} strength={0.3} />
             <Vignette />
             <Grain />
+            <Heading level={3}>Fondo de landing</Heading>
           </View>
         ),
       },
@@ -603,32 +629,35 @@ export const UTILITY_SCENES = defineScenes({
         render: () => (
           <View className="h-48 items-center justify-center overflow-hidden rounded-2xl border border-border bg-background">
             <Halo />
-            <Heading level={2}>Tu barbería, al día</Heading>
+            <Heading level={2}>La luz del titular</Heading>
           </View>
         ),
       },
       corner: {
         note: "Arriba a la izquierda, con x, y y size en puntos.",
         render: () => (
-          <View className="h-48 overflow-hidden rounded-2xl border border-border bg-background">
+          <View className="h-48 items-center justify-center overflow-hidden rounded-2xl border border-border bg-background">
             <Halo x="12%" y="-10%" size={{ width: 480, height: 360 }} strength={0.3} />
+            <Heading level={3}>Página</Heading>
           </View>
         ),
       },
       floor: {
         note: "Sube desde el borde de abajo.",
         render: () => (
-          <View className="h-48 overflow-hidden rounded-2xl border border-border bg-background">
+          <View className="h-48 items-center justify-center overflow-hidden rounded-2xl border border-border bg-background">
             <Halo x="50%" y="100%" size={{ width: 480, height: 280 }} strength={0.3} />
+            <Heading level={3}>Cierre</Heading>
           </View>
         ),
       },
       pair: {
         note: "Uno fuerte y otro suave. En una pantalla de trabajo va uno solo.",
         render: () => (
-          <View className="h-48 overflow-hidden rounded-2xl border border-border bg-background">
+          <View className="h-48 items-center justify-center overflow-hidden rounded-2xl border border-border bg-background">
             <Halo x="12%" y="-10%" size={{ width: 480, height: 360 }} strength={0.3} />
             <Halo x="95%" y="8%" size={{ width: 360, height: 280 }} strength={0.14} />
+            <Heading level={3}>Landing</Heading>
           </View>
         ),
       },
@@ -656,7 +685,7 @@ export const UTILITY_SCENES = defineScenes({
         render: () => (
           <View className="h-80 items-center justify-center overflow-hidden rounded-2xl border border-border bg-background">
             <Vapor veil="soft" />
-            <Heading level={2}>Hola de nuevo</Heading>
+            <Heading level={2}>Barberlytics</Heading>
           </View>
         ),
       },

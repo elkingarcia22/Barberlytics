@@ -21,25 +21,10 @@ import { Switch } from "~/vaho/selection";
 import { Text } from "~/vaho/typography";
 import { AttachmentList, FilePreview, pickImages, takePhoto, type FileItem } from "~/vaho/upload";
 
+import { BEARD_PHOTO, CLASSIC_PHOTO, COMBO_PHOTO, FADE_PHOTO, KID_PHOTO, SCISSORS_PHOTO, TEXTURE_PHOTO } from "../photos";
 import { defineScenes } from "./types";
 
 /* Fotos dibujadas aquí mismo: el ejemplo no pide nada a la red. En la app, `src` es la dirección de la foto. */
-
-function drawnPhoto(background: string, skin: string, hair: string, beard = ""): string {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600"><rect width="600" height="600" fill="${background}"/><path d="M90 600c0-120 90-170 210-170s210 50 210 170z" fill="#1f2937"/><rect x="250" y="360" width="100" height="110" rx="40" fill="${skin}"/><ellipse cx="300" cy="280" rx="105" ry="130" fill="${skin}"/><path d="${hair}" fill="#2b1d16"/><path d="${beard}" fill="#2b1d16"/></svg>`;
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-}
-
-const SHORT_HAIR = "M190 270c-10-110 50-150 110-150s120 40 110 150c-20-60-50-80-110-80s-90 20-110 80z";
-const HIGH_HAIR = "M195 250c-20-130 60-175 130-165 70 5 100 70 80 165-15-45-45-60-105-60s-90 15-105 60z";
-const FULL_BEARD = "M196 300c0 90 50 125 104 125s104-35 104-125c-15 35-40 50-104 50s-89-15-104-50z";
-
-const FADE_PHOTO = drawnPhoto("#94a3b8", "#d9a47c", SHORT_HAIR);
-const BEARD_PHOTO = drawnPhoto("#c9a27e", "#c98d64", SHORT_HAIR, FULL_BEARD);
-const TEXTURE_PHOTO = drawnPhoto("#8fa897", "#e6b892", HIGH_HAIR);
-const COMBO_PHOTO = drawnPhoto("#a096b5", "#a86f4a", HIGH_HAIR, FULL_BEARD);
-const CLASSIC_PHOTO = drawnPhoto("#d6b26a", "#d9a47c", HIGH_HAIR);
-const SCISSORS_PHOTO = drawnPhoto("#7fa9bb", "#8d5a3b", SHORT_HAIR, FULL_BEARD);
 
 const WORKS: readonly MediaItem[] = [
   { id: "fade", src: FADE_PHOTO, alt: "Corte degradado bajo", title: "Corte degradado bajo", meta: "12 dic · Mateo Vargas" },
@@ -121,7 +106,8 @@ function ServiceActions() {
   const run = async (action: string, service: (typeof services)[number]) => {
     if (action === "duplicate") setServices([...services, { ...service, id: String(Date.now()), name: `${service.name} (copia)`, booked: false }]);
     if (action === "share") await share({ message: `${service.name}, ${service.detail}` });
-    if (action === "delete" && (await confirm({ title: `¿Borrar ${service.name}?`, message: "Sale del catálogo y no se puede recuperar.", confirmLabel: "Borrar", destructive: true }))) {
+    if (action === "archive") setServices(services.filter((other) => other.id !== service.id));
+    if (action === "delete" && (await confirm({ title: `¿Eliminar ${service.name}?`, message: "Sale del catálogo y no se puede recuperar.", confirmLabel: "Eliminar", destructive: true }))) {
       setServices(services.filter((other) => other.id !== service.id));
     }
   };
@@ -139,7 +125,8 @@ function ServiceActions() {
               items={[
                 { id: "duplicate", label: "Duplicar" },
                 { id: "share", label: "Compartir" },
-                { id: "delete", label: "Borrar", destructive: true, disabled: service.booked },
+                { id: "archive", label: "Archivar", disabled: service.booked },
+                { id: "delete", label: "Eliminar", destructive: true },
               ]}
               onSelect={(action) => void run(action, service)}
             />
@@ -320,7 +307,7 @@ function RecentWorks() {
 function NewsBanner() {
   const news = [
     { id: "combo", title: "Corte y barba", detail: "Los martes, $ 38.000", src: COMBO_PHOTO },
-    { id: "kids", title: "Corte de niño", detail: "Ahora también los domingos", src: TEXTURE_PHOTO },
+    { id: "kids", title: "Corte de niño", detail: "Ahora también los domingos", src: KID_PHOTO },
     { id: "member", title: "Tu membresía", detail: "Cuatro cortes al mes", src: FADE_PHOTO },
   ];
   return (
@@ -591,7 +578,7 @@ export const LAYOUT_EXAMPLES = defineScenes({
   "dropdown-menu": {
     ejemplos: {
       basic: {
-        note: "El menú se cierra al elegir y llama a `onSelect` con el id. Una opción con `disabled` se ve atenuada: Corte clásico tiene citas y no se puede borrar.",
+        note: "El menú se cierra al elegir y llama a `onSelect` con el id. Una opción con `disabled` se ve atenuada: Corte clásico tiene citas y no se puede archivar.",
         render: () => <ServiceActions />,
       },
       "sub-items": {

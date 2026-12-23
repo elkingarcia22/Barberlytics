@@ -57,7 +57,7 @@ export function SelectableRow({
           accessibilityState={{ checked, disabled }}
           accessibilityLabel={description ? `${label}, ${description}` : label}
           pressedClassName="active:bg-muted"
-          className={cn("flex-1 flex-row items-center gap-3 px-4", size === "sm" ? "min-h-12 py-2" : "min-h-14 py-3", disabled && "opacity-60")}
+          className={cn("flex-1 flex-row items-center gap-3 px-card", size === "sm" ? "min-h-12 py-2" : "min-h-14 py-3", disabled && "opacity-60")}
         >
           {markPosition === "start" ? mark : null}
           {leading}
@@ -69,7 +69,7 @@ export function SelectableRow({
         </VahoPressable>
         {action ? <View className="pr-2">{action}</View> : null}
       </View>
-      {checked && below ? <View className="border-t border-border/60 px-4 py-3">{below}</View> : null}
+      {checked && below ? <View className="border-t border-border/60 px-card py-3">{below}</View> : null}
     </View>
   );
 }

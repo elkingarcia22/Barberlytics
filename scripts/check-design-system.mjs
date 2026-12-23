@@ -18,6 +18,8 @@
  *  11. hay una clase que no pinta nada: Tailwind la ignora sin avisar (sintaxis de la v4, un
  *      token que no existe, un modificador sin declarar). Error en todo `src/`.
  *  13. texto suelto en el JSX de producto (`texto-suelto`, `lib/ui-literals.mjs`): va por `t()`.
+ *  14. (aviso) en la app móvil, un margen lateral suelto (`margen-suelto`, `lib/screen-margins.mjs`): va con
+ *      `px-page` si es el margen de la pantalla o `px-card` si es el relleno de un bloque.
  *  12. (aviso) un texto del catálogo (español o inglés) rompe la voz: vocabulario, palabra vetada, usted o
  *      género supuesto, botones y plurales a mano (`voz/*`, reglas en `lib/voice.mjs`). Lo mismo con el
  *      texto escrito en componentes, datos de demo y la doc (`proseStrings`), salvo lo legal.
@@ -30,10 +32,11 @@
  * a error; `--warn-only` baja todo a aviso.
  */
 import { execSync, spawnSync } from "node:child_process";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { catalogSourceHash } from "./catalog-source.mjs";
 import { FOREIGN_UI, RAW_COLOR, RAW_FONT_SIZE, RAW_PALETTE, RAW_SVG, RAW_Z, RULE_MESSAGES } from "./lib/design-rules.mjs";
+import { looseScreenMargins } from "./lib/screen-margins.mjs";
 import { reviewEntry } from "./lib/voice.mjs";
 
 const ROOT = process.cwd();
@@ -140,6 +143,16 @@ const changed = changedFiles();
 const targets = CHANGED_ONLY
   ? changed.files.filter((f) => /^src\/.*\.(tsx?|css)$/.test(f)).map((f) => join(ROOT, f))
   : walk(join(ROOT, "src"));
+
+// La app móvil: solo el margen de la pantalla. Las demás reglas miran `src/`.
+const MOBILE = /^apps\/mobile\/src\/(?!demos\/).*\.tsx$/;
+const MOBILE_SRC = join(ROOT, "apps/mobile/src");
+const mobileFiles = CHANGED_ONLY ? changed.files.map((f) => join(ROOT, f)) : existsSync(MOBILE_SRC) ? walk(MOBILE_SRC) : [];
+for (const full of mobileFiles) {
+  const file = rel(full);
+  if (!MOBILE.test(file) || file.includes(".test.") || !existsSync(full)) continue;
+  for (const { line, message } of looseScreenMargins(readFileSync(full, "utf8"))) add(file, line, "margen-suelto", message, "warn");
+}
 
 for (const full of targets) {
   const file = rel(full);

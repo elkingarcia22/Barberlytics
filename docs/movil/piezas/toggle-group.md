@@ -9,7 +9,8 @@ encuesta (`SurveySettingsForm`), seguimiento (`FollowUpGeneralTab`) y momentos (
 este con `type="multiple"`).
 
 Versión nativa: `apps/mobile/src/vaho/selection/ToggleGroup.tsx`. `single` delega en `SegmentedControl`
-(segmentos de 36 pt a lo ancho, toque de 44); `multiple` es una fila de `Chip` de 32 pt con scroll lateral.
+(segmentos de 36 pt a lo ancho, toque de 44); `multiple` son `Chip` de 32 pt que pasan
+a otra línea y, con los días de la semana, siete casillas de 44 de alto en una fila.
 
 **Fallo en la web.** Con dedo, el `::after` de 44 px cubre `role="radio"` (los ítems de `single`) pero no
 `data-slot="toggle-group-item"`. Los ítems de `multiple` quedan en 28 px en `FollowUpMomentDetail`.
@@ -36,10 +37,11 @@ Versión nativa: `apps/mobile/src/vaho/selection/ToggleGroup.tsx`. `single` dele
 La matriz acierta: se transforma.
 
 - **Medidas.** `single`: segmentos de 36 pt a lo ancho, toque de 44/48, letra de 15. `multiple`: chips
-  de 32 pt con toque de 44.
+  de 32 pt con toque de 44; los días de la semana, siete casillas de 44 de alto que se reparten el ancho.
 - **Al tocar.** `single` vibra «selección» y no se apaga al tocar el activo. `multiple` alterna cada chip.
 - **Estados.** Elegido, sin elegir y desactivado. En `single` no existe «ninguno elegido».
-- **Disposición.** El segmentado ocupa el ancho; los chips van en fila con scroll lateral.
+- **Disposición.** El segmentado ocupa el ancho; los chips pasan a otra línea. No se deslizan (22 dic 2026):
+  son opciones de un formulario y a 320 el sábado y el domingo quedaban escondidos.
 - **Lector.** Segmentado: `tablist` con «2 de 3» como pista. Chips: `checkbox` con `checked`.
 - **Solo en la app.** El háptico y el control del sistema en Android e iOS.
 - **Solo en la web.** `variant`, `size` y la barra de formato pegada (`outline`).

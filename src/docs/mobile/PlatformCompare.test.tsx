@@ -32,6 +32,12 @@ describe("comparador web y app", () => {
     expect(web.getByRole("checkbox")).toBeChecked();
   });
 
+  it("si la pieza no está en la app, el otro lado se llama «Responsive»", () => {
+    render(<PlatformCompare aspects={[aspect("uno")]} other="Responsive" />);
+    expect(screen.getByRole("region", { name: "Responsive" })).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "App" })).not.toBeInTheDocument();
+  });
+
   it("una pieza ancha va una encima de la otra", async () => {
     const { container } = render(<PlatformCompare aspects={[aspect("chica"), aspect("tabla", true)]} />);
     expect(container.querySelector("[data-layout]")).toHaveAttribute("data-layout", "side");

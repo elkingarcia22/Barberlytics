@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import { comeBack, enter, leave, type LiftKind } from "./liftMotion";
+import { comeBack, enter, leave, type LiftKind, type PieceInset } from "./liftMotion";
 import { screenHeight, SCREEN_HEIGHT } from "./nativePreview";
 import type { NativeFrameSize } from "./useNativeFrame";
 
@@ -24,13 +24,21 @@ const clamp = (value: number, min: number, max: number) => Math.max(min, Math.mi
 
 const BASE: React.CSSProperties = { position: "fixed", right: "auto", bottom: "auto", margin: 0, padding: 0, overflow: "hidden" };
 
+/** El aire sobre la pieza cuando una hoja sube encima: el sitio de la barra de estado y el margen de la pantalla. */
+const LAYER_TOP = 48;
+/** Dónde va la pieza dentro del teléfono que la enseña con su hoja: centrada, nunca pegada al borde. */
+const insetOf = (holder: HTMLElement): PieceInset => {
+  const width = Math.min(PHONE_WIDTH, window.innerWidth - GAP * 2);
+  return { left: Math.max((width - holder.offsetWidth) / 2, 0), top: LAYER_TOP };
+};
+
 /** Una hoja o una pantalla: un teléfono centrado en la pieza, tan alto como su contenido si cabe en la ventana. */
-function placeScreen(holder: HTMLElement, content: number): React.CSSProperties {
+function placeScreen(holder: HTMLElement, content: number, lift = 0): React.CSSProperties {
   const box = holder.getBoundingClientRect();
   const width = Math.min(PHONE_WIDTH, window.innerWidth - GAP * 2);
   const height = Math.min(screenHeight(content), window.innerHeight - GAP * 2);
   // En línea y no con `bg-background`: sobre el fondo de la doc, esa clase es vidrio y se vería la ficha detrás.
-  return { ...BASE, backgroundColor: "hsl(var(--background))", width, height, left: clamp(box.left + (box.width - width) / 2, GAP, window.innerWidth - width - GAP), top: clamp(box.top, GAP, window.innerHeight - height - GAP) };
+  return { ...BASE, backgroundColor: "hsl(var(--background))", width, height, left: clamp(box.left + (box.width - width) / 2, GAP, window.innerWidth - width - GAP), top: clamp(box.top - lift, GAP, window.innerHeight - height - GAP) };
 }
 
 /**
@@ -56,6 +64,13 @@ function placeFloat(holder: HTMLElement, { width, height, rise, slide, scale }: 
 function lowerApp(frame: HTMLIFrameElement, room?: ReturnType<typeof floatRoom>) {
   const root = frame.contentDocument?.getElementById("root");
   if (root) root.style.cssText = room ? `position:relative;top:${room.rise}px;left:${room.slide}px;width:${room.width - room.slide}px` : "";
+}
+
+/** La pieza, con sus márgenes, debajo de la hoja que abrió. */
+function insetApp(frame: HTMLIFrameElement, holder: HTMLElement) {
+  const root = frame.contentDocument?.getElementById("root");
+  const { left, top } = insetOf(holder);
+  if (root) root.style.cssText = `position:relative;top:${top}px;left:${left}px;width:${holder.offsetWidth}px`;
 }
 
 const kindOf = ({ floating, screen }: NativeFrameSize): LiftKind => (floating ? "float" : screen ? "screen" : "layer");
@@ -105,7 +120,7 @@ export function useLiftedFrame({ frame, holder, size, send }: LiftedFrameOptions
     if (!kind || !node || !spot) return;
     const room = kind === "float" ? floatRoom(spot) : undefined;
     const place = () => {
-      const next = room ? placeFloat(spot, room) : placeScreen(spot, contentRef.current);
+      const next = room ? placeFloat(spot, room) : placeScreen(spot, contentRef.current, kind === "layer" ? LAYER_TOP : 0);
       applyNow(node, next);
       setStyle(next);
     };
@@ -120,9 +135,10 @@ export function useLiftedFrame({ frame, holder, size, send }: LiftedFrameOptions
     placeRef.current = place;
     place();
     if (room) lowerApp(node, room);
+    else if (kind === "layer") insetApp(node, spot);
     node.setAttribute("popover", "manual");
     node.showPopover?.();
-    const entrance = enter(node, spot, kind);
+    const entrance = enter(node, spot, kind, insetOf(spot));
     const settled = window.setTimeout(() => send({ type: "vaho:puesto" }), SETTLE_MS);
     window.addEventListener("scroll", place, { capture: true, passive: true });
     window.addEventListener("resize", place);
@@ -154,7 +170,7 @@ export function useLiftedFrame({ frame, holder, size, send }: LiftedFrameOptions
     const spot = holder.current;
     if (!isGoing || !kind || !node || !spot) return;
     node.toggleAttribute("data-leaving", true);
-    const exit = kind === "screen" && !leaving ? undefined : leave(node, spot, kind);
+    const exit = kind === "screen" && !leaving ? undefined : leave(node, spot, kind, insetOf(spot));
     const finish = () => setKind(null);
     if (!lifted) {
       if (exit) exit.onfinish = finish;

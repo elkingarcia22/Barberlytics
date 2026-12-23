@@ -2,7 +2,7 @@ import * as React from "react";
 import { View } from "react-native";
 
 import { formatPeriodLabel, periodRange, previousPeriodRange, toIsoDate } from "@/components/date/periodRange";
-import { Avatar, Badge, IconTile } from "~/vaho/data-display";
+import { Badge, IconTile } from "~/vaho/data-display";
 import { DatePicker, DateRangePicker, PeriodNavigator, PeriodStepper, TimePicker, type DateRange, type PeriodGranularity } from "~/vaho/date";
 import { longDate, shortDate, shortRange } from "~/vaho/date/dateText";
 import { Field } from "~/vaho/forms";
@@ -14,6 +14,8 @@ import { TemplateTile } from "~/vaho/templates";
 import type { TemplateDefinition } from "~/vaho/templates";
 import { Text } from "~/vaho/typography";
 
+import { Live } from "../Live";
+import { DANIELA_PHOTO, MATEO_PHOTO } from "../photos";
 import { defineScenes } from "./types";
 
 /** Fechas fijas: la muestra es la misma todos los días. */
@@ -24,9 +26,38 @@ const NINETY_DAYS_AGO = new Date(2026, 8, 10);
 const DECEMBER: DateRange = { from: new Date(2026, 11, 1), to: new Date(2026, 11, 31) };
 const WEEK: DateRange = { from: new Date(2026, 11, 7), to: new Date(2026, 11, 13) };
 
+/** El 25 de septiembre de 2026 es el «hoy» de las fichas de fecha. */
+const SEP_9 = new Date(2026, 8, 9);
+const SEP_23 = new Date(2026, 8, 23);
+const SEP_25 = new Date(2026, 8, 25);
+const OCT_2 = new Date(2026, 9, 2);
+const SEPTEMBER: DateRange = { from: new Date(2026, 8, 1), to: new Date(2026, 8, 30) };
+
+/** El próximo día abierto, sin contar los domingos: el que abre elegido en el calendario de la web. */
+function nextOpenDay(): Date {
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate() + (now.getDay() === 0 ? 1 : 0));
+}
+
 const ignore = () => undefined;
 const toggle = (list: readonly string[], id: string) => (list.includes(id) ? list.filter((item) => item !== id) : [...list, id]);
 
+/** Dónde se hace la cita. */
+const PLACES: readonly CardOption[] = [
+  { value: "shop", label: "En la sucursal", leading: <IconTile icon="barbershop" /> },
+  { value: "home", label: "A domicilio", leading: <IconTile icon="home" /> },
+];
+const SHOP_PLACE: readonly CardOption[] = [{ value: "shop", label: "En la sucursal", description: "La silla de siempre, sin recargo.", leading: <IconTile icon="barbershop" /> }];
+const EVENT_PLACE: readonly CardOption[] = [{ value: "event", label: "Evento", description: "Bodas y grados, con varios barberos.", leading: <IconTile icon="users" />, disabled: true }];
+const PLANS: readonly CardOption[] = [
+  { value: "monthly", label: "Plan corte", description: "Cada mes", leading: <IconTile icon="scissors" /> },
+  { value: "full", label: "Corte y barba", description: "Cada mes", leading: <IconTile icon="mustache" /> },
+];
+/** Lo que se le avisa al cliente. */
+const NOTICES: readonly CardOption[] = [
+  { value: "reminder", label: "Recordatorio", leading: <IconTile icon="notification" /> },
+  { value: "review", label: "Pedir reseña", leading: <IconTile icon="star" /> },
+];
 const PAYMENTS: readonly CardOption[] = [
   { value: "arrive", label: "Al llegar", description: "El cliente paga en la sucursal." },
   { value: "deposit", label: "Anticipo", description: "Un 30 % al reservar; el resto al llegar." },
@@ -68,26 +99,26 @@ const BRANCHES = [
   { id: "chapinero", name: "Chapinero", address: "Calle 63 # 9-15" },
 ];
 const SERVICES = [
-  { id: "corte", name: "Corte clásico", detail: "30 min · $ 30.000" },
+  { id: "corte", name: "Corte clásico", detail: "30 min · $ 35.000" },
   { id: "barba", name: "Arreglo de barba", detail: "20 min · $ 20.000" },
   { id: "cejas", name: "Perfilado de cejas", detail: "10 min · $ 12.000" },
 ];
 const SERVICE_OPTIONS: readonly SelectOption[] = [
-  { value: "corte", label: "Corte clásico", detail: "30 min · $ 30.000", section: "Corte" },
+  { value: "corte", label: "Corte clásico", detail: "30 min · $ 35.000", section: "Corte" },
   { value: "fade", label: "Fade", detail: "45 min · $ 38.000", section: "Corte" },
   { value: "nino", label: "Corte de niño", detail: "30 min · $ 25.000", section: "Corte" },
   { value: "barba", label: "Arreglo de barba", detail: "20 min · $ 20.000", section: "Barba y cejas" },
   { value: "afeitado", label: "Afeitado con toalla", detail: "30 min · $ 28.000", section: "Barba y cejas" },
   { value: "cejas", label: "Perfilado de cejas", detail: "10 min · $ 12.000", section: "Barba y cejas" },
 ];
-const BARBER_OPTIONS: readonly SelectOption[] = [
-  { value: "mateo", label: "Mateo Ruiz", detail: "Libre a las 3:30 p. m.", leading: <Avatar name="Mateo Ruiz" size="sm" /> },
-  { value: "andres", label: "Andrés Gómez", detail: "Libre a las 4:00 p. m.", leading: <Avatar name="Andrés Gómez" size="sm" /> },
-  { value: "daniela", label: "Daniela Osorio", detail: "Libre a las 4:30 p. m.", leading: <Avatar name="Daniela Osorio" size="sm" /> },
-  { value: "julian", label: "Julián Ríos", detail: "Sin huecos hoy", leading: <Avatar name="Julián Ríos" size="sm" />, disabled: true },
+const TWO_SERVICES: readonly SelectOption[] = [
+  { value: "corte", label: "Corte clásico" },
+  { value: "fade", label: "Fade" },
 ];
 const SLOT_OPTIONS: readonly SelectOption[] = ["mié 1:00 p. m.", "mié 4:00 p. m.", "vie 1:00 p. m."].map((slot) => ({ value: slot, label: slot }));
 const countServices = (ids: readonly string[]) => ({ label: "Vas sumando", value: ids.length === 1 ? "1 servicio" : `${ids.length} servicios` });
+
+const pickedServices = (ids: readonly string[]) => ({ label: "Elegido", value: TWO_SERVICES.filter(({ value }) => ids.includes(value)).map(({ label }) => label).join(", ") });
 
 const VIEWS = [
   { value: "day", label: "Día" },
@@ -105,23 +136,60 @@ const PRESETS = [
   { id: "quarter", label: "Trimestre" },
   { id: "year", label: "12 meses" },
 ];
-const TAKEN_HOURS = ["09:00", "10:30"];
+const RANGE_PRESETS = [
+  { id: "7", label: "7 días" },
+  { id: "30", label: "30 días" },
+  { id: "90", label: "Trimestre" },
+];
+const NAMED_PERIODS = [
+  { id: "today", label: "Hoy" },
+  { id: "last_7_days", label: "Últimos 7 días" },
+  { id: "last_30_days", label: "Últimos 30 días" },
+  { id: "this_month", label: "Este mes" },
+];
+const TAKEN_HOURS = ["10:00", "10:30"];
 
 const TEMPLATE: TemplateDefinition = {
-  id: "frecuente",
-  label: "Cliente frecuente",
-  name: "Cliente frecuente",
-  description: "Cada cinco visitas, la sexta va por la casa.",
-  meta: "3 reglas · 1 mes",
-  icon: "star",
+  id: "vuelve",
+  label: "Que vuelva",
+  name: "Clientes que no vuelven",
+  description: "Un mensaje a quien pasó su ritmo de visitas, con un hueco sugerido.",
+  meta: "3 pasos · 45 días",
+  icon: "users",
   tone: "primary",
   items: [
-    { label: "Cuenta las visitas", weight: 5 },
-    { label: "Avisa en la cuarta", weight: 3 },
-    { label: "Regala la sexta", weight: 2 },
+    { label: "Mensaje con su barbero de siempre", weight: 50 },
+    { label: "Recordatorio a los 7 días", weight: 30 },
+    { label: "Descuento si no reserva", weight: 20 },
   ],
 };
-const MORE_TEMPLATES: TemplateDefinition = { ...TEMPLATE, id: "ver-mas", label: "Ver más plantillas", meta: "Todo el catálogo", icon: "templates", tone: "neutral", items: [] };
+const REVIEW_TEMPLATE: TemplateDefinition = {
+  id: "resena",
+  label: "Reseñas",
+  name: "Pedir reseña",
+  description: "Al día siguiente de cobrar, solo a quien salió contento.",
+  meta: "2 pasos · Cada cita",
+  icon: "star",
+  tone: "positive",
+  items: [
+    { label: "Pregunta de satisfacción", weight: 60 },
+    { label: "Enlace a Google", weight: 40 },
+  ],
+};
+const LAUNCH_TEMPLATE: TemplateDefinition = {
+  id: "lanzamiento",
+  label: "Lanzamiento",
+  name: "Nuevo servicio",
+  description: "Anuncia la limpieza facial a los clientes de barba.",
+  meta: "2 pasos · Una vez",
+  icon: "notification",
+  tone: "warning",
+  items: [
+    { label: "Anuncio con la foto del servicio", weight: 70 },
+    { label: "Recordatorio a la semana", weight: 30 },
+  ],
+};
+const MORE_TEMPLATES: TemplateDefinition = { ...TEMPLATE, id: "ver-mas", label: "Ver más plantillas", name: "Ver más plantillas", description: "Abre el catálogo completo.", meta: "Todo el catálogo", icon: "templates", tone: "neutral", items: [] };
 
 function CardsWithIcons() {
   const [channel, setChannel] = React.useState<string | null>(null);
@@ -258,7 +326,7 @@ function StatusSwitch() {
         options={[
           { value: "all", label: "Todos", count: 14 },
           { value: "active", label: "Activos", count: 12 },
-          { value: "archived", label: "Archivados" },
+          { value: "off", label: "Fuera", count: 2 },
         ]}
         value={status}
         onChange={setStatus}
@@ -440,48 +508,72 @@ export const SELECTION_SCENES = defineScenes({
       icon: {
         note: "El icono va en leading y reconoce la opción antes de leerla.",
         render: () => (
-          <CardSelection
-            aria-label="Por dónde avisar"
-            value="sms"
-            onChange={ignore}
-            options={[
-              { value: "sms", label: "SMS", description: "Llega aunque no tenga internet.", leading: <IconTile icon="smsCode" /> },
-              { value: "email", label: "Correo", description: "Con el recibo y cómo llegar.", leading: <IconTile icon="mail" /> },
-            ]}
-          />
+          <Live start="shop">
+            {(value, setValue) => (
+              <CardSelection
+                aria-label="Dónde es la cita"
+                value={value}
+                onChange={setValue}
+                options={[
+                  { value: "shop", label: "En la sucursal", leading: <IconTile icon="barbershop" /> },
+                  { value: "home", label: "A domicilio", leading: <IconTile icon="home" /> },
+                ]}
+              />
+            )}
+          </Live>
         ),
       },
       eyebrow: { skip: "En la app la tarjeta no lleva etiquetas: lo que la distingue va en la descripción." },
-      column: { note: "En el teléfono siempre va en una columna, sin pedirla.", render: () => <CardSelection aria-label="Cómo se cobra la reserva" options={PAYMENTS} value="arrive" onChange={ignore} /> },
+      column: { note: "En el teléfono siempre va en una columna, sin pedirla.", render: () => <Live start="home">{(value, setValue) => <CardSelection aria-label="Dónde es la cita" options={PLACES} value={value} onChange={setValue} />}</Live> },
     },
     casos: {
+      campaign: {
+        label: "Tipo de campaña",
+        note: "Se elige al tocarla: queda marcada y suelta la anterior.",
+        render: () => (
+          <Live start="birthday">
+            {(value, setValue) => (
+              <CardSelection
+                aria-label="Tipo de campaña"
+                value={value}
+                onChange={setValue}
+                options={[
+                  { value: "return", label: "Que vuelvan", description: "Clientes que pasaron su ritmo.", leading: <IconTile icon="loyalClients" /> },
+                  { value: "birthday", label: "Cumpleaños", description: "Un detalle la semana de su día.", leading: <IconTile icon="award" /> },
+                  { value: "review", label: "Reseña", description: "Pedirla al día siguiente.", leading: <IconTile icon="star" /> },
+                ]}
+              />
+            )}
+          </Live>
+        ),
+      },
       basic: { label: "Con iconos", note: "Toda la tarjeta se toca; la marca está siempre a la derecha.", render: () => <CardsWithIcons /> },
       validation: { label: "Error y opción deshabilitada", note: "El error lo pone el Field y desaparece al elegir.", render: () => <CardsWithError /> },
       "single-column": { note: "Las tarjetas se apilan a todo el ancho del teléfono.", render: () => <CardsInOneColumn /> },
     },
     estados: {
-      empty: { render: () => <CardSelection aria-label="Cómo se cobra la reserva" options={PAYMENTS} value={null} onChange={ignore} /> },
-      selected: { render: () => <CardSelection aria-label="Cómo se cobra la reserva" options={PAYMENTS} value="deposit" onChange={ignore} /> },
+      empty: { render: () => <Live<string | null> start={null}>{(value, setValue) => <CardSelection aria-label="Dónde es la cita" options={SHOP_PLACE} value={value} onChange={setValue} />}</Live> },
+      selected: { render: () => <Live start="shop">{(value, setValue) => <CardSelection aria-label="Dónde es la cita" options={SHOP_PLACE} value={value} onChange={setValue} />}</Live> },
       error: {
         note: "El Field muestra el mensaje bajo las tarjetas.",
         render: () => (
-          <Field label="Cómo se cobra la reserva" error="Elige cómo se cobra para continuar.">
-            <CardSelection aria-label="Cómo se cobra la reserva" options={PAYMENTS} value={null} onChange={ignore} />
+          <Field label="¿Dónde?" error="Elige dónde se hace la cita.">
+            <CardSelection aria-label="¿Dónde?" options={PLACES} value={null} onChange={ignore} />
           </Field>
         ),
       },
-      disabled: { render: () => <CardSelection aria-label="Cómo se cobra la reserva" options={PAYMENTS_ONE_OFF} value="arrive" onChange={ignore} /> },
+      disabled: { render: () => <CardSelection aria-label="Dónde es la cita" options={EVENT_PLACE} value={null} onChange={ignore} /> },
     },
   },
   "radio-card-group": {
     tipos: {
       two: { skip: "En el teléfono las tarjetas van en una columna: en dos, el texto no cabe." },
-      one: { note: "La forma de la app: CardSelection, que elige una.", render: () => <CardSelection aria-label="Canal" options={CHANNELS} value="sms" onChange={ignore} /> },
+      one: { note: "La forma de la app: CardSelection, que elige una.", render: () => <Live start="home">{(value, setValue) => <CardSelection aria-label="Dónde es la cita" options={PLACES} value={value} onChange={setValue} />}</Live> },
       form: {
-        note: "El Field pone la etiqueta y la ayuda; el valor lo guarda tu pantalla.",
+        note: "El Field pone la etiqueta; el valor lo guarda tu pantalla.",
         render: () => (
-          <Field label="Cómo se cobra la reserva" description="Se aplica a las reservas nuevas.">
-            <CardSelection aria-label="Cómo se cobra la reserva" options={PAYMENTS} value="arrive" onChange={ignore} />
+          <Field label="Plan">
+            <Live start="full">{(value, setValue) => <CardSelection aria-label="Plan" options={PLANS} value={value} onChange={setValue} />}</Live>
           </Field>
         ),
       },
@@ -508,11 +600,20 @@ export const SELECTION_SCENES = defineScenes({
     tipos: {
       row: {
         note: "Icono, nombre y descripción; la marca a la derecha. En la app es SelectableRow.",
-        render: () => <SelectableRow checked label="El equipo" description="Todos los barberos de la sucursal." leading={<IconTile icon="users" />} onPress={ignore} />,
+        render: () => <SelectableRow checked label="Tarjeta" description="Datáfono de la sucursal." leading={<IconTile icon="wallet" />} onPress={ignore} />,
       },
       compact: {
         note: "size=\"sm\" y sin descripción: baja a 48 de alto, que aún se toca bien.",
-        render: () => <SelectableRow size="sm" checked label="El equipo" leading={<IconTile icon="users" size="sm" />} onPress={ignore} />,
+        render: () => (
+          <Live start="cash">
+            {(value, setValue) => (
+              <View accessibilityRole="radiogroup" accessibilityLabel="Cómo paga" className="gap-2">
+                <SelectableRow size="sm" checked={value === "cash"} label="Efectivo" leading={<IconTile icon="cashRegister" size="sm" />} onPress={() => setValue("cash")} />
+                <SelectableRow size="sm" checked={value === "card"} label="Tarjeta" leading={<IconTile icon="wallet" size="sm" />} onPress={() => setValue("card")} />
+              </View>
+            )}
+          </Live>
+        ),
       },
       stacked: { skip: "En la app las opciones van en filas: lado a lado, el nombre se corta con letra grande." },
     },
@@ -522,15 +623,15 @@ export const SELECTION_SCENES = defineScenes({
       stacked: { skip: "En la app las opciones van en filas: lado a lado, el nombre se corta con letra grande." },
     },
     estados: {
-      rest: { render: () => <SelectableRow checked={false} label="Solo yo" description="Nadie más la ve." leading={<IconTile icon="lock" />} onPress={ignore} /> },
-      selected: { render: () => <SelectableRow checked label="Solo yo" description="Nadie más la ve." leading={<IconTile icon="lock" />} onPress={ignore} /> },
-      disabled: { render: () => <SelectableRow disabled checked={false} label="Solo yo" description="Nadie más la ve." leading={<IconTile icon="lock" />} onPress={ignore} /> },
+      rest: { render: () => <SelectableRow checked={false} label="Efectivo" description="Se cuadra en la caja del día." leading={<IconTile icon="cashRegister" />} onPress={ignore} /> },
+      selected: { render: () => <SelectableRow checked label="Efectivo" description="Se cuadra en la caja del día." leading={<IconTile icon="cashRegister" />} onPress={ignore} /> },
+      disabled: { render: () => <SelectableRow disabled checked={false} label="Saldo a favor" description="Tiene $ 20.000 disponibles." leading={<IconTile icon="loyalty" />} onPress={ignore} /> },
     },
   },
   "checkbox-card-group": {
     tipos: {
       two: { skip: "En el teléfono las tarjetas van en una columna: en dos, el texto no cabe." },
-      one: { note: "La forma de la app: CardSelection con mode=\"multiple\".", render: () => <CardSelection mode="multiple" aria-label="Módulos activos" options={MODULES} value={["reports"]} onChange={ignore} /> },
+      one: { note: "La forma de la app: CardSelection con mode=\"multiple\".", render: () => <Live start={["reminder", "review"]}>{(value, setValue) => <CardSelection mode="multiple" aria-label="Avisos al cliente" options={NOTICES} value={value} onChange={setValue} />}</Live> },
       badge: { skip: "En la app la tarjeta no lleva etiquetas: lo que la distingue va en la descripción." },
     },
     casos: {
@@ -559,6 +660,7 @@ export const SELECTION_SCENES = defineScenes({
       icons: { skip: "En la app el segmento lleva texto y, si acaso, un número: el sistema no mezcla iconos." },
     },
     casos: {
+      client: { label: "Secciones de una ficha", render: () => <Live start="summary">{(value, setValue) => <SegmentedControl accessibilityLabel="Ficha del cliente" options={[{ value: "summary", label: "Resumen" }, { value: "visits", label: "Visitas" }, { value: "payments", label: "Pagos" }]} value={value} onChange={setValue} />}</Live> },
       views: { label: "Cambio de vista", note: "De dos a cinco opciones cortas, a todo el ancho.", render: () => <ViewSwitch /> },
       periods: { label: "Periodos con una opción deshabilitada", render: () => <PeriodSwitch /> },
       underline: { label: "Con etiqueta y número", note: "El Field pone la etiqueta y la ayuda; count suma un número al lado.", render: () => <StatusSwitch /> },
@@ -580,8 +682,8 @@ export const SELECTION_SCENES = defineScenes({
   "template-tile": {
     tipos: {
       compact: { hug: true, note: "Nombre y medida, a 240 de ancho: para un estante que se desliza.", render: () => <TemplateTile template={TEMPLATE} onPress={ignore} /> },
-      card: { note: "Portada teñida, nombre, para qué sirve y medida: la recomendada o una galería.", render: () => <TemplateTile variant="card" template={TEMPLATE} onPress={ignore} /> },
-      row: { render: () => <TemplateTile variant="row" template={TEMPLATE} onPress={ignore} /> },
+      card: { note: "Portada teñida, nombre, para qué sirve y medida: la recomendada o una galería.", render: () => <TemplateTile variant="card" template={REVIEW_TEMPLATE} onPress={ignore} /> },
+      row: { render: () => <TemplateTile variant="row" template={LAUNCH_TEMPLATE} onPress={ignore} /> },
       dashed: { hug: true, render: () => <TemplateTile dashed template={MORE_TEMPLATES} onPress={ignore} /> },
     },
     casos: {
@@ -625,13 +727,13 @@ export const SELECTION_SCENES = defineScenes({
   },
   "selectable-row": {
     tipos: {
-      radio: { render: () => <SelectableRow role="radio" checked label="Mateo Ruiz" description="Libre a las 3:30 p. m." leading={<Avatar name="Mateo Ruiz" />} onPress={ignore} /> },
-      checkbox: { render: () => <SelectableRow role="checkbox" checked label="Corte clásico" description="30 min · $ 30.000" leading={<IconTile icon="scissors" />} onPress={ignore} /> },
+      radio: { render: () => <SelectableRow role="radio" checked label="Sede Chapinero" description="Cra. 13 # 63-40" leading={<IconTile icon="barbershop" />} onPress={ignore} /> },
+      checkbox: { render: () => <SelectableRow role="checkbox" checked label="Corte clásico" description="30 min · $ 35.000" leading={<IconTile icon="scissors" />} onPress={ignore} /> },
       action: {
         note: "action pone un botón aparte, al lado de la marca.",
-        render: () => <SelectableRow checked label="Centro" description="Calle 12 # 5-40" onPress={ignore} action={<Button variant="link" size="sm">Ver mapa</Button>} />,
+        render: () => <SelectableRow checked={false} label="Sede Usaquén" description="Cl. 119 # 6-12" leading={<IconTile icon="barbershop" />} onPress={ignore} action={<Button variant="link" size="sm">Ver en el mapa</Button>} />,
       },
-      start: { render: () => <SelectableRow role="checkbox" markPosition="start" checked label="Arreglo de barba" description="20 min · $ 20.000" onPress={ignore} /> },
+      start: { render: () => <SelectableRow role="radio" markPosition="start" checked label="Sede Chapinero" description="Cra. 13 # 63-40" leading={<IconTile icon="barbershop" />} onPress={ignore} /> },
     },
     casos: {
       radio: { note: "La marca es un círculo. El detalle es otro botón, al lado de la fila y no dentro.", render: () => <BranchRows /> },
@@ -639,17 +741,17 @@ export const SELECTION_SCENES = defineScenes({
       "select-all": { render: () => <SelectAllRows /> },
     },
     estados: {
-      rest: { render: () => <SelectableRow checked={false} label="Mateo Ruiz" description="Libre a las 3:30 p. m." leading={<Avatar name="Mateo Ruiz" />} onPress={ignore} /> },
-      checked: { note: "Borde y fondo de marca en toda la fila.", render: () => <SelectableRow checked label="Mateo Ruiz" description="Libre a las 3:30 p. m." leading={<Avatar name="Mateo Ruiz" />} onPress={ignore} /> },
-      disabled: { render: () => <SelectableRow disabled checked={false} label="Julián Ríos" description="Sin huecos hoy" leading={<Avatar name="Julián Ríos" />} onPress={ignore} /> },
+      rest: { render: () => <SelectableRow checked={false} label="Sede Chapinero" description="Cra. 13 # 63-40" leading={<IconTile icon="barbershop" />} onPress={ignore} /> },
+      checked: { note: "Borde y fondo de marca en toda la fila.", render: () => <SelectableRow checked label="Sede Chapinero" description="Cra. 13 # 63-40" leading={<IconTile icon="barbershop" />} onPress={ignore} /> },
+      disabled: { render: () => <SelectableRow disabled checked={false} label="Sede Usaquén" description="Cl. 119 # 6-12" leading={<IconTile icon="barbershop" />} onPress={ignore} /> },
     },
   },
   "panel-field": {
     tipos: {
-      value: { note: "Nombre del campo, lo elegido y un detalle. La flecha dice que entra a su lista.", render: () => <PanelField eyebrow="Barbero" value="Mateo Ruiz" detail="Su barbero de siempre" round onOpen={ignore} /> },
+      value: { note: "Nombre del campo, lo elegido y un detalle. La flecha dice que entra a su lista.", render: () => <PanelField eyebrow="Barbero" value="Mateo Ruiz" detail="Su barbero de siempre" imageUrl={MATEO_PHOTO} round onOpen={ignore} /> },
       empty: { render: () => <PanelField eyebrow="Servicio" value="" placeholder="Elige el servicio" icon="scissors" onOpen={ignore} /> },
-      locked: { note: "Con candado y su porqué. Al tocarlo, un aviso lo repite.", render: () => <PanelField eyebrow="Barbero" value="Mateo Ruiz" round locked lockedHint="Es la columna de este barbero" /> },
-      action: { render: () => <PanelField eyebrow="Cliente" value="Carlos Pérez" detail="12 visitas" round action={<Button variant="link" size="sm">Ver historial</Button>} /> },
+      locked: { note: "Con candado y su porqué. Al tocarlo, un aviso lo repite.", render: () => <PanelField eyebrow="Barbero" value="Daniela Osorio" imageUrl={DANIELA_PHOTO} round locked lockedHint="Es la columna de esta barbera" /> },
+      action: { render: () => <PanelField eyebrow="Cliente" value="Santiago Pérez" detail="12 visitas" round action={<Button variant="link" size="sm">Ver historial</Button>} /> },
     },
     casos: {
       "inline-footer": { label: "Elegir y confirmar", note: "La lista se abre en su pantalla. Al volver, el botón dice qué va a pasar.", render: () => <SlotThenBook /> },
@@ -658,25 +760,25 @@ export const SELECTION_SCENES = defineScenes({
       closed: { label: "En reposo", render: () => <PanelField eyebrow="Hora" value="3:30 p. m." detail="Mié 9 dic" icon="clock" onOpen={ignore} /> },
       open: { skip: "En la app la lista se abre en su propia pantalla: el campo no queda abierto." },
       empty: { render: () => <PanelField eyebrow="Barbero" value="" placeholder="Elige el barbero" round onOpen={ignore} /> },
-      locked: { render: () => <PanelField eyebrow="Cliente" value="Carlos Pérez" round locked lockedHint="La cita ya se cobró" /> },
+      locked: { render: () => <PanelField eyebrow="Cliente" value="Santiago Pérez" round locked lockedHint="La cita ya se cobró" /> },
     },
   },
   "inline-list": {
     tipos: {
       footer: {
         full: true,
-        label: "Con la suma al pie",
-        note: "Para elegir varios: cada toque guarda y el pie dice cuánto llevas.",
+        label: "Con lo elegido al pie",
+        note: "Para elegir varios: cada toque guarda y el pie dice lo que llevas.",
         render: () => (
           <SelectionScreen
-            request={{ title: "¿Qué se va a hacer?", description: "Los servicios de la sucursal.", mode: "multiple", options: SERVICE_OPTIONS, value: ["corte", "barba"], onChange: ignore, summary: countServices }}
+            request={{ title: "¿Qué se va a hacer?", mode: "multiple", options: TWO_SERVICES, value: ["fade"], onChange: ignore, summary: pickedServices }}
           />
         ),
       },
       plain: {
         full: true,
         note: "Para elegir uno: tocarlo elige y vuelve.",
-        render: () => <SelectionScreen request={{ title: "¿Con quién?", description: "Los barberos de la sucursal.", mode: "single", options: BARBER_OPTIONS, value: "mateo", onChange: ignore }} />,
+        render: () => <SelectionScreen request={{ title: "¿Qué se va a hacer?", mode: "single", options: TWO_SERVICES, value: "fade", onChange: ignore }} />,
       },
     },
     casos: {
@@ -685,9 +787,9 @@ export const SELECTION_SCENES = defineScenes({
   },
   "date-picker": {
     tipos: {
-      label: { note: "La etiqueta a la izquierda y la fecha a la derecha, como en los ajustes del teléfono.", render: () => <DatePicker label="Fecha de la cita" value={TODAY} onChange={ignore} /> },
+      label: { note: "La etiqueta a la izquierda y la fecha a la derecha, como en los ajustes del teléfono.", render: () => <Live<Date | null> start={SEP_25}>{(value, setValue) => <DatePicker label="Fecha de la cita" value={value} onChange={(next) => setValue(next ?? null)} />}</Live> },
       bare: { skip: "En la app la fecha siempre lleva su etiqueta en la misma fila." },
-      help: { render: () => <DatePicker label="Inicio" description="Solo desde el 9 de diciembre." minDate={TODAY} value={TODAY} onChange={ignore} /> },
+      help: { render: () => <Live<Date | null> start={OCT_2}>{(value, setValue) => <DatePicker label="Inicio de la promoción" description="Solo desde hoy." minDate={SEP_25} value={value} onChange={(next) => setValue(next ?? null)} />}</Live> },
       locale: { skip: "En la app el idioma no se elige por campo: es el mismo en toda la app." },
     },
     casos: {
@@ -697,25 +799,25 @@ export const SELECTION_SCENES = defineScenes({
       locale: { skip: "En la app el idioma no se elige por campo: es el mismo en toda la app." },
     },
     estados: {
-      empty: { note: "«Elegir» dice que falta la fecha.", render: () => <DatePicker label="Fecha de la cita" value={null} onChange={ignore} /> },
-      filled: { render: () => <DatePicker label="Fecha de la cita" value={TODAY} onChange={ignore} /> },
-      error: { render: () => <DatePicker label="Fecha del bloqueo" required error="Elige la fecha del bloqueo." value={null} onChange={ignore} /> },
-      disabled: { render: () => <DatePicker disabled label="Fecha de ingreso" value={TODAY} onChange={ignore} /> },
+      empty: { note: "«Elegir» dice que falta la fecha.", render: () => <Live<Date | null> start={null}>{(value, setValue) => <DatePicker label="Fecha de la cita" value={value} onChange={(next) => setValue(next ?? null)} />}</Live> },
+      filled: { render: () => <Live<Date | null> start={nextOpenDay()}>{(value, setValue) => <DatePicker label="Fecha de la cita" value={value} onChange={(next) => setValue(next ?? null)} />}</Live> },
+      error: { render: () => <DatePicker label="Fecha de la cita" required error="Elige el día de la cita." value={null} onChange={ignore} /> },
+      disabled: { render: () => <DatePicker disabled label="Fecha de la cita" value={SEP_25} onChange={ignore} /> },
     },
   },
   "time-picker": {
     tipos: {
-      half: { note: "Lo normal en un horario. La lista se abre en una hoja, ya en la hora elegida.", render: () => <TimePicker label="Abre" value="09:00" onChange={ignore} /> },
-      quarter: { render: () => <TimePicker step={15} label="Empieza el turno" description="Cada 15 minutos" value="09:15" onChange={ignore} /> },
-      bounds: { render: () => <TimePicker min="08:00" max="12:00" label="Cita de la mañana" description="De 8:00 a. m. a 12:00 p. m." value="08:00" onChange={ignore} /> },
+      half: { note: "Lo normal en un horario. La lista se abre en una hoja, ya en la hora elegida.", render: () => <Live start="09:30">{(value, setValue) => <TimePicker label="Hora" value={value} onChange={setValue} />}</Live> },
+      quarter: { render: () => <Live start="09:15">{(value, setValue) => <TimePicker label="Hora" step={15} value={value} onChange={setValue} />}</Live> },
+      bounds: { render: () => <Live start="09:30">{(value, setValue) => <TimePicker label="Hora" min="08:00" max="12:00" value={value} onChange={setValue} />}</Live> },
       taken: {
         note: "En la lista salen apagadas, con el porqué debajo de la hora.",
-        render: () => <TimePicker label="Hora de la cita" description="Las ocupadas no se pueden elegir." isTimeDisabled={(hour) => (TAKEN_HOURS.includes(hour) ? "Ya tiene cita" : false)} value="09:30" onChange={ignore} />,
+        render: () => <Live start="09:30">{(value, setValue) => <TimePicker label="Hora" min="08:00" max="12:00" isTimeDisabled={(hour) => (TAKEN_HOURS.includes(hour) ? "Ya tiene cita" : false)} value={value} onChange={setValue} />}</Live>,
       },
     },
     casos: {
       basic: { note: "La etiqueta, la ayuda y el error van en la misma pieza.", render: () => <OpeningTime /> },
-      taken: { note: "Abre la lista: las 9:00 y las 10:30 están apagadas y dicen por qué.", render: () => <FreeTime /> },
+      taken: { note: "Abre la lista: las 10:00 y las 10:30 están apagadas y dicen por qué.", render: () => <FreeTime /> },
     },
     estados: {
       filled: { render: () => <TimePicker label="Abre" value="09:30" onChange={ignore} /> },
@@ -726,10 +828,10 @@ export const SELECTION_SCENES = defineScenes({
   },
   "date-range-picker": {
     tipos: {
-      range: { note: "Un campo que abre una hoja con «Desde» y «Hasta».", render: () => <DateRangePicker variant="field" label="Vacaciones" value={WEEK} onChange={ignore} /> },
-      presets: { hug: true, note: "Los atajos van arriba en la hoja; el botón dice el que está puesto.", render: () => <DateRangePicker label="Periodo" presets={PRESETS} preset="quarter" value={null} onChange={ignore} /> },
-      sm: { hug: true, note: "La forma de serie: un botón de 32 de alto, junto a los filtros.", render: () => <DateRangePicker label="Periodo" value={WEEK} onChange={ignore} /> },
-      bounded: { render: () => <DateRangePicker variant="field" label="Periodo" description="Solo los últimos 90 días." minDate={NINETY_DAYS_AGO} maxDate={WEEK.to} value={WEEK} onChange={ignore} /> },
+      range: { note: "Un campo que abre una hoja con «Desde» y «Hasta».", render: () => <Live<DateRange | null> start={SEPTEMBER}>{(value, setValue) => <DateRangePicker variant="field" label="Periodo del informe" value={value} onChange={(next) => setValue(next ?? null)} />}</Live> },
+      presets: { hug: true, note: "Los atajos van arriba en la hoja; el botón dice el que está puesto.", render: () => <Live start="30">{(value, setValue) => <DateRangePicker label="Periodo" presets={RANGE_PRESETS} preset={value} onPresetChange={setValue} value={null} onChange={ignore} />}</Live> },
+      sm: { hug: true, note: "La forma de serie: un botón de 32 de alto, junto a los filtros.", render: () => <Live<DateRange | null> start={SEPTEMBER}>{(value, setValue) => <DateRangePicker label="Periodo" value={value} onChange={(next) => setValue(next ?? null)} />}</Live> },
+      bounded: { render: () => <Live<DateRange | null> start={null}>{(value, setValue) => <DateRangePicker variant="field" label="Últimos 90 días" description="Solo fechas pasadas." maxDate={SEP_25} value={value} onChange={(next) => setValue(next ?? null)} />}</Live> },
     },
     casos: {
       presets: { hug: true, note: "Un atajo se aplica y cierra la hoja. Debajo están las fechas a mano.", render: () => <RangeWithPresets /> },
@@ -738,18 +840,19 @@ export const SELECTION_SCENES = defineScenes({
       bounded: { note: "minDate y maxDate no dejan elegir días fuera de la ventana.", render: () => <BoundedRange /> },
     },
     estados: {
-      empty: { render: () => <DateRangePicker variant="field" label="Vacaciones" value={null} onChange={ignore} /> },
-      range: { render: () => <DateRangePicker variant="field" label="Vacaciones" value={WEEK} onChange={ignore} /> },
-      preset: { render: () => <DateRangePicker variant="field" label="Periodo" presets={PRESETS} preset="month" value={null} onChange={ignore} /> },
-      error: { render: () => <DateRangePicker variant="field" label="Vacaciones" error="Elige los días de vacaciones." value={null} onChange={ignore} /> },
-      disabled: { render: () => <DateRangePicker disabled variant="field" label="Vacaciones" value={WEEK} onChange={ignore} /> },
+      empty: { render: () => <DateRangePicker variant="field" label="Periodo" presets={NAMED_PERIODS} value={null} onChange={ignore} /> },
+      range: { render: () => <Live<DateRange | null> start={SEPTEMBER}>{(value, setValue) => <DateRangePicker variant="field" label="Rango" value={value} onChange={(next) => setValue(next ?? null)} />}</Live> },
+      preset: { render: () => <Live start="this_month">{(value, setValue) => <DateRangePicker variant="field" label="Periodo" presets={NAMED_PERIODS} preset={value} onPresetChange={setValue} value={null} onChange={ignore} />}</Live> },
+      "disabled-day": { label: "Un día, bloqueado", render: () => <DatePicker disabled label="Un día" value={new Date(2026, 8, 25)} onChange={ignore} /> },
+      error: { render: () => <DateRangePicker variant="field" label="Periodo" presets={NAMED_PERIODS} error="Elige un periodo." value={null} onChange={ignore} /> },
+      disabled: { render: () => <DateRangePicker disabled variant="field" label="Periodo" presets={NAMED_PERIODS} preset="today" value={null} onChange={ignore} /> },
     },
   },
   "period-navigator": {
     tipos: {
-      month: { note: "Para tableros de lo que ya pasó: «Noviembre de 2026».", render: () => <PeriodNavigator granularity="month" onGranularityChange={ignore} date={NOVEMBER} onDateChange={ignore} /> },
-      week: { render: () => <PeriodNavigator granularity="week" onGranularityChange={ignore} date={NOVEMBER} onDateChange={ignore} /> },
-      day: { render: () => <PeriodNavigator granularity="day" onGranularityChange={ignore} date={NOVEMBER} onDateChange={ignore} /> },
+      month: { note: "Para tableros de lo que ya pasó: «Septiembre de 2026».", render: () => <Live<{ granularity: PeriodGranularity; date: Date }> start={{ granularity: "month", date: SEP_25 }}>{(period, setPeriod) => <PeriodNavigator granularity={period.granularity} onGranularityChange={(granularity) => setPeriod({ ...period, granularity })} date={period.date} onDateChange={(date) => setPeriod({ ...period, date })} />}</Live> },
+      week: { render: () => <Live<{ granularity: PeriodGranularity; date: Date }> start={{ granularity: "week", date: SEP_25 }}>{(period, setPeriod) => <PeriodNavigator granularity={period.granularity} onGranularityChange={(granularity) => setPeriod({ ...period, granularity })} date={period.date} onDateChange={(date) => setPeriod({ ...period, date })} />}</Live> },
+      day: { render: () => <Live<{ granularity: PeriodGranularity; date: Date }> start={{ granularity: "day", date: SEP_25 }}>{(period, setPeriod) => <PeriodNavigator granularity={period.granularity} onGranularityChange={(granularity) => setPeriod({ ...period, granularity })} date={period.date} onDateChange={(date) => setPeriod({ ...period, date })} />}</Live> },
     },
     casos: {
       consulta: { note: "La pantalla guarda la fecha y el grano; periodRange y previousPeriodRange dan el rango y el de comparar.", render: () => <PeriodToQuery /> },
@@ -772,9 +875,9 @@ export const SELECTION_SCENES = defineScenes({
         note: "shortDate y shortRange para lo que se ve; longDate para el lector.",
         render: () => (
           <View className="gap-2">
-            <Text>{shortDate(TODAY, TODAY)}</Text>
-            <Text>{shortRange(WEEK.from, WEEK.to, TODAY)}</Text>
-            <Text>{longDate(TODAY)}</Text>
+            <Text>{shortDate(SEP_9, SEP_25)}</Text>
+            <Text>{shortRange(SEP_9, SEP_23, SEP_25)}</Text>
+            <Text>{longDate(SEP_9)}</Text>
           </View>
         ),
       },
@@ -782,8 +885,8 @@ export const SELECTION_SCENES = defineScenes({
         note: "El mes y la semana se escriben igual en toda la app.",
         render: () => (
           <View className="gap-2">
-            <Text>{formatPeriodLabel(TODAY, "month", "es-CO")}</Text>
-            <Text>{formatPeriodLabel(TODAY, "week", "es-CO")}</Text>
+            <Text>{formatPeriodLabel(SEP_9, "month", "es-CO")}</Text>
+            <Text>{formatPeriodLabel(SEP_9, "week", "es-CO")}</Text>
           </View>
         ),
       },
@@ -800,12 +903,12 @@ export const SELECTION_SCENES = defineScenes({
       toolbar: {
         label: "Con calendario",
         note: "Con picker, tocar el periodo abre el calendario del sistema.",
-        render: () => <PeriodStepper label="Mié 9 dic" onStep={ignore} previousLabel="Día anterior" nextLabel="Día siguiente" picker={{ selected: TODAY, onSelect: ignore, ariaLabel: "Ir a una fecha" }} />,
+        render: () => <PeriodStepper label="vie 25 sep" onStep={ignore} previousLabel="Día anterior" nextLabel="Día siguiente" picker={{ selected: SEP_25, onSelect: ignore, ariaLabel: "Ir a una fecha" }} />,
       },
       spread: {
         label: "De lado a lado",
         note: "Las flechas a los extremos y el periodo al centro. caption dice de quién es.",
-        render: () => <PeriodStepper caption="Citas de Mateo" label="Mié 9 dic" onStep={ignore} previousLabel="Día anterior" nextLabel="Día siguiente" />,
+        render: () => <PeriodStepper caption="Citas de Mateo" label="vie 25 sep" onStep={ignore} previousLabel="Día anterior" nextLabel="Día siguiente" />,
       },
     },
     casos: {
@@ -814,8 +917,8 @@ export const SELECTION_SCENES = defineScenes({
       limit: { render: () => <PeriodStepper label="Diciembre de 2026" nextDisabled onStep={ignore} previousLabel="Mes anterior" nextLabel="Mes siguiente" /> },
     },
     estados: {
-      today: { render: () => <PeriodStepper label="Mié 9 dic" onStep={ignore} previousLabel="Día anterior" nextLabel="Día siguiente" /> },
-      away: { render: () => <PeriodStepper label="Vie 11 dic" onStep={ignore} previousLabel="Día anterior" nextLabel="Día siguiente" today={{ label: "Hoy", onSelect: ignore }} /> },
+      today: { render: () => <PeriodStepper label="vie 25 sep" onStep={ignore} previousLabel="Día anterior" nextLabel="Día siguiente" /> },
+      away: { render: () => <PeriodStepper label="mar 29 sep" onStep={ignore} previousLabel="Día anterior" nextLabel="Día siguiente" today={{ label: "Hoy", onSelect: ignore }} /> },
       end: { render: () => <PeriodStepper label="Diciembre de 2026" nextDisabled onStep={ignore} previousLabel="Mes anterior" nextLabel="Mes siguiente" /> },
     },
   },

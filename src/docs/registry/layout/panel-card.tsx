@@ -7,12 +7,12 @@ function Demo() {
   return (
     <div className="w-full max-w-md">
       <PanelCard>
-        <PanelCardHead eyebrow="Nueva cita" title="Mié 25 nov · 1:00 p. m." lead="Con Valeria Marín · 45 min" aside={<Badge variant="positive">Su hora de siempre</Badge>} />
+        <PanelCardHead eyebrow="Nueva cita" title="Mié 25 nov · 1:00 p. m." lead="Con Mateo Ruiz · 45 min" aside={<Badge variant="positive">Su hora de siempre</Badge>} />
         <PanelQuestion title="¿Quién viene?">
           <PanelField eyebrow="Cliente" value="Javier Ramírez" detail="Frecuente · +57 300 •••" icon="users" round />
         </PanelQuestion>
         <PanelQuestion title="¿Qué se va a hacer?">
-          <PanelField eyebrow="Servicios" value="Corte clásico" detail="45 min · US$ 68" icon="scissors" />
+          <PanelField eyebrow="Servicios" value="Corte clásico" detail="45 min · $ 45.000" icon="scissors" />
         </PanelQuestion>
       </PanelCard>
     </div>
@@ -34,7 +34,7 @@ export const panelCardEntry = defineEntry({
       tone: { type: "select", label: "Tono", options: ["primary", "info", "success", "warning", "danger"], default: "primary" },
       eyebrow: { type: "text", label: "Rótulo", default: "Nueva cita" },
       title: { type: "text", label: "Título", default: "Mié 25 nov · 1:00 p. m." },
-      lead: { type: "text", label: "Contexto", default: "Con Valeria Marín · 45 min" },
+      lead: { type: "text", label: "Contexto", default: "Con Mateo Ruiz · 45 min" },
       aside: { type: "boolean", label: "Con insignia", default: true },
       withQuestion: { type: "boolean", label: "Con una pregunta", default: true },
     },
@@ -63,7 +63,7 @@ export const panelCardEntry = defineEntry({
       title: "Cabecera, preguntas y campos",
       layout: "start",
       code: `<PanelCard>
-  <PanelCardHead eyebrow="Nueva cita" title="Mié 25 nov · 1:00 p. m." lead="Con Valeria Marín · 45 min" />
+  <PanelCardHead eyebrow="Nueva cita" title="Mié 25 nov · 1:00 p. m." lead="Con Mateo Ruiz · 45 min" />
   <PanelQuestion title="¿Quién viene?"><PanelField … /></PanelQuestion>
 </PanelCard>`,
       render: () => <Demo />,

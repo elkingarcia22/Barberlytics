@@ -72,8 +72,9 @@ function ProcessRow({ process, paused, first, onBeforeAction }: { process: Shell
     </Button>
   ) : null;
   return (
-    <View role="listitem" className={cn("min-h-14 flex-row items-center gap-3 px-4 py-2.5", !first && "border-t border-border/60")}>
+    <View role="listitem" className="flex-row items-center gap-3 pl-card">
       <IconTile icon={STATE_ICON[state] ?? process.icon ?? "queue"} tone={TILE[state]} />
+      <View className={cn("min-h-14 flex-1 flex-row items-center gap-3 py-2.5 pr-card", !first && "border-t border-border/60")}>
       <View className="flex-1">
         <View accessible accessibilityLabel={[process.title, meta, running ? `${progress} %` : ""].filter(Boolean).join(", ")} className="gap-0.5">
           <Text weight="medium" numberOfLines={1}>
@@ -95,6 +96,7 @@ function ProcessRow({ process, paused, first, onBeforeAction }: { process: Shell
         {state === "failed" && action ? <View className="flex-row pt-1.5">{action}</View> : null}
       </View>
       {state === "failed" ? null : action}
+      </View>
     </View>
   );
 }

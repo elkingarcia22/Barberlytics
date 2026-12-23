@@ -9,27 +9,30 @@ import { SearchField } from "~/vaho/search";
 import { ColorPicker, MultiSelect, Rating, Select, SelectionScreen, Switch, type SelectOption } from "~/vaho/selection";
 import { Heading, Text } from "~/vaho/typography";
 
+import { Live } from "../Live";
 import { defineScenes } from "./types";
 
 const noop = () => undefined;
 
 const BARBERS: readonly SelectOption[] = [
-  { value: "daniela", label: "Daniela Osorio", detail: "Libre a las 3:30 p. m." },
-  { value: "julian", label: "Julián Mejía", detail: "Libre a las 4:00 p. m." },
-  { value: "santiago", label: "Santiago Ríos", detail: "Sin huecos hoy", disabled: true },
+  { value: "mateo", label: "Mateo", detail: "Sede Centro · 6 citas" },
+  { value: "daniela", label: "Daniela", detail: "Sede Norte · 4 citas" },
+  { value: "camilo", label: "Camilo", detail: "Sin huecos hoy", disabled: true },
 ];
 
 const SERVICES: readonly SelectOption[] = [
-  { value: "cut", label: "Corte clásico" },
-  { value: "fade", label: "Degradado" },
-  { value: "beard", label: "Barba" },
-  { value: "shave", label: "Afeitado con toalla" },
+  { value: "cut", label: "Corte clásico", detail: "30 min · $35.000" },
+  { value: "beard", label: "Perfilado de barba", detail: "20 min · $20.000" },
+  { value: "combo", label: "Corte + barba", detail: "45 min · $45.000" },
+  { value: "kid", label: "Corte de niño", detail: "25 min · $25.000" },
 ];
 
 /** Once: con más de diez sale el buscador. */
 const CLIENTS: readonly SelectOption[] = [
-  { value: "andres", label: "Andrés Gómez", detail: "300 123 4567", leading: <Avatar name="Andrés Gómez" size="sm" /> },
-  { value: "mateo", label: "Mateo Vargas", detail: "310 555 0142", leading: <Avatar name="Mateo Vargas" size="sm" /> },
+  { value: "santiago", label: "Santiago Pérez", detail: "300 123 4567", leading: <Avatar name="Santiago Pérez" size="sm" /> },
+  { value: "mateo", label: "Mateo Rojas", detail: "311 222 3344", leading: <Avatar name="Mateo Rojas" size="sm" /> },
+  { value: "andres", label: "Andrés Gómez", detail: "320 555 1020", leading: <Avatar name="Andrés Gómez" size="sm" /> },
+  { value: "julian", label: "Julián Torres", detail: "315 900 8080", leading: <Avatar name="Julián Torres" size="sm" /> },
   { value: "felipe", label: "Felipe Cárdenas", detail: "315 555 0178", leading: <Avatar name="Felipe Cárdenas" size="sm" /> },
   { value: "nicolas", label: "Nicolás Duarte", detail: "320 555 0110", leading: <Avatar name="Nicolás Duarte" size="sm" /> },
   { value: "tomas", label: "Tomás Quintero", detail: "301 555 0163", leading: <Avatar name="Tomás Quintero" size="sm" /> },
@@ -37,14 +40,11 @@ const CLIENTS: readonly SelectOption[] = [
   { value: "sebastian", label: "Sebastián Lara", detail: "304 555 0194", leading: <Avatar name="Sebastián Lara" size="sm" /> },
   { value: "juan", label: "Juan Pablo Henao", detail: "311 555 0136", leading: <Avatar name="Juan Pablo Henao" size="sm" /> },
   { value: "samuel", label: "Samuel Ortiz", detail: "312 555 0151", leading: <Avatar name="Samuel Ortiz" size="sm" /> },
-  { value: "david", label: "David Salazar", detail: "313 555 0189", leading: <Avatar name="David Salazar" size="sm" /> },
-  { value: "miguel", label: "Miguel Torres", detail: "314 555 0105", leading: <Avatar name="Miguel Torres" size="sm" /> },
 ];
 
 const LOGO_COLORS = [
-  { color: "#8B5E1A", label: "Cobre" },
-  { color: "#1F2937", label: "Carbón" },
-  { color: "#B45309", label: "Ámbar" },
+  { color: "#C8102E", label: "Rojo del logo" },
+  { color: "#0B3D91", label: "Azul del logo" },
 ];
 
 /** Anatomía y tamaños de esta familia; sus muestras están en `forms.tsx`. */
@@ -127,12 +127,12 @@ export const FORMS_PARTS = defineScenes({
         parts: [
           { mark: "La etiqueta: tocarla enfoca el campo, y le da su nombre para el lector.", at: "Correo *" },
           { mark: "El asterisco de obligatorio: el lector dice «Correo, obligatorio».", at: "*" },
-          { mark: "El control: recibe el nombre, el error y si está deshabilitado sin escribirlos a mano.", at: "andres@correo.com ^1" },
-          { mark: "La ayuda o, si hay, el error en su lugar. El lector lo dice después del nombre.", at: "Le mandamos el recibo aquí." },
+          { mark: "El control: recibe el nombre, el error y si está deshabilitado sin escribirlos a mano.", at: "santiago@correo.com ^1" },
+          { mark: "La ayuda o, si hay, el error en su lugar. El lector lo dice después del nombre.", at: "Para enviarle el recibo." },
         ],
         render: () => (
-          <Field label="Correo" required description="Le mandamos el recibo aquí.">
-            <Input inputMode="email" placeholder="andres@correo.com" />
+          <Field label="Correo" required description="Para enviarle el recibo.">
+            <Input inputMode="email" placeholder="santiago@correo.com" />
           </Field>
         ),
       },
@@ -143,22 +143,25 @@ export const FORMS_PARTS = defineScenes({
       pieza: {
         lead: "Tres piezas encima de la lista: buscar, filtrar y lo que ya está puesto. El estado es tuyo.",
         parts: [
-          { mark: "La búsqueda (`SearchField`), a todo el ancho. «Cancelar» sale al tocarla.", at: "Buscar por nombre o celular ^1" },
+          { mark: "La búsqueda (`SearchField`), a todo el ancho. «Cancelar» sale al tocarla.", at: "Buscar cliente ^1" },
           { mark: "El botón «Filtros»: los selectores van en la hoja que abre, no en fila.", at: "css:[aria-label='Filtros, 2 puestos']" },
-          { mark: "Una ficha de lo puesto (`FilterChips`): tocarla quita solo ese filtro.", at: "css:[aria-label='Quitar Daniela']" },
-          { mark: "«Quitar todos»: sale con dos fichas o más y vacía todo de una vez.", at: "Quitar todos ^1" },
+          { mark: "Una ficha de lo puesto (`FilterChips`): tocarla quita solo ese filtro.", at: "css:[aria-label='Quitar Barbero: Mateo']" },
+          { mark: "«Limpiar filtros»: sale con dos fichas o más y vacía todo de una vez.", at: "Limpiar filtros ^1" },
         ],
         render: () => (
           <View className="gap-3">
-            <SearchField value="" onChangeText={noop} placeholder="Buscar por nombre o celular" />
+            <SearchField value="" onChangeText={noop} placeholder="Buscar cliente" />
             <FilterSheet count={2} noun="cliente" onClear={noop}>{null}</FilterSheet>
-            <FilterChips
-              filters={[
-                { id: "barber", label: "Daniela", onRemove: noop },
-                { id: "branch", label: "Norte", onRemove: noop },
-              ]}
-              onClear={noop}
-            />
+            <View className="-mx-4">
+              <FilterChips
+                filters={[
+                  { id: "barber", label: "Barbero: Mateo", onRemove: noop },
+                  { id: "status", label: "Estado: Sin confirmar", onRemove: noop },
+                ]}
+                onClear={noop}
+                clearLabel="Limpiar filtros"
+              />
+            </View>
           </View>
         ),
       },
@@ -169,21 +172,21 @@ export const FORMS_PARTS = defineScenes({
       pieza: {
         lead: "Título encima, los campos en una superficie y la nota debajo, como en los ajustes del teléfono.",
         parts: [
-          { mark: "El título, pequeño y encima del grupo.", at: "Horario" },
+          { mark: "El título, pequeño y encima del grupo.", at: "Horario de la sucursal" },
           { mark: "La acción del grupo: va a la derecha y afecta a todos sus campos.", at: "Copiar de Norte ^1" },
           { mark: "La superficie separa los campos con el mismo aire: los `Field` no necesitan márgenes propios.", at: "css:[data-testid=abre] ^1" },
-          { mark: "La descripción va debajo del grupo, no bajo el título.", at: "Los clientes solo pueden reservar en estas horas." },
+          { mark: "La descripción va debajo del grupo, no bajo el título.", at: "Lo que ve el cliente al reservar." },
         ],
         render: () => (
           <FormSection
-            title="Horario"
-            description="Los clientes solo pueden reservar en estas horas."
+            title="Horario de la sucursal"
+            description="Lo que ve el cliente al reservar."
             actions={<Button size="sm" variant="outline">Copiar de Norte</Button>}
           >
             <View testID="abre">
-              <Field label="Abre"><Input defaultValue="9:00 a. m." /></Field>
+              <Field label="Abre"><Input defaultValue="9:00" /></Field>
             </View>
-            <Field label="Cierra"><Input defaultValue="7:00 p. m." /></Field>
+            <Field label="Cierra"><Input defaultValue="19:00" /></Field>
           </FormSection>
         ),
       },
@@ -203,11 +206,11 @@ export const FORMS_PARTS = defineScenes({
           <View className="flex-1">
             <View className="p-4">
               <Field label="Servicios">
-                <MultiSelect options={SERVICES} value={["cut", "fade", "beard"]} onValueChange={noop} />
+                <Live start={["cut", "beard", "combo"]}>{(value, setValue) => <MultiSelect options={SERVICES} value={value} onValueChange={setValue} />}</Live>
               </Field>
             </View>
             <View testID="lista" className="flex-1">
-              <SelectionScreen request={{ title: "Servicios", mode: "multiple", options: SERVICES, value: ["cut", "fade", "beard"], onChange: noop }} />
+              <SelectionScreen request={{ title: "Servicios", mode: "multiple", options: SERVICES, value: ["cut", "beard", "combo"], onChange: noop }} />
             </View>
           </View>
         ),
@@ -255,11 +258,11 @@ export const FORMS_PARTS = defineScenes({
           <View className="flex-1">
             <View className="p-4">
               <Field label="Barbero">
-                <Select options={BARBERS} value="daniela" />
+                <Select options={BARBERS} value="mateo" />
               </Field>
             </View>
             <View testID="lista" className="flex-1">
-              <SelectionScreen request={{ title: "Barbero", mode: "single", options: BARBERS, value: "daniela", onChange: noop }} />
+              <SelectionScreen request={{ title: "Barbero", mode: "single", options: BARBERS, value: "mateo", onChange: noop }} />
             </View>
           </View>
         ),
@@ -272,12 +275,12 @@ export const FORMS_PARTS = defineScenes({
         parts: [
           { mark: "«−» resta un paso. Se apaga al llegar al mínimo.", at: "Restar 1000 pesos" },
           { mark: "El prefijo, fuera del valor. El sufijo («min», «%») va al otro lado.", at: "$" },
-          { mark: "El número: se escribe con el teclado numérico. Con el lector, deslizar arriba o abajo lo cambia.", at: "35000" },
+          { mark: "El número: se escribe con el teclado numérico. Con el lector, deslizar arriba o abajo lo cambia.", at: "45000" },
           { mark: "«+» suma un paso. Mantenlo pulsado y sigue solo, cada vez más rápido.", at: "Sumar 1000 pesos" },
         ],
         render: () => (
           <Field label="Precio">
-            <NumberField defaultValue={35000} min={0} step={1000} prefix="$" unit="pesos" />
+            <NumberField defaultValue={45000} min={0} step={1000} prefix="$" unit="pesos" />
           </Field>
         ),
       },
@@ -317,7 +320,7 @@ export const FORMS_PARTS = defineScenes({
         ],
         render: () => (
           <View testID="nota">
-            <Rating value={4} onChange={noop} caption="4 de 5" aria-label="Tu calificación" />
+            <Live start={4}>{(value, setValue) => <Rating value={value} onChange={setValue} caption="4 de 5" aria-label="Tu calificación" />}</Live>
           </View>
         ),
       },
@@ -325,7 +328,7 @@ export const FORMS_PARTS = defineScenes({
     tamanos: {
       sm: { hug: true, note: "16 px cada una. De solo lectura, en listas y fichas", render: () => <Rating size="sm" value={4} /> },
       default: { skip: "En la app hay dos tamaños: `sm` para leer y `lg` para calificar." },
-      lg: { hug: true, note: "Estrellas de 32 en 44 px para el dedo. La de calificar", render: () => <Rating size="lg" value={4} onChange={noop} /> },
+      lg: { hug: true, note: "Estrellas de 32 en 44 px para el dedo. La de calificar", render: () => <Live start={4}>{(value, setValue) => <Rating size="lg" value={value} onChange={setValue} />}</Live> },
     },
   },
   "phone-input": {
@@ -356,13 +359,13 @@ export const FORMS_PARTS = defineScenes({
         lead: "Las muestras sugeridas y el código HEX. En iPhone, el código lo reemplaza el selector de color del sistema.",
         parts: [
           { mark: "Las muestras sugeridas, un grupo con su título (`swatchesLabel`).", at: "Colores de tu logo ^1" },
-          { mark: "La elegida lleva un aro. Si el color se escribió a mano, no se marca ninguna.", at: "Cobre" },
+          { mark: "La elegida lleva un aro. Si el color se escribió a mano, no se marca ninguna.", at: "Rojo del logo" },
           { mark: "El color puesto, a la vista junto a su código.", at: "css:[data-testid=color] [class~='size-11']" },
-          { mark: "El código HEX: se aplica solo al completar los seis caracteres.", at: "#8B5E1A ^1" },
+          { mark: "El código HEX: se aplica solo al completar los seis caracteres.", at: "#C8102E ^1" },
         ],
         render: () => (
           <View testID="color">
-            <ColorPicker label="Color primario" value="#8B5E1A" onChange={noop} swatches={LOGO_COLORS} swatchesLabel="Colores de tu logo" />
+            <Live start="#C8102E">{(value, setValue) => <ColorPicker label="Color primario" value={value} onChange={setValue} swatches={LOGO_COLORS} swatchesLabel="Colores de tu logo" />}</Live>
           </View>
         ),
       },
@@ -383,8 +386,8 @@ export const FORMS_PARTS = defineScenes({
           <View className="gap-stack">
             <FilterSheet count={2} resultCount={12} noun="cliente" onClear={noop}>{null}</FilterSheet>
             <Card>
-              <Field label="Barbero"><Select options={BARBERS} value="daniela" inSheet /></Field>
-              <Switch label="Solo VIP" description="Los 12 que más vuelven" checked onCheckedChange={noop} />
+              <Field label="Barbero"><Select options={BARBERS} value="mateo" inSheet /></Field>
+              <Live start={true}>{(value, setValue) => <Switch label="Solo VIP" description="Los que más vuelven · 12" checked={value} onCheckedChange={setValue} />}</Live>
               <Button fullWidth>Ver 12 clientes</Button>
             </Card>
           </View>
@@ -397,21 +400,21 @@ export const FORMS_PARTS = defineScenes({
       pieza: {
         lead: "Un título para el grupo y una fila por ajuste, como en los ajustes del teléfono.",
         parts: [
-          { mark: "El título del grupo y, debajo, para qué sirven estos ajustes.", at: ["Recordatorios", "Lo que recibe el cliente."] },
+          { mark: "El título del grupo y, debajo, para qué sirven estos ajustes.", at: ["Recordatorios", "Lo que recibe el cliente antes de su cita."] },
           { mark: "La acción del grupo, a la derecha del título.", at: "Probar ^1" },
-          { mark: "El nombre del ajuste y qué cambia. Tocar la fila entera lo acciona.", at: ["Avisar un día antes", "Llega a las 9:00 a. m."] },
+          { mark: "El nombre del ajuste y qué cambia. Tocar la fila entera lo acciona.", at: ["Avisar un día antes", "Con la hora y el barbero."] },
           { mark: "El control, a la derecha: un interruptor o algo corto.", at: "css:[data-testid=aviso] > :last-child" },
           { mark: "Lo que no cabe se cambia en otra pantalla: la fila enseña el valor y una flecha.", at: "SMS ^1" },
-          { mark: "La nota al pie, para lo que vale en todo el grupo.", at: "Vale para las citas nuevas." },
+          { mark: "La nota al pie, para lo que vale en todo el grupo.", at: "Los cambios valen para las citas nuevas." },
         ],
         render: () => (
           <SettingsBlock
             title="Recordatorios"
-            hint="Lo que recibe el cliente."
+            hint="Lo que recibe el cliente antes de su cita."
             action={<Button size="sm" variant="outline">Probar</Button>}
-            footer="Vale para las citas nuevas."
+            footer="Los cambios valen para las citas nuevas."
           >
-            <SettingsSwitch testID="aviso" label="Avisar un día antes" hint="Llega a las 9:00 a. m." checked onCheckedChange={noop} />
+            <Live start={true}>{(value, setValue) => <SettingsSwitch testID="aviso" label="Avisar un día antes" hint="Con la hora y el barbero." checked={value} onCheckedChange={setValue} />}</Live>
             <SettingsRow label="Por dónde" value="SMS" onPress={noop} />
           </SettingsBlock>
         ),
@@ -424,7 +427,7 @@ export const FORMS_PARTS = defineScenes({
         note: "Todo en una línea, con la ayuda bajo el nombre. La fila mide 48 o más.",
         render: () => (
           <SettingsBlock title="Recordatorios">
-            <SettingsSwitch label="Avisar un día antes" hint="Llega a las 9:00 a. m." checked onCheckedChange={noop} />
+            <Live start={true}>{(value, setValue) => <SettingsSwitch label="Avisar un día antes" hint="Con la hora y el barbero." checked={value} onCheckedChange={setValue} />}</Live>
             <SettingsRow label="Por dónde" value="SMS" onPress={noop} />
           </SettingsBlock>
         ),

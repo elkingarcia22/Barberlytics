@@ -55,7 +55,7 @@ export function PanelField({ eyebrow, value, placeholder, detail, imageUrl, icon
         <Text size="xs" tone="muted">
           {eyebrow}
         </Text>
-        <Text weight={empty ? "normal" : "medium"} tone={empty ? "muted" : "default"} truncate>
+        <Text weight={empty ? "normal" : "medium"} tone={empty ? "muted" : "default"} numberOfLines={2}>
           {shown}
         </Text>
         {under ? (

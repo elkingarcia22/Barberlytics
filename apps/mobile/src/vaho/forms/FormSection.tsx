@@ -22,7 +22,7 @@ export function FormSection({ title, description, actions, className, children }
   return (
     <View className={cn("gap-2", className)}>
       {title || actions ? (
-        <View className="flex-row items-end justify-between gap-3 px-1">
+        <View className="flex-row items-end justify-between gap-3 px-card">
           {title ? (
             <Text variant="eyebrow" accessibilityRole="header">
               {title}
@@ -33,9 +33,9 @@ export function FormSection({ title, description, actions, className, children }
           {actions}
         </View>
       ) : null}
-      <View className="gap-5 rounded-2xl border border-border/60 bg-card p-4">{children}</View>
+      <View className="gap-5 rounded-2xl border border-border/60 bg-card p-card">{children}</View>
       {description ? (
-        <Text size="sm" tone="muted" className="px-1">
+        <Text size="sm" tone="muted" className="px-card">
           {description}
         </Text>
       ) : null}

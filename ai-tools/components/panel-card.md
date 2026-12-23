@@ -40,7 +40,7 @@ Relacionados: panel-box, panel-question, panel-field
 
 ```tsx
 <PanelCard>
-  <PanelCardHead eyebrow="Nueva cita" title="Mié 25 nov · 1:00 p. m." lead="Con Valeria Marín · 45 min" />
+  <PanelCardHead eyebrow="Nueva cita" title="Mié 25 nov · 1:00 p. m." lead="Con Mateo Ruiz · 45 min" />
   <PanelQuestion title="¿Quién viene?"><PanelField … /></PanelQuestion>
 </PanelCard>
 ```

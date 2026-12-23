@@ -14,13 +14,10 @@ import { Button } from "~/vaho/primitives";
 import { Heading, Text } from "~/vaho/typography";
 import { ActionTile } from "~/vaho/utility";
 
+import { FADE_PHOTO } from "../photos";
 import { defineScenes } from "./types";
 
 const noop = () => undefined;
-
-/** La foto de un servicio, dentro del archivo: una muestra no depende de la red. */
-const SERVICE_PHOTO =
-  "data:image/jpeg;base64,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";
 
 const TONES: readonly IconTone[] = ["default", "muted", "primary", "positive", "warning", "negative"];
 
@@ -45,7 +42,7 @@ export const UTILITY_PARTS = defineScenes({
         render: () => (
           <View className="flex-row gap-6 p-3">
             <View testID="icono"><IconTile size="xl" icon="scissors" /></View>
-            <View testID="foto"><IconTile size="xl" icon="scissors" src={SERVICE_PHOTO} /></View>
+            <View testID="foto"><IconTile size="xl" icon="scissors" src={FADE_PHOTO} /></View>
           </View>
         ),
       },
@@ -98,7 +95,7 @@ export const UTILITY_PARTS = defineScenes({
           { mark: "title: solo texto, en la cabecera del sistema. En iOS va grande y se encoge al bajar.", at: "Corte y barba" },
           { mark: "El «⋯»: abre una hoja con todo lo que se hace aquí, por grupos.", at: "Más acciones" },
           { mark: "La acción principal: un botón redondo abajo, donde llega el pulgar.", at: "css:[aria-label=Publicar]" },
-          { mark: "description: una frase bajo la cabecera. Si no cabe, sigue en otra línea.", at: "45 min · US$ 25. Lo hacen Daniela y Andrés." },
+          { mark: "description: una frase bajo la cabecera. Si no cabe, sigue en otra línea.", at: "45 min · $ 45.000. Lo hacen Daniela y Andrés." },
           { mark: "meta: datos cortos y el estado, que no cabe en el título.", at: "Borrador ^2" },
         ],
         render: () => (
@@ -106,7 +103,7 @@ export const UTILITY_PARTS = defineScenes({
             <Stack.Screen options={{ headerShown: true }} />
             <ModuleScreen
               title="Corte y barba"
-              description="45 min · US$ 25. Lo hacen Daniela y Andrés."
+              description="45 min · $ 45.000. Lo hacen Daniela y Andrés."
               meta={
                 <View className="flex-row items-center gap-2">
                   <Badge variant="neutral">Borrador</Badge>

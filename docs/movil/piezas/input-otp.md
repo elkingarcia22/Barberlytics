@@ -35,7 +35,7 @@ vibrar, vaciar y anunciar «Código incorrecto».
 
 La matriz acierta en «igual» para la API, con un cambio por dentro ya hecho: un solo campo.
 
-- **Medidas.** Celdas de 44 × 56 pt, letra de 22, `rounded-xl`, dos grupos de tres.
+- **Medidas.** Celdas de 44 × 56 pt (se encogen a 40 en un teléfono de 320, donde la primera quedaba cortada), letra de 22, `rounded-xl`, dos grupos de tres.
 - **Al tocar.** Cualquier celda enfoca el campo; el código del SMS entra de un toque sobre el teclado.
 - **Estados.** Vacío, escribiendo, completo (envía), incorrecto (tiembla y vibra) y desactivado.
 - **Disposición.** Centrado, con el teclado numérico abierto desde el principio.

@@ -7,6 +7,8 @@ import type { VoiceEngine } from "@/lib/chat/voiceTypes";
 
 import { deviceVoice } from "./deviceVoice";
 
+import { FORMAT_LOCALE } from "~/l10n/locale";
+
 /** Una idea para empezar, en la portada. */
 export interface ChatIdea {
   /** Lo que se envía. */
@@ -42,7 +44,7 @@ const DraftContext = React.createContext<{ draft: string; setDraft: (text: strin
 const NO_IDEAS: readonly ChatIdea[] = [];
 
 /** Va en la raíz: el hilo, el historial, la voz y la pestaña miran el mismo chat. */
-export function ChatProvider({ store, backend, userName, lang = "es-CO", ideas = NO_IDEAS, from, onNavigate, onAction, onFeedback, voice = deviceVoice, children }: ChatProviderProps) {
+export function ChatProvider({ store, backend, userName, lang = FORMAT_LOCALE, ideas = NO_IDEAS, from, onNavigate, onAction, onFeedback, voice = deviceVoice, children }: ChatProviderProps) {
   const [draft, setDraft] = React.useState("");
   // Otro almacén es otra persona: lo que se quedó escribiendo la anterior no es suyo.
   React.useEffect(() => setDraft(""), [store]);

@@ -50,6 +50,11 @@ const DAILY: Readonly<Record<TeamRole, readonly MobileTabId[]>> = {
   "barbero-renta": ["agenda", "cartera", "pago"],
 };
 
+/** Si el rol tiene ese destino de pestaña propia. Lo que no, se abre desde «Más». */
+export function hasOwnTab(role: TeamRole, id: MobileTabId): boolean {
+  return DAILY[role].includes(id);
+}
+
 /** Lo máximo que admite Android y lo que pide Material (de tres a cinco). */
 export const MAX_MOBILE_TABS = 5;
 

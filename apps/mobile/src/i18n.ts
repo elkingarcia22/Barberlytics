@@ -1,32 +1,43 @@
-import { getLocales } from "expo-localization";
-
+import { bookEn } from "@/app/i18n/book/book.en";
 import { bookEs } from "@/app/i18n/book/book.es";
+import { calendarEn } from "@/app/i18n/calendar/calendar.en";
 import { calendarEs } from "@/app/i18n/calendar/calendar.es";
+import { calendarCheckoutEn } from "@/app/i18n/calendar/checkout.en";
 import { calendarCheckoutEs } from "@/app/i18n/calendar/checkout.es";
+import { calendarCreateEn } from "@/app/i18n/calendar/create.en";
 import { calendarCreateEs } from "@/app/i18n/calendar/create.es";
+import { calendarPanelEn } from "@/app/i18n/calendar/panel.en";
 import { calendarPanelEs } from "@/app/i18n/calendar/panel.es";
+import { calendarTimeOffEn } from "@/app/i18n/calendar/timeOff.en";
 import { calendarTimeOffEs } from "@/app/i18n/calendar/timeOff.es";
+import { customersEn } from "@/app/i18n/customers/customers.en";
 import { customersEs } from "@/app/i18n/customers/customers.es";
+import { expenseCategoriesEn } from "@/app/i18n/expenses/categories.en";
+import { expenseCategoriesEs } from "@/app/i18n/expenses/categories.es";
+import { monthGoalEn } from "@/app/i18n/metrics/goal.en";
+import { monthGoalEs } from "@/app/i18n/metrics/goal.es";
+import { payrollEn } from "@/app/i18n/payroll/payroll.en";
+import { payrollEs } from "@/app/i18n/payroll/payroll.es";
+import { reviewEn } from "@/app/i18n/review/review.en";
+import { reviewEs } from "@/app/i18n/review/review.es";
+import { transactionsEn } from "@/app/i18n/transactions/transactions.en";
+import { transactionsEs } from "@/app/i18n/transactions/transactions.es";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { resolveLocalized, type Localized } from "@/i18n/localized";
-import { DEFAULT_LOCALE, isLocaleId, type LocaleId } from "@/i18n/locales";
+import type { LocaleId } from "@/i18n/locales";
 import { translate, type MessageParams } from "@/i18n/translate";
+import { APP_LOCALE } from "~/l10n/locale";
 
-/** El idioma del teléfono, si Vaho lo tiene; si no, el de la plataforma. */
-export function deviceLocale(): LocaleId {
-  const code = getLocales()[0]?.languageCode;
-  return isLocaleId(code) ? code : DEFAULT_LOCALE;
-}
-
-// Hasta que las piezas tengan inglés, todo va en español, la lengua fuente: si las
-// pestañas siguieran al teléfono, saldrían en inglés junto a pantallas en español.
-const LOCALE: LocaleId = DEFAULT_LOCALE;
+const LOCALE: LocaleId = APP_LOCALE;
 
 /** Resuelve un texto con dos idiomas (`{ es, en }`) al del teléfono. */
 export const tr = <T,>(value: Localized<T>): T => resolveLocalized(value, LOCALE);
 
 /** De los diccionarios de la web, los de los módulos que la app ya tiene. Un módulo nuevo suma aquí el suyo. */
-const APP_MESSAGES = { es: { ...bookEs, ...customersEs, ...calendarEs, ...calendarPanelEs, ...calendarCreateEs, ...calendarCheckoutEs, ...calendarTimeOffEs } };
+const APP_MESSAGES = {
+  es: { ...bookEs, ...customersEs, ...calendarEs, ...calendarPanelEs, ...calendarCreateEs, ...calendarCheckoutEs, ...calendarTimeOffEs, ...transactionsEs, ...reviewEs, ...expenseCategoriesEs, ...payrollEs, ...monthGoalEs },
+  en: { ...bookEn, ...customersEn, ...calendarEn, ...calendarPanelEn, ...calendarCreateEn, ...calendarCheckoutEn, ...calendarTimeOffEn, ...transactionsEn, ...reviewEn, ...expenseCategoriesEn, ...payrollEn, ...monthGoalEn },
+};
 
 /** El mismo texto que en la web, por su clave: así un cliente «Se está yendo» en las dos. */
 export const t = (key: AppMessageKey, params?: MessageParams): string => translate(LOCALE, key, APP_MESSAGES, params);

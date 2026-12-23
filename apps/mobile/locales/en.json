@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "NSMicrophoneUsageDescription": "Clipper uses the microphone to hear what you ask.",
+    "NSSpeechRecognitionUsageDescription": "Clipper turns what you say into text so it can answer you.",
+    "NSCameraUsageDescription": "Barberlytics uses the camera to save the photo of the cut on the client's profile.",
+    "NSPhotoLibraryUsageDescription": "Barberlytics opens your photos so you can choose the one to upload.",
+    "NSFaceIDUsageDescription": "Barberlytics uses Face ID to open the app without entering the code."
+  }
+}

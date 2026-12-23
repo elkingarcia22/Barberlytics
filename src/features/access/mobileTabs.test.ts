@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { buildAccess, TEAM_ROLES } from "./access";
-import { MAX_MOBILE_TABS, mobileTabsFor, moreEntriesFor } from "./mobileTabs";
+import { hasOwnTab, MAX_MOBILE_TABS, mobileTabsFor, moreEntriesFor } from "./mobileTabs";
 
 const ids = (role: (typeof TEAM_ROLES)[number]) => mobileTabsFor(buildAccess({ role })).map((tab) => tab.id);
 
@@ -13,6 +13,8 @@ describe("pestañas del teléfono por rol", () => {
   it("al dueño, Caja le queda en «Más»; recepción la tiene de pestaña", () => {
     expect(moreEntriesFor(buildAccess({ role: "owner" })).map((entry) => entry.href)).toContain("/transacciones");
     expect(ids("recepcion")).toEqual(["agenda", "clientes", "clipper", "caja", "mas"]);
+    expect(hasOwnTab("owner", "caja")).toBe(false);
+    expect(hasOwnTab("recepcion", "caja")).toBe(true);
   });
 
   it("el barbero aterriza en su agenda y ve su cartera y su pago", () => {

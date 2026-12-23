@@ -9,7 +9,7 @@ import { RuleText } from "../../../components/RuleText";
 import { allMobileInfo, appState, CLASE_LABEL, notInAppText, OLA_LABEL, type MobileInfo } from "../../../mobile/mobilePlatform";
 import { NativePiece } from "../../../mobile/NativePiece";
 import { nativeDemoId } from "../../../mobile/nativePreview";
-import { findEntry } from "../../../registry";
+import { pieceName } from "../../../mobileOnly";
 import { routeToHash } from "../../../router";
 import { GlowCard } from "../../dos/DosBits";
 import { CLASSES } from "../../mobile/mobileData";
@@ -26,7 +26,7 @@ const ALL = [...allMobileInfo()].sort((a, b) => OLAS.indexOf(a.ola) - OLAS.index
 const TONE = new Map(CLASSES.map((item) => [item.clase, item.tone]));
 const FIRST_PIECE = "select";
 
-const nameOf = (info: MobileInfo): string => findEntry(info.id)?.name ?? info.id;
+const nameOf = (info: MobileInfo): string => pieceName(info.id) ?? info.id;
 const passes = (info: MobileInfo, filter: ParityFilter | null): boolean => !filter || info.clase === filter || `destino-${destinationOf(info)}` === filter;
 
 const EVERY = "todas";
@@ -86,7 +86,7 @@ export function ParityExplorer({ filter, onFilter }: ParityExplorerProps) {
 
 function PieceInBoth({ info }: { info: MobileInfo }) {
   const isBeta = appState(info) === "beta";
-  const hasSheet = Boolean(findEntry(info.id));
+  const hasSheet = Boolean(pieceName(info.id));
   const demo = nativeDemoId(info.id);
   return (
     <div className="flex min-w-0 flex-col lg:border-l lg:border-border/50">

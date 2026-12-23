@@ -1,0 +1,21 @@
+/** La meta de ingresos del mes. Los lee también la app móvil. */
+export const monthGoalEs = {
+  "metrics.goal.title": "Meta del mes",
+  "metrics.goal.ofGoal": "{revenue} de {goal}",
+  "metrics.goal.reached": "¡Meta cumplida!",
+  "metrics.goal.onTrack": "A este ritmo cierras en {projected}: llegas.",
+  "metrics.goal.behind": "A este ritmo cierras en {projected}: te falta.",
+  "metrics.goal.perDay": "Faltan {amount} por día en el día que queda",
+  "metrics.goal.perDay_plural": "Faltan {amount} por día en los {count} días que quedan",
+  "metrics.goal.progressAria": "{percent} % de la meta",
+  "metrics.goal.edit": "Cambiar",
+  "metrics.goal.setTitle": "Ponle una meta al mes",
+  "metrics.goal.editTitle": "Cambiar la meta del mes",
+  "metrics.goal.formHint": "Cuánto quieres ingresar este mes. Al ritmo de hoy cerrarías en {projected}.",
+  "metrics.goal.emptyHint": "La meta solo la ven el dueño y el administrador.",
+  "metrics.goal.amount": "Meta de ingresos",
+  "metrics.goal.save": "Guardar meta",
+  "metrics.goal.remove": "Quitar meta",
+  "metrics.goal.saved": "Meta guardada",
+  "metrics.goal.removed": "Meta quitada",
+} as const;

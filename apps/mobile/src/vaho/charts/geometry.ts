@@ -2,6 +2,8 @@ import { nice, ticks } from "d3-array";
 
 import { waffleCells } from "@/components/charts/chartMath";
 
+import { APP_LOCALE, FORMAT_LOCALE } from "~/l10n/locale";
+
 /** Las cuentas del dibujo, sin React: así se prueban con números y no mirando la pantalla. */
 
 export interface ValueScale {
@@ -112,19 +114,19 @@ export function waffleOwners(segments: readonly RingSegment[], side: number): Ri
 }
 
 const COMPACT_LIMITS = [
-  { from: 1_000_000, unit: "M" },
-  { from: 1_000, unit: "mil" },
+  { from: 1_000_000, unit: APP_LOCALE === "en" ? "M" : " M" },
+  { from: 1_000, unit: APP_LOCALE === "en" ? "K" : " mil" },
 ] as const;
 
-const numberFormat = new Intl.NumberFormat("es-CO", { maximumFractionDigits: 1 });
+const numberFormat = new Intl.NumberFormat(FORMAT_LOCALE, { maximumFractionDigits: 1 });
 
 /** Con punto de miles y coma decimal, también en cifras de cuatro dígitos («1.240»). */
 export const formatNumber = (value: number): string => numberFormat.format(value);
 
-/** Corta, para el eje: «840 mil», «1,2 M». */
+/** Corta, para el eje: «840 mil», «1,2 M»; en inglés, «840K», «1.2M». */
 export function compactNumber(value: number): string {
   const limit = COMPACT_LIMITS.find(({ from }) => Math.abs(value) >= from);
-  return limit ? `${formatNumber(value / limit.from)} ${limit.unit}` : formatNumber(value);
+  return limit ? `${formatNumber(value / limit.from)}${limit.unit}` : formatNumber(value);
 }
 
 /** La variación con su signo: «+3,2», «-1,4», «0». A mano: no todos los motores del teléfono traen `signDisplay`. */

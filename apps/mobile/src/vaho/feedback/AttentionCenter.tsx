@@ -1,6 +1,7 @@
 import { View } from "react-native";
 
 import type { IconName } from "@/icons/iconTypes";
+import { FORMAT_LOCALE } from "~/l10n/locale";
 import { IconTile } from "~/vaho/data-display/IconTile";
 import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
 import { VahoPressable } from "~/vaho/primitives";
@@ -27,7 +28,7 @@ export interface AttentionCenterProps {
   testID?: string;
 }
 
-const plural = (count: number, one: string, many: string) => `${count.toLocaleString("es-CO")} ${count === 1 ? one : many}`;
+const plural = (count: number, one: string, many: string) => `${count.toLocaleString(FORMAT_LOCALE)} ${count === 1 ? one : many}`;
 
 export function AttentionCenter({ label, topics, calmTitle, calmDetail, title, icon, tone = "warning", testID }: AttentionCenterProps) {
   const live = topics.filter((topic) => topic.count > 0);
@@ -37,7 +38,7 @@ export function AttentionCenter({ label, topics, calmTitle, calmDetail, title, i
   const total = live.reduce((sum, topic) => sum + topic.count, 0);
   const shownTone = ATTENTION_TONE[calm ? "positive" : tone];
   const heading = calm ? calmTitle : (title ?? `${plural(live.length, "tema", "temas")} · ${plural(total, "caso", "casos")}`);
-  const detail = calm ? calmDetail : `Lo más urgente: ${first.label} (${first.count.toLocaleString("es-CO")})`;
+  const detail = calm ? calmDetail : `Lo más urgente: ${first.label} (${first.count.toLocaleString(FORMAT_LOCALE)})`;
   const box = "min-h-16 flex-row items-center gap-3 overflow-hidden rounded-2xl border border-border/60 bg-card py-3 pl-5 pr-4";
   const spoken = [label, shownTone.word, heading, detail].filter(Boolean).join(". ");
   const body = (

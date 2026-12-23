@@ -16,7 +16,7 @@ import { calendarApi } from "@/features/calendar/api";
 import { transactionsApi } from "./api";
 import { registerApi } from "./register";
 import { dateKey } from "@/mocks/calendar/seed";
-import { countByStatus, summarize } from "./transactionsHome";
+import { countByStatus, summarize } from "./accountSummary";
 import type { Account } from "./types";
 
 const TOKEN = "mock-acc_admin-test";

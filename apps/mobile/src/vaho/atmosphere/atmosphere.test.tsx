@@ -3,9 +3,10 @@ import { AccessibilityInfo, Platform } from "react-native";
 
 import { haptic } from "~/vaho/haptics/haptics";
 import { renderVaho } from "~/test/render";
+import { useVahoTheme } from "~/vaho/theme";
 import { Text } from "~/vaho/typography";
 
-import { BarberGlyph, BorderBeam, Enter, Grain, HairBurst, Halo, LogoMotion, MovingBorderBeam, Vapor, Vignette } from ".";
+import { BarberGlyph, BorderBeam, Enter, Grain, HairBurst, Halo, LogoMotion, MovingBorderBeam, useHeaderGlowColor, Vapor, Vignette } from ".";
 import { perimeterOf } from "./BeamRing";
 import { createStrands, FALL_MS, strandAt } from "./hairFall";
 
@@ -60,6 +61,28 @@ describe("los fondos", () => {
     await renderVaho(all);
     await act(async () => undefined);
     for (const id of ids) expect(screen.queryByTestId(id, HIDDEN)).toBeNull();
+  });
+});
+
+describe("el tono de la cabecera", () => {
+  const setting = Platform.OS === "ios" ? "isDarkerSystemColorsEnabled" : "isHighTextContrastEnabled";
+  function Probe() {
+    const { theme } = useVahoTheme();
+    return <Text>{useHeaderGlowColor() === theme.colors.background ? "liso" : "con luz"}</Text>;
+  }
+
+  test("sigue al degradado, para que no se vea un corte bajo el título", async () => {
+    jest.spyOn(AccessibilityInfo, setting).mockResolvedValue(false);
+    await renderVaho(<Probe />);
+    await act(async () => undefined);
+    expect(screen.getByText("con luz")).toBeTruthy();
+  });
+
+  test("vuelve al fondo liso cuando el degradado se apaga", async () => {
+    jest.spyOn(AccessibilityInfo, setting).mockResolvedValue(true);
+    await renderVaho(<Probe />);
+    await act(async () => undefined);
+    expect(screen.getByText("liso")).toBeTruthy();
   });
 });
 

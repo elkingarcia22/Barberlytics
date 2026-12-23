@@ -1,5 +1,4 @@
 import { format, parseISO } from "date-fns";
-import { es } from "date-fns/locale";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -13,7 +12,7 @@ import { openCustomer } from "~/customers/customerRoutes";
 import { t } from "~/i18n";
 import { useSession } from "~/session/SessionProvider";
 import { Badge, Collapsible, Timeline, TimelineItem, type BadgeVariant } from "~/vaho/data-display";
-import { DATE_LOCALE } from "~/vaho/date/dateText";
+import { DATE_FNS, DATE_LOCALE, DATE_PATTERNS } from "~/vaho/date/dateText";
 import { Alert } from "~/vaho/feedback";
 import { InfoCard, Stat } from "~/vaho/layout";
 import { ListItem } from "~/vaho/lists";
@@ -127,7 +126,7 @@ export function AppointmentDetail({ appointment, ctx, dayAppointments }: Appoint
       {known ? (
         <InfoCard title={t("calendar.panel.fields.client")}>
           <View className="flex-row flex-wrap gap-4">
-            <Stat icon="calendar" label={t("book.profile.visits")} value={String(known.visits)} hint={known.lastVisitAt ? `La última, el ${format(parseISO(known.lastVisitAt), "d MMM", { locale: es })}` : "Aún no viene"} />
+            <Stat icon="calendar" label={t("book.profile.visits")} value={String(known.visits)} hint={known.lastVisitAt ? `La última, el ${format(parseISO(known.lastVisitAt), DATE_PATTERNS.day, DATE_FNS)}` : "Aún no viene"} />
             <Stat icon="warning" label="Faltas" value={String(known.cancellations + known.noShows)} hint={known.cancellations + known.noShows > 0 ? `Canceló ${known.cancellations} · No vino ${known.noShows}` : "Nunca ha faltado"} />
           </View>
           {personal.length > 0 ? <Alert title="Sus notas">{personal.map(({ text }) => text).join("\n")}</Alert> : null}
@@ -141,7 +140,7 @@ export function AppointmentDetail({ appointment, ctx, dayAppointments }: Appoint
         <Collapsible title={t("calendar.history.title")} summary={String(appointment.history.length)}>
           <Timeline accessibilityLabel={t("calendar.history.title")}>
             {[...appointment.history].reverse().map((entry) => (
-              <TimelineItem key={entry.id} title={historyLabel(entry.event, ctx)} time={format(new Date(entry.at), "d MMM, h:mm aaaa", { locale: es })} description={entry.actor} />
+              <TimelineItem key={entry.id} title={historyLabel(entry.event, ctx)} time={format(new Date(entry.at), DATE_PATTERNS.dayTime, DATE_FNS)} description={entry.actor} />
             ))}
           </Timeline>
         </Collapsible>

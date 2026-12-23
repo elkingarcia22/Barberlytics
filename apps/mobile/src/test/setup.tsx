@@ -11,6 +11,11 @@ jest.mock("sonner-native", () => ({
   toast: Object.assign(jest.fn(), { success: jest.fn(), error: jest.fn(), warning: jest.fn(), info: jest.fn(), dismiss: jest.fn() }),
   Toaster: () => null,
 }));
+// Las pruebas leen los textos en español: el teléfono está en español.
+jest.mock("expo-localization", () => ({
+  ...jest.requireActual("expo-localization"),
+  getLocales: () => [{ languageCode: "es", languageTag: "es-CO", regionCode: "CO" }],
+}));
 jest.mock("expo-haptics", () => ({
   ...jest.requireActual("expo-haptics"),
   performAndroidHapticsAsync: jest.fn(() => Promise.resolve()),

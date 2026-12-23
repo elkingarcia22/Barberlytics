@@ -12,10 +12,13 @@ export const DECORATIVE = {
 
 export const FILL = { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 } as const;
 
-/** Una capa que cubre a su padre, detrás de lo que se lee. Va primero entre sus hermanos. */
-export function Backdrop({ testID, children }: { testID: string; children: React.ReactNode }) {
+/**
+ * Una capa que cubre a su padre, detrás de lo que se lee. Va primero entre sus hermanos. Con `overflow` no se
+ * corta donde acaba el padre: para una luz más alta que un contenido corto.
+ */
+export function Backdrop({ testID, overflow = false, children }: { testID: string; overflow?: boolean; children: React.ReactNode }) {
   return (
-    <View {...DECORATIVE} testID={testID} style={styles.layer}>
+    <View {...DECORATIVE} testID={testID} style={overflow ? FILL : styles.layer}>
       {children}
     </View>
   );

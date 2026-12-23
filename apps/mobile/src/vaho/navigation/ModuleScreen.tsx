@@ -3,7 +3,7 @@ import * as React from "react";
 import { ScrollView, View } from "react-native";
 
 import { FAB_CLEARANCE, HeaderActions, primaryActionOf, ScreenPrimaryAction, type RailAction } from "~/vaho/actions";
-import { Halo } from "~/vaho/atmosphere";
+import { Halo, useHeaderGlowColor } from "~/vaho/atmosphere";
 import { EmptyState } from "~/vaho/feedback";
 import { Text } from "~/vaho/typography";
 import { cn } from "~/vaho/utils";
@@ -39,7 +39,17 @@ const NO_ACTIONS: readonly RailAction[] = [];
 const BOTTOM_SPACE = 32;
 
 export function ModuleScreen({ title, description, meta, actions = NO_ACTIONS, control, tabs, tab, onTabChange, forbidden, scroll = true, children }: ModuleScreenProps) {
-  const header = <Stack.Screen options={{ title, headerRight: () => <HeaderActions title={title} actions={forbidden ? NO_ACTIONS : actions} /> }} />;
+  const glow = useHeaderGlowColor();
+  const header = (
+    <Stack.Screen
+      options={{
+        title,
+        headerRight: () => <HeaderActions title={title} actions={forbidden ? NO_ACTIONS : actions} />,
+        // El primer tono de la luz de abajo, liso: el degradado es de toda la pantalla.
+        ...(forbidden ? null : { headerStyle: { backgroundColor: glow } }),
+      }}
+    />
+  );
   if (forbidden) {
     return (
       <>

@@ -14,6 +14,7 @@ import { LanguageSelector, resolveLocalized, useLocale, type LocaleId } from "@/
 import { ALL_ENTRIES, DOC_GROUPS } from "./registry";
 import { FOUNDATION_PAGES } from "./foundationPages";
 import { GUIDE_SECTIONS, findGuide } from "./guidePages";
+import { MOBILE_ONLY_GROUP, findMobileOnly } from "./mobileOnly";
 import { buildDocsNavigation, hashFromNavId, navIdFromRoute } from "./docsNavigation";
 import { pageHash, useHashRoute, type DocsRoute } from "./router";
 import { useDocsEngine } from "./search/useDocsSearch";
@@ -48,6 +49,8 @@ function breadcrumb(route: DocsRoute, locale: LocaleId, showcase: boolean): Brea
       // En la vitrina el componente cuelga del único grupo que se ve, no de
       // su familia real (que ahí no existe).
       if (showcase) return [{ label: tr(SHOWCASE_GROUP_LABEL) }, { label: entry?.name ?? route.id }];
+      const appOnly = entry ? undefined : findMobileOnly(route.id);
+      if (appOnly) return [{ label: root.components }, { label: tr(MOBILE_ONLY_GROUP.label) }, { label: appOnly.name }];
       const group = DOC_GROUPS.find((item) => item.id === entry?.group);
       return [
         { label: root.components },

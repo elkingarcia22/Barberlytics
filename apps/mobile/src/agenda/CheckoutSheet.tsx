@@ -7,6 +7,7 @@ import type { Appointment, CheckoutInput } from "@/features/calendar/types";
 import { transferAppsFor, transferBrand } from "@/features/payments/transferApps";
 import { useCheckout, useCheckoutSettings } from "~/data/calendar";
 import { t } from "~/i18n";
+import { moneyFieldOf } from "~/customers/customerText";
 import { useSession } from "~/session/SessionProvider";
 import { Chip, Separator } from "~/vaho/data-display";
 import { useOfflineBlock } from "~/vaho/device/network";
@@ -116,7 +117,7 @@ export function CheckoutSheet({ appointment, ctx }: { appointment: Appointment; 
         </View>
         {tipChoice === CUSTOM_TIP ? (
           <Field label="Cuánto deja">
-            <NumberField value={customTip} onValueChange={setCustomTip} min={0} precision={2} prefix="$" stepper="none" />
+            <NumberField value={customTip} onValueChange={setCustomTip} min={0} {...moneyFieldOf(branch?.currency)} stepper="none" />
           </Field>
         ) : null}
       </PanelQuestion>
@@ -134,7 +135,7 @@ export function CheckoutSheet({ appointment, ctx }: { appointment: Appointment; 
 
       {method === "cash" ? (
         <Field label={t("calendar.checkout.received")} description={change !== null && change >= 0 ? t("calendar.checkout.changeHint", { amount: formatMoney(change) }) : "Opcional: escríbelo y te decimos el vuelto."} error={change !== null && change < 0 ? t("calendar.checkout.missing", { amount: formatMoney(-change) }) : undefined}>
-          <NumberField value={received} onValueChange={setReceived} min={0} precision={2} prefix="$" stepper="none" />
+          <NumberField value={received} onValueChange={setReceived} min={0} {...moneyFieldOf(branch?.currency)} stepper="none" />
         </Field>
       ) : null}
 

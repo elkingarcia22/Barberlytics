@@ -400,3 +400,38 @@ Ninguna frena el trabajo de hoy: cada una tiene una opción por defecto en su in
   de IA. A un cliente nuevo se le crea la ficha y desde ahí la cita.
 - **Sin conexión se ve el último día cargado** y se puede llamar. Crear, cambiar y cobrar esperan a tener internet.
 - **Necesita un teléfono:** arrastrar una cita, llamar, los atajos del icono y el teclado al escribir el efectivo.
+
+## Caja (22 dic 2026)
+
+- **Un día a la vez**, hacia atrás. Los periodos, el libro de pagos, el buscador, la descarga en CSV y los
+  filtros por barbero o forma de pago siguen en la web. Aquí se filtra por estado.
+- **La llevan dueño, administración y recepción.** Los barberos no tienen la pestaña, y el enlace tampoco se la abre.
+- **Recepción cuenta a ciegas**: no ve el efectivo esperado, y al cerrar un turno la app tampoco le dice la diferencia
+  (la web sí). Sumando las cuentas una por una todavía se puede deducir, en la app y en la web.
+- **El dinero cuenta el día en que se mueve.** La cita de ayer que se cobra hoy entra en la caja de hoy.
+- **Arriba, lo que entró y la acción de cerrar.** Lo que quedó sin cobrar en días anteriores sale encima, con «Cobrar».
+- **Contar por billetes viene puesto**: encuentra el que se sumó mal. También se puede escribir solo el total.
+- **Cerrar pregunta qué se cierra**: el día o el turno. El turno siguiente abre con lo que se contó.
+- **Lo grave de la revisión se marca antes de cerrar.** Si la revisión no carga, no frena.
+- **Vender es solo mostrador y de una vez**: sin cita, sin pago mixto. Queda a nombre de la barbería si no se elige a alguien.
+- **Devolver es por monto.** Elegir qué líneas vuelven, y regresar el producto al inventario, se hace en la web.
+- **Cerrar, vender, anotar y devolver no se envían con la tecla de retorno**: mueven dinero.
+- **Sin conexión se ve lo último cargado.** Vender, anotar, cerrar y devolver esperan a tener internet.
+- **Necesita un teléfono:** el teclado al contar billetes y las hojas largas.
+
+## Inicio, Mi pago y Más (22 dic 2026)
+
+- **La cifra de Inicio es la de Caja.** No usa `/metrics/business`: cuenta otra cosa y las dos no cuadrarían.
+- **Inicio es de dueño y administración.** Los demás roles entran directo a su agenda.
+- **Mi pago es solo el propio.** El certificado de ingresos y la reputación siguen en la web.
+- **«Más» abre en la web los módulos que la app no tiene**, con la dirección de `EXPO_PUBLIC_WEB_URL`.
+
+## La app en inglés (22 dic 2026)
+
+- **El inglés se pone al compilar.** El código se sigue leyendo en español y no hay que inventar claves: el texto es la clave.
+- **El idioma es el del teléfono**, fijo desde que abre la app. Inglés si está en inglés; español en cualquier otro caso.
+- **Los errores que escribe el servidor llegan en su idioma.** Los propios de la app sí salen en inglés.
+- **Los motivos de un «No útil» al chat se envían en el idioma en que se leen.** Si se van a contar, conviene un código fijo.
+- **Quedan en español** las demos de la doc y los widgets, que corren fuera de la app.
+- **Para revisar:** el inglés lo escribió la IA con la voz de Vaho. Falta que lo lea alguien que trabaje en inglés.
+- **Necesita un teléfono:** los avisos de permisos en inglés, que solo salen en la app instalada.

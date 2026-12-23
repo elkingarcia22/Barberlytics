@@ -89,7 +89,7 @@ function DayCell({ day, isOutside, isSelected, isToday, disabled, onPick }: DayC
       onPress={() => onPick(day)}
       disabled={disabled}
       accessibilityRole="button"
-      accessibilityLabel={`${longDate(day)}${isToday ? ", hoy" : ""}`}
+      accessibilityLabel={isToday ? `${longDate(day)}, hoy` : longDate(day)}
       accessibilityState={{ selected: isSelected, disabled }}
       style={{ width: DAY_SIZE, height: DAY_SIZE }}
       pressedClassName="active:bg-muted"

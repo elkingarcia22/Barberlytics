@@ -57,6 +57,17 @@ Esto manda sobre la decisión de arriba.
 - Lo pone `ModuleScreen`, así sale en todas las pantallas de módulo. La descripción de la pantalla pasa a texto secundario.
 - `haloContrast.test.ts` mide los diez temas. En oscuro, el texto tenue ya queda por debajo de 4,5 sin halo: viene del tema.
 
+## La cabecera (23 dic 2026)
+
+Esto manda sobre lo anterior.
+
+- La barra del título era opaca y la luz empezaba debajo: se veía una franja con corte. Ahora la barra toma el
+  primer tono de la luz (`useHeaderGlowColor`) y el contenido sigue desde ese tono hasta fundirse a los 420 pt.
+- Con `placement="header"` el degradado es vertical y no radial. Una barra lisa solo empalma sin corte con un tono parejo a lo ancho.
+- En claro baja a 0,05: con 0,06 tres temas quedaban en 4,48 de contraste.
+- No se usa `headerBackground`: mete una vista antes del scroll y el título grande de iOS podría dejar de plegarse.
+- Lo que va encima no pinta `bg-background`: tapa la luz y vuelve el corte.
+
 ## Dudas abiertas
 
 - ¿Arriba en todas las pantallas o solo en las raíces de cada pestaña? Propongo solo las raíces.

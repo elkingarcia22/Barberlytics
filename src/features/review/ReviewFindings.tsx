@@ -1,11 +1,11 @@
 import { Link } from "react-router";
 import { CircleCheck } from "@/icons/glyphs/CircleCheck";
-import { useAppT, type AppMessageKey } from "@/app/i18n";
+import { useAppT } from "@/app/i18n";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { LoadingRegion, SkeletonList } from "@/components/feedback";
 import { Text } from "@/components/typography";
-import { ADJUSTMENT_KIND_KEYS, KIND_KEYS, MONEY_PARAMS, SEVERITY_KEYS, needsAcknowledge, type Finding, type Severity } from "./review";
+import { describeFinding, SEVERITY_KEYS, needsAcknowledge, type Finding, type Severity } from "./review";
 
 export interface ReviewFindingsProps {
   items: readonly Finding[] | undefined;
@@ -43,15 +43,6 @@ export function ReviewFindings({ items, loading, formatMoney, acknowledged, onAc
     );
   }
 
-  const describe = (item: Finding) => {
-    const key: AppMessageKey | undefined = KIND_KEYS[item.kind as keyof typeof KIND_KEYS];
-    if (!key) return item.kind;
-    const params = Object.fromEntries(Object.entries(item.params).map(([name, value]) => [name, MONEY_PARAMS.has(name) && typeof value === "number" ? formatMoney(value) : value]));
-    const adjustmentKind = ADJUSTMENT_KIND_KEYS[String(item.params.adjustmentKind) as keyof typeof ADJUSTMENT_KIND_KEYS];
-    const change = typeof item.params.change === "number" ? `${item.params.change > 0 ? "+" : ""}${item.params.change}` : undefined;
-    return t(key, { ...params, ...(adjustmentKind ? { adjustmentKind: t(adjustmentKind) } : {}), ...(change ? { change } : {}) });
-  };
-
   const visible = items.slice(0, MAX_VISIBLE);
   return (
     <section aria-label={t("review.title")} className="space-y-3" data-testid="review-findings">
@@ -63,7 +54,7 @@ export function ReviewFindings({ items, loading, formatMoney, acknowledged, onAc
               {t(SEVERITY_KEYS[item.severity])}
             </Badge>
             <div className="min-w-0 flex-1 text-sm">
-              <p className="text-text-primary">{describe(item)}</p>
+              <p className="text-text-primary">{describeFinding(t, formatMoney, item)}</p>
               {item.appointmentId && item.date && (
                 <Link to={`/calendario?fecha=${item.date}&cita=${item.appointmentId}`} className="text-xs font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
                   {t("review.openAppointment")}

@@ -575,7 +575,7 @@ export const BLOCKS_SCENES = defineScenes({
       async: { hug: true, note: "La alerta se cierra al tocar. Lo que tarda se ve en el botón que la abrió.", render: () => <ConfirmThenWork /> },
       typed: { full: true, note: "Una hoja con el campo. El botón se enciende al escribir el nombre exacto.", render: () => <TypeToConfirm /> },
       "three-buttons": { hug: true, label: "Tres salidas", note: "Con más de dos salidas, la hoja de acciones en vez de la alerta.", render: () => <ThreeWaysOut /> },
-      default: { hug: true, label: "Confirmar algo normal", note: "Abre la alerta del sistema. En esta vista previa sale la del navegador.", render: () => <ConfirmReminder /> },
+      default: { hug: true, label: "Confirmar algo normal", note: "Abre la alerta del sistema, en el centro.", render: () => <ConfirmReminder /> },
       destructive: { hug: true, label: "Lo que no se deshace", note: "El teléfono vibra al abrirla y el botón sale en rojo.", render: () => <ConfirmCancel /> },
     },
     estados: {

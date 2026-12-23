@@ -28,7 +28,7 @@ import { NativePiece } from "../mobile/NativePiece";
 import { NativePlayground } from "../mobile/NativePlayground";
 import { nativeDemoId } from "../mobile/nativePreview";
 import { nativeLead } from "../mobile/nativeScenes";
-import { nativeExamples, nativeRecipes, nativeSections } from "../mobile/nativeSections";
+import { nativeExamples, nativeRecipes, nativeSections, nativeInActionSection } from "../mobile/nativeSections";
 import { codeExamples, pendingExamples } from "./entryCases";
 import { needsFullWidth } from "../mobile/wideCompare";
 
@@ -176,8 +176,12 @@ function useEntryGroups(entry: DocEntry): DosGroup[] {
   const demo = info && nativeDemoId(entry.id);
   // Tipos, Anatomía, Tamaños, Casos y Estados: las muestras de la app, en las mismas tarjetas.
   const real: Readonly<Record<string, React.ReactNode>> = view === "movil" && demo ? { pruebalo: <NativePlayground id={demo} name={entry.name} />, ...nativeSections(demo) } : {};
+  // «En acción» también es la de la app; si la app no tiene con qué enseñarla, no se pone la de la web.
+  const inAction = view === "movil" && demo ? nativeInActionSection(entry, demo) : undefined;
   const looked = view === "movil" && info
-    ? uso.map((section) =>
+    ? uso.filter((section) => section.id !== "en-accion" || !demo || inAction).map((section) =>
+        section.id === "en-accion" && inAction
+          ? { ...section, ...inAction } :
         real[section.id]
           ? { ...section, title: section.id === "pruebalo" ? "Pruébalo" : section.title, lead: (demo && nativeLead(demo, section.id)) ?? section.lead, content: real[section.id] }
           : { ...section, content: <div className={MOBILE_LOOK_CLASS}>{section.content}</div> }

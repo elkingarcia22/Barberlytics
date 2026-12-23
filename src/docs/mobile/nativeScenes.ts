@@ -60,6 +60,18 @@ export function nativeSceneItems(piece: string, section: NativeSceneSection, web
   return items.length ? items : undefined;
 }
 
+/** De dónde sale «En acción», en orden: un ejemplo entero, un caso y, si no hay, un tipo. */
+const IN_ACTION_SECTIONS: readonly NativeSampleSection[] = ["ejemplos", "casos", "tipos"];
+
+/** La muestra de la app que mejor se ve en uso. */
+export function nativeInAction(piece: string): { scene: string; hug: boolean } | undefined {
+  for (const section of IN_ACTION_SECTIONS) {
+    const found = NATIVE_SCENES[piece]?.[section]?.find((scene) => !scene.skip);
+    if (found) return { scene: `${section}.${found.id}`, hug: found.hug === true };
+  }
+  return undefined;
+}
+
 /** La anatomía de la app. Es una sola escena, `anatomia.pieza`, con sus partes en orden. */
 export function nativeAnatomy(piece: string): (NativeSceneInfo & { parts: readonly NativeScenePart[] }) | undefined {
   const scene = NATIVE_SCENES[piece]?.anatomia?.find((item) => !item.skip);

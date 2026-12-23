@@ -60,8 +60,8 @@ export function NativeFrame({ native, src, title, piece, width, height, classNam
           "native-frame relative block border-0 bg-transparent transition-opacity duration-300 motion-reduce:transition-none",
           ownWidth === undefined && "w-full",
           isShown ? "opacity-100" : "opacity-0",
-          (isScreen || isPhone) && "rounded-2xl bg-background",
-          isPhone && "shadow-2xl ring-1 ring-border"
+          (isScreen || isPhone) && "rounded-[28px] bg-background",
+          isPhone && "shadow-2xl ring-1 ring-border-strong"
         )}
       />
     </div>

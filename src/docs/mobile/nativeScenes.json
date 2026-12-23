@@ -2352,7 +2352,7 @@
     "id": "default",
     "hug": true,
     "label": "Confirmar algo normal",
-    "note": "Abre la alerta del sistema. En esta vista previa sale la del navegador.",
+    "note": "Abre la alerta del sistema, en el centro.",
     "code": "function ConfirmReminder() {\n  const ask = async () => {\n    if (await confirm({ title: \"¿Enviar el recordatorio?\", message: \"Le llega a Andrés por SMS.\", confirmLabel: \"Enviar\" })) toast.success(\"Recordatorio enviado\");\n  };\n  return <Button variant=\"outline\" onPress={ask}>Enviar recordatorio</Button>;\n}"
    },
    {
@@ -8817,7 +8817,7 @@
    {
     "id": "confirm",
     "hug": true,
-    "note": "Abre la alerta del sistema, con el verbo en rojo. Aquí sale la del navegador.",
+    "note": "Abre la alerta del sistema, en el centro y con el verbo en rojo.",
     "code": "function ConfirmDelete() {\n  const ask = async () => {\n    const isSure = await confirm({\n      title: \"¿Eliminar el servicio?\",\n      message: \"Las citas que ya lo tienen no cambian.\",\n      confirmLabel: \"Eliminar\",\n      destructive: true,\n    });\n    if (isSure) toast.success(\"Servicio eliminado\");\n  };\n  return <Button variant=\"destructive\" onPress={ask}>Eliminar servicio</Button>;\n}"
    },
    {
@@ -8837,7 +8837,7 @@
   "ejemplos": [
    {
     "id": "basic",
-    "note": "El menú se cierra al elegir y llama a `onSelect` con el id. Una opción con `disabled` no sale: Corte clásico tiene citas y no se puede borrar.",
+    "note": "El menú se cierra al elegir y llama a `onSelect` con el id. Una opción con `disabled` se ve atenuada: Corte clásico tiene citas y no se puede borrar.",
     "code": "function ServiceActions() {\n  const [services, setServices] = React.useState([\n    { id: \"1\", name: \"Corte clásico\", detail: \"30 min · $ 30.000\", booked: true },\n    { id: \"2\", name: \"Arreglo de barba\", detail: \"20 min · $ 20.000\", booked: false },\n  ]);\n  const run = async (action: string, service: (typeof services)[number]) => {\n    if (action === \"duplicate\") setServices([...services, { ...service, id: String(Date.now()), name: `${service.name} (copia)`, booked: false }]);\n    if (action === \"share\") await share({ message: `${service.name}, ${service.detail}` });\n    if (action === \"delete\" && (await confirm({ title: `¿Borrar ${service.name}?`, message: \"Sale del catálogo y no se puede recuperar.\", confirmLabel: \"Borrar\", destructive: true }))) {\n      setServices(services.filter((other) => other.id !== service.id));\n    }\n  };\n  return (\n    <ListSection title=\"Servicios\">\n      {services.map((service) => (\n        <ListItem\n          key={service.id}\n          title={service.name}\n          description={service.detail}\n          actions={\n            <Menu\n              title={service.name}\n              accessibilityLabel={`Más acciones de ${service.name}`}\n              items={[\n                { id: \"duplicate\", label: \"Duplicar\" },\n                { id: \"share\", label: \"Compartir\" },\n                { id: \"delete\", label: \"Borrar\", destructive: true, disabled: service.booked },\n              ]}\n              onSelect={(action) => void run(action, service)}\n            />\n          }\n        />\n      ))}\n    </ListSection>\n  );\n}"
    },
    {
@@ -8876,8 +8876,8 @@
       "at": "Reagendar ^1"
      },
      {
-      "mark": "Con children, los puntos suspensivos: abre una segunda hoja con sus opciones.",
-      "at": "Avisar… ^1"
+      "mark": "Con children, la flecha: abre una segunda hoja con sus opciones.",
+      "at": "Avisar ^1"
      },
      {
       "mark": "destructive: en rojo y la última.",
@@ -8894,16 +8894,16 @@
    {
     "id": "actions",
     "note": "Las opciones suben en una hoja. Un submenú abre otra; la destructiva va al final.",
-    "code": "<OpenMenu\n  title=\"Cita de Andrés\"\n  items={[\n    { id: \"reschedule\", label: \"Reagendar\" },\n    { id: \"notify\", label: \"Avisar\", children: [{ id: \"sms\", label: \"Por SMS\" }] },\n    { id: \"cancel\", label: \"Cancelar la cita\", destructive: true },\n  ]}\n/>"
+    "code": "<Menu\n  title=\"Cita de Andrés\"\n  items={[\n    { id: \"reschedule\", label: \"Reagendar\" },\n    { id: \"notify\", label: \"Avisar\", children: [{ id: \"sms\", label: \"Por SMS\" }] },\n    { id: \"cancel\", label: \"Cancelar la cita\", destructive: true },\n  ]}\n  onSelect={onSelect}\n/>"
    },
    {
     "id": "checkbox",
     "note": "Varias a la vez: qué datos ver. Las que están puestas llevan la marca.",
-    "code": "<OpenMenu\n  title=\"Mostrar en la lista\"\n  items={[\n    { id: \"phone\", label: \"Celular\", checked: true },\n    { id: \"visit\", label: \"Última visita\", checked: true },\n    { id: \"barber\", label: \"Barbero\" },\n  ]}\n/>"
+    "code": "<Menu\n  title=\"Mostrar en la lista\"\n  items={[\n    { id: \"phone\", label: \"Celular\", checked: true },\n    { id: \"visit\", label: \"Última visita\", checked: true },\n    { id: \"barber\", label: \"Barbero\" },\n  ]}\n  onSelect={onSelect}\n/>"
    },
    {
     "id": "radio",
-    "code": "<OpenMenu\n  title=\"Ordenar por\"\n  items={[\n    { id: \"recent\", label: \"Más recientes\", checked: true },\n    { id: \"name\", label: \"Nombre\" },\n    { id: \"visits\", label: \"Más visitas\" },\n  ]}\n/>"
+    "code": "<Menu\n  title=\"Ordenar por\"\n  items={[\n    { id: \"recent\", label: \"Más recientes\", checked: true },\n    { id: \"name\", label: \"Nombre\" },\n    { id: \"visits\", label: \"Más visitas\" },\n  ]}\n  onSelect={onSelect}\n/>"
    }
   ],
   "casos": [
@@ -8928,7 +8928,7 @@
   "estados": [
    {
     "id": "menu-rest",
-    "code": "<OpenMenu title=\"Cita de Andrés\" items={[{ id: \"reschedule\", label: \"Reagendar\" }, { id: \"charge\", label: \"Cobrar\" }, { id: \"note\", label: \"Agregar nota\" }]} />"
+    "code": "<Menu title=\"Cita de Andrés\" items={[{ id: \"reschedule\", label: \"Reagendar\" }, { id: \"charge\", label: \"Cobrar\" }, { id: \"note\", label: \"Agregar nota\" }]} onSelect={onSelect} />"
    },
    {
     "id": "menu-focus",
@@ -8936,8 +8936,8 @@
    },
    {
     "id": "menu-disabled",
-    "note": "Reagendar no sale en una cita ya cobrada: la hoja solo trae lo que se puede hacer.",
-    "code": "<OpenMenu title=\"Cita cobrada\" items={[{ id: \"reschedule\", label: \"Reagendar\", disabled: true }, { id: \"receipt\", label: \"Enviar recibo\" }, { id: \"note\", label: \"Agregar nota\" }]} />"
+    "note": "Una cita ya cobrada no se reagenda: la opción se ve atenuada y no responde.",
+    "code": "<Menu title=\"Cita cobrada\" items={[{ id: \"reschedule\", label: \"Reagendar\", disabled: true }, { id: \"receipt\", label: \"Enviar recibo\" }, { id: \"note\", label: \"Agregar nota\" }]} onSelect={onSelect} />"
    }
   ]
  },
@@ -12837,8 +12837,8 @@
       "at": "Daniela Osorio ^2"
      },
      {
-      "mark": "La elegida: lleva el visto junto al nombre.",
-      "at": "Mateo Ruiz ✓ ^1"
+      "mark": "La elegida: lleva el visto a la derecha.",
+      "at": "Mateo Ruiz ^1"
      }
     ]
    }
@@ -12886,7 +12886,7 @@
    {
     "id": "popper",
     "label": "Con una opción que no aplica",
-    "note": "En la hoja, la opción deshabilitada no sale. La ayuda dice por qué.",
+    "note": "En la hoja, la opción deshabilitada se ve atenuada. La ayuda dice por qué.",
     "code": "function TemplateSelect() {\n  const [template, setTemplate] = React.useState<string | null>(null);\n  return (\n    <Field label=\"Mensaje\" description=\"El de cumpleaños pide la fecha del cliente.\">\n      <Select\n        placeholder=\"Elige un mensaje\"\n        options={[{ value: \"reminder\", label: \"Recordatorio\" }, { value: \"comeback\", label: \"Te extrañamos\" }, { value: \"birthday\", label: \"Cumpleaños\", disabled: true }]}\n        value={template}\n        onValueChange={setTemplate}\n      />\n    </Field>\n  );\n}"
    }
   ],
@@ -13370,11 +13370,11 @@
    {
     "id": "actions",
     "note": "Lo que se hace con ese hueco. Sale al mantenerlo pulsado.",
-    "code": "<OpenMenu\n  title=\"Hoy, 11:30\"\n  items={[\n    { id: \"new\", label: \"Nueva cita aquí\" },\n    { id: \"block\", label: \"Bloquear la hora\" },\n    { id: \"paste\", label: \"Mover una cita aquí\" },\n  ]}\n/>"
+    "code": "<ContextMenu\n  title=\"Hoy, 11:30\"\n  items={[\n    { id: \"new\", label: \"Nueva cita aquí\" },\n    { id: \"block\", label: \"Bloquear la hora\" },\n    { id: \"paste\", label: \"Mover una cita aquí\" },\n  ]}\n  onSelect={onSelect}\n>\n  <ListItem title=\"Andrés Gómez\" onPress={openAppointment} />\n</ContextMenu>"
    },
    {
     "id": "checkbox",
-    "code": "<OpenMenu\n  title=\"Hoy, 11:30\"\n  items={[\n    { id: \"new\", label: \"Nueva cita aquí\" },\n    { id: \"online\", label: \"Se puede reservar en línea\", checked: true },\n  ]}\n/>"
+    "code": "<ContextMenu\n  title=\"Hoy, 11:30\"\n  items={[\n    { id: \"new\", label: \"Nueva cita aquí\" },\n    { id: \"online\", label: \"Se puede reservar en línea\", checked: true },\n  ]}\n  onSelect={onSelect}\n>\n  <ListItem title=\"Andrés Gómez\" onPress={openAppointment} />\n</ContextMenu>"
    }
   ],
   "casos": [
@@ -13393,7 +13393,7 @@
    {
     "id": "inset-and-disabled",
     "label": "Con una acción que no aplica",
-    "note": "Reagendar no sale en la hoja de una cita ya cobrada.",
+    "note": "En una cita ya cobrada, Reagendar se ve atenuada y no responde.",
     "code": "function PaidAppointmentPress() {\n  return (\n    <ListSection footer=\"Mantén pulsada la cita.\">\n      <ContextMenu\n        title=\"Cita cobrada\"\n        items={[{ id: \"receipt\", label: \"Enviar recibo\" }, { id: \"reschedule\", label: \"Reagendar\", disabled: true }]}\n        onSelect={() => toast.success(\"Recibo enviado\")}\n      >\n        <ListItem title=\"Hernán Moreno\" description=\"Corte · cobrada\" onPress={() => toast(\"Abre la cita\")} />\n      </ContextMenu>\n    </ListSection>\n  );\n}"
    }
   ]

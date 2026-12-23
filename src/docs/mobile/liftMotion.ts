@@ -19,10 +19,10 @@ function overPiece(node: HTMLElement, holder: HTMLElement): Keyframe {
   const to = node.getBoundingClientRect();
   const right = Math.max(0, to.width - from.width);
   const bottom = Math.max(0, to.height - from.height);
-  return { transform: `translate(${from.left - to.left}px, ${from.top - to.top}px)`, clipPath: `inset(0 ${right}px ${bottom}px 0 round 16px)`, backgroundColor: "transparent" };
+  return { transform: `translate(${from.left - to.left}px, ${from.top - to.top}px)`, clipPath: `inset(0 ${right}px ${bottom}px 0 round 28px)`, backgroundColor: "transparent" };
 }
 
-const PHONE: Keyframe = { transform: "none", clipPath: "inset(0 0 0 0 round 16px)" };
+const PHONE: Keyframe = { transform: "none", clipPath: "inset(0 0 0 0 round 28px)" };
 const BELOW: Keyframe = { opacity: 0, transform: "translateY(40px) scale(0.97)" };
 const PLACED: Keyframe = { opacity: 1, transform: "none" };
 

@@ -292,7 +292,7 @@ export const SPECS_LOTE19: PieceSpecs = {
       },
       estados: {
         web: "Abierto, ítem activo, destructivo y desactivado.",
-        app: "Abierta, con título, mensaje y destructiva. La opción apagada hoy se quita en vez de atenuarse.",
+        app: "Abierta, con título, mensaje, elegida y destructiva. La opción apagada se ve atenuada y no responde.",
       },
       disposicion: {
         web: "Anclado al botón que lo abre, por encima o por debajo.",

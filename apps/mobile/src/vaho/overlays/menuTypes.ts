@@ -28,13 +28,6 @@ export interface MenuProps {
 }
 
 export const DEFAULT_MENU_LABEL = "Más acciones";
-/** La marca de lo elegido donde el sistema no la dibuja (la hoja de acciones). */
-export const CHECK_MARK = "✓";
-
-export function itemLabel(item: MenuItem): string {
-  return item.checked ? `${item.label}  ${CHECK_MARK}` : item.label;
-}
-
 /**
  * ContextMenu: mantener pulsado algo para actuar sin abrirlo (`context-menu`, `row-context-menu`).
  * Es un atajo: cada acción debe estar también a la vista (el «⋯», la ficha), como pide la HIG.

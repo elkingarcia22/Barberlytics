@@ -9,6 +9,9 @@ import { LAYOUT_SCENES } from "./layout";
 import { RECIPE_SCENES } from "./recipes";
 import { SELECTION_SCENES } from "./selection";
 import { SHEETS_SCENES } from "./sheets";
+import { CROPPER_SCENES } from "./cropper";
+import { TAB_BAR_SCENES } from "./tabBar";
+import { TREE_SCENES } from "./tree";
 import { BLOCKS_EXAMPLES } from "./blocks.examples";
 import { DATA_EXAMPLES } from "./data.examples";
 import { LAYOUT_EXAMPLES } from "./layout.examples";
@@ -45,6 +48,7 @@ export const SCENES = merge([
   SELECTION_PARTS,
   DATA_SCENES,
   DATA_PARTS,
+  TREE_SCENES,
   BLOCKS_SCENES,
   BLOCKS_PARTS,
   LAYOUT_SCENES,
@@ -63,6 +67,8 @@ export const SCENES = merge([
   BLOCKS_EXAMPLES,
   RECIPE_SCENES,
   SHEETS_SCENES,
+  TAB_BAR_SCENES,
+  CROPPER_SCENES,
 ]);
 
 /** «tipos.cifra» de una pieza; `undefined` si no hay o en la app no existe. */

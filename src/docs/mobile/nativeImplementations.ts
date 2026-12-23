@@ -673,7 +673,7 @@ export const NATIVE_IMPLEMENTATIONS: Readonly<Record<string, NativeImplementatio
     sourcePath: "apps/mobile/src/vaho/charts/SparklineChart.tsx",
     status: "beta",
     demo: true,
-    notes: 'Un trazo en SVG. No se toca y va oculta al lector: la cifra de al lado ya lo dice. Con `width` va junto a la cifra.',
+    notes: 'Un trazo en SVG. Tocarla o arrastrar da el dato de cada punto, y el lector los recorre uno a uno. Con `width` va junto a la cifra.',
   },
   "chart-shell": {
     importPath: 'import { ChartShell } from "~/vaho/charts"',
@@ -835,6 +835,13 @@ export const NATIVE_IMPLEMENTATIONS: Readonly<Record<string, NativeImplementatio
     status: "beta",
     demo: true,
     notes: 'La silueta es un solo trazo en SVG. El lector salta el talón: el cuerpo dice lo mismo.',
+  },
+  tree: {
+    importPath: 'import { Tree } from "~/vaho/data-display"',
+    sourcePath: "apps/mobile/src/vaho/data-display/Tree.tsx",
+    status: "beta",
+    demo: true,
+    notes: "Tocar una rama la abre en su sitio, a cualquier nivel. `icon` es un nombre del registro. Con `multiple`, la casilla de la rama es un toque aparte.",
   },
   timeline: {
     importPath: 'import { Timeline, TimelineItem } from "~/vaho/data-display"',
@@ -1159,11 +1166,11 @@ export const NATIVE_IMPLEMENTATIONS: Readonly<Record<string, NativeImplementatio
     notes: "Un botón que abre el selector del sistema, sin zona de arrastre. Reduce las fotos pesadas.",
   },
   "image-cropper": {
-    importPath: 'import { FileUpload, pickImages } from "~/vaho/upload"',
-    sourcePath: "apps/mobile/src/vaho/upload/pickFiles.ts",
+    importPath: 'import { cropImage, ImageCropper } from "~/vaho/upload"',
+    sourcePath: "apps/mobile/src/vaho/upload/ImageCropper.tsx",
     status: "beta",
     demo: true,
-    notes: "El recorte del sistema, con `crop`. En iOS siempre es cuadrado.",
+    notes: "El recorte dentro de la pantalla, con el dedo y en cualquier proporción. Para una foto suelta, `crop` en FileUpload abre el del sistema, que en iOS siempre es cuadrado.",
   },
   "upload-progress": {
     importPath: 'import { UploadProgress } from "~/vaho/upload"',

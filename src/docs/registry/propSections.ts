@@ -35,7 +35,7 @@ export const PROP_SECTIONS: Readonly<Record<string, PropSections>> = {
     Comparación: ["delta", "deltaLabel", "deltaTone"],
     Gráfica: ["chart", "chartPlacement"],
     "Abrir el detalle": ["onOpen", "openLabel"],
-    "Estados y otras": ["loading", "className", "data-testid"],
+    "Estados y otras": ["loading", "half", "className", "data-testid"],
   },
   "data-list-block": {
     "Las filas": ["tableId", "rows", "columns", "cells", "getRowId", "getRowLabel", "noun", "gender"],
@@ -127,7 +127,7 @@ export const PROP_SECTIONS: Readonly<Record<string, PropSections>> = {
   "upload-zone": {
     Archivos: ["value", "onChange", "multiple"],
     "Qué se admite": ["accept", "maxFiles", "maxSizeMB", "validate"],
-    Textos: ["label", "description", "idleText", "activeText", "error"],
+    Textos: ["label", "description", "idleText", "tapText", "activeText", "error"],
     Aspecto: ["isAI", "disabled", "className"],
   },
 };

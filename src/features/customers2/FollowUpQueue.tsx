@@ -9,6 +9,8 @@ import { Phone } from "@/icons/glyphs/Phone";
 import { Send } from "@/icons/glyphs/Send";
 import { Trash2 } from "@/icons/glyphs/Trash2";
 import { useAppT } from "@/app/i18n";
+import { useCompactViewport } from "@/lib/viewport";
+import { rowOpen } from "./rowOpen";
 import { useLocale } from "@/i18n";
 import { sharedBy, type RailActionSpec } from "@/components/action-rail";
 import { useFollowUpRulesAction } from "./useFollowUpRulesAction";
@@ -69,6 +71,7 @@ export function FollowUpQueue({ data, nameOf, onOpen, onWrite, blocked, viewProp
   const clear = () => setSelected(new Set());
   const actions = useFollowUpActions(clear);
   const discard = useDiscardConfirm(actions);
+  const compact = useCompactViewport();
   const showMoney = perms.showMoney && perms.scope === "all";
 
   /* Filtros y orden viven en la URL: se comparten, sobreviven a recargar y la franja de motivos usa el mismo. */
@@ -179,7 +182,7 @@ export function FollowUpQueue({ data, nameOf, onOpen, onWrite, blocked, viewProp
         fitMinWidth={QUEUE_FIT_MIN_WIDTH}
         title={viewProps.tableTitle ?? t("book.fu.tableTitle")}
         {...viewProps}
-        description={summary}
+        description={compact ? undefined : summary}
         noun={t("customers.noun")}
         gender="m"
         rows={rows}
@@ -216,11 +219,7 @@ export function FollowUpQueue({ data, nameOf, onOpen, onWrite, blocked, viewProp
                 <CustomerAvatar name={item.name} avatarUrl={item.avatarUrl} />
               </span>
             }
-            title={
-              <button type="button" onClick={() => onOpen(item.clientId)} className="truncate text-left hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
-                {item.name}
-              </button>
-            }
+            {...rowOpen({ compact, selecting: Boolean(state.checkbox), name: item.name, open: () => onOpen(item.clientId) })}
             description={taskWhy(item) ?? describe(item)}
             badge={item.task === "write" ? <StatusBadge vocabulary={REASON_VARIANT} status={item.reason} label={t(REASON_KEYS[item.reason])} /> : <StatusBadge vocabulary={TASK_VARIANT} status={item.task} label={t(TASK_KEYS[item.task])} />}
             actions={state.menu}

@@ -5,6 +5,7 @@ import { IconFallback, iconRegistry } from "@/icons/iconRegistry";
 import type { IconName, IconSize, IconTone } from "@/icons/iconTypes";
 import { ICON_STROKE_WIDTH } from "@/icons/stroke";
 
+import { ClipperOrb } from "../ai/ClipperOrb";
 import { useVahoTheme, type ColorName } from "../theme";
 
 /** Las mismas tallas que en la web (ThemaIcon de `src/icons`). */
@@ -33,11 +34,6 @@ export interface ThemaIconProps {
   label?: string;
 }
 
-/**
- * El icono del sistema en la app: el mismo registro concepto → Hugeicons que la web, pintado con
- * react-native-svg. `sparkles` (la IA) será el orbe de Clipper cuando llegue la ola H; mientras, su
- * glifo del registro.
- */
 /** Con nombre, se lee; sin él, el lector lo salta. En web, el SVG solo entiende `aria-*`. */
 function a11yProps(label: string | undefined) {
   if (Platform.OS === "web") return label ? { role: "img" as const, "aria-label": label } : { "aria-hidden": true };
@@ -46,8 +42,13 @@ function a11yProps(label: string | undefined) {
     : { accessible: false, accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants" as const };
 }
 
+/**
+ * El icono del sistema en la app: el mismo registro concepto → Hugeicons que la web, pintado con
+ * react-native-svg. `sparkles` es «la IA»: como en la web, lo dibuja el orbe de Clipper.
+ */
 export function ThemaIcon({ name, size = "md", tone = "default", color, filled = false, label }: ThemaIconProps) {
   const { theme } = useVahoTheme();
+  if (name === "sparkles") return <ClipperOrb bare size={ICON_PX[size]} />;
   const icon = iconRegistry[name] ?? IconFallback;
   const ink = color ?? theme.colors[TONE_COLOR[tone]];
   return (

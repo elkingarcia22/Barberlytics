@@ -336,7 +336,7 @@ export const chatQuestionCardVisual: DocVisual = {
     { id: "sensitive", title: "Nada sensible dentro", detail: "Datos de pago o códigos van en una hoja aparte.", code: "<Sheet>…</Sheet>" },
     { id: "short", title: "Opciones cortas", detail: "El texto es la respuesta: «Mateo», no «Quiero con Mateo».", code: 'options={["Mateo", "Daniela"]}' },
   ],
-  history: [MOLD_HISTORY, { date: "8 oct 2026", title: "Cantidad por opción", body: "quantity con − cantidad + para los productos de la reserva." }, { date: "29 sep 2026", title: "Nace ChatQuestionCard", body: "Preguntas con opciones numeradas dentro del chat." }],
+  history: [MOLD_HISTORY, { date: "23 dic 2026", title: "Sin atajos donde no hay teclado", body: "Los números 1, 2, 3 de cada opción no salen con el dedo." }, { date: "8 oct 2026", title: "Cantidad por opción", body: "quantity con − cantidad + para los productos de la reserva." }, { date: "29 sep 2026", title: "Nace ChatQuestionCard", body: "Preguntas con opciones numeradas dentro del chat." }],
 };
 
 /* ── ChatActionCard ────────────────────────────────────────────────────────────────────── */
@@ -729,5 +729,5 @@ export const chatVoiceModeVisual: DocVisual = {
     { id: "visible", title: "El estado también se lee", detail: "«Escuchando», «En pausa»: no solo el punto y las ondas.", code: "chat.voiceActive" },
     { id: "motion", title: "Quieto con «reducir movimiento»", detail: "Las ondas y el punto se calman con la preferencia activa.", code: "prefers-reduced-motion" },
   ],
-  history: [MOLD_HISTORY, { date: "17 oct 2026", title: "La voz de Clipper", body: "appearance=\"page\" sobre la rejilla de puntos, como la reserva." }, { date: "29 sep 2026", title: "Nace ChatVoiceMode", body: "Modo voz a pantalla completa con reconocimiento del navegador." }],
+  history: [{ date: "23 dic 2026", title: "La misma onda en la app", body: "En el teléfono la voz se mueve igual que en la web. Antes salía un orbe." }, MOLD_HISTORY, { date: "17 oct 2026", title: "La voz de Clipper", body: "appearance=\"page\" sobre la rejilla de puntos, como la reserva." }, { date: "29 sep 2026", title: "Nace ChatVoiceMode", body: "Modo voz a pantalla completa con reconocimiento del navegador." }],
 };

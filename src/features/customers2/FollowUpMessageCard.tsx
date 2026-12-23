@@ -123,7 +123,7 @@ export function FollowUpMessageSection({ rules, reason, onMessage }: { rules: Fo
       <Button type="button" variant="outline" size="sm" className="self-start" onClick={() => setOpen(true)} data-testid="follow-up-message-open">
         <Eye /> {t("book.fu.rulesModal.message.open")}
       </Button>
-      <DrawerShell open={open} onOpenChange={setOpen} title={t("book.fu.rulesModal.message.title")} description={t("book.fu.rulesPage.previewHint")}>
+      <DrawerShell compactAs="page" open={open} onOpenChange={setOpen} title={t("book.fu.rulesModal.message.title")} description={t("book.fu.rulesPage.previewHint")}>
         <FollowUpMessageCard rules={rules} reason={reason} onMessage={onMessage} />
       </DrawerShell>
     </>

@@ -18,7 +18,8 @@ import { useCompactViewport } from "@/lib/viewport";
 import type { FieldErrors } from "./SettingsFormParts";
 import { useSettingsList, useSettingsListMutations } from "./settingsQueries";
 import type { SettingsListId } from "./settingsTypes";
-import { FormDrawer } from "@/components/blocks";
+import { FormDrawer, PageActions } from "@/components/blocks";
+import { SettingsReadOnlyContext } from "./settingsReadOnly";
 
 /**
  * Un ajuste que es una lista —sucursales, cierres, impuestos, datáfonos—:
@@ -108,6 +109,7 @@ export function SettingsList<T extends { id: string }, D extends object>(props: 
 
 function ListBody<T extends { id: string }, D extends object>({ list, schema, icon, messages, labelOf, renderRow, emptyDraft, toDraft, validate, toBody, renderForm, drawerSize = "md", items }: SettingsListProps<T, D> & { items: readonly T[] }) {
   const compact = useCompactViewport();
+  const readOnly = React.useContext(SettingsReadOnlyContext);
   const t = useAppT();
   const { save, remove } = useSettingsListMutations(list, schema);
   /* `null` = cerrado; `"new"` = alta; una fila = edición. */
@@ -161,13 +163,16 @@ function ListBody<T extends { id: string }, D extends object>({ list, schema, ic
 
   return (
     <>
+      {compact && !readOnly && items.length > 0 && (
+        <PageActions isBlocked={editing !== null || removing !== null} actions={[{ id: `${list}-add`, label: messages.add, icon: <Plus />, primary: true, onSelect: () => open("new") }]} />
+      )}
       {items.length === 0 ? (
         <EmptyState icon={icon} title={messages.emptyTitle} description={messages.emptyHint} action={addButton} />
       ) : (
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Text variant="muted">{messages.count(items.length)}</Text>
-            {addButton}
+            {!compact && addButton}
           </div>
           <ListItemGroup plain data-testid={`${list}-list`}>
             {items.map((item) => {
@@ -178,7 +183,7 @@ function ListBody<T extends { id: string }, D extends object>({ list, schema, ic
                   key={item.id}
                   leading={row.leading}
                   title={label}
-                  description={row.description}
+                  description={row.description ? <span className="max-lg:whitespace-normal">{row.description}</span> : undefined}
                   // Con dos botones al lado, en un teléfono la cifra le quita sitio al nombre: baja con el estado.
                   meta={compact ? undefined : row.meta}
                   badge={
@@ -191,7 +196,14 @@ function ListBody<T extends { id: string }, D extends object>({ list, schema, ic
                       row.badge
                     )
                   }
+                  // En el teléfono se edita tocando la fila: dos botones por renglón le quitaban sitio al nombre.
+                  onClick={compact ? () => open(item) : undefined}
                   actions={
+                    compact ? (
+                      <Button variant="destructive" size="icon" aria-label={messages.removeAria(label)} onClick={() => setRemoving(item)}>
+                        <Trash2 />
+                      </Button>
+                    ) : (
                     <>
                       <Button variant="ghost" size="icon-sm" aria-label={messages.editAria(label)} onClick={() => open(item)}>
                         <Pencil />
@@ -200,6 +212,7 @@ function ListBody<T extends { id: string }, D extends object>({ list, schema, ic
                         <Trash2 />
                       </Button>
                     </>
+                    )
                   }
                 />
               );

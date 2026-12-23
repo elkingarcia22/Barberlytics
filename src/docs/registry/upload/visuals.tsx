@@ -117,7 +117,7 @@ export const filePreviewVisual: DocVisual = {
     { id: "error", title: "El error es del archivo", detail: "Si falla un archivo, el error va aquí; si falla la carga entera, arriba.", code: 'error="Pesa más de 10 MB."' },
     { id: "parent", title: "Quitar lo decide el padre", detail: "onRemove solo avisa; filtra tu lista.", code: "onRemove={() => setFiles(files.filter((f) => f !== file))}" },
   ],
-  history: [MOLD_HISTORY, { date: "20 sep 2026", title: "Nace FilePreview", body: "Tarjeta, fila y chip para un archivo con icono por tipo." }],
+  history: [MOLD_HISTORY, { date: "23 dic 2026", title: "La extensión siempre se ve", body: "Un nombre largo se corta por el medio: el final distingue un archivo de otro. Bajo el nombre va la extensión, no la familia." }, { date: "20 sep 2026", title: "Nace FilePreview", body: "Tarjeta, fila y chip para un archivo con icono por tipo." }],
 };
 
 /* ── AttachmentList ────────────────────────────────────────────────────────────────────── */
@@ -310,8 +310,8 @@ function GalleryUpload() {
 const UPLOAD_ZONE_RULES: DocRuleCase[] = [
   {
     title: "Textos en español",
-    bad: { note: "Sin idleText ni activeText, la zona habla en inglés.", render: () => <StaticZone idleText={undefined} activeText={undefined} className="w-[300px]" /> },
-    good: { note: "idleText y activeText traducidos.", render: () => <StaticZone className="w-[300px]" /> },
+    bad: { note: "Sin idleText ni activeText, la zona dice «un archivo» y no qué.", render: () => <StaticZone idleText={undefined} activeText={undefined} className="w-[300px]" /> },
+    good: { note: "idleText y activeText dicen qué se sube.", render: () => <StaticZone className="w-[300px]" /> },
   },
   {
     title: "IA solo si la hay",
@@ -362,12 +362,12 @@ export const uploadZoneVisual: DocVisual = {
   rules: UPLOAD_ZONE_RULES,
   checks: [
     { id: "focus", title: "Se llega con el teclado", detail: "Hoy la zona es un div sin foco: acompáñala de un botón «Elegir archivos» hasta que el componente lo resuelva.", code: '<Button onClick={abrirSelector}>Elegir archivos</Button>' },
-    { id: "spanish", title: "Textos en español", detail: "idleText y activeText vienen en inglés por defecto.", code: 'idleText="Arrastra los archivos aquí…"' },
+    { id: "spanish", title: "Textos con nombre", detail: "Di qué se sube: idleText para el escritorio y tapText para el teléfono.", code: 'idleText="Arrastra los archivos aquí…"' },
     { id: "validate", title: "Reglas de negocio", detail: "validate para duplicados, nombres o cuotas.", code: "validate={(files) => repetido ? \"Ya está\" : null}" },
     { id: "ai", title: "IA solo si la hay", detail: "isAI es para cargas que lee la IA, no decoración.", code: "isAI" },
     { id: "remove-name", title: "Quitar con nombre", detail: "La X de cada archivo dice «Quitar» y su nombre.", code: 'aria-label="Quitar foto.png"' },
   ],
-  history: [MOLD_HISTORY, { date: "20 sep 2026", title: "Nace UploadZone", body: "Arrastrar y soltar con validación, IA opcional y lista de archivos." }],
+  history: [MOLD_HISTORY, { date: "23 dic 2026", title: "«Toca para elegir» en el teléfono", body: "Bajo 1024 px no se arrastra: idleText no sale y manda tapText." }, { date: "20 sep 2026", title: "Nace UploadZone", body: "Arrastrar y soltar con validación, IA opcional y lista de archivos." }],
 };
 
 /* ── UploadProgress ────────────────────────────────────────────────────────────────────── */
@@ -483,7 +483,7 @@ export const uploadProgressVisual: DocVisual = {
     { id: "error", title: "El mensaje real del fallo", detail: "Pasa el mensaje real para saber si intentarlo de nuevo.", code: "error={err.message}" },
     { id: "label", title: "label siempre", detail: "Es también el nombre de la barra para el lector.", code: 'label="Subiendo clientes…"' },
   ],
-  history: [MOLD_HISTORY, { date: "20 sep 2026", title: "Nace UploadProgress", body: "Cinco estados de una carga con barra y porcentaje." }],
+  history: [MOLD_HISTORY, { date: "23 dic 2026", title: "El error se lee entero", body: "El motivo ocupa las líneas que necesite en vez de cortarse." }, { date: "20 sep 2026", title: "Nace UploadProgress", body: "Cinco estados de una carga con barra y porcentaje." }],
 };
 
 /* ── ImportCsvPanel ────────────────────────────────────────────────────────────────────── */
@@ -639,7 +639,7 @@ export const importCsvPanelVisual: DocVisual = {
     { id: "error", title: "El error deja corregir", detail: "Muestra el mensaje del servidor con la fila.", code: 'error="La fila 3 tiene un celular de 9 dígitos."' },
     { id: "zone", title: "La zona hereda lo de UploadZone", detail: "Sin foco por teclado: ofrece también un botón para elegir el archivo.", code: "actions={<Button>Elegir archivo</Button>}" },
   ],
-  history: [MOLD_HISTORY, { date: "20 sep 2026", title: "Nace ImportCsvPanel", body: "Importación CSV con vista previa y progreso, sin parsear por sí mismo." }],
+  history: [MOLD_HISTORY, { date: "23 dic 2026", title: "Más sitio en el teléfono", body: "Relleno de tarjeta y sin icono decorativo en pantalla chica. El error se lee entero." }, { date: "20 sep 2026", title: "Nace ImportCsvPanel", body: "Importación CSV con vista previa y progreso, sin parsear por sí mismo." }],
 };
 
 /* ── ImageCropper ──────────────────────────────────────────────────────────────────────── */

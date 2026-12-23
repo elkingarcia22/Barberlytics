@@ -1,9 +1,9 @@
 import * as React from "react";
-import { describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { PanelSubpage } from "@/components/panel";
-import { ActionFooter, ActionMenu, DashboardGrid, DashboardSection, FilterTiles, FormDrawer, MetricRow, ModuleShell, PickerField, SettingsDrawer, SettingsIndex, TaskPanel } from ".";
+import { ActionFooter, ActionMenu, DashboardGrid, DashboardParts, DashboardSection, FilterTiles, FormDrawer, MetricRow, MetricSummary, ModuleShell, PickerField, SettingsDrawer, SettingsIndex, TaskPanel } from ".";
 
 describe("ModuleShell", () => {
   const TABS = [{ id: "a", label: "Lista" }, { id: "b", label: "Métricas" }];
@@ -35,7 +35,7 @@ describe("ModuleShell", () => {
 describe("MetricRow", () => {
   test("salta las que no tocan y reparte las columnas entre las que quedan", () => {
     const { container, rerender } = render(<MetricRow label="La barbería" items={[{ label: "Vuelven", value: "62 %" }, false, { label: "Con ritmo", value: "48 %" }]} />);
-    expect(screen.getByRole("region", { name: "La barbería" })).toHaveClass("sm:grid-cols-2");
+    expect(screen.getByRole("region", { name: "La barbería" })).toHaveClass("grid-cols-2");
     rerender(<MetricRow label="La barbería" items={[false, null]} />);
     expect(container).toBeEmptyDOMElement();
   });
@@ -261,5 +261,50 @@ describe("ActionFooter", () => {
     await userEvent.click(screen.getByRole("button", { name: "Posponer" }));
     await userEvent.click(await screen.findByRole("menuitem", { name: "Una semana" }));
     expect(onSelect).toHaveBeenCalledOnce();
+  });
+});
+
+describe("Cifras y tableros en pantalla chica", () => {
+  const FIGURES = [{ label: "Vuelven", value: "62 %", caption: "de 40" }, false as const, { label: "Cobrado", value: "US$ 900", caption: "este mes" }];
+  const PARTS = [
+    { id: "a", label: "Opiniones", content: <DashboardSection title="Qué opinan"><p>Estrellas</p></DashboardSection> },
+    false as const,
+    { id: "b", label: "Campañas", content: <DashboardSection title="Las campañas"><p>Mensajes</p></DashboardSection> },
+  ];
+  const originalMatchMedia = window.matchMedia;
+  const compact = () => {
+    window.matchMedia = ((query: string) => ({ matches: true, media: query, addEventListener: () => undefined, removeEventListener: () => undefined, addListener: () => undefined, removeListener: () => undefined, onchange: null, dispatchEvent: () => false })) as unknown as typeof window.matchMedia;
+  };
+  afterEach(() => {
+    window.matchMedia = originalMatchMedia;
+  });
+
+  test("en computador el resumen es la fila de tarjetas y el tablero sale entero", () => {
+    render(<><MetricSummary label="La clientela" items={FIGURES} /><DashboardParts parts={PARTS} /></>);
+    expect(screen.getByText("de 40")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Qué opinan" })).toBeInTheDocument();
+    expect(screen.getByText("Mensajes")).toBeInTheDocument();
+    expect(screen.queryByRole("tab")).not.toBeInTheDocument();
+  });
+
+  test("en el teléfono las cifras van en una línea y tocarla abre las tarjetas en una hoja", async () => {
+    compact();
+    render(<MetricSummary label="La clientela" items={FIGURES} testId="cifras" />);
+    expect(screen.queryByText("de 40")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByTestId("cifras"));
+    expect(await screen.findByRole("dialog", { name: "La clientela" })).toHaveTextContent("de 40");
+  });
+
+  test("en el teléfono se ve una parte a la vez, sin repetir su título, y la quitada no deja hueco", async () => {
+    compact();
+    const { rerender } = render(<DashboardParts parts={PARTS} />);
+    expect(screen.getByText("Estrellas")).toBeInTheDocument();
+    expect(screen.queryByText("Mensajes")).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Qué opinan" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("tab", { name: "Campañas" }));
+    expect(screen.getByRole("region", { name: "Las campañas" })).toHaveTextContent("Mensajes");
+    rerender(<DashboardParts parts={[PARTS[0], false]} />);
+    expect(screen.getByText("Estrellas")).toBeInTheDocument();
+    expect(screen.queryByRole("tab")).not.toBeInTheDocument();
   });
 });

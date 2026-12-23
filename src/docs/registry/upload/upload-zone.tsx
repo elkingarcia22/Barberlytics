@@ -167,7 +167,8 @@ const rejectDuplicates = (incoming: File[]) => {
     { name: "maxFiles", type: "number", description: "Cantidad máxima total, contando los ya seleccionados." },
     { name: "maxSizeMB", type: "number", description: "Tamaño máximo por archivo en megabytes." },
     { name: "validate", type: "(files: File[]) => string | null | undefined", description: "Comprobación síncrona extra. Devuelve un mensaje para rechazar la selección." },
-    { name: "idleText", type: "string", default: '"Drag and drop files here…"', description: "Texto en reposo. Pásalo en español." },
+    { name: "idleText", type: "string", default: '"Arrastra un archivo o haz clic para elegirlo"', description: "Texto en reposo donde se puede arrastrar. Bajo 1024 px no sale." },
+    { name: "tapText", type: "string", default: '"Toca para elegir un archivo"', description: "Lo que dice bajo 1024 px, donde no se arrastra. Pásalo si `idleText` nombra algo concreto: «Toca para elegir la factura»." },
     { name: "activeText", type: "string", default: '"Drop files here..."', description: "Texto mientras se arrastra encima." },
     { name: "label", type: "string", description: "Etiqueta sobre la zona." },
     { name: "description", type: "string", description: "Texto de ayuda; se oculta cuando hay error." },
@@ -177,7 +178,7 @@ const rejectDuplicates = (incoming: File[]) => {
     { name: "className", type: "string", description: "Clases extra para el contenedor." },
   ],
   guidelines: {
-    do: ["Úsala como carga principal de una pantalla, con espacio suficiente para arrastrar.", "Traduce `idleText` y `activeText`: los valores por defecto están en inglés.", "Combina `validate` con reglas de negocio (duplicados, nombres, cuotas)."],
+    do: ["Úsala como carga principal de una pantalla, con espacio suficiente para arrastrar.", "Si pasas `idleText`, pasa también `tapText`: es lo que se lee en el teléfono.", "Combina `validate` con reglas de negocio (duplicados, nombres, cuotas)."],
     dont: ["No la pongas dentro de una fila de formulario estrecha; ahí va FileUpload.", "No uses `isAI` solo por estética: reserva el gradiente para funciones asistidas."],
   },
   visual: uploadZoneVisual,

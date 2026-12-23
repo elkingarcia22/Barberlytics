@@ -192,7 +192,7 @@ export const timelineVisual: DocVisual = {
       good: { note: "De la reserva al pago, como se vivió.", render: () => <Timeline className="w-[250px]"><TimelineItem tone="primary" title="Reservó en línea" time="9:12 a. m." /><TimelineItem tone="positive" title="Llegó a tiempo" time="4:27 p. m." /><TimelineItem tone="positive" title="Pagó $45.000" time="5:20 p. m." /></Timeline> },
     },
   ],
-  history: [BASE_HISTORY, BORN_0922("Timeline", "Lista ordenada sobre una línea vertical, a la izquierda o alterna.")],
+  history: [{ date: "23 dic 2026", title: "A un solo lado en el teléfono", body: 'align="alternate" pasa a la izquierda bajo 1024 px: las fechas se salían de la pantalla.' }, BASE_HISTORY, BORN_0922("Timeline", "Lista ordenada sobre una línea vertical, a la izquierda o alterna.")],
 };
 
 /* ── Tree ──────────────────────────────────────────────────────────────────────────────── */
@@ -301,7 +301,7 @@ export const treeVisual: DocVisual = {
       good: { note: "La etiqueta lo explica: está de vacaciones.", render: () => <Tree className="w-[260px]" size="sm" aria-label="Sedes" nodes={[SEDES[1]]} selectable="multiple" defaultExpandedIds={["norte"]} /> },
     },
   ],
-  history: [BASE_HISTORY, BORN_0922("Tree", "Árbol con selección simple o múltiple, indeterminado y teclado completo.")],
+  history: [{ date: "23 dic 2026", title: "Llega a la app", body: "En el teléfono las ramas se abren como acordeones anidados." }, BASE_HISTORY, BORN_0922("Tree", "Árbol con selección simple o múltiple, indeterminado y teclado completo.")],
 };
 
 /* ── Sortable ──────────────────────────────────────────────────────────────────────────── */

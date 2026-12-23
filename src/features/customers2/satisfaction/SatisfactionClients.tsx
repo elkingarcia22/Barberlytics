@@ -1,5 +1,6 @@
 import type * as React from "react";
 import { useAppT } from "@/app/i18n";
+import { useCompactViewport } from "@/lib/viewport";
 import { useLocale } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { DataListBlock, type DataListView } from "@/components/blocks";
@@ -40,6 +41,7 @@ export interface SatisfactionClientsProps {
  */
 export function SatisfactionClients({ rows, views, view, onViewChange, sort, onSort, filters, onOpen, onClearFilters, nothing, filtered }: SatisfactionClientsProps) {
   const t = useAppT();
+  const compact = useCompactViewport();
   const { formatDate, formatNumber } = useLocale();
   const sortProps = (key: ClientSortKey) => ({ sortActive: sort.key === key, sortDirection: sort.key === key ? sort.dir : undefined, onSort: () => onSort(key), labelStyle: "inherit" as const });
   const stars = (value: number) => formatNumber(value, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -119,7 +121,7 @@ export function SatisfactionClients({ rows, views, view, onViewChange, sort, onS
       <DataListBlock
         tableId="clientes-satisfaccion-por-cliente"
         title={t("book.sat.clients.title")}
-        description={t("book.sat.clients.hint")}
+        description={compact ? undefined : t("book.sat.clients.hint")}
         views={views}
         view={view}
         onViewChange={(id) => onViewChange(id as ClientView)}
@@ -142,8 +144,9 @@ export function SatisfactionClients({ rows, views, view, onViewChange, sort, onS
         renderListItem={(row) => (
           <ListItem
             leading={<CustomerAvatar name={row.clientName} avatarUrl={row.avatarUrl} />}
-            title={name(row)}
-            description={t("book.sat.clients.rowSummary", { count: row.count, value: stars(row.weighted) })}
+            title={compact ? row.clientName : name(row)}
+            onClick={compact ? () => onOpen(row) : undefined}
+            description={t(compact ? "book.sat.clients.rowShort" : "book.sat.clients.rowSummary", { count: row.count, value: stars(row.weighted) })}
             badge={trendBadge(row)}
           />
         )}

@@ -3,6 +3,7 @@ import { UploadCloud } from "@/icons/glyphs/UploadCloud";
 import { X } from "@/icons/glyphs/X";
 import { FileText } from "@/icons/glyphs/FileText";
 import { AlertCircle } from "@/icons/glyphs/AlertCircle";
+import { FileName } from './FileName'
 import { cn } from '@/lib/utils'
 import { useT } from '@/i18n'
 import { useCompactViewport } from '@/lib/viewport/compact'
@@ -29,8 +30,10 @@ export interface UploadZoneProps {
   description?: string
   /** Error message */
   error?: string
-  /** Text shown in idle state */
+  /** Text shown in idle state, donde se puede arrastrar. En pantalla chica no se ve: ahí manda `tapText`. */
   idleText?: string
+  /** Lo que dice en pantalla chica, donde no se arrastra: «Toca para elegir la factura». Sin él, el texto de fábrica. */
+  tapText?: string
   /** Text shown in active drag state */
   activeText?: string
   /** Additional CSS classes */
@@ -61,6 +64,7 @@ export function UploadZone({
   description,
   error,
   idleText,
+  tapText,
   activeText,
   className,
   isAI,
@@ -201,7 +205,7 @@ isDragActive && !isAI ? 'bg-primary/5 border-primary scale-[1.01] shadow-card' :
             <p className="text-sm font-semibold">
               {isDragActive
                 ? (activeText ?? t('upload.dropActive'))
-                : (idleText ?? t(compact ? 'upload.dropOrTap' : 'upload.dropzone'))}
+                : (compact ? (tapText ?? t('upload.dropOrTap')) : (idleText ?? t('upload.dropzone')))}
             </p>
             {description && !displayError && (
               <p className="text-xs text-muted-foreground">{description}</p>
@@ -222,7 +226,7 @@ isDragActive && !isAI ? 'bg-primary/5 border-primary scale-[1.01] shadow-card' :
               className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-secondary/30 border border-border/60 text-xs font-medium max-w-[240px]"
             >
               <FileText className="h-3 w-3 shrink-0 text-muted-foreground" />
-              <span className="truncate">{file.name}</span>
+              <FileName name={file.name} />
               {!disabled && (
                 <button
                   type="button"

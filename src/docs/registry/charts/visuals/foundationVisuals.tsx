@@ -386,5 +386,5 @@ export const chartCardVisual: DocVisual = {
     { id: "height", title: "Mismo alto en la fila", detail: "Las tarjetas vecinas con el mismo height: el tablero no queda dentado.", code: "height={240}" },
     { id: "nobox", title: "Nada de caja dentro de caja", detail: "ChartCard ya es la tarjeta: no la metas en otra Card.", code: "<ChartCard …/> // directo en la rejilla" },
   ],
-  history: [MOLD_HISTORY, { date: "16 dic 2026", title: "Skeleton con su silueta", body: "loadingShape elige barras, línea o dona mientras carga." }, { date: "20 sep 2026", title: "Nace ChartCard", body: "Cabecera, acciones, filtros y ChartShell en una tarjeta." }],
+  history: [MOLD_HISTORY, { date: "23 dic 2026", title: "Título entero en el teléfono", body: "El título ya no se corta y las acciones bajan de línea si no caben." }, { date: "16 dic 2026", title: "Skeleton con su silueta", body: "loadingShape elige barras, línea o dona mientras carga." }, { date: "20 sep 2026", title: "Nace ChartCard", body: "Cabecera, acciones, filtros y ChartShell en una tarjeta." }],
 };

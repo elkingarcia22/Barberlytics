@@ -64,10 +64,29 @@ function ClientsModule() {
         ) : (
           <ListSection>
             {(tab === "list" ? clients : late).map((client) => (
-              <ListItem key={client.name} leading={<Avatar name={client.name} size="md" />} title={client.name} description={client.lastVisit} />
+              <ListItem key={client.name} leading={<Avatar name={client.name} size="md" />} title={client.name} description={client.lastVisit} onPress={() => toast(`Abre la ficha de ${client.name}`)} />
             ))}
           </ListSection>
         )}
+      </ModuleScreen>
+    </>
+  );
+}
+
+function WorkHoursScreen() {
+  const actions: readonly RailAction[] = [
+    { id: "new", label: "Nuevo horario", icon: "plus", scope: ["screen"], primary: true, create: true, onSelect: () => toast.success("Abre el horario nuevo") },
+    { id: "copy", label: "Copiar semana anterior", icon: "copy", scope: ["screen"], onSelect: () => toast.success("Semana copiada") },
+  ];
+
+  return (
+    <>
+      <Stack.Screen options={HEADER} />
+      <ModuleScreen title="Horas de trabajo" actions={actions}>
+        <ListSection>
+          <ListItem leading={<Avatar name="Mateo Vargas" size="md" />} title="Mateo Vargas" description="9:00 a. m. a 7:00 p. m." />
+          <ListItem leading={<Avatar name="Julián Ríos" size="md" />} title="Julián Ríos" description="10:00 a. m. a 6:00 p. m." />
+        </ListSection>
       </ModuleScreen>
     </>
   );
@@ -117,7 +136,7 @@ function MetricsWithDetail() {
     children: (
       <ListSection>
         {picked.people.map((name) => (
-          <ListItem key={name} leading={<Avatar name={name} size="md" />} title={name} description="Con Mateo Ruiz" />
+          <ListItem key={name} leading={<Avatar name={name} size="md" />} title={name} description="Con Mateo Ruiz" onPress={() => toast(`Abre la ficha de ${name}`)} />
         ))}
       </ListSection>
     ),
@@ -242,6 +261,7 @@ function ServiceCatalog() {
         rows={shown}
         getRowId={(service) => service.id}
         item={(service) => ({ title: service.name, description: `${service.minutes} min`, meta: `$ ${formatNumber(service.price)}` })}
+        onRowPress={(service) => toast(`Abre «${service.name}»`)}
         summary={shown.length === 1 ? "1 servicio" : `${shown.length} servicios`}
         header={
           <View className="pt-3">
@@ -294,6 +314,7 @@ function AccountsLoading() {
         rows={shown}
         getRowId={(account) => account.id}
         item={(account) => ({ title: account.client, description: account.paid ? "Pagada" : "Por cobrar", meta: `$ ${formatNumber(account.total)}` })}
+        onRowPress={(account) => toast(`Abre la cuenta de ${account.client}`)}
         screenActions={[refresh]}
         header={
           <View className="pt-3">
@@ -697,6 +718,7 @@ export const BLOCKS_EXAMPLES = defineScenes({
   "module-shell": {
     ejemplos: {
       module: { full: true, note: "Cambia de pestaña. «Crear cliente» solo está en la lista.", render: () => <ClientsModule /> },
+      "page-actions": { full: true, note: "Lo principal es el botón redondo. «Copiar semana anterior», en el «⋯».", render: () => <WorkHoursScreen /> },
       loading: { full: true, note: "La cabecera dice «Cliente» y pasa a su nombre al llegar los datos. «Actualizar», en el «⋯», lo repite.", render: () => <ClientRecord /> },
     },
   },

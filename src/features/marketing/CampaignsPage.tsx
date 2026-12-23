@@ -2,6 +2,8 @@ import * as React from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router";
 import { Send } from "@/icons/glyphs/Send";
 import { useAppT } from "@/app/i18n";
+import { useCompactViewport } from "@/lib/viewport";
+import { rowOpen } from "@/features/customers2/rowOpen";
 import { useLocale } from "@/i18n";
 import { QueryBoundary } from "@/lib/query";
 import type { RailActionSpec } from "@/components/action-rail";
@@ -53,7 +55,7 @@ function CampaignsSection() {
 
   const settingsAction = useLoyaltySettingsAction("momentos");
   // Una sola barra: la de la pantalla lleva también «Configurar».
-  const actions: RailActionSpec[] = [{ id: "new", label: t("campaigns.new"), icon: <Send className="size-5" strokeWidth={2} />, scope: ["screen"], onSelect: () => setCreating(true) }, ...(settingsAction ? [settingsAction] : [])];
+  const actions: RailActionSpec[] = [{ id: "new", label: t("campaigns.new"), icon: <Send className="size-5" strokeWidth={2} />, scope: ["screen"], primary: true, onSelect: () => setCreating(true) }, ...(settingsAction ? [settingsAction] : [])];
   const drawerOpen = creating;
 
   if (openId) return <Navigate to={campaignPath(openId)} replace />;
@@ -98,6 +100,7 @@ interface CampaignsTableProps {
 function CampaignsTable({ items, view, onView, onOpen }: CampaignsTableProps) {
   const t = useAppT();
   const { formatNumber } = useLocale();
+  const compact = useCompactViewport();
   const rows = sortCampaigns(items.filter((item) => inView(item, view)));
   const { columns, cells } = useCampaignsTable({ onOpen: (item) => onOpen(item.id) });
   const views = CAMPAIGN_VIEWS.map((id) => ({ id, label: t(VIEW_KEYS[id]), count: items.filter((item) => inView(item, id)).length })).filter((item) => item.id === "all" || item.id === view || item.count > 0);
@@ -124,11 +127,7 @@ function CampaignsTable({ items, view, onView, onOpen }: CampaignsTableProps) {
         emptyState={<p className="py-6 text-center text-sm text-text-muted">{t("campaigns.emptyView")}</p>}
         renderListItem={(item) => (
           <ListItem
-            title={
-              <button type="button" onClick={() => onOpen(item.id)} className="truncate text-left hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
-                {item.name}
-              </button>
-            }
+            {...rowOpen({ compact, selecting: false, name: item.name, open: () => onOpen(item.id) })}
             description={t("campaigns.row.mobile", { sent: formatNumber(item.results.sent), booked: formatNumber(item.results.bookedClients) })}
             badge={<StatusBadge vocabulary={PHASE_VARIANT} status={item.phase} label={t(PHASE_KEYS[item.phase])} />}
           />

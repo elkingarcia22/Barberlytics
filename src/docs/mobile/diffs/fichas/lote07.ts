@@ -217,27 +217,27 @@ export const SPECS_LOTE07: PieceSpecs = {
     aspects: {
       medidas: {
         web: "Filas de unos 24 px con 10 de hueco, etiqueta de 7,5 rem, barra de 6 y letra de 14.",
-        app: "Filas de 44 pt cuando se tocan (48 dp en Android) y de 32 cuando solo se leen. Letra de 15 y barra de 6.",
+        app: "Filas de 44 pt cuando abren su detalle (48 dp en Android) y de 32 cuando solo se destacan. Letra de 15 y barra de 6.",
       },
       tocar: {
         web: "Con `onItemClick`, un botón cubre la fila; cambia el fondo al pasar y abre con clic o Intro.",
-        app: "Tocar la fila oscurece el fondo y abre su detalle. No vibra: la pantalla ya responde.",
+        app: "Con `onItemClick`, la fila lleva una flecha; tocarla oscurece el fondo y abre su detalle. No vibra: la pantalla ya responde.",
       },
       estados: {
         web: "Con filas, vacío con `emptyLabel`, cortada con `limit`, tono por fila y encima.",
-        app: "Con filas, vacío, cortada con «Ver todos» y tono por fila. Sin encima: el dedo no flota.",
+        app: "Con filas, vacío, cortada con «Ver todos» y tono por fila. Sin `onItemClick`, tocar una fila la destaca y apaga las demás.",
       },
       disposicion: {
-        web: "Etiqueta, barra y cifra en una línea; la etiqueta se trunca antes que la barra.",
+        web: "Etiqueta, barra y cifra en una línea. Bajo 1024 px la etiqueta va encima de la barra, entera.",
         app: "La etiqueta pasa arriba de la barra si no cabe, y con letra grande siempre. La cifra sigue a la derecha.",
       },
       lector: {
         web: "Cada fila lleva `title`; el botón se lee «Corte clásico: 42».",
-        app: "Cada fila se lee «Corte clásico, 42 ventas, 1.º de 8»; con `onItemClick`, como botón.",
+        app: "Cada fila es un botón: «Corte clásico, 42 ventas, 1.º de 8». Dice si abre su detalle o si la destaca.",
       },
       soloApp: {
-        web: "No existe en la web: el anuncio no dice el puesto y la etiqueta nunca sube.",
-        app: "El puesto en el anuncio y la etiqueta arriba de la barra cuando no cabe.",
+        web: "No existe en la web: el anuncio no dice el puesto ni la fila lleva flecha.",
+        app: "El puesto en el anuncio y la flecha de la fila que se abre.",
       },
       soloWeb: {
         web: "El `title` al pasar el cursor, `className` y la etiqueta de ancho fijo.",
@@ -415,7 +415,7 @@ export const SPECS_LOTE07: PieceSpecs = {
       },
       tocar: {
         web: "No se toca: el tramo baja de opacidad al pasar y muestra su `title`.",
-        app: "Tocar su fila en la leyenda lo destaca y atenúa el resto al 40 %, con `selection`. La barra, de 8 pt, no se toca.",
+        app: "Tocar su fila en la leyenda lo destaca y atenúa el resto al 40 %, con `selection`. Tocar un tramo de la barra hace lo mismo: responde también el aire de encima y de debajo.",
       },
       estados: {
         web: "Con tramos, todo en cero con `emptyLabel` y el encima de cada tramo.",

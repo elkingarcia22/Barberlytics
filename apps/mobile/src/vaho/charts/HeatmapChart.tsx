@@ -41,6 +41,8 @@ const GAP = 3;
 const RADIUS = 6;
 const LABEL_WIDTH = 56;
 const HEADER = 24;
+/** Con una casilla marcada, las demás se apagan un poco: el color todavía se compara. */
+const DIMMED = 0.45;
 
 interface GridProps extends Pick<HeatmapChartProps, "xLabels" | "yLabels" | "data" | "seriesName" | "min" | "max"> {
   summary: string;
@@ -73,6 +75,7 @@ function HeatmapGrid({ xLabels, yLabels, data, seriesName, summary, min, max, fo
     const share = high > low ? (value - low) / (high - low) : 1;
     return colors.heat[Math.max(0, Math.min(colors.heat.length - 1, Math.floor(share * colors.heat.length)))];
   };
+  const playKey = JSON.stringify(data.map((item) => item.value));
   const speak = (index: number) => {
     const { x, y } = nameAt(index);
     const value = valueAt(index);
@@ -91,7 +94,7 @@ function HeatmapGrid({ xLabels, yLabels, data, seriesName, summary, min, max, fo
     const next = direction === 1 ? filled.find((index) => index > (current ?? -1)) : filled.findLast((index) => index < (current ?? count));
     return next ?? current;
   };
-  const tap = useTapGesture({ onActivate: (event) => scheduleOnRN(pick, event.x, event.y) });
+  const tap = useTapGesture({ testID: "chart-tap", onActivate: (event) => scheduleOnRN(pick, event.x, event.y) });
   return (
     <View className="gap-3">
       <ChartReader label={summary} value={active === null ? `${filled.length} casillas con datos` : speak(active)} onStep={(direction) => setPicked((current) => step(current, direction))}>
@@ -117,28 +120,32 @@ function HeatmapGrid({ xLabels, yLabels, data, seriesName, summary, min, max, fo
             {plot > 0 ? (
               <GestureDetector gesture={tap}>
                 <View style={{ width: plot, height: rows.length * ROW }} testID="heatmap">
-                  <ChartEntrance>
-                    <Svg width={plot} height={rows.length * ROW}>
-                      {Array.from({ length: count }, (_, index) => {
-                        const value = valueAt(index);
-                        const on = index === active;
-                        return (
-                          <Rect
-                            key={index}
-                            x={(index % columns.length) * column + GAP / 2}
-                            y={Math.floor(index / columns.length) * ROW + GAP / 2}
-                            width={column - GAP}
-                            height={ROW - GAP}
-                            rx={RADIUS}
-                            fill={value === undefined ? "none" : colorOf(value)}
-                            stroke={on ? colors.text : value === undefined ? colors.grid : "none"}
-                            strokeWidth={on ? 2 : 1}
-                            strokeDasharray={value === undefined && !on ? "3 3" : undefined}
-                          />
-                        );
-                      })}
-                    </Svg>
-                  </ChartEntrance>
+                  {rows.map((label, row) => (
+                    <ChartEntrance key={label} order={row} playKey={playKey} style={{ height: ROW }}>
+                      <Svg width={plot} height={ROW}>
+                        {columns.map((_, place) => {
+                          const index = row * columns.length + place;
+                          const value = valueAt(index);
+                          const on = index === active;
+                          return (
+                            <Rect
+                              key={index}
+                              x={place * column + GAP / 2}
+                              y={GAP / 2}
+                              width={column - GAP}
+                              height={ROW - GAP}
+                              rx={RADIUS}
+                              fill={value === undefined ? "none" : colorOf(value)}
+                              fillOpacity={active === null || on ? 1 : DIMMED}
+                              stroke={on ? colors.text : value === undefined ? colors.grid : "none"}
+                              strokeWidth={on ? 2 : 1}
+                              strokeDasharray={value === undefined && !on ? "3 3" : undefined}
+                            />
+                          );
+                        })}
+                      </Svg>
+                    </ChartEntrance>
+                  ))}
                 </View>
               </GestureDetector>
             ) : null}
@@ -166,7 +173,7 @@ export function HeatmapChart({ xLabels, yLabels, data, seriesName, summary, min,
   const headline = summary ?? (top ? `Lo más alto: ${top.x}, ${top.y}` : "");
   const isEmpty = empty ?? data.length === 0;
   return (
-    <ChartCard {...card} empty={isEmpty}>
+    <ChartCard {...card} loadingShape="grid" empty={isEmpty}>
       {isEmpty ? null : <HeatmapGrid xLabels={xLabels} yLabels={yLabels} data={data} seriesName={seriesName} summary={headline} min={min} max={max} formatValue={formatValue} />}
     </ChartCard>
   );

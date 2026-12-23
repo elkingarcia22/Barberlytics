@@ -8,7 +8,7 @@ import { Send } from "@/icons/glyphs/Send";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { useLocale } from "@/i18n";
-import { MetricRow } from "@/components/blocks";
+import { MetricSummary } from "@/components/blocks";
 import { MetricRing } from "@/components/charts";
 import { AttentionCenter, type AttentionTone } from "@/components/feedback";
 import { useMoney } from "@/features/calendar/calendarFormat";
@@ -71,7 +71,7 @@ export function FollowUpNumbers({ results }: { results: FollowUpResults | null }
   const waiting = results?.cases.filter((item) => item.status === "waiting" && !item.heldOut).length ?? 0;
   const days = formatNumber(results?.windowDays ?? 0);
   return (
-    <MetricRow
+    <MetricSummary
       label={t("book.fu.ov.aria")}
       className="mb-section"
       loading={!summary}
@@ -115,7 +115,7 @@ function FollowUpAttention({ data, onOpen, onWrite, onTask, attentionLabel }: Om
         : undefined;
   return (
     <AttentionCenter
-      className="mb-section shrink-0 max-sm:order-first"
+      className="mb-section shrink-0 max-lg:order-first"
       label={attentionLabel ?? t("book.fu.ov.attention")}
       calmTitle={t("book.fu.empty.title")}
       calmDetail={t("book.fu.empty.hint")}

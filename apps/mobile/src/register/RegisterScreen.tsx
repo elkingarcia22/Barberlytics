@@ -23,6 +23,7 @@ import { InfoCardSkeleton } from "~/vaho/layout";
 import { ListItem, ListSection } from "~/vaho/lists";
 import { ModuleScreen } from "~/vaho/navigation";
 import { Button } from "~/vaho/primitives";
+import { SCREEN_MARGIN } from "~/vaho/theme/spacing";
 import { Text } from "~/vaho/typography";
 
 import { ACCOUNT_LOOK, accountLine, accountName, byNewest } from "./accountText";
@@ -206,9 +207,13 @@ function Accounts({ accounts, filter, onFilter, dateKey, loading, error, onRetry
   if (loading) {
     return (
       <View accessibilityLabel="Cargando las cuentas" accessibilityState={{ busy: true }}>
-        <SkeletonRow />
-        <SkeletonRow />
-        <SkeletonRow />
+        <ListSection title={t("transactions.listTitle")}>
+          <View className="px-card">
+            <SkeletonRow />
+            <SkeletonRow />
+            <SkeletonRow />
+          </View>
+        </ListSection>
       </View>
     );
   }
@@ -220,7 +225,7 @@ function Accounts({ accounts, filter, onFilter, dateKey, loading, error, onRetry
   const visible = byNewest(accounts).filter((account) => active === "all" || account.status === active);
   return (
     <View className="gap-3">
-      <View className="-mx-4">
+      <View style={{ marginHorizontal: -SCREEN_MARGIN }}>
         <FilterTiles
           label={t("transactions.statusAria")}
           value={active}

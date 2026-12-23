@@ -21,6 +21,10 @@ export interface WaffleChartProps {
   className?: string
 }
 
+/** La entrada, fila por fila: lo que espera cada una y lo que tarda, en ms. */
+const ROW_DELAY = 35
+const ROW_FADE = 300
+
 /**
  * WaffleChart
  *
@@ -45,8 +49,14 @@ export function WaffleChart({ segments, side = 10, size = 200, focusId = null, o
         <span
           key={index}
           data-segment={segment.id}
-          className={cn("rounded-[3px] transition-opacity duration-fast motion-reduce:transition-none", onSelect && "cursor-pointer")}
-          style={{ backgroundColor: segment.color, opacity: focusId && focusId !== segment.id ? 0.25 : 1 }}
+          className={cn("animate-in fade-in-0 rounded-[3px] transition-opacity duration-fast motion-reduce:animate-none motion-reduce:transition-none", onSelect && "cursor-pointer")}
+          style={{
+            backgroundColor: segment.color,
+            opacity: focusId && focusId !== segment.id ? 0.25 : 1,
+            animationDelay: `${Math.floor(index / side) * ROW_DELAY}ms`,
+            animationDuration: `${ROW_FADE}ms`,
+            animationFillMode: "backwards",
+          }}
           onMouseEnter={onFocusChange ? () => onFocusChange(segment.id) : undefined}
           onClick={onSelect ? () => onSelect(segment.id) : undefined}
         />

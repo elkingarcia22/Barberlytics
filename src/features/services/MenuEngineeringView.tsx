@@ -1,9 +1,11 @@
 import * as React from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { QueryBoundary } from "@/lib/query";
 import { cn } from "@/lib/utils";
+import { useCompactViewport } from "@/lib/viewport";
+import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { TableShell } from "@/components/data-display/TableShell";
 import { SegmentedControl } from "@/components/selection";
 import { Badge } from "@/components/ui/badge";
@@ -29,12 +31,13 @@ export function MenuEngineeringView({ branchId }: { branchId: string }) {
   const t = useAppT();
   const [days, setDays] = React.useState<(typeof PERIODS)[number]>("90");
   const query = useMenuEngineering(branchId, Number(days));
+  const compact = useCompactViewport();
 
   return (
     <div className="space-y-section" data-testid="menu-engineering">
       <div className="flex flex-wrap items-center justify-between gap-stack">
         <Text variant="muted" className="max-w-2xl">
-          {t("services.menu.intro")}
+          {t(compact ? "services.menu.introShort" : "services.menu.intro")}
         </Text>
         <SegmentedControl options={PERIODS.map((value) => ({ value, label: t("services.menu.days", { count: Number(value) }) }))} value={days} onChange={(value) => setDays(value as (typeof PERIODS)[number])} ariaLabel={t("services.menu.period")} className="w-auto" />
       </div>
@@ -83,6 +86,7 @@ function MenuBody({ data }: { data: MenuEngineering }) {
   const t = useAppT();
   const { formatNumber } = useLocale();
   const formatMoney = useMoney();
+  const compact = useCompactViewport();
   const byQuadrant = (quadrant: Quadrant) => data.items.filter((item) => item.quadrant === quadrant);
 
   if (data.items.length === 0) return <Text variant="muted">{t("services.menu.empty")}</Text>;
@@ -103,6 +107,7 @@ function MenuBody({ data }: { data: MenuEngineering }) {
         ]}
       />
 
+      {compact ? <MenuGroups data={data} formatMoney={formatMoney} /> : <>
       <section aria-label={t("services.menu.matrix")} className="grid gap-stack md:grid-cols-2" data-testid="menu-matrix">
         {QUADRANTS.map((quadrant) => (
           <InfoCard key={quadrant} title={t(QUADRANT_KEYS[quadrant].label)} description={t(QUADRANT_KEYS[quadrant].hint)}>
@@ -149,7 +154,51 @@ function MenuBody({ data }: { data: MenuEngineering }) {
           </TableBody>
         </Table>
       </TableShell>
+      </>}
     </>
+  );
+}
+
+/**
+ * En pantalla chica la matriz y la tabla son una sola lista: cada grupo dice qué conviene hacer con los suyos y sus
+ * servicios van debajo con lo que dejan por hora. Tocar uno abre su ficha, que tiene el resto de los números.
+ */
+function MenuGroups({ data, formatMoney }: { data: MenuEngineering; formatMoney: (value: number) => string }) {
+  const t = useAppT();
+  const navigate = useNavigate();
+  return (
+    <div className="flex flex-col gap-section" data-testid="menu-groups">
+      {QUADRANTS.map((quadrant) => {
+        const items = data.items.filter((item) => item.quadrant === quadrant);
+        if (items.length === 0) return null;
+        return (
+          <section key={quadrant} aria-label={t(QUADRANT_KEYS[quadrant].label)} className="flex flex-col gap-2">
+            <div className="flex flex-col gap-0.5">
+              <Text as="h3" variant="label">
+                {t(QUADRANT_KEYS[quadrant].label)} · {items.length}
+              </Text>
+              <Text variant="caption">{t(QUADRANT_KEYS[quadrant].action)}</Text>
+            </div>
+            <ListItemGroup>
+              {items.map((item) => (
+                <ListItem
+                  key={item.serviceId}
+                  title={item.name}
+                  description={item.targetPrice === null ? t("services.menu.phoneRow", { count: item.units, price: formatMoney(item.avgPrice) }) : `${formatMoney(item.avgPrice)} → ${formatMoney(item.targetPrice)}`}
+                  badge={item.hasCost ? undefined : <Badge variant="warning">{t("services.menu.noCost")}</Badge>}
+                  meta={
+                    <span className={cn("font-semibold tabular-nums", item.marginPerHour >= data.avgMarginPerHour ? "text-status-positive" : "text-text-primary")}>
+                      {formatMoney(item.marginPerHour)}/h
+                    </span>
+                  }
+                  onClick={() => navigate(`/servicios/${item.serviceId}`)}
+                />
+              ))}
+            </ListItemGroup>
+          </section>
+        );
+      })}
+    </div>
   );
 }
 

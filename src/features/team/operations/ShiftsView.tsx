@@ -22,6 +22,8 @@ import { rangesOf } from "../shiftRanges";
 import { isBarberRole, type TeamMember } from "../types";
 import { useShiftActions, useShifts, type OpenShift, type ShiftRequest, type Shifts } from "./operationsApi";
 import { InfoCard } from "@/components/layout";
+import { FormDrawer } from "@/components/blocks";
+import { useCompactViewport } from "@/lib/viewport";
 
 const DAY: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short" };
 const REASON_KEYS: Readonly<Record<OpenShift["reason"], AppMessageKey>> = { vacation: "team.shifts.reason.vacation", sick: "team.shifts.reason.sick", personal: "team.shifts.reason.personal" };
@@ -136,7 +138,7 @@ function OpenShiftRow({ shift, manages, memberId }: { shift: OpenShift; manages:
           <p className="text-xs text-text-muted">{t("team.shiftReq.of", { name: shift.memberName, reason: t(REASON_KEYS[shift.reason]).toLowerCase() })}</p>
         </div>
         {!manages && memberId && memberId !== shift.memberId && (
-          <Button size="sm" variant={mine ? "ghost" : "outline"} disabled={Boolean(mine) || cover.isPending} onClick={() => cover.mutate(shift.id, { onSuccess: () => toast.success(t("team.shiftReq.requested")), onError: fail })} data-testid="shift-cover">
+          <Button size="sm" className="max-lg:h-11 max-lg:w-full" variant={mine ? "ghost" : "outline"} disabled={Boolean(mine) || cover.isPending} onClick={() => cover.mutate(shift.id, { onSuccess: () => toast.success(t("team.shiftReq.requested")), onError: fail })} data-testid="shift-cover">
             <Hand /> {t(mine ? "team.shiftReq.requestedShort" : "team.shiftReq.take")}
           </Button>
         )}
@@ -144,7 +146,7 @@ function OpenShiftRow({ shift, manages, memberId }: { shift: OpenShift; manages:
       {manages && (
         <div className="flex flex-wrap items-center gap-2">
           {shift.requests.map((request) => (
-            <Button key={request.id} size="xs" variant="outline" disabled={act.isPending} onClick={() => act.mutate({ id: request.id, action: "approve" }, { onSuccess: () => toast.success(t("team.shiftReq.approved")), onError: fail })}>
+            <Button key={request.id} size="xs" className="max-lg:h-11 max-lg:w-full" variant="outline" disabled={act.isPending} onClick={() => act.mutate({ id: request.id, action: "approve" }, { onSuccess: () => toast.success(t("team.shiftReq.approved")), onError: fail })}>
               <Check /> {t("team.shiftReq.approveFor", { name: request.requesterName })}
             </Button>
           ))}
@@ -155,7 +157,7 @@ function OpenShiftRow({ shift, manages, memberId }: { shift: OpenShift; manages:
           ) : (
             <>
               <Select value={who} onValueChange={setWho}>
-                <SelectTrigger size="sm" className="w-44" aria-label={t("team.shiftReq.assignTo")}>
+                <SelectTrigger size="sm" className="w-44 max-lg:h-11 max-lg:flex-1" aria-label={t("team.shiftReq.assignTo")}>
                   <SelectValue placeholder={t("team.shiftReq.assignTo")} />
                 </SelectTrigger>
                 <SelectContent>
@@ -166,7 +168,7 @@ function OpenShiftRow({ shift, manages, memberId }: { shift: OpenShift; manages:
                   ))}
                 </SelectContent>
               </Select>
-              <Button size="sm" disabled={!who || assign.isPending} onClick={() => assign.mutate({ shiftId: shift.id, memberId: who }, { onSuccess: () => toast.success(t("team.shiftReq.assigned")), onError: fail })} data-testid="shift-assign">
+              <Button size="sm" className="max-lg:h-11" disabled={!who || assign.isPending} onClick={() => assign.mutate({ shiftId: shift.id, memberId: who }, { onSuccess: () => toast.success(t("team.shiftReq.assigned")), onError: fail })} data-testid="shift-assign">
                 {t("team.shifts.assign")}
               </Button>
             </>
@@ -181,28 +183,31 @@ function SwapForm({ memberId, barbers }: { memberId: string; barbers: readonly T
   const t = useAppT();
   const { swap } = useShiftActions();
   const fail = useFail();
+  const compact = useCompactViewport();
+  const [open, setOpen] = React.useState(false);
   const [date, setDate] = React.useState("");
   const [withMemberId, setWithMemberId] = React.useState("");
   const [withDate, setWithDate] = React.useState("");
   const ready = date && withMemberId && withDate;
-  const submit = (event: React.FormEvent) => {
-    event.preventDefault();
+  const close = () => {
+    setDate("");
+    setWithDate("");
+    setWithMemberId("");
+    setOpen(false);
+  };
+  const submit = () =>
     swap.mutate(
       { date, withMemberId, withDate },
       {
         onSuccess: () => {
           toast.success(t("team.shiftReq.swapSent"));
-          setDate("");
-          setWithDate("");
-          setWithMemberId("");
+          close();
         },
         onError: fail,
       }
     );
-  };
-  return (
-    <InfoCard title={t("team.shiftReq.swapTitle")} description={t("team.shiftReq.swapHint")}>
-      <form className="grid gap-3 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end" onSubmit={submit} data-testid="shift-swap-form">
+  const fields = (
+      <>
         <Field label={t("team.shiftReq.myDay")}>
           <DatePicker value={fromIsoDate(date)} onChange={(next) => setDate(next ? toIsoDate(next) : "")} />
         </Field>
@@ -225,10 +230,35 @@ function SwapForm({ memberId, barbers }: { memberId: string; barbers: readonly T
         <Field label={t("team.shiftReq.theirDay")}>
           <DatePicker value={fromIsoDate(withDate)} onChange={(next) => setWithDate(next ? toIsoDate(next) : "")} />
         </Field>
-        <Button type="submit" disabled={!ready || swap.isPending} data-testid="shift-swap-send">
+      </>
+  );
+  // En el teléfono son tres campos y un calendario: van en una hoja y la pantalla se queda con las solicitudes.
+  return (
+    <InfoCard title={t("team.shiftReq.swapTitle")} description={t("team.shiftReq.swapHint")}>
+      {compact ? (
+        <Button variant="outline" className="h-11 w-full" onClick={() => setOpen(true)} data-testid="shift-swap-open">
           <ArrowLeftRight /> {t("team.shiftReq.propose")}
         </Button>
-      </form>
+      ) : (
+        <form
+          className="grid gap-3 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end"
+          onSubmit={(event) => {
+            event.preventDefault();
+            submit();
+          }}
+          data-testid="shift-swap-form"
+        >
+          {fields}
+          <Button type="submit" disabled={!ready || swap.isPending} data-testid="shift-swap-send">
+            <ArrowLeftRight /> {t("team.shiftReq.propose")}
+          </Button>
+        </form>
+      )}
+      {compact && (
+        <FormDrawer open={open} onClose={close} title={t("team.shiftReq.swapTitle")} submitLabel={t("team.shiftReq.propose")} submitIcon={<ArrowLeftRight />} disabled={!ready} pending={swap.isPending} onSubmit={submit} testId="shift-swap-form" submitTestId="shift-swap-send">
+          {fields}
+        </FormDrawer>
+      )}
     </InfoCard>
   );
 }
@@ -254,7 +284,7 @@ function RequestRow({ request, manages, memberId }: { request: ShiftRequest; man
         <p className="text-sm text-text-primary">{summary}</p>
         {request.reason && <p className="text-xs text-text-muted">{request.reason}</p>}
       </div>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 max-lg:w-full max-lg:[&>button]:h-11 max-lg:[&>button]:flex-1">
         <StatusBadge status={STATUS[request.status].badge} label={t(STATUS[request.status].key)} />
         {incoming && (
           <>

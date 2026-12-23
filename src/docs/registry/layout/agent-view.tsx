@@ -107,10 +107,10 @@ ${fields.join("\n")}
       code: `const config = resolveShellConfig({
   user: { name: "Andrés Malo", email: "andres@ejemplo.com" },
   agentSuggestions: [
-    "¿Qué vacantes llevan más de 30 días abiertas?",
-    "Resume el desempeño del equipo de Ventas.",
-    "¿Quién no ha terminado el onboarding?",
-    "Prepara el informe de clima para liderazgo.",
+    "¿Qué barbero tiene más huecos esta semana?",
+    "Resume las reseñas del mes.",
+    "¿Quiénes cumplen años esta semana?",
+    "Prepara la promoción del martes.",
   ],
   onAgentPrompt: (prompt) => askAgent(prompt),
 });
@@ -122,10 +122,10 @@ ${fields.join("\n")}
         <AgentViewDemo
           userName="Andrés Malo"
           suggestions={[
-            "¿Qué vacantes llevan más de 30 días abiertas?",
-            "Resume el desempeño del equipo de Ventas.",
-            "¿Quién no ha terminado el onboarding?",
-            "Prepara el informe de clima para liderazgo.",
+            "¿Qué barbero tiene más huecos esta semana?",
+            "Resume las reseñas del mes.",
+            "¿Quiénes cumplen años esta semana?",
+            "Prepara la promoción del martes.",
           ]}
         />
       ),

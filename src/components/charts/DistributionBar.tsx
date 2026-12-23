@@ -83,7 +83,7 @@ export function DistributionBar({
       <div
         role="img"
         aria-label={ariaLabel ?? `${title ?? ""} ${summary}`.trim()}
-        className="flex h-1.5 w-full overflow-hidden rounded-full"
+        className="pulse-bar-grow flex h-1.5 w-full origin-left overflow-hidden rounded-full"
       >
         {/* El color va por el lugar en la lista completa, como en la leyenda: un tramo en cero no los corre. */}
         {segments
@@ -92,7 +92,7 @@ export function DistributionBar({
           .map(({ segment, color }) => (
             <span
               key={segment.id}
-              title={`${segment.label}: ${formatValue(segment.value)}${unit ? ` ${unit}` : ""} · ${Math.round((segment.value / total) * 100)}%`}
+              title={`${segment.label}: ${formatValue(segment.value)}${unit ? ` ${unit}` : ""} · ${Math.round((segment.value / total) * 100)} %`}
               className="h-full transition-[flex-grow,opacity] duration-slow ease-out-expo hover:opacity-80 motion-reduce:transition-none"
               style={{ flexGrow: segment.value, backgroundColor: color }}
             />
@@ -106,7 +106,7 @@ export function DistributionBar({
         {segments.map((segment, index) => (
           <li
             key={segment.id}
-            title={`${segment.label}: ${formatValue(segment.value)}${unit ? ` ${unit}` : ""} · ${Math.round((segment.value / total) * 100)}%`}
+            title={`${segment.label}: ${formatValue(segment.value)}${unit ? ` ${unit}` : ""} · ${Math.round((segment.value / total) * 100)} %`}
             className="-mx-1.5 flex min-w-0 items-start gap-inline rounded-md px-1.5 py-0.5 transition-colors duration-fast hover:bg-muted/60"
           >
             <span
@@ -124,7 +124,7 @@ export function DistributionBar({
               <span className="text-sm">
                 <span className="font-semibold tabular-nums text-text-primary">{formatValue(segment.value)}</span>
                 {unit && <span className="text-xs text-text-secondary"> {unit}</span>}
-                <span className="text-xs tabular-nums text-text-muted"> · {Math.round((segment.value / total) * 100)}%</span>
+                <span className="text-xs tabular-nums text-text-muted"> · {Math.round((segment.value / total) * 100)} %</span>
               </span>
             </span>
           </li>

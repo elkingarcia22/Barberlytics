@@ -26,24 +26,53 @@ const STAGES = [
 const nameOf = (options: readonly { value: string; label: string }[], value: string | null) => options.find((item) => item.value === value)?.label ?? "";
 const noop = () => undefined;
 
-/** El panel abierto y quieto, con los campos del sistema. */
-function OpenPanel({ barber = "mateo", stage = null, vip = true, selects = true, switches = true, clear = true }: { barber?: string | null; stage?: string | null; vip?: boolean; selects?: boolean; switches?: boolean; clear?: boolean }) {
+interface Criteria {
+  barber: string | null;
+  stage: string | null;
+  vip: boolean;
+  unbooked: boolean;
+}
+const NO_CRITERIA: Criteria = { barber: null, stage: null, vip: false, unbooked: false };
+const countOf = ({ barber, stage, vip, unbooked }: Criteria) => [barber !== null, stage !== null, vip, unbooked].filter(Boolean).length;
+
+interface PanelFieldsProps {
+  value: Criteria;
+  onChange: (value: Criteria) => void;
+  selects?: boolean;
+  switches?: boolean;
+}
+
+/** Los campos del panel, sin caja: la pone quien los abre. */
+function PanelFields({ value, onChange, selects = true, switches = true }: PanelFieldsProps) {
   const id = React.useId();
+  const set = (patch: Partial<Criteria>) => onChange({ ...value, ...patch });
   return (
-    <div className="w-80 space-y-4 rounded-xl border border-border bg-popover p-3 text-left shadow-card">
-      {selects && <FilterPanelSelect id={`${id}-barber`} label="Barbero" value={barber} anyLabel="Cualquiera" options={BARBERS} onChange={noop} />}
-      {selects && <FilterPanelSelect id={`${id}-stage`} label="Etapa" value={stage} anyLabel="Cualquiera" options={STAGES} onChange={noop} />}
-      {switches && <FilterPanelSwitch label="Solo VIP" hint="Los que más vuelven" count="12" checked={vip} onCheckedChange={noop} />}
-      {switches && !selects && <FilterPanelSwitch label="Sin cita próxima" hint="Nada agendado desde hoy" count="54" checked={false} onCheckedChange={noop} />}
-      {clear && <Button variant="ghost" size="sm">Limpiar</Button>}
+    <>
+      {selects && <FilterPanelSelect id={`${id}-barber`} label="Barbero" value={value.barber} anyLabel="Cualquiera" options={BARBERS} onChange={(barber) => set({ barber })} />}
+      {selects && <FilterPanelSelect id={`${id}-stage`} label="Etapa" value={value.stage} anyLabel="Cualquiera" options={STAGES} onChange={(stage) => set({ stage })} />}
+      {switches && <FilterPanelSwitch label="Solo VIP" hint="Los que más vuelven" count="12" checked={value.vip} onCheckedChange={(vip) => set({ vip })} />}
+      {switches && !selects && <FilterPanelSwitch label="Sin cita próxima" hint="Nada agendado desde hoy" count="54" checked={value.unbooked} onCheckedChange={(unbooked) => set({ unbooked })} />}
+    </>
+  );
+}
+
+/** El panel ya abierto, para verlo sin tocar el botón. */
+function OpenPanel({ barber = "mateo", stage = null, vip = true, selects = true, switches = true, clear = true }: { barber?: string | null; stage?: string | null; vip?: boolean; selects?: boolean; switches?: boolean; clear?: boolean }) {
+  const [value, setValue] = React.useState<Criteria>({ barber, stage, vip, unbooked: false });
+  return (
+    <div className="w-80 max-w-full space-y-4 rounded-xl border border-border bg-popover p-3 text-left shadow-card">
+      <PanelFields value={value} onChange={setValue} selects={selects} switches={switches} />
+      {clear && <Button variant="ghost" size="sm" onClick={() => setValue(NO_CRITERIA)}>Limpiar</Button>}
     </div>
   );
 }
 
+/** El botón con su panel de verdad: `count` dice con cuántos criterios abre. */
 function Trigger({ count = 0, label }: { count?: number; label?: string }) {
+  const [value, setValue] = React.useState<Criteria>({ ...NO_CRITERIA, barber: count > 0 ? "mateo" : null, vip: count > 1 });
   return (
-    <FilterPanel count={count} onClear={noop} label={label} align="start">
-      <OpenPanel clear={false} />
+    <FilterPanel count={countOf(value)} onClear={() => setValue(NO_CRITERIA)} label={label} align="start">
+      <PanelFields value={value} onChange={setValue} />
     </FilterPanel>
   );
 }

@@ -8,7 +8,7 @@ curso: `docs/movil/auditoria/`.
 
 ## Balance del 22 dic 2026: qué falta para desarrollar pantallas
 
-De las 222 piezas que van a la app (206 del catálogo y 16 solo de móvil), **188 están hechas**, todas en
+De las 223 piezas que van a la app (207 del catálogo y 16 solo de móvil), **189 están hechas**, todas en
 `beta`, y **34 no necesitan pieza propia** (otra hace su papel o nadie las usa; la lista está en la matriz).
 **No queda ninguna por hacer**: las olas A a J están completas. Las 270 fichas tienen su investigación. Todas las pestañas
 funcionan con datos: Inicio, Agenda, Clientes, Mi cartera, Caja, Mi pago y Más. Las 16 solo de móvil tienen su ficha en la doc.
@@ -87,7 +87,7 @@ teléfono; y la prueba en simuladores queda para el final, con controles baratos
 
 **Antes de seguir, revisa sobre todo:**
 
-1. **Las 41 «solo web».** No van a la app nativa; si alguna la quieres en el teléfono, cambia de clase.
+1. **Las 40 «solo web».** No van a la app nativa; si alguna la quieres en el teléfono, cambia de clase.
 2. **La columna «En web, pantalla chica»**, sobre todo en las nativas y en las solo web.
 3. **Las 15 nuevas** (hoja inferior, deslizar fila, Face ID, widgets…): ¿falta alguna?
 

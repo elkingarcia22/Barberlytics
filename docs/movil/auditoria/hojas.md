@@ -160,14 +160,14 @@ claro y a 320 px en oscuro; lo que promete toda ventana queda en `e2e/ventanas-m
 | Panel del día · `calendar/DayPanel` | Se transforma: pantalla | Falta `compactAs="page"` | Hereda la hoja y el pie en una línea | pendiente: es de la Agenda |
 | Ausencias desde la agenda · `calendar/TimeOffDrawer` | Se transforma: hoja completa | Falta `compactAs="full"` y `confirmDiscard` | Hereda la hoja y el pie en una línea | pendiente: es de la Agenda |
 
-### Caja (solo inventario, la lleva otro chat)
+### Caja (la hizo el chat de operación)
 
 | pieza | respuesta de la regla 1 | qué estaba mal | qué se hizo | estado |
 |---|---|---|---|---|
-| Una cuenta · `transactions/AccountDrawer` | Se transforma: detalle a pantalla | Falta `compactAs="page"` | Hereda la hoja y el pie en una línea | pendiente: es de la Caja |
-| Libro de pagos · `transactions/LedgerDrawer` | Se transforma: detalle a pantalla | Falta `compactAs="page"`; la lista no cabe como tabla | Hereda la hoja y el pie en una línea | pendiente: es de la Caja |
-| Devolver un pago · `transactions/RefundDialog` | Se transforma: hoja al alto | Hereda de `FormDrawer` | Hereda la hoja y el pie en una línea | pendiente: es de la Caja |
-| Cierre de caja · `transactions/RegisterCloseDrawer` | Se transforma: hoja completa | Falta `compactAs="full"`, `compactCancelLabel` y `confirmDiscard` | Hereda la hoja y el pie en una línea | pendiente: es de la Caja |
+| Una cuenta · `transactions/AccountDrawer` | Se transforma: detalle a pantalla | Falta `compactAs="page"` | Pantalla con «Volver» y el pie en una línea; lo demás, en «⋯» | hecho |
+| Libro de pagos · `transactions/LedgerDrawer` | Se transforma: detalle a pantalla | Falta `compactAs="page"`; la lista no cabe como tabla | Pantalla con «Volver»; el tipo va escrito bajo el nombre y ya no como insignia | hecho |
+| Devolver un pago · `transactions/RefundDialog` | Se transforma: hoja al alto | Hereda de `FormDrawer` | Hoja con «Cancelar» arriba y el botón rojo abajo; revisada a 375 y 320 | hecho |
+| Cierre de caja · `transactions/RegisterCloseDrawer` | Se transforma: hoja completa | Falta `compactAs="full"`, `compactCancelLabel` y `confirmDiscard` | Hoja completa con «Cerrar el día» fijo abajo; pregunta antes de perder un conteo. Cerrada, solo se mira | hecho |
 
 ## Ventanas de la app
 
@@ -188,6 +188,7 @@ Revisadas en el código de `apps/mobile/src/app`; no se abrieron en un teléfono
 | Clipper, historial y voz · `agente/…` | Se transforma: pantalla modal | Nada | Lo lleva el chat de cabecera | no hacía falta |
 | Hoja de acciones · `ActionSheetPanel` (y el menú de la web chica) | Se usa igual | El texto empezaba a 24 del borde y «Cancelar» a 12 | Todo empieza a 16 | hecho |
 | Menú «⋮» de una fila en la web chica · `DataListBlock` y `RowActionsMenu` | Se transforma: hoja de acciones | Con las listas nuevas, tocar el «⋮» ponía la lista a marcar y la hoja no llegaba a abrirse | La hoja se abre y la lista sigue igual; la acción cae sobre esa fila. Margen de 16 | hecho, con prueba |
+| Cierres con `asChild` · «⋮», filtros de las listas, `FilterPanel` y `ModalShell` | Se usa igual | La zona de toque del cierre cubría la hoja: tocar una opción o un filtro la cerraba | La zona se queda en su botón (`compact-sheets.css`) | hecho, con toques de verdad en el navegador |
 | Panel de una tarea · `panel/[id]` | Se transforma: modal con su propia pila | Nada | Nada: los pasos van dentro, con «Atrás» | no hacía falta |
 | Plantillas · `plantillas/[id]` | Se transforma: modal con su propia pila | Nada | Nada | no hacía falta |
 | Visor de fotos · `visor/[id]` | Se usa igual | Nada | Nada | no hacía falta |

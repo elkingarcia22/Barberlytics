@@ -154,7 +154,8 @@ export function AgendaScreen() {
   const applied = tiles.find((item) => item.value === focus);
   const pulse = grid?.pulse;
   // Cuántas citas hay lo dicen los filtros; aquí, lo que lleva cobrado el día.
-  const summary = ctx && pulse?.total && can.showTotals ? `Cobrados ${ctx.formatMoney(pulse.collected)} de ${ctx.formatMoney(pulse.expected)}` : undefined;
+  // Sin centavos: es de un vistazo, y con ellos ocupa tres líneas a 320 px.
+  const summary = ctx && pulse?.total && can.showTotals ? `Cobrados ${ctx.formatMoney(Math.round(pulse.collected))} de ${ctx.formatMoney(Math.round(pulse.expected))}` : undefined;
   const isDemo = status === "demo";
 
   return (

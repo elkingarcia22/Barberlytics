@@ -48,10 +48,10 @@ const ACTIVITY = [
     summary: "4 sin revisar",
     content: (
       <View>
-        <ListItem leading={<ThemaIcon name="appointment" size="sm" tone="primary" />} title="Reserva nueva" description="Carlos Rojas · mañana 10:30 con Mateo." meta="Justo ahora" />
-        <ListItem leading={<ThemaIcon name="cashRegister" size="sm" tone="positive" />} title="Cobro registrado" description="Corte y barba · $45.000 en efectivo." meta="Hace 8 min" />
-        <ListItem leading={<ThemaIcon name="clock" size="sm" tone="warning" />} title="Llega tarde" description="Andrés Gómez avisó 15 minutos de retraso." meta="Hace 20 min" />
-        <ListItem leading={<ThemaIcon name="warning" size="sm" tone="negative" />} title="No vino" description="Julián Mora · 9:00 con Daniela." meta="Hace 2 h" />
+        <ListItem leading={<ThemaIcon name="appointment" size="sm" tone="primary" />} title="Reserva nueva" description="Carlos Rojas · mañana 10:30 con Mateo." meta="Justo ahora" onPress={() => toast("Abre la reserva de Carlos")} />
+        <ListItem leading={<ThemaIcon name="cashRegister" size="sm" tone="positive" />} title="Cobro registrado" description="Corte y barba · $45.000 en efectivo." meta="Hace 8 min" onPress={() => toast("Abre el cobro")} />
+        <ListItem leading={<ThemaIcon name="clock" size="sm" tone="warning" />} title="Llega tarde" description="Andrés Gómez avisó 15 minutos de retraso." meta="Hace 20 min" onPress={() => toast("Abre la cita de Andrés")} />
+        <ListItem leading={<ThemaIcon name="warning" size="sm" tone="negative" />} title="No vino" description="Julián Mora · 9:00 con Daniela." meta="Hace 2 h" onPress={() => toast("Abre la cita de Julián")} />
       </View>
     ),
   },
@@ -727,7 +727,7 @@ export const UI_SCENES = defineScenes({
       dismissible: { label: "Con acción", note: "El botón va debajo del texto, donde llega el dedo.", render: () => <RemovableAlert /> },
     },
     estados: {
-      failed: { render: () => <Alert tone="negative" title="No se pudo cobrar" action={<Button size="sm" variant="outline">Intentar de nuevo</Button>}>Revisa la conexión.</Alert> },
+      failed: { render: () => <Alert tone="negative" title="No se pudo cobrar" action={<Button size="sm" variant="outline" onPress={() => toast("Cobrando de nuevo…")}>Intentar de nuevo</Button>}>Revisa la conexión.</Alert> },
       retrying: { render: () => <Alert tone="negative" title="No se pudo cobrar" action={<Button size="sm" variant="outline" loading loadingLabel="Cobrando…">Intentar de nuevo</Button>}>Revisa la conexión.</Alert> },
       solved: { render: () => <Alert tone="positive" title="Cobro registrado">$45.000 con tarjeta.</Alert> },
     },
@@ -765,8 +765,8 @@ export const UI_SCENES = defineScenes({
           <Card>
             <Text weight="semibold">3 citas sin confirmar</Text>
             <Text variant="muted">Mañana antes de las 11. Un recordatorio suele bastar.</Text>
-            <Button size="sm">Enviar recordatorio</Button>
-            <Button size="sm" variant="ghost">Ver citas</Button>
+            <Button size="sm" onPress={() => toast.success("Recordatorio enviado a 3 clientes")}>Enviar recordatorio</Button>
+            <Button size="sm" variant="ghost" onPress={() => toast("Abre las citas sin confirmar")}>Ver citas</Button>
           </Card>
         ),
       },
@@ -805,7 +805,7 @@ export const UI_SCENES = defineScenes({
             <Field label="Nombre" description="Podrás invitar personas después.">
               <Input placeholder="Ventas LATAM" />
             </Field>
-            <Button fullWidth>Crear</Button>
+            <Button fullWidth onPress={() => toast.success("Equipo creado")}>Crear</Button>
           </Card>
         ),
       },
@@ -820,9 +820,9 @@ export const UI_SCENES = defineScenes({
       },
     },
     estados: {
-      "card-rest": { render: () => <Card><Text weight="semibold">Andrés Gómez</Text><Text variant="caption">Corte y barba · 10:30</Text></Card> },
+      "card-rest": { render: () => <Card onPress={() => toast("Abre la cita de Andrés")}><Text weight="semibold">Andrés Gómez</Text><Text variant="caption">Corte y barba · 10:30</Text></Card> },
       "card-hover": { skip: "Con el dedo no hay «encima»: la tarjeta responde al pulsarla." },
-      "card-picked": { note: "Borde primario; el lector dice que está elegida.", render: () => <Card className="border-primary"><Text weight="semibold">Andrés Gómez</Text><Text variant="caption">Corte y barba · 10:30</Text></Card> },
+      "card-picked": { note: "Borde primario; el lector dice que está elegida.", render: () => <Live start={true}>{(value, setValue) => <Card onPress={() => setValue(!value)} className={value ? "border-primary" : undefined}><Text weight="semibold">Andrés Gómez</Text><Text variant="caption">Corte y barba · 10:30</Text></Card>}</Live> },
     },
   },
   accordion: {
@@ -967,9 +967,9 @@ export const UI_SCENES = defineScenes({
       "select-all": { label: "Seleccionar todo", note: "La primera refleja el conjunto: vacía, parcial o completa.", render: () => <SelectAllServices /> },
     },
     estados: {
-      off: { render: () => <Checkbox label="Cobrar anticipo" checked={false} /> },
-      on: { render: () => <Checkbox label="Cobrar anticipo" checked /> },
-      mixed: { render: () => <Checkbox label="Todos los servicios" checked="indeterminate" /> },
+      off: { render: () => <Checkbox label="Cobrar anticipo" /> },
+      on: { render: () => <Checkbox label="Cobrar anticipo" defaultChecked /> },
+      mixed: { render: () => <Live<boolean | "indeterminate"> start="indeterminate">{(value, setValue) => <Checkbox label="Todos los servicios" checked={value} onCheckedChange={setValue} />}</Live> },
       disabled: { render: () => <Checkbox label="Cobrar anticipo" disabled /> },
     },
   },
@@ -1039,7 +1039,7 @@ export const UI_SCENES = defineScenes({
       validated: { note: "Field pone la etiqueta, la ayuda y el error; el campo se marca solo.", render: () => <ValidatedEmail /> },
       "with-button": {
         note: "El botón va dentro del campo, al final.",
-        render: () => <Input inputMode="search" placeholder="Buscar servicio" accessibilityLabel="Buscar servicio" trailing={<Button size="sm">Buscar</Button>} />,
+        render: () => <Input inputMode="search" placeholder="Buscar servicio" accessibilityLabel="Buscar servicio" trailing={<Button size="sm" onPress={() => toast("Buscando servicios…")}>Buscar</Button>} />,
       },
       disabled: {
         render: () => (
@@ -1099,7 +1099,7 @@ export const UI_SCENES = defineScenes({
         note: "El radio es la mitad del botón: el trazo sigue el círculo.",
         render: () => (
           <View>
-            <Button size="icon" variant="outline" className="rounded-full" aria-label="Abrir Clipper"><ThemaIcon name="sparkles" size="sm" /></Button>
+            <Button size="icon" variant="outline" className="rounded-full" aria-label="Abrir Clipper" onPress={() => toast("Abre Clipper")}><ThemaIcon name="sparkles" size="sm" /></Button>
             <MovingBorderBeam radius={22} active />
           </View>
         ),
@@ -1252,15 +1252,15 @@ export const UI_SCENES = defineScenes({
     estados: {
       empty: { render: () => <RadioGroup aria-label="Cómo avisar" options={REMINDERS} /> },
       picked: { render: () => <RadioGroup aria-label="Cómo avisar" defaultValue="email" options={REMINDERS} /> },
-      error: { note: "El mensaje va debajo del grupo, con Field.", render: () => <Field label="Cómo avisar" error="Elige una opción para seguir."><RadioGroup aria-label="Cómo avisar" options={REMINDERS} /></Field> },
+      error: { note: "El mensaje va debajo del grupo, con Field.", render: () => <Live<string | undefined> start={undefined}>{(value, setValue) => <Field label="Cómo avisar" error={value ? undefined : "Elige una opción para seguir."}><RadioGroup aria-label="Cómo avisar" options={REMINDERS} value={value} onValueChange={setValue} /></Field>}</Live> },
       disabled: { render: () => <RadioGroup aria-label="Cómo avisar" defaultValue="sms" options={REMINDERS} disabled /> },
     },
   },
   select: {
     tipos: {
-      simple: { note: "Hasta siete opciones de solo texto, abre el menú del teléfono.", render: () => <Field label="Barbero"><Select options={BARBERS} value="mateo" /></Field> },
-      groups: { note: "Con section en cada opción, abre una pantalla con títulos por sucursal.", render: () => <Field label="Barbero"><Select options={BARBERS_BY_BRANCH} value="daniela" /></Field> },
-      placeholder: { note: "El texto invita a elegir; no hay opción por defecto.", render: () => <Field label="Servicio"><Select options={SERVICE_OPTIONS} value={null} placeholder="Elige un servicio" /></Field> },
+      simple: { note: "Hasta siete opciones de solo texto, abre el menú del teléfono.", render: () => <Live<string | null> start="mateo">{(value, setValue) => <Field label="Barbero"><Select options={BARBERS} value={value} onValueChange={setValue} /></Field>}</Live> },
+      groups: { note: "Con section en cada opción, abre una pantalla con títulos por sucursal.", render: () => <Live<string | null> start="daniela">{(value, setValue) => <Field label="Barbero"><Select options={BARBERS_BY_BRANCH} value={value} onValueChange={setValue} /></Field>}</Live> },
+      placeholder: { note: "El texto invita a elegir; no hay opción por defecto.", render: () => <Live<string | null> start={null}>{(value, setValue) => <Field label="Servicio"><Select options={SERVICE_OPTIONS} value={value} onValueChange={setValue} placeholder="Elige un servicio" /></Field>}</Live> },
     },
     casos: {
       controlled: { label: "Controlado con etiqueta", note: "La etiqueta de Field es también el título del menú.", render: () => <BarberSelect /> },
@@ -1268,9 +1268,9 @@ export const UI_SCENES = defineScenes({
       popper: { label: "Con una opción que no aplica", note: "En la hoja, la opción deshabilitada se ve atenuada. La ayuda dice por qué.", render: () => <TemplateSelect /> },
     },
     estados: {
-      empty: { note: "El texto invita a elegir.", render: () => <Field label="Barbero"><Select options={BARBERS} value={null} placeholder="Elige un barbero" /></Field> },
-      picked: { render: () => <Field label="Barbero"><Select options={BARBERS} value="daniela" /></Field> },
-      error: { render: () => <Field label="Barbero" error="Elige quién atiende la cita."><Select options={BARBERS} value={null} placeholder="Elige un barbero" /></Field> },
+      empty: { note: "El texto invita a elegir.", render: () => <Live<string | null> start={null}>{(value, setValue) => <Field label="Barbero"><Select options={BARBERS} value={value} onValueChange={setValue} placeholder="Elige un barbero" /></Field>}</Live> },
+      picked: { render: () => <Live<string | null> start="daniela">{(value, setValue) => <Field label="Barbero"><Select options={BARBERS} value={value} onValueChange={setValue} /></Field>}</Live> },
+      error: { render: () => <Live<string | null> start={null}>{(value, setValue) => <Field label="Barbero" error={value ? undefined : "Elige quién atiende la cita."}><Select options={BARBERS} value={value} onValueChange={setValue} placeholder="Elige un barbero" /></Field>}</Live> },
       disabled: { render: () => <Field label="Barbero" disabled><Select options={BARBERS} value="daniela" /></Field> },
     },
   },

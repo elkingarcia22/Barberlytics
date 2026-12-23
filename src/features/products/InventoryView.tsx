@@ -9,6 +9,7 @@ import { TriangleAlert } from "@/icons/glyphs/TriangleAlert";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { QueryBoundary } from "@/lib/query";
+import { useCompactViewport } from "@/lib/viewport";
 import { type RailActionSpec } from "@/components/action-rail";
 import { DataListBlock } from "@/components/blocks";
 import { ListItem } from "@/components/data-display/ListItem";
@@ -68,6 +69,7 @@ type Dialog = { kind: "move"; of: ManualKind; productId: string | null; nonce: n
 function InventoryBody({ branchId, canEdit, status, items }: InventoryViewProps & { items: readonly StockItem[] }) {
   const t = useAppT();
   const { formatRelativeTime } = useLocale();
+  const compact = useCompactViewport();
   const [selected, setSelected] = React.useState<ReadonlySet<string>>(new Set());
   const [dialog, setDialog] = React.useState<Dialog | null>(null);
 
@@ -169,7 +171,8 @@ function InventoryBody({ branchId, canEdit, status, items }: InventoryViewProps 
         selectable
         selected={selected}
         onSelectedChange={setSelected}
-        recordActions={actions}
+        // En pantalla chica la fila abre su historial: no hace falta también en el «⋮».
+        recordActions={compact ? actions.filter((action) => action.id !== "history") : actions}
         noMatch={items.length > 0 ? { title: t("inventory.empty") } : undefined}
         renderListItem={(row, state) => (
           <ListItem
@@ -180,14 +183,15 @@ function InventoryBody({ branchId, canEdit, status, items }: InventoryViewProps 
               </span>
             }
             title={row.name}
-            description={t("inventory.listLine", {
+            description={t(compact ? "inventory.listLineShort" : "inventory.listLine", {
               count: row.onHand,
               min: row.min,
               sold: row.sold30,
             })}
             badge={<StockBadge status={row.status} label={t(STOCK_STATUS_KEYS[row.status])} />}
-              actions={state.menu}
+            actions={state.menu}
             selected={state.selected}
+            onClick={compact && !state.checkbox ? () => setDialog({ kind: "history", item: row }) : undefined}
           />
         )}
       />

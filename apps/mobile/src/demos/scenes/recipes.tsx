@@ -373,6 +373,7 @@ function CouponList({ archiveCoupon }: { archiveCoupon: (id: string) => Promise<
       rows={COUPONS.filter(({ id }) => !archivedIds.includes(id))}
       getRowId={({ id }) => id}
       item={({ code, uses }) => ({ title: code, description: `${uses} usos` })}
+      onRowPress={({ code }) => toast(`Abre el cupón ${code}`)}
       actions={[{ id: "archive", label: "Archivar", icon: "folderAdd", swipe: "trailing", onPress: ([coupon]) => void archive(coupon) }]}
     />
   );

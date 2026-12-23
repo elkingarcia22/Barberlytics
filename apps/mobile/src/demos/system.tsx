@@ -1,4 +1,6 @@
 import { addMinutes, setHours, setMinutes, startOfDay } from "date-fns";
+import { ProfileCrop } from "./CropperSample";
+import { MATEO_PHOTO } from "./photos";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -67,11 +69,6 @@ function FileUploadDemo() {
   );
 }
 
-function CropDemo() {
-  const [files, setFiles] = React.useState<readonly FileItem[]>([]);
-  return <FileUpload files={files} onFilesChange={setFiles} label="Elegir tu foto de perfil" hint="La encuadras al elegirla." crop="circle" allowCamera maxSizeMB={2} />;
-}
-
 const SHOTS = [
   { id: "front", label: "Frente" },
   { id: "side", label: "Lado" },
@@ -112,7 +109,7 @@ function OfflineDemo() {
       />
       <View className="min-h-24 overflow-hidden rounded-2xl border border-border/60 bg-card">
         <OfflineBanner online={state === "online"} pending={pending} lastSync={setMinutes(setHours(new Date(), 9), 40)} />
-        <ListItem title="Andrés Gómez" description="Corte y barba · 10:30" separator={false} />
+        <ListItem title="Andrés Gómez" description="Corte y barba · 10:30" separator={false} onPress={() => toast("Abre la cita de Andrés")} />
       </View>
     </View>
   );
@@ -163,7 +160,7 @@ function ProcessDemo() {
 function NotificationDemo() {
   return (
     <View className="gap-section">
-      <NotificationPrompt topic="llegadas" onDone={() => undefined} />
+      <NotificationPrompt topic="llegadas" onDone={() => toast("Listo, puedes cambiarlo en Configuración")} />
       <ListSection title="En Configuración">
         <NotificationAccessRow access="denied" />
       </ListSection>
@@ -184,12 +181,12 @@ function QuickActionsDemo() {
     <View className="gap-section">
       <ListSection title="Dueño y recepción">
         {quickActionsFor("owner").map((action) => (
-          <ListItem key={action.id} title={action.title} />
+          <ListItem key={action.id} title={action.title} onPress={() => toast(`Abre «${action.title}»`)} />
         ))}
       </ListSection>
       <ListSection title="Barbero">
         {quickActionsFor("barbero-comision").map((action) => (
-          <ListItem key={action.id} title={action.title} />
+          <ListItem key={action.id} title={action.title} onPress={() => toast(`Abre «${action.title}»`)} />
         ))}
       </ListSection>
     </View>
@@ -252,7 +249,7 @@ function LiveActivityDemo() {
 export const SYSTEM_DEMOS: Readonly<Record<string, DemoEntry>> = {
   "upload-progress": { title: "Subida en curso", Demo: UploadProgressDemo },
   "file-upload": { title: "Elegir archivos", Demo: FileUploadDemo },
-  "image-cropper": { title: "Encuadrar la foto", Demo: CropDemo },
+  "image-cropper": { title: "Encuadrar la foto", Demo: () => <ProfileCrop uri={MATEO_PHOTO} name="Mateo" /> },
   "camera-capture": { title: "Fotos del corte", Demo: CameraDemo },
   "share-sheet": { title: "Compartir", Demo: ShareDemo },
   "offline-banner": { title: "Sin conexión", Demo: OfflineDemo },

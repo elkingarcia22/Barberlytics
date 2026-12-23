@@ -6,6 +6,7 @@ import type { AppMessageKey } from "@/app/i18n/types";
 import { useLocale } from "@/i18n";
 import { describeError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
+import { useCompactViewport } from "@/lib/viewport";
 import { EmptyState, LoadingRegion } from "@/components/feedback";
 import { StatusBadge } from "@/components/data-display/StatusBadge";
 import { Text } from "@/components/typography";
@@ -34,6 +35,7 @@ export function PayablesView({ branchId, month, ownerMemberId, onMonthChange }: 
   const t = useAppT();
   const { formatDate } = useLocale();
   const formatMoney = useMoney();
+  const compact = useCompactViewport();
   const query = usePayables(branchId, month, ownerMemberId);
   const { pay, undo } = usePayableActions();
 
@@ -65,20 +67,21 @@ export function PayablesView({ branchId, month, ownerMemberId, onMonthChange }: 
                     <ul className="divide-y divide-border/60 rounded-2xl border border-border/60 bg-surface">
                       {items.map((item) => (
                         <li key={`${item.expenseId}-${item.dueDate}`} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
-                          <span className="flex min-w-0 flex-1 flex-col">
-                            <span className="truncate font-medium text-text-primary">{item.name}</span>
+                          <span className="flex min-w-0 flex-1 flex-col max-lg:basis-40">
+                            <span className="truncate font-medium text-text-primary max-lg:whitespace-normal">{item.name}</span>
                             <span className="text-xs text-text-muted">
                               {[formatDate(new Date(`${item.dueDate}T12:00:00`), DAY), item.supplier, item.payment ? t("expenses.payables.paidBy", { name: item.payment.by }) : null].filter(Boolean).join(" · ")}
                             </span>
                           </span>
                           <span className="font-semibold tabular-nums">{formatMoney(item.amount)}</span>
-                          <StatusBadge status={BADGE[status]} label={t(key)} />
+                          {/* En pantalla chica el estado ya lo dice el título del grupo: el sitio es para el nombre y el botón. */}
+                          {!compact && <StatusBadge status={BADGE[status]} label={t(key)} />}
                           {item.payment ? (
-                            <Button size="xs" variant="ghost" disabled={undo.isPending} onClick={() => undo.mutate({ expenseId: item.expenseId, paymentId: item.payment!.id }, { onError: (error) => toast.error(describeError(error).description) })}>
+                            <Button size="xs" variant="ghost" className="max-lg:h-11 max-lg:w-full max-lg:text-sm" disabled={undo.isPending} onClick={() => undo.mutate({ expenseId: item.expenseId, paymentId: item.payment!.id }, { onError: (error) => toast.error(describeError(error).description) })}>
                               <Undo2 /> {t("expenses.payables.undo")}
                             </Button>
                           ) : (
-                            <Button size="xs" variant="outline" disabled={pay.isPending} onClick={() => pay.mutate({ expenseId: item.expenseId, dueDate: item.dueDate }, { onSuccess: () => toast.success(t("expenses.payables.done", { name: item.name })), onError: (error) => toast.error(describeError(error).description) })} data-testid="payable-pay">
+                            <Button size="xs" variant="outline" className="max-lg:h-11 max-lg:w-full max-lg:text-sm" disabled={pay.isPending} onClick={() => pay.mutate({ expenseId: item.expenseId, dueDate: item.dueDate }, { onSuccess: () => toast.success(t("expenses.payables.done", { name: item.name })), onError: (error) => toast.error(describeError(error).description) })} data-testid="payable-pay">
                               <CheckCircle2 /> {t("expenses.payables.markPaid")}
                             </Button>
                           )}

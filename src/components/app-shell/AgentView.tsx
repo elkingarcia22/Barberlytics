@@ -17,8 +17,8 @@ export const AgentView: React.FC = () => {
   const firstName = user.name.split(" ")[0] ?? user.name;
 
   return (
-    <div className="flex h-full flex-col items-center justify-center overflow-y-auto px-6">
-      <div className="mx-auto flex w-full max-w-[820px] flex-col py-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
+    <div className="flex h-full flex-col items-center overflow-y-auto px-6">
+      <div className="m-auto flex w-full max-w-[820px] flex-col py-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
         <h1 className="mb-8 text-center text-3xl font-semibold tracking-tight text-text-primary lg:text-[40px] lg:leading-tight">
           <span
             className="bg-clip-text text-transparent"
@@ -45,7 +45,7 @@ export const AgentView: React.FC = () => {
             rows={2}
             value={prompt}
             onChange={(event) => setPrompt(event.target.value)}
-            placeholder="¿Cuéntame como te puedo ayudar?"
+            placeholder="Cuéntame en qué te ayudo"
             className="relative z-10 min-h-12 w-full resize-none bg-transparent text-base leading-normal text-text-primary outline-none placeholder:text-text-muted"
           />
           <div className="relative z-10 mt-2 flex items-center justify-between">
@@ -76,7 +76,7 @@ export const AgentView: React.FC = () => {
           Clipper puede cometer errores, verifica las respuestas.
         </p>
 
-        <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-6 grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-3">
           {agentSuggestions.map((suggestion) => (
             <button
               key={suggestion}
@@ -84,7 +84,7 @@ export const AgentView: React.FC = () => {
                 setPrompt(suggestion);
                 inputRef.current?.focus();
               }}
-              className="rounded-2xl border border-border/70 bg-surface p-4 text-left text-[13px] font-medium leading-snug text-text-secondary transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:text-text-primary hover:shadow-card"
+              className="rounded-2xl border border-border/70 bg-surface p-4 text-left text-[13px] [overflow-wrap:anywhere] font-medium leading-snug text-text-secondary transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:text-text-primary hover:shadow-card"
             >
               {suggestion}
             </button>

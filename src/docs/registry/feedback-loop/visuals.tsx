@@ -32,7 +32,7 @@ const failingSubmit = () => new Promise<void>((_, reject) => window.setTimeout((
 /* ── FeedbackLauncher ──────────────────────────────────────────────────────────────────── */
 
 /** En la doc se saca del flujo fijo: `static` lo deja dentro de la tarjeta. */
-const STATIC = "static";
+const STATIC = "relative inset-auto md:inset-auto";
 
 function LauncherScene() {
   const [used, setUsed] = React.useState(false);

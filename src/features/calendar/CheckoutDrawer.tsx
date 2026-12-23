@@ -20,6 +20,7 @@ import { TRACK } from "./appointmentPanel/panelLogic";
 import { Stepper } from "@/components/navigation";
 import { formatClock } from "@/components/scheduling";
 import { useCheckout, type CheckoutController } from "./checkout/useCheckout";
+import { WRAP_BUTTON } from "./compact/wrapButton";
 import { useCurrencyInput } from "@/features/branches";
 import { PanelFooter } from "@/components/overlays";
 import { PanelCard } from "@/components/panel";
@@ -109,7 +110,7 @@ function CheckoutPanel({ appointment, open, onOpenChange, onBack, ctx, onPaid, c
           <OrderCard checkout={checkout} ctx={ctx} appointment={appointment} />
           <PanelFooter>
             <div data-testid="checkout-pay-bar">
-              <Button className="w-full" size="lg" onClick={charge} disabled={!checkout.ready || checkout.paying} data-testid="checkout-pay">
+              <Button className={`w-full ${WRAP_BUTTON}`} size="lg" onClick={charge} disabled={!checkout.ready || checkout.paying} data-testid="checkout-pay">
                 {checkout.paying ? <Spinner size="sm" tone="inverse" /> : <ThemaIcon name="lock" />}
                 {checkout.payChoice === "link"
                   ? t("calendar.checkout.link.paid", {
@@ -173,7 +174,7 @@ function TipModal({ open, onOpenChange, checkout, ctx }: { open: boolean; onOpen
         <Button
           type="button"
           size="lg"
-          className="w-full max-lg:h-auto max-lg:min-h-12 max-lg:whitespace-normal max-lg:py-2"
+          className={`w-full ${WRAP_BUTTON}`}
           disabled={checkout.paying}
           onClick={() => {
             onOpenChange(false);

@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useCompactViewport } from "@/lib/viewport";
 import { cn } from "@/lib/utils";
 
 export type TimelineTone = "default" | "primary" | "positive" | "negative" | "warning";
@@ -49,7 +50,9 @@ export interface TimelineItemProps extends Omit<React.LiHTMLAttributes<HTMLLIEle
 
 export function TimelineItem({ icon, tone = "default", title, time, description, children, className, ...props }: TimelineItemProps) {
   const { align } = React.useContext(TimelineContext);
-  const isAlternate = align === "alternate";
+  // A dos lados cada evento se queda con media pantalla y la fecha se salía: en el teléfono van todos a la derecha.
+  const isCompact = useCompactViewport();
+  const isAlternate = align === "alternate" && !isCompact;
 
   const dot = (
     <span
@@ -62,7 +65,7 @@ export function TimelineItem({ icon, tone = "default", title, time, description,
 
   const body = (
     <div className="flex min-w-0 flex-1 flex-col gap-1">
-      <div className={cn("flex items-baseline gap-3", isAlternate ? "group-odd/item:flex-row-reverse" : "justify-between")}>
+      <div className={cn("flex items-baseline gap-3", isCompact && "flex-wrap gap-y-0", isAlternate ? "group-odd/item:flex-row-reverse" : "justify-between")}>
         <span className="text-sm font-medium text-text-primary">{title}</span>
         {time && <span className="shrink-0 text-xs tabular-nums text-text-muted">{time}</span>}
       </div>

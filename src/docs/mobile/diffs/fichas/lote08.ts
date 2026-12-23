@@ -100,11 +100,11 @@ export const SPECS_LOTE08: PieceSpecs = {
       },
       tocar: {
         web: "Pasar el ratón por una celda abre el globo con «día × franja» y su valor.",
-        app: "Tocar una celda la marca con borde y escribe su valor arriba. Vibra «selección».",
+        app: "Tocar una celda la marca con borde, apaga las demás y escribe su valor arriba. Vibra «selección».",
       },
       estados: {
         web: "Cargando, vacío, con error y celda resaltada mientras pasa el ratón.",
-        app: "Cargando, vacío, celda sin dato (vacía, no cero) y celda marcada, que se queda al soltar.",
+        app: "Entra fila por fila. Cargando, vacío, celda sin dato (vacía, no cero) y celda marcada, que se queda al soltar.",
       },
       disposicion: {
         web: "A lo ancho de la tarjeta, sin barra de escala; la escala se lee en el globo.",
@@ -293,12 +293,12 @@ export const SPECS_LOTE08: PieceSpecs = {
         app: "16 pt de relleno y `rounded-2xl`. Título de 15, cifra de 28 y pie de 13. El icono de información se toca en 44.",
       },
       tocar: {
-        web: "Con `onOpen`, clic, Intro o espacio abren su cajón. El icono de información abre un tooltip al pasar.",
-        app: "Con `onOpen`, toda la tarjeta se pulsa y abre la hoja de detalle. El icono de información abre una alerta.",
+        web: "Con `onOpen`, clic, Intro o espacio abren su cajón. El icono de información abre su globo al pasar y, con el dedo, con un toque.",
+        app: "Con `onOpen`, lleva una flecha y toda la tarjeta abre la hoja de detalle. El icono de información abre una alerta.",
       },
       estados: {
         web: "Cargando, con cifra, encima (anillo), foco de teclado y abrible.",
-        app: "Cargando, sin medición («Sin datos», sin píldora), pulsada y cifra larga que baja de tamaño.",
+        app: "Cargando, sin medición («Sin datos», sin píldora), pulsada y cifra larga que baja de tamaño. Sin `onOpen`, tocar su línea pone el dato de ese punto en la cifra.",
       },
       disposicion: {
         web: "En `MetricRow`, de dos a cuatro por fila; la gráfica al lado o a sangre abajo.",
@@ -373,11 +373,11 @@ export const SPECS_LOTE08: PieceSpecs = {
       },
       tocar: {
         web: "Con `showTooltip`, pasar el ratón abre el globo de cada punto.",
-        app: "No se toca: la tarjeta que la contiene se pulsa y abre el detalle.",
+        app: "Tocar o arrastrar marca un punto; otro toque lo suelta. El dato lo escribe la `MetricCard` o quien use `onPointChange`. Si la tarjeta se abre, el toque es de la tarjeta.",
       },
       estados: {
         web: "Cargando, vacío con aviso en 32 px y días cerrados suavizados con `rolling`.",
-        app: "Cargando y días cerrados con `rolling`. Sin datos, no se pinta nada.",
+        app: "Se dibuja al entrar. Cargando, punto marcado y días cerrados con `rolling`. Sin datos, no se pinta nada.",
       },
       disposicion: {
         web: "Al lado de la cifra o a sangre por abajo de `MetricCard`, y también en filas de tabla.",
@@ -385,15 +385,15 @@ export const SPECS_LOTE08: PieceSpecs = {
       },
       lector: {
         web: "`role=\"img\"` con `ariaLabel`, que por defecto dice «Tendencia».",
-        app: "Siempre oculta: la cifra de al lado ya dice la tendencia.",
+        app: "Oculta si solo se mira. Con `onPointChange` es un control ajustable, «Mié, 21»; en una tarjeta, los puntos los recorre la tarjeta.",
       },
       soloApp: {
         web: "No existe en la web: la línea siempre se lee, aunque la tarjeta ya lo diga.",
-        app: "Esconderse sola al lector, para no repetir la tendencia, y `width` para ir junto a la cifra.",
+        app: "`onPointChange`, `formatValue` y `label` para leer cada punto, y `width` para ir junto a la cifra.",
       },
       soloWeb: {
         web: "`showTooltip` y `empty`, que escribe un aviso en 32 px.",
-        app: "No existen en la app: una línea de 32 pt no se recorre con el dedo y el detalle está en su pantalla.",
+        app: "No existen en la app: el dedo taparía un globo, así que el dato se escribe en la cifra de al lado.",
       },
     },
     references: [
@@ -427,8 +427,8 @@ export const SPECS_LOTE08: PieceSpecs = {
         app: "Oculta. La leyenda se lee parte por parte: «Completadas, 72 %».",
       },
       soloApp: {
-        web: "No existe en la web: la rejilla aparece de golpe.",
-        app: "La cuadrícula aparece una vez, suave, salvo con «Reducir movimiento».",
+        web: "No existe en la web: la parte se suelta al sacar el ratón.",
+        app: "La vibración al destacar y soltar al tocar otra vez. La entrada, fila por fila, es la misma en las dos.",
       },
       soloWeb: {
         web: "Destacar al pasar el ratón y la leyenda al lado de la rejilla.",

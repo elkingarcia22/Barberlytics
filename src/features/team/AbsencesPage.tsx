@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { describeError } from "@/lib/api";
+import { useCompactViewport } from "@/lib/viewport";
 import { QueryBoundary } from "@/lib/query";
 import { StatusBadge } from "@/components/data-display/StatusBadge";
 import { EmptyState, LoadingRegion, SkeletonText } from "@/components/feedback";
@@ -32,7 +33,7 @@ import {
   type Absence,
 } from "./workforce";
 import { InfoCard } from "@/components/layout";
-import { FormDrawer, ModuleShell } from "@/components/blocks";
+import { FormDrawer, ModuleShell, PageActions } from "@/components/blocks";
 
 const DAY: Intl.DateTimeFormatOptions = {
   weekday: "short",
@@ -56,12 +57,14 @@ type StatusTab = Absence["status"];
  */
 export function AbsencesPage() {
   const t = useAppT();
+  const compact = useCompactViewport();
   const navigate = useNavigate();
   const access = useAccess();
   const branchId = useBranchId();
   const query = useAbsences(branchId);
   const members = useMembersQuery(branchId);
   const manages = access.role === "owner" || access.role === "admin";
+  const newLabel = t(manages || access.role === "barbero-renta" ? "team.absence.create" : "team.absence.request");
   const [requesting, setRequesting] = React.useState(false);
   const [tab, setTab] = React.useState<StatusTab>("pending");
   // «Turnos»: los turnos abiertos por ausencias y los cambios entre compañeros (`?vista=turnos`).
@@ -83,15 +86,16 @@ export function AbsencesPage() {
       breadcrumbs={[{ label: t("team.title"), onClick: () => navigate("/usuarios") }, t("team.absence.title")]}
       title={t("team.absence.title")}
       description={t(manages ? "team.absence.description" : "team.absence.descriptionOwn")}
+      phoneDescription={false}
+      back
       actions={
-        <Button onClick={() => setRequesting(true)} data-testid="absence-new">
-          <Plus />{" "}
-          {t(
-            manages || access.role === "barbero-renta"
-              ? "team.absence.create"
-              : "team.absence.request",
-          )}
-        </Button>
+        compact ? (
+          <PageActions isBlocked={requesting} actions={[{ id: "new-absence", label: newLabel, icon: <Plus />, primary: true, onSelect: () => setRequesting(true) }]} />
+        ) : (
+          <Button onClick={() => setRequesting(true)} data-testid="absence-new">
+            <Plus /> {newLabel}
+          </Button>
+        )
       }
       tabs={[
         { id: "ausencias", label: t("team.absence.sectionAbsences") },
@@ -119,7 +123,8 @@ export function AbsencesPage() {
             return (
               <>
                 <SegmentedControl
-                  className="mb-section w-fit"
+                  className={compact ? "mb-section [&_button]:px-1" : "mb-section w-fit"}
+                  fullWidth={compact}
                   ariaLabel={t("team.absence.sectionAbsences")}
                   options={(["pending", "approved", "rejected"] as const).map((id) => ({ value: id, label: `${t(ABSENCE_STATUS_KEYS[id])} (${counts[id]})` }))}
                   value={tab}
@@ -211,6 +216,7 @@ function AbsenceCard({
   own: boolean;
 }) {
   const t = useAppT();
+  const compact = useCompactViewport();
   const navigate = useNavigate();
   const { formatDate } = useLocale();
   const decide = useDecideAbsence();
@@ -227,23 +233,22 @@ function AbsenceCard({
     absence.startDate === absence.endDate
       ? formatDate(new Date(`${absence.startDate}T12:00:00`), DAY)
       : `${formatDate(new Date(`${absence.startDate}T12:00:00`), DAY)} – ${formatDate(new Date(`${absence.endDate}T12:00:00`), DAY)}`;
-  const canCancel = manages || (own && absence.status === "pending");
+  const canCancel = (manages || (own && absence.status === "pending")) && absence.status !== "rejected";
+  // En el teléfono, quien decide ve solo las dos respuestas mientras está por aprobar: rechazar ya la cancela.
+  const showCancel = canCancel && !(compact && manages && absence.status === "pending");
 
   return (
     <InfoCard
       title={`${absence.memberName} · ${t(ABSENCE_KIND_KEYS[absence.kind])}`}
       description={range}
+      // En el teléfono el estado ya lo dice el filtro de arriba y al lado aplastaba el nombre.
       actions={
-        <StatusBadge
-          status={
-            absence.status === "approved"
-              ? "active"
-              : absence.status === "pending"
-                ? "pending"
-                : "inactive"
-          }
-          label={t(ABSENCE_STATUS_KEYS[absence.status])}
-        />
+        compact ? undefined : (
+          <StatusBadge
+            status={absence.status === "approved" ? "active" : absence.status === "pending" ? "pending" : "inactive"}
+            label={t(ABSENCE_STATUS_KEYS[absence.status])}
+          />
+        )
       }
     >
       <div className="space-y-3" data-testid={`absence-${absence.id}`}>
@@ -263,7 +268,7 @@ function AbsenceCard({
                 <li key={item.id}>
                   <button
                     type="button"
-                    className="hover:underline"
+                    className="hover:underline max-lg:flex max-lg:min-h-11 max-lg:w-full max-lg:items-center max-lg:text-left"
                     onClick={() =>
                       navigate(
                         `/calendario?fecha=${item.start.slice(0, 10)}&cita=${item.id}`,
@@ -288,7 +293,7 @@ function AbsenceCard({
             ? ` · ${t("team.absence.decidedBy", { name: absence.decidedBy })}`
             : ""}
         </Text>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 max-lg:[&>button]:h-11 max-lg:[&>button]:flex-1">
           {manages && absence.status === "pending" && (
             <>
               <Button
@@ -318,7 +323,7 @@ function AbsenceCard({
               </Button>
             </>
           )}
-          {canCancel && absence.status !== "rejected" && (
+          {showCancel && (
             <Button
               size="sm"
               variant="destructive"

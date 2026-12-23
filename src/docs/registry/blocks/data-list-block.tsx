@@ -64,7 +64,7 @@ const renderListItem = (row: DemoRow, state: { selected: boolean; toggle: () => 
     description={`${row.area} · ${row.owner}`}
     meta={
       <span className="flex items-center gap-inline">
-        <Progress value={row.progress} className="h-1.5 w-20" />
+        <Progress value={row.progress} className="h-1.5 w-20 max-lg:hidden" />
         <span className="w-10 text-right tabular-nums">{row.progress}%</span>
       </span>
     }

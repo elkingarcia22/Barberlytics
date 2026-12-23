@@ -18,6 +18,7 @@ import { useCurrencyInput } from "@/features/branches";
 import { PanelFooter } from "@/components/overlays";
 import { WalletReturnRow } from "./WalletReturnRow";
 import { walletAmountOf } from "./walletAmount";
+import { WRAP_BUTTON } from "../compact/wrapButton";
 import { PanelBox } from "@/components/panel";
 import { toastError } from "@/lib/query";
 
@@ -184,7 +185,7 @@ export function RefundPage({ model, ctx, onDone }: { model: AppointmentModel; ct
       </PanelQuestion>
 
       <PanelFooter>
-        <Button size="lg" variant="destructive" disabled={!valid || refund.isPending} onClick={submit} data-testid="panel-refund-submit">
+        <Button size="lg" variant="destructive" className={WRAP_BUTTON} disabled={!valid || refund.isPending} onClick={submit} data-testid="panel-refund-submit">
           {!withWallet ? t("calendar.refund.submit", { amount: ctx.formatMoney(Math.max(0, amount)) }) : amount > 0 ? t("calendar.refund.wallet.submitBoth", { amount: ctx.formatMoney(amount) }) : t("calendar.refund.wallet.only")}
         </Button>
       </PanelFooter>

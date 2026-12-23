@@ -50,14 +50,20 @@ const REASON_KEYS: Readonly<Record<ImportReason, AppMessageKey>> = {
  */
 export function CustomerImportDrawer({ open, onOpenChange, branchId }: CustomerImportDrawerProps) {
   const t = useAppT();
+  // Un archivo cargado y sin importar: cerrar pregunta antes, porque habría que revisar las columnas otra vez.
+  const [loaded, setLoaded] = React.useState(false);
+  const change = (next: boolean) => {
+    if (!next) setLoaded(false);
+    onOpenChange(next);
+  };
   return (
-    <DrawerShell open={open} onOpenChange={onOpenChange} size="lg" compactAs="full" compactCancelLabel={t("common.cancel")} title={t("customers.import.title")} description={t("customers.import.description")}>
-      {open && <ImportBody branchId={branchId} onDone={() => onOpenChange(false)} />}
+    <DrawerShell confirmDiscard={loaded} open={open} onOpenChange={change} size="lg" compactAs="full" compactCancelLabel={t("common.cancel")} title={t("customers.import.title")} description={t("customers.import.description")}>
+      {open && <ImportBody branchId={branchId} onLoaded={setLoaded} onDone={() => change(false)} />}
     </DrawerShell>
   );
 }
 
-function ImportBody({ branchId, onDone }: { branchId: string; onDone: () => void }) {
+function ImportBody({ branchId, onLoaded, onDone }: { branchId: string; onLoaded: (loaded: boolean) => void; onDone: () => void }) {
   const t = useAppT();
   const importer = useImportCustomers(branchId);
   const undo = useUndoImport();
@@ -83,6 +89,7 @@ function ImportBody({ branchId, onDone }: { branchId: string; onDone: () => void
     if (parsed.length < 2) return setFileError(t("customers.import.empty"));
     setFileName(file.name);
     setTable(parsed);
+    onLoaded(true);
     setMap(guessColumns(parsed[0]));
   };
 
@@ -104,6 +111,7 @@ function ImportBody({ branchId, onDone }: { branchId: string; onDone: () => void
       {
         onSuccess: (result) => {
           setDone(result);
+          onLoaded(false);
           toast.success(t("customers.import.done", { count: result.created }));
         },
         onError: fail,

@@ -25,7 +25,8 @@ export interface BookConditionsDrawerProps {
 export function BookConditionsDrawer({ value, fields, rows, onApply, onClose }: BookConditionsDrawerProps) {
   const t = useAppT();
   const { formatNumber } = useLocale();
-  const [draft, setDraft] = React.useState<ConditionGroup>(() => value ?? { ...EMPTY_CONDITIONS, items: [newRule(fields[0])] });
+  const [initial] = React.useState<ConditionGroup>(() => value ?? { ...EMPTY_CONDITIONS, items: [newRule(fields[0])] });
+  const [draft, setDraft] = React.useState(initial);
   const ready = compactConditions(draft);
   const pending = rulesOf(draft).length - (ready ? rulesOf(ready).length : 0);
   const fitting = rows.filter((row) => matchesBookConditions(row, ready)).length;
@@ -40,6 +41,7 @@ export function BookConditionsDrawer({ value, fields, rows, onApply, onClose }: 
       size="xl"
       compactAs="full"
       compactCancelLabel={t("common.cancel")}
+      confirmDiscard={draft !== initial}
       title={t("book.cond.title")}
       description={t("book.cond.hint")}
       actions={

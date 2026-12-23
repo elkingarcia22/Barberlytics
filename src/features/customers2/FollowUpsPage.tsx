@@ -4,7 +4,10 @@ import { useSearchParams } from "react-router";
 import { Info } from "@/icons/glyphs/Info";
 import { Zap } from "@/icons/glyphs/Zap";
 import { useAppT } from "@/app/i18n";
+import { useCompactViewport } from "@/lib/viewport";
+import { useLocale } from "@/i18n";
 import { QueryBoundary } from "@/lib/query";
+import { SegmentedControl } from "@/components/selection";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { LoadingRegion, SkeletonAttentionCenter, SkeletonTable } from "@/components/feedback";
 import { useBranchId } from "@/features/team/teamUtils";
@@ -102,6 +105,7 @@ export function FollowUpWorkspace({ data, scope = "recovery", tableTitle, screen
   const nameOf = useBarberNames(data.barbers);
   const results = useFollowUpResultsQuery(true, scope);
   const recovery = scope === "recovery";
+  const { formatNumber } = useLocale();
   const [searchParams, setSearchParams] = useSearchParams();
   const [reviewing, setReviewing] = React.useState<readonly QueueItem[] | null>(null);
   const resultData = results.data ?? EMPTY_RESULTS;
@@ -121,14 +125,13 @@ export function FollowUpWorkspace({ data, scope = "recovery", tableTitle, screen
   const todo = data.items.filter((item) => item.pausedUntil === null && (data.canApprove || item.task !== "write")).length;
   const waiting = resultData.cases.filter((item) => item.status === "waiting" && !item.heldOut).length;
 
-  /* Las vistas van en la cabecera de la tabla de cada una, entre el buscador y los filtros. */
-  const viewProps: FollowUpViewProps = {
-    views: [
-      { id: "resultados", label: t("book.fu.tab.results"), count: results.isPending ? undefined : waiting },
-      { id: "hoy", label: t("book.fu.tab.today"), count: todo },
-    ],
-    view,
-    onViewChange: (next) => setSearchParams(
+  const compact = useCompactViewport();
+  const views = [
+    { id: "resultados", label: t("book.fu.tab.results"), count: results.isPending ? undefined : waiting },
+    { id: "hoy", label: t("book.fu.tab.today"), count: todo },
+  ];
+  const onViewChange = (next: string) =>
+    setSearchParams(
       (current) => {
         const params = new URLSearchParams(current);
         if (next === "hoy") params.set(VIEW_PARAM, QUEUE_VIEW);
@@ -139,7 +142,12 @@ export function FollowUpWorkspace({ data, scope = "recovery", tableTitle, screen
         return params;
       },
       { replace: true },
-    ),
+    );
+  /* Las vistas van en la cabecera de la tabla de cada una, entre el buscador y los filtros; en pantalla chica, a la vista sobre la lista. */
+  const viewProps: FollowUpViewProps = {
+    views: compact ? [] : views,
+    view,
+    onViewChange,
     viewsLabel: tableTitle ?? t("book.fu.title"),
     tableTitle,
     screenAction,
@@ -154,7 +162,7 @@ export function FollowUpWorkspace({ data, scope = "recovery", tableTitle, screen
         </p>
       )}
       {!data.canApprove && (
-        <Alert variant="info" className="mb-section">
+        <Alert variant="info" className="mb-section max-lg:order-last">
           <Info />
           <AlertDescription>{t("book.fu.readonly")}</AlertDescription>
         </Alert>
@@ -178,6 +186,17 @@ export function FollowUpWorkspace({ data, scope = "recovery", tableTitle, screen
           { replace: true },
         )}
       />
+
+      {compact && (
+        <SegmentedControl
+          fullWidth
+          className="mb-stack"
+          ariaLabel={viewProps.viewsLabel}
+          value={view}
+          onChange={onViewChange}
+          options={views.map((item) => ({ value: item.id, label: item.count === undefined ? item.label : `${item.label} · ${formatNumber(item.count)}` }))}
+        />
+      )}
 
       {view === "resultados" ? (
         <QueryBoundary

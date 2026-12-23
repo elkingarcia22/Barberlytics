@@ -8,6 +8,8 @@ import { usePageTitleHost } from "./pageTitleSlot"
 interface PageHeaderProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
   title: React.ReactNode
   description?: string
+  /** La descripción en pantalla chica: una más corta, o `false` si allí el título ya lo dice. Por defecto, la misma. */
+  phoneDescription?: string | false
   breadcrumbs?: React.ReactNode
   actions?: React.ReactNode
   /** Lo que acompaña a las acciones en todas las pantallas (el agente de IA). Por defecto, lo que provea el layout; `null` lo quita. */
@@ -27,6 +29,7 @@ interface PageHeaderProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "ti
 export function PageHeader({
   title,
   description,
+  phoneDescription = description,
   breadcrumbs,
   actions,
   extras,
@@ -44,11 +47,12 @@ export function PageHeader({
     return (
       <>
         {createPortal(<h1 className="text-lg font-semibold leading-tight tracking-tight text-foreground [overflow-wrap:anywhere]">{title}</h1>, titleHost)}
-        {(description || meta || actions || resolvedExtras) && (
-          <div className={cn("flex flex-col gap-2 pb-4 empty:hidden", className)} {...props}>
-            {description && (
+        {(phoneDescription || meta || actions || resolvedExtras) && (
+          // Unas acciones que se fueron al botón redondo y al «⋯» no pintan nada aquí: entonces tampoco queda hueco.
+          <div className={cn("flex flex-col gap-2 pb-4 empty:hidden [&:not(:has(>:not(:empty)))]:hidden", className)} {...props}>
+            {phoneDescription && (
               <p data-slot="page-description" className="text-sm text-muted-foreground">
-                {description}
+                {phoneDescription}
               </p>
             )}
             {meta && <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">{meta}</div>}
@@ -72,10 +76,10 @@ export function PageHeader({
           <h1 className="text-2xl font-bold tracking-tight text-foreground">
             {title}
           </h1>
-          {/* Siempre una línea: si no cabe se corta con «…» y el texto completo sale en el tooltip
+          {/* En escritorio, una línea (en el teléfono salta y se lee entera: no hay puntero que la descubra). Si no cabe se corta con «…» y el texto completo sale en el tooltip
               global de texto cortado (`TruncationTooltip`, montado en los providers). */}
           {description && (
-            <p data-slot="page-description" className="truncate text-muted-foreground">
+            <p data-slot="page-description" className="text-muted-foreground lg:truncate">
               {description}
             </p>
           )}

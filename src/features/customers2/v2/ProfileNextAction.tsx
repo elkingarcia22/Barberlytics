@@ -14,6 +14,7 @@ import { PhoneCall } from "@/icons/glyphs/PhoneCall";
 import { Repeat } from "@/icons/glyphs/Repeat";
 import { Sparkles } from "@/icons/glyphs/Sparkles";
 import { useAppT } from "@/app/i18n";
+import { useCompactViewport } from "@/lib/viewport";
 import { useLocale } from "@/i18n";
 import { PanelCard, PanelCardHead, PanelQuestion } from "@/components/panel";
 import { IconTile } from "@/components/utility/IconTile";
@@ -154,6 +155,7 @@ function SlotPicker({ customerId, from, barbers, fallback, compact = false }: { 
   const navigate = useNavigate();
   const { formatDate } = useLocale();
   const query = useNextVisit(customerId, from);
+  const small = useCompactViewport();
   const options = query.data?.suggestion?.options ?? [];
   const [picked, setPicked] = React.useState<string | null>(null);
   const chosen = options.find((option) => option.start === picked) ?? options[0] ?? null;
@@ -162,8 +164,9 @@ function SlotPicker({ customerId, from, barbers, fallback, compact = false }: { 
   const avatarOf = (id: string) => barbers.find((barber) => barber.id === id)?.avatarUrl ?? null;
   const when = (iso: string) => `${formatDate(new Date(iso), DAY)}, ${formatDate(new Date(iso), TIME)}`;
   const schedule = chosen && (
-    <Button className={compact ? "shrink-0" : "w-full"} onClick={() => navigate(`/calendario?cliente=${customerId}&fecha=${chosen.start.slice(0, 10)}`)} data-testid="book-next-schedule">
-      <CalendarPlus /> {t("book.v2.next.scheduleAt", { when: when(chosen.start), barber: chosen.barberName.split(" ")[0] })}
+    <Button className={compact && !small ? "shrink-0" : "w-full"} onClick={() => navigate(`/calendario?cliente=${customerId}&fecha=${chosen.start.slice(0, 10)}`)} data-testid="book-next-schedule">
+      <CalendarPlus /> {/* La hora y el barbero ya están en la fila marcada: repetirlos no cabe en el botón. */}
+      {small ? t("book.v2.next.scheduleThis") : t("book.v2.next.scheduleAt", { when: when(chosen.start), barber: chosen.barberName.split(" ")[0] })}
     </Button>
   );
   const rows = options.map((option) => (

@@ -4,8 +4,9 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { describeError } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { useCompactViewport } from "@/lib/viewport";
 import { Field } from "@/components/forms";
-import { ModalShell } from "@/components/overlays";
+import { DrawerShell, ModalShell } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -57,6 +58,8 @@ function MovementsSkeleton({ label }: { label: string }) {
 export function StockHistoryDialog({ open, onOpenChange, branchId, item, canEdit }: StockHistoryDialogProps) {
   const t = useAppT();
   const { formatDate } = useLocale();
+  // En el teléfono se mira: es una pantalla con «Volver».
+  const compact = useCompactViewport();
   const movements = useStockMovements(branchId, open ? item.productId : null);
   const setMin = useSetStockMin(branchId);
   const [min, setMinValue] = React.useState(String(item.min));
@@ -75,46 +78,54 @@ export function StockHistoryDialog({ open, onOpenChange, branchId, item, canEdit
       }
     );
 
-  return (
-    <ModalShell open={open} onOpenChange={onOpenChange} title={item.name} description={t("inventory.history.description", { count: item.onHand })} size="md">
-      <div className="space-y-section">
-        {canEdit && (
-          <div className="flex items-end gap-2">
-            <Field label={t("inventory.column.min")} description={t("inventory.history.minHint")} className="flex-1">
-              <Input type="number" inputMode="numeric" min={0} step={1} value={min} onChange={(event) => setMinValue(event.target.value)} data-testid="stock-min" />
-            </Field>
-            <Button variant="outline" onClick={saveMin} disabled={!minValid || setMin.isPending} data-testid="stock-min-save">
-              {t("common.save")}
-            </Button>
-          </div>
+  const body = (
+    <div className="space-y-section">
+      {canEdit && (
+        <div className="flex items-end gap-2 max-lg:flex-col max-lg:items-stretch">
+          <Field label={t("inventory.column.min")} description={t("inventory.history.minHint")} className="flex-1">
+            <Input type="number" inputMode="numeric" min={0} step={1} value={min} onChange={(event) => setMinValue(event.target.value)} data-testid="stock-min" />
+          </Field>
+          <Button variant="outline" size={compact ? "lg" : "default"} onClick={saveMin} disabled={!minValid || setMin.isPending} data-testid="stock-min-save">
+            {t("common.save")}
+          </Button>
+        </div>
+      )}
+      <section aria-label={t("inventory.history.title")} className="space-y-2">
+        <Text variant="label">{t("inventory.history.title")}</Text>
+        {movements.isPending ? (
+          <MovementsSkeleton label={t("inventory.history.title")} />
+        ) : (movements.data?.items.length ?? 0) === 0 ? (
+          <Text variant="muted">{t("inventory.history.empty")}</Text>
+        ) : (
+          <ul className="divide-y divide-border/60 text-sm" data-testid="stock-movements">
+            {movements.data?.items.map((movement) => (
+              <li key={movement.id} className="flex items-baseline justify-between gap-3 py-2">
+                <span className="min-w-0">
+                  <span className="text-text-primary">{t(STOCK_REASON_KEYS[movement.reason])}</span>
+                  <span className="block truncate text-xs text-text-muted">
+                    {formatDate(new Date(movement.at), WHEN)} · {movement.by}
+                    {movement.note ? ` · ${movement.note}` : ""}
+                  </span>
+                </span>
+                <span className="shrink-0 text-right tabular-nums">
+                  <span className={cn("font-semibold", movement.delta < 0 ? "text-status-negative" : "text-status-positive")}>{movement.delta > 0 ? `+${movement.delta}` : movement.delta}</span>
+                  <span className="block text-xs text-text-muted">{t("inventory.history.left", { count: movement.onHand })}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
         )}
-        <section aria-label={t("inventory.history.title")} className="space-y-2">
-          <Text variant="label">{t("inventory.history.title")}</Text>
-          {movements.isPending ? (
-            <MovementsSkeleton label={t("inventory.history.title")} />
-          ) : (movements.data?.items.length ?? 0) === 0 ? (
-            <Text variant="muted">{t("inventory.history.empty")}</Text>
-          ) : (
-            <ul className="divide-y divide-border/60 text-sm" data-testid="stock-movements">
-              {movements.data?.items.map((movement) => (
-                <li key={movement.id} className="flex items-baseline justify-between gap-3 py-2">
-                  <span className="min-w-0">
-                    <span className="text-text-primary">{t(STOCK_REASON_KEYS[movement.reason])}</span>
-                    <span className="block truncate text-xs text-text-muted">
-                      {formatDate(new Date(movement.at), WHEN)} · {movement.by}
-                      {movement.note ? ` · ${movement.note}` : ""}
-                    </span>
-                  </span>
-                  <span className="shrink-0 text-right tabular-nums">
-                    <span className={cn("font-semibold", movement.delta < 0 ? "text-status-negative" : "text-status-positive")}>{movement.delta > 0 ? `+${movement.delta}` : movement.delta}</span>
-                    <span className="block text-xs text-text-muted">{t("inventory.history.left", { count: movement.onHand })}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      </div>
+      </section>
+    </div>
+  );
+  const shell = { open, onOpenChange, title: item.name, description: t("inventory.history.description", { count: item.onHand }) };
+  return compact ? (
+    <DrawerShell {...shell} compactAs="page">
+      {body}
+    </DrawerShell>
+  ) : (
+    <ModalShell {...shell} size="md">
+      {body}
     </ModalShell>
   );
 }

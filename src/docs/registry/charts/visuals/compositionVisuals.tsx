@@ -499,7 +499,7 @@ export const barListVisual: DocVisual = {
     { id: "nobox", title: "Sin title dentro de otra tarjeta", detail: "Si ya hay panel, quita title: sin caja dentro de caja.", code: "<BarList items={…} />" },
     { id: "contrast", title: "Contraste del nombre y el valor", detail: "4,5:1 en texto; la barra, 3:1 contra la pista. Mídelo abajo.", code: "AA · texto normal" },
   ],
-  history: [MOLD_HISTORY, { date: "25 nov 2026", title: "Barra más fina", body: "Gráficas más finas en todo el sistema." }, { date: "30 sep 2026", title: "Nace BarList", body: "El ranking de la pantalla de Métricas." }],
+  history: [MOLD_HISTORY, { date: "23 dic 2026", title: "Nombres enteros en el teléfono", body: "Bajo 1024 px el nombre va encima de su barra, sin cortarse. En la app, la fila que se abre lleva una flecha." }, { date: "25 nov 2026", title: "Barra más fina", body: "Gráficas más finas en todo el sistema." }, { date: "30 sep 2026", title: "Nace BarList", body: "El ranking de la pantalla de Métricas." }],
 };
 
 /* ── DistributionBar ───────────────────────────────────────────────────────────────────── */
@@ -572,5 +572,5 @@ export const distributionBarVisual: DocVisual = {
     { id: "order", title: "En un orden que signifique", detail: "Las franjas del día en orden; los orígenes de mayor a menor.", code: "segments={franjasEnOrden}" },
     { id: "contrast", title: "Tramos distinguibles", detail: "3:1 entre tramos vecinos: mídelo abajo.", code: "AA · elementos gráficos" },
   ],
-  history: [MOLD_HISTORY, { date: "25 nov 2026", title: "Barra más fina", body: "Leyenda en dos líneas, para tarjetas estrechas." }, { date: "30 sep 2026", title: "Nace DistributionBar", body: "La barra partida de la pantalla de Métricas." }],
+  history: [MOLD_HISTORY, { date: "23 dic 2026", title: "La barra se toca en la app", body: "Tocar un tramo destaca su fila en la leyenda. La barra crece al entrar." }, { date: "25 nov 2026", title: "Barra más fina", body: "Leyenda en dos líneas, para tarjetas estrechas." }, { date: "30 sep 2026", title: "Nace DistributionBar", body: "La barra partida de la pantalla de Métricas." }],
 };

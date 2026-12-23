@@ -14,6 +14,8 @@ export interface ModuleShellProps {
   /** El nombre del módulo. Sin él no hay cabecera: la pantalla que aún carga solo muestra el camino. */
   title?: React.ReactNode
   description?: string
+  /** La descripción en pantalla chica: una más corta, o `false` si el título ya lo dice. */
+  phoneDescription?: string | false
   /** La foto o el icono de lo que se abre, antes del título: la ficha de una persona. */
   leading?: React.ReactNode
   /** Datos sueltos bajo el título: «8 barberos», «6 trabajan hoy». */
@@ -22,6 +24,11 @@ export interface ModuleShellProps {
   actions?: React.ReactNode
   /** Las pantallas del módulo. Con una sola no hay tira. */
   tabs?: readonly TabItem[]
+  /**
+   * En pantalla chica, si la cabecera lleva «Atrás». Por defecto, solo sin pestañas: una pestaña del módulo no tiene de
+   * dónde volver. La ficha de un registro o una página de adentro que sí tiene pestañas lo pide con `back`.
+   */
+  back?: boolean
   tab?: string
   onTabChange?: (id: string) => void
   /** Por qué no se puede ver. Si viene, sustituye a las pestañas y al contenido. */
@@ -37,12 +44,11 @@ export interface ModuleShellProps {
  * pestañas y la pantalla. Cada pestaña es una ruta: quien lo monta decide a dónde va. Sin permiso se
  * conserva el título —se sabe dónde se está— y en vez de la pantalla se dice por qué no se ve.
  */
-export function ModuleShell({ breadcrumbs, title, description, leading, meta, actions, tabs = [], tab, onTabChange, forbidden, className, children }: ModuleShellProps) {
+export function ModuleShell({ breadcrumbs, title, description, phoneDescription, leading, meta, actions, tabs = [], back = tabs.length < 2, tab, onTabChange, forbidden, className, children }: ModuleShellProps) {
   return (
     <div className={cn("flex min-h-0 flex-1 flex-col", className)} data-slot="module-shell">
       <ShellHeaderSlot>
-        {/* Una pestaña del módulo no tiene de dónde volver: en pantalla chica no lleva «Atrás». */}
-        <Breadcrumbs items={breadcrumbs} back={tabs.length < 2} />
+        <Breadcrumbs items={breadcrumbs} back={back} />
       </ShellHeaderSlot>
       {title !== undefined && (
         <PageHeader
@@ -57,6 +63,7 @@ export function ModuleShell({ breadcrumbs, title, description, leading, meta, ac
             )
           }
           description={description}
+          phoneDescription={phoneDescription}
           meta={meta}
           actions={forbidden ? undefined : actions}
         />

@@ -199,7 +199,7 @@ function ProcessRow({ process, onAfterAction }: { process: ShellProcess; onAfter
             <Progress value={process.progress ?? 0} aria-label={t("shell.processes.progressOf", { title: process.title })} className="h-1.5" />
           </>
         ) : (
-          <Text size="xs" tone={state === "failed" ? "negative" : "secondary"} truncate>
+          <Text size="xs" tone={state === "failed" ? "negative" : "secondary"} truncate={state !== "failed"}>
             {process.meta}
           </Text>
         )}

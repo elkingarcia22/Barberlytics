@@ -1,4 +1,5 @@
 import type * as React from "react";
+import { useCompactViewport } from "@/lib/viewport";
 import { useBroughtByText } from "./broughtBy";
 import { Scissors } from "@/icons/glyphs/Scissors";
 import { useAppT } from "@/app/i18n";
@@ -15,6 +16,8 @@ import { METHOD_KEYS, SOURCE_KEYS } from "../visitKeys";
 import { EVENT_STYLE, GAP_STYLE, useJourneyEventText } from "./journeyEventStyle";
 
 const WHEN: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" };
+/** En el teléfono, corta: a 320 px la larga no cabe entera en su campo. */
+const WHEN_COMPACT: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short" };
 const HOUR: Intl.DateTimeFormatOptions = { hour: "numeric", minute: "2-digit" };
 
 interface JourneyVisitDetailProps {
@@ -55,6 +58,7 @@ export function JourneyVisitDetail({ entry, barbers, nameOf, showMoney, formatMo
   const rhythm = entry.rhythmThen === null ? null : rhythmLabel(entry.rhythmThen);
   const lead = entry.leadDays > 0 ? t("book.v2.explorer.leadValue", { count: entry.leadDays }) : visit.walkIn ? t("book.peek.walkIn") : t("book.v2.explorer.sameDayShort");
   const counted = entry.number !== null;
+  const compact = useCompactViewport();
 
   return (
     <div className="flex flex-col gap-4" data-testid="journey-visit-detail">
@@ -85,8 +89,8 @@ export function JourneyVisitDetail({ entry, barbers, nameOf, showMoney, formatMo
         }
       >
         {/* Una sola columna: el cajón es angosto y así la fecha y lo demás se leen enteros. */}
-        <div className="grid gap-2">
-          <PanelField eyebrow={t("book.v2.explorer.when")} value={`${formatDate(start, WHEN)}, ${formatDate(start, HOUR)}`} icon="calendar" />
+        <div className="grid grid-cols-1 gap-2">
+          <PanelField eyebrow={t("book.v2.explorer.when")} value={`${formatDate(start, compact ? WHEN_COMPACT : WHEN)}, ${formatDate(start, HOUR)}`} icon="calendar" />
           <PanelField eyebrow={t("book.v2.explorer.barber")} value={barber} detail={how} leading={<CustomerAvatar name={barber} avatarUrl={avatar} />} />
           <PanelField eyebrow={t("book.v2.explorer.channel")} value={t(SOURCE_KEYS[visit.source])} icon="globe" />
           {brought && <PanelField eyebrow={t("book.brought.eyebrow")} value={brought.long} detail={brought.detail ?? undefined} icon="sparkles" data-testid="journey-visit-brought-detail" />}

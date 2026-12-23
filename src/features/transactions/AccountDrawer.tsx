@@ -48,6 +48,7 @@ export function AccountDrawer({ account, onClose, formatMoney, canRefund = false
       open={account !== null}
       onOpenChange={(open) => !open && onClose()}
       size="md"
+      compactAs="page"
       title={account?.invoice ? t("transactions.detail.titleInvoice", { invoice: account.invoice }) : t("transactions.detail.title")}
       description={account ? formatDate(new Date(account.date), DATE_TIME) : undefined}
       actions={

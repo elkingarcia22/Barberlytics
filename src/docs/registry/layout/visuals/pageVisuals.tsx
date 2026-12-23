@@ -158,7 +158,7 @@ export const headerVisual: DocVisual = {
     { id: "shell", title: "No con AppHeader", detail: "Pertenecen a shells distintos: el AdminShell usa AppHeader.", code: "<AdminShell>…</AdminShell>" },
     { id: "mock", title: "Buscador de muestra", detail: "Lo de la derecha es decorativo: no lo uses como búsqueda real.", code: "<GlobalSearch />" },
   ],
-  history: [MOLD_HISTORY, { date: "20 sep 2026", title: "Nace Header", body: "La cabecera del shell clásico, con migas, título y descripción." }],
+  history: [MOLD_HISTORY, { date: "23 dic 2026", title: "Cabe en el teléfono", body: "El margen es el de la pantalla y el campo de búsqueda solo sale en escritorio." }, { date: "20 sep 2026", title: "Nace Header", body: "La cabecera del shell clásico, con migas, título y descripción." }],
 };
 
 const SECTIONS = [
@@ -207,7 +207,7 @@ function ClientDetail({ compact = false }: { compact?: boolean }) {
 
 function Split({ direction = "horizontal", withGrip = false, collapsible = false, defaultSize = 38, minSize = 20, className }: { direction?: "horizontal" | "vertical"; withGrip?: boolean; collapsible?: boolean; defaultSize?: number; minSize?: number; className?: string }) {
   return (
-    <ResizableGroup direction={direction} className={cn("rounded-xl border border-border bg-surface", className ?? "h-[120px] w-[260px]")}>
+    <ResizableGroup direction={direction} stackUnder={0} className={cn("rounded-xl border border-border bg-surface", className ?? "h-[120px] w-[260px]")}>
       <ResizablePanel defaultSize={defaultSize} minSize={minSize} maxSize={70} collapsible={collapsible}>
         <ClientList compact />
       </ResizablePanel>
@@ -277,7 +277,7 @@ export const resizableVisual: DocVisual = {
     { id: "collapse", title: "Plegado con vuelta", detail: "Si es `collapsible`, que haya cómo abrirlo: doble clic o un botón.", code: "onDoubleClick" },
     { id: "storage", title: "Recordar cuando sirva", detail: "`storageKey` guarda el reparto al soltar, no en cada frame.", code: 'storageKey="clientes-split"' },
   ],
-  history: [MOLD_HISTORY, { date: "22 sep 2026", title: "Nace Resizable", body: "Paneles sin dependencias, con asa accesible por teclado." }],
+  history: [MOLD_HISTORY, { date: "23 dic 2026", title: "Se apila en pantalla chica", body: "Con menos de 480 px de ancho, los paneles en fila van uno encima del otro. `stackUnder` cambia la medida." }, { date: "22 sep 2026", title: "Nace Resizable", body: "Paneles sin dependencias, con asa accesible por teclado." }],
 };
 
 /* ── Haz y evita: piezas de los casos ──────────────────────────────────────────────────── */

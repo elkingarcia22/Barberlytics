@@ -13,7 +13,7 @@ import { fileFacts, openFile, type FileItem } from "./fileItem";
 
 /**
  * FilePreview: un archivo con su nombre y cuánto pesa (ola G). Tocarlo lo abre; mantenerlo ofrece abrir,
- * compartir y quitar. `row` en una lista, `compact` en una fila que se desliza, `card` en la rejilla de fotos.
+ * compartir y quitar. `row` en una lista, `compact` en una fila que se desliza, `card` en una rejilla: una foto la llena y un documento enseña su ficha.
  */
 export interface FilePreviewProps {
   file: FileItem;
@@ -47,12 +47,35 @@ export function FilePreview({ file, variant = "row", onRemove, onRetry, disabled
     ) : null;
   const pressable = { onPress: canOpen ? () => openFile(file) : undefined, disabled, accessibilityRole: canOpen ? ("button" as const) : undefined, accessibilityLabel: label };
 
+  if (variant === "card" && !(kind === "image" && file.uri)) {
+    return (
+      <View className={cn("overflow-hidden rounded-xl border bg-card", failed ? "border-destructive/40" : "border-border/60")}>
+        <ContextMenu title={file.name} items={items} onSelect={select}>
+          <VahoPressable {...pressable} className="gap-3 p-4" pressedClassName="active:bg-muted">
+            <View className="size-12 items-center justify-center rounded-xl border border-border/60 bg-muted">
+              <ThemaIcon name={icon} tone={failed ? "negative" : "primary"} />
+            </View>
+            <View className="gap-0.5">
+              <Text weight="semibold" numberOfLines={1} ellipsizeMode="middle">
+                {file.name}
+              </Text>
+              <Text size="xs" tone={failed ? "negative" : "muted"} tabular>
+                {under}
+              </Text>
+            </View>
+            {uploading ? <Progress value={file.progress ?? 0} label={`Subiendo ${file.name}`} className="h-1" /> : null}
+          </VahoPressable>
+        </ContextMenu>
+        {remove ? <View className="absolute right-2 top-2">{remove}</View> : null}
+      </View>
+    );
+  }
   if (variant === "card") {
     return (
       <View className="flex-1 overflow-hidden rounded-lg border border-border/60 bg-muted">
         <ContextMenu title={file.name} items={items} onSelect={select}>
           <VahoPressable {...pressable} className="flex-1 items-center justify-center" pressedClassName="active:opacity-80">
-            {kind === "image" && file.uri ? <Image source={{ uri: file.uri }} style={StyleSheet.absoluteFill} contentFit="cover" accessible={false} /> : <ThemaIcon name={icon} tone="muted" />}
+            <Image source={{ uri: file.uri }} style={StyleSheet.absoluteFill} contentFit="cover" accessible={false} />
             {uploading || failed ? (
               <View className="absolute inset-x-0 bottom-0 bg-surface px-1.5 py-1">
                 <Text size="xs" tone={failed ? "negative" : "muted"} maxScale={MAX_SCALE.chrome} numberOfLines={1}>

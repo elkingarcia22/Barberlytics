@@ -17,6 +17,7 @@ import { PANEL_DEMOS } from "./panels";
 import { SYSTEM_DEMOS } from "./system";
 import { DATE_DEMOS } from "./dates";
 import { FORM_DEMOS } from "./forms";
+import { TREE_DEMOS } from "./tree";
 import { LIST_DEMOS } from "./lists";
 import { Alert, EmptyState, Progress, Skeleton, SkeletonRow, toast } from "~/vaho/feedback";
 
@@ -541,6 +542,7 @@ export const DEMOS: Readonly<Record<string, { title: string; Demo: () => React.R
   ...CHART_DEMOS,
   ...PANEL_DEMOS,
   ...LOOSE_DEMOS,
+  ...TREE_DEMOS,
   ...CHAT_DEMOS,
   ...SYSTEM_DEMOS,
   ...ATMOSPHERE_DEMOS,

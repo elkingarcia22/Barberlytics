@@ -70,7 +70,7 @@ export function CommandLights() {
             >
               <span className={cn("relative flex size-14 items-center justify-center rounded-full transition-colors sm:size-20", on ? "bg-primary text-primary-foreground shadow-glow-brand" : "bg-muted text-text-muted")}>
                 {on && <span aria-hidden className="absolute inset-0 animate-ping rounded-full bg-primary/30 motion-reduce:animate-none" style={{ animationIterationCount: 2 }} />}
-                <ThemaIcon name={item.icon} size="lg" />
+                <ThemaIcon name={item.icon} size="lg" className="text-current" />
               </span>
               <code className="font-mono text-xs font-semibold text-text-primary sm:text-sm">{item.command}</code>
               <span className="hidden text-xs text-text-secondary sm:block">{item.what}</span>
@@ -127,7 +127,7 @@ export function MainTrack() {
                     i === picked ? "border-primary bg-primary text-primary-foreground shadow-glow-brand" : "border-border/60 bg-muted text-primary group-hover:-translate-y-0.5"
                   )}
                 >
-                  <ThemaIcon name={item.icon} size="sm" />
+                  <ThemaIcon name={item.icon} size="sm" className="text-current" />
                 </span>
                 <span className={cn("hidden text-center text-xs font-medium sm:block", i === picked ? "text-text-primary" : "text-text-muted")}>{item.title}</span>
               </button>

@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useCompactViewport } from "@/lib/viewport"
 import { ChartCard } from "./ChartCard"
 import type { EChartsOption, EChartsInstance } from "./types"
 
@@ -88,6 +89,8 @@ export function DonutChart({
   className,
   onChartReady,
 }: DonutChartProps) {
+  const isCompact = useCompactViewport()
+
   // Build ECharts option
   const option: EChartsOption = React.useMemo(() => {
     if (!data || data.length === 0) {
@@ -99,33 +102,41 @@ export function DonutChart({
       value: d.value,
     }))
 
+    // En pantalla chica no hay sitio alrededor del anillo: los nombres salían cortados y encima de la leyenda. Va el
+    // anillo solo y, debajo, la leyenda con cuánto es cada parte, que con ratón se lee al pasar.
+    const total = data.reduce((sum, d) => sum + d.value, 0)
+    const legendLabel = (name: string) => {
+      const part = data.find((d) => d.label === name)
+      return part && total > 0 ? `${name} · ${Math.round((part.value / total) * 100)} %` : name
+    }
+
     const radius = variant === "donut" ? ["60%", "68%"] : ["0%", "68%"]
 
     return {
       tooltip: {
         trigger: "item",
       },
-      legend: {
-        orient: "vertical",
-        left: "left",
-      },
+      legend: isCompact
+        ? { orient: "horizontal", left: "center", bottom: 0, itemGap: 12, formatter: legendLabel, textStyle: { fontSize: 12 } }
+        : { orient: "vertical", left: "left" },
       series: [
         {
           name: seriesName,
           type: "pie",
           radius: radius,
+          ...(isCompact && { center: ["50%", "40%"] }),
           data: pieData,
           // Tramos pegados, sin huecos ni puntas redondas que los separen: el anillo se lee como un todo.
           padAngle: 0,
           itemStyle: { borderRadius: 0 },
           label: {
-            show: true,
+            show: !isCompact,
             formatter: "{b}",
             fontSize: 12,
             fontWeight: 400,
             color: "inherit",
           },
-          labelLine: { length: 8, length2: 10, lineStyle: { width: 1 } },
+          labelLine: { show: !isCompact, length: 8, length2: 10, lineStyle: { width: 1 } },
           emphasis: {
             itemStyle: {
               shadowBlur: 10,
@@ -136,7 +147,7 @@ export function DonutChart({
         },
       ],
     }
-  }, [data, seriesName, variant])
+  }, [data, seriesName, variant, isCompact])
 
   return (
     <ChartCard

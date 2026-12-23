@@ -122,6 +122,8 @@ export const satisfactionEs = {
   "book.sat.clients.dotsAria": "Sus últimas calificaciones: {ratings}",
   "book.sat.clients.open": "{count} pendiente",
   "book.sat.clients.open_plural": "{count} pendientes",
+  "book.sat.clients.rowShort": "{count} calificación · {value} ★",
+  "book.sat.clients.rowShort_plural": "{count} calificaciones · {value} ★",
   "book.sat.clients.rowSummary": "{count} calificación · {value} ★ ponderado",
   "book.sat.clients.rowSummary_plural": "{count} calificaciones · {value} ★ ponderado",
   "book.sat.clients.trend.up": "Mejora",

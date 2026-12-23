@@ -22,7 +22,7 @@ export function SettingsPage() {
   const groups = React.useMemo(() => buildSettingsGroups(t, access), [t, access]);
 
   return (
-    <ModuleShell breadcrumbs={[t("settings.title")]} title={t("settings.title")} description={t("settings.description")}>
+    <ModuleShell breadcrumbs={[t("settings.title")]} title={t("settings.title")} description={t("settings.description")} phoneDescription={false}>
       {/* Dos columnas en pantalla ancha, alineadas arriba: los grupos no miden
           lo mismo y estirarlos a la misma altura dejaría huecos muertos. */}
       <div className="grid items-start gap-8 lg:grid-cols-2">
@@ -37,7 +37,8 @@ export function SettingsPage() {
                 icon: Icon ? <Icon /> : undefined,
                 tone: item.tone === "danger" ? "negative" : SETTINGS_GROUP_TONES[group.id] ?? "primary",
                 title: item.label,
-                summary: item.description,
+                // En el teléfono la línea se lee entera: es lo que dice qué hay detrás de cada ajuste.
+                summary: <span className="max-lg:whitespace-normal">{item.description}</span>,
               };
             })}
             onOpen={(id) => {

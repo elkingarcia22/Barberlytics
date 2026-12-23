@@ -83,12 +83,14 @@ export const CLASIFICACION = [
 
   // ── blocks ──────────────────────────────────────────────────────────────────
   ["action-footer", "transforma", "G", "M", "p", "Pie fijo con la salida recomendada; las demás en hoja de acciones", ["action-sheet", "keyboard-footer"]],
+  ["dashboard-parts", "transforma", "F", "S", "p", "Un tema a la vez, con sus pestañas encima; las cifras quedan fuera", ["dashboard-section", "thema-tabs"]],
   ["dashboard-section", "transforma", "F", "M", "p", "Una columna; cada gráfica a ancho completo", ["chart-card"]],
   ["data-list-block", "transforma", "D", "L", "p", "Lista con búsqueda nativa, filtros en hoja y filas deslizables; sin columnas", ["list-item", "swipe-row", "filter-panel", "search-field", "pull-to-refresh"]],
   ["detail-drawer", "transforma", "F", "M", "p", "Pantalla con «Atrás»: la cifra arriba y sus listas debajo"],
   ["filter-tiles", "transforma", "D", "M", "p", "Chips con su cifra en una fila con scroll horizontal", ["chip"]],
   ["form-drawer", "transforma", "C", "M", "p", "Hoja o pantalla modal con el botón sobre el teclado", ["bottom-sheet", "keyboard-footer"]],
   ["metric-row", "transforma", "F", "S", "p", "Rejilla de dos; una por fila si la tarjeta lleva gráfica al lado (sin carrusel: esconde cifras)", ["metric-card"]],
+  ["metric-summary", "transforma", "F", "S", "p", "Una línea que se toca y abre las tarjetas en una hoja", ["metric-row", "bottom-sheet"]],
   ["module-shell", "transforma", "A", "L", "p", "Pantalla de la pila con cabecera grande; las pestañas del módulo como control segmentado", ["screen-header", "thema-tabs"]],
   ["picker-field", "transforma", "C", "M", "pr", "Fila que abre una pantalla de selección con búsqueda"],
   ["settings-drawer", "transforma", "G", "L", "p", "Pantallas de ajustes: lista agrupada como la de Ajustes del teléfono", ["settings"]],
@@ -135,7 +137,7 @@ export const CLASIFICACION = [
   ["table-shell", "transforma", "D", "M", "p", "Sección de lista con título y su estado vacío", ["list-item"]],
   ["ticket-card", "igual", "G", "M", "r", "Misma entrada; puede ir a la billetera del teléfono más adelante"],
   ["timeline", "igual", "G", "M", "pr", "Misma línea de tiempo"],
-  ["tree", "web", "—", "", "", "Solo web hasta que una pantalla lo pida; un nivel por pantalla (ola-g.md)"],
+  ["tree", "transforma", "G", "M", "p", "Acordeones anidados: cada rama se abre en su sitio y su casilla marca todo lo de dentro", ["collapsible"]],
 
   // ── date ────────────────────────────────────────────────────────────────────
   ["date-filter-bar", "transforma", "E", "S", "p", "Se absorbe en `date-range-picker` (sus atajos): sin uso en el producto", ["date-range-picker"]],
@@ -315,7 +317,7 @@ export const CLASIFICACION = [
   ["attachment-list", "igual", "G", "M", "p", "Misma colección"],
   ["file-preview", "igual", "G", "S", "p", "Misma ficha; al tocar, la vista previa del sistema"],
   ["file-upload", "nativa", "I", "M", "pr", "Selector de fotos y documentos del sistema"],
-  ["image-cropper", "nativa", "I", "M", "pr", "Recorte cuadrado del selector de fotos del sistema; el del logo (ancho) queda en la web"],
+  ["image-cropper", "igual", "I", "M", "pr", "El mismo recorte, con el dedo: arrastrar, pellizcar y girar de 90 en 90. Para una foto suelta sirve el del sistema"],
   ["import-csv-panel", "web", "—", "", "", "Importar CSV es trabajo de escritorio"],
   ["upload-progress", "igual", "I", "S", "p", "Misma barra"],
   ["upload-zone", "web", "—", "", "", "No hay arrastrar y soltar: file-upload"],

@@ -5,6 +5,7 @@ import { Save } from "@/icons/glyphs/Save";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";
+import { useCompactViewport } from "@/lib/viewport";
 import { QueryBoundary } from "@/lib/query";
 import { ScreenActions } from "@/components/app-shell";
 import { EmptyState } from "@/components/feedback";
@@ -45,6 +46,7 @@ function buildLineup(members: readonly TeamMember[], branchId: string, entries: 
 
 export function LineupPage() {
   const t = useAppT();
+  const compact = useCompactViewport();
   // Sin «Póngase en fila · Editar» la fila se consulta, no se reordena ni se enciende.
   const canEdit = useAccess().can("lineup", "edit");
   const navigate = useNavigate();
@@ -76,14 +78,16 @@ export function LineupPage() {
   };
 
   // El número de la fila cuenta solo a los encendidos: un apagado no ocupa turno.
-  let position = 0;
+  const turnOf = new Map(list.filter((item) => item.enabled).map((item, index) => [item.member.id, index + 1]));
 
   return (
     <ModuleShell
       className="space-y-4"
       breadcrumbs={[{ label: t("team.title"), onClick: () => navigate("/usuarios") }, t("teamLineup.title")]}
-      title={t("teamLineup.title")}
+      title={t(compact ? "teamLineup.titleShort" : "teamLineup.title")}
       description={t("teamLineup.description")}
+      phoneDescription={false}
+      back
       tabs={[
         { id: "walkIn", label: t("teamLineup.tab.walkIn") },
         { id: "noPreference", label: t("teamLineup.tab.noPreference") },
@@ -132,7 +136,7 @@ export function LineupPage() {
               className="space-y-2"
               data-testid="lineup-list"
               renderItem={(item) => {
-                const number = item.enabled ? ++position : null;
+                const number = turnOf.get(item.member.id);
                 return (
                   <>
                     <span className={cn("w-6 text-center text-sm font-semibold tabular-nums", item.enabled ? "text-text-secondary" : "text-text-muted")}>{number ?? "–"}</span>
@@ -150,7 +154,8 @@ export function LineupPage() {
         }
       </QueryBoundary>
 
-      {canEdit && (
+      {/* En el teléfono «Guardar» sale cuando hay algo que guardar. */}
+      {canEdit && (!compact || dirty) && (
       <ScreenActions moreLabel={t("action.more")}
           actions={[
             { id: "reset", label: t("teamOrder.reset"), icon: <RotateCcw className="size-5" strokeWidth={2} />, scope: ["screen"], blockedReason: dirty ? null : t("teamOrder.reset"), onSelect: () => setDrafts({}) },

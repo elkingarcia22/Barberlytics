@@ -11,6 +11,7 @@ import { ThemaIcon } from "@/icons";
 import { ChannelCard } from "@/features/booking/flow/SendReceiptDialog";
 import { useSendToClient, type SendChannel, type SendToClientInput } from "../messages";
 import type { SendTarget } from "./sendTarget";
+import { WRAP_BUTTON } from "../compact/wrapButton";
 import { PanelFooter } from "@/components/overlays";
 
 /**
@@ -82,7 +83,7 @@ export function SendToClient({ target, kind, body, lead, onSent }: SendToClientP
         </ChannelCard>
       </div>
       <PanelFooter>
-        <Button type="button" size="lg" className="w-full" onClick={() => void submit()} disabled={send.isPending} data-testid="panel-send-submit">
+        <Button type="button" size="lg" className={`w-full ${WRAP_BUTTON}`} onClick={() => void submit()} disabled={send.isPending} data-testid="panel-send-submit">
           {send.isPending ? <Spinner size="sm" tone="inverse" /> : <ThemaIcon name="mail" />}
           {channels.length > 1 ? t("calendar.panel.send.sendBoth") : t("calendar.panel.send.send")}
         </Button>

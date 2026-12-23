@@ -19,6 +19,7 @@ export function useScrub({ width, count, active, onChange }: { width: number; co
     onChange(index);
   };
   const pan = usePanGesture({
+    testID: "chart-pan",
     activeOffsetX: [-TAKE_X, TAKE_X],
     failOffsetY: [-GIVE_UP_Y, GIVE_UP_Y],
     onActivate: () => {
@@ -32,6 +33,7 @@ export function useScrub({ width, count, active, onChange }: { width: number; co
     },
   });
   const tap = useTapGesture({
+    testID: "chart-tap",
     onActivate: (event) => {
       const index = indexAt(event.x, width, count);
       if (index < 0) return;

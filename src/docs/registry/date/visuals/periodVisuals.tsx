@@ -20,6 +20,7 @@ import {
   type PeriodGranularity,
 } from "@/components/date";
 import { RangeSlider } from "@/components/range";
+import { cn } from "@/lib/utils";
 import type { DocRuleCase, DocVisual } from "../../types";
 import { CARD, MOLD_HISTORY, Mini, Pinned, REF_DAY, Zoomed, on } from "./kit";
 
@@ -138,6 +139,48 @@ function Results({ rows }: { rows: [string, string][] }) {
 
 const SEP_9 = on(8, 9);
 
+/** Lo que se lee en pantalla con cada función: la fecha ya escrita y, al pie, para qué sirve. */
+function Written({ items }: { items: readonly { text: string; use: string }[] }) {
+  return (
+    <ul className="grid w-full max-w-[320px] gap-2 text-left">
+      {items.map((item) => (
+        <li key={item.use} className="rounded-xl border border-border/60 bg-surface px-4 py-3">
+          <p className="text-base font-semibold tabular-nums text-text-primary">{item.text}</p>
+          <p className="text-xs text-text-muted">{item.use}</p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const CORTE_DAYS = [8, 9, 10, 11, 12, 13, 14];
+
+/** Una semana y dos fechas que se tocan: `compareDates` dice cuál va antes, sin mirar la hora. */
+function CompareDays() {
+  const [day, setDay] = React.useState(9);
+  const order = compareDates(on(8, day), on(8, 11));
+  const answer = order === 0 ? "Es el mismo día de la cita" : order < 0 ? "Va antes de la cita" : "Va después de la cita";
+  return (
+    <div className="grid w-full max-w-[320px] gap-3 rounded-xl border border-border/60 bg-surface p-4 text-left">
+      <p className="text-sm text-text-secondary">La cita es el {formatDate(on(8, 11), "es-ES")}. Toca un día.</p>
+      <div className="grid grid-cols-7 gap-1">
+        {CORTE_DAYS.map((item) => (
+          <button
+            key={item}
+            type="button"
+            aria-pressed={item === day}
+            onClick={() => setDay(item)}
+            className={cn("h-10 rounded-lg text-sm font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary", item === day ? "bg-primary text-primary-foreground" : "text-text-primary hover:bg-muted", item === 11 && item !== day && "ring-1 ring-primary")}
+          >
+            {item}
+          </button>
+        ))}
+      </div>
+      <p aria-live="polite" className="text-base font-semibold text-text-primary">{answer}</p>
+    </div>
+  );
+}
+
 const CUT_FROM = on(8, 1);
 const CUT_TO = on(8, 30);
 const LATE_VISIT = on(8, 30, 17);
@@ -176,9 +219,9 @@ export const dateUtilsVisual: DocVisual = {
     layout: "wide",
     lead: "Funciones puras sobre Date nativo e Intl. Cada grupo resuelve una cosa. Toca uno.",
     items: [
-      { id: "format", label: "Formatear", note: "formatDate y formatDateRange: lo mismo que escriben los pickers.", code: 'formatDate(fecha, "es-ES")', render: () => <Results rows={[["formatDate(d, \"es-ES\")", formatDate(SEP_9, "es-ES")], ["formatDate(d, \"en-US\")", formatDate(SEP_9, "en-US")], ["formatDateRange(d, +14)", formatDateRange(SEP_9, on(8, 23), "es-ES")]]} /> },
-      { id: "periods", label: "Periodos", note: "Mes y trimestre escritos igual en toda la app.", code: "formatQuarter(2026, getQuarterFromDate(fecha))", render: () => <Results rows={[["formatMonthYear(2026, 8, \"es-ES\")", formatMonthYear(2026, 8, "es-ES")], ["getQuarterFromDate(d)", String(getQuarterFromDate(SEP_9))], ["formatQuarter(2026, 3)", formatQuarter(2026, 3)]]} /> },
-      { id: "compare", label: "Comparar", note: "Solo año, mes y día: la hora no cuenta.", code: "compareDates(a, b) // -1 | 0 | 1", render: () => <Results rows={[["compareDates(9 sep, 25 sep)", String(compareDates(SEP_9, REF_DAY))], ["compareDates(25 sep 9:00, 25 sep)", String(compareDates(on(8, 25, 9), REF_DAY))], ["isDateInRange(9 sep, 1, 30)", String(isDateInRange(SEP_9, on(8, 1), on(8, 30)))]]} /> },
+      { id: "format", label: "Formatear", note: "formatDate y formatDateRange: lo mismo que escriben los pickers.", code: 'formatDate(fecha, "es-ES")', render: () => <Written items={[{ text: formatDate(REF_DAY, "es-ES"), use: "Una fecha, en español" }, { text: formatDate(REF_DAY, "en-US"), use: "La misma, en inglés" }, { text: formatDateRange(SEP_9, on(8, 23), "es-ES"), use: "Un rango" }]} /> },
+      { id: "periods", label: "Periodos", note: "Mes y trimestre escritos igual en toda la app.", code: "formatQuarter(2026, getQuarterFromDate(fecha))", render: () => <Written items={[{ text: formatMonthYear(2026, 8, "es-ES"), use: "El mes" }, { text: formatQuarter(2026, getQuarterFromDate(SEP_9)), use: "El trimestre de esa fecha" }]} /> },
+      { id: "compare", label: "Comparar", note: "Solo año, mes y día: la hora no cuenta.", code: "compareDates(a, b) // -1 | 0 | 1", render: () => <CompareDays /> },
     ],
   },
   cases: {
@@ -195,7 +238,7 @@ export const dateUtilsVisual: DocVisual = {
     { id: "day", title: "El día completo", detail: "Al filtrar un rango, startOfDay al inicio y endOfDay al fin.", code: "endOfDay(range.to)" },
     { id: "zero", title: "Mes base cero", detail: "formatMonthYear(2026, 8) es septiembre.", code: "formatMonthYear(year, month)" },
   ],
-  history: [MOLD_HISTORY, { date: "20 sep 2026", title: "Nacen las utilidades", body: "Validar, formatear y comparar sobre Date nativo con Intl." }],
+  history: [{ date: "23 dic 2026", title: "Se ven escritas", body: "La ficha enseña cómo quedan las fechas en pantalla, no la llamada en código." }, MOLD_HISTORY, { date: "20 sep 2026", title: "Nacen las utilidades", body: "Validar, formatear y comparar sobre Date nativo con Intl." }],
 };
 
 /* ── RangeSlider ───────────────────────────────────────────────────────────────────────── */

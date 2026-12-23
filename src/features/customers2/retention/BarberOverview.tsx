@@ -4,8 +4,9 @@ import { Send } from "@/icons/glyphs/Send";
 import { UserMinus } from "@/icons/glyphs/UserMinus";
 import { UserX } from "@/icons/glyphs/UserX";
 import { useAppT } from "@/app/i18n";
+import { useCompactViewport } from "@/lib/viewport";
 import { useLocale } from "@/i18n";
-import { MetricRow } from "@/components/blocks";
+import { MetricSummary } from "@/components/blocks";
 import { MetricRing } from "@/components/charts";
 import { AttentionCenter } from "@/components/feedback";
 import { useMoney } from "@/features/calendar/calendarFormat";
@@ -31,10 +32,12 @@ const shareOf = (part: number, total: number): number => (total === 0 ? 0 : Math
  * mirada: a quien se le van con otro, a quien le vuelven menos nuevos y a quien se le alejan clientes.
  */
 export function BarberOverview({ rows, shopKeep, onBarber, onFilter }: BarberOverviewProps) {
+  const compact = useCompactViewport();
   return (
     <>
-      <BarberNumbers rows={rows} shopKeep={shopKeep} />
+      {!compact && <BarberNumbers rows={rows} shopKeep={shopKeep} />}
       <BarberAttention rows={rows} shopKeep={shopKeep} onBarber={onBarber} onFilter={onFilter} />
+      {compact && <BarberNumbers rows={rows} shopKeep={shopKeep} />}
     </>
   );
 }
@@ -50,7 +53,7 @@ function BarberNumbers({ rows, shopKeep }: Pick<BarberOverviewProps, "rows" | "s
   const left = rows.reduce((sum, row) => sum + row.left, 0);
   const keep = shopKeep ?? 0;
   return (
-    <MetricRow
+    <MetricSummary
       label={t("book.ret.barbers.ov.aria")}
       testId="barber-numbers"
       items={[

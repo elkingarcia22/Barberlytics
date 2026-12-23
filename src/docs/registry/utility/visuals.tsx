@@ -337,7 +337,7 @@ export const pageHeaderVisual: DocVisual = {
     { id: "actions", title: "Acciones de la pantalla, no de la fila", detail: "Lo que opera registros va en la barra flotante o en la lista.", code: "actions={<Button>Agregar cliente</Button>}" },
     { id: "extras", title: "extras viene del layout", detail: "No lo dupliques; null solo para quitarlo a propósito.", code: "extras={null}" },
   ],
-  history: [BASE_HISTORY, { date: "20 sep 2026", title: "Nace PageHeader", body: "Título, migas, acciones y meta en la cabecera de cada pantalla." }],
+  history: [{ date: "23 dic 2026", title: "Llega `phoneDescription`", body: "En el teléfono, la descripción puede ser otra o no salir." }, { date: "23 dic 2026", title: "Descripción entera en el teléfono", body: "Bajo 1024 px la descripción salta de línea en vez de cortarse." }, BASE_HISTORY, { date: "20 sep 2026", title: "Nace PageHeader", body: "Título, migas, acciones y meta en la cabecera de cada pantalla." }],
 };
 
 /* ── SectionHeader ─────────────────────────────────────────────────────────────────────── */
@@ -398,7 +398,7 @@ export const sectionHeaderVisual: DocVisual = {
     { id: "small", title: "Botones pequeños", detail: "size=\"sm\" para no competir con la cabecera de la pantalla.", code: 'size="sm"' },
     { id: "eyebrow", title: "El antetítulo no es el título", detail: "eyebrow agrupa; el título sigue diciendo qué es.", code: 'eyebrow="Reserva en línea" title="Apariencia"' },
   ],
-  history: [BASE_HISTORY, { date: "20 sep 2026", title: "Nace SectionHeader", body: "Encabezado de sección con antetítulo, descripción y acciones." }],
+  history: [{ date: "23 dic 2026", title: "La descripción, a lo ancho", body: "Bajo 1024 px va debajo del título y del botón, no en una columna estrecha." }, BASE_HISTORY, { date: "20 sep 2026", title: "Nace SectionHeader", body: "Encabezado de sección con antetítulo, descripción y acciones." }],
 };
 
 /* ── Tag ───────────────────────────────────────────────────────────────────────────────── */
@@ -474,5 +474,5 @@ export const tagVisual: DocVisual = {
     { id: "focus-after", title: "El foco no se pierde al quitar", detail: "Tras onRemove, lleva el foco a la siguiente etiqueta o al campo.", code: "nextRef.current?.focus()" },
     { id: "tone", title: "El color no es lo único", detail: "danger debe decirlo también en el texto.", code: 'label="Alérgico al talco"' },
   ],
-  history: [BASE_HISTORY, { date: "20 sep 2026", title: "Nace Tag", body: "Etiqueta compacta en cinco tonos, con opción de quitarla." }],
+  history: [{ date: "23 dic 2026", title: "Texto con más contraste", body: "Los tonos usan el color de texto de su estado, legible en claro y en oscuro." }, BASE_HISTORY, { date: "20 sep 2026", title: "Nace Tag", body: "Etiqueta compacta en cinco tonos, con opción de quitarla." }],
 };

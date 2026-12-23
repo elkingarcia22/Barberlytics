@@ -152,7 +152,7 @@ export const imageGridVisual: DocVisual = {
     { id: "columns", title: "Columnas que caben", detail: "A 375 px pasa a una columna; revisa que el bento no se desborde.", code: "columns={3}" },
     { id: "spans", title: "Spans solo en bento", detail: "Uno o dos destacados por bloque.", code: "colSpan: 2, rowSpan: 2" },
   ],
-  history: [MOLDE, BORN("ImageGrid")],
+  history: [MOLDE, { date: "23 dic 2026", title: "Tres por fila en el teléfono", body: "Las miniaturas van de a tres, los nombres ocupan dos líneas y la marca de elegir se ve sin puntero." }, BORN("ImageGrid")],
 };
 
 function Badge({ n, className }: { n: number; className?: string }) {
@@ -318,7 +318,7 @@ export const previewCardVisual: DocVisual = {
     { id: "selected", title: "Elegida no solo por color", detail: "El check y un texto que diga qué se eligió.", code: "selected" },
     { id: "names", title: "Iconos con nombre", detail: "Un botón de solo icono en actions lleva aria-label.", code: 'aria-label="Quitar de la cuenta"' },
   ],
-  history: [MOLDE, BORN("PreviewCard")],
+  history: [MOLDE, { date: "23 dic 2026", title: "Título entero en una tarjeta estrecha", body: "El dato baja de línea antes que cortar el título. La marca de elegir se ve sin puntero." }, BORN("PreviewCard")],
 };
 
 /* ── MediaPreview ──────────────────────────────────────────────────────────────────────── */

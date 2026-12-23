@@ -8,6 +8,7 @@ import { Trash2 } from "@/icons/glyphs/Trash2";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";
+import { useCompactViewport } from "@/lib/viewport";
 import { QueryBoundary } from "@/lib/query";
 import { ScreenActions } from "@/components/app-shell";
 import { IconTile } from "@/components/utility";
@@ -39,6 +40,7 @@ const MAX_FACES = 4;
 
 export function LevelsPage() {
   const t = useAppT();
+  const compact = useCompactViewport();
   const navigate = useNavigate();
   const branchId = useBranchId();
   const levels = useLevelsQuery();
@@ -64,6 +66,7 @@ export function LevelsPage() {
       breadcrumbs={[{ label: t("team.title"), onClick: () => navigate("/usuarios") }, t("teamLevels.title")]}
       title={t("teamLevels.title")}
       description={t("teamLevels.description")}
+      phoneDescription={false}
       meta={levels.data ? <span>{t("teamLevels.total", { count: levels.data.items.length })}</span> : undefined}
     >
 
@@ -94,7 +97,7 @@ export function LevelsPage() {
               <LevelRow key={level.id} level={level} barbers={byLevel(level.id)} onRules={manages ? () => setRulesOf(level) : undefined} onEdit={canEdit ? () => setDialog({ mode: "edit", level }) : undefined} onDelete={canDelete ? () => setPendingDelete(level) : undefined} onOpen={(id) => navigate(`/usuarios/miembros/${id}`)} />
             ))}
             {byLevel(null).length > 0 && (
-              <ListItem leading={<IconTile icon={<Layers />} tone="neutral" />} title={t("teamLevels.unassigned")} description={t("teamLevels.unassignedHint")} meta={<Faces members={byLevel(null)} onOpen={(id) => navigate(`/usuarios/miembros/${id}`)} />} />
+              <ListItem leading={<IconTile icon={<Layers />} tone="neutral" />} title={t("teamLevels.unassigned")} description={<span className="max-lg:whitespace-normal">{t("teamLevels.unassignedHint")}</span>} meta={compact ? undefined : <Faces members={byLevel(null)} onOpen={(id) => navigate(`/usuarios/miembros/${id}`)} />} />
             )}
           </ListItemGroup>
         )}
@@ -171,6 +174,7 @@ function Faces({ members, onOpen }: { members: readonly TeamMember[]; onOpen: (i
 function LevelRow({ level, barbers, onRules, onEdit, onDelete, onOpen }: { level: Level; barbers: readonly TeamMember[]; onRules?: () => void; onEdit?: () => void; onDelete?: () => void; onOpen: (id: string) => void }) {
   const t = useAppT();
   const summary = useLevelSummary();
+  const compact = useCompactViewport();
   const count = barbers.length;
   const rowActions = [
     ...(onRules ? [{ id: "rules", label: t("teamLevels.rules.open"), icon: <SlidersHorizontal />, onSelect: onRules }] : []),
@@ -181,8 +185,10 @@ function LevelRow({ level, barbers, onRules, onEdit, onDelete, onOpen }: { level
     <ListItem
       leading={<IconTile icon={<Layers />} tone={count > 0 ? "primary" : "neutral"} />}
       title={level.name}
-      description={`${count === 0 ? t("teamLevels.noBarbers") : count === 1 ? t("teamLevels.barbersOne") : t("teamLevels.barbers", { count })} · ${summary(level)}`}
-      meta={
+      description={<span className="max-lg:whitespace-normal">{`${count === 0 ? t("teamLevels.noBarbers") : count === 1 ? t("teamLevels.barbersOne") : t("teamLevels.barbers", { count })} · ${summary(level)}`}</span>}
+      // En el teléfono las caras aplastaban el nombre, y cuántos son ya lo dice la descripción.
+      onClick={compact ? onRules ?? onEdit : undefined}
+      meta={compact ? undefined :
         <span className="flex items-center gap-3">
           <Faces members={barbers} onOpen={onOpen} />
           <Badge variant="neutral">{count}</Badge>

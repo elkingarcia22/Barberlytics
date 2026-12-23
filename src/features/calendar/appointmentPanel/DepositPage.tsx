@@ -13,6 +13,7 @@ import { ChannelCard } from "@/features/booking/flow/SendReceiptDialog";
 import type { ModelContext } from "../calendarModel";
 import { useDepositActions, type DepositChannel } from "../deposit";
 import type { AppointmentModel } from "./useAppointmentModel";
+import { WRAP_BUTTON } from "../compact/wrapButton";
 import { PanelFooter } from "@/components/overlays";
 import { PanelBox } from "@/components/panel";
 import { toastError } from "@/lib/query";
@@ -103,7 +104,7 @@ export function DepositPage({ model, ctx, onDone }: { model: AppointmentModel; c
         </Text>
       )}
       <PanelFooter>
-        <Button type="button" size="lg" className="w-full" onClick={submit} disabled={request.isPending} data-testid="panel-deposit-submit">
+        <Button type="button" size="lg" className={`w-full ${WRAP_BUTTON}`} onClick={submit} disabled={request.isPending} data-testid="panel-deposit-submit">
           {request.isPending ? <Spinner size="sm" tone="inverse" /> : <HandCoins />}
           {pending ? t("calendar.deposit.resend") : t("calendar.deposit.send")}
         </Button>

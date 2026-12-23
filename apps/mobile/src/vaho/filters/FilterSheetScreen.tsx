@@ -25,9 +25,12 @@ export function FilterSheetScreen() {
           title,
           headerRight: () =>
             count > 0 ? (
-              <Button variant="ghost" size="sm" onPress={onClear}>
-                Borrar
-              </Button>
+              /* El mismo margen que el contenido: el botón trae 12 de relleno y la cabecera no pone ninguno en la web. */
+              <View className="pr-1">
+                <Button variant="ghost" size="sm" onPress={onClear}>
+                  Borrar
+                </Button>
+              </View>
             ) : null,
         }}
       />

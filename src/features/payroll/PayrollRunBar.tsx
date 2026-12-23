@@ -29,6 +29,8 @@ export interface PayrollRunBarProps {
 const STATUS_KEYS = { open: "payroll.run.open", approved: "payroll.run.approved", paid: "payroll.run.paid" } as const satisfies Record<string, AppMessageKey>;
 const DATE: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" };
 const MIN_REASON = 5;
+/** En pantalla chica lo que toca con la nómina va a todo el ancho, al alcance del pulgar. */
+const PHONE_BUTTON = "max-lg:h-11 max-lg:flex-1 max-lg:text-sm";
 
 /**
  * El estado del periodo y lo siguiente que toca: abierto → aprobar; aprobado → marcar pagado (o
@@ -66,20 +68,20 @@ export function PayrollRunBar({ period, run, canManage }: PayrollRunBarProps) {
   return (
     <section aria-label={t("payroll.run.aria")} className="mb-section flex flex-wrap items-center gap-3 rounded-2xl border border-border/60 bg-surface-subtle px-4 py-3" data-testid="payroll-run">
       <StatusBadge status={status === "paid" ? "active" : status === "approved" ? "pending" : "inactive"} label={t(STATUS_KEYS[status])} />
-      <Text variant="muted" className="min-w-0 grow basis-48" data-testid="payroll-run-hint">
+      <Text variant="muted" className="min-w-0 grow basis-48 max-lg:basis-full" data-testid="payroll-run-hint">
         {hint}
       </Text>
       {canManage && status === "open" && (
-        <Button size="sm" onClick={() => setDialog("approve")} data-testid="payroll-approve">
+        <Button size="sm" className={PHONE_BUTTON} onClick={() => setDialog("approve")} data-testid="payroll-approve">
           <CheckCheck /> {t("payroll.run.approve")}
         </Button>
       )}
       {canManage && status === "approved" && (
         <>
-          <Button size="sm" variant="outline" onClick={() => setDialog("reopen")} data-testid="payroll-reopen">
+          <Button size="sm" variant="outline" className={PHONE_BUTTON} onClick={() => setDialog("reopen")} data-testid="payroll-reopen">
             <RotateCcw /> {t("payroll.run.reopen")}
           </Button>
-          <Button size="sm" onClick={() => setDialog("pay")} data-testid="payroll-pay">
+          <Button size="sm" className={PHONE_BUTTON} onClick={() => setDialog("pay")} data-testid="payroll-pay">
             <HandCoins /> {t("payroll.run.pay")}
           </Button>
         </>

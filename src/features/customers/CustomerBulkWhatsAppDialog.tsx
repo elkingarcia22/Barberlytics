@@ -96,6 +96,8 @@ export function CustomerBulkWhatsAppDialog({ open, onOpenChange, customers, purp
       description={t("customers.bulk.description")}
       size="lg"
       compactCancelLabel={t(sent.size > 0 ? "customers.bulk.done" : "common.cancel")}
+      // Lo ya enviado quedó anotado: solo se pierde un texto propio que no le llegó a nadie.
+      confirmDiscard={sent.size === 0 && body !== template(purpose)}
       actions={
         <Button variant="outline" data-sheet-cancel onClick={() => onOpenChange(false)}>
           {t(sent.size > 0 ? "customers.bulk.done" : "common.cancel")}

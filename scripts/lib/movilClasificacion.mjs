@@ -28,7 +28,7 @@
 /** @type {readonly Fila[]} */
 export const CLASIFICACION = [
   // ── action-rail ─────────────────────────────────────────────────────────────
-  ["action-fab", "transforma", "G", "S", "p", "Solo Android: el botón flotante de «crear» de Material. En iOS la acción va en la cabecera", ["action-rail-shell"]],
+  ["action-fab", "transforma", "G", "S", "p", "Botón redondo abajo a la derecha con la acción principal, igual en iOS, Android y web chica", ["action-rail-shell"]],
   ["action-rail-shell", "transforma", "G", "M", "p", "Sin barra flotante: las acciones de pantalla van en la cabecera; al seleccionar filas, una barra de selección abajo", ["bottom-sheet", "rail-button"]],
   ["confirm-action-popover", "transforma", "A", "S", "p", "Sin uso en el producto: se absorbe en la alerta nativa o la hoja de acciones, no se construye", ["alert-dialog", "action-sheet"]],
   ["data-list-action-rail", "transforma", "G", "M", "p", "La barra de abajo de una lista; al seleccionar, sus acciones sustituyen a las de la pantalla", ["action-rail-shell", "list-item"]],

@@ -1,11 +1,10 @@
-import { router, Stack, useNavigation, usePreventRemove } from "expo-router";
+import { router, Stack } from "expo-router";
 import * as React from "react";
-import { View } from "react-native";
+import { Platform, useWindowDimensions, View } from "react-native";
+import { SafeAreaView } from "react-native-screens/experimental";
 
 import type { ChatMessage } from "@/lib/chat/types";
-import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
-import { confirm, Menu } from "~/vaho/overlays";
-import { VahoPressable } from "~/vaho/primitives";
+import { HeaderActions, type RailAction } from "~/vaho/actions";
 
 import { ChatComposer } from "./ChatComposer";
 import { ChatThread } from "./ChatThread";
@@ -13,52 +12,44 @@ import { ChatWelcome } from "./ChatWelcome";
 import { useActiveConversation, useChat, useChatDraft } from "./chatContext";
 
 /**
- * ChatScreen: el único chat del teléfono (ola H), en la ruta modal `/agente`. Portada o hilo, con la
- * caja al pie. El historial es otra pantalla de la pila y la voz, otra encima.
+ * ChatScreen: el único chat del teléfono (ola H), en la pestaña del centro. Portada o hilo, con la
+ * caja al pie. El historial es otra pantalla de la pila y la voz se abre encima de todo. Lo escrito y sin
+ * enviar se queda al cambiar de pestaña.
  */
 export interface ChatScreenProps {
   /** Sin conexión el historial se lee y no se envía. */
   offline?: boolean;
-  onClose?: () => void;
   onHistory?: () => void;
   onVoice?: () => void;
   /** Para la doc y las pruebas: la hora del saludo. */
   now?: Date;
 }
 
-const close = () => router.back();
-const openHistory = () => router.push("/agente/historial");
-const openVoice = () => router.push("/agente/voz");
+const openHistory = () => router.push("/clipper/historial");
+const openVoice = () => router.push("/voz");
 
-function HeaderButton({ icon, label, onPress }: { icon: "close" | "edit"; label: string; onPress: () => void }) {
-  return (
-    <VahoPressable role="button" accessibilityLabel={label} onPress={onPress} className="size-11 items-center justify-center rounded-full" pressedClassName="active:bg-muted">
-      <ThemaIcon name={icon} size="sm" />
-    </VahoPressable>
-  );
+/** Lo que hay entre el final del chat y el borde de abajo del teléfono: las pestañas y la zona segura. */
+function useSpaceBelow() {
+  const { height } = useWindowDimensions();
+  const box = React.useRef<React.ComponentRef<typeof View>>(null);
+  const [below, setBelow] = React.useState(0);
+  const measure = () => box.current?.measureInWindow((_x, y, _width, own) => setBelow(Math.max(0, height - (y + own))));
+  return { box, below, measure };
 }
 
-/** Con algo escrito y sin enviar, cerrar pregunta antes. */
-function useDraftGuard(dirty: boolean, onDiscard: () => void) {
-  const navigation = useNavigation();
-  usePreventRemove(dirty, ({ data }) => {
-    void confirm({ title: "¿Descartar lo escrito?", message: "Tu mensaje no se envió.", confirmLabel: "Descartar", cancelLabel: "Seguir escribiendo", destructive: true }).then((discard) => {
-      if (!discard) return;
-      onDiscard();
-      navigation.dispatch(data.action);
-    });
-  });
-}
+/** En iOS el contenido pasa por debajo de las pestañas: esta zona descuenta su alto. En Android ya viene descontado. */
+const Dock = Platform.OS === "ios" ? SafeAreaView : View;
+const DOCK_EDGES = Platform.OS === "ios" ? { edges: { bottom: true } } : null;
 
-export function ChatScreen({ offline = false, onClose = close, onHistory = openHistory, onVoice = openVoice, now }: ChatScreenProps) {
-  const { actions, userName, ideas } = useChat();
+export function ChatScreen({ offline = false, onHistory = openHistory, onVoice = openVoice, now }: ChatScreenProps) {
+  const { actions, userName, ideas, from } = useChat();
   const { draft, setDraft } = useChatDraft();
   const conversation = useActiveConversation();
   const [editing, setEditing] = React.useState<ChatMessage | null>(null);
   const shown = React.useRef("");
   const last = conversation?.messages.at(-1);
   const busy = last?.status === "pending" || last?.status === "streaming";
-  useDraftGuard(draft.trim().length > 0, () => setDraft(""));
+  const { box, below, measure } = useSpaceBelow();
 
   const cancelEdit = () => {
     setEditing(null);
@@ -83,44 +74,42 @@ export function ChatScreen({ offline = false, onClose = close, onHistory = openH
     actions.newConversation();
   };
 
+  const headerActions: readonly RailAction[] = [
+    ...(conversation ? [{ id: "new", label: "Nuevo chat", icon: "edit" as const, scope: ["screen" as const], onSelect: startNew }] : []),
+    { id: "history", label: "Conversaciones anteriores", icon: "clock", scope: ["screen"], onSelect: onHistory },
+  ];
+
   return (
-    <View className="flex-1 bg-background">
-      <Stack.Screen
-        options={{
-          title: "Clipper",
-          headerLeft: () => <HeaderButton icon="close" label="Cerrar" onPress={onClose} />,
-          headerRight: () => (
-            <View className="flex-row items-center">
-              {conversation ? <HeaderButton icon="edit" label="Nuevo chat" onPress={startNew} /> : null}
-              <Menu items={[{ id: "history", label: "Conversaciones anteriores" }]} onSelect={onHistory} />
-            </View>
-          ),
-        }}
-      />
-      {conversation ? (
-        <ChatThread
-          conversation={conversation}
-          onShown={onShown}
-          onEdit={(message) => {
-            setEditing(message);
-            setDraft(message.text);
-          }}
+    <Dock style={{ flex: 1 }} {...DOCK_EDGES}>
+      <View ref={box} onLayout={measure} collapsable={false} className="flex-1 bg-background">
+        <Stack.Screen options={{ title: "Clipper", headerRight: () => <HeaderActions title="Clipper" actions={headerActions} /> }} />
+        {conversation ? (
+          <ChatThread
+            conversation={conversation}
+            below={below}
+            onShown={onShown}
+            onEdit={(message) => {
+              setEditing(message);
+              setDraft(message.text);
+            }}
+          />
+        ) : (
+          <ChatWelcome userName={userName} ideas={offline ? [] : ideas} from={from} onIdea={send} now={now} />
+        )}
+        <ChatComposer
+          value={draft}
+          onChangeText={setDraft}
+          onSend={send}
+          busy={busy}
+          onStop={stop}
+          onVoice={onVoice}
+          suggestions={last?.status === "done" && !last.question ? last.followups : undefined}
+          editing={editing !== null}
+          onCancelEdit={cancelEdit}
+          offline={offline}
+          below={below}
         />
-      ) : (
-        <ChatWelcome userName={userName} ideas={offline ? [] : ideas} onIdea={send} now={now} />
-      )}
-      <ChatComposer
-        value={draft}
-        onChangeText={setDraft}
-        onSend={send}
-        busy={busy}
-        onStop={stop}
-        onVoice={onVoice}
-        suggestions={last?.status === "done" && !last.question ? last.followups : undefined}
-        editing={editing !== null}
-        onCancelEdit={cancelEdit}
-        offline={offline}
-      />
-    </View>
+      </View>
+    </Dock>
   );
 }

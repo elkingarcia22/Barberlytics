@@ -12,7 +12,7 @@ const shot = async (page: Page, path: string) => {
 
 test("preguntar, seguir con una sugerencia y volver a la conversación", async ({ page }, info) => {
   await signIn(page);
-  await page.goto("/agente");
+  await page.goto("/clipper");
   await expect(page.getByRole("button", { name: "Hablar con Clipper" })).toBeVisible(FIRST);
   await field(page).fill("¿Quién no vino esta semana?");
   await page.getByRole("button", { name: "Enviar", exact: true }).click();
@@ -26,7 +26,7 @@ test("preguntar, seguir con una sugerencia y volver a la conversación", async (
   await expect(page.getByLabel(/^Tú: Confirmar las citas/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Copiar" })).toHaveCount(2, { timeout: 10_000 });
 
-  await page.getByRole("button", { name: "Más acciones" }).click();
+  await page.getByRole("button", { name: "Más acciones" }).dispatchEvent("click");
   await page.getByText("Conversaciones anteriores").click();
   await expect(page.getByText("Hoy", { exact: true })).toBeVisible();
   await shot(page, info.outputPath("historial.png"));

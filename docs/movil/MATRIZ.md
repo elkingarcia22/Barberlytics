@@ -269,7 +269,7 @@ Sin alcance que la pida todavía: `barber-glyph`.
 
 | Pieza | Familia | Clase | Esf. | Alcance | En la app | En web, pantalla chica | Depende de |
 |---|---|---|---|---|---|---|---|
-| ActionFab `action-fab` | action-rail | Se transforma | S | plataforma | Solo Android: el botón flotante de «crear» de Material. En iOS la acción va en la cabecera | Como en la app | `action-rail-shell` |
+| ActionFab `action-fab` | action-rail | Se transforma | S | plataforma | Botón redondo abajo a la derecha con la acción principal, igual en iOS, Android y web chica | Como en la app | `action-rail-shell` |
 | ActionRailShell `action-rail-shell` | action-rail | Se transforma | M | plataforma | Sin barra flotante: las acciones de pantalla van en la cabecera; al seleccionar filas, una barra de selección abajo | Como en la app | `bottom-sheet`, `rail-button` |
 | DataListActionRail `data-list-action-rail` | action-rail | Se transforma | M | plataforma | La barra de abajo de una lista; al seleccionar, sus acciones sustituyen a las de la pantalla | Como en la app | `action-rail-shell`, `list-item` |
 | DrawerActionRail `drawer-action-rail` | action-rail | Se transforma | S | plataforma | Se absorbe en `keyboard-footer` | Como en la app | `keyboard-footer` |

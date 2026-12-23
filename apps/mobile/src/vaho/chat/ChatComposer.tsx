@@ -36,6 +36,8 @@ export interface ChatComposerProps {
   /** Con foco al abrir (y al pasar a corregir). */
   autoFocus?: boolean;
   placeholder?: string;
+  /** Lo que hay debajo de la caja (pestañas, zona segura), ya descontado. Lo mide `ChatScreen`; sin él, la zona segura. */
+  below?: number;
 }
 
 export const MIN_BOTTOM = 12;
@@ -53,7 +55,7 @@ const MODE: Record<Mode, { icon: IconName; label: string; box: string; tone: "in
   stop: { icon: "stop", label: "Detener", box: "border border-border bg-surface", tone: "default" },
 };
 
-export function ChatComposer({ value, onChangeText, onSend, busy = false, onStop, onVoice, suggestions, editing = false, onCancelEdit, offline = false, autoFocus = false, placeholder = "Pregunta a Clipper" }: ChatComposerProps) {
+export function ChatComposer({ value, onChangeText, onSend, busy = false, onStop, onVoice, suggestions, editing = false, onCancelEdit, offline = false, autoFocus = false, placeholder = "Pregunta a Clipper", below }: ChatComposerProps) {
   const { theme } = useVahoTheme();
   const insets = useSafeAreaInsets();
   const scale = useFontScale();
@@ -75,10 +77,10 @@ export function ChatComposer({ value, onChangeText, onSend, busy = false, onStop
     onSend(text);
   };
 
-  const bottom = Math.max(insets.bottom, MIN_BOTTOM);
+  const bottom = below === undefined ? Math.max(insets.bottom, MIN_BOTTOM) : MIN_BOTTOM;
   const line = LINE * scale;
   return (
-    <KeyboardStickyView offset={{ closed: 0, opened: bottom - MIN_BOTTOM }}>
+    <KeyboardStickyView offset={{ closed: 0, opened: below ?? bottom - MIN_BOTTOM }}>
       <View style={{ paddingBottom: bottom }} className="gap-2 bg-background pt-2">
         {suggestions?.length && !editing ? (
           <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2 px-4" accessibilityLabel="Sugerencias para seguir">

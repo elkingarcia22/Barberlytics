@@ -52,8 +52,8 @@ export function railActionLabel(action: Pick<RailTierAction, "label" | "countInL
 
 /** «1 seleccionado» / «3 seleccionadas»: concuerda en número y en género. */
 export function selectionLabel(count: number, gender: "f" | "m"): string {
-  const base = gender === "f" ? "seleccionada" : "seleccionado"
-  return `${count} ${count === 1 ? base : `${base}s`}`
+  if (gender === "f") return count === 1 ? `${count} seleccionada` : `${count} seleccionadas`
+  return count === 1 ? `${count} seleccionado` : `${count} seleccionados`
 }
 
 /**

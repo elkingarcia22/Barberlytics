@@ -92,7 +92,7 @@ export const bookingApi = {
   /** Con la sede y los servicios: el servidor mira fechas, topes y si el cupón vale para esos servicios. */
   checkPromo: (token: string | null, input: { code: string; appointments: number; branchId?: string | null; serviceIds?: readonly string[] }) =>
     api.post<Promo>("/booking/promo", input, { headers: token ? session(token) : undefined, schema: promoSchema }),
-  reserve: (token: string, input: ReservationInput) => api.post<Reservation>("/booking/reservations", input, { headers: session(token), schema: reservationSchema, timeoutMs: 30_000 }),
+  reserve: (token: string, input: ReservationInput) => api.post<Reservation>("/booking/reservations", input, { headers: session(token), schema: reservationSchema, timeoutMs: 30_000, idempotent: true }),
   checkPhone: (phone: string) => api.post<PhoneCheck>("/booking/phone/check", { phone }, { schema: phoneCheckSchema }),
   requestOtp: (phone: string) => api.post<OtpSent>("/booking/otp/request", { phone }, { schema: otpSentSchema }),
   verifyOtp: (phone: string, code: string) => api.post<OtpVerify>("/booking/otp/verify", { phone, code }, { schema: otpVerifySchema }),
@@ -103,12 +103,12 @@ export const bookingApi = {
     api.post<{ id: string; rating: number }>(`/booking/appointments/${id}/review`, input, { headers: session(token), schema: reviewSavedSchema }),
   trackEvent: (event: { sessionId: string; step: string; surface: string; source: string }) => api.post<void>("/booking/events", event),
   funnel: (days: number, signal?: AbortSignal) => api.get<BookingFunnel>("/booking/funnel", { query: { days }, schema: funnelSchema, signal }),
-  buyPackage: (token: string, input: PackagePurchaseInput) => api.post<PackagePurchased>("/booking/packages/buy", input, { headers: session(token), schema: packagePurchasedSchema, timeoutMs: 30_000 }),
+  buyPackage: (token: string, input: PackagePurchaseInput) => api.post<PackagePurchased>("/booking/packages/buy", input, { headers: session(token), schema: packagePurchasedSchema, timeoutMs: 30_000, idempotent: true }),
   checkGift: (code: string) => api.post<GiftCheck>("/booking/gift-cards/check", { code }, { schema: giftCheckSchema }),
-  buyGift: (token: string, input: GiftPurchaseInput) => api.post<GiftPurchased>("/booking/gift-cards", input, { headers: session(token), schema: giftPurchasedSchema, timeoutMs: 30_000 }),
+  buyGift: (token: string, input: GiftPurchaseInput) => api.post<GiftPurchased>("/booking/gift-cards", input, { headers: session(token), schema: giftPurchasedSchema, timeoutMs: 30_000, idempotent: true }),
   repeat: (token: string, id: string, input: { everyWeeks: number; count: number }) =>
     api.post<RepeatResult>(`/booking/appointments/${id}/repeat`, input, { headers: session(token), schema: repeatResultSchema }),
-  cancel: (token: string, id: string, refundTo: "card" | "credit") => api.post<CancelResult>(`/booking/appointments/${id}/cancel`, { refundTo }, { headers: session(token), schema: cancelResultSchema }),
+  cancel: (token: string, id: string, refundTo: "card" | "credit") => api.post<CancelResult>(`/booking/appointments/${id}/cancel`, { refundTo }, { headers: session(token), schema: cancelResultSchema, idempotent: true }),
   addDetails: (token: string, reservationId: string, input: { notes?: string; referencePhotos?: string[] }) =>
     api.post<{ saved: boolean }>(`/booking/reservations/${reservationId}/details`, input, { headers: session(token) }),
   sendReceipt: (reservationId: string, input: { channel: "email" | "sms"; to: string }) => api.post<ReceiptSent>(`/booking/reservations/${reservationId}/receipt`, input, { schema: receiptSentSchema }),

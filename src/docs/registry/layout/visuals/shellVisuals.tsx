@@ -211,9 +211,9 @@ export const adminShellVisual: DocVisual = {
     { id: "scroll", title: "Un solo scroll", detail: "Con tabla y barra, `scrollContent={false}` y la barra en ShellRailSlot.", code: "<AdminShell scrollContent={false}>" },
     { id: "panel", title: "Panel que cede ancho", detail: "Lo lateral va en ShellAgentPanelSlot, no como overlay encima.", code: "<ShellAgentPanelSlot>…</ShellAgentPanelSlot>" },
     { id: "landmarks", title: "Regiones con nombre", detail: "Menú en <nav>, cabecera en <header>, contenido en <main>: el lector salta entre ellas.", code: "<main>…</main>" },
-    { id: "mobile", title: "A 375 px", detail: "El menú pasa a cajón y la cabecera conserva búsqueda, avisos y cuenta.", code: "resize_window 375" },
+    { id: "mobile", title: "A 375 px", detail: "La cabecera queda en título, avatar y «⋯»; Clipper está en el centro del menú de abajo.", code: "resize_window 375" },
   ],
-  history: [MOLD_HISTORY, { date: "15 dic 2026", title: "Vapor y vidrio", body: "El halo de fondo y el vidrio llegan a todas las pantallas desde el marco." }, { date: "20 sep 2026", title: "Nace AdminShell", body: "Sidebar plegable, cabecera, pie y las anclas por portal." }],
+  history: [MOLD_HISTORY, { date: "22 dic 2026", title: "Clipper en el menú de abajo", body: "En pantalla chica, Clipper es la pestaña del centro y ya no hay botones suyos sueltos. `config.mobileTabs` admite `onSelect` y `dot`." }, { date: "15 dic 2026", title: "Vapor y vidrio", body: "El halo de fondo y el vidrio llegan a todas las pantallas desde el marco." }, { date: "20 sep 2026", title: "Nace AdminShell", body: "Sidebar plegable, cabecera, pie y las anclas por portal." }],
 };
 
 function AdminScene() {
@@ -444,7 +444,7 @@ function Header({ config = BARBER_SHELL, slot }: { config?: ShellConfigOverrides
   return (
     <ShellConfigContext.Provider value={value}>
       <ShellHeaderSlotProvider value={host}>
-        <AppHeader onToggleSidebar={noop} onOpenNews={noop} onSlotRef={setHost} />
+        <AppHeader onSlotRef={setHost} />
         {slot && <ShellHeaderSlot>{slot}</ShellHeaderSlot>}
       </ShellHeaderSlotProvider>
     </ShellConfigContext.Provider>
@@ -479,7 +479,7 @@ export const appHeaderVisual: DocVisual = {
     ),
     marks: [
       "El hueco de la pantalla (ShellHeaderSlot), recibido por `onSlotRef`.",
-      "Novedades y ayuda: se van por debajo de md.",
+      "Novedades y ayuda. En pantalla chica, la ayuda está en la hoja del avatar.",
       "Notificaciones, con su popover que se abre desde el botón.",
       "AccountMenu: la persona, la sucursal y el rol en una sola puerta.",
     ],
@@ -506,9 +506,9 @@ export const appHeaderVisual: DocVisual = {
     { id: "state", title: "El slot en estado, no en ref", detail: "Guarda el elemento de `onSlotRef` con useState: el slot llega después del primer render.", code: "const [host, setHost] = React.useState<HTMLDivElement | null>(null)" },
     { id: "short", title: "Identidad de una línea", detail: "Nombre, estado y autosave; nada de migas ni botones grandes.", code: "<ShellHeaderSlot>…</ShellHeaderSlot>" },
     { id: "names", title: "Botones con nombre", detail: "Los de solo icono llevan aria-label: «Notificaciones», «Ayuda».", code: 'aria-label="Notificaciones"' },
-    { id: "mobile", title: "A 375 px", detail: "Quedan búsqueda, notificaciones y el chip de la cuenta, que solo cede ancho.", code: "resize_window 375" },
+    { id: "mobile", title: "A 375 px", detail: "Quedan «Atrás» o el avatar, el título entero y el «⋯».", code: "resize_window 375" },
   ],
-  history: [MOLD_HISTORY, { date: "16 dic 2026", title: "Skeleton al cargar", body: "Las notificaciones muestran su silueta mientras llegan." }, { date: "20 sep 2026", title: "Nace AppHeader", body: "La franja del AdminShell con el hueco de identidad de la pantalla." }],
+  history: [MOLD_HISTORY, { date: "22 dic 2026", title: "Otra cabecera en pantalla chica", body: "Por debajo de 1024 px queda en «Atrás», título, avatar y «⋯». Lo que salió está en la hoja del avatar.", breaking: "`onToggleSidebar` y `onOpenNews` ya no existen en AppHeader: quítalas." }, { date: "16 dic 2026", title: "Skeleton al cargar", body: "Las notificaciones muestran su silueta mientras llegan." }, { date: "20 sep 2026", title: "Nace AppHeader", body: "La franja del AdminShell con el hueco de identidad de la pantalla." }],
 };
 
 function HeaderScene() {

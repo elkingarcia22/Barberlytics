@@ -91,7 +91,7 @@ abierto con un valor por defecto**. Todo se puede cambiar; nada de esto ha llega
 | --- | --- | --- |
 | `KeyboardFooter` con `KeyboardStickyView` de react-native-keyboard-controller 1.22.7 (`KeyboardProvider` en la raíz) | La referencia de Expo del SDK 58 dice «Included in Expo Go»: no hace falta *development build*. Al principio usé `useAnimatedKeyboard` (obsoleto) creyendo lo contrario | — |
 | `ModuleScreen` sirve para module-shell y page-header | En el teléfono son lo mismo: título en la cabecera, descripción y pestañas debajo | — |
-| La acción principal de la cabecera es un botón de texto («Nuevo»); el resto va al «⋯» | Apple y Material: una acción visible arriba y las demás en un menú | — |
+| La acción principal es el botón redondo de abajo, igual en iOS, Android y web chica; el resto va al «⋯» (22 dic 2026; antes, un botón de texto arriba) | El pulgar no llega a la cabecera y el título se cortaba (`REGLAS.md`, 3 y 4) | — |
 | ThemaTabs pasa a la tira deslizable si un nombre no cabe en su segmento | El segmentado del sistema corta el texto («Seguimi…») | Medir en un iPhone SE |
 | Sin permiso: estado vacío con el motivo y sin acciones en la cabecera | Igual que `forbidden` en la web | — |
 | La cuenta es una hoja con la sucursal y el rol; «Ver como» se mudó ahí desde «Más» | Es lo que hace account-menu en la web; en el teléfono no cabe en un menú | Cuando haya login: «Ver como» solo en demo |
@@ -189,8 +189,8 @@ Ninguna frena el trabajo de hoy: cada una tiene una opción por defecto en su in
 
 - **E · agenda:** ¿se redondean los minutos con un aviso, en vez de elegir de una lista de 15? ¿El barbero abre Agenda y recepción abre Día? ¿Mover a otro barbero solo desde el menú? ¿Android usa su rango nativo?
 - **F · gráficas:** ¿se aprueba `ChartSpec`, que la web también adoptaría? ¿Dos series como máximo en el teléfono? ¿Dos cifras por fila a 375 px?
-- **G · acciones:** ¿el botón flotante es solo de Android? ¿En la web chica la selección pasa a una barra fija abajo? ¿Basta un color plano en `PanelCard` o se instala `expo-linear-gradient`?
-- **H · IA:** ¿se pasa ya a *development build* por la voz? ¿Clipper habla con el iPhone en silencio? ¿El agente va en la cabecera o como pestaña?
+- **G · acciones:** ¿basta un color plano en `PanelCard` o se instala `expo-linear-gradient`?
+- **H · IA:** ¿se pasa ya a *development build* por la voz? ¿Clipper habla con el iPhone en silencio?
 - **I · teléfono:** ¿qué backend manda los avisos y qué rol recibe cuál? ¿Nombres de clientes en la pantalla bloqueada? ¿Face ID en la tableta compartida de recepción? ¿Consentimiento para fotos del corte?
 - **J · marca:** ¿hay 6 MB para el vapor en Skia?
 
@@ -276,7 +276,7 @@ Ninguna frena el trabajo de hoy: cada una tiene una opción por defecto en su in
 - **Compartir un archivo comparte su dirección.** Mandar el archivo pide `expo-sharing`, que no está instalado.
 - **El pie deja 12 pt abajo** en los teléfonos sin barra de inicio. Antes el botón tocaba el borde.
 - **Necesita un teléfono:** pellizcar y bajar la foto en el visor, el estirón de la portada, cerrar un modal
-  deslizando con cambios, la barra que reemplaza las pestañas y el botón flotante en Android.
+  deslizando con cambios, la barra que reemplaza las pestañas y el botón redondo.
 
 ## Lo suelto de B, C y E (22 dic 2026)
 
@@ -400,3 +400,38 @@ Ninguna frena el trabajo de hoy: cada una tiene una opción por defecto en su in
   de IA. A un cliente nuevo se le crea la ficha y desde ahí la cita.
 - **Sin conexión se ve el último día cargado** y se puede llamar. Crear, cambiar y cobrar esperan a tener internet.
 - **Necesita un teléfono:** arrastrar una cita, llamar, los atajos del icono y el teclado al escribir el efectivo.
+
+## Caja (22 dic 2026)
+
+- **Un día a la vez**, hacia atrás. Los periodos, el libro de pagos, el buscador, la descarga en CSV y los
+  filtros por barbero o forma de pago siguen en la web. Aquí se filtra por estado.
+- **La llevan dueño, administración y recepción.** Los barberos no tienen la pestaña, y el enlace tampoco se la abre.
+- **Recepción cuenta a ciegas**: no ve el efectivo esperado, y al cerrar un turno la app tampoco le dice la diferencia
+  (la web sí). Sumando las cuentas una por una todavía se puede deducir, en la app y en la web: está bien así (decidido el 23 dic 2026).
+- **El dinero cuenta el día en que se mueve.** La cita de ayer que se cobra hoy entra en la caja de hoy.
+- **Arriba, lo que entró y la acción de cerrar.** Lo que quedó sin cobrar en días anteriores sale encima, con «Cobrar».
+- **Contar por billetes viene puesto**: encuentra el que se sumó mal. También se puede escribir solo el total.
+- **Cerrar pregunta qué se cierra**: el día o el turno. El turno siguiente abre con lo que se contó.
+- **Lo grave de la revisión se marca antes de cerrar.** Si la revisión no carga, no frena.
+- **Vender es solo mostrador y de una vez**: sin cita, sin pago mixto. Queda a nombre de la barbería si no se elige a alguien.
+- **Devolver es por monto.** Elegir qué líneas vuelven, y regresar el producto al inventario, se hace en la web.
+- **Cerrar, vender, anotar y devolver no se envían con la tecla de retorno**: mueven dinero.
+- **Sin conexión se ve lo último cargado.** Vender, anotar, cerrar y devolver esperan a tener internet.
+- **Necesita un teléfono:** el teclado al contar billetes y las hojas largas.
+
+## Inicio, Mi pago y Más (22 dic 2026)
+
+- **La cifra de Inicio es la de Caja.** No usa `/metrics/business`: cuenta otra cosa y las dos no cuadrarían.
+- **Inicio es de dueño y administración.** Los demás roles entran directo a su agenda.
+- **Mi pago es solo el propio.** El certificado de ingresos y la reputación siguen en la web.
+- **«Más» abre en la web los módulos que la app no tiene**, con la dirección de `EXPO_PUBLIC_WEB_URL`.
+
+## La app en inglés (22 dic 2026)
+
+- **El inglés se pone al compilar.** El código se sigue leyendo en español y no hay que inventar claves: el texto es la clave.
+- **El idioma es el del teléfono**, fijo desde que abre la app. Inglés si está en inglés; español en cualquier otro caso.
+- **Los errores que escribe el servidor llegan en su idioma.** Los propios de la app sí salen en inglés.
+- **Los motivos de un «No útil» al chat se envían en el idioma en que se leen.** Si se van a contar, conviene un código fijo.
+- **Quedan en español** las demos de la doc y los widgets, que corren fuera de la app.
+- **Para revisar:** el inglés lo escribió la IA con la voz de Vaho. Falta que lo lea alguien que trabaje en inglés.
+- **Necesita un teléfono:** los avisos de permisos en inglés, que solo salen en la app instalada.

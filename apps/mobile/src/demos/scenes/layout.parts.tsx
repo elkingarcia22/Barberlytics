@@ -221,11 +221,11 @@ export const LAYOUT_PARTS = defineScenes({
     anatomia: {
       pieza: {
         full: true,
-        lead: "Sin nada marcado, las acciones van en la cabecera: una a la vista y el resto en el menú.",
+        lead: "Sin nada marcado: arriba, un solo botón con las acciones; abajo, la principal.",
         parts: [
           { mark: "El título de la pantalla. Al marcar filas pasa a decir cuántas.", at: "Citas" },
-          { mark: "La principal, con su nombre escrito. Solo una. En Android, si crea algo, es el botón flotante.", at: "Nueva cita" },
-          { mark: "«⋯»: las de a diario y, debajo, lo que se configura una vez.", at: "Más acciones" },
+          { mark: "La principal: el botón redondo. Solo una por pantalla.", at: "css:[aria-label='Nueva cita']" },
+          { mark: "El «⋯»: abre la hoja con las demás, por grupos.", at: "Más acciones" },
         ],
         render: () => <Visits marked={[]} />,
       },
@@ -234,11 +234,10 @@ export const LAYOUT_PARTS = defineScenes({
   "action-fab": {
     anatomia: {
       pieza: {
-        lead: "Solo en Android y para crear algo. Al tocarlo lo hace: no despliega un abanico.",
+        lead: "La acción principal de la pantalla. Al tocarlo la hace: no despliega un abanico.",
         parts: [
-          { mark: "El botón: 56 de alto, abajo a la derecha, cerca del pulgar.", at: "css:[role=button]" },
-          { mark: "El icono: lo único que queda al bajar por la lista.", at: "css:[role=button] svg" },
-          { mark: "El nombre: qué crea. Vuelve al subir.", at: "Nueva cita" },
+          { mark: "El botón: redondo, de 56, abajo a la derecha, cerca del pulgar.", at: "css:[role=button]" },
+          { mark: "El icono dice qué hace. Su nombre lo lee el lector de pantalla.", at: "css:[role=button] svg" },
         ],
         render: () => <View className="h-24"><ActionFab label="Nueva cita" onPress={noop} /></View>,
       },

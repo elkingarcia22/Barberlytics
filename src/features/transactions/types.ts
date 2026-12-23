@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { AppMessageKey } from "@/app/i18n/types";
-import { appointmentSourceSchema, appointmentStatusSchema, paymentMethodSchema, refundSchema } from "@/features/calendar/types";
+import { appointmentSourceSchema, appointmentStatusSchema, paymentMethodSchema, refundSchema, type RefundItem } from "@/features/calendar/types";
 
 /**
  * Una «cuenta» es lo que se le cobra a alguien: cada cita es una y cada
@@ -113,6 +113,16 @@ export const REFUND_TO_KEYS: Readonly<Record<"cash" | "card" | "credit", AppMess
   credit: "transactions.refund.toCredit",
 };
 
-/** Lo que aún se puede devolver de una cuenta: su total con la propina, menos lo ya devuelto. */
 /** Lo que aún se puede devolver en dinero: lo que pagó con lo suyo no cuenta (vuelve a lo suyo). */
 export const refundableOf = (account: Pick<Account, "total" | "tip" | "refunded"> & Partial<Pick<Account, "covered">>): number => Math.max(0, Math.round((account.total + account.tip - account.refunded - (account.covered ?? 0)) * 100) / 100);
+
+/** Lo que se manda para devolver una cuenta, entera o en parte. */
+export interface RefundInput {
+  amount: number;
+  reason: string;
+  to: "cash" | "card";
+  /** Devolverle lo que pagó con lo suyo (saldo, sesión, cortesía). */
+  returnWallet?: boolean;
+  /** Las líneas que se devuelven (los productos vuelven al inventario). Sin ellas, es solo un monto. */
+  items?: RefundItem[];
+}

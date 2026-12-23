@@ -39,6 +39,9 @@ export function SearchActionsScope({ children }: { children: React.ReactNode }) 
   return <SearchActionsScopeContext.Provider value={true}>{children}</SearchActionsScopeContext.Provider>;
 }
 
+/** Si lo que se pinta cuelga del ancla de acciones del marco: es de la pantalla y no un ejemplo suelto. */
+export const useInSearchActionsScope = (): boolean => React.useContext(SearchActionsScopeContext);
+
 /**
  * Publica las acciones de la pantalla para que la búsqueda las ofrezca.
  * Fuera de un `SearchActionsScope` no hace nada, salvo que se fuerce.

@@ -54,7 +54,7 @@ export function monthWeeks(month: Date): Date[][] {
   return weeks;
 }
 
-const appointments = (count: number) => (count === 0 ? "sin citas" : count === 1 ? "1 cita" : `${count} citas`);
+const appointments = (count: number) => (count === 0 ? "sin citas" : count === 1 ? `${count} cita` : `${count} citas`);
 const percentOf = (day: MonthOccupancyDay | undefined) => (day?.occupancy == null ? null : Math.round(day.occupancy * 100));
 const fullness = (percent: number) => (percent >= FULL_FROM ? "lleno" : percent >= BUSY_FROM ? "casi lleno" : null);
 

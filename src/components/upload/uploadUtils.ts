@@ -30,7 +30,7 @@ function describeAccepted(accept: string): string {
   const labels: string[] = []
 
   ACCEPT_FAMILIES.forEach(({ label, matches }) => {
-    const matchesImages = label === 'imágenes' && types.some((type) => type.startsWith('image/'))
+    const matchesImages = matches === IMAGE_EXTENSIONS && types.some((type) => type.startsWith('image/'))
     if (matchesImages || matches.some((extension) => types.includes(extension))) {
       labels.push(label)
     }

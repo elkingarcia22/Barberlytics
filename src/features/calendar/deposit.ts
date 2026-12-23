@@ -35,7 +35,7 @@ export const depositApi = {
   cancel: (appointmentId: string) => api.delete<void>(`/appointments/${appointmentId}/deposit`),
   /** Sin sesión: lo que ve el cliente al abrir el enlace. */
   get: (token: string, signal?: AbortSignal) => api.get<PublicDeposit>("/booking/deposit", { query: { token }, schema: publicDepositSchema, signal }),
-  pay: (token: string) => api.post<z.infer<typeof paidSchema>>("/booking/deposit/pay", { token }, { schema: paidSchema }),
+  pay: (token: string) => api.post<z.infer<typeof paidSchema>>("/booking/deposit/pay", { token }, { schema: paidSchema, idempotent: true }),
 };
 
 /** Pedir o retirar el anticipo refresca la agenda (la cita lo muestra) y los mensajes de la cita. */

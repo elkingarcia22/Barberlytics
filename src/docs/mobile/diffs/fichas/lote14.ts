@@ -125,7 +125,7 @@ export const SPECS_LOTE14: PieceSpecs = {
         app: "Las barras del sistema, con el área segura que pone el sistema. El margen de pantalla es `p-page`.",
       },
       tocar: {
-        web: "Clic en el menú y Atrás del navegador. Bajo 1024, «Más» abre el menú lateral como cajón.",
+        web: "Clic en el menú y Atrás del navegador. Bajo 1024, «Más» abre el menú y Clipper es la pestaña del centro.",
         app: "Tocar una pestaña y volver con el gesto del borde. Tocar la pestaña activa sube a su raíz.",
       },
       estados: {
@@ -198,32 +198,32 @@ export const SPECS_LOTE14: PieceSpecs = {
   "app-header": {
     aspects: {
       medidas: {
-        web: "56 px de alto y margen de 16 a 24. Botones de 32 sin `data-slot`, que no llegan a 44 con el dedo.",
+        web: "56 px de alto. En escritorio, botones de 32; por debajo de 1024 px, margen de 16 y botones de 44.",
         app: "La barra del sistema. Sus botones se tocan en 44 pt / 48 dp y el título usa la familia de Vaho.",
       },
       tocar: {
-        web: "Clic abre los avisos en un popover de 340 y la cuenta en su menú.",
-        app: "La campana hace `push` a «Avisos» y el avatar abre la cuenta. La búsqueda baja en la barra.",
+        web: "Clic abre los avisos en un popover y la cuenta en su menú. En pantalla chica, el avatar abre una hoja y el «⋯», otra.",
+        app: "El avatar abre la cuenta, con la sucursal, los avisos y los comentarios. El «⋯» abre la hoja de la pantalla.",
       },
       estados: {
         web: "Popover abierto, avisos sin leer y cargando avisos.",
-        app: "Título grande o plegado, avisos sin leer en el icono y sin conexión. No hay popover.",
+        app: "Título grande o plegado, y un punto en el avatar si hay avisos sin leer. No hay popover.",
       },
       disposicion: {
-        web: "Una fila con el hueco de la pantalla a la izquierda y cinco controles a la derecha.",
-        app: "Atrás, título y como mucho dos iconos. Ayuda y Novedades pasan a «Más».",
+        web: "El hueco de la pantalla a la izquierda y cinco controles a la derecha. En pantalla chica: «Atrás» o avatar, título entero y «⋯».",
+        app: "«Atrás» si toca, el título entero, el avatar y el «⋯». La acción principal va abajo, en el botón redondo.",
       },
       lector: {
         web: "`header` con `aria-label` en cada botón y `aria-description` para los avisos sin leer.",
-        app: "La campana dice «Avisos, 3 sin leer». El título es encabezado de la pantalla.",
+        app: "El avatar dice «Tu cuenta» y si hay avisos sin leer. El título es encabezado de la pantalla.",
       },
       soloApp: {
         web: "No existen en la web: la cabecera es la misma en todas las pantallas.",
         app: "El título grande que se pliega y una cabecera propia en cada pantalla de la pila.",
       },
       soloWeb: {
-        web: "El hueco `onSlotRef`, el botón «Menú», el popover de avisos y Novedades.",
-        app: "No existen en la app: las pestañas navegan y los avisos son una pantalla.",
+        web: "El hueco `onSlotRef`, el popover de avisos y Novedades, solo en escritorio.",
+        app: "No existen en la app: las pestañas navegan y los avisos salen de la cuenta.",
       },
     },
     references: [

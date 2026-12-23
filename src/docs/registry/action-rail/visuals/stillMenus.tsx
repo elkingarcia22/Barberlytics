@@ -1,7 +1,7 @@
+import { Ellipsis } from "@/icons/glyphs/Ellipsis";
 import * as React from "react";
 import { ThemaIcon, type IconName } from "@/icons";
 import { cn } from "@/lib/utils";
-import { primaryIcon, railIcon } from "./shared";
 
 /**
  * Lo que abren las piezas de la barra, pintado abierto y quieto para la Anatomía: el popover de verdad
@@ -85,35 +85,38 @@ export function ConfirmStill() {
   );
 }
 
-const FAN: readonly { label: string; icon: IconName; tone?: "danger" }[] = [
-  { label: "Exportar", icon: "download" },
-  { label: "Reglas de fidelidad", icon: "sliders" },
-];
+const PHONE_TABS: readonly IconName[] = ["home", "calendar", "sparkles", "users", "more"];
 
-/** El botón flotante abierto, en un marco con su velo: 1 la ✕, 2 el abanico, 3 la principal, 4 el velo. */
-export function FabOpenStill() {
+/** Dónde vive el botón en pantalla chica: 1 el botón, 2 el «⋯» de la cabecera, 3 el menú de abajo. */
+export function FabPlaceStill() {
   return (
-    <div className="relative h-[300px] w-[260px] overflow-hidden rounded-2xl border border-border/60 bg-surface">
-      <div className="space-y-2 p-3" aria-hidden="true">
+    <div className="relative h-[300px] w-[260px] overflow-hidden rounded-2xl border border-border/60 bg-surface" aria-hidden="true">
+      <div className="flex h-12 items-center justify-between px-4">
+        <span className="font-heading text-base font-semibold text-text-primary">Clientes</span>
+        <span data-anatomy-part="2" className="flex size-9 items-center justify-center rounded-full text-text-primary">
+          <Ellipsis className="size-5" />
+        </span>
+      </div>
+      <div className="space-y-3 px-4 pt-2">
         {["w-32", "w-24", "w-28", "w-20"].map((width) => <span key={width} className={cn("block h-3 rounded-full bg-surface-subtle", width)} />)}
       </div>
-      <span data-anatomy-part="4" aria-hidden="true" className="absolute inset-0 bg-black/60" />
-      <div className="absolute inset-x-0 bottom-0 flex flex-col items-end gap-2 p-3">
-        <div data-anatomy-part="2" className="flex flex-col items-end gap-2">
-          {FAN.map((item) => (
-            <span key={item.label} className="flex items-center gap-2">
-              <span className="rounded-lg bg-nav px-2.5 py-1 text-xs font-medium text-nav-foreground shadow-card">{item.label}</span>
-              <span className="flex size-11 items-center justify-center rounded-full bg-surface text-text-primary shadow-rail ring-1 ring-border">{railIcon(item.icon)}</span>
-            </span>
-          ))}
-        </div>
-        <span data-anatomy-part="3" className="flex h-12 items-center gap-2 rounded-2xl bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-rail">
-          {primaryIcon("userAdd")}Nuevo cliente
-        </span>
-        <span data-anatomy-part="1" className="flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-rail">
-          <ThemaIcon name="close" className="size-6" />
-        </span>
+      <span data-anatomy-part="1" className="absolute bottom-16 right-4 flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-rail">
+        <ThemaIcon name="userAdd" className="size-6" />
+      </span>
+      <div data-anatomy-part="3" className="absolute inset-x-0 bottom-0 flex h-12 items-center justify-around border-t border-border/60 bg-surface text-text-muted">
+        {PHONE_TABS.map((icon) => <ThemaIcon key={icon} name={icon} className="size-5" />)}
       </div>
+    </div>
+  );
+}
+
+/** Lo que no se hace: un «⋮» flotante, que esconde las acciones y no dice cuál es la principal. */
+export function FabFloatingMenuStill() {
+  return (
+    <div className="flex w-[200px] justify-end p-4" aria-hidden="true">
+      <span className="flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-rail">
+        <ThemaIcon name="more" className="size-6" />
+      </span>
     </div>
   );
 }

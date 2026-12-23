@@ -2,7 +2,7 @@ import * as React from "react";
 import { ThemaIcon } from "@/icons";
 import { NativePiece } from "../../mobile/NativePiece";
 import { routeToHash } from "../../router";
-import { findEntry } from "../../registry";
+import { pieceName } from "../../mobileOnly";
 import { GlowCard } from "../dos/DosBits";
 import { StopList } from "./StopList";
 import type { PieceStop } from "./usageData";
@@ -22,7 +22,7 @@ export function PieceTour({ label, stops }: PieceTourProps) {
       <div className="flex min-w-0 flex-col gap-5 border-t border-border/50 bg-surface-subtle p-6 lg:border-l lg:border-t-0">
         <div className="flex items-start justify-between gap-3">
           <h3 className="font-heading text-lg font-bold text-text-primary">{open.name}</h3>
-          {findEntry(open.piece) && (
+          {pieceName(open.piece) && (
             <a href={routeToHash({ kind: "component", id: open.piece })} className="shrink-0 rounded-md text-sm font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               Ver ficha
             </a>

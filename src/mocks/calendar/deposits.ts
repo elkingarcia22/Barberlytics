@@ -7,6 +7,7 @@ import { appointmentAccount } from "./account";
 import { withSmsFooter } from "../messages/handlers";
 import type { MockAppointment, MockDepositRequest } from "./seed";
 import { mockLatency } from "../latency";
+import { idempotent } from "../idempotency";
 
 /**
  * Pedir un anticipo desde la cita (docs/API_CONTRACT.md, «Calendario › Anticipo»): recepción elige cuánto y lo
@@ -133,7 +134,7 @@ export const depositHandlers = [
   }),
 
   // Pagar: en producción lo confirma el webhook de la pasarela; aquí la demo lo da por pagado.
-  http.post(`${BASE}/booking/deposit/pay`, async ({ request }) => {
+  http.post(`${BASE}/booking/deposit/pay`, idempotent(async ({ request }) => {
     await delay(LATENCY_MS);
     const token = String(asRecord(await request.json().catch(() => ({}))).token ?? "");
     const appointment = token ? db.calendar.appointments.find((item) => item.depositRequest?.token === token) : undefined;
@@ -144,5 +145,5 @@ export const depositHandlers = [
     const at = new Date().toISOString();
     replace(settle(appointment, pending, at));
     return HttpResponse.json({ status: "paid", paidAt: at });
-  }),
+  })),
 ];

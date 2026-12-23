@@ -1,6 +1,6 @@
 # ActionFab
 
-La barra de acciones cuando no hay sitio para una barra: un solo botón en la esquina. Al tocarlo despliega hacia arriba todo lo que se puede hacer, con la acción principal primero y destacada. Cerrado enseña el icono de esa acción principal —o el recuento, si hay algo marcado—, y abierto se convierte en la ✕ que lo cierra. No hace falta montarlo a mano: DataListActionRail lo pone solo por debajo de 1024px.
+La acción principal en pantalla chica: un botón redondo abajo a la derecha, donde llega el pulgar. Tocarlo la hace; no despliega nada. Las demás acciones de la pantalla van al «⋯» de la cabecera, que abre una hoja por grupos. Con filas marcadas el botón se va y sale la barra de selección. Se esconde con el teclado y con una hoja abierta. No hace falta montarlo a mano: DataListActionRail lo pone solo por debajo de 1024px.
 
 Familia: Action rail · Doc: `/docs#/components/action-fab` · Fuente: `src/components/action-rail/ActionFab.tsx`
 
@@ -12,27 +12,27 @@ import { ActionFab } from "@/components/action-rail"
 
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
-| `actions` | `RailActionSpec[]` |  | Las mismas que recibe la barra, con su `scope`. Si ninguna aplica, el botón no se pinta: un botón que no ofrece nada estorba. |
-| `selectedCount` | `number` |  | Cuántos registros hay marcados. Decide el reparto y, cerrado, lo que enseña el botón. |
-| `onClearSelection` | `() => void` |  | Soltar la selección, que aparece como primera entrada del abanico cuando hay algo marcado. |
-| `gender` | `"f" \| "m"` | `"m"` | Concordancia del recuento: «soltar 3 seleccionadas» frente a «3 seleccionados». |
+| `actions` | `RailActionSpec[]` |  | Las mismas que recibe la barra, con su `scope`. El botón enseña la `primary`; sin ella no se pinta. Las demás van solas al «⋯» de la cabecera del marco. |
+| `selectedCount` | `number` |  | Cuántos registros hay marcados. Con uno o más, la barra de selección sustituye al botón. |
+| `onClearSelection` | `() => void` |  | La ✕ de la barra de selección: suelta las marcas. |
+| `gender` | `"f" \| "m"` | `"m"` | Concordancia del recuento: «3 seleccionadas» frente a «3 seleccionados». |
 | `className` | `string` |  | Clases del contenedor anclado. |
 
 ## Guías
 
 - Sí: Déjalo dentro del ancla del rail del shell: se posiciona solo abajo a la derecha, sobre el contenido.
-- Sí: Cuida que las etiquetas sean cortas: aquí se leen enteras junto al icono, no en un tooltip.
-- Sí: Deja la acción principal marcada con `primary`: es la que da cara al botón cerrado.
+- Sí: Elige un icono que diga qué hace: el botón no lleva texto. El nombre lo lee el lector de pantalla.
+- Sí: Marca la acción principal con `primary`: es la única que sale en el botón. Sin ella no hay botón.
 - No: No lo montes a la vez que la barra: `DataListActionRail` ya elige uno u otro según el ancho.
-- No: No le cuelgues diez acciones: un abanico largo tapa la pantalla y obliga a estirar el pulgar.
+- No: No lo uses para abrir un menú: lo demás va en el «⋯» de la cabecera.
 
 Relacionados: data-list-action-rail, action-rail-shell, rail-button
 
 ## Ejemplos
 
-### Lo mismo que la barra, en otra forma
+### Con filas marcadas
 
-Marca una fila y luego otra: reparte las acciones con las mismas reglas que la barra de escritorio. Girar el teléfono no puede cambiar lo que se puede hacer, así que el reparto lo decide el mismo código en los dos sitios.
+Marca una fila y luego otra: el botón deja su sitio a la barra de selección, con el recuento, la salida y hasta tres acciones. El resto va en su «⋮». El reparto es el mismo de la barra de escritorio.
 
 ```tsx
 <ActionFab actions={acciones} selectedCount={selected.size} onClearSelection={clear} />

@@ -1,6 +1,6 @@
 import * as React from "react";
 import { toast } from "sonner";
-import { DEFAULT_SCREEN_ACTIONS_PLACEMENT, useActionsPlacement, type ActionsPlacement } from "@/components/action-rail";
+import { DEFAULT_SCREEN_ACTIONS_PLACEMENT, useActionsPlacementPreference, type ActionsPlacement } from "@/components/action-rail";
 import { PanelFooter, SidePanelShell } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
 import { SegmentedGroup } from "@/components/ui/segmented-group";
@@ -67,7 +67,7 @@ function PersonalizationBody({
   const t = useT();
   const { snapshot, restoreSnapshot, resetAppearance } = useTheme();
   const { locale, setLocale } = useLocale();
-  const [placement, setPlacement] = useActionsPlacement();
+  const [placement, setPlacement] = useActionsPlacementPreference();
   // El panel solo monta su cuerpo abierto: la foto se toma al abrirlo, una vez.
   const [baseline] = React.useState<Baseline>(() => ({ theme: snapshot, locale, placement }));
 

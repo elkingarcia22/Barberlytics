@@ -26,6 +26,7 @@ Cualquier estado ≥ 400 devuelve:
 | HTTP | `code` | Uso |
 |---|---|---|
 | 400 / 422 | `validation` | `fields` con mensajes por campo; el formulario los pinta en su sitio. |
+| 409 | `already_saved` | La clave ya guardó otro contenido. Ver «Envíos que no se repiten». |
 | 401 | `unauthorized` | Token ausente, inválido o caducado. |
 | 403 | `forbidden` | El rol no puede hacer esto. |
 | 404 | `not_found` | |
@@ -34,6 +35,29 @@ Cualquier estado ≥ 400 devuelve:
 | 5xx | `server` | El cliente reintenta dos veces con espera creciente. |
 
 `message` debe ser una frase apta para mostrar; el front la usa tal cual cuando existe.
+
+## Envíos que no se repiten
+
+Lo que mueve dinero lleva la cabecera `Idempotency-Key`, única por intento. Si la respuesta se pierde (se cortó la red, tardó
+más de la cuenta o falló con `5xx`), el reintento repite la clave y **no crea otro registro**.
+
+| Llega | El servidor |
+|---|---|
+| Una clave nueva | Lo procesa y guarda su respuesta junto con la clave **en la misma transacción** que el registro. |
+| La misma clave, con la misma ruta y el mismo cuerpo | Devuelve la respuesta guardada, con `Idempotency-Replayed: true`. |
+| La misma clave, con otro cuerpo u otra ruta | `409 { "code": "already_saved" }`. No guarda nada. |
+| La misma clave mientras la primera sigue en curso | Espera a que termine y contesta como en los casos anteriores. |
+
+La clave es de quien la manda (dos cuentas pueden repetirla) y vale 24 horas. Un rechazo (`4xx`) no la gasta: el envío corregido
+la vuelve a usar. Los permisos se revisan siempre. Con otro origen, CORS admite `Idempotency-Key` y expone `Idempotency-Replayed`.
+El cliente lo hace solo con `idempotent: true` (`src/lib/api/attempts.ts`): si la repetición llega más de un minuto después del
+fallo, avisa de que lo anterior sí quedó guardado, porque puede ser otra venta igual.
+
+La llevan, todas por `POST`: `/sales`, `/appointments`, `/appointments/:id/checkout`, `/visits/checkout`, `/appointments/:id/refund`,
+`/appointments/:id/void-payment`, `/register/movements`, `/register/close`, `/register/:id/shortage`, `/expenses`,
+`/expenses/:id/payments`, `/payroll/adjustments`, `/payroll/loans`, `/payroll/rent-payments`, `/payroll/runs`,
+`/payroll/runs/:id/pay`, `/booking/reservations`, `/booking/packages/buy`, `/booking/gift-cards`,
+`/booking/appointments/:id/cancel` y `/booking/deposit/pay`.
 
 ## Auth
 
@@ -643,7 +667,7 @@ Las cuentas de un periodo. Es de **solo lectura**: una cuenta no se crea aquí �
 
 | Método | Ruta | Notas |
 |---|---|---|
-| POST | `/appointments/:id/refund` | `{ amount, reason, to: "cash" \| "card", items? }`: devuelve una cuenta cobrada, entera o en parte, hasta `total + tip − refunded`. `items: [{ kind: "service" \| "product" \| "tip", id, qty, amount }]` dice qué se devuelve: los productos vuelven al inventario (no más de lo vendido menos lo ya devuelto: `422`). Responde la cita con `refunds`. `409` si no está cobrada; `422` con `fields`. La nómina deja de comisionar lo devuelto. |
+| POST | `/appointments/:id/refund` | `{ amount, reason, to: "cash" \| "card", items? }`: devuelve una cuenta cobrada, entera o en parte, hasta `total + tip − refunded` (`total` con el recargo por tarjeta) menos lo que pagó con lo suyo, que vuelve aparte con `returnWallet`. `items: [{ kind: "service" \| "product" \| "tip", id, qty, amount }]` dice qué se devuelve: los productos vuelven al inventario (no más de lo vendido menos lo ya devuelto: `422`). Responde la cita con `refunds`. `409` si no está cobrada; `422` con `fields`. La nómina deja de comisionar lo devuelto. |
 | POST | `/appointments/:id/void-payment` | `{ reason }`. Borra una venta hecha por error: la cita vuelve a `seated` sin `payment`, lo vendido vuelve al inventario, la tarjeta de regalo usada recupera su saldo y la vendida queda sin saldo. Solo dueño y administrador (`403`); `409` si no está cobrada o ya tiene devoluciones; `422` sin motivo. |
 | GET | `/transactions/unpaid?branchId&days=30` | Las cuentas de días anteriores que nadie cobró (citas de antes de hoy agendadas, llegadas o en silla, sin cobrar), de la más nueva: `{ days, items: account[], total }`. El barbero, las suyas. Avisa a quien cobra con `unpaidAccounts` (las de 14 días). |
 | GET | `/transactions?branchId&from=AAAA-MM-DD&to=AAAA-MM-DD` | `{ from, to, items: account[] }`, de la más reciente a la más antigua. Sin paginar: el front resume, filtra por estado, barbero (`?barbero=`) y forma de pago (`?metodo=`) y busca en memoria. `422` si el rango es inválido, va al revés o pasa de 62 días. |

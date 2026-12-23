@@ -1122,11 +1122,8 @@
     "lead": "Cabecera, hilo y caja en una pantalla. El historial es otra.",
     "parts": [
      {
-      "mark": "La cabecera: «Nuevo chat» y el menú que abre las conversaciones anteriores, en otra pantalla.",
-      "at": [
-       "Nuevo chat",
-       "Más acciones"
-      ]
+      "mark": "La cabecera: el «⋯» abre «Nuevo chat» y las conversaciones anteriores, que son otra pantalla.",
+      "at": "Más acciones"
      },
      {
       "mark": "El hilo de la conversación activa.",
@@ -1296,8 +1293,8 @@
    {
     "id": "loading",
     "full": true,
-    "note": "La cabecera dice «Cliente» y pasa a su nombre al llegar los datos. «Actualizar» lo repite.",
-    "code": "const HEADER = { headerShown: true };\n\nfunction ClientRecord() {\n  const [client, setClient] = React.useState<{ name: string; lastVisit: string; visits: number } | null>(null);\n\n  // Aquí va tu consulta.\n  React.useEffect(() => {\n    if (client) return;\n    const timer = setTimeout(() => setClient({ name: \"Carlos Pérez\", lastVisit: \"Vino hace 6 días\", visits: 14 }), 1500);\n    return () => clearTimeout(timer);\n  }, [client]);\n\n  return (\n    <>\n      {client ? (\n        <ModuleScreen title={client.name} description={client.lastVisit} meta={<StatusBadge status=\"active\" label=\"Al día\" />} primaryAction={{ label: \"Actualizar\", onPress: () => setClient(null) }}>\n          <InfoCard title=\"Su ritmo\">\n            <Stat label=\"Visitas\" value={String(client.visits)} hint=\"Suele venir cada 21 días\" />\n          </InfoCard>\n        </ModuleScreen>\n      ) : (\n        <ModuleScreen title=\"Cliente\">\n          <SkeletonRow />\n          <SkeletonRow />\n          <SkeletonRow />\n        </ModuleScreen>\n      )}\n    </>\n  );\n}"
+    "note": "La cabecera dice «Cliente» y pasa a su nombre al llegar los datos. «Actualizar», en el «⋯», lo repite.",
+    "code": "const HEADER = { headerShown: true };\n\nfunction ClientRecord() {\n  const [client, setClient] = React.useState<{ name: string; lastVisit: string; visits: number } | null>(null);\n\n  // Aquí va tu consulta.\n  React.useEffect(() => {\n    if (client) return;\n    const timer = setTimeout(() => setClient({ name: \"Carlos Pérez\", lastVisit: \"Vino hace 6 días\", visits: 14 }), 1500);\n    return () => clearTimeout(timer);\n  }, [client]);\n\n  return (\n    <>\n      {client ? (\n        <ModuleScreen title={client.name} description={client.lastVisit} meta={<StatusBadge status=\"active\" label=\"Al día\" />} actions={[{ id: \"refresh\", label: \"Actualizar\", icon: \"refresh\", scope: [\"screen\"], onSelect: () => setClient(null) }]}>\n          <InfoCard title=\"Su ritmo\">\n            <Stat label=\"Visitas\" value={String(client.visits)} hint=\"Suele venir cada 21 días\" />\n          </InfoCard>\n        </ModuleScreen>\n      ) : (\n        <ModuleScreen title=\"Cliente\">\n          <SkeletonRow />\n          <SkeletonRow />\n          <SkeletonRow />\n        </ModuleScreen>\n      )}\n    </>\n  );\n}"
    }
   ],
   "anatomia": [
@@ -1356,7 +1353,7 @@
    {
     "id": "actions",
     "full": true,
-    "note": "La principal a la vista en la cabecera y el resto en el «⋯».",
+    "note": "La principal es el botón redondo de abajo y el resto va en el «⋯».",
     "code": "<>\n  <ModuleScreen title=\"Clientes\" actions={MODULE_ACTIONS}>\n    <ClientRows clients={CLIENTS} />\n  </ModuleScreen>\n</>"
    },
    {
@@ -1579,7 +1576,7 @@
     "id": "loading",
     "full": true,
     "label": "Mientras llegan las cuentas",
-    "note": "Los filtros y las filas cargan a la vez, en silueta. «Actualizar» lo repite.",
+    "note": "Los filtros y las filas cargan a la vez, en silueta. «Actualizar», en el «⋯», lo repite.",
     "code": "const HEADER = { headerShown: true };\n\nfunction AccountsLoading() {\n  const [accounts, setAccounts] = React.useState<readonly { id: string; client: string; paid: boolean; total: number }[] | null>(null);\n  const [status, setStatus] = React.useState(\"all\");\n\n  // Aquí va tu consulta.\n  React.useEffect(() => {\n    if (accounts) return;\n    const answer = [\n      { id: \"1\", client: \"Carlos Pérez\", paid: true, total: 45000 },\n      { id: \"2\", client: \"Mateo Vargas\", paid: false, total: 30000 },\n      { id: \"3\", client: \"Andrés Gómez\", paid: true, total: 38000 },\n    ];\n    const timer = setTimeout(() => setAccounts(answer), 1500);\n    return () => clearTimeout(timer);\n  }, [accounts]);\n\n  const all = accounts ?? [];\n  const shown = all.filter((account) => status === \"all\" || account.paid === (status === \"paid\"));\n  const refresh: RailAction = { id: \"refresh\", label: \"Actualizar\", icon: \"refresh\", scope: [\"screen\"], primary: true, onSelect: () => setAccounts(null) };\n\n  return (\n    <>\n      <DataList\n        title=\"Cuentas\"\n        noun=\"cuenta\"\n        gender=\"f\"\n        loading={!accounts}\n        rows={shown}\n        getRowId={(account) => account.id}\n        item={(account) => ({ title: account.client, description: account.paid ? \"Pagada\" : \"Por cobrar\", meta: `$ ${formatNumber(account.total)}` })}\n        screenActions={[refresh]}\n        header={\n          <View className=\"pt-3\">\n            <FilterTiles\n              loading={!accounts}\n              label=\"Filtrar las cuentas por estado\"\n              items={[\n                { value: \"all\", label: \"Todas\", count: all.length },\n                { value: \"paid\", label: \"Pagadas\", count: all.filter((account) => account.paid).length },\n                { value: \"pending\", label: \"Por cobrar\", count: all.filter((account) => !account.paid).length },\n              ]}\n              value={status}\n              onChange={setStatus}\n            />\n          </View>\n        }\n      />\n    </>\n  );\n}"
    }
   ],
@@ -9677,7 +9674,7 @@
    {
     "id": "screen",
     "hug": true,
-    "note": "Sin nada marcado no hay barra: las acciones van en la cabecera.",
+    "note": "Sin nada marcado no hay barra: las acciones esperan en el «⋯» de la cabecera.",
     "code": "<HeaderActions actions={SCREEN_ACTIONS} />"
    },
    {
@@ -9723,8 +9720,8 @@
     "id": "open",
     "hug": true,
     "label": "Sin selección",
-    "note": "Las acciones de la pantalla, en la cabecera.",
-    "code": "<HeaderActions actions={SCREEN_ACTIONS} />"
+    "note": "Las acciones de la pantalla, en la hoja del «⋯».",
+    "code": "function ActionsPanel({ actions = SHEET_ACTIONS }: { actions?: readonly RailAction[] }) {\n  return <ActionsSheetPanel title=\"Citas\" actions={actions} />;\n}"
    },
    {
     "id": "selection",
@@ -9747,18 +9744,18 @@
    {
     "id": "pieza",
     "full": true,
-    "lead": "Sin nada marcado, las acciones van en la cabecera: una a la vista y el resto en el menú.",
+    "lead": "Sin nada marcado: arriba, un solo botón con las acciones; abajo, la principal.",
     "parts": [
      {
       "mark": "El título de la pantalla. Al marcar filas pasa a decir cuántas.",
       "at": "Citas"
      },
      {
-      "mark": "La principal, con su nombre escrito. Solo una. En Android, si crea algo, es el botón flotante.",
-      "at": "Nueva cita"
+      "mark": "La principal: el botón redondo. Solo una por pantalla.",
+      "at": "css:[aria-label='Nueva cita']"
      },
      {
-      "mark": "«⋯»: las de a diario y, debajo, lo que se configura una vez.",
+      "mark": "El «⋯»: abre la hoja con las demás, por grupos.",
       "at": "Más acciones"
      }
     ]
@@ -9767,9 +9764,8 @@
   "tipos": [
    {
     "id": "screen",
-    "hug": true,
-    "note": "En la cabecera: la principal a la vista y las demás en el «⋯».",
-    "code": "<HeaderActions actions={SCREEN_ACTIONS} />"
+    "note": "La hoja del «⋯»: lo que cambia la vista, lo que se hace, los ajustes y, al final, lo que no se deshace.",
+    "code": "function ActionsPanel({ actions = SHEET_ACTIONS }: { actions?: readonly RailAction[] }) {\n  return <ActionsSheetPanel title=\"Citas\" actions={actions} />;\n}"
    },
    {
     "id": "single",
@@ -9783,8 +9779,8 @@
    },
    {
     "id": "fab",
-    "label": "Crear, en Android",
-    "note": "La acción principal con create es el botón flotante. En iPhone va en la cabecera.",
+    "label": "La principal",
+    "note": "La acción con primary es el botón redondo de abajo, igual en iPhone y Android.",
     "code": "<View className=\"h-24\"><ActionFab label=\"Nueva cita\" onPress={noop} /></View>"
    }
   ],
@@ -9797,10 +9793,10 @@
    },
    {
     "id": "tiers",
-    "hug": true,
+    "full": true,
     "label": "Los pesos de una pantalla",
-    "note": "La principal se lee entera. Lo de a diario y lo que se configura una vez esperan en el «⋯».",
-    "code": "<HeaderActions actions={SCREEN_ACTIONS} />"
+    "note": "La principal, abajo a la derecha. Lo demás espera en el «⋯» de la cabecera.",
+    "code": "function RailModes() {\n  const { marked, toggle, clear } = useMarks([]);\n  return (\n    <View className=\"flex-1 bg-background\">\n      <Visits marked={marked} onToggle={toggle} />\n      <DataListActionRail title=\"Citas\" gender=\"f\" actions={ACTIONS} selectedCount={marked.length} onClearSelection={clear} />\n    </View>\n  );\n}"
    },
    {
     "id": "overflow",
@@ -9833,19 +9829,15 @@
   "anatomia": [
    {
     "id": "pieza",
-    "lead": "Solo en Android y para crear algo. Al tocarlo lo hace: no despliega un abanico.",
+    "lead": "La acción principal de la pantalla. Al tocarlo la hace: no despliega un abanico.",
     "parts": [
      {
-      "mark": "El botón: 56 de alto, abajo a la derecha, cerca del pulgar.",
+      "mark": "El botón: redondo, de 56, abajo a la derecha, cerca del pulgar.",
       "at": "css:[role=button]"
      },
      {
-      "mark": "El icono: lo único que queda al bajar por la lista.",
+      "mark": "El icono dice qué hace. Su nombre lo lee el lector de pantalla.",
       "at": "css:[role=button] svg"
-     },
-     {
-      "mark": "El nombre: qué crea. Vuelve al subir.",
-      "at": "Nueva cita"
      }
     ]
    }
@@ -9853,17 +9845,17 @@
   "tipos": [
    {
     "id": "primary",
-    "note": "Solo en Android: crea algo. En iPhone, la misma acción va en la cabecera.",
+    "note": "La acción principal de la pantalla: un botón redondo, igual en iPhone y Android.",
     "code": "<View className=\"h-24\"><ActionFab label=\"Nueva cita\" onPress={noop} /></View>"
    },
    {
     "id": "count",
-    "skip": "En la app el botón solo crea: con filas marcadas lo sustituye la barra de abajo."
+    "skip": "Con filas marcadas lo sustituye la barra de abajo, que en la app es otra pieza: SelectionToolbar."
    },
    {
     "id": "only",
-    "label": "Otra acción de crear",
-    "note": "Con su icono y su nombre. Al tocarlo la hace: no hay abanico.",
+    "label": "Con otro icono",
+    "note": "El icono dice qué crea y el lector de pantalla lee su nombre. Al tocarlo lo hace: no hay abanico.",
     "code": "<View className=\"h-24\"><ActionFab label=\"Nuevo cliente\" icon=\"userAdd\" onPress={noop} /></View>"
    }
   ],
@@ -9871,16 +9863,15 @@
    {
     "id": "modes",
     "full": true,
-    "label": "Al bajar por la lista",
-    "note": "Al bajar se encoge al icono para no tapar; al subir recupera su nombre.",
-    "code": "function FabOnScroll() {\n  const { extended, onScroll } = useFabScroll();\n  return (\n    <View className=\"flex-1 bg-background\">\n      <ScrollView onScroll={onScroll} scrollEventThrottle={32} contentContainerClassName=\"p-page pb-24\">\n        <ListSection title=\"Clientes\">\n          {ALL_CLIENTS.slice(0, PAGE).map((client) => (\n            <ListItem key={client.id} leading={<Avatar name={client.name} />} title={client.name} description={client.phone} />\n          ))}\n        </ListSection>\n      </ScrollView>\n      <ActionFab label=\"Nueva cita\" extended={extended} onPress={noop} />\n    </View>\n  );\n}"
+    "label": "Sobre una lista",
+    "note": "No se mueve. La lista deja su alto libre abajo y la última fila siempre se puede leer.",
+    "code": "function FabOverList() {\n  return (\n    <View className=\"flex-1 bg-background\">\n      <ScrollView contentContainerClassName=\"p-page\" contentContainerStyle={{ paddingBottom: FAB_CLEARANCE }}>\n        <ListSection title=\"Clientes\">\n          {ALL_CLIENTS.slice(0, PAGE).map((client) => (\n            <ListItem key={client.id} leading={<Avatar name={client.name} />} title={client.name} description={client.phone} />\n          ))}\n        </ListSection>\n      </ScrollView>\n      <ActionFab label=\"Nueva cita\" onPress={noop} />\n    </View>\n  );\n}"
    }
   ],
   "estados": [
    {
     "id": "idle",
-    "label": "Extendido",
-    "note": "Arriba de la pantalla, con su nombre.",
+    "note": "Con sombra: es lo único que flota en la pantalla.",
     "code": "<View className=\"h-24\"><ActionFab label=\"Nueva cita\" onPress={noop} /></View>"
    },
    {
@@ -9888,10 +9879,10 @@
     "skip": "En la app no cuenta lo marcado: el número va en el título de la pantalla."
    },
    {
-    "id": "only",
-    "label": "Encogido",
-    "note": "Al bajar queda el icono; el lector sigue diciendo su nombre.",
-    "code": "<View className=\"h-24\"><ActionFab label=\"Nueva cita\" extended={false} onPress={noop} /></View>"
+    "id": "blocked",
+    "label": "No se puede ahora",
+    "note": "Sigue a la vista. Al tocarlo, un aviso dice por qué.",
+    "code": "<View className=\"h-24\"><ActionFab label=\"Nueva cita\" blockedReason=\"Sin conexión. Crear una cita necesita internet.\" onPress={noop} /></View>"
    }
   ]
  },
@@ -9939,9 +9930,8 @@
    },
    {
     "id": "primary",
-    "hug": true,
-    "note": "No va en la barra: es el botón de la cabecera y, en Android, el flotante.",
-    "code": "<HeaderActions actions={[NEW]} />"
+    "note": "No va en la barra: es el botón redondo de abajo.",
+    "code": "<View className=\"h-24\"><ActionFab label=\"Nueva cita\" onPress={noop} /></View>"
    },
    {
     "id": "create",
@@ -9957,9 +9947,9 @@
    },
    {
     "id": "primary",
-    "label": "La principal en cada teléfono",
-    "note": "En iPhone, arriba en la cabecera. En Android, el botón flotante.",
-    "code": "<View className=\"h-36 items-end\">\n  <HeaderActions actions={[NEW]} />\n  <ActionFab label=\"Nueva cita\" onPress={noop} />\n</View>"
+    "label": "La principal",
+    "note": "Un botón redondo abajo a la derecha, igual en los dos teléfonos. No comparte sitio con la barra.",
+    "code": "<View className=\"h-24\">\n  <ActionFab label=\"Nueva cita\" onPress={noop} />\n</View>"
    },
    {
     "id": "create-option",
@@ -14364,18 +14354,19 @@
    {
     "id": "pieza",
     "full": true,
-    "lead": "El título y las acciones van en la cabecera del sistema; lo demás, debajo. No hay migas: de dónde vienes lo dice «Atrás».",
+    "lead": "En la cabecera del sistema, el título y un solo botón; lo demás, debajo. No hay migas: de dónde vienes lo dice «Atrás».",
     "parts": [
      {
       "mark": "title: solo texto, en la cabecera del sistema. En iOS va grande y se encoge al bajar.",
       "at": "Corte y barba"
      },
      {
-      "mark": "La acción principal a la vista y el resto en el «⋯».",
-      "at": [
-       "Publicar",
-       "Más acciones"
-      ]
+      "mark": "El «⋯»: abre una hoja con todo lo que se hace aquí, por grupos.",
+      "at": "Más acciones"
+     },
+     {
+      "mark": "La acción principal: un botón redondo abajo, donde llega el pulgar.",
+      "at": "css:[aria-label=Publicar]"
      },
      {
       "mark": "description: una frase bajo la cabecera. Si no cabe, sigue en otra línea.",
@@ -14398,7 +14389,7 @@
    {
     "id": "actions",
     "full": true,
-    "note": "La principal a la derecha y el resto en el «⋯». En Android, la de crear es el botón flotante.",
+    "note": "Arriba, solo el «⋯» con lo demás. La principal es el botón redondo de abajo.",
     "code": "<>\n  <ModuleScreen title=\"Clientes\" description=\"Quién viene, quién falta y a quién llamar.\" actions={CLIENT_ACTIONS}>\n    <TodayList />\n  </ModuleScreen>\n</>"
    },
    {
@@ -14418,14 +14409,14 @@
     "full": true,
     "label": "Completo, con su estado",
     "note": "El título es solo texto: el estado va debajo y cambia al publicar.",
-    "code": "function PublishScreen() {\n  const [published, setPublished] = React.useState(false);\n  return (\n    <>\n      <ModuleScreen\n        title=\"Corte y barba\"\n        description=\"45 min · US$ 25. Lo hacen Daniela y Andrés.\"\n        meta={\n          <View className=\"flex-row items-center gap-2\">\n            <Badge variant={published ? \"positive\" : \"neutral\"}>{published ? \"Publicado\" : \"Borrador\"}</Badge>\n            <Text variant=\"caption\">Cambió hace 2 días</Text>\n          </View>\n        }\n        primaryAction={{ label: published ? \"Ocultar\" : \"Publicar\", onPress: () => setPublished((now) => !now) }}\n        menu={{ items: [{ id: \"preview\", label: \"Vista previa\" }, { id: \"duplicate\", label: \"Duplicar\" }], onSelect: () => undefined }}\n      />\n    </>\n  );\n}"
+    "code": "function PublishScreen() {\n  const [published, setPublished] = React.useState(false);\n  return (\n    <>\n      <ModuleScreen\n        title=\"Corte y barba\"\n        description=\"45 min · US$ 25. Lo hacen Daniela y Andrés.\"\n        meta={\n          <View className=\"flex-row items-center gap-2\">\n            <Badge variant={published ? \"positive\" : \"neutral\"}>{published ? \"Publicado\" : \"Borrador\"}</Badge>\n            <Text variant=\"caption\">Cambió hace 2 días</Text>\n          </View>\n        }\n        actions={[\n          { id: \"publish\", label: published ? \"Ocultar\" : \"Publicar\", icon: published ? \"eyeOff\" : \"upload\", scope: [\"screen\"], primary: true, onSelect: () => setPublished((now) => !now) },\n          { id: \"preview\", label: \"Vista previa\", icon: \"eyeOn\", scope: [\"screen\"], group: \"view\" },\n          { id: \"duplicate\", label: \"Duplicar\", icon: \"copy\", scope: [\"screen\"] },\n        ]}\n      />\n    </>\n  );\n}"
    },
    {
     "id": "minimal",
     "full": true,
     "label": "Título y una acción",
     "note": "Para listas y pantallas de índice.",
-    "code": "<>\n  <ModuleScreen title=\"Citas\" primaryAction={{ label: \"Nueva\", onPress: () => undefined }}>\n    <TodayList />\n  </ModuleScreen>\n</>"
+    "code": "<>\n  <ModuleScreen title=\"Citas\" actions={[{ id: \"new\", label: \"Nueva cita\", icon: \"plus\", scope: [\"screen\"], primary: true }]}>\n    <TodayList />\n  </ModuleScreen>\n</>"
    },
    {
     "id": "meta-tags",

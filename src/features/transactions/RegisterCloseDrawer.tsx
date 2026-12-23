@@ -31,7 +31,7 @@ import { useExpenseCategories } from "@/features/expenses/queries";
 import { useSuppliers } from "@/features/expenses/suppliers";
 import { CATEGORY_KEYS, expenseCategorySchema } from "@/features/expenses/types";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { expectedInDrawer, useAddCashMovement, useChargeShortage, useCloseRegister, useRegisterDay, type CashMovement, type RegisterClosure, type RegisterDay } from "./register";
+import { differenceLabel, expectedInDrawer, MIN_REASON, registerDifference, useAddCashMovement, useChargeShortage, useCloseRegister, useRegisterDay, type CashMovement, type RegisterClosure, type RegisterDay } from "./register";
 
 export interface RegisterCloseDrawerProps {
   open: boolean;
@@ -108,9 +108,9 @@ function RegisterBody({ data, formatMoney, formatTime }: { data: RegisterDay; fo
   const review = useRegisterReview(data.branchId, data.date, closure === null);
   const blockedByReview = review.isPending || (needsAcknowledge(review.data?.items ?? []) && !acknowledged);
   const shouldHave = expected.cash === null ? null : expectedInDrawer(opening ?? 0, expected.cash);
-  const difference = counted === null || shouldHave === null ? null : Math.round((counted - shouldHave) * 100) / 100;
+  const difference = counted === null || shouldHave === null ? null : registerDifference(counted, shouldHave);
   const needsNote = !blind && difference !== null && difference !== 0;
-  const valid = opening !== null && counted !== null && (!needsNote || note.trim().length >= 3) && !blockedByReview;
+  const valid = opening !== null && counted !== null && (!needsNote || note.trim().length >= MIN_REASON) && !blockedByReview;
 
   const submit = (final: boolean) => {
     if (!valid || opening === null || counted === null) return;
@@ -370,7 +370,7 @@ function CashMovements({ branchId, date, movements, formatMoney, formatTime }: {
             <Button type="button" size="sm" variant="outline" onClick={() => setAdding(false)}>
               {t("common.cancel")}
             </Button>
-            <Button type="button" size="sm" onClick={save} disabled={amount === null || amount <= 0 || reason.trim().length < 3 || add.isPending} data-testid="register-movement-save">
+            <Button type="button" size="sm" onClick={save} disabled={amount === null || amount <= 0 || reason.trim().length < MIN_REASON || add.isPending} data-testid="register-movement-save">
               {t("transactions.register.movementSave")}
             </Button>
           </div>
@@ -379,11 +379,6 @@ function CashMovements({ branchId, date, movements, formatMoney, formatTime }: {
     </section>
   );
 }
-
-type Translate = ReturnType<typeof useAppT>;
-
-const differenceLabel = (t: Translate, formatMoney: (value: number) => string, value: number): string =>
-  value === 0 ? t("transactions.register.balanced") : value > 0 ? t("transactions.register.over", { amount: formatMoney(value) }) : t("transactions.register.short", { amount: formatMoney(-value) });
 
 const LINE_TONE = { default: "text-text-primary", positive: "text-status-positive", warning: "text-status-warning" } as const;
 

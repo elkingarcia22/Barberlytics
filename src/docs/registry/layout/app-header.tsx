@@ -9,16 +9,11 @@ import { appHeaderVisual } from "./visuals/shellVisuals";
 /** El header con su proveedor de slot, como lo cablea AdminShell. */
 function HeaderDemo({ withSlot = true }: { withSlot?: boolean }) {
   const [host, setHost] = React.useState<HTMLDivElement | null>(null);
-  const [menuTaps, setMenuTaps] = React.useState(0);
   return (
     <div className="flex w-full flex-col gap-2">
       <div className="w-full rounded-xl border border-border/60 bg-background p-2">
         <ShellHeaderSlotProvider value={host}>
-          <AppHeader
-            onToggleSidebar={() => setMenuTaps((value) => value + 1)}
-            onOpenNews={() => undefined}
-            onSlotRef={setHost}
-          />
+          <AppHeader onSlotRef={setHost} />
           {withSlot && (
             <ShellHeaderSlot>
               <span className="truncate text-sm font-semibold text-text-primary">Encuesta de clima Q3</span>
@@ -28,9 +23,6 @@ function HeaderDemo({ withSlot = true }: { withSlot?: boolean }) {
           )}
         </ShellHeaderSlotProvider>
       </div>
-      <p className="font-mono text-[11px] text-text-muted">
-        onToggleSidebar × {menuTaps} (el botón «Menú» solo aparece por debajo de lg)
-      </p>
     </div>
   );
 }
@@ -40,7 +32,7 @@ export const appHeaderEntry = defineEntry({
   name: "AppHeader",
   group: "layout",
   description:
-    "La franja de 56px del AdminShell. A la izquierda, el hueco donde la pantalla portala su identidad (ShellHeaderSlot). A la derecha, la búsqueda general primero, Novedades, ayuda, las notificaciones y, cerrando la fila, `AccountMenu`. Ese chip lleva la foto y el nombre de la persona con «sucursal · rol» debajo. Su único menú cambia de sucursal, cambia de rol y cierra la sesión. Los ajustes, el tema y el idioma no están aquí: viven en `WorkspaceMenu` y en «Personalización», colgados de la marca del sidebar. Los popovers se abren desde el punto exacto de su botón. Por debajo de `md` la fila se queda con lo que responde a la pantalla abierta. Son la búsqueda, las notificaciones y el chip de la cuenta, que solo cede ancho. La ayuda se va y Novedades baja al pie del menú lateral.",
+    "La franja de 56px del AdminShell. A la izquierda, el hueco donde la pantalla portala su identidad (ShellHeaderSlot). A la derecha, la búsqueda general primero, Novedades, ayuda, las notificaciones y, cerrando la fila, `AccountMenu`. Ese chip lleva la foto y el nombre de la persona con «sucursal · rol» debajo. Su único menú cambia de sucursal, cambia de rol y cierra la sesión. Los ajustes, el tema y el idioma no están aquí: viven en `WorkspaceMenu` y en «Personalización», colgados de la marca del sidebar. Los popovers se abren desde el punto exacto de su botón. Por debajo de 1024px el marco pone otra cabecera, `CompactHeader`: «Atrás» si hay de dónde volver, el título entero, el avatar y el «⋯». El avatar abre una hoja con la cuenta, la sucursal, los avisos, los comentarios y la ayuda; el «⋯», otra con las acciones de la pantalla.",
   importPath: 'import { AppHeader } from "@/components/app-shell/AppHeader"',
   sourcePath: "src/components/app-shell/AppHeader.tsx",
   status: "stable",
@@ -54,8 +46,6 @@ export const appHeaderEntry = defineEntry({
     code: ({ withSlot }) => `const [headerSlot, setHeaderSlot] = React.useState<HTMLDivElement | null>(null);
 
 <AppHeader
-  onToggleSidebar={toggleSidebar}
-  onOpenNews={noop}
   onSlotRef={setHeaderSlot}
 />${
       withSlot
@@ -94,8 +84,6 @@ export const appHeaderEntry = defineEntry({
       description: "Abre cada popover: las filas entran escalonadas y la máscara se abre desde el centro del botón (`liquid`). El chip de la cuenta abre un solo menú: la persona y su correo, la sucursal, los roles y el cierre de sesión. El tema y el idioma ya no están en esta cabecera. Están en «Personalización», dentro de `WorkspaceMenu` (ver el componente en `layout`), que cuelga de la marca del sidebar.",
       layout: "stretch",
       code: `<AppHeader
-  onToggleSidebar={toggleSidebar}
-  onOpenNews={noop}
   onSlotRef={setHeaderSlot}
 />`,
       render: () => <HeaderDemo withSlot={false} />,
@@ -110,8 +98,6 @@ export const appHeaderEntry = defineEntry({
     { name: "config.roles", type: "UserRoleOption[]", default: "USER_ROLES", description: "Roles que la persona puede asumir. Con menos de dos el chip no los menciona. `chrome.role: false` quita la lista del menú." },
     { name: "config.activeRoleId", type: "string", description: "Rol activo controlado desde fuera. Sin él, el header arranca en el primero y gestiona su propio estado." },
     { name: "config.onSelectRole", type: "(id: string) => void", description: "Al elegir un rol. La app decide qué recarga: navegación, permisos o la pantalla entera." },
-    { name: "onToggleSidebar", type: "() => void", description: "El botón «Menú», visible solo por debajo de `lg`, donde el sidebar es un cajón." },
-    { name: "onOpenNews", type: "() => void", description: "Obsoleto: Novedades ya se abre solo. Se mantiene por compatibilidad." },
     { name: "onSlotRef", type: "(element: HTMLDivElement | null) => void", description: "Recibe el elemento del hueco de identidad para pasarlo a ShellHeaderSlotProvider." },
   ],
   guidelines: {
@@ -125,7 +111,7 @@ export const appHeaderEntry = defineEntry({
       "No pongas migas en el header: la navegación vive en el sidebar y el hueco es para la pantalla.",
       "No montes AppHeader fuera de AdminShell salvo para probarlo; los popovers asumen el ancho del shell.",
       "No repartas el contexto: quién, dónde y como quién son la misma pregunta y viven en la misma puerta, con el rol y la sucursal visibles en el propio chip.",
-      "No dejes el chip de la cuenta en la cara sola en móvil: es donde más cuesta saber en qué sucursal estás. Si falta ancho, lo que sale de la fila es lo que no depende de la pantalla (Novedades, ayuda).",
+      "No sumes botones a la cabecera en pantalla chica: el título tiene que caber entero a 320 px. Una acción más va en el «⋯» con `RailActionSpec`.",
       "No metas la configuración en el árbol de navegación ni de vuelta en esta cabecera: se ajusta una vez, así que vive en `WorkspaceMenu`, colgado de la marca (ver `admin-shell` y `workspace-menu`).",
     ],
   },

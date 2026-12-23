@@ -79,7 +79,7 @@ lector de pantalla y que el código del SMS se rellene solo. La letra al 130 % s
 | `filter-bar` | Se transforma | Las fichas de los ejemplos salían corridas 16. A 320, en las filas con insignia se corta «300 100 4000 · hace 1 día» | Fichas alineadas. La fila es de `list-item`, que lleva el chat de listas | pendiente: la fila cortada a 320 es de `list-item` |
 | `filter-panel` | Se transforma | Igual que `filter-bar` | Igual que `filter-bar` | pendiente: la fila cortada a 320 es de `list-item` |
 | `form-section` | Se transforma | Nada | — | no hacía falta |
-| `input-otp` | Se usa igual. Un solo campo por dentro: el código del SMS entra de un toque | A 320 la primera casilla quedaba cortada | Las casillas se encogen de 44 a 40 y caben las seis | hecho |
+| `input-otp` | Se usa igual. Un solo campo por dentro: el código del SMS entra de un toque | A 320 la primera casilla quedaba cortada | Las casillas se encogen de 44 a 38 y caben las seis | hecho |
 | `multi-select` | Se transforma | Nada | — | no hacía falta |
 | `number-field` | Se transforma | Nada | — | no hacía falta |
 | `phone-input` | Se transforma | Nada | — | no hacía falta |

@@ -7,6 +7,7 @@ import { scheduleColorHex } from "@/components/scheduling/scheduleColors";
 import type { ScheduleEvent, ScheduleMarkerIcon, ScheduleTone } from "@/components/scheduling/scheduleTypes";
 import { formatClockRange } from "@/components/scheduling/scheduleUtils";
 import { mix } from "@/themes/color";
+import { APP_LOCALE } from "~/l10n/locale";
 import { DATE_LOCALE } from "~/vaho/date/dateText";
 import { svgA11y } from "~/vaho/icons/svgA11y";
 import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
@@ -35,14 +36,16 @@ const MARKER_ICON: Record<ScheduleMarkerIcon, IconName> = {
 const FITS = { time: 42, subtitle: 62, status: 84, detail: 104 } as const;
 
 /** Lo que dice el lector: todo lo que la tarjeta enseña y lo que no le cupo. */
+const [TO, AND] = APP_LOCALE === "en" ? [" to ", " and "] : [" a ", " y "];
+
 export function spokenEvent(event: ScheduleEvent): string {
   const { group } = event;
   return [
     event.ghost ? "Propuesta" : event.kind === "block" ? "Bloqueo" : null,
     event.title,
-    formatClockRange(event.start, event.end, DATE_LOCALE).replace(" – ", " a "),
+    formatClockRange(event.start, event.end, DATE_LOCALE).replace(" – ", TO),
     event.badge?.label,
-    event.subtitle ?? event.segments?.map((segment) => segment.label).join(" y "),
+    event.subtitle ?? event.segments?.map((segment) => segment.label).join(AND),
     event.detail,
     event.status?.label,
     event.urgent,

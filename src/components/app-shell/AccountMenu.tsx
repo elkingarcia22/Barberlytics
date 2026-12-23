@@ -47,7 +47,7 @@ export interface AccountMenuProps {
 }
 
 /** La cara de la persona: su foto o, sin ella, sus iniciales sobre el color del tema. */
-function Avatar({ user, size }: { user: ShellUser; size: "sm" | "md" }) {
+export function UserAvatar({ user, size }: { user: ShellUser; size: "sm" | "md" }) {
   const box = size === "md" ? "h-9 w-9 text-xs" : "h-8 w-8 text-[11px]";
   return (
     <span className={cn("shrink-0 overflow-hidden rounded-full border border-border/70", box)}>
@@ -132,7 +132,7 @@ export function AccountMenu({
             open && "border-border bg-surface-muted"
           )}
         >
-          {user ? <Avatar user={user} size="sm" /> : activeCompany && <CompanyMark company={activeCompany} size="sm" />}
+          {user ? <UserAvatar user={user} size="sm" /> : activeCompany && <CompanyMark company={activeCompany} size="sm" />}
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
             {/* Un punto por debajo del cuerpo del sistema: el nombre de la
                 sucursal es contexto, no el título de la pantalla, y a 13px
@@ -164,7 +164,7 @@ export function AccountMenu({
           // La persona, en su propia tarjeta: el nombre y el correo no son
           // opciones del menú, son de quién es este menú.
           <div className="mb-1 flex items-center gap-2.5 rounded-lg bg-surface-muted/60 px-2.5 py-2.5">
-            <Avatar user={user} size="md" />
+            <UserAvatar user={user} size="md" />
             <span className="min-w-0">
               <span className="block truncate text-sm font-bold leading-tight text-text-primary">{user.name}</span>
               <span className="block truncate text-[11px] leading-tight text-text-muted">{user.email}</span>

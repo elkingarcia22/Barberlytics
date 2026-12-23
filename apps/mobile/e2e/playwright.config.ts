@@ -8,19 +8,20 @@ const API_PORT = 8795;
 
 export default defineConfig({
   testDir: ".",
+  globalSetup: "./warmUp.ts",
   fullyParallel: true,
   workers: 3,
   timeout: 40_000,
   reporter: "list",
-  use: { ...devices["Desktop Chrome"], viewport: { width: 375, height: 812 }, baseURL: `http://localhost:${PORT}` },
+  use: { ...devices["Desktop Chrome"], viewport: { width: 375, height: 812 }, locale: "es-CO", baseURL: `http://localhost:${PORT}` },
   webServer: [
-  { command: "node scripts/api.mjs", cwd: "..", env: { PORT: String(API_PORT) }, port: API_PORT, timeout: 60_000, reuseExistingServer: false },
+  { command: "node scripts/api.mjs", cwd: "..", env: { PORT: String(API_PORT) }, port: API_PORT, timeout: 180_000, reuseExistingServer: false },
   {
     command: `npx expo start --web --port ${PORT}`,
     cwd: "..",
     env: { CI: "1", EXPO_PUBLIC_API_URL: `http://localhost:${API_PORT}/api` },
     url: `http://localhost:${PORT}`,
-    timeout: 90_000,
+    timeout: 180_000,
     reuseExistingServer: false,
   },
   ],

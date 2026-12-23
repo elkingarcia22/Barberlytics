@@ -172,6 +172,9 @@ describe("atajos del icono", () => {
   test("cuatro como máximo, y los del rol", () => {
     expect(quickActionsFor("owner").length).toBeLessThanOrEqual(4);
     expect(quickActionsFor("barbero-renta").map((action) => action.id)).not.toContain("cobrar");
+    const charge = (role: "owner" | "recepcion") => quickActionsFor(role).find((action) => action.id === "cobrar")?.href;
+    expect(charge("recepcion")).toBe("/caja?accion=cobrar");
+    expect(charge("owner")).toBe("/mas/caja?accion=cobrar");
   });
 
   test("se quitan al salir y uno desconocido no lleva a ninguna parte", async () => {

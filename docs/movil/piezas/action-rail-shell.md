@@ -1,5 +1,8 @@
 # ActionRailShell en móvil
 
+> **Desde el 22 dic 2026 manda `docs/movil/REGLAS.md`, reglas 3 y 4.** Lo de abajo es la investigación; donde la contradiga, vale esto:
+> en la web chica, `ActionFab` es el botón redondo; la selección tiene su propia barra abajo y las demás acciones van al «⋯» de la cabecera.
+
 ## Pieza web actual
 
 `src/components/action-rail/ActionRailShell.tsx`. La barra flotante oscura: 56 px de alto dentro de una

@@ -19,21 +19,35 @@ const PORT = Number(process.env.PORT ?? 8790);
 const MAX_BODY_BYTES = 12 * 1024 * 1024;
 // Vite y MSW son los de la web.
 const require = createRequire(join(ROOT, "package.json"));
-const { createServer: createVite } = await import(pathToFileURL(join(dirname(require.resolve("vite/package.json")), "dist/node/index.js")).href);
+const { build } = await import(pathToFileURL(join(dirname(require.resolve("vite/package.json")), "dist/node/index.js")).href);
 
-const vite = await createVite({
+// Se junta en un par de archivos y se carga de ahí: uno a uno son cientos, y con el equipo cargado no terminaba de abrir.
+// Va dentro del repo para que encuentre las librerías de la web; cada puerto tiene la suya.
+const OUT = join(ROOT, `node_modules/.cache/vaho-api-${PORT}`);
+process.env.NODE_ENV ??= "development";
+await build({
   root: ROOT,
   configFile: false,
-  appType: "custom",
+  mode: "development",
   logLevel: "error",
-  server: { middlewareMode: true, hmr: false, ws: false, watch: null },
-  optimizeDeps: { noDiscovery: true },
+  publicDir: false,
   resolve: { alias: { "@": join(ROOT, "src") } },
+  build: {
+    ssr: true,
+    outDir: OUT,
+    emptyOutDir: true,
+    minify: false,
+    rollupOptions: {
+      input: { handlers: join(ROOT, "src/mocks/handlers.ts"), demoQueue: join(ROOT, "src/mocks/frontDesk/demoQueue.ts") },
+      output: { entryFileNames: "[name].mjs", chunkFileNames: "[name].mjs" },
+    },
+  },
 });
+const load = (file) => import(pathToFileURL(file).href);
 const [{ handlers }, { enableDemoQueue }, { getResponse }] = await Promise.all([
-  vite.ssrLoadModule("/src/mocks/handlers.ts"),
-  vite.ssrLoadModule("/src/mocks/frontDesk/demoQueue.ts"),
-  vite.ssrLoadModule("msw"),
+  load(join(OUT, "handlers.mjs")),
+  load(join(OUT, "demoQueue.mjs")),
+  load(join(dirname(require.resolve("msw/package.json")), "lib/core/index.mjs")),
 ]);
 enableDemoQueue();
 
@@ -41,7 +55,7 @@ enableDemoQueue();
 const LOCAL_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 const corsFor = (origin) =>
   origin && LOCAL_ORIGIN.test(origin)
-    ? { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Headers": "Authorization, Content-Type, Accept, X-Step-Up, X-View-As", "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE", Vary: "Origin" }
+    ? { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Headers": "Authorization, Content-Type, Accept, X-Step-Up, X-View-As, Idempotency-Key", "Access-Control-Expose-Headers": "Idempotency-Replayed", "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE", Vary: "Origin" }
     : {};
 
 async function readBody(req) {

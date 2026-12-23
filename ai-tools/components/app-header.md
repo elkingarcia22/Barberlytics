@@ -1,6 +1,6 @@
 # AppHeader
 
-La franja de 56px del AdminShell. A la izquierda, el hueco donde la pantalla portala su identidad (ShellHeaderSlot). A la derecha, la búsqueda general primero, Novedades, ayuda, las notificaciones y, cerrando la fila, `AccountMenu`. Ese chip lleva la foto y el nombre de la persona con «sucursal · rol» debajo. Su único menú cambia de sucursal, cambia de rol y cierra la sesión. Los ajustes, el tema y el idioma no están aquí: viven en `WorkspaceMenu` y en «Personalización», colgados de la marca del sidebar. Los popovers se abren desde el punto exacto de su botón. Por debajo de `md` la fila se queda con lo que responde a la pantalla abierta. Son la búsqueda, las notificaciones y el chip de la cuenta, que solo cede ancho. La ayuda se va y Novedades baja al pie del menú lateral.
+La franja de 56px del AdminShell. A la izquierda, el hueco donde la pantalla portala su identidad (ShellHeaderSlot). A la derecha, la búsqueda general primero, Novedades, ayuda, las notificaciones y, cerrando la fila, `AccountMenu`. Ese chip lleva la foto y el nombre de la persona con «sucursal · rol» debajo. Su único menú cambia de sucursal, cambia de rol y cierra la sesión. Los ajustes, el tema y el idioma no están aquí: viven en `WorkspaceMenu` y en «Personalización», colgados de la marca del sidebar. Los popovers se abren desde el punto exacto de su botón. Por debajo de 1024px el marco pone otra cabecera, `CompactHeader`: «Atrás» si hay de dónde volver, el título entero, el avatar y el «⋯». El avatar abre una hoja con la cuenta, la sucursal, los avisos, los comentarios y la ayuda; el «⋯», otra con las acciones de la pantalla.
 
 Familia: Layout y shell · Doc: `/docs#/components/app-header` · Fuente: `src/components/app-shell/AppHeader.tsx`
 
@@ -20,8 +20,6 @@ import { AppHeader } from "@/components/app-shell/AppHeader"
 | `config.roles` | `UserRoleOption[]` | `USER_ROLES` | Roles que la persona puede asumir. Con menos de dos el chip no los menciona. `chrome.role: false` quita la lista del menú. |
 | `config.activeRoleId` | `string` |  | Rol activo controlado desde fuera. Sin él, el header arranca en el primero y gestiona su propio estado. |
 | `config.onSelectRole` | `(id: string) => void` |  | Al elegir un rol. La app decide qué recarga: navegación, permisos o la pantalla entera. |
-| `onToggleSidebar` | `() => void` |  | El botón «Menú», visible solo por debajo de `lg`, donde el sidebar es un cajón. |
-| `onOpenNews` | `() => void` |  | Obsoleto: Novedades ya se abre solo. Se mantiene por compatibilidad. |
 | `onSlotRef` | `(element: HTMLDivElement \| null) => void` |  | Recibe el elemento del hueco de identidad para pasarlo a ShellHeaderSlotProvider. |
 
 ## Guías
@@ -33,7 +31,7 @@ import { AppHeader } from "@/components/app-shell/AppHeader"
 - No: No pongas migas en el header: la navegación vive en el sidebar y el hueco es para la pantalla.
 - No: No montes AppHeader fuera de AdminShell salvo para probarlo; los popovers asumen el ancho del shell.
 - No: No repartas el contexto: quién, dónde y como quién son la misma pregunta y viven en la misma puerta, con el rol y la sucursal visibles en el propio chip.
-- No: No dejes el chip de la cuenta en la cara sola en móvil: es donde más cuesta saber en qué sucursal estás. Si falta ancho, lo que sale de la fila es lo que no depende de la pantalla (Novedades, ayuda).
+- No: No sumes botones a la cabecera en pantalla chica: el título tiene que caber entero a 320 px. Una acción más va en el «⋯» con `RailActionSpec`.
 - No: No metas la configuración en el árbol de navegación ni de vuelta en esta cabecera: se ajusta una vez, así que vive en `WorkspaceMenu`, colgado de la marca (ver `admin-shell` y `workspace-menu`).
 
 Relacionados: admin-shell, account-menu, app-sidebar, workspace-menu, header, save-indicator
@@ -62,8 +60,6 @@ Abre cada popover: las filas entran escalonadas y la máscara se abre desde el c
 
 ```tsx
 <AppHeader
-  onToggleSidebar={toggleSidebar}
-  onOpenNews={noop}
   onSlotRef={setHeaderSlot}
 />
 ```

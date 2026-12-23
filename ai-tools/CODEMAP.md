@@ -453,6 +453,11 @@ Router, providers, layout, navegación y páginas de error.
 - **types.ts** — Toda clave de la aplicación, sacada de su diccionario español. · `AppMessageKey`, `AppMessageCatalog`
 - **useAppT.ts** — `t()` con las claves de esta aplicación autocompletadas, más las del sistema: una pantalla dice tanto "users.… · `useAppT` · usa: @/i18n
 
+### i18n/expenses
+
+- **categories.en.ts** — Las categorías de un gasto. · `expenseCategoriesEn`
+- **categories.es.ts** — Las categorías de un gasto. · `expenseCategoriesEs`
+
 ### i18n/frontDesk
 
 - **frontDesk.en.ts** — Front desk: the walk-in queue (Calendar), kiosks (Settings) and the kiosk screen. · `frontDeskEn`
@@ -463,15 +468,35 @@ Router, providers, layout, navegación y páginas de error.
 - **legal.en.ts** · `legalEn`
 - **legal.es.ts** — Los documentos legales (`/legal`), la aceptación del acuerdo de encargo y los enlaces del registro. · `legalEs`
 
+### i18n/metrics
+
+- **goal.en.ts** — La meta de ingresos del mes. · `monthGoalEn`
+- **goal.es.ts** — La meta de ingresos del mes. · `monthGoalEs`
+
+### i18n/payroll
+
+- **payroll.en.ts** — Nómina y Mi pago. · `payrollEn`
+- **payroll.es.ts** — Nómina y Mi pago. · `payrollEs`
+
+### i18n/review
+
+- **review.en.ts** — La revisión antes de cerrar la caja o aprobar la nómina. · `reviewEn`
+- **review.es.ts** — La revisión antes de cerrar la caja o aprobar la nómina. · `reviewEs`
+
 ### i18n/shell
 
 - **brandPages.en.ts** — Brand identity, the error and permission pages, and the session check. · `brandPagesEn`
 - **brandPages.es.ts** — Identidad de marca (Personalización y Ajustes), las páginas de error y de permiso, y la carga de la sesión. · `brandPagesEs`
 
+### i18n/transactions
+
+- **transactions.en.ts** — Transacciones y la caja: las cuentas, su detalle, las devoluciones y el cierre. · `transactionsEn`
+- **transactions.es.ts** — Transacciones y la caja: las cuentas, su detalle, las devoluciones y el cierre. · `transactionsEs`
+
 ### layouts
 
-- **AgentButton.tsx** — El agente de IA en la cabecera de todas las pantallas: un botón del mismo tamaño que las demás acciones, con… · `AgentButton` · piezas: AiSparkGlyph, Button, useRailVisible · usa: @/app/i18n
-- **AppLayout.tsx** · `AppLayout` · piezas: AdminShell, AiSparkGlyph, BARBERLYTICS_DEFAULT_LOGO, ChatPanel, ChatProvider, ChatScreen, ChatVoiceMode, ClipperIcon, CommentsToggle, PageHeaderExtrasProvider, PersonalizationMenu, RailAgentProvider · usa: @/features/access, @/features/auth, @/features/branches, @/features/branding, @/features/calendar, @/features/clipper, @/features/comments, @/features/feedback, @/features/legal, @/features/personalization, @/features/settings, @/features/team, @/help/HelpGuidesDrawer, @/help/content, @/i18n, @/i18n/localized, @/icons/glyphs, @/icons/iconTypes, @/lib/api, @/lib/chat, @/themes
+- **AgentButton.tsx** — El agente de IA en la cabecera de todas las pantallas: un botón del mismo tamaño que las demás acciones, con… · `AgentButton` · piezas: AiSparkGlyph, Button, useRailVisible · usa: @/app/i18n, @/lib/viewport
+- **AppLayout.tsx** · `AppLayout` · piezas: AccountSheetRow, AdminShell, AiSparkGlyph, BARBERLYTICS_DEFAULT_LOGO, ChatPanel, ChatProvider, ChatScreen, ChatVoiceMode, ClipperIcon, CommentsToggle, PageHeaderExtrasProvider, PersonalizationMenu, RailAgentProvider, useComments · usa: @/features/access, @/features/auth, @/features/branches, @/features/branding, @/features/calendar, @/features/clipper, @/features/comments, @/features/feedback, @/features/legal, @/features/personalization, @/features/settings, @/features/team, @/help/HelpGuidesDrawer, @/help/content, @/i18n, @/i18n/localized, @/icons, @/icons/glyphs, @/icons/iconTypes, @/lib/api, @/lib/chat, @/themes
 
 - **lazyPages.ts** — Cada pantalla se carga en diferido: el primer render solo trae el shell. · `DashboardPage`, `CalendarPage`, `CampaignsPage`, `CampaignPage`, `BookPage`, `FollowUpsPage`, `RetentionPage`, `BarbersPage`, `RetentionRedirect`, `LoyaltySummaryPage`, `LoyaltyMomentsPage`, `SatisfactionPage`, `BookProfilePage`, `ServicesPage`, `ServiceProfilePage`, `ServiceOrderPage`, `ProductsPage`, `ProductProfilePage`, `TransactionsPage`, `ExpensesPage`, `PayrollPage`, `MyPayPage`, `MyPortfolioPage`, `MemberProfilePage`, `MemberWizardPage`, `WorkHoursPage`, `LevelsPage`, `BarberOrderPage`, `LineupPage`, `AbsencesPage`, `MetricsPage`, `TeamHomePage`, `DocsApp`, `BookingPage`, `LegalPage`, `TurnBoardPage`, `KioskPage`, `ConfirmAppointmentPage`, `DepositPayPage`, `HelpApp`, `SettingsPage`, `SettingsSectionPage`, `SectionPlaceholderPage`, `PayslipPage`, `IncomeCertificatePage`
 - **navigation.ts** — El árbol con los rótulos ya traducidos. · `buildAppNavigation`, `APP_NAVIGATION`, `findActiveNavId`, `showsLegalFooter` · usa: @/features/access, @/icons
@@ -492,7 +517,7 @@ Una carpeta por dominio: pantalla, tipos, api, queries.
 
 - **AccessContext.tsx** — Lo monta el layout de la app con el rol efectivo (el propio o el de «Ver como»). · `AccessProvider`, `RequireArea`, `RoleHome`
 - **access.ts** — Todo lo de la sucursal o solo lo suyo (su columna, sus clientes, sus cifras). · `AccessScope`, `AccessMember`, `Access`, `TEAM_ROLES`, `isBarberRole`, `ROLE_HOME`, `teamRoleFromSession`, `canViewAs`, `DEMO_MEMBER`, `buildAccess`, `AccessArea`, `canOpen` · usa: @/features/team
-- **mobileTabs.ts** — Las pestañas de abajo en el teléfono: la app de iOS y Android y la web por debajo de 1024 px calculan las mis… · `MobileTabId`, `MobileTab`, `MOBILE_TABS`, `MAX_MOBILE_TABS`, `mobileTabsFor`, `MoreEntry`, `moreEntriesFor` · usa: @/features/team, @/i18n/localized
+- **mobileTabs.ts** — Las pestañas de abajo en el teléfono: la app de iOS y Android y la web por debajo de 1024 px calculan las mis… · `MobileTabId`, `MobileTab`, `MOBILE_TABS`, `hasOwnTab`, `MAX_MOBILE_TABS`, `mobileTabsFor`, `MoreEntry`, `moreEntriesFor` · usa: @/features/team, @/i18n/localized
 - **useAccess.ts** · `AccessContext`, `useAccess`
 - **viewAs.ts** · `readViewAs`, `writeViewAs` · usa: @/features/team
 
@@ -1266,7 +1291,8 @@ Una carpeta por dominio: pantalla, tipos, api, queries.
 - **MetricsPage.tsx** — Métricas: cómo le fue a la barbería, en cinco pestañas. · `MetricsPage` · piezas: Breadcrumbs, PageHeader, ShellHeaderSlot, ThemaTabs · usa: @/app/i18n, @/features/access, @/features/onboarding, @/features/team, @/lib/query
 - **WeekNarrative.tsx** — «Cómo te fue»: los últimos 7 días contados en palabras para el dueño, con las cifras a la vista. · `WeekNarrative` · llama: GET /reports/week · usa: @/app/i18n, @/features/calendar, @/features/narrative, @/i18n, @/lib/api
 - **api.ts** · `metricsApi` · llama: GET /metrics/business, GET /metrics/customers, GET /metrics/barbers, GET /metrics/marketing, GET /metrics/insights · usa: @/lib/api
-- **goal.ts** — La meta de ingresos del mes de una sede y cómo va (docs/API_CONTRACT.md, «Reportes › Meta del mes»). · `monthGoalSchema`, `MonthGoal`, `useMonthGoal`, `useSetMonthGoal` · llama: GET /reports/goal?branchId=${encodeURIComponent(branchId)}&month=${month}, PUT /reports/goal · usa: @/lib/api
+- **goal.ts** — Poner, cambiar o quitar (`null`) la meta del mes. · `useMonthGoal`, `useSetMonthGoal` · llama: GET /reports/goal?branchId=${encodeURIComponent(branchId)}&month=${month}, PUT /reports/goal · usa: @/lib/api
+- **goalModel.ts** — La meta de ingresos del mes de una sucursal y cómo va (docs/API_CONTRACT.md, «Reportes › Meta del mes»). · `monthGoalSchema`, `MonthGoal`
 - **metricsFormat.ts** — Cómo se escriben las cifras del tablero, con la convención del idioma activo. · `MetricsFormatters`, `useMetricsFormatters` · usa: @/features/branches, @/i18n
 - **queries.ts** · `metricsKeys`, `useBusinessMetrics`, `useCustomersMetrics`, `useBarbersMetrics`, `useMarketingMetrics`, `useInsightsMetrics`
 - **types.ts** — «Todas las sucursales»: solo el dueño, y solo si todas cobran en la misma moneda. · `Compared`, `periodGranularitySchema`, `MetricsGranularity`, `incomeLineSchema`, `IncomeLine`, `appointmentStatusSchema`, `AppointmentStatus`, `bookingMethodSchema`, `BookingMethod`, `daypartSchema`, `Daypart`, `paymentMethodSchema`, `PaymentMethod`, `CatalogRow`, `metricsBusinessSchema`, `MetricsBusiness`, `clientTypeSchema`, `ClientType`, `visitFrequencySchema`, `VisitFrequency`, `metricsCustomersSchema`, `MetricsCustomers`, `metricsBarbersSchema`, `MetricsBarbers`, `metricsMarketingSchema`, `MetricsMarketing`, `suggestionGroupSchema`, `SuggestionGroup`, `suggestionTypeSchema`, `metricsInsightsSchema`, `MetricsInsights`, `MetricsParams`, `ALL_BARBERS`, `ALL_BRANCHES`
@@ -1317,7 +1343,8 @@ Una carpeta por dominio: pantalla, tipos, api, queries.
 - **PayslipPage.tsx** — El comprobante de pago de una persona del equipo en un periodo: lo que suma, lo que resta y lo que recibe, co… · `PayslipPage` · piezas: Button, EmptyState, Heading, Text · usa: @/app/i18n, @/features/branding, @/features/customers, @/features/settings, @/features/team, @/i18n, @/icons/glyphs, @/lib/query
 - **RentPayments.tsx** — Lo que el barbero de renta le entregó a la barbería en el periodo. · `RentPaymentsProps`, `RentPayments` · piezas: Button, ConfirmDialog, Field, NumberField, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Text · usa: @/app/i18n, @/i18n, @/icons/glyphs
 - **api.ts** — Contrato de nómina; ver docs/API_CONTRACT.md. · `payrollApi` · llama: GET /payroll, POST /payroll/adjustments, DELETE /payroll/adjustments/${id}, POST /payroll/runs, POST /payroll/runs/${id}/pay, POST /payroll/runs/${id}/reopen, POST /payroll/rent-payments, DELETE /payroll/rent-payments/${id}, GET /payroll/loans, POST /payroll/loans, POST /payroll/loans/${id}/cancel · usa: @/lib/api
-- **barberPay.ts** · `rentStatementSchema`, `RentStatement`, `certificateSchema`, `IncomeCertificate`, `memberGoalSchema`, `MemberGoal`, `MemberGoalInput`, `disputeSchema`, `PayDispute`, `reputationSchema`, `Reputation`, `dueClientsSchema`, `DueClients`, `useRentStatement`, `useIncomeCertificate`, `useMemberGoal`, `useSetMemberGoal`, `usePayDisputes`, `usePayDisputeActions`, `useReputation`, `useDueClients` · llama: GET /payroll/rent-statement, GET /payroll/certificate, GET /payroll/goals, PUT /payroll/goals, GET /payroll/disputes, POST /payroll/disputes, POST /payroll/disputes/${id}/answer, GET /team/members/${memberId}/reputation, GET /team/members/${memberId}/due-clients · usa: @/features/customers, @/lib/api
+- **barberPay.ts** · `reputationSchema`, `Reputation`, `dueClientsSchema`, `DueClients`, `useRentStatement`, `useIncomeCertificate`, `useMemberGoal`, `useSetMemberGoal`, `usePayDisputes`, `usePayDisputeActions`, `useReputation`, `useDueClients` · llama: GET /payroll/rent-statement, GET /payroll/certificate, GET /payroll/goals, PUT /payroll/goals, GET /payroll/disputes, POST /payroll/disputes, POST /payroll/disputes/${id}/answer, GET /team/members/${memberId}/reputation, GET /team/members/${memberId}/due-clients · usa: @/features/customers, @/lib/api
+- **barberPayModel.ts** · `rentStatementSchema`, `RentStatement`, `certificateSchema`, `IncomeCertificate`, `memberGoalSchema`, `MemberGoal`, `MemberGoalInput`, `disputeSchema`, `PayDispute`
 - **myPayHome.tsx** · `myPayColumns`, `MyPayCellContext`, `myPayCells` · usa: @/app/i18n
 - **payCycle.ts** — El ciclo de pago de la nómina (Configuración › Nómina), sin dependencias: lo usan la pantalla y el backend si… · `PayCycle`, `PayCycleSettings`, `payCycleWindow`, `shiftPayCycle`, `cyclesBetween`
 - **payrollHome.tsx** — El valor numérico de una columna, para la tabla y para exportar. · `columnIdsFor`, `columnLabel`, `payrollColumns`, `columnValue`, `PayrollCellContext`, `payrollCells` · piezas: Avatar, AvatarFallback, AvatarImage, initialsOf · usa: @/app/i18n
@@ -1339,7 +1366,7 @@ Una carpeta por dominio: pantalla, tipos, api, queries.
 
 ### personalization
 
-- **PersonalizationPanel.tsx** — Personalización en un panel lateral que empuja la página: lo que se cambia se ve al momento en la pantalla de… · `PersonalizationPanelProps`, `PersonalizationPanel` · piezas: Button, DEFAULT_SCREEN_ACTIONS_PLACEMENT, PanelFooter, SegmentedGroup, SidePanelShell, useActionsPlacement · usa: @/i18n, @/themes
+- **PersonalizationPanel.tsx** — Personalización en un panel lateral que empuja la página: lo que se cambia se ve al momento en la pantalla de… · `PersonalizationPanelProps`, `PersonalizationPanel` · piezas: Button, DEFAULT_SCREEN_ACTIONS_PLACEMENT, PanelFooter, SegmentedGroup, SidePanelShell, useActionsPlacementPreference · usa: @/i18n, @/themes
 
 ### products
 
@@ -1362,7 +1389,8 @@ Una carpeta por dominio: pantalla, tipos, api, queries.
 ### review
 
 - **ReviewFindings.tsx** — Lo que conviene mirar antes de aprobar o cerrar, de lo grave a lo informativo. · `ReviewFindingsProps`, `ReviewFindings` · piezas: Badge, Checkbox, LoadingRegion, SkeletonList, Text · usa: @/app/i18n, @/icons/glyphs
-- **review.ts** — Revisión antes de cerrar: lo raro de una nómina o de una caja frente al historial y a las reglas, para mirarl… · `findingSchema`, `Finding`, `Severity`, `reviewApi`, `usePayrollReview`, `useRegisterReview`, `needsAcknowledge`, `SEVERITY_KEYS`, `KIND_KEYS`, `MONEY_PARAMS`, `ADJUSTMENT_KIND_KEYS` · llama: GET /payroll/review?${new URLSearchParams(period)}, GET /register/review?${new URLSearchParams({ branchId, date })} · usa: @/app/i18n, @/lib/api
+- **review.ts** · `reviewApi`, `usePayrollReview`, `useRegisterReview` · llama: GET /payroll/review?${new URLSearchParams(period)}, GET /register/review?${new URLSearchParams({ branchId, date })} · usa: @/lib/api
+- **reviewModel.ts** — Lo raro de una nómina o de una caja, sin pantalla: qué llega y cómo se dice. · `findingSchema`, `reviewSchema`, `Finding`, `Severity`, `needsAcknowledge`, `SEVERITY_KEYS`, `KIND_KEYS`, `MONEY_PARAMS`, `ADJUSTMENT_KIND_KEYS`, `describeFinding` · usa: @/app/i18n, @/i18n/translate
 
 ### sections
 
@@ -1480,7 +1508,7 @@ Una carpeta por dominio: pantalla, tipos, api, queries.
 
 ### team/operations
 
-- **ClockInButton.tsx** — Fichar desde la cabecera: «Marcar entrada» y, ya en turno, «Salida» con la hora de entrada. · `ClockInButton` · piezas: Button · usa: @/app/i18n, @/features/access, @/i18n, @/icons/glyphs, @/lib/api
+- **ClockInButton.tsx** — Fichar en pantalla chica: una fila en la hoja de la cuenta. · `ClockInRow`, `ClockInButton` · piezas: AccountSheetRow, Button · usa: @/app/i18n, @/features/access, @/i18n, @/icons/glyphs, @/lib/api
 - **LevelRules.tsx** — Las reglas de un nivel: su factor de precio y lo que hace falta para llegar. · `LevelRulesDialog`, `LevelChecks`, `LevelReadiness` · piezas: Badge, Button, Checkbox, Field, FormDrawer, InfoCard, LoadingRegion, NumberField, SkeletonList, Text · usa: @/app/i18n, @/i18n, @/icons/glyphs, @/lib/api
 - **MyLevelCard.tsx** — Su nivel y lo que le falta para el siguiente, con lo que lleva en 90 días. · `MyLevelCard` · piezas: InfoCard, InfoCardSkeleton, Skeleton, Text · usa: @/app/i18n
 - **PayoutChangeCard.tsx** — Cambiar la forma de pago —comisión, salario o renta— desde una fecha, sin recrear a la persona. · `PayoutChangeCard` · piezas: Button, Field, InfoCard, Input, LoadingRegion, NumberField, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SkeletonForm, StatusBadge, Text · usa: @/app/i18n, @/features/branches, @/i18n, @/icons/glyphs, @/lib/api
@@ -1498,16 +1526,18 @@ Una carpeta por dominio: pantalla, tipos, api, queries.
 - **RegisterCloseDrawer.tsx** — Cerrar la caja del día: lo que entró por cada medio según las cuentas y, en efectivo, lo que debería haber co… · `RegisterCloseDrawerProps`, `RegisterCloseDrawer` · piezas: Badge, Button, Checkbox, DrawerShell, Field, Input, LoadingRegion, NumberField, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Skeleton, SkeletonForm, Text, Textarea, ThemaTabs · usa: @/app/i18n, @/features/access, @/features/branches, @/features/expenses, @/features/review, @/features/team, @/i18n, @/icons/glyphs, @/lib/query
 - **TransactionsPage.tsx** — Las transacciones: las cuentas de un periodo, con lo que se facturó, lo que ya entró y lo que falta por cobra… · `TransactionsPage` · piezas: Button, DataListBlock, FilterTiles, ListItem, LoadingRegion, MetricRing, MetricRow, ModuleShell, PeriodNavigator, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SkeletonTable · usa: @/app/i18n, @/features/access, @/features/calendar, @/features/customers, @/features/team, @/i18n, @/icons/glyphs, @/lib/csv, @/lib/query, @/lib/utils
 - **UnpaidAccountsStrip.tsx** — Las cuentas de días anteriores que nadie cobró (citas atendidas o sin cerrar, hasta 30 días atrás): la fuga d… · `UnpaidAccountsStrip` · piezas: AttentionCenter · usa: @/app/i18n, @/i18n, @/icons/glyphs
-- **api.ts** — Contrato de transacciones; ver docs/API_CONTRACT.md. · `RefundInput`, `transactionsApi` · llama: GET /transactions, GET /transactions/unpaid, POST /appointments/${appointmentId}/refund · usa: @/features/calendar, @/lib/api
+- **accountSummary.ts** — Lo que suman unas cuentas y cómo se dice qué se cobró. · `TransactionsSummary`, `sum`, `summarize`, `countByStatus`, `describeLines` · usa: @/app/i18n, @/i18n/translate
+- **api.ts** — Contrato de transacciones; ver docs/API_CONTRACT.md. · `transactionsApi` · llama: GET /transactions, GET /transactions/unpaid, POST /appointments/${appointmentId}/refund · usa: @/features/calendar, @/lib/api
 - **denominations.ts** — Los billetes y monedas de cada moneda, para contar la caja por denominación en vez de escribir un total (cont… · `Denomination`, `denominationsOf`, `countTotal`
 - **ledger.ts** — El libro de pagos: cada movimiento de dinero del periodo, en orden y sin borrar nada (ver docs/API_CONTRACT.m… · `ledgerKindSchema`, `LedgerKind`, `Ledger`, `LedgerEntry`, `useLedgerQuery`, `LEDGER_KIND_KEYS`, `methodKey` · llama: GET /payments · usa: @/app/i18n, @/lib/api
 - **queries.ts** — Las cuentas de días anteriores que nadie cobró: el aviso de Transacciones. · `transactionKeys`, `useTransactionsQuery`, `useUnpaidAccounts`, `useRefundAccount` · usa: @/lib/api
-- **register.ts** — El cierre de caja: lo que debía haber en efectivo al final del día (según las cuentas) frente a lo que se con… · `registerExpectedSchema`, `RegisterExpected`, `registerClosureSchema`, `RegisterClosure`, `cashMovementSchema`, `CashMovement`, `registerDaySchema`, `RegisterDay`, `RegisterCloseInput`, `CashMovementInput`, `registerApi`, `useRegisterDay`, `useCloseRegister`, `useChargeShortage`, `useAddCashMovement`, `expectedInDrawer` · llama: GET /register, POST /register/close, POST /register/${closureId}/shortage, POST /register/movements · usa: @/lib/api
+- **register.ts** · `registerApi`, `useRegisterDay`, `useCloseRegister`, `useChargeShortage`, `useAddCashMovement` · llama: GET /register, POST /register/close, POST /register/${closureId}/shortage, POST /register/movements · usa: @/lib/api
+- **registerModel.ts** — La caja sin pantalla: lo que llega del servidor, lo que se le manda y las cuentas del cierre. · `registerExpectedSchema`, `RegisterExpected`, `registerClosureSchema`, `RegisterClosure`, `cashMovementSchema`, `CashMovement`, `registerDaySchema`, `RegisterDay`, `RegisterCloseInput`, `CashMovementInput`, `expectedInDrawer`, `registerDifference`, `MIN_REASON`, `differenceLabel` · usa: @/app/i18n, @/i18n/translate
 - **transactionsAccess.ts** — Las cuentas que le tocan a quien mira: todas, o solo las que atendió el barbero. · `accountsFor`, `showsPeriodTotals` · usa: @/features/access
-- **transactionsHome.tsx** — Qué se cobró, en una línea: «2 servicios · 1 producto». · `TransactionsSummary`, `summarize`, `countByStatus`, `transactionColumns`, `TransactionCellContext`, `describeLines`, `transactionCells` · usa: @/app/i18n, @/features/calendar, @/features/customers
+- **transactionsHome.tsx** · `transactionColumns`, `TransactionCellContext`, `transactionCells` · usa: @/app/i18n, @/features/calendar, @/features/customers
 - **transactionsShared.tsx** — El estado de una cuenta, con su color y su icono. · `AccountStatusBadge`, `AccountLines` · piezas: Badge · usa: @/app/i18n
 - **transactionsStyle.ts** — Un color y un icono por estado de cuenta: lo pendiente avisa, lo cobrado tranquiliza, lo anulado se apaga. · `STATUS_STYLE` · usa: @/icons/glyphs
-- **types.ts** — Una «cuenta» es lo que se le cobra a alguien: cada cita es una y cada venta de mostrador es otra. · `accountStatusSchema`, `AccountStatus`, `accountLineSchema`, `AccountLine`, `accountSchema`, `Account`, `transactionsResponseSchema`, `unpaidAccountsSchema`, `UnpaidAccounts`, `TransactionsResponse`, `TransactionsParams`, `ACCOUNT_STATUS_KEYS`, `ACCOUNT_STATUS_HINT_KEYS`, `METHOD_KEYS`, `ONLINE_METHOD_KEYS`, `REFUND_TO_KEYS`, `refundableOf` · usa: @/app/i18n, @/features/calendar
+- **types.ts** — Una «cuenta» es lo que se le cobra a alguien: cada cita es una y cada venta de mostrador es otra. · `accountStatusSchema`, `AccountStatus`, `accountLineSchema`, `AccountLine`, `accountSchema`, `Account`, `transactionsResponseSchema`, `unpaidAccountsSchema`, `UnpaidAccounts`, `TransactionsResponse`, `TransactionsParams`, `ACCOUNT_STATUS_KEYS`, `ACCOUNT_STATUS_HINT_KEYS`, `METHOD_KEYS`, `ONLINE_METHOD_KEYS`, `REFUND_TO_KEYS`, `refundableOf`, `RefundInput` · usa: @/app/i18n, @/features/calendar
 - **useTransactionsFilters.ts** — Lo que decide qué cuentas se ven, en la URL: el periodo (día, semana o mes alrededor de una fecha), el estado… · `ALL`, `StatusFilter`, `AppointmentFilter`, `MethodFilter`, `useTransactionsFilters` · piezas: fromIsoDate, periodRange, toIsoDate · usa: @/features/calendar
 
 ## Lib · `src/lib`
@@ -1516,6 +1546,7 @@ Cliente de API, consultas y utilidades sin interfaz.
 
 ### api
 
+- **attempts.ts** — Para lo que no se puede guardar dos veces (una venta, un movimiento de caja): cada envío lleva una clave únic… · `IDEMPOTENCY_HEADER`, `REPLAYED_HEADER`, `AttemptContext`, `newAttemptKey`, `createAttempts`
 - **client.ts** — Cliente HTTP mínimo y tipado sobre `fetch`. · `QueryParams`, `RequestOptions`, `ApiAuthBridge`, `ApiClientOptions`, `buildUrl`, `ApiClient`, `createApiClient`
 - **env.ts** · `env`
 - **errors.ts** — Un único tipo de error para todo lo que sale de la API. · `ApiErrorCode`, `ApiErrorShape`, `ApiError`, `isApiError`, `codeFromStatus`, `describeError`
@@ -1603,7 +1634,7 @@ Cliente de API, consultas y utilidades sin interfaz.
 
 - **ErrorState.tsx** — Estado de error uniforme: título y descripción humanos más reintento. · `ErrorStateProps`, `ErrorState` · piezas: Button · usa: @/icons/glyphs, @/lib/api, @/lib/utils
 - **QueryBoundary.tsx** — El patrón único de carga → error → vacío → datos. · `QueryBoundaryProps`, `QueryBoundary` · piezas: EmptyState, LoadingRegion, SkeletonFor, SkeletonText
-- **queryClient.ts** — Política global de caché y reintentos: `queryPolicy.ts`, la misma que usa la app móvil. · `createQueryClient`, `queryClient`
+- **queryClient.ts** — Política global de caché y reintentos: `queryPolicy.ts`, la misma que usa la app móvil. · `createQueryClient`, `queryClient` · usa: @/lib/api
 - **queryPolicy.ts** — Cuánto vale lo guardado y qué se reintenta, igual en la web y en la app móvil. · `STALE_MS`, `CACHE_MS`, `shouldRetry`, `retryDelayMs` · usa: @/lib/api
 - **toastError.ts** — El aviso de que una acción falló, con el título y la explicación del error: `onError: toastError`. · `toastError` · usa: @/lib/api
 - **useServerList.ts** — Lo que pide cada tramo, con los nombres del contrato de la API. · `ListRequest`, `UseServerListOptions`, `ServerList`, `useServerList` · usa: @/hooks/useDebouncedValue, @/lib/api
@@ -1669,6 +1700,7 @@ MSW: implementa docs/API_CONTRACT.md.
 - **catalogPrices.ts** — El precio de un servicio en una sucursal: el suyo de esa sucursal o el general. · `servicePriceIn`, `productPriceIn`, `barberServicePrice`, `withBranchPrice`
 - **db.ts** — El rol en la barbería y la ficha de equipo de quien entra: con ellos el servidor recorta lo que ve. · `MockUserStatus`, `MockUserRole`, `MockUser`, `MockAuthProvider`, `MockAccount`, `MockTeamRole`, `seededRandom`, `seedUsers`, `ACCOUNTS`, `MockBranding`, `MockCalendarState`, `MockTeamState`, `MockGoal`, `MockExpensePayment`, `MockKnownDevice`, `MockSecurityEvent`, `MockSecurityState`, `MockDb`, `createDb`, `db`, `allAccounts`, `accountById`
 - **handlers.ts** — Código por SMS del backend simulado; en producción cada envío genera uno distinto. · `OTP_CODE`, `MAX_LOGIN_FAILURES`, `handlers` · usa: @/features/legal, @/lib/search
+- **idempotency.ts** — Envuelve un manejador: sin clave en la petición, funciona como siempre. · `idempotent` · usa: @/lib/api
 - **latency.ts** — Cuánto tarda cada respuesta del backend simulado. · `DEV_LATENCY_CAP_MS`, `latencyCap`, `mockLatency`
 - **media.ts** — El retrato de cada persona del equipo. · `TEAM_PHOTOS`, `galleryFor`, `REFERENCE_PHOTO_NOTE`, `referencePhotosFor`, `SERVICE_PHOTOS`, `PRODUCT_PHOTOS`, `clientPhoto`, `userPhoto`, `ACCOUNT_PHOTOS`, `imageOrNull`
 - **metrics.ts** — Lo que el tablero sabe de un servicio o producto. · `CatalogItem`, `ALL_BRANCHES`, `branchesOf`, `barbersOfBranch`, `resolveMetricsBarber`, `daysOf`, `sum`, `round2`, `Appointment`, `DayRecord`, `dayRecord`, `PeriodTotals`, `totalsOf`, `countBy`, `daypartOf`, `MetricsQuery`, `SimulatedPeriod`, `simulatePeriod`, `periodOf`, `previousOf`, `buildBusinessMetrics` · piezas: fromIsoDate, periodRange, previousPeriodRange, toIsoDate · usa: @/features/metrics

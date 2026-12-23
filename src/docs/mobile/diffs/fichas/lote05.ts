@@ -233,7 +233,7 @@ export const SPECS_LOTE05: PieceSpecs = {
     aspects: {
       medidas: {
         web: "Elipse de `52rem 28rem` (832 × 448 px) en `50% 22%`, con `strength` 0,18. No tiene área táctil.",
-        app: "Elipse a todo el ancho detrás de la cabecera, que se apaga a los 224 pt. `strength` 0,06 en claro y 0,1 en oscuro.",
+        app: "Degradado vertical que sale del tono de la cabecera y se apaga a los 420 pt. `strength` 0,05 en claro y 0,1 en oscuro.",
       },
       tocar: {
         web: "No se toca: `pointer-events: none` deja pasar el clic.",
@@ -245,7 +245,7 @@ export const SPECS_LOTE05: PieceSpecs = {
       },
       disposicion: {
         web: "Capa absoluta en un padre `relative`; tres en el inicio de sesión y uno detrás de un titular.",
-        app: "Con `placement=\"header\"` arriba de cada pantalla raíz; en iOS 26, bajo la cabecera de vidrio.",
+        app: "Con `placement=\"header\"` arriba de cada pantalla raíz; la cabecera toma su primer tono y no se ve corte.",
       },
       lector: {
         web: "`aria-hidden`: no aparece en el árbol de accesibilidad.",

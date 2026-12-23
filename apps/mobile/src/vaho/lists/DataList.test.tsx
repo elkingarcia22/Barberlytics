@@ -1,8 +1,10 @@
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
+import { router } from "expo-router";
 import type { RefreshControl } from "react-native";
 import { toast } from "sonner-native";
 
 import { renderVaho } from "~/test/render";
+import type { ActionsSheetEntry } from "~/vaho/actions/actionsSheetStore";
 import { DataList, type DataListProps, type DataListServer } from "./DataList";
 
 type Client = { id: string; name: string; phone: string };
@@ -21,6 +23,15 @@ const server = (over: Partial<DataListServer> = {}): DataListServer => ({
   total: 3, hasMore: false, loadingMore: false, onLoadMore: jest.fn(), search: "", onSearchChange: jest.fn(), resetKey: "a", ...over,
 });
 
+/** «Seleccionar» vive en la hoja del «⋯», que es otra ruta: se elige desde lo que la lista le publica. */
+async function enterSelection() {
+  await fireEvent.press(screen.getByLabelText("Más acciones"));
+  const { params } = jest.mocked(router.push).mock.lastCall![0] as unknown as { params: { id: string } };
+  const { __vahoLiveSheets } = globalThis as unknown as { __vahoLiveSheets: { actions: { entries: Map<string, ActionsSheetEntry> } } };
+  const select = __vahoLiveSheets.actions.entries.get(params.id)?.actions.find((action) => action.id === "select");
+  await act(async () => select?.onSelect?.());
+}
+
 describe("DataList", () => {
   test("al tocar una fila la abre", async () => {
     const onRowPress = jest.fn();
@@ -32,7 +43,7 @@ describe("DataList", () => {
   test("en modo selección cuenta lo marcado y la acción recibe solo esas filas", async () => {
     const onPress = jest.fn();
     await show({ selectable: true, actions: [{ id: "message", label: "Mensaje", icon: "chat", bulk: true, onPress }] });
-    await fireEvent.press(screen.getByText("Seleccionar"));
+    await enterSelection();
     await fireEvent.press(screen.getByText("Andrés Gómez"));
     await fireEvent.press(screen.getByText("Julián Ríos"));
     expect(screen.getByText("2 seleccionados")).toBeTruthy();
@@ -49,7 +60,7 @@ describe("DataList", () => {
         { id: "message", label: "Mensaje", icon: "chat", bulk: true, onPress: jest.fn() },
       ],
     });
-    await fireEvent.press(screen.getByText("Seleccionar"));
+    await enterSelection();
     await fireEvent.press(screen.getByText("Todos"));
     expect(screen.getByText("Mensaje")).toBeTruthy();
     expect(screen.queryByText("Llamar")).toBeNull();

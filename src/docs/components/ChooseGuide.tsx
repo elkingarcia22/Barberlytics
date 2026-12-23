@@ -1,7 +1,7 @@
 import * as React from "react";
 import { ThemaIcon } from "@/icons";
 import { GlowCard } from "../pages/dos/DosBits";
-import { findEntry } from "../registry";
+import { pieceName } from "../mobileOnly";
 import type { DocAlternative, DocChoose } from "../registry/types";
 import { routeToHash } from "../router";
 import { SHOWCASE_COMPONENT_IDS, useShowcaseMode } from "../showcase";
@@ -65,7 +65,7 @@ function ColumnTitle({ children, className = "" }: { children: React.ReactNode; 
 /** En la vitrina solo se enlazan las fichas que están en ella; las demás se nombran. */
 function AlternativeRow({ item }: { item: DocAlternative }) {
   const showcase = useShowcaseMode();
-  const name = findEntry(item.use)?.name ?? item.use;
+  const name = pieceName(item.use) ?? item.use;
   const layout = "flex flex-col gap-x-4 gap-y-1 px-5 py-3 sm:flex-row sm:items-center sm:justify-between";
   const need = (
     <span className="min-w-0 text-[15px] leading-relaxed text-text-secondary">

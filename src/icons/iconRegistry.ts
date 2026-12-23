@@ -96,6 +96,7 @@ import {
   Task01Icon,
   BubbleChatIcon,
   Cursor01Icon,
+  PointerIcon,
   Compass01Icon,
   Rocket01Icon,
   Target02Icon,
@@ -219,6 +220,7 @@ export const iconRegistry: Record<IconName, IconData> = {
   chat: BubbleChatIcon,
   feedback: BubbleChatIcon,
   pointer: Cursor01Icon,
+  handPointer: PointerIcon,
   compass: Compass01Icon,
   rocket: Rocket01Icon,
   // Centro de procesos

@@ -177,3 +177,10 @@ export function useBreath(held: boolean): [number, (value: number) => void] {
   }, [held]);
   return [alpha, setAlpha];
 }
+
+/** El contraste con un velo blanco encima de todo, como el reflejo del sol en una pantalla (0–1). */
+export function ratioUnderVeil(sample: Measure, veil: number): number {
+  const white: Rgba = [1, 1, 1, veil];
+  const [light, dark] = [luminance(over(white, fromHex(sample.text))), luminance(over(white, fromHex(sample.bg)))].sort((a, b) => b - a);
+  return (light + 0.05) / (dark + 0.05);
+}

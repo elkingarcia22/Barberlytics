@@ -22,7 +22,7 @@ export const isEmbedded = typeof window !== "undefined" && window.__VAHO_EMBED__
 type Outgoing =
   | { type: "vaho:lista" }
   | { type: "vaho:pintada" }
-  | { type: "vaho:alto"; piece?: string; height: number; width?: number; fullScreen: boolean }
+  | { type: "vaho:alto"; piece?: string; /** «pieza/escena», si es una muestra. */ sample?: string; height: number; width?: number; fullScreen: boolean }
   | { type: "vaho:contenido"; height: number }
   | { type: "vaho:abierto"; open: boolean; floating: boolean; screen: boolean }
   | { type: "vaho:sale" };
@@ -44,7 +44,7 @@ const PIECE_ID = /^[a-z0-9-]+$/;
 interface DocsHandlers {
   onTheme: (theme: Partial<ThemeSettings>) => void;
   onScene: (scene: string) => void;
-  onPiece: (piece: string) => void;
+  onPiece: (piece: string, scene?: string) => void;
   onPlaced: () => void;
   onClose: () => void;
 }
@@ -57,7 +57,7 @@ export function listenToDocs({ onTheme, onScene, onPiece, onPlaced, onClose }: D
     const data = event.data as { type?: string; theme?: Partial<ThemeSettings>; scene?: unknown; piece?: unknown } | null;
     if (data?.type === "vaho:tema" && data.theme) onTheme(data.theme);
     if (data?.type === "vaho:escena" && typeof data.scene === "string") onScene(data.scene);
-    if (data?.type === "vaho:pieza" && typeof data.piece === "string" && PIECE_ID.test(data.piece)) onPiece(data.piece);
+    if (data?.type === "vaho:pieza" && typeof data.piece === "string" && PIECE_ID.test(data.piece)) onPiece(data.piece, typeof data.scene === "string" ? data.scene : undefined);
     if (data?.type === "vaho:puesto") onPlaced();
     if (data?.type === "vaho:cerrar") onClose();
   };

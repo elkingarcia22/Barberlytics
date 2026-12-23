@@ -118,7 +118,10 @@ function Bridge() {
         window.setTimeout(() => tellDocs({ type: "vaho:pintada" }), PAINT_MS);
       },
       onScene: (escena) => withoutSheet(() => onPieceInView(() => router.setParams({ escena }), { escena })),
-      onPiece: (id) => withoutSheet(() => onPieceInView(() => router.replace({ pathname: "/piezas/[id]", params: { id } }), { pieza: id })),
+      onPiece: (id, escena) => {
+        const scene: { escena?: string } = escena ? { escena } : {};
+        withoutSheet(() => onPieceInView(() => router.replace({ pathname: "/piezas/[id]", params: { id, ...scene } }), { pieza: id, ...scene }));
+      },
       onPlaced: () => showApp(true),
       onClose,
     });

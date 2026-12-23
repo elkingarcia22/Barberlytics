@@ -36,7 +36,7 @@ export type NativeSceneItem = Omit<DocVisualItem, "render"> & { scene: string; h
 
 /**
  * Las muestras de la app para una sección, en el orden de la ficha. `undefined` si ninguna existe en la app
- * (una alerta del sistema): la sección se queda con la pieza web.
+ * (una alerta del sistema): la sección no sale en la vista «Móvil».
  */
 export function nativeSceneItems(piece: string, section: NativeSceneSection, web: readonly Omit<DocVisualItem, "render">[]): NativeSceneItem[] | undefined {
   const scenes = NATIVE_SCENES[piece]?.[section] ?? [];

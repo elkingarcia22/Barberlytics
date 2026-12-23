@@ -53,5 +53,9 @@ export function compareAspects(entry: DocEntry): PlatformAspect[] {
       return standIn ? [toAspect(item, <StandIn item={standIn} name={entry.name} />)] : [];
     });
   }
-  return web.map((item, index) => toAspect(item, index === 0 && real ? real : (appExample(entry, demo, item) ?? <LivePiece render={item.render} />)));
+  // El ejemplo que la app no tiene no se compara: enseñar el de la web con otra etiqueta sería mentira.
+  return web.flatMap((item, index) => {
+    const app = index === 0 && real ? real : appExample(entry, demo, item);
+    return app ? [toAspect(item, app)] : [];
+  });
 }

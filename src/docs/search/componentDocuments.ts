@@ -32,10 +32,10 @@ interface Part {
 }
 
 /** Una ficha entera, partida en lo que se puede preguntar de ella. */
-export function componentDocs(entry: DocEntry, tr: (value: Localized) => string): DocsDoc[] {
+export function componentDocs(entry: DocEntry, tr: (value: Localized) => string, familyLabel?: Localized): DocsDoc[] {
   const page = `component:${entry.id}`;
   const description = tr(entry.description);
-  const family = tr(findGroup(entry.group)?.label ?? entry.group);
+  const family = tr(familyLabel ?? findGroup(entry.group)?.label ?? entry.group);
   const context = `${entry.name} ${entry.id.replaceAll("-", " ")}`;
   const toDoc = (part: Part): DocsDoc => {
     const passages = part.passages.filter((text): text is string => Boolean(text));

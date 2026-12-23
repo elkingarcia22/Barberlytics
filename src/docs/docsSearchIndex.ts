@@ -9,6 +9,7 @@
 
 import type { SearchNavigateItem, SearchObjectItem } from "@/components/search";
 import { ALL_ENTRIES, findGroup } from "./registry";
+import { MOBILE_ONLY_GROUP, MOBILE_ONLY_PIECES } from "./mobileOnly";
 import { FOUNDATION_PAGES } from "./foundationPages";
 import { GUIDE_PAGES, GUIDE_SECTIONS } from "./guidePages";
 import { routeToHash, type DocsRoute } from "./router";
@@ -25,7 +26,17 @@ const go = (hash: string) => () => {
  */
 export function docsSearchObjects(locale: LocaleId = SOURCE_LOCALE, showcase = false): readonly SearchObjectItem[] {
   const entries = showcase ? ALL_ENTRIES.filter((entry) => SHOWCASE_COMPONENT_IDS.includes(entry.id)) : ALL_ENTRIES;
-  return entries.map((entry) => ({
+  const appOnly = showcase
+    ? []
+    : MOBILE_ONLY_PIECES.map((piece) => ({
+        id: piece.id,
+        title: piece.name,
+        meta: [resolveLocalized(MOBILE_ONLY_GROUP.label, locale)],
+        keywords: [...piece.tags],
+        actionLabel: "Abrir",
+        onSelect: go(routeToHash({ kind: "component", id: piece.id })),
+      }));
+  const fromRegistry = entries.map((entry) => ({
     id: entry.id,
     title: entry.name,
     meta: [resolveLocalized(showcase ? SHOWCASE_GROUP_LABEL : (findGroup(entry.group)?.label ?? entry.group), locale)],
@@ -35,6 +46,7 @@ export function docsSearchObjects(locale: LocaleId = SOURCE_LOCALE, showcase = f
     actionLabel: "Abrir",
     onSelect: go(routeToHash({ kind: "component", id: entry.id })),
   }));
+  return [...fromRegistry, ...appOnly];
 }
 
 /** Con `showcase` solo quedan los destinos que la vitrina deja abrir. */

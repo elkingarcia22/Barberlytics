@@ -5,6 +5,8 @@ import { isRouteInShowcase, useShowcaseMode } from "./showcase";
 import { routeToHash, useHashRoute } from "./router";
 import { findEntry, firstEntryOfGroup } from "./registry";
 import { ComponentPage } from "./components/ComponentPage";
+import { MobileOnlyPage } from "./mobileOnly/MobileOnlyPage";
+import { findMobileOnly } from "./mobileOnly";
 import { ThemesPage } from "./pages/ThemesPage";
 import { TypographyPage } from "./pages/TypographyPage";
 import { RadiusPage } from "./pages/RadiusPage";
@@ -67,7 +69,9 @@ function RouteView() {
     }
     case "component": {
       const entry = findEntry(route.id);
-      return entry ? <ComponentPage entry={entry} /> : <NotFoundPage />;
+      if (entry) return <ComponentPage entry={entry} />;
+      const piece = findMobileOnly(route.id);
+      return piece ? <MobileOnlyPage piece={piece} /> : <NotFoundPage />;
     }
     case "guide":
       switch (route.id) {

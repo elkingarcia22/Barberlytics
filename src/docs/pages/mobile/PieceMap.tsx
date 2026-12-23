@@ -6,7 +6,7 @@ import { ThemaIcon } from "@/icons";
 import { cn } from "@/lib/utils";
 import { RuleText } from "../../components/RuleText";
 import { allMobileInfo, CLASE_LABEL, notInAppText, OLA_LABEL, type MobileInfo } from "../../mobile/mobilePlatform";
-import { findEntry } from "../../registry";
+import { pieceName } from "../../mobileOnly";
 import { routeToHash } from "../../router";
 import { GlowCard } from "../dos/DosBits";
 import { CLASSES } from "./mobileData";
@@ -15,7 +15,7 @@ import { CLASSES } from "./mobileData";
 const FILTERS = [{ value: "todas", label: "Todas" }, ...CLASSES.map((item) => ({ value: item.clase, label: CLASE_LABEL[item.clase] }))];
 const TONE = new Map(CLASSES.map((item) => [item.clase, item.tone]));
 const ALL = allMobileInfo();
-const nameOf = (info: MobileInfo) => findEntry(info.id)?.name ?? info.id;
+const nameOf = (info: MobileInfo) => pieceName(info.id) ?? info.id;
 const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
 export function PieceMap() {
@@ -80,7 +80,7 @@ export function PieceMap() {
 }
 
 function PieceDetail({ info }: { info: MobileInfo }) {
-  const entry = findEntry(info.id);
+  const hasSheet = Boolean(pieceName(info.id));
   return (
     <div aria-live="polite" className="dos-rise flex flex-wrap items-start justify-between gap-4 border-t border-border/50 bg-surface-subtle p-5">
       <div className="min-w-0 flex-1 basis-72">
@@ -97,7 +97,7 @@ function PieceDetail({ info }: { info: MobileInfo }) {
           <RuleText text={/^igual\.?$/i.test(info.webCompacta) ? "La misma pieza, a lo ancho." : info.webCompacta} />
         </p>
       </div>
-      {entry && (
+      {hasSheet && (
         <Button asChild size="sm" variant="outline">
           <a href={routeToHash({ kind: "component", id: info.id })}>
             Ver ficha

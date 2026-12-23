@@ -12,6 +12,7 @@ import { ALL_ENTRIES } from "../registry";
 import type { DocsRoute } from "../router";
 import { KNOWN_ANSWERS } from "./answers";
 import type { Facet } from "./concepts";
+import { MOBILE_ONLY_GROUP, MOBILE_ONLY_PIECES, asEntry } from "../mobileOnly";
 import { componentDocs } from "./componentDocuments";
 import pageSections from "./pageSections.json";
 
@@ -139,6 +140,7 @@ export function buildDocsDocuments(locale: LocaleId = SOURCE_LOCALE): DocsDoc[] 
     ...GUIDE_PAGES.flatMap((page) => [...pageDocs("guide", page, guideParent(page.section), "guias", tr), ...(GUIDE_NOTES[page.id] ? noteDocs("guide", page, GUIDE_NOTES[page.id], tr) : [])]),
     ...gestureDocs(),
     ...ALL_ENTRIES.flatMap((entry) => componentDocs(entry, tr)),
+    ...MOBILE_ONLY_PIECES.flatMap((piece) => componentDocs(asEntry(piece), tr, MOBILE_ONLY_GROUP.label)),
     ...tokenDocs(),
     ...iconDocs(),
     ...themeDocs(),

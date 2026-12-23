@@ -19,7 +19,7 @@ export function Card({ className, onPress, children, accessibilityLabel, ...prop
   const base = cn("gap-stack rounded-2xl border border-border/60 bg-card p-card", className);
   if (onPress) {
     return (
-      <VahoPressable role="button" accessibilityLabel={accessibilityLabel} onPress={onPress} className={base} pressedClassName="active:bg-muted">
+      <VahoPressable testID={props.testID} role="button" accessibilityLabel={accessibilityLabel} onPress={onPress} className={base} pressedClassName="active:bg-muted">
         {children}
       </VahoPressable>
     );

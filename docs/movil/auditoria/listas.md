@@ -34,13 +34,15 @@ Decisiones tomadas aquí, para no volver a discutirlas:
 | Clientes | Buscar, filtrar de un toque, abrir | Lista a sangre y tres filas de controles | Bloque, y una sola fila de controles | hecho |
 | Ficha del cliente | Leer; llamar y agendar abajo | Nada propio: hereda las piezas | Todo empieza en 16 | hecho |
 | Cuenta | Tocar un ajuste | Margen de 24 | 16 | hecho |
-| Más | Tocar un módulo | Grupos con márgenes distintos | 16 y la forma de bloque | hecho |
+| Más | Tocar un módulo | Grupos con márgenes distintos | La pantalla nueva ya usa `ListSection`: 16 y la forma de bloque | hecho |
 | Buscar | Escribir | Lista a sangre | Un bloque por tipo | hecho |
 | `ModuleScreen` | El marco de la pantalla | Dos `px-4` (valen 16, pero no son el token) | Avisado al frente de la cabecera | pendiente: es de «Cabecera y barra» |
 | `ActionSheetPanel` | Elegir una acción | `mx-3`: 12 en vez de 16 | Anotado | pendiente: es de «Hojas y navegación» |
 | `ResourceDayGrid`, `ResourceStrip`, `WhenPicker`, `ShiftWeekCompact` | Tocar un hueco | `mx-4`, `-mx-4`, `px-4` y 8 sueltos | Anotado | pendiente: es de «Agenda» |
 | `SelectableRow` | Tocar la fila entera | `px-4` dentro de la fila | Anotado; dentro de un bloque ya queda en 16 | pendiente: es de «Campos y selección» |
-| Caja e Inicio | Leer y cobrar | No se tocaron; toman la forma nueva de `ListSection`, `PanelBox` y `PanelCard` | Falta mirarlas con sus datos | pendiente: es de «Sistema de diseño» |
+| Inicio, Mi pago | Tocar abre el detalle | Nada: ya nacen con `ListSection` | Revisado en el código | no hacía falta |
+| Caja | Cobrar y leer | Las listas ya son bloques. La tira de estados usa `-mx-4` con número y la carga pinta filas sin bloque | Anotado | pendiente: es de «Sistema de diseño» |
+| Ficha de la cita, «Vienen juntos» | Tocar abre la otra cita | Filas sueltas dentro de una tarjeta, sin grupo | Anotado | pendiente: es de «Agenda» |
 
 ## Web bajo 1024 px
 

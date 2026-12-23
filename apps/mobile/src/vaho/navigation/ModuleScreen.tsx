@@ -3,7 +3,7 @@ import * as React from "react";
 import { ScrollView, View } from "react-native";
 
 import { ActionFab, fabActionOf, HeaderActions, runAction, useFabScroll, type RailAction } from "~/vaho/actions";
-import { Halo } from "~/vaho/atmosphere";
+import { Halo, useHeaderGlowColor } from "~/vaho/atmosphere";
 import { EmptyState } from "~/vaho/feedback";
 import { Menu, type MenuItem } from "~/vaho/overlays";
 import { Button } from "~/vaho/primitives";
@@ -58,8 +58,9 @@ function HeaderRight({ primaryAction, menu }: Pick<ModuleScreenProps, "primaryAc
 export function ModuleScreen({ title, description, meta, actions = [], primaryAction, menu, tabs, tab, onTabChange, forbidden, scroll = true, children }: ModuleScreenProps) {
   const { extended, onScroll } = useFabScroll();
   const fab = fabActionOf(actions);
+  const glow = useHeaderGlowColor();
   const right = actions.length > 0 ? <HeaderActions actions={actions} /> : <HeaderRight primaryAction={primaryAction} menu={menu} />;
-  const header = <Stack.Screen options={{ title, headerRight: forbidden ? undefined : () => right }} />;
+  const header = <Stack.Screen options={{ title, headerRight: forbidden ? undefined : () => right, ...(forbidden ? null : { headerStyle: { backgroundColor: glow } }) }} />;
   const floating = fab ? <ActionFab label={fab.label} icon={fab.icon} blockedReason={fab.blockedReason} extended={extended} onPress={() => void runAction(fab)} /> : null;
   if (forbidden) {
     return (

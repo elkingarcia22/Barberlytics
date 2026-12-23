@@ -1,5 +1,5 @@
 import { format, parseISO } from "date-fns";
-import { es } from "date-fns/locale";
+import { DATE_FNS, DATE_PATTERNS } from "~/vaho/date/dateText";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -37,7 +37,7 @@ export function CustomerProfileTab({ file, branchName, showContact }: { file: Cu
           <DataLine
             label={t("customers.overview.birthday")}
             icon="calendar"
-            value={file.birthDate ? format(parseISO(file.birthDate), "d 'de' MMMM", { locale: es }) : ""}
+            value={file.birthDate ? format(parseISO(file.birthDate), DATE_PATTERNS.dayLong, DATE_FNS) : ""}
             empty={NOT_SET}
             detail={file.birthDate ? birthdayDetail(file.birthDate) : undefined}
           />

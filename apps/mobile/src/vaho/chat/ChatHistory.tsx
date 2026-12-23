@@ -4,6 +4,7 @@ import { ScrollView } from "react-native";
 
 import { groupConversations, type ConversationGroupKey } from "@/lib/chat/history";
 import type { Conversation } from "@/lib/chat/types";
+import { FORMAT_LOCALE } from "~/l10n/locale";
 import { EmptyState } from "~/vaho/feedback";
 import { confirm } from "~/vaho/overlays";
 import { ListItem, ListSection, SwipeRow } from "~/vaho/lists";
@@ -11,8 +12,8 @@ import { ListItem, ListSection, SwipeRow } from "~/vaho/lists";
 import { useChat, useChatState } from "./chatContext";
 
 const GROUP: Record<ConversationGroupKey, string> = { today: "Hoy", yesterday: "Ayer", week: "Últimos 7 días", older: "Anteriores" };
-const time = new Intl.DateTimeFormat("es-CO", { hour: "numeric", minute: "2-digit" });
-const day = new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "short" });
+const time = new Intl.DateTimeFormat(FORMAT_LOCALE, { hour: "numeric", minute: "2-digit" });
+const day = new Intl.DateTimeFormat(FORMAT_LOCALE, { day: "numeric", month: "short" });
 
 function statusOf(conversation: Conversation): string | undefined {
   if (conversation.messages.at(-1)?.status === "pending") return "Clipper está respondiendo";

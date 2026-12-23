@@ -69,7 +69,9 @@ const inShift = (at: string, date: string, since: string | null): boolean => dat
 /** Lo que debió moverse en la caja ese día (o desde el cierre del turno anterior, `since`), por medio de pago. */
 export function expectedOf(branchId: string, date: string, since: string | null = null): RegisterExpected {
   const totals = { cash: 0, card: 0, link: 0, transfer: 0, online: 0, refundsCash: 0, refundsCard: 0, accounts: 0, renterCash: 0 };
-  for (const item of appointmentsOn(branchId, date)) {
+  appointmentsOn(branchId, date); // deja sembrada la agenda del día
+  // Cuenta el día en que se movió el dinero, no el de la cita: la de ayer que se cobra hoy entra en la caja de hoy.
+  for (const item of db.calendar.appointments.filter((appointment) => appointment.branchId === branchId)) {
     const payment = item.payment;
     if (item.status === "paid" && payment && inShift(payment.paidAt, date, since)) {
       // En caja entró lo cobrado menos lo que ya estaba pagado en línea.
@@ -112,6 +114,7 @@ export function expectedOf(branchId: string, date: string, since: string | null 
     totals.accounts += 1;
     if (sale.method === "cash") totals.cash += sale.total;
     else if (sale.method === "link") totals.link += sale.total;
+    else if (sale.method === "transfer") totals.transfer += sale.total;
     else totals.card += sale.total;
   }
   return {

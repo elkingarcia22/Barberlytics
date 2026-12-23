@@ -70,8 +70,8 @@ export function useMovedAppointment(id: string): Appointment | undefined {
   return data;
 }
 
-/** Una cita cambia la agenda y la ficha del cliente: las dos se piden de nuevo. */
-function useRefreshCalendar() {
+/** Una cita cambia la agenda, la ficha del cliente y la caja: las tres se piden de nuevo. */
+export function useRefreshCalendar() {
   const queryClient = useQueryClient();
   const { scopeKey, branch } = useSession();
   return (appointment?: Appointment) => {
@@ -82,6 +82,7 @@ function useRefreshCalendar() {
     }
     void queryClient.invalidateQueries({ queryKey: keys.days(scopeKey, branch?.id ?? "") });
     void queryClient.invalidateQueries({ queryKey: ["customers", scopeKey] });
+    void queryClient.invalidateQueries({ queryKey: ["register", scopeKey] });
   };
 }
 

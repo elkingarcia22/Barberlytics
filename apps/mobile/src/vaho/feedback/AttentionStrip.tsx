@@ -2,6 +2,7 @@ import type * as React from "react";
 import { ScrollView, View } from "react-native";
 
 import type { IconName } from "@/icons/iconTypes";
+import { FORMAT_LOCALE } from "~/l10n/locale";
 import { IconTile } from "~/vaho/data-display/IconTile";
 import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
 import { VahoPressable } from "~/vaho/primitives";
@@ -62,7 +63,7 @@ export interface AttentionActionProps {
 }
 
 export function AttentionAction({ icon, label, hint, value, tone = "brand", active = false, onPress }: AttentionActionProps) {
-  const count = value.toLocaleString("es-CO");
+  const count = value.toLocaleString(FORMAT_LOCALE);
   return (
     <VahoPressable
       onPress={onPress}

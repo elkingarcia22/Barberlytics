@@ -25,7 +25,7 @@ const HERO: DetailHeroProps = {
   value: "5 clientes",
   trend: <DeltaPill value={12} tone="negative" />,
   stats: [
-    { label: "Dejan al año", value: "US$ 2.700" },
+    { label: "Dejan al año", value: "$ 2.700.000" },
     { label: "Promedio sin venir", value: "69 días" },
   ],
 };

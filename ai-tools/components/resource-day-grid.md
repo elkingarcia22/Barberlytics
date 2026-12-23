@@ -76,7 +76,7 @@ Cada recurso trae sus franjas de trabajo; fuera de ellas la columna se oscurece 
     { id: "tomas", name: "Tomás Peña", workingHours: [] },
   ]}
   events={[
-    { id: "e1", resourceId: "andres", start, end, title: "Marcela Gómez", subtitle: "Corte clásico · US$ 35", badge: { label: "VIP", tone: "warning" }, action: { label: "Ingresar", onClick } },
+    { id: "e1", resourceId: "andres", start, end, title: "Marcela Gómez", subtitle: "Corte clásico · $35.000", badge: { label: "VIP", tone: "warning" }, action: { label: "Ingresar", onClick } },
     { id: "b1", resourceId: "andres", start, end, title: "Almuerzo", kind: "block", locked: true },
   ]}
   startHour={8}
@@ -161,7 +161,7 @@ No es lo mismo que un grupo. Una sola cita con varios servicios ocupa un solo hu
         { id: "corte", label: "Corte clásico · 30 min", minutes: 30, color: 1 },
         { id: "barba", label: "Arreglo de barba · 30 min", minutes: 30, color: 2 },
       ],
-      meta: "US$ 65",
+      meta: "$65.000",
     },
     { id: "s2", resourceId: "nicolas", start, end, title: "Laura Rincón", group: { id: "laura", index: 1, size: 2, color: 3 } },
     { id: "s3", resourceId: "nicolas", start, end, title: "Laura Rincón", group: { id: "laura", index: 2, size: 2, color: 3 } },

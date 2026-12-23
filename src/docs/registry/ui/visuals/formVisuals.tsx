@@ -186,6 +186,7 @@ function ReassignScene() {
 }
 
 export const selectVisual: DocVisual = {
+  history: [{ date: "22 dic 2026", title: "En el teléfono sube desde abajo", body: "Por debajo de 1024 px la lista es una hoja a lo ancho, con filas de 48. No cambia nada en el código que ya la usa." }],
   ...selectMolde,
   sizes: {
     items: [
@@ -218,7 +219,7 @@ function CheckRow({ id, label, checked, disabled, hint }: { id: string; label: s
     <div className="flex items-start gap-2.5">
       <Checkbox id={id} defaultChecked={checked} disabled={disabled} className="mt-0.5" />
       <div className="flex flex-col">
-        <Label htmlFor={id} className={cn(disabled && "opacity-50")}>{label}</Label>
+        <Label htmlFor={id} className={cn("leading-5", disabled && "opacity-50")}>{label}</Label>
         {hint && <span className="text-xs text-text-muted">{hint}</span>}
       </div>
     </div>

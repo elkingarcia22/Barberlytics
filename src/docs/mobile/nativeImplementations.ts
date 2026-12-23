@@ -337,7 +337,7 @@ export const NATIVE_IMPLEMENTATIONS: Readonly<Record<string, NativeImplementatio
     sourcePath: "apps/mobile/src/vaho/selection/ToggleGroup.tsx",
     status: "beta",
     demo: true,
-    notes: "`single` es el segmentado del sistema; `multiple`, una fila de chips. En `single`, tocar el activo no lo apaga.",
+    notes: "`single` es el segmentado del sistema; `multiple`, chips que pasan a otra línea, y los siete días en una fila. En `single`, tocar el activo no lo apaga.",
   },
   toggle: {
     importPath: 'import { Toggle } from "~/vaho/selection"',

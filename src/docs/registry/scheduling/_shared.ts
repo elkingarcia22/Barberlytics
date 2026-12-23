@@ -21,15 +21,15 @@ export const RESOURCES: readonly ScheduleResource[] = [
 const noop = () => undefined;
 
 export const EVENTS: readonly ScheduleEvent[] = [
-  { id: "e1", resourceId: "andres", start: at(25, 9), end: at(25, 9, 30), title: "Marcela Gómez", subtitle: "Corte clásico · US$ 35", tone: "positive", badge: { label: "VIP", tone: "warning" }, locked: true, status: { label: "Cobrada", tone: "positive" } },
-  { id: "e2", resourceId: "andres", start: at(25, 10), end: at(25, 11), title: "Santiago Rojas", subtitle: "Corte + barba · US$ 60", detail: "Sin cita previa", tone: "warning", badge: { label: "Frecuente", tone: "positive" }, action: { label: "Cobrar", onClick: noop }, status: { label: "Por cobrar", tone: "warning" } },
-  { id: "e3", resourceId: "andres", start: at(25, 11, 30), end: at(25, 12, 15), title: "Mariana López", subtitle: "Fade · US$ 45", tone: "primary", badge: { label: "Nuevo", tone: "info" }, action: { label: "Ingresar", onClick: noop }, warning: "Cliente nuevo: primera visita", flexible: true, status: { label: "Agendada", tone: "neutral" } },
+  { id: "e1", resourceId: "andres", start: at(25, 9), end: at(25, 9, 30), title: "Marcela Gómez", subtitle: "Corte clásico · $35.000", tone: "positive", badge: { label: "VIP", tone: "warning" }, locked: true, status: { label: "Cobrada", tone: "positive" } },
+  { id: "e2", resourceId: "andres", start: at(25, 10), end: at(25, 11), title: "Santiago Rojas", subtitle: "Corte + barba · $60.000", detail: "Sin cita previa", tone: "warning", badge: { label: "Frecuente", tone: "positive" }, action: { label: "Cobrar", onClick: noop }, status: { label: "Por cobrar", tone: "warning" } },
+  { id: "e3", resourceId: "andres", start: at(25, 11, 30), end: at(25, 12, 15), title: "Mariana López", subtitle: "Fade · $45.000", tone: "primary", badge: { label: "Nuevo", tone: "info" }, action: { label: "Ingresar", onClick: noop }, warning: "Cliente nuevo: primera visita", flexible: true, status: { label: "Agendada", tone: "neutral" } },
   { id: "e4", resourceId: "andres", start: at(25, 13), end: at(25, 14), title: "Almuerzo", kind: "block", locked: true },
-  { id: "e5", resourceId: "nicolas", start: at(25, 10, 30), end: at(25, 11, 30), title: "Juan Pérez", subtitle: "Ritual premium · US$ 95", tone: "info", badge: { label: "VIP", tone: "warning" }, action: { label: "Sentar", onClick: noop }, status: { label: "Ya ingresó", tone: "info" } },
-  { id: "e6", resourceId: "nicolas", start: at(25, 11), end: at(25, 11, 30), title: "Camila Torres", subtitle: "Diseño de cejas · US$ 12", tone: "primary", action: { label: "Ingresar", onClick: noop }, flexible: true, status: { label: "12 min tarde", tone: "negative" } },
-  { id: "e7", resourceId: "valeria", start: at(25, 9), end: at(25, 9, 45), title: "Emilio Castro", subtitle: "Afeitado clásico · US$ 40", tone: "positive", badge: { label: "Retenido", tone: "primary" }, locked: true, status: { label: "Cobrada", tone: "positive" } },
-  { id: "e8", resourceId: "valeria", start: at(25, 14, 30), end: at(25, 15, 30), title: "Diego Vargas", subtitle: "Corte + barba · US$ 60", tone: "primary", action: { label: "Ingresar", onClick: noop }, warning: "Pidió a Andrés", status: { label: "Agendada", tone: "neutral" }, markers: [{ id: "repeat", icon: "repeat", label: "Cita que se repite" }] },
-  { id: "e9", resourceId: "valeria", start: at(25, 10), end: at(25, 10, 30), title: "Sara Muñoz", subtitle: "Corte niño · US$ 25", tone: "neutral", muted: true, locked: true },
+  { id: "e5", resourceId: "nicolas", start: at(25, 10, 30), end: at(25, 11, 30), title: "Juan Pérez", subtitle: "Ritual premium · $95.000", tone: "info", badge: { label: "VIP", tone: "warning" }, action: { label: "Sentar", onClick: noop }, status: { label: "Ya ingresó", tone: "info" } },
+  { id: "e6", resourceId: "nicolas", start: at(25, 11), end: at(25, 11, 30), title: "Camila Torres", subtitle: "Diseño de cejas · $12.000", tone: "primary", action: { label: "Ingresar", onClick: noop }, flexible: true, status: { label: "12 min tarde", tone: "negative" } },
+  { id: "e7", resourceId: "valeria", start: at(25, 9), end: at(25, 9, 45), title: "Emilio Castro", subtitle: "Afeitado clásico · $40.000", tone: "positive", badge: { label: "Retenido", tone: "primary" }, locked: true, status: { label: "Cobrada", tone: "positive" } },
+  { id: "e8", resourceId: "valeria", start: at(25, 14, 30), end: at(25, 15, 30), title: "Diego Vargas", subtitle: "Corte + barba · $60.000", tone: "primary", action: { label: "Ingresar", onClick: noop }, warning: "Pidió a Andrés", status: { label: "Agendada", tone: "neutral" }, markers: [{ id: "repeat", icon: "repeat", label: "Cita que se repite" }] },
+  { id: "e9", resourceId: "valeria", start: at(25, 10), end: at(25, 10, 30), title: "Sara Muñoz", subtitle: "Corte niño · $25.000", tone: "neutral", muted: true, locked: true },
 ];
 
 /** Propuestas que la agenda pinta encima: un hueco sugerido y a dónde iría una cita si se reacomoda. */
@@ -57,17 +57,17 @@ export const SEGMENTED_EVENTS: readonly ScheduleEvent[] = [
       { id: "corte", label: "Corte clásico · 30 min", minutes: 30, color: 1 },
       { id: "barba", label: "Arreglo de barba · 30 min", minutes: 30, color: 2 },
     ],
-    meta: "US$ 65",
+    meta: "$65.000",
     action: { label: "Ingresar", onClick: noop },
   },
-  { id: "s2", resourceId: "nicolas", start: at(25, 10), end: at(25, 10, 45), title: "Laura Rincón", subtitle: "Fade · US$ 45", tone: "primary", status: { label: "Agendada", tone: "neutral" }, group: { id: "laura", index: 1, size: 2, color: 3 } },
-  { id: "s3", resourceId: "nicolas", start: at(25, 10, 45), end: at(25, 11, 15), title: "Laura Rincón", subtitle: "Barba · US$ 25", tone: "primary", group: { id: "laura", index: 2, size: 2, color: 3 } },
+  { id: "s2", resourceId: "nicolas", start: at(25, 10), end: at(25, 10, 45), title: "Laura Rincón", subtitle: "Fade · $45.000", tone: "primary", status: { label: "Agendada", tone: "neutral" }, group: { id: "laura", index: 1, size: 2, color: 3 } },
+  { id: "s3", resourceId: "nicolas", start: at(25, 10, 45), end: at(25, 11, 15), title: "Laura Rincón", subtitle: "Barba · $25.000", tone: "primary", group: { id: "laura", index: 2, size: 2, color: 3 } },
 ];
 
 export const GROUPED_EVENTS: readonly ScheduleEvent[] = [
-  { id: "g1", resourceId: "andres", start: at(25, 10), end: at(25, 10, 45), title: "Laura Rincón", subtitle: "Corte clásico · US$ 35", tone: "primary", action: { label: "Ingresar", onClick: noop }, status: { label: "Agendada", tone: "neutral" }, group: { id: "laura", index: 1, size: 3, color: 1, highlight: true } },
-  { id: "g2", resourceId: "andres", start: at(25, 10, 45), end: at(25, 11, 15), title: "Laura Rincón", subtitle: "Barba · US$ 25", tone: "primary", group: { id: "laura", index: 2, size: 3, color: 1, highlight: true } },
-  { id: "g3", resourceId: "nicolas", start: at(25, 10, 30), end: at(25, 11, 15), title: "Sofía Rincón (hija)", subtitle: "Corte niña · US$ 25", tone: "primary", status: { label: "Agendada", tone: "neutral" }, group: { id: "laura", index: 3, size: 3, color: 1, highlight: true } },
-  { id: "g4", resourceId: "nicolas", start: at(25, 11, 30), end: at(25, 12), title: "Pedro Gil", subtitle: "Corte clásico · US$ 35", tone: "primary", group: { id: "pedro", index: 1, size: 2, color: 2, highlight: true } },
-  { id: "g5", resourceId: "andres", start: at(25, 11, 30), end: at(25, 12), title: "Pedro Gil", subtitle: "Barba · US$ 25", tone: "primary", group: { id: "pedro", index: 2, size: 2, color: 2, highlight: true } },
+  { id: "g1", resourceId: "andres", start: at(25, 10), end: at(25, 10, 45), title: "Laura Rincón", subtitle: "Corte clásico · $35.000", tone: "primary", action: { label: "Ingresar", onClick: noop }, status: { label: "Agendada", tone: "neutral" }, group: { id: "laura", index: 1, size: 3, color: 1, highlight: true } },
+  { id: "g2", resourceId: "andres", start: at(25, 10, 45), end: at(25, 11, 15), title: "Laura Rincón", subtitle: "Barba · $25.000", tone: "primary", group: { id: "laura", index: 2, size: 3, color: 1, highlight: true } },
+  { id: "g3", resourceId: "nicolas", start: at(25, 10, 30), end: at(25, 11, 15), title: "Sofía Rincón (hija)", subtitle: "Corte niña · $25.000", tone: "primary", status: { label: "Agendada", tone: "neutral" }, group: { id: "laura", index: 3, size: 3, color: 1, highlight: true } },
+  { id: "g4", resourceId: "nicolas", start: at(25, 11, 30), end: at(25, 12), title: "Pedro Gil", subtitle: "Corte clásico · $35.000", tone: "primary", group: { id: "pedro", index: 1, size: 2, color: 2, highlight: true } },
+  { id: "g5", resourceId: "andres", start: at(25, 11, 30), end: at(25, 12), title: "Pedro Gil", subtitle: "Barba · $25.000", tone: "primary", group: { id: "pedro", index: 2, size: 2, color: 2, highlight: true } },
 ];

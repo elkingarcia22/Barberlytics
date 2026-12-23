@@ -25,8 +25,8 @@ import { KpiCard } from "@/components/charts"
 
 ## Guías
 
-- Sí: Formatea el valor antes de pasarlo: «1.740», «5,1 h», «72 %». La tarjeta no formatea.
-- Sí: Elige `trend` por lo que significa el cambio, no por su signo: una rotación que sube es negativa.
+- Sí: Formatea el valor antes de pasarlo: «$5.470.000», «165», «63 %». La tarjeta no formatea.
+- Sí: Elige `trend` por lo que significa el cambio, no por su signo: más clientes que no vinieron es negativo.
 - Sí: Mantén la misma altura en una fila pasando o no `sparklineData` a todas las tarjetas.
 - No: No pongas el dato clave solo en el sparkline; el valor en texto es la información, la línea es contexto.
 - No: No uses más de cuatro o cinco KpiCard seguidas; a partir de ahí el ojo deja de priorizar.
@@ -41,9 +41,9 @@ Tres o cuatro KpiCard en una cuadrícula abren casi todo dashboard. La tendencia
 
 ```tsx
 <div className="grid gap-4 md:grid-cols-3">
-  <KpiCard title="Colaboradores activos" value="1.740" delta="+8,5 %" trend="positive" description="Frente a la semana anterior" sparklineData={activosPorSemana} />
-  <KpiCard title="Horas por colaborador" value="5,1 h" delta="+0,3 h" trend="positive" description="Promedio semanal" sparklineData={horasPorSemana} />
-  <KpiCard title="Rotación voluntaria" value="4,8 %" delta="+1,7 pp" trend="negative" description="Acumulado del trimestre" sparklineData={rotacionPorSemana} />
+  <KpiCard title="Ventas" value="$5.470.000" delta="+12 %" trend="positive" description="frente a la semana pasada" sparklineData={ventasPorSemana} />
+  <KpiCard title="Citas" value={165} delta="+8 %" trend="positive" sparklineData={citasPorSemana} />
+  <KpiCard title="No vino" value={9} delta="+3" trend="negative" sparklineData={noVinoPorSemana} />
 </div>
 ```
 
@@ -53,8 +53,8 @@ Cuando no hay serie histórica la tarjeta sigue funcionando: valor, delta y desc
 
 ```tsx
 <div className="grid gap-4 md:grid-cols-2">
-  <KpiCard title="Objetivos activos" value={214} description="En 5 equipos" />
-  <KpiCard title="Cumplimiento" value="72 %" delta="±0 pp" trend="neutral" description="Sin cambios frente al mes anterior" />
+  <KpiCard title="Metas activas" value={14} description="En 5 barberos" />
+  <KpiCard title="Cumplimiento" value="72 %" delta="Sin cambio" trend="neutral" description="frente a noviembre" />
 </div>
 ```
 
@@ -65,13 +65,13 @@ Las acciones van a la derecha del título; el footer, separado por una línea, s
 ```tsx
 <KpiCard
   className="max-w-xs"
-  title="Cumplimiento de objetivos"
-  value="72 %"
-  delta="+1 pp"
+  title="Clientes que vuelven"
+  value="63 %"
+  delta="+2 puntos"
   trend="positive"
-  description="Objetivos cerrados sobre el total"
-  sparklineData={cumplimientoPorSemana}
+  description="Este mes"
+  sparklineData={vuelvenPorCorte}
   actions={<Button variant="ghost" size="icon-xs" aria-label="Más opciones"><EllipsisVertical /></Button>}
-  footer="Corte al 30 de septiembre · ver detalle"
+  footer="Corte al 9 de diciembre"
 />
 ```

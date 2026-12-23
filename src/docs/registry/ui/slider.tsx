@@ -178,7 +178,7 @@ const [value, setValue] = React.useState([2]);
   choose: {
     when: ["Un valor aproximado o un rango, donde moverse importa más que escribir."],
     instead: [
-      { need: "El número exacto importa", use: "number-field" },
+      { need: "El número exacto importa, o se usa en el teléfono", use: "number-field" },
       { need: "Son pocas opciones con nombre", use: "segmented-control" },
     ],
     pitfalls: ["`onValueChange` se dispara en cada movimiento: para pedir datos, `onValueCommit`."],

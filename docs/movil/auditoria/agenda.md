@@ -59,6 +59,6 @@ Decisiones tomadas aquí, para no volver a discutirlas:
 | Ficha a 320 px, pie | Hacer lo que toca | «Cobrar US$ 72,25» aplastaba «Sentar» | El valor solo va cuando cobrar es el botón principal | hecho |
 | `ResourceDayGrid` con la letra al 130 % | Ver y atender | Las horas y el nombre acababan en «…» | La columna de horas crece con la letra y el horario baja de línea | hecho |
 | `DayStrip` en crear cita | Elegir el día | El primer día quedaba pegado al borde | `inset`: cae en el margen de 16 | hecho |
-| «Hora de fin» (`agenda.spec.ts`) | Elegir una hora | La prueba buscaba «1:30 p. m.» sin exigir el texto exacto y tocaba «11:30 p. m.»: después no quedaban horas | La pantalla está bien. `movil-campos` ya lo corrigió en la prueba, en `main` | pendiente: llega al traer `main` a esta rama |
+| «Hora de fin» (`agenda.spec.ts`) | Elegir una hora | La prueba buscaba «1:30 p. m.» sin exigir el texto exacto y tocaba «11:30 p. m.»: después no quedaban horas | La pantalla está bien. `movil-campos` ya lo corrigió en la prueba, en `main` | hecho |
 | Semana, mes, buscar una cita y ajustes | Se usan alguna vez al día | No existen en la app | Nada | pendiente: son pantallas nuevas, no un arreglo de esta |
 | Ausencias, lista de espera y panel del día | Aprobar o avisar | No existen en la app | Nada | pendiente: son pantallas nuevas |

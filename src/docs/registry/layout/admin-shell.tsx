@@ -33,7 +33,7 @@ function AppScreenDemo() {
     <ShellFrame height={560}>
       <AdminShell scrollContent={false} onNavigateHome={() => setHomeClicks((value) => value + 1)}>
         <ShellHeaderSlot>
-          <span className="truncate text-sm font-semibold text-text-primary">Ciclo de desempeño 2026</span>
+          <span className="truncate text-sm font-semibold text-text-primary">Agenda de diciembre 2026</span>
           <Badge variant="secondary">Borrador</Badge>
         </ShellHeaderSlot>
         <div className="flex h-full flex-col rounded-2xl border border-border/60 bg-surface shadow-card">
@@ -50,7 +50,7 @@ function AppScreenDemo() {
               <>
                 <RailButton icon={<Download className={ICON} strokeWidth={2} />} label="Exportar" onClick={() => undefined} />
                 <RailButton icon={<Filter className={ICON} strokeWidth={2} />} label="Filtrar" onClick={() => undefined} />
-                <RailPrimaryAction icon={<Plus className="size-4" strokeWidth={2.5} />} label="Nuevo objetivo" />
+                <RailPrimaryAction icon={<Plus className="size-4" strokeWidth={2.5} />} label="Nueva cita" />
               </>
             }
           />
@@ -123,7 +123,7 @@ export const adminShellEntry = defineEntry({
       layout: "stretch",
       code: `<AdminShell scrollContent={false} onNavigateHome={goHome}>
   <ShellHeaderSlot>
-    <span className="text-sm font-semibold">Ciclo de desempeño 2026</span>
+    <span className="text-sm font-semibold">Agenda de diciembre 2026</span>
     <Badge variant="secondary">Borrador</Badge>
   </ShellHeaderSlot>
 

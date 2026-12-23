@@ -214,10 +214,11 @@ test("un barbero en renta bloquea un rato libre y lo quita", async ({ page }, in
   await page.getByRole("button", { name: "Más acciones" }).last().dispatchEvent("click");
   await page.getByText("Crear bloqueo", { exact: true }).last().click();
   await expect(page.getByText("Bloqueas en tu columna")).toBeVisible();
+  // Exacta: «1:30 p. m.» también está dentro de «11:30 p. m.».
   await page.getByLabel("Hora de inicio").click();
-  await page.getByRole("radio", { name: from }).last().click();
+  await page.getByRole("radio", { name: from, exact: true }).last().click();
   await page.getByLabel("Hora de fin").click();
-  await page.getByRole("radio", { name: to }).last().click();
+  await page.getByRole("radio", { name: to, exact: true }).last().click();
   await page.getByTestId("bloqueo-descripcion").fill("Cita médica");
   await settle(page);
   await page.screenshot({ path: info.outputPath("bloqueo.png") });

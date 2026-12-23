@@ -19,18 +19,17 @@ import { GlowCard } from "../pages/dos/DosBits";
 import { LivePreview } from "../pages/dos/LivePreview";
 import { routeToHash } from "../router";
 import { SHOWCASE_COMPONENT_IDS, SHOWCASE_GROUP_LABEL, useShowcaseMode } from "../showcase";
-import { mobileInfo } from "../mobile/mobilePlatform";
+import { isBrowserOnly, mobileInfo, replacedOnSmall } from "../mobile/mobilePlatform";
 import { EntryHeaderActions } from "./EntryHeaderActions";
-import { isPointerOnly } from "../mobile/appStandIns";
 import { StandInCases } from "../mobile/AppStandInSamples";
+import { appUso } from "../mobile/appUso";
 import { compareAspects } from "../mobile/compareAspects";
 import { PlatformCompare } from "../mobile/PlatformCompare";
 import { PlatformDiff, PlatformImport, PlatformViewBar, PlatformViewProvider } from "../mobile/PlatformView";
 import { diffSectionFor, MOBILE_LOOK_CLASS, usePlatformView } from "../mobile/platformViewState";
-import { NativePlayground } from "../mobile/NativePlayground";
 import { nativeDemoId } from "../mobile/nativePreview";
-import { nativeLead, nativeSampleId } from "../mobile/nativeScenes";
-import { nativeExamples, nativeRecipes, nativeSections, nativeInActionSection } from "../mobile/nativeSections";
+import { nativeSampleId } from "../mobile/nativeScenes";
+import { nativeExamples, nativeRecipes } from "../mobile/nativeSections";
 import { codeExamples, pendingExamples } from "./entryCases";
 
 /**
@@ -142,42 +141,48 @@ function useEntryGroups(entry: DocEntry): DosGroup[] {
     ...(visual?.states ? [{ id: "estados", title: "Estados", lead: visual.states.lead ?? "Se recorren solos; elige uno para fijarlo.", content: <StatesCycler items={visual.states.items} /> }] : []),
     ...(visual?.inAction ? [{ id: "en-accion", title: "En acción", lead: visual.inAction.lead, content: <InActionStage render={visual.inAction.render} hint={visual.inAction.hint} /> }] : []),
   ];
-  // Con la vista «Móvil», «Uso» conserva su diseño y sus piezas toman las medidas de la app; lo que
-  // cambia en el teléfono lo cuenta «Código › Importar».
+  // Con la vista «Móvil» solo sale lo que la app tiene, en las mismas tarjetas. Una muestra de la web nunca hace de app.
   const info = showcase ? undefined : mobileInfo(entry.id);
-  // «Pruébalo» es la pieza de la app, no una copia de la web.
+  const browserOnly = isBrowserOnly(info);
+  const isApp = view === "movil" && Boolean(info) && !browserOnly;
+  // La pieza de la app: la suya o la que hace su papel.
   const demo = info && nativeDemoId(entry.id);
   // Las muestras: las de la ficha si las tiene, o las de la pieza que hace su papel.
   const samples = info && nativeSampleId(entry.id);
-  // Tipos, Anatomía, Tamaños, Casos y Estados: las muestras de la app, en las mismas tarjetas.
-  const real: Readonly<Record<string, React.ReactNode>> = view === "movil" && demo ? { pruebalo: <NativePlayground id={demo} name={entry.name} />, ...(samples && nativeSections(samples)) } : {};
-  // Lo que vive del cursor no se enseña con el dedo: en su sitio va lo que hace la app.
-  const shown = view === "movil" && info && isPointerOnly(entry.id)
-    ? [{ id: "pruebalo", title: "En su lugar", lead: "En el teléfono no hay cursor ni atajos: esto es lo que se ve allí.", content: <StandInCases entry={entry} /> }, ...uso.filter((section) => section.id === "cuando")]
-    : uso;
-  // «En acción» también es la de la app; si la app no tiene con qué enseñarla, no se pone la de la web.
-  const inAction = view === "movil" && samples ? nativeInActionSection(entry, samples) : undefined;
-  const looked = view === "movil" && info
-    ? shown.filter((section) => section.id !== "en-accion" || !demo || inAction).map((section) =>
-        section.id === "en-accion" && inAction
-          ? { ...section, ...inAction } :
-        real[section.id]
-          ? { ...section, title: section.id === "pruebalo" ? "Pruébalo" : section.title, lead: (samples && nativeLead(samples, section.id)) ?? section.lead, content: real[section.id] }
-          : { ...section, content: <div className={MOBILE_LOOK_CLASS}>{section.content}</div> }
-      )
-    : shown;
+  // Lo que se escribió para la web (reglas, props, contraste) no cuenta nada de una pieza que en la app es otra o no está.
+  const isWebOnly = isApp && demo !== entry.id;
+  // La que solo vive en el navegador se mira en «Responsive»; si ahí se oculta o la cambia otra, no se enseña como si siguiera.
+  const responsive = browserOnly && replacedOnSmall(info) ? uso.filter((section) => section.id === "cuando") : uso;
+  const looked = isApp && demo
+    ? appUso(entry, uso, demo)
+    : view === "movil" && browserOnly
+      ? responsive.map((section) => ({ ...section, content: <div className={MOBILE_LOOK_CLASS}>{section.content}</div> }))
+      : uso;
   // «Diferencias con la web / con la app», detrás de «Estados» (o al final de «Uso» si no hay).
   const diff = info
     ? [
         {
-          ...diffSectionFor(view),
+          ...diffSectionFor(view, browserOnly),
           content: (
             <div className="space-y-4">
-              <PlatformCompare aspects={compareAspects(entry)} />
-              <PlatformDiff id={entry.id} webImport={entry.importPath} />
+              <PlatformCompare aspects={compareAspects(entry)} other={browserOnly ? "Responsive" : "App"} />
+              {!browserOnly && <PlatformDiff id={entry.id} webImport={entry.importPath} />}
             </div>
           ),
         },
+        ...(browserOnly
+          ? [{
+              id: "en-la-app",
+              title: "En la app",
+              lead: info?.onHold ? "Aún no está allí: llega cuando una pantalla la necesite." : "Esta pieza no existe allí. Esto es lo que pasa en su lugar.",
+              content: (
+                <div className="space-y-4">
+                  <StandInCases entry={entry} />
+                  <PlatformDiff id={entry.id} webImport={entry.importPath} />
+                </div>
+              ),
+            }]
+          : []),
       ]
     : [];
   const statesAt = looked.findIndex((section) => section.id === "estados");
@@ -191,7 +196,7 @@ function useEntryGroups(entry: DocEntry): DosGroup[] {
   const does = guidelines?.do ?? [];
   const donts = guidelines?.dont ?? [];
   const rules = visual?.rules ?? [];
-  if (does.length || donts.length || rules.length) {
+  if (!isWebOnly && (does.length || donts.length || rules.length)) {
     groups.push({
       id: "reglas",
       label: "Qué hacer y qué no",
@@ -207,18 +212,16 @@ function useEntryGroups(entry: DocEntry): DosGroup[] {
     });
   }
 
-  const shownRecipes = view === "movil" && demo ? nativeRecipes(entry, demo) : recipes;
-  groups.push({
-    id: "codigo",
-    label: "Código",
-    sections: [
-      { id: "importar", title: "Importar", content: <PlatformImport entry={entry} /> },
-      // Con «Casos» propios, los ejemplos del registro no salen en Uso: van aquí, enteros y con su código.
-      ...(inCode.length ? [{ id: "ejemplos", title: "Ejemplos", lead: "Completos, para copiar y partir de ahí.", content: (view === "movil" && demo && nativeExamples(entry, demo)) || <CasesGrid items={inCode} wide /> }] : []),
-      ...(shownRecipes.length ? [{ id: "datos-reales", title: "Con datos reales", lead: "Guardar, esperar y deshacer. Enciende «Que falle» para ver qué pasa cuando el servidor dice que no.", content: <div className="space-y-6">{shownRecipes.map((recipe) => <RecipeCard key={recipe.id} recipe={recipe} />)}</div> }] : []),
-      ...(props?.length ? [{ id: "props", title: "Props", content: <PropsByGroup groups={groupProps(entry)} /> }] : []),
-    ],
-  });
+  const shownRecipes = isApp ? (samples ? nativeRecipes(entry, samples) : []) : recipes;
+  const shownExamples = isApp ? samples && nativeExamples(entry, samples) : inCode.length > 0 && <CasesGrid items={inCode} wide />;
+  const codeSections: DosGroup["sections"] = [
+    { id: "importar", title: "Importar", content: <PlatformImport entry={entry} /> },
+    // Con «Casos» propios, los ejemplos del registro no salen en Uso: van aquí, enteros y con su código.
+    ...(shownExamples ? [{ id: "ejemplos", title: "Ejemplos", lead: "Completos, para copiar y partir de ahí.", content: shownExamples }] : []),
+    ...(shownRecipes.length ? [{ id: "datos-reales", title: "Con datos reales", lead: "Guardar, esperar y deshacer. Enciende «Que falle» para ver qué pasa cuando el servidor dice que no.", content: <div className="space-y-6">{shownRecipes.map((recipe) => <RecipeCard key={recipe.id} recipe={recipe} />)}</div> }] : []),
+    ...(props?.length && !isWebOnly ? [{ id: "props", title: "Props", content: <PropsByGroup groups={groupProps(entry)} /> }] : []),
+  ];
+  if (codeSections.length) groups.push({ id: "codigo", label: "Código", sections: codeSections });
 
   // Se mide cada tipo; sin tipos, cada caso; sin nada, la demo de los controles.
   const playgroundItem: DocVisualItem[] = playground ? [{ id: "pruebalo", label: entry.name, render: () => playground.render(defaultValues(playground.controls) as Parameters<typeof playground.render>[0]) }] : [];
@@ -240,9 +243,9 @@ function useEntryGroups(entry: DocEntry): DosGroup[] {
     id: "accesibilidad",
     label: "Accesibilidad",
     sections: [
-      ...(contrastItems.length ? [{ id: "contraste", title: "Contraste", lead: "Cada tipo se separa en fondo y tinta, y cada hilo mide un texto en vivo. La tinta pierde fuerza sola: mira cuándo deja de pasar, o llévala tú.", content: <LayeredContrast key={entry.id} items={contrastItems} /> }] : []),
-      ...(visionTarget ? [{ id: "vision", title: "Visión del color", lead: "Pasa el lente por la pieza: dentro se ve como la ve una de cada doce personas.", content: <VisionLens size={140} render={visionTarget} note="Lo que dice el texto o el icono se lee igual dentro y fuera del lente." /> }] : []),
-      ...(keyboardTarget ? [{ id: "foco", title: "Foco", lead: "Pulsa la tecla (o Tab dentro) y sigue el anillo por cada parte.", content: <FocusWalk render={keyboardTarget} keys={visual?.keyboard} /> }] : []),
+      ...(!isWebOnly && contrastItems.length ? [{ id: "contraste", title: "Contraste", lead: "Cada tipo se separa en fondo y tinta, y cada hilo mide un texto en vivo. La tinta pierde fuerza sola: mira cuándo deja de pasar, o llévala tú.", content: <LayeredContrast key={entry.id} items={contrastItems} /> }] : []),
+      ...(!isWebOnly && visionTarget ? [{ id: "vision", title: "Visión del color", lead: "Pasa el lente por la pieza: dentro se ve como la ve una de cada doce personas.", content: <VisionLens size={140} render={visionTarget} note="Lo que dice el texto o el icono se lee igual dentro y fuera del lente." /> }] : []),
+      ...(!isWebOnly && keyboardTarget ? [{ id: "foco", title: "Foco", lead: "Pulsa la tecla (o Tab dentro) y sigue el anillo por cada parte.", content: <FocusWalk render={keyboardTarget} keys={visual?.keyboard} /> }] : []),
       { id: "lista", title: "Antes de entregar", lead: "Repásalo en la pantalla que vas a entregar y márcalo.", content: <A11yChecklist checks={visual?.checks ?? CHECKS} readyNote={`${entry.name} está listo para entregar.`} /> },
     ],
   });
@@ -315,7 +318,7 @@ function EntryPage({ entry }: { entry: DocEntry }) {
         </>
       }
       actions={<EntryHeaderActions id={entry.id} name={entry.name} webImport={entry.importPath} webAi={aiBrief(entry, description)} />}
-      toolbar={!showcase && mobileInfo(entry.id) ? <PlatformViewBar /> : undefined}
+      toolbar={!showcase && mobileInfo(entry.id) ? <PlatformViewBar browserOnly={isBrowserOnly(mobileInfo(entry.id))} /> : undefined}
       groups={groups}
     />
   );

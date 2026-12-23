@@ -1,17 +1,34 @@
-import { Plus } from "@/icons/glyphs/Plus";
-import { ThemaCarousel, PreviewCard, type CarouselOrientation } from "@/components/media";
+import { ThemaCarousel, PreviewCard, type CarouselOrientation, type MediaItem } from "@/components/media";
 import { Button } from "@/components/ui/button";
+import { SERVICE_PHOTOS } from "@/mocks/media";
 import { defineEntry, definePlayground } from "../types";
-import { COURSE_ITEMS, PLACEHOLDER_SNIPPET, placeholder } from "./fixtures";
 import { themaCarouselVisual } from "./visuals";
 
 const ORIENTATIONS = ["horizontal", "vertical"] as const;
 
+const photo = (id: string) => `https://images.unsplash.com/${id}?w=600&h=750&fit=crop&auto=format&q=70`;
+
+/** Los trabajos de Mateo: las mismas fotos que la muestra de la app. */
+const WORKS: readonly MediaItem[] = [
+  { id: "fade", title: "Corte degradado bajo", src: SERVICE_PHOTOS.svc_fade, kind: "image", metadata: "12 dic · Mateo Vargas" },
+  { id: "beard", title: "Barba perfilada", src: SERVICE_PHOTOS.svc_barba, kind: "image", metadata: "10 dic · Mateo Vargas" },
+  { id: "texture", title: "Corte con textura", src: photo("photo-1593702275687-f8b402bf1fb5"), kind: "image", metadata: "9 dic · Mateo Vargas" },
+  { id: "combo", title: "Corte y barba", src: SERVICE_PHOTOS.svc_combo, kind: "image", metadata: "7 dic · Mateo Vargas" },
+  { id: "classic", title: "Corte clásico", src: photo("photo-1672642150228-3fcd5826ec26"), kind: "image", metadata: "5 dic · Mateo Vargas" },
+  { id: "scissors", title: "Corte corto a tijera", src: photo("photo-1567894340315-735d7c361db0"), kind: "image", metadata: "3 dic · Mateo Vargas" },
+];
+
+const NEWS = [
+  { id: "combo", title: "Corte y barba", detail: "Los martes, $ 38.000", src: SERVICE_PHOTOS.svc_combo },
+  { id: "kids", title: "Corte de niño", detail: "Ahora también los domingos", src: SERVICE_PHOTOS.svc_nino },
+  { id: "member", title: "Tu membresía", detail: "Cuatro cortes al mes", src: SERVICE_PHOTOS.svc_fade },
+] as const;
+
 /** Un slide simple con imagen a sangre, para ejemplos sin tarjeta. */
-function Slide({ label, tone, className }: { label: string; tone: Parameters<typeof placeholder>[1]; className?: string }) {
+function Slide({ src, label, className }: { src?: string; label: string; className?: string }) {
   return (
     <div className={className}>
-      <img src={placeholder(label, tone)} alt={label} className="h-full w-full rounded-lg object-cover" />
+      <img src={src} alt={label} className="h-full w-full rounded-lg object-cover" />
     </div>
   );
 }
@@ -28,7 +45,7 @@ export const themaCarouselEntry = defineEntry({
   tags: ["embla", "carousel", "seccion"],
   playground: definePlayground({
     controls: {
-      title: { type: "text", label: "Título", default: "Cursos recomendados" },
+      title: { type: "text", label: "Título", default: "Trabajos recientes" },
       orientation: { type: "select", options: ORIENTATIONS, default: "horizontal" },
       showControls: { type: "boolean", label: "Flechas", default: true },
       showDots: { type: "boolean", label: "Puntos", default: true },
@@ -42,7 +59,7 @@ export const themaCarouselEntry = defineEntry({
           <ThemaCarousel
             key={`${orientation}-${loop}`}
             title={title || undefined}
-            description={title ? "Seleccionados según tu rol y tus últimas rutas." : undefined}
+            description={title ? "Lo último de Mateo" : undefined}
             orientation={orientation as CarouselOrientation}
             showControls={showControls}
             showDots={showDots}
@@ -50,7 +67,7 @@ export const themaCarouselEntry = defineEntry({
             contentClassName={isVertical ? "h-[260px]" : undefined}
             itemClassName={isVertical ? "basis-1/2" : "md:basis-1/2 lg:basis-1/3"}
           >
-            {COURSE_ITEMS.map((item) => (
+            {WORKS.map((item) => (
               <PreviewCard key={item.id} item={item} />
             ))}
           </ThemaCarousel>
@@ -73,7 +90,7 @@ export const themaCarouselEntry = defineEntry({
         .join("");
       return `<ThemaCarousel${attrs}
 >
-  {courses.map((item) => (
+  {works.map((item) => (
     <PreviewCard key={item.id} item={item} />
   ))}
 </ThemaCarousel>`;
@@ -86,28 +103,28 @@ export const themaCarouselEntry = defineEntry({
       description: "El caso típico: título, acción a la derecha y tres tarjetas por vista en escritorio.",
       layout: "stretch",
       code: `<ThemaCarousel
-  title="Cursos recomendados"
-  description="Seleccionados según tu rol."
-  actions={<Button size="sm" variant="outline"><Plus /> Añadir</Button>}
+  title="Trabajos recientes"
+  description="Lo último de Mateo"
+  actions={<Button size="sm" variant="outline">Ver todos</Button>}
   itemClassName="md:basis-1/2 lg:basis-1/3"
 >
-  {courses.map((item) => (
+  {works.map((item) => (
     <PreviewCard key={item.id} item={item} />
   ))}
 </ThemaCarousel>`,
       render: () => (
         <div className="w-full px-10">
           <ThemaCarousel
-            title="Cursos recomendados"
-            description="Seleccionados según tu rol."
+            title="Trabajos recientes"
+            description="Lo último de Mateo"
             actions={
               <Button size="sm" variant="outline">
-                <Plus /> Añadir
+                Ver todos
               </Button>
             }
             itemClassName="md:basis-1/2 lg:basis-1/3"
           >
-            {COURSE_ITEMS.map((item) => (
+            {WORKS.map((item) => (
               <PreviewCard key={item.id} item={item} />
             ))}
           </ThemaCarousel>
@@ -119,19 +136,25 @@ export const themaCarouselEntry = defineEntry({
       title: "Banner a pantalla completa con puntos",
       description: "Un slide por vista, `loop` y puntos en lugar de flechas: el patrón de banner de portada.",
       layout: "stretch",
-      code: `${PLACEHOLDER_SNIPPET}
-
-<ThemaCarousel loop showControls={false} showDots ariaLabel="Novedades">
-  {["Onboarding", "Liderazgo", "Bienestar"].map((label) => (
-    <img key={label} src={placeholder(label)} alt={label} className="aspect-[21/9] w-full rounded-lg object-cover" />
+      code: `<ThemaCarousel loop showControls={false} showDots ariaLabel="Novedades">
+  {news.map((item) => (
+    <div key={item.id}>
+      <img src={item.src} alt="" className="aspect-[21/9] w-full rounded-lg object-cover" />
+      <p className="mt-2 text-sm font-semibold">{item.title}</p>
+      <p className="text-sm text-text-secondary">{item.detail}</p>
+    </div>
   ))}
 </ThemaCarousel>`,
       render: () => (
         <div className="w-full">
           <ThemaCarousel loop showControls={false} showDots ariaLabel="Novedades">
-            <Slide label="Onboarding" tone="azul" className="aspect-[21/9]" />
-            <Slide label="Liderazgo" tone="violeta" className="aspect-[21/9]" />
-            <Slide label="Bienestar" tone="verde" className="aspect-[21/9]" />
+            {NEWS.map((item) => (
+              <div key={item.id}>
+                <img src={item.src} alt="" className="aspect-[21/9] w-full rounded-lg object-cover" />
+                <p className="mt-2 text-sm font-semibold text-text-primary">{item.title}</p>
+                <p className="text-sm text-text-secondary">{item.detail}</p>
+              </div>
+            ))}
           </ThemaCarousel>
         </div>
       ),
@@ -143,17 +166,16 @@ export const themaCarouselEntry = defineEntry({
       layout: "stretch",
       frameClassName: "min-h-[320px]",
       code: `<ThemaCarousel orientation="vertical" contentClassName="h-[260px]" itemClassName="basis-1/2">
-  {slides.map((slide) => (
-    <img key={slide} src={placeholder(slide)} alt={slide} className="h-full w-full rounded-lg object-cover" />
+  {works.map((work) => (
+    <img key={work.id} src={work.src} alt={work.title} className="h-full w-full rounded-lg object-cover" />
   ))}
 </ThemaCarousel>`,
       render: () => (
         <div className="w-full max-w-md py-10">
           <ThemaCarousel orientation="vertical" contentClassName="h-[260px]" itemClassName="basis-1/2">
-            <Slide label="Excel" tone="verde" className="h-full" />
-            <Slide label="Ventas" tone="rosa" className="h-full" />
-            <Slide label="Comentarios" tone="naranja" className="h-full" />
-            <Slide label="Seguridad" tone="gris" className="h-full" />
+            {WORKS.slice(0, 4).map((work) => (
+              <Slide key={work.id} src={work.src} label={work.title} className="h-full" />
+            ))}
           </ThemaCarousel>
         </div>
       ),

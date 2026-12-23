@@ -23,7 +23,7 @@ export const borderBeamMolde: Molde = {
     lead: "Una capa encima de la tarjeta: un cono de color que gira, recortado para que solo se vea en el borde.",
     render: () => (
       <div className="relative w-[240px] rounded-2xl border border-border/60 bg-surface p-4 shadow-card">
-        <p className="text-sm font-semibold text-text-primary">Plan Pro</p>
+        <p className="text-sm font-semibold text-text-primary">Plan Barbería</p>
         <p className="mt-1 text-xs text-text-secondary">El que más eligen las barberías de 2 sucursales.</p>
         <BorderBeam duration={10} colorFrom={BRAND_FROM} colorTo={BRAND_TO} className="motion-reduce:hidden" />
         <AnatomyPin n={1} className="-left-2 -top-2" />

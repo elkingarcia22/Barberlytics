@@ -88,6 +88,8 @@ las demos de `src/demos/` compiladas para la web con `npm run docs:export` (medi
 
 - **Córrelo al cambiar una pieza, su demo o un token, y sube la carpeta.** No se edita a mano.
 - Toda pieza construida tiene su demo en `src/demos/` (`demos.test.ts`) y sale compilada (`nativePreview.test.ts`, en la web).
+- **Los dos lados cuentan lo mismo**: la escena lleva los datos de su muestra web (personas, precios en pesos, opciones, valor
+  elegido) y la misma foto, desde `src/demos/photos.ts`. Cambia la forma, no el dato. Y responde al toque: `Live` guarda el valor.
 - **Tipos, Casos y Estados** también enseñan la pieza real: una escena por muestra en `src/demos/scenes/<familia>.tsx`,
   con el mismo id que en la ficha web. Si en la app no existe, `{ skip: "por qué" }`; si solo existe aquí, lleva `label`.
   `nativeScenes.test.ts` (en la web) falla si falta una y `scenes.test.tsx` las pinta todas. El índice

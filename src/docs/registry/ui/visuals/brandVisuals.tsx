@@ -83,7 +83,7 @@ export const borderBeamVisual: DocVisual = {
         code: '<BorderBeam colorFrom="hsl(var(--primary))" colorTo="hsl(var(--info))" />',
         render: () => (
           <BeamTile>
-            <PlanText title="Plan Pro" body="El que más eligen las barberías de 2 sucursales." />
+            <PlanText title="Plan Barbería" body="El que más eligen las barberías de 2 sucursales." />
             <BorderBeam duration={10} colorFrom={BRAND_FROM} colorTo={BRAND_TO} />
           </BeamTile>
         ),
@@ -135,7 +135,7 @@ export const borderBeamVisual: DocVisual = {
       code: `<BorderBeam borderWidth={${width}} />`,
       render: () => (
         <BeamTile className="w-[160px]">
-          <p className="text-xs font-medium text-text-primary">Plan Pro</p>
+          <p className="text-xs font-medium text-text-primary">Plan Barbería</p>
           <BorderBeam duration={10} borderWidth={width} colorFrom={BRAND_FROM} colorTo={BRAND_TO} />
         </BeamTile>
       ),

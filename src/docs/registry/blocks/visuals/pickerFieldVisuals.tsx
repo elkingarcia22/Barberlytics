@@ -21,11 +21,11 @@ export const BARBERS: readonly PickerOption[] = [
   { id: "andres", label: "Andrés Beltrán", detail: "Master · libre a las 4:30 p. m.", leading: face("AB") },
 ];
 export const SERVICES: readonly PickerOption[] = [
-  { id: "cut", label: "Corte", detail: "45 min · US$ 25" },
-  { id: "beard", label: "Barba", detail: "30 min · US$ 15" },
-  { id: "brow", label: "Cejas", detail: "15 min · US$ 8" },
+  { id: "cut", label: "Corte", detail: "45 min · $ 45.000" },
+  { id: "beard", label: "Barba", detail: "30 min · $ 23.000" },
+  { id: "brow", label: "Cejas", detail: "15 min · $ 12.000" },
 ];
-const PRICE: Readonly<Record<string, number>> = { cut: 25, beard: 15, brow: 8 };
+const PRICE: Readonly<Record<string, number>> = { cut: 45, beard: 23, brow: 12 };
 const CLIENTS: readonly PickerOption[] = [
   { id: "julian", label: "Julián Torres", detail: "Frecuente · 300 123 45 67", leading: face("JT") },
   { id: "felipe", label: "Felipe Moreno", detail: "Nuevo · 301 555 12 34", leading: face("FM") },
@@ -34,7 +34,7 @@ const SEARCH = { placeholder: "Nombre, celular o correo", empty: (query: string)
 const BARBER_FIELD = { eyebrow: "Barbero", value: "Mateo Ruiz", detail: "Senior", leading: face("MR"), round: true } as const;
 const EMPTY_FIELD = { eyebrow: "Barbero", value: "", placeholder: "Elige un barbero", icon: "users", round: true } as const;
 const BARBER_LIST = { title: "¿Con quién?", options: BARBERS, value: "mateo", onPick: noop } as const;
-const SUMMARY = { label: "2 servicios · 75 min", value: "US$ 40" };
+const SUMMARY = { label: "2 servicios · 75 min", value: "$ 68.000" };
 const DONE = { label: "Listo", onClick: noop };
 
 function Stack({ children }: { children: React.ReactNode }) {
@@ -66,7 +66,7 @@ export function PickerScene({ search = false }: { search?: boolean }) {
         />
       )}
       <PickerField
-        field={{ eyebrow: "Servicios", value: SERVICES.filter((item) => services.includes(item.id)).map((item) => item.label).join(" + "), placeholder: "Elige qué se va a hacer", detail: total > 0 ? `US$ ${total}` : undefined, icon: "scissors" }}
+        field={{ eyebrow: "Servicios", value: SERVICES.filter((item) => services.includes(item.id)).map((item) => item.label).join(" + "), placeholder: "Elige qué se va a hacer", detail: total > 0 ? `$ ${total}.000` : undefined, icon: "scissors" }}
         {...fieldOf("services")}
         list={{
           multiple: true,
@@ -74,7 +74,7 @@ export function PickerScene({ search = false }: { search?: boolean }) {
           options: SERVICES,
           value: services,
           onPick: (id) => setServices((current) => (current.includes(id) ? current.filter((item) => item !== id) : [...current, id])),
-          summary: { label: services.length === 1 ? "1 servicio" : `${services.length} servicios`, value: `US$ ${total}` },
+          summary: { label: services.length === 1 ? "1 servicio" : `${services.length} servicios`, value: `$ ${total}.000` },
           done: { label: "Listo", disabled: services.length === 0, onClick: () => setOpen(barber ? null : "barber") },
         }}
       />
@@ -124,7 +124,7 @@ export const pickerFieldVisual: DocVisual = {
     {
       title: "Se elige en su sitio",
       bad: { note: "Todas las opciones a la vista en cada pregunta: el panel se hace eterno.", render: () => <Miniature width={420} height={664} scale={0.5}><Face title="Crear cita"><PanelQuestion title="¿Con quién?"><RadioCardGroup options={BARBERS.map((item) => ({ value: item.id, label: item.label, description: item.detail }))} value="mateo" onChange={noop} /></PanelQuestion><PanelQuestion title="¿Qué se va a hacer?"><RadioCardGroup options={SERVICES.map((item) => ({ value: item.id, label: item.label, description: item.detail }))} value="cut" onChange={noop} /></PanelQuestion></Face></Miniature> },
-      good: { note: "Un campo por dato; la lista sale solo en el que se toca.", render: () => <Miniature width={420} height={234} scale={0.6}><Face title="Crear cita"><div className="flex flex-col gap-2"><PanelField {...BARBER_FIELD} onOpen={noop} /><PanelField eyebrow="Servicios" value="Corte + Barba" detail="75 min · US$ 40" icon="scissors" onOpen={noop} /></div></Face></Miniature> },
+      good: { note: "Un campo por dato; la lista sale solo en el que se toca.", render: () => <Miniature width={420} height={234} scale={0.6}><Face title="Crear cita"><div className="flex flex-col gap-2"><PanelField {...BARBER_FIELD} onOpen={noop} /><PanelField eyebrow="Servicios" value="Corte + Barba" detail="75 min · $ 68.000" icon="scissors" onOpen={noop} /></div></Face></Miniature> },
     },
     {
       title: "Cada opción ayuda a decidir",
@@ -139,7 +139,7 @@ export const pickerFieldVisual: DocVisual = {
   checks: [
     { id: "one", title: "Una lista abierta a la vez", detail: "Guarda cuál, no un booleano por campo.", code: "open={abierto === \"barbero\"}" },
     { id: "search", title: "Buscador con más de ocho", detail: "Con menos, estorba.", code: "search={{ placeholder, empty }}" },
-    { id: "detail", title: "Un detalle por opción", detail: "Precio, nivel o celular: lo que decide.", code: 'detail: "45 min · US$ 25"' },
+    { id: "detail", title: "Un detalle por opción", detail: "Precio, nivel o celular: lo que decide.", code: 'detail: "45 min · $ 45.000"' },
     { id: "next", title: "Al elegir, sigue", detail: "Abre el siguiente dato que falta.", code: "onPick={(id) => { elegir(id); abrir(siguiente); }}" },
   ],
   history: [{ date: "18 dic 2026", title: "Nacen PickerField y PickerList", body: "Crear cita, las dos ventas, ausencias y el panel de la cita elegían cada una con su propia lista." }],

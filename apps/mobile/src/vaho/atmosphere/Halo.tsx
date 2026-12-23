@@ -4,6 +4,8 @@ import { useVahoTheme } from "~/vaho/theme";
 
 import { Backdrop } from "./Backdrop";
 import { Glow } from "./Glow";
+import { HALO_STRENGTH } from "./haloStrength";
+import { HeaderGlow } from "./HeaderGlow";
 import { usePlainBackdrop } from "./usePlainBackdrop";
 
 /**
@@ -12,7 +14,7 @@ import { usePlainBackdrop } from "./usePlainBackdrop";
  * «Aumentar contraste» o «Reducir transparencia».
  */
 export interface HaloProps {
-  /** `header` nace del borde de arriba; `free` se coloca con `x`, `y` y `size`. */
+  /** `header` sigue la cabecera, que toma su primer tono con `useHeaderGlowColor`; `free` se coloca con `x`, `y` y `size`. */
   placement?: "header" | "free";
   /** Centro del resplandor, en puntos o porcentaje del padre. */
   x?: DimensionValue;
@@ -23,25 +25,28 @@ export interface HaloProps {
   strength?: number;
 }
 
-/** Detrás de la cabecera va más suave: encima hay texto pequeño (`haloContrast.test.ts`). */
-export const HALO_STRENGTH = { header: { light: 0.06, dark: 0.1 }, free: { light: 0.16, dark: 0.2 } } as const;
 /** La luz se acaba al 70 % del radio, como en la web. */
 const EDGE = 0.7;
-const HEADER = { x: "50%", y: 0, size: { width: "180%", height: 640 } } as const;
 
 export function Halo({ placement = "free", x = "50%", y = "22%", size = { width: "200%", height: 640 }, strength }: HaloProps) {
   const { theme } = useVahoTheme();
   if (usePlainBackdrop()) return null;
   const alpha = strength ?? HALO_STRENGTH[placement][theme.mode];
-  const spot = placement === "header" ? HEADER : { x, y, size };
   const color = theme.colors.primary;
+  if (placement === "header") {
+    return (
+      <Backdrop testID="halo" overflow>
+        <HeaderGlow color={color} strength={alpha} />
+      </Backdrop>
+    );
+  }
   return (
     <Backdrop testID="halo">
       <Glow
-        x={spot.x}
-        y={spot.y}
-        width={spot.size.width}
-        height={spot.size.height}
+        x={x}
+        y={y}
+        width={size.width}
+        height={size.height}
         stops={[
           { offset: 0, color, opacity: alpha },
           { offset: EDGE, color, opacity: 0 },

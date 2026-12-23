@@ -230,3 +230,37 @@ test("«atrás» en un cajón que vive en la dirección lo cierra; el siguiente 
   await page.goBack();
   await expect(page).toHaveURL(/\/servicios$/);
 });
+
+for (const path of ["/servicios", "/gastos"]) {
+  test(`el «⋮» de ${path} se toca en 44 px sin crecer ni robarle el toque a la fila`, async ({ page }) => {
+    await page.goto(path);
+    const trigger = page.getByRole("button", { name: /^Acciones de / }).first();
+    await trigger.evaluate((element) => element.scrollIntoView({ block: "center" }));
+    const box = (await trigger.boundingBox())!;
+    expect([box.width, box.height]).toEqual([28, 28]);
+    const center = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    const menu = page.locator('[data-compact-sheet="menu"]');
+    // A 21 px del centro sigue siendo suyo, a cada lado; a 24 ya es de la fila.
+    for (const [x, y] of [[-21, 0], [21, 0], [0, -21], [0, 21]]) {
+      await page.touchscreen.tap(center.x + x, center.y + y);
+      await expect(menu).toBeVisible();
+      await menu.getByRole("button", { name: "Cancelar" }).tap();
+      await expect(menu).toBeHidden();
+    }
+    const isOwn = (dx: number, dy: number) => trigger.evaluate((element, [x, y]) => element.contains(document.elementFromPoint(x, y)), [center.x + dx, center.y + dy]);
+    expect(await Promise.all([isOwn(-24, 0), isOwn(24, 0), isOwn(0, -24), isOwn(0, 24)])).toEqual([false, false, false, false]);
+  });
+}
+
+test("en los ajustes, el interruptor va a la derecha de su nombre", async ({ page }) => {
+  await page.goto("/docs#/components/settings");
+  const toggles = page.locator("main").getByRole("switch");
+  await expect(toggles.first()).toBeVisible();
+  const misplaced = await toggles.evaluateAll((elements) => elements.flatMap((element) => {
+    const label = document.querySelector<HTMLElement>(`label[for="${element.id}"]`);
+    if (!label) return [];
+    const [name, control] = [label.getBoundingClientRect(), element.getBoundingClientRect()];
+    return control.left >= name.right && Math.abs(control.top - name.top) < 24 ? [] : [label.innerText];
+  }));
+  expect(misplaced).toEqual([]);
+});

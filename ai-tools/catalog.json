@@ -1,5 +1,5 @@
 {
-  "sourceHash": "4435fb2f2807369f",
+  "sourceHash": "db33ae4323e83c05",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -29834,6 +29834,17 @@
         },
         {
           "kind": "change",
+          "title": "El interruptor, a la derecha en el teléfono",
+          "body": "Al apilarse la fila, el interruptor se queda junto a su nombre. Los demás controles bajan.",
+          "pieces": [
+            {
+              "id": "settings",
+              "name": "Settings"
+            }
+          ]
+        },
+        {
+          "kind": "change",
           "title": "Se ve que se elige",
           "body": "La marca vacía se ve siempre con el dedo o bajo 1024 px. Antes solo salía al pasar el puntero.",
           "pieces": [
@@ -29910,6 +29921,17 @@
             {
               "id": "status-badge",
               "name": "StatusBadge"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Se toca en 44 px",
+          "body": "Con el dedo, el «⋮» responde en 44 px. El dibujo sigue en 28 y la fila conserva su toque.",
+          "pieces": [
+            {
+              "id": "row-actions-menu",
+              "name": "RowActionsMenu"
             }
           ]
         },

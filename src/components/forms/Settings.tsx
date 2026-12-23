@@ -75,9 +75,10 @@ export function SettingsRow({ label, hint, icon: Icon, htmlFor, labelId, layout,
   const mode = layout ?? inherited;
 
   if (mode === "columns") {
+    // Al apilarse en el teléfono baja el control, menos el interruptor: ese se queda a la derecha de su nombre.
     const name = "text-sm font-medium text-text-primary";
     return (
-      <div className="grid min-w-0 gap-x-8 gap-y-2 py-3 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] md:items-start" data-testid={testId}>
+      <div className="grid min-w-0 gap-x-8 gap-y-2 py-3 max-md:has-[>:last-child>[role=switch]]:grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] md:items-start" data-testid={testId}>
         <div className="flex min-w-0 gap-2.5 md:pt-1.5">
           {Icon && <Icon className="mt-0.5 size-4 shrink-0 text-text-muted" aria-hidden="true" />}
           <div className="min-w-0">

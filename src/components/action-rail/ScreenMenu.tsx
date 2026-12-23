@@ -31,8 +31,9 @@ export function ScreenMenu({ actions }: ScreenMenuProps) {
     // La hoja suelta el foco al cerrarse; lo que abra la acción lo toma después.
     window.setTimeout(() => action.onSelect?.(), 0);
   };
-  // Con un solo bloque el título no dice nada que no diga la hoja.
-  const titleOf = (group: RailActionGroup<RailActionSpec>) => (group.id === "danger" || groups.length === 1 ? undefined : t(TITLE_KEYS[group.id]));
+  // Lo peligroso va aparte, sin título. Con un solo bloque más, su título repetiría el de la hoja; con varios, la hoja cede «Acciones».
+  const hasTitles = groups.filter((group) => group.id !== "danger").length > 1;
+  const titleOf = (group: RailActionGroup<RailActionSpec>) => (group.id === "danger" || !hasTitles ? undefined : t(TITLE_KEYS[group.id]));
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -48,7 +49,7 @@ export function ScreenMenu({ actions }: ScreenMenuProps) {
       </SheetTrigger>
       <SheetContent side="bottom" className="max-h-[85dvh] gap-0">
         <SheetHeader>
-          <SheetTitle>{t("shell.actions.title")}</SheetTitle>
+          <SheetTitle>{t(hasTitles ? "shell.actions.screen" : "shell.actions.title")}</SheetTitle>
           <SheetDescription className="sr-only">{t("shell.actions.hint")}</SheetDescription>
         </SheetHeader>
         <div className="flex min-h-0 flex-col gap-4 overflow-y-auto px-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">

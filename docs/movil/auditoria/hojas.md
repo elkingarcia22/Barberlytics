@@ -189,6 +189,9 @@ Revisadas en el código de `apps/mobile/src/app`; no se abrieron en un teléfono
 | Hoja de acciones · `ActionSheetPanel` (y el menú de la web chica) | Se usa igual | El texto empezaba a 24 del borde y «Cancelar» a 12 | Todo empieza a 16 | hecho |
 | Menú «⋮» de una fila en la web chica · `DataListBlock` y `RowActionsMenu` | Se transforma: hoja de acciones | Con las listas nuevas, tocar el «⋮» ponía la lista a marcar y la hoja no llegaba a abrirse | La hoja se abre y la lista sigue igual; la acción cae sobre esa fila. Margen de 16 | hecho, con prueba |
 | Cierres con `asChild` · «⋮», filtros de las listas, `FilterPanel` y `ModalShell` | Se usa igual | La zona de toque del cierre cubría la hoja: tocar una opción o un filtro la cerraba | La zona se queda en su botón (`compact-sheets.css`) | hecho, con toques de verdad en el navegador |
+| Hoja del «⋯» · `ScreenMenu` | Se usa igual | Con un bloque y lo peligroso, «Acciones» salía dos veces | Un bloque va sin título; con varios, la hoja se llama «En esta pantalla» | hecho, con prueba |
+| Filas de ajustes · `SettingsRow` y `SettingsSwitch` | Se adapta | El interruptor bajaba debajo de su nombre | Se queda a la derecha; los demás controles bajan | hecho, con prueba en el navegador |
+| Botón «⋮» · `RowActionsMenu` | Se usa igual | Se tocaba en 28 px: dentro de un disparador el botón pierde su `data-slot` y la regla de 44 no lo encuentra | Lleva `tap-target`: 44 de toque, 28 de dibujo | hecho, con toques de verdad. Falta mirar los demás botones que abren algo |
 | Panel de una tarea · `panel/[id]` | Se transforma: modal con su propia pila | Nada | Nada: los pasos van dentro, con «Atrás» | no hacía falta |
 | Plantillas · `plantillas/[id]` | Se transforma: modal con su propia pila | Nada | Nada | no hacía falta |
 | Visor de fotos · `visor/[id]` | Se usa igual | Nada | Nada | no hacía falta |

@@ -158,6 +158,7 @@ export const en: MessageCatalog = {
   "shell.search": "Search or ask",
   "shell.actions.more": "More actions",
   "shell.actions.title": "Actions",
+  "shell.actions.screen": "On this screen",
   "shell.actions.hint": "What you can do on this screen.",
   "shell.actions.view": "View",
   "shell.actions.do": "Actions",

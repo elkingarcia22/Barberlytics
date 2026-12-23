@@ -140,6 +140,7 @@ export const settingsVisual: DocVisual = {
     { id: "phone", title: "En celular se apila", detail: "A 375 px el control baja debajo de su nombre y ocupa el ancho.", code: 'variant="plain"' },
   ],
   history: [
+    { date: "23 dic 2026", title: "El interruptor, a la derecha en el teléfono", body: "Al apilarse la fila, el interruptor se queda junto a su nombre. Los demás controles bajan." },
     { date: "18 dic 2026", title: "Ficha completa", body: "Tipos, anatomía, distribuciones, casos, estados, escena, haz y evita y lista propia." },
     { date: "18 dic 2026", title: "Una sola fila de ajustes", body: "Reúne las filas que Configuración, Fidelización y el calendario tenían por separado." },
   ],

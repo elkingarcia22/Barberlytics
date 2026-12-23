@@ -4,6 +4,7 @@
 
 - **Rompe** · El humo se dispersa, sin recuadro — `fade="edges"` es el valor por defecto: el humo se deshace en jirones antes del borde y se mezcla con lo que haya detrás. Qué hacer: Si lo usas de fondo a pantalla completa, añade `fade="none"`. En lo demás, quita el borde, el fondo y el `overflow-hidden` del contenedor. [Vapor]
 - Texto con más contraste — positive, negative y warning usan el color de texto de su estado, legible en claro y en oscuro. [Text]
+- El interruptor, a la derecha en el teléfono — Al apilarse la fila, el interruptor se queda junto a su nombre. Los demás controles bajan. [Settings]
 - Se ve que se elige — La marca vacía se ve siempre con el dedo o bajo 1024 px. Antes solo salía al pasar el puntero. [SelectableCard]
 - Se ve que se elige — La casilla sin marcar se ve siempre con el dedo o bajo 1024 px. Antes solo salía al pasar el puntero. [CheckboxCardGroup]
 - En pantalla chica, «Paso 2 de 4» y una barra — Los círculos en fila se cortaban. En vertical sigue igual. [Stepper]
@@ -11,6 +12,7 @@
 - El «atrás» del teléfono la cierra — En la web, cierra la ventana de encima, una por vez, y pregunta si hay algo escrito. El historial no cambia. [DrawerShell, ModalShell]
 - `size="full"` ocupa la pantalla del teléfono — Salía corrida media pantalla y casi en blanco. También arregla `RecordModal` y el mapa ampliado. [ModalShell]
 - El globo se abre con un toque — Con hint, tocar la insignia lo enseña. Dentro de una fila manda la fila. [StatusBadge]
+- Se toca en 44 px — Con el dedo, el «⋮» responde en 44 px. El dibujo sigue en 28 y la fila conserva su toque. [RowActionsMenu]
 - A un solo lado en el teléfono — align="alternate" pasa a la izquierda bajo 1024 px: las fechas se salían de la pantalla. [Timeline]
 - «Toca para elegir» en el teléfono — Bajo 1024 px no se arrastra: idleText no sale y manda tapText. [UploadZone]
 - La extensión siempre se ve — Un nombre largo se corta por el medio: el final distingue un archivo de otro. Bajo el nombre va la extensión, no la familia. [FilePreview]

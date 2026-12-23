@@ -172,6 +172,7 @@ export const es = {
   "shell.search": "Buscar o preguntar",
   "shell.actions.more": "Más acciones",
   "shell.actions.title": "Acciones",
+  "shell.actions.screen": "En esta pantalla",
   "shell.actions.hint": "Lo que se puede hacer en esta pantalla.",
   "shell.actions.view": "Ver",
   "shell.actions.do": "Acciones",

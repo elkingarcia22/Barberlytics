@@ -1369,6 +1369,7 @@ export const rowActionsMenuVisual: DocVisual = {
     },
   ],
   history: [
+    { date: "23 dic 2026", title: "Se toca en 44 px", body: "Con el dedo, el «⋮» responde en 44 px. El dibujo sigue en 28 y la fila conserva su toque." },
     {
       date: "21 dic 2026",
       title: "Hoja de abajo en pantalla chica",

@@ -77,6 +77,17 @@ describe("el «⋯» de la pantalla", () => {
     expect(sheet.getByText("Sin conexión")).toBeInTheDocument()
   })
 
+  test("el título de la hoja no se repite en sus bloques", async () => {
+    const user = userEvent.setup()
+    const { unmount } = show()
+    await user.click(screen.getByTestId("screen-menu"))
+    expect((await screen.findAllByRole("heading")).map((heading) => heading.textContent)).toEqual(["En esta pantalla", "Ver", "Acciones", "Ajustes"])
+    unmount()
+    show({ actions: ACTIONS.filter(({ id }) => ["import", "wipe"].includes(id)) })
+    await user.click(screen.getByTestId("screen-menu"))
+    expect((await screen.findAllByRole("heading")).map((heading) => heading.textContent)).toEqual(["Acciones"])
+  })
+
   test("tocar una acción la hace y cierra la hoja", async () => {
     const user = userEvent.setup()
     show()

@@ -23,9 +23,9 @@ export function PlatformViewProvider({ children }: { children: React.ReactNode }
   return <PlatformViewContext.Provider value={value}>{children}</PlatformViewContext.Provider>;
 }
 
-const VIEW_OPTIONS = [
+const optionsFor = (browserOnly: boolean) => [
   { value: "web", label: "Web" },
-  { value: "movil", label: "Móvil" },
+  { value: "movil", label: browserOnly ? "Responsive" : "Móvil" },
 ];
 
 const VIEW_HINT: Readonly<Record<PlatformView, string>> = {
@@ -33,23 +33,25 @@ const VIEW_HINT: Readonly<Record<PlatformView, string>> = {
   movil: "En la app de iOS y Android, y en la web por debajo de 1024 px.",
 };
 
-/** La barra debajo del encabezado de la ficha: dónde se está mirando la pieza. */
-export function PlatformViewBar() {
+const RESPONSIVE_HINT = "En el navegador, por debajo de 1024 px. En la app no existe.";
+
+/** La barra debajo del encabezado de la ficha: dónde se está mirando la pieza. Con `browserOnly`, la otra vista es «Responsive». */
+export function PlatformViewBar({ browserOnly = false }: { browserOnly?: boolean }) {
   const { view, setView } = usePlatformView();
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:flex-nowrap">
-      <div className="w-44 shrink-0">
+      <div className={cn("shrink-0", browserOnly ? "w-52" : "w-44")}>
         <SegmentedControl
           size="sm"
           variant="solid"
           fullWidth
           ariaLabel="Ver la ficha en"
-          options={VIEW_OPTIONS}
+          options={optionsFor(browserOnly)}
           value={view}
           onChange={(next) => setView(next === "movil" ? "movil" : "web")}
         />
       </div>
-      <p className="min-w-0 text-sm text-text-muted">{VIEW_HINT[view]}</p>
+      <p className="min-w-0 text-sm text-text-muted">{browserOnly && view === "movil" ? RESPONSIVE_HINT : VIEW_HINT[view]}</p>
     </div>
   );
 }

@@ -218,7 +218,7 @@ function CheckRow({ id, label, checked, disabled, hint }: { id: string; label: s
     <div className="flex items-start gap-2.5">
       <Checkbox id={id} defaultChecked={checked} disabled={disabled} className="mt-0.5" />
       <div className="flex flex-col">
-        <Label htmlFor={id} className={cn(disabled && "opacity-50")}>{label}</Label>
+        <Label htmlFor={id} className={cn("leading-5", disabled && "opacity-50")}>{label}</Label>
         {hint && <span className="text-xs text-text-muted">{hint}</span>}
       </div>
     </div>

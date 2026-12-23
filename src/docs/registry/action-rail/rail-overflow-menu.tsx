@@ -47,7 +47,7 @@ function OverflowDemo({ orientation = "horizontal", withDanger = true, withBlock
       label: "Archivar",
       icon: <Archive className="size-4" strokeWidth={2} />,
       onClick: run("Archivar"),
-      blockedReason: withBlocked ? "La encuesta sigue activa" : null,
+      blockedReason: withBlocked ? "Tiene citas reservadas" : null,
     },
     ...(withDanger
       ? [{ id: "delete", label: "Eliminar", icon: <Trash2 className="size-4" strokeWidth={2} />, onClick: run("Eliminar"), tone: "danger" as const }]
@@ -111,7 +111,7 @@ export const railOverflowMenuEntry = defineEntry({
   },`
         : `  { id: "share", label: "Compartir", icon: <Share2 />, onClick: share },`;
       const archive = withBlocked
-        ? `  { id: "archive", label: "Archivar", icon: <Archive />, onClick: archive, blockedReason: "La encuesta sigue activa" },`
+        ? `  { id: "archive", label: "Archivar", icon: <Archive />, onClick: archive, blockedReason: "Tiene citas reservadas" },`
         : `  { id: "archive", label: "Archivar", icon: <Archive />, onClick: archive },`;
       const danger = withDanger ? `\n  { id: "delete", label: "Eliminar", icon: <Trash2 />, onClick: remove, tone: "danger" },` : "";
       return `const items: RailOverflowItem[] = [
@@ -132,7 +132,7 @@ ${archive}${danger}
   items={[
     { id: "duplicate", label: "Duplicar", icon: <Copy />, onClick: duplicate },
     { id: "share", label: "Compartir", icon: <Share2 />, onClick: share },
-    { id: "archive", label: "Archivar", icon: <Archive />, onClick: archive, blockedReason: "La encuesta sigue activa" },
+    { id: "archive", label: "Archivar", icon: <Archive />, onClick: archive, blockedReason: "Tiene citas reservadas" },
     { id: "delete", label: "Eliminar", icon: <Trash2 />, onClick: remove, tone: "danger" },
   ]}
 />`,

@@ -22,48 +22,50 @@ const NOW = new Date(2026, 11, 16, 10, 20).getTime();
 
 const BARBERS: ChatQuestion = {
   title: "¿Con quién quieres la cita?",
-  hint: "Los tres trabajan el sábado.",
-  options: ["Mateo Vargas", "Emilio Rojas", "Andrés Gómez"],
-  details: {
-    "Mateo Vargas": { description: "Libre a las 3:00 p. m.", image: null },
-    "Emilio Rojas": { description: "Libre a las 4:30 p. m.", image: null },
-    "Andrés Gómez": { description: "Libre a las 5:15 p. m.", image: null },
-  },
+  hint: "Los tres atienden el sábado.",
+  options: ["Mateo", "Daniela", "Camilo"],
+  details: { Mateo: { description: "Fade y diseños" }, Daniela: { description: "Barba y afeitado" }, Camilo: { description: "Corte clásico" } },
   otherPlaceholder: "Escribe otro nombre",
 };
 
 const MOVE: ChatAction = {
   id: "mover",
   kind: "moveAppointment",
-  title: "Mover la cita de Carlos Pérez",
+  title: "Mover la cita",
   rows: [
-    { label: "Hora", before: "4:00 p. m.", after: "5:00 p. m." },
-    { label: "Barbero", after: "Mateo Vargas" },
+    { label: "Cliente", after: "Andrés Gómez" },
+    { label: "Servicio", after: "Fade" },
+    { label: "Cuándo", before: "vie, 19 de dic, 10:15 a. m.", after: "vie, 19 de dic, 4:30 p. m." },
+    { label: "Barbero", before: "Mateo", after: "Camilo" },
   ],
-  warnings: ["Choca con la cita de Julián Torres, a las 5:30 p. m."],
+  warnings: ["Choca con: 4:30 p. m. · Julián Torres. Al aplicar, la agenda no dejará pisar esa cita."],
   payload: {},
   status: "proposed",
 };
 
-const QUESTION: ChatMessage = { id: "1", role: "user", text: "¿Quién no vino esta semana?", createdAt: NOW, status: "done" };
+const QUESTION: ChatMessage = { id: "1", role: "user", text: "¿Cómo va la semana en Chapinero?", createdAt: NOW, status: "done" };
 const ANSWER: ChatMessage = {
   id: "2",
   role: "agent",
-  text: "**4 clientes no vinieron.** 3 de las 4 citas no estaban confirmadas.",
+  text: "Vas en **82 % de ocupación**, seis puntos más que la semana pasada. Mateo está casi lleno; Camilo tiene **6 huecos** el viernes por la tarde.",
   createdAt: NOW,
   status: "done",
   card: {
-    kind: "metrics",
-    title: "Esta semana",
-    items: [
-      { label: "No vinieron", value: "4", delta: "+1 frente a la pasada", tone: "negative" },
-      { label: "Sin confirmar", value: "3 de 4" },
+    kind: "bars",
+    title: "Ocupación por barbero",
+    rows: [
+      { label: "Mateo", value: 94, display: "94 %" },
+      { label: "Daniela", value: 85, display: "85 %" },
+      { label: "Camilo", value: 66, display: "66 %" },
     ],
   },
-  sources: [{ label: "Agenda · esta semana", detail: "Calendario › Citas" }],
-  followups: ["Ver quiénes fueron", "Recordar un día antes"],
+  sources: [
+    { label: "Agenda · semana 51", detail: "Calendario › Chapinero" },
+    { label: "Equipo", detail: "Mateo, Daniela y Camilo" },
+  ],
+  followups: ["Llenar los huecos de Camilo", "¿Quién no ha vuelto este mes?", "Comparar con la semana pasada"],
 };
-const TODAY: Conversation = { id: "hoy", title: "¿Quién no vino esta semana?", createdAt: NOW, updatedAt: NOW, messages: [QUESTION, ANSWER], unread: false };
+const TODAY: Conversation = { id: "hoy", title: "La semana en Chapinero", createdAt: NOW, updatedAt: NOW, messages: [QUESTION, ANSWER], unread: false };
 
 /** Un teléfono de mentira: escucha y no oye nada. */
 const LISTENING: VoiceEngine = {
@@ -81,7 +83,7 @@ function SampleChat({ conversation, children }: { conversation?: Conversation; c
     return created;
   });
   return (
-    <ChatProvider store={store} backend={BACKEND} userName="Camilo" ideas={[]} voice={LISTENING} onNavigate={nothing}>
+    <ChatProvider store={store} backend={BACKEND} userName="Mateo" ideas={[]} voice={LISTENING} onNavigate={nothing}>
       {children}
     </ChatProvider>
   );
@@ -132,11 +134,11 @@ export const AI_PARTS = defineScenes({
         lead: "El panel, con el fondo y el borde teñidos del color de la IA.",
         parts: [
           { mark: "La chispa: el orbe de Clipper pensando.", at: "css:[data-testid=clipper-orb]" },
-          { mark: "El titular (title): cambia con un fundido a cada paso y el lector lo dice.", at: "Buscando a quién no volvió" },
-          { mark: "detail y el porcentaje, sobre la barra de progress.", at: ["Paso 2 de 4", "40 %", "css:[role=progressbar]"] },
-          { mark: "caption: qué está pasando, en una línea.", at: "Clipper revisa las últimas visitas." },
+          { mark: "El titular (title): cambia con un fundido a cada paso y el lector lo dice.", at: "Buscando quién se pasó" },
+          { mark: "detail y el porcentaje, sobre la barra de progress.", at: ["Retrasos", "70 %", "css:[role=progressbar]"] },
+          { mark: "caption: qué está pasando, en una línea.", at: "Clipper revisa 248 clientes." },
         ],
-        render: () => <AiAnalyzingState title="Buscando a quién no volvió" progress={40} detail="Paso 2 de 4" caption="Clipper revisa las últimas visitas." />,
+        render: () => <AiAnalyzingState title="Buscando quién se pasó" progress={70} detail="Retrasos" caption="Clipper revisa 248 clientes." />,
       },
     },
   },
@@ -237,19 +239,19 @@ export const AI_PARTS = defineScenes({
         parts: [
           { mark: "El tipo, con su icono y su rótulo.", at: ["css:[aria-label^='Riesgo'] svg ^1", "Riesgo"] },
           { mark: "La confianza (confidence): baja, media o alta.", at: "Confianza alta ^1" },
-          { mark: "El titular (title) y su explicación (description).", at: ["29 clientes no vuelven hace 45 días", "Venían cada tres semanas y ya se saltaron dos visitas."] },
-          { mark: "En qué se basa (evidence) y qué cambia (impact), uno debajo del otro.", at: ["En qué se basa", "$ 1.015.000 al mes que dejan de entrar"] },
+          { mark: "El titular (title) y su explicación (description).", at: ["18 clientes frecuentes se pasaron de su fecha", "Suelen volver cada 3 a 4 semanas y ya llevan más de 35 días sin cita."] },
+          { mark: "En qué se basa (evidence) y qué cambia (impact), uno debajo del otro.", at: ["En qué se basa", "Unos $1.260.000 al mes"] },
           { mark: "La acción (actionLabel y onAction): la fila de abajo, lo único que se toca.", at: "css:[role=button]" },
         ],
         render: () => (
           <AIInsightCard
             type="risk"
             confidence="high"
-            title="29 clientes no vuelven hace 45 días"
-            description="Venían cada tres semanas y ya se saltaron dos visitas."
-            evidence="Citas de septiembre a diciembre"
-            impact="$ 1.015.000 al mes que dejan de entrar"
-            actionLabel="Preparar un mensaje"
+            title="18 clientes frecuentes se pasaron de su fecha"
+            description="Suelen volver cada 3 a 4 semanas y ya llevan más de 35 días sin cita."
+            evidence="Ritmo de las últimas 6 visitas"
+            impact="Unos $1.260.000 al mes"
+            actionLabel="Preparar mensajes"
             onAction={nothing}
           />
         ),
@@ -261,20 +263,19 @@ export const AI_PARTS = defineScenes({
       pieza: {
         lead: "Una tarjeta teñida del color de la IA, con cuatro zonas.",
         parts: [
-          { mark: "La cabecera: el orbe de Clipper, title y description.", at: ["css:[data-testid=clipper-orb]", "Hallazgos", "412 citas de diciembre"] },
+          { mark: "La cabecera: el orbe de Clipper, title y description.", at: ["css:[data-testid=clipper-orb]", "Lo que ve Clipper", "Sede Chapinero"] },
           { mark: "actions, a la derecha. Si no caben, bajan a la línea siguiente.", at: "css:[role=button]" },
           { mark: "El cuerpo: las tarjetas en columna (o la espera, el vacío o el error).", at: "css:[aria-label^='Riesgo'] ^2" },
-          { mark: "footer, bajo una línea.", at: "Clipper puede equivocarse. Revisa antes de actuar." },
+          { mark: "footer, bajo una línea.", at: "Ver todo ^1" },
         ],
         render: () => (
           <AIPanel
-            title="Hallazgos"
-            description="412 citas de diciembre"
-            actions={<Button size="sm" variant="outline">Actualizar</Button>}
-            footer={<Text size="xs" tone="muted">Clipper puede equivocarse. Revisa antes de actuar.</Text>}
+            title="Lo que ve Clipper"
+            description="Sede Chapinero"
+            actions={<AIButton size="xs" variant="subtle">Actualizar</AIButton>}
+            footer={<Button size="sm" variant="ghost">Ver todo</Button>}
           >
-            <AIInsightCard type="risk" confidence="high" title="29 clientes no vuelven hace 45 días" />
-            <AIInsightCard type="opportunity" title="El martes en la tarde sobra una silla" />
+            <AIInsightCard type="risk" title="18 clientes frecuentes se pasaron de su fecha" />
           </AIPanel>
         ),
       },
@@ -289,7 +290,7 @@ export const AI_PARTS = defineScenes({
           { mark: "El texto: crece hasta 6 líneas. Intro baja de línea, no envía.", at: "css:textarea ^1" },
           { mark: "Un solo botón que cambia: hablar con la caja vacía, enviar con texto y detener mientras Clipper contesta.", at: "Hablar con Clipper" },
         ],
-        render: () => <ChatComposer value="" onChangeText={nothing} onSend={nothing} onVoice={nothing} suggestions={["Huecos del sábado", "Quién no vino", "Citas sin confirmar"]} />,
+        render: () => <ChatComposer value="" onChangeText={nothing} onSend={nothing} onVoice={nothing} placeholder="Pregúntale a Clipper" suggestions={["Huecos libres el sábado", "¿Quién no ha vuelto?"]} />,
       },
     },
   },
@@ -299,9 +300,9 @@ export const AI_PARTS = defineScenes({
         lead: "Una respuesta completa de Clipper.",
         parts: [
           { mark: "El orbe y el nombre: quién habla.", at: "Clipper ^1" },
-          { mark: "El texto, con negritas y listas.", at: "4 clientes no vinieron. 3 de las 4 citas no estaban confirmadas." },
-          { mark: "La tarjeta de datos (card): cifras o barras.", at: "Esta semana ^1" },
-          { mark: "Las fuentes, siempre a la vista con su detalle.", at: ["Fuentes", "Agenda · esta semana — Calendario › Citas"] },
+          { mark: "El texto, con negritas y listas.", at: "Vas en 82 % de ocupación, seis puntos más que la semana pasada. Mateo está casi lleno; Camilo tiene 6 huecos el viernes por la tarde." },
+          { mark: "La tarjeta de datos (card): cifras o barras.", at: "css:[aria-label='Ocupación por barbero']" },
+          { mark: "Las fuentes, siempre a la vista con su detalle.", at: ["Fuentes", "Agenda · semana 51 — Calendario › Chapinero", "Equipo — Mateo, Daniela y Camilo"] },
           { mark: "Las acciones: copiar, oír, calificar y pedir otra respuesta (solo en la última). Las sugerencias van sobre la caja de escribir.", at: ["Copiar", "Responder de nuevo"] },
         ],
         render: () => (
@@ -316,8 +317,8 @@ export const AI_PARTS = defineScenes({
     anatomia: {
       pieza: {
         parts: [
-          { mark: "La pregunta (title) y su ayuda (hint).", at: ["¿Con quién quieres la cita?", "Los tres trabajan el sábado."] },
-          { mark: "Cada opción es una fila de 56 con su descripción. Al tocarla responde y la tarjeta se pliega.", at: "Mateo Vargas, Libre a las 3:00 p. m. ^1" },
+          { mark: "La pregunta (title) y su ayuda (hint).", at: ["¿Con quién quieres la cita?", "Los tres atienden el sábado."] },
+          { mark: "Cada opción es una fila de 56 con su descripción. Al tocarla responde y la tarjeta se pliega.", at: "Mateo, Fade y diseños ^1" },
           { mark: "«Otro»: escribir una respuesta que no está.", at: "Otro ^1" },
         ],
         render: () => <ChatQuestionCard question={BARBERS} active onAnswer={nothing} />,
@@ -328,9 +329,9 @@ export const AI_PARTS = defineScenes({
     anatomia: {
       pieza: {
         parts: [
-          { mark: "El título y el estado: Propuesta, Aplicado, Deshecho…", at: ["Mover la cita de Carlos Pérez", "Propuesta ^1"] },
-          { mark: "Las filas: lo de antes tachado y lo nuevo al lado.", at: "css:[aria-label^='Hora:'] ^1" },
-          { mark: "Los avisos (warnings).", at: "Choca con la cita de Julián Torres, a las 5:30 p. m. ^1" },
+          { mark: "El título y el estado: Propuesta, Aplicado, Deshecho…", at: ["Mover la cita", "Propuesta ^1"] },
+          { mark: "Las filas: lo de antes tachado y lo nuevo al lado.", at: "css:[aria-label^='Cuándo:'] ^1" },
+          { mark: "Los avisos (warnings).", at: "Choca con: 4:30 p. m. · Julián Torres. Al aplicar, la agenda no dejará pisar esa cita. ^1" },
           { mark: "Aplicar o Descartar; una vez aplicada, Deshacer.", at: ["css:[role=button]", "Descartar"] },
         ],
         render: () => <ChatActionCard action={MOVE} onApply={nothing} onDiscard={nothing} />,
@@ -344,8 +345,8 @@ export const AI_PARTS = defineScenes({
         lead: "Cabecera, hilo y caja en una pantalla. El historial es otra.",
         parts: [
           { mark: "La cabecera: el «⋯» abre «Nuevo chat» y las conversaciones anteriores, que son otra pantalla.", at: "Más acciones" },
-          { mark: "El hilo de la conversación activa.", at: ["¿Quién no vino esta semana?", "Esta semana ^1", "Responder de nuevo"] },
-          { mark: "Las sugerencias para seguir, justo sobre la caja.", at: ["Ver quiénes fueron", "Recordar un día antes"] },
+          { mark: "El hilo de la conversación activa.", at: ["¿Cómo va la semana en Chapinero?", "css:[aria-label='Ocupación por barbero']", "Responder de nuevo"] },
+          { mark: "Las sugerencias para seguir, justo sobre la caja.", at: ["Llenar los huecos de Camilo", "¿Quién no ha vuelto este mes?"] },
           { mark: "La caja de escribir, siempre abajo: sube con el teclado.", at: ["css:textarea ^1", "Hablar con Clipper"] },
         ],
         render: () => (

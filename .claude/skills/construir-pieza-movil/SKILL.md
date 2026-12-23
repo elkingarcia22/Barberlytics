@@ -23,6 +23,7 @@ La investigación ya está hecha, una por pieza. No sale en la ficha de la doc: 
    `.vaho-movil` de `src/docs/pages/dos/dos.css`: con ellas el comparador de la ficha la enseña como es en la app.
 7. **Que se vea en la ficha**: suma su demo a `apps/mobile/src/demos/`, sus escenas de Tipos, Casos, Estados, Tamaños, Anatomía y Ejemplos a
    `apps/mobile/src/demos/scenes/<familia>.tsx` (y su receta en `recipes.tsx` si la web tiene «Con datos reales»), ponle `demo: true` y corre `npm run docs:export`
-   en `apps/mobile`. Compila las piezas a `public/vaho-app` (se sube): es lo que enseña la pestaña «Móvil».
+   en `apps/mobile`. **Cada escena usa los datos de su muestra web** (nombres, cifras, opciones, valor elegido) y, si hay foto, la misma:
+   están en `src/demos/photos.ts`. Compila las piezas a `public/vaho-app` (se sube): es lo que enseña la pestaña «Móvil».
 8. **Cierra** con `npm run verify` en `apps/mobile`, `npm run movil:matriz`, `npm run check` y las pruebas de
    `src/docs/mobile`.

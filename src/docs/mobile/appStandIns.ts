@@ -1,31 +1,29 @@
-import { notInAppText, type MobileInfo } from "./mobilePlatform";
+import { isBrowserOnly, notInAppText, type MobileInfo } from "./mobilePlatform";
 
 /**
  * Qué se ve en el teléfono cuando la pieza no existe allí: la muestra real de la app que hace su papel. Sin esto,
- * el lado «App» del comparador enseñaría la pieza de la web con otra etiqueta (un «Pasa el cursor» donde no hay cursor).
+ * la ficha diría que no está y no qué usar en su lugar.
  */
 export interface AppStandIn {
-  /** El caso, para la vista «Móvil». */
+  /** El caso. */
   label: string;
   /** Qué pasa en el teléfono, en una frase. */
   text: string;
   /** La muestra de la app (`nativeScenes.json`). Sin ella, solo la frase. */
   piece?: string;
   scene?: string;
-  /** El ejemplo de la web con el que se compara. Sin él, la pieza entera. */
-  example?: string;
 }
 
 export const APP_STAND_INS: Readonly<Record<string, readonly AppStandIn[]>> = {
   tooltip: [
     { label: "La ayuda, escrita", text: "La ayuda va escrita debajo del campo: siempre a la vista.", piece: "field", scene: "tipos.help" },
-    { label: "El icono, con su nombre", text: "El nombre va debajo del icono, sin tocar nada.", piece: "rail-button", scene: "casos.tones", example: "icon-buttons" },
-    { label: "La acción, en un botón", text: "Sin teclado no hay atajo: el botón dice lo que hace.", piece: "button", scene: "tipos.default", example: "shortcut" },
+    { label: "El icono, con su nombre", text: "El nombre va debajo del icono, sin tocar nada.", piece: "rail-button", scene: "casos.tones" },
+    { label: "La acción, en un botón", text: "Sin teclado no hay atajo: el botón dice lo que hace.", piece: "button", scene: "tipos.default" },
   ],
   "hover-card": [{ label: "El detalle, en una hoja", text: "Toca y el detalle sube en una hoja.", piece: "detail-drawer", scene: "casos.single" }],
   kbd: [{ label: "La acción, en un botón", text: "Sin teclado no hay atajo: la acción es un botón a la vista.", piece: "button", scene: "tipos.default" }],
   "truncation-tooltip": [{ label: "El texto, entero", text: "El texto pasa a la línea siguiente: no hay que descubrir lo cortado.", piece: "text", scene: "tipos.lead" }],
-  "magic-card": [{ label: "La tarjeta que se toca", text: "La tarjeta responde al pulsarla, sin barrido de luz.", piece: "card", scene: "casos.link" }],
+  "magic-card": [{ label: "La tarjeta que se toca", text: "Tócala: queda elegida con su marca, sin barrido de luz.", piece: "card-selection", scene: "casos.campaign" }],
   "fluid-highlight": [{ label: "Lo pulsado", text: "No hay cursor que seguir: el teléfono resalta la fila que se pulsa." }],
   tilt: [{ label: "La tarjeta, quieta", text: "La tarjeta no se inclina: no hay cursor que seguir." }],
   command: [{ label: "La lupa", text: "Se busca desde la lupa, que abre una pantalla entera.", piece: "global-search", scene: "tipos.trigger" }],
@@ -40,16 +38,11 @@ export const APP_STAND_INS: Readonly<Record<string, readonly AppStandIn[]>> = {
   pagination: [{ label: "La lista que sigue", text: "La lista pide más al llegar al final.", piece: "data-list-block", scene: "casos.server" }],
 };
 
-/** Las que viven del cursor o del teclado: con el dedo no hay nada que enseñar de ellas. */
-const POINTER_ONLY: ReadonlySet<string> = new Set(["tooltip", "hover-card", "kbd", "truncation-tooltip", "magic-card", "fluid-highlight", "tilt"]);
-
-export const isPointerOnly = (id: string): boolean => POINTER_ONLY.has(id);
-
-/** Lo que el comparador pone del lado de la app; `undefined` si la pieza sí está en la app. */
+/** Lo que cuenta la sección «En la app»; `undefined` si la pieza sí está en la app. */
 export function standInsFor(info: MobileInfo | undefined): readonly AppStandIn[] | undefined {
-  if (!info || info.native || info.absorbedBy) return undefined;
+  if (!isBrowserOnly(info)) return undefined;
   const own = APP_STAND_INS[info.id];
   if (own) return own;
-  const reason = info.clase === "web" ? `En la app no existe. ${info.enLaApp.replace(/[.\s]*$/, "")}.` : (notInAppText(info) ?? "");
+  const reason = info.clase === "web" ? `${info.enLaApp.replaceAll("`", "").replace(/[.\s]*$/, "")}.` : (notInAppText(info) ?? "");
   return [{ label: "En la app", text: reason }];
 }

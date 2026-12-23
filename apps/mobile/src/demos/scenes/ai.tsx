@@ -24,14 +24,14 @@ const say = (text: string) => () => void toast.success(text);
 /** Una hora fija: las muestras no cambian con el reloj. */
 const NOW = new Date(2026, 11, 16, 10, 20).getTime();
 const HOUR_MS = 3_600_000;
-const DAY_MS = 24 * HOUR_MS;
 
 // Chip
 
 const SEGMENTS = [
-  { id: "frequent", label: "Frecuentes", count: 64 },
+  { id: "all", label: "Todos", count: 248 },
+  { id: "frequent", label: "Frecuentes", count: 96 },
   { id: "risk", label: "En riesgo", count: 18 },
-  { id: "new", label: "Nuevos", count: 9 },
+  { id: "new", label: "Nuevos", count: 12 },
 ] as const;
 
 function Segments() {
@@ -97,7 +97,7 @@ function RefreshablePanel() {
       footer={<Text size="xs" tone="muted">Clipper puede equivocarse. Revisa antes de actuar.</Text>}
     >
       <AIInsightCard type="insight" title="Mateo tiene la clientela más fiel" evidence="8 de cada 10 volvieron en un mes" />
-      <AIInsightCard type="risk" confidence="medium" title="29 clientes no vuelven hace 45 días" />
+      <AIInsightCard type="risk" confidence="medium" title="18 clientes frecuentes se pasaron de su fecha" />
     </AIPanel>
   );
 }
@@ -129,27 +129,23 @@ function Autosave() {
 
 // Preguntas y cambios propuestos
 
-const HOURS: ChatQuestion = { options: ["3:00 p. m.", "4:30 p. m.", "5:15 p. m."], otherPlaceholder: "Escribe otra hora" };
+const HOURS: ChatQuestion = { options: ["9:00 a. m.", "10:30 a. m.", "4:00 p. m."], otherPlaceholder: "Escribe otra hora" };
 const BARBERS: ChatQuestion = {
   title: "¿Con quién quieres la cita?",
-  options: ["Mateo Vargas", "Emilio Rojas", "Andrés Gómez"],
-  details: {
-    "Mateo Vargas": { description: "Libre a las 3:00 p. m.", image: null },
-    "Emilio Rojas": { description: "Libre a las 4:30 p. m.", image: null },
-    "Andrés Gómez": { description: "Libre a las 5:15 p. m.", image: null },
-  },
+  options: ["Mateo", "Daniela", "Camilo"],
+  details: { Mateo: { description: "Fade y diseños" }, Daniela: { description: "Barba y afeitado" }, Camilo: { description: "Corte clásico" } },
 };
 const SERVICES: ChatQuestion = {
   title: "¿Qué te vas a hacer?",
   hint: "Puedes elegir varios.",
-  options: ["Corte clásico", "Arreglo de barba", "Perfilado de cejas"],
-  details: { "Corte clásico": { description: "30 min · $ 30.000" }, "Arreglo de barba": { description: "20 min · $ 20.000" }, "Perfilado de cejas": { description: "10 min · $ 12.000" } },
+  options: ["Corte clásico", "Arreglo de barba", "Diseño de cejas"],
+  details: { "Corte clásico": { description: "30 min · $35.000" }, "Arreglo de barba": { description: "30 min · $30.000" }, "Diseño de cejas": { description: "15 min · $12.000" } },
   multiple: { confirmLabel: "Continuar" },
 };
 const PRODUCTS: ChatQuestion = {
   title: "¿Qué productos agrego?",
-  options: ["Cera mate", "Aceite para barba", "Champú de menta"],
-  details: { "Cera mate": { description: "$ 35.000" }, "Aceite para barba": { description: "$ 42.000" }, "Champú de menta": { description: "$ 38.000" } },
+  options: ["Cera mate", "Shampoo de barba", "Aceite para barba"],
+  details: { "Cera mate": { description: "$18.000" }, "Shampoo de barba": { description: "$15.000" }, "Aceite para barba": { description: "$22.000" } },
   multiple: { confirmLabel: "Agregar" },
   quantity: { max: 9 },
 };
@@ -184,16 +180,18 @@ function HoursQuestion() {
 const MOVE: ChatAction = {
   id: "mover",
   kind: "moveAppointment",
-  title: "Mover la cita de Carlos Pérez",
+  title: "Mover la cita",
   rows: [
-    { label: "Hora", before: "4:00 p. m.", after: "5:00 p. m." },
-    { label: "Barbero", after: "Mateo Vargas" },
+    { label: "Cliente", after: "Andrés Gómez" },
+    { label: "Servicio", after: "Fade" },
+    { label: "Cuándo", before: "vie, 19 de dic, 10:15 a. m.", after: "vie, 19 de dic, 4:30 p. m." },
+    { label: "Barbero", before: "Mateo", after: "Camilo" },
   ],
   payload: {},
   status: "proposed",
   href: "/agenda",
 };
-const CLASH = "Choca con la cita de Julián Torres, a las 5:30 p. m.";
+const CLASH = "Choca con: 4:30 p. m. · Julián Torres. Al aplicar, la agenda no dejará pisar esa cita.";
 
 function MoveAppointment() {
   const [action, setAction] = React.useState<ChatAction>({ ...MOVE, warnings: [CLASH] });
@@ -212,52 +210,43 @@ function MoveAppointment() {
 // Chat
 
 const message = (id: string, role: ChatMessage["role"], text: string, rest: Partial<ChatMessage> = {}): ChatMessage => ({ id, role, text, createdAt: NOW, status: "done", ...rest });
-const QUESTION = message("1", "user", "¿Quién no vino esta semana?");
-const ANSWER = message("2", "agent", "**4 clientes no vinieron**: $ 140.000 en citas que no se cobraron. 3 de las 4 no estaban confirmadas.", {
+const QUESTION = message("1", "user", "¿Cómo va la semana en Chapinero?");
+const ANSWER = message("2", "agent", "Vas en **82 % de ocupación**, seis puntos más que la semana pasada. Mateo está casi lleno; Camilo tiene **6 huecos** el viernes por la tarde.", {
   card: {
-    kind: "metrics",
-    items: [
-      { label: "No vinieron", value: "4", delta: "+1 frente a la semana pasada", tone: "negative" },
-      { label: "Sin confirmar", value: "3 de 4" },
+    kind: "bars",
+    title: "Ocupación por barbero",
+    rows: [
+      { label: "Mateo", value: 94, display: "94 %" },
+      { label: "Daniela", value: 85, display: "85 %" },
+      { label: "Camilo", value: 66, display: "66 %" },
     ],
   },
-  sources: [{ label: "Agenda · esta semana", detail: "Calendario › Citas" }],
-  followups: ["Ver quiénes fueron", "Recordar un día antes"],
+  sources: [
+    { label: "Agenda · semana 51", detail: "Calendario › Chapinero" },
+    { label: "Equipo", detail: "Mateo, Daniela y Camilo" },
+  ],
+  followups: ["Llenar los huecos de Camilo", "¿Quién no ha vuelto este mes?", "Comparar con la semana pasada"],
 });
 /** Sin hora de inicio: el contador de segundos no arranca y la muestra se queda quieta. */
 const PENDING = message("3", "agent", "", { status: "pending", createdAt: Number.MAX_SAFE_INTEGER });
-const STREAMING = message("4", "agent", "4 clientes no vinieron esta semana. 3 de las 4 citas no estaban confirmadas.", { status: "streaming" });
-const STOPPED = message("5", "agent", "4 clientes no vinieron esta semana. 3 de las", { status: "stopped" });
+const STREAMING = message("4", "agent", "Camilo tiene **6 huecos** el viernes entre las 3 y las 7 de la tarde.", { status: "streaming" });
+const STOPPED = message("5", "agent", "Camilo tiene 6 huecos el", { status: "stopped" });
 const FAILED = message("6", "agent", "", { status: "error" });
-const BY_BARBER = message("8", "agent", "El sábado quedan **7 huecos**. El que más tiene es Andrés:", {
-  card: {
-    kind: "bars",
-    title: "Huecos del sábado",
-    rows: [
-      { label: "Andrés Gómez", value: 4, display: "4" },
-      { label: "Emilio Rojas", value: 2, display: "2" },
-      { label: "Mateo Vargas", value: 1, display: "1" },
-    ],
-  },
-  sources: [{ label: "Agenda · sábado 19", detail: "Calendario › Día" }],
-  followups: ["Avisar a quien espera", "Ver los de Andrés"],
-});
-const MESSAGES: readonly ChatMessage[] = [QUESTION, ANSWER, message("7", "user", "¿Y qué huecos quedan el sábado?"), BY_BARBER];
+const MESSAGES: readonly ChatMessage[] = [QUESTION, ANSWER];
 
 const conversation = (id: string, title: string, updatedAt: number, messages: readonly ChatMessage[], unread = false): Conversation => ({ id, title, createdAt: updatedAt, updatedAt, messages, unread });
-const TODAY = conversation("hoy", "¿Quién no vino esta semana?", NOW, MESSAGES);
+const TODAY = conversation("hoy", "La semana en Chapinero", NOW, MESSAGES);
 const HISTORY: readonly Conversation[] = [
   TODAY,
-  conversation("hoy-2", "Mensaje para quien no vuelve", NOW - HOUR_MS, [QUESTION, PENDING]),
-  conversation("ayer", "Huecos del sábado", NOW - DAY_MS, MESSAGES, true),
-  conversation("semana", "Citas sin confirmar", NOW - 4 * DAY_MS, MESSAGES),
-  conversation("antes", "Ventas de noviembre", NOW - 15 * DAY_MS, MESSAGES),
+  conversation("riesgo", "Clientes en riesgo de diciembre", NOW - 3 * HOUR_MS, MESSAGES, true),
+  conversation("nomina", "Nómina de la quincena", NOW - 26 * HOUR_MS, MESSAGES),
 ];
 
 const IDEAS: readonly ChatIdea[] = [
-  { prompt: "¿Quién no vino esta semana?", detail: "Con lo que se dejó de cobrar" },
-  { prompt: "¿Qué huecos quedan el sábado?", detail: "Por barbero y por hora" },
-  { prompt: "Prepara un mensaje para quien no vuelve", detail: "Lo revisas antes de enviarlo" },
+  { prompt: "¿Quién no ha vuelto este mes?" },
+  { prompt: "Huecos libres el sábado" },
+  { prompt: "Ventas de cera esta semana" },
+  { prompt: "Clientes nuevos de Daniela" },
 ];
 
 /** Un teléfono de mentira: la voz se ve sin micrófono. Cada muestra decide qué oye al abrir. */
@@ -267,9 +256,25 @@ const pretendVoice = (onStart: (options: RecognizerOptions) => void): VoiceEngin
   speak: () => nothing,
 });
 const LISTENING = pretendVoice(nothing);
+/** Va oyendo la frase sin darla por terminada: la muestra se queda escuchando. */
+const HEARING: VoiceEngine = {
+  canListen: () => true,
+  createRecognizer: ({ onTranscript }) => {
+    let timer: ReturnType<typeof setInterval> | undefined;
+    const hear = () => onTranscript("", "Huecos el sábado");
+    return {
+      start: () => {
+        hear();
+        timer = setInterval(hear, 1000);
+      },
+      stop: () => clearInterval(timer),
+    };
+  },
+  speak: () => nothing,
+};
 const PAUSED = pretendVoice(({ onError }) => onError?.("interrupted"));
 const DENIED = pretendVoice(({ onError }) => onError?.("denied"));
-const HEARD = pretendVoice(({ onTranscript }) => onTranscript("¿Quién no vino esta semana?", ""));
+const HEARD = pretendVoice(({ onTranscript }) => onTranscript("¿Cómo va la semana en Chapinero?", ""));
 
 const BACKEND = createDemoBackend({ delay: 700 });
 const INSTANT = { reply: async () => ({ text: ANSWER.text }) };
@@ -290,7 +295,7 @@ function SampleChat({ conversations = [], voice = LISTENING, backend = BACKEND, 
     return created;
   });
   return (
-    <ChatProvider store={store} backend={backend} userName="Camilo" ideas={IDEAS} voice={voice} onNavigate={say("Abre la agenda")}>
+    <ChatProvider store={store} backend={backend} userName="Mateo" ideas={IDEAS} voice={voice} onNavigate={say("Abre la agenda")}>
       {children}
     </ChatProvider>
   );
@@ -302,7 +307,7 @@ export const AI_SCENES = defineScenes({
   chip: {
     tipos: {
       default: { hug: true, render: () => <Chip icon={<ThemaIcon name="users" size="xs" tone="muted" />}>Barbero: Mateo</Chip> },
-      primary: { hug: true, label: "Elegido", note: "Un filtro puesto: el chip se rellena.", render: () => <Chip selected>Frecuentes</Chip> },
+      primary: { hug: true, label: "Elegido", note: "Un filtro puesto: el chip se rellena.", render: () => <Chip count={96} selected>Frecuentes</Chip> },
       ai: { hug: true, label: "De Clipper", note: "Lo que propone Clipper lleva su orbe delante, sin degradado en el texto.", render: () => <Chip icon={<ClipperOrb size={16} />}>Sugerido por Clipper</Chip> },
       positive: { hug: true, label: "Positivo", note: "Algo que salió bien. En la app el tono lo lleva Tag, que no se toca.", render: () => <Tag label="Volvió a tiempo" tone="success" /> },
       warning: { hug: true, label: "Aviso", note: "Algo que pide mirar. También con Tag.", render: () => <Tag label="Lleva 45 días" tone="warning" /> },
@@ -314,8 +319,8 @@ export const AI_SCENES = defineScenes({
       "ai-idea": { skip: "En la app un chip se elige, no lanza una acción: las ideas van en la portada del chat y sobre su caja." },
     },
     estados: {
-      rest: { hug: true, note: "Se puede elegir.", render: () => <Chip>Frecuentes</Chip> },
-      selected: { hug: true, note: "Se rellena, vibra al tocarlo y el lector dice que está elegido.", render: () => <Chip selected>Frecuentes</Chip> },
+      rest: { hug: true, note: "Se puede elegir.", render: () => <Chip count={96}>Frecuentes</Chip> },
+      selected: { hug: true, note: "Se rellena, vibra al tocarlo y el lector dice que está elegido.", render: () => <Chip count={96} selected>Frecuentes</Chip> },
       removable: { note: "Con FilterChips, el chip entero es el botón: «Quitar Frecuentes».", render: () => <FilterChips filters={[{ id: "frequent", label: "Frecuentes", onRemove: nothing }]} /> },
       disabled: { skip: "En la app el chip no se deshabilita: el filtro que no aplica no se enseña." },
     },
@@ -349,19 +354,21 @@ export const AI_SCENES = defineScenes({
   },
   "ai-analyzing-state": {
     tipos: {
-      panel: { note: "Cuando la espera ocupa la pantalla o la hoja.", render: () => <AiAnalyzingState title="Midiendo el ritmo" progress={55} detail="Clientes" /> },
+      panel: { note: "Cuando la espera ocupa la pantalla o la hoja.", render: () => <AiAnalyzingState title="Midiendo el ritmo de cada cliente" progress={55} detail="Clientes" caption="248 clientes de Chapinero." /> },
       inline: { note: "Una tarjeta que se rehace: el orbe y el titular.", render: () => <AiAnalyzingState variant="inline" title="Rehaciendo el resumen" /> },
     },
     casos: {
+      "loader-card": { label: "Leyendo los datos", render: () => <AiAnalyzingState title="Revisando los datos…" progress={60} detail="Datos" caption="Leyendo 248 clientes" /> },
+      "loader-inline": { label: "Escribiendo", render: () => <AiAnalyzingState variant="inline" title="Escribiendo la respuesta…" /> },
       sequence: { note: "El titular cambia con el avance y entra con un fundido: el trabajo se lee como pasos.", render: () => <AnalyzingSteps /> },
       indeterminate: { note: "Sin progress no hay barra: el orbe y el titular bastan para una espera corta.", render: () => <AiAnalyzingState title="Generando recomendaciones" caption="Suele tardar unos segundos." /> },
       inline: { label: "En línea", render: () => <AiAnalyzingState variant="inline" title="Reescribiendo la pregunta" /> },
     },
     estados: {
-      indeterminate: { render: () => <AiAnalyzingState title="Buscando a quién no volvió" /> },
-      progress: { render: () => <AiAnalyzingState title="Buscando a quién no volvió" progress={40} detail="Paso 2 de 4" /> },
-      almost: { render: () => <AiAnalyzingState title="Armando los grupos" progress={95} detail="Paso 4 de 4" /> },
-      inline: { render: () => <AiAnalyzingState variant="inline" title="Rehaciendo el mensaje" /> },
+      indeterminate: { render: () => <AiAnalyzingState title="Preparando la propuesta" caption="Puede tardar unos segundos." /> },
+      progress: { render: () => <AiAnalyzingState title="Leyendo las visitas" progress={20} detail="Visitas" /> },
+      almost: { render: () => <AiAnalyzingState title="Buscando quién se pasó de su fecha" progress={85} detail="Retrasos" caption="Faltan 37 clientes." /> },
+      inline: { render: () => <AiAnalyzingState variant="inline" title="Rehaciendo el resumen de Mateo Rojas" /> },
     },
   },
   "ai-generated-badge": {
@@ -370,9 +377,12 @@ export const AI_SCENES = defineScenes({
         hug: true,
         note: "Junto al rótulo, no junto al título. Al tocarlo dice de dónde sale.",
         render: () => (
-          <View className="flex-row items-center gap-2">
-            <Text size="sm" weight="medium" tone="secondary">Mensaje 1</Text>
-            <AiGeneratedBadge />
+          <View className="gap-1.5">
+            <View className="flex-row items-center gap-2">
+              <Text size="sm" weight="medium" tone="secondary">Mensaje 1</Text>
+              <AiGeneratedBadge />
+            </View>
+            <Text>Hola Andrés, te guardamos el sábado a las 9.</Text>
           </View>
         ),
       },
@@ -380,21 +390,27 @@ export const AI_SCENES = defineScenes({
         render: () => (
           <View className="gap-2">
             <View className="flex-row items-center gap-2">
-              <Text size="sm" weight="medium">Nota</Text>
+              <Text size="sm" weight="medium">Nota de la visita</Text>
               <AiGeneratedBadge />
             </View>
-            <Textarea defaultValue="Prefiere tijera a los lados y barba corta." accessibilityLabel="Nota" />
+            <Textarea defaultValue="Prefiere tijera a los lados y barba corta." accessibilityLabel="Nota de la visita" />
           </View>
         ),
       },
       list: {
         render: () => (
           <Card>
-            <View className="flex-row items-center gap-2">
-              <Text className="shrink">Hace rato no te vemos por la silla</Text>
-              <AiGeneratedBadge />
+            <View className="gap-0.5">
+              <View className="flex-row items-center gap-2">
+                <Text size="sm" weight="medium" tone="secondary">Borrador 1</Text>
+                <AiGeneratedBadge />
+              </View>
+              <Text>Te extrañamos, Julián.</Text>
             </View>
-            <Text>Tu corte de siempre, este sábado</Text>
+            <View className="gap-0.5">
+              <Text size="sm" weight="medium" tone="secondary">Borrador 2</Text>
+              <Text>Escrito por Daniela.</Text>
+            </View>
           </Card>
         ),
       },
@@ -404,10 +420,10 @@ export const AI_SCENES = defineScenes({
         render: () => (
           <View className="gap-2">
             <View className="flex-row items-center gap-2">
-              <Text size="sm" weight="medium" tone="secondary">Mensaje para Andrés</Text>
+              <Text size="sm" weight="medium" tone="secondary">WhatsApp a Mateo Rojas</Text>
               <AiGeneratedBadge />
             </View>
-            <Textarea defaultValue="Hola, Andrés. Hace rato no te vemos por la silla. Esta semana hay huecos con Mateo." accessibilityLabel="Mensaje para Andrés" />
+            <Textarea defaultValue="¿Te guardamos el corte del viernes?" accessibilityLabel="WhatsApp a Mateo Rojas" />
           </View>
         ),
       },
@@ -415,10 +431,10 @@ export const AI_SCENES = defineScenes({
         render: () => (
           <Card>
             <View className="flex-row items-center gap-2">
-              <Text size="sm" weight="medium" tone="secondary">Resumen</Text>
+              <Text size="sm" weight="medium" tone="secondary">Sobre Santiago</Text>
               <AiGeneratedBadge note="Lo escribió Clipper con sus últimas 5 visitas." />
             </View>
-            <Text>Viene cada tres semanas con Mateo. Pide corte y barba, y casi siempre reserva para el sábado.</Text>
+            <Text>Prefiere fade bajo y la primera hora.</Text>
           </Card>
         ),
       },
@@ -427,7 +443,7 @@ export const AI_SCENES = defineScenes({
   "ai-spark-glyph": {
     tipos: {
       panel: { hug: true, note: "A 42 puntos, con halo y anillo: el centro de una espera grande.", render: () => <View className="p-4"><AiSparkGlyph size={42} /></View> },
-      inline: { hug: true, note: "A 18 puntos y sin halo, junto a un texto.", render: () => <AiSparkGlyph size={18} /> },
+      inline: { hug: true, note: "A 18 puntos y sin halo, junto a un texto.", render: () => <View className="flex-row items-center gap-2"><AiSparkGlyph size={18} /><Text size="sm">Rehaciendo</Text></View> },
     },
     casos: {
       card: {
@@ -510,10 +526,10 @@ export const AI_SCENES = defineScenes({
   },
   "ai-insight-card": {
     tipos: {
-      insight: { render: () => <AIInsightCard type="insight" title="Mateo tiene la clientela más fiel" description="8 de cada 10 clientes suyos volvieron en un mes." /> },
-      risk: { render: () => <AIInsightCard type="risk" title="29 clientes no vuelven hace 45 días" description="Venían cada tres semanas y ya se saltaron dos visitas." /> },
-      recommendation: { render: () => <AIInsightCard type="recommendation" title="Ofrece corte con barba los sábados" description="Es lo que más piden ese día." /> },
-      opportunity: { render: () => <AIInsightCard type="opportunity" title="El martes en la tarde sobra una silla" description="Andrés tiene 4 horas libres cada martes desde hace un mes." /> },
+      insight: { render: () => <AIInsightCard type="insight" title="Los sábados se llenan antes de las 11" description="El 70 % de las citas del sábado se reservan el jueves." /> },
+      risk: { render: () => <AIInsightCard type="risk" title="18 clientes frecuentes se pasaron de su fecha" description="Suelen volver cada 3 a 4 semanas y ya llevan más de 35 días sin cita." /> },
+      recommendation: { render: () => <AIInsightCard type="recommendation" title="Abre una silla más el viernes por la tarde" description="Camilo tiene 6 huecos y la fila sin cita pasa de 40 minutos." /> },
+      opportunity: { render: () => <AIInsightCard type="opportunity" title="12 clientes compran cera cada visita" description="Un paquete de 3 les ahorraría el viaje." /> },
     },
     casos: {
       full: {
@@ -522,21 +538,21 @@ export const AI_SCENES = defineScenes({
           <AIInsightCard
             type="risk"
             confidence="high"
-            title="29 clientes no vuelven hace 45 días"
-            description="Venían cada tres semanas y ya se saltaron dos visitas."
-            evidence="Citas de septiembre a diciembre"
-            impact="$ 1.015.000 al mes que dejan de entrar"
-            actionLabel="Preparar un mensaje"
-            onAction={say("Mensaje en borrador")}
+            title="18 clientes frecuentes se pasaron de su fecha"
+            description="Suelen volver cada 3 a 4 semanas y ya llevan más de 35 días sin cita."
+            evidence="Ritmo de las últimas 6 visitas"
+            impact="Unos $1.260.000 al mes"
+            actionLabel="Preparar mensajes"
+            onAction={say("Mensajes en borrador")}
           />
         ),
       },
     },
     estados: {
-      low: { label: "Confianza baja", render: () => <AIInsightCard type="recommendation" confidence="low" title="Prueba a abrir los domingos" description="Solo hay 6 pedidos en la lista de espera." /> },
-      medium: { label: "Confianza media", render: () => <AIInsightCard type="opportunity" confidence="medium" title="El martes en la tarde sobra una silla" /> },
-      high: { label: "Confianza alta", render: () => <AIInsightCard type="risk" confidence="high" title="29 clientes no vuelven hace 45 días" /> },
-      action: { note: "actionLabel pone la fila de la acción. Es lo único que se toca.", render: () => <AIInsightCard type="risk" title="29 clientes no vuelven hace 45 días" actionLabel="Preparar un mensaje" onAction={nothing} /> },
+      low: { label: "Confianza baja", render: () => <AIInsightCard type="insight" confidence="low" title="Los martes podrían rendir más" description="Solo hay 3 semanas de datos." /> },
+      medium: { label: "Confianza media", render: () => <AIInsightCard type="recommendation" confidence="medium" title="Sube el precio del arreglo de barba" description="La demanda creció 20 % en dos meses." /> },
+      high: { label: "Confianza alta", render: () => <AIInsightCard type="risk" confidence="high" title="18 clientes frecuentes se pasaron de su fecha" description="Suelen volver cada 3 a 4 semanas y ya llevan más de 35 días sin cita." /> },
+      action: { note: "actionLabel pone la fila de la acción. Es lo único que se toca.", render: () => <AIInsightCard type="opportunity" title="12 clientes compran cera cada visita" actionLabel="Crear el paquete" onAction={nothing} /> },
     },
   },
   "ai-panel": {
@@ -544,23 +560,25 @@ export const AI_SCENES = defineScenes({
       basic: {
         render: () => (
           <AIPanel>
-            <AIInsightCard type="risk" confidence="high" title="29 clientes no vuelven hace 45 días" />
-            <AIInsightCard type="opportunity" title="El martes en la tarde sobra una silla" />
+            <AIInsightCard type="risk" title="18 clientes frecuentes se pasaron de su fecha" />
+            <AIInsightCard type="opportunity" title="12 clientes compran cera cada visita" />
           </AIPanel>
         ),
       },
       actions: {
         note: "actions junto al título; si no cabe, baja a la línea siguiente.",
         render: () => (
-          <AIPanel actions={<AIButton size="xs" variant="subtle">Actualizar</AIButton>}>
-            <AIInsightCard type="risk" confidence="high" title="29 clientes no vuelven hace 45 días" />
+          <AIPanel title="Lo que ve Clipper" actions={<AIButton size="xs" variant="subtle">Actualizar</AIButton>}>
+            <AIInsightCard type="risk" title="18 clientes frecuentes se pasaron de su fecha" />
+            <AIInsightCard type="opportunity" title="12 clientes compran cera cada visita" />
           </AIPanel>
         ),
       },
       footer: {
         render: () => (
-          <AIPanel footer={<Button size="sm" variant="ghost">Ver los 6 hallazgos</Button>}>
-            <AIInsightCard type="opportunity" title="El martes en la tarde sobra una silla" />
+          <AIPanel description="Esta semana" footer={<Button size="sm" variant="ghost">Ver los 6 hallazgos</Button>}>
+            <AIInsightCard type="risk" title="18 clientes frecuentes se pasaron de su fecha" />
+            <AIInsightCard type="opportunity" title="12 clientes compran cera cada visita" />
           </AIPanel>
         ),
       },
@@ -572,29 +590,29 @@ export const AI_SCENES = defineScenes({
     estados: {
       filled: {
         render: () => (
-          <AIPanel description="Con las citas de las últimas 4 semanas">
-            <AIInsightCard type="risk" confidence="high" title="29 clientes no vuelven hace 45 días" />
-            <AIInsightCard type="insight" title="Mateo tiene la clientela más fiel" />
+          <AIPanel title="Lo que ve Clipper">
+            <AIInsightCard type="risk" title="18 clientes frecuentes se pasaron de su fecha" />
+            <AIInsightCard type="opportunity" title="12 clientes compran cera cada visita" />
           </AIPanel>
         ),
       },
-      loading: { note: "loading pone la silueta de las tarjetas en su sitio.", render: () => <AIPanel description="Con las citas de las últimas 4 semanas" loading /> },
-      empty: { note: "empty enseña el estado vacío por defecto.", render: () => <AIPanel empty /> },
-      "custom-empty": { render: () => <AIPanel empty emptyState={<EmptyState icon="calendar" title="Faltan citas para comparar" description="Con dos semanas de agenda, Clipper empieza a buscar." />} /> },
+      loading: { note: "loading pone la silueta de las tarjetas en su sitio.", render: () => <AIPanel title="Lo que ve Clipper" loading /> },
+      empty: { note: "empty enseña el estado vacío por defecto.", render: () => <AIPanel title="Lo que ve Clipper" empty /> },
+      "custom-empty": { render: () => <AIPanel title="Lo que ve Clipper" empty emptyState={<EmptyState icon="calendar" title="Faltan citas para comparar" description="Con menos de 2 semanas de citas, Clipper todavía no ve patrones." />} /> },
     },
   },
   "chat-composer": {
     tipos: {
-      full: { note: "Con la caja vacía, el botón abre la voz; con texto, envía.", render: () => <ChatComposer value="" onChangeText={nothing} onSend={nothing} onVoice={nothing} /> },
+      full: { note: "Con la caja vacía, el botón abre la voz; con texto, envía.", render: () => <ChatComposer placeholder="Pregúntale a Clipper" value="" onChangeText={nothing} onSend={nothing} onVoice={nothing} /> },
       compact: { skip: "La caja de la app ya es una sola fila que crece al escribir." },
-      chips: { label: "Con sugerencias", note: "Para seguir la conversación, en una fila que se desliza. Al tocar una, se envía.", render: () => <ChatComposer value="" onChangeText={nothing} onSend={nothing} onVoice={nothing} suggestions={["Huecos libres el sábado", "Quién no vino", "Citas sin confirmar"]} /> },
+      chips: { label: "Con sugerencias", note: "Para seguir la conversación, en una fila que se desliza. Al tocar una, se envía.", render: () => <ChatComposer placeholder="Escribe una tarea o una pregunta" value="" onChangeText={nothing} onSend={nothing} onVoice={nothing} suggestions={["Huecos libres el sábado", "¿Quién no ha vuelto?"]} /> },
       context: { skip: "La caja de la app no lleva pastilla de contexto." },
       photos: { skip: "La caja de la app todavía no adjunta fotos." },
     },
     estados: {
-      empty: { note: "Sin voz, Enviar está apagado hasta que hay texto.", render: () => <ChatComposer value="" onChangeText={nothing} onSend={nothing} /> },
-      filled: { render: () => <ChatComposer value="¿Qué huecos quedan el sábado?" onChangeText={nothing} onSend={nothing} /> },
-      disabled: { label: "Clipper contesta", note: "Puedes seguir escribiendo, pero el botón pasa a Detener y el borde de IA corre.", render: () => <ChatComposer value="" onChangeText={nothing} onSend={nothing} busy onStop={nothing} /> },
+      empty: { note: "Sin voz, Enviar está apagado hasta que hay texto.", render: () => <ChatComposer placeholder="Pregúntale a Clipper" value="" onChangeText={nothing} onSend={nothing} /> },
+      filled: { render: () => <ChatComposer value="Huecos libres el sábado con Camilo" onChangeText={nothing} onSend={nothing} /> },
+      disabled: { label: "Clipper contesta", note: "Puedes seguir escribiendo, pero el botón pasa a Detener y el borde de IA corre.", render: () => <ChatComposer value="Huecos libres el sábado" onChangeText={nothing} onSend={nothing} busy onStop={nothing} /> },
     },
   },
   "chat-thread": {
@@ -605,7 +623,7 @@ export const AI_SCENES = defineScenes({
     casos: {
       seeded: {
         full: true,
-        note: "Cifras, un ranking, las fuentes a la vista y la fila de acciones. Mantén pulsada una pregunta para copiarla o corregirla.",
+        note: "Un ranking, las fuentes a la vista y la fila de acciones. Mantén pulsada una pregunta para copiarla o corregirla.",
         render: () => (
           <SampleChat conversations={[TODAY]}>
             <View className="flex-1 bg-background">
@@ -633,12 +651,12 @@ export const AI_SCENES = defineScenes({
     casos: {
       rich: { label: "Lista con buscador", note: "La pregunta como título, el buscador y cada opción con su bandera. Escribe o toca una.", render: () => <CountryQuestion /> },
       multiple: { render: () => <ServicesQuestion /> },
-      quantity: { note: "Marca un producto y ajusta cuántos. La respuesta llega como «Cera mate × 2 · Champú de menta».", render: () => <ProductsQuestion /> },
+      quantity: { note: "Marca un producto y ajusta cuántos. La respuesta llega como «Cera mate × 2 · Shampoo de barba».", render: () => <ProductsQuestion /> },
       simple: { note: "La forma corta: solo las opciones y «Otro».", render: () => <HoursQuestion /> },
     },
     estados: {
       active: { note: "La última pregunta: se responde tocando.", render: () => <ChatQuestionCard question={BARBERS} active onAnswer={nothing} /> },
-      answered: { note: "answer: se pliega y deja lo elegido a la vista. Al tocarla, vuelven las opciones.", render: () => <ChatQuestionCard question={{ ...BARBERS, answer: "Mateo Vargas" }} active onAnswer={nothing} /> },
+      answered: { note: "answer: se pliega y deja lo elegido a la vista. Al tocarla, vuelven las opciones.", render: () => <ChatQuestionCard question={{ ...BARBERS, answer: "Daniela" }} active onAnswer={nothing} /> },
       inactive: { render: () => <ChatQuestionCard question={BARBERS} active={false} onAnswer={nothing} /> },
     },
   },
@@ -657,7 +675,7 @@ export const AI_SCENES = defineScenes({
       applied: { render: () => <ChatActionCard action={{ ...MOVE, status: "applied", undo: {} }} onApply={nothing} onUndo={nothing} onNavigate={nothing} /> },
       undone: { render: () => <ChatActionCard action={{ ...MOVE, status: "undone" }} onApply={nothing} onUndo={nothing} /> },
       discarded: { render: () => <ChatActionCard action={{ ...MOVE, status: "discarded" }} onApply={nothing} onDiscard={nothing} /> },
-      failed: { note: "error dice por qué; el botón pasa a «Intentar de nuevo».", render: () => <ChatActionCard action={{ ...MOVE, status: "failed", error: "Mateo ya tiene una cita a esa hora." }} onApply={nothing} onDiscard={nothing} /> },
+      failed: { note: "error dice por qué; el botón pasa a «Intentar de nuevo».", render: () => <ChatActionCard action={{ ...MOVE, status: "failed", error: "Camilo ya no tiene ese hueco." }} onApply={nothing} onDiscard={nothing} /> },
     },
   },
   "chat-screen": {
@@ -669,7 +687,7 @@ export const AI_SCENES = defineScenes({
     casos: {
       history: {
         full: true,
-        note: "Otra pantalla, por días. Dice si hay una respuesta sin leer o en camino; desliza una fila para borrarla.",
+        note: "Otra pantalla, por días. Dice si hay una respuesta sin leer; desliza una fila para borrarla.",
         render: () => <SampleChat conversations={HISTORY}><ChatHistory now={NOW} onOpen={say("Abre la conversación")} /></SampleChat>,
       },
     },
@@ -681,7 +699,7 @@ export const AI_SCENES = defineScenes({
   "chat-voice-mode": {
     tipos: {
       immersive: { skip: "En la app hay una sola apariencia: la que sigue el tema." },
-      page: { full: true, label: "Pantalla completa", note: "Sigue el tema, con el orbe en el centro.", render: () => <SampleChat><ChatVoiceMode onClose={nothing} onWrite={nothing} /></SampleChat> },
+      page: { full: true, label: "Pantalla completa", note: "Sigue el tema, con el orbe en el centro.", render: () => <SampleChat voice={HEARING}><ChatVoiceMode onClose={nothing} onWrite={nothing} /></SampleChat> },
     },
     casos: {
       immersive: { skip: "En la app hay una sola apariencia: la que sigue el tema." },
@@ -689,7 +707,7 @@ export const AI_SCENES = defineScenes({
     },
     estados: {
       idle: { full: true, note: "El micrófono apagado y el orbe quieto. Aquí, porque otra app lo usó.", render: () => <SampleChat voice={PAUSED}><ChatVoiceMode onClose={nothing} onWrite={nothing} /></SampleChat> },
-      listening: { full: true, note: "El orbe gira rápido y late. Con una pausa, Clipper contesta.", render: () => <SampleChat><ChatVoiceMode onClose={nothing} onWrite={nothing} /></SampleChat> },
+      listening: { full: true, note: "El orbe gira rápido y late. Con una pausa, Clipper contesta.", render: () => <SampleChat voice={HEARING}><ChatVoiceMode onClose={nothing} onWrite={nothing} /></SampleChat> },
       thinking: { full: true, note: "Tras la pausa, el halo se aviva mientras prepara la respuesta.", render: () => <SampleChat voice={HEARD} backend={NEVER}><ChatVoiceMode onClose={nothing} onWrite={nothing} /></SampleChat> },
       speaking: { full: true, note: "Lee la respuesta en voz alta y la deja escrita. Toca el micrófono para interrumpir.", render: () => <SampleChat voice={HEARD} backend={INSTANT}><ChatVoiceMode onClose={nothing} onWrite={nothing} /></SampleChat> },
     },

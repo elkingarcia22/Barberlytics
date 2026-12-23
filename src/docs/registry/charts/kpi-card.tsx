@@ -8,13 +8,14 @@ import { kpiCardVisual } from "./visuals/metricVisuals";
 
 const TRENDS = ["positive", "negative", "neutral"] as const;
 
-const SEMANAS = ["Sem 1", "Sem 2", "Sem 3", "Sem 4", "Sem 5", "Sem 6", "Sem 7", "Sem 8"];
-const ACTIVOS_SEMANA = toSeries(SEMANAS, [1420, 1465, 1510, 1490, 1580, 1640, 1690, 1740]);
-const HORAS_SEMANA = toSeries(SEMANAS, [3.9, 4.1, 4.4, 4.2, 4.6, 4.5, 4.8, 5.1]);
-const ROTACION_SEMANA = toSeries(SEMANAS, [3.1, 3.4, 3.2, 3.6, 3.9, 4.1, 4.4, 4.8]);
-const CUMPLIMIENTO_SEMANA = toSeries(SEMANAS, [71, 72, 70, 73, 72, 72, 71, 72]);
+const SEMANAS = ["Semana 1", "Semana 2", "Semana 3", "Semana 4", "Semana 5", "Semana 6"];
+const CORTES = ["Corte 1", "Corte 2", "Corte 3", "Corte 4", "Corte 5"];
+const VENTAS_SEMANA = toSeries(SEMANAS, [4_100_000, 4_350_000, 4_200_000, 4_700_000, 4_880_000, 5_470_000]);
+const CITAS_SEMANA = toSeries(SEMANAS, [140, 148, 144, 151, 153, 165]);
+const NO_VINO_SEMANA = toSeries(SEMANAS, [5, 4, 6, 5, 6, 9]);
+const VUELVEN_CORTE = toSeries(CORTES, [58, 60, 59, 61, 63]);
 
-const ACTIVOS_SNIPPET = dataSnippet("activosPorSemana", ACTIVOS_SEMANA);
+const CITAS_SNIPPET = dataSnippet("citasPorSemana", CITAS_SEMANA);
 
 export const kpiCardEntry = defineEntry({
   id: "kpi-card",
@@ -28,11 +29,11 @@ export const kpiCardEntry = defineEntry({
   tags: ["echarts", "card"],
   playground: definePlayground({
     controls: {
-      title: { type: "text", default: "Colaboradores activos" },
-      value: { type: "text", default: "1.740" },
-      delta: { type: "text", default: "+8,5 %" },
+      title: { type: "text", default: "Citas" },
+      value: { type: "text", default: "165" },
+      delta: { type: "text", default: "+8 %" },
       trend: { type: "select", options: TRENDS, default: "positive" },
-      description: { type: "text", default: "Frente a la semana anterior" },
+      description: { type: "text", default: "frente a la semana pasada" },
       withSparkline: { type: "boolean", label: "Con sparkline", default: true },
     },
     layout: "center",
@@ -45,15 +46,15 @@ export const kpiCardEntry = defineEntry({
           delta={delta || undefined}
           trend={trend as (typeof TRENDS)[number]}
           description={description || undefined}
-          sparklineData={withSparkline ? ACTIVOS_SEMANA : undefined}
+          sparklineData={withSparkline ? CITAS_SEMANA : undefined}
         />
       </ThemedChart>
     ),
     code: ({ title, value, delta, trend, description, withSparkline }) =>
-      `${withSparkline ? `${ACTIVOS_SNIPPET}\n\n` : ""}<KpiCard
+      `${withSparkline ? `${CITAS_SNIPPET}\n\n` : ""}<KpiCard
   title="${title}"
   value="${value}"${delta ? `\n  delta="${delta}"` : ""}
-  trend="${trend}"${description ? `\n  description="${description}"` : ""}${withSparkline ? "\n  sparklineData={activosPorSemana}" : ""}
+  trend="${trend}"${description ? `\n  description="${description}"` : ""}${withSparkline ? "\n  sparklineData={citasPorSemana}" : ""}
 />`,
   }),
   examples: [
@@ -64,16 +65,16 @@ export const kpiCardEntry = defineEntry({
       layout: "stretch",
       frameClassName: "min-h-[220px]",
       code: `<div className="grid gap-4 md:grid-cols-3">
-  <KpiCard title="Colaboradores activos" value="1.740" delta="+8,5 %" trend="positive" description="Frente a la semana anterior" sparklineData={activosPorSemana} />
-  <KpiCard title="Horas por colaborador" value="5,1 h" delta="+0,3 h" trend="positive" description="Promedio semanal" sparklineData={horasPorSemana} />
-  <KpiCard title="Rotación voluntaria" value="4,8 %" delta="+1,7 pp" trend="negative" description="Acumulado del trimestre" sparklineData={rotacionPorSemana} />
+  <KpiCard title="Ventas" value="$5.470.000" delta="+12 %" trend="positive" description="frente a la semana pasada" sparklineData={ventasPorSemana} />
+  <KpiCard title="Citas" value={165} delta="+8 %" trend="positive" sparklineData={citasPorSemana} />
+  <KpiCard title="No vino" value={9} delta="+3" trend="negative" sparklineData={noVinoPorSemana} />
 </div>`,
       render: () => (
         <ThemedChart>
           <div className="grid gap-4 md:grid-cols-3">
-            <KpiCard title="Colaboradores activos" value="1.740" delta="+8,5 %" trend="positive" description="Frente a la semana anterior" sparklineData={ACTIVOS_SEMANA} />
-            <KpiCard title="Horas por colaborador" value="5,1 h" delta="+0,3 h" trend="positive" description="Promedio semanal" sparklineData={HORAS_SEMANA} />
-            <KpiCard title="Rotación voluntaria" value="4,8 %" delta="+1,7 pp" trend="negative" description="Acumulado del trimestre" sparklineData={ROTACION_SEMANA} />
+            <KpiCard title="Ventas" value="$5.470.000" delta="+12 %" trend="positive" description="frente a la semana pasada" sparklineData={VENTAS_SEMANA} />
+            <KpiCard title="Citas" value={165} delta="+8 %" trend="positive" sparklineData={CITAS_SEMANA} />
+            <KpiCard title="No vino" value={9} delta="+3" trend="negative" sparklineData={NO_VINO_SEMANA} />
           </div>
         </ThemedChart>
       ),
@@ -85,13 +86,13 @@ export const kpiCardEntry = defineEntry({
       layout: "stretch",
       frameClassName: "min-h-[160px]",
       code: `<div className="grid gap-4 md:grid-cols-2">
-  <KpiCard title="Objetivos activos" value={214} description="En 5 equipos" />
-  <KpiCard title="Cumplimiento" value="72 %" delta="±0 pp" trend="neutral" description="Sin cambios frente al mes anterior" />
+  <KpiCard title="Metas activas" value={14} description="En 5 barberos" />
+  <KpiCard title="Cumplimiento" value="72 %" delta="Sin cambio" trend="neutral" description="frente a noviembre" />
 </div>`,
       render: () => (
         <div className="grid gap-4 md:grid-cols-2">
-          <KpiCard title="Objetivos activos" value={214} description="En 5 equipos" />
-          <KpiCard title="Cumplimiento" value="72 %" delta="±0 pp" trend="neutral" description="Sin cambios frente al mes anterior" />
+          <KpiCard title="Metas activas" value={14} description="En 5 barberos" />
+          <KpiCard title="Cumplimiento" value="72 %" delta="Sin cambio" trend="neutral" description="frente a noviembre" />
         </div>
       ),
     },
@@ -103,31 +104,31 @@ export const kpiCardEntry = defineEntry({
       frameClassName: "min-h-[260px]",
       code: `<KpiCard
   className="max-w-xs"
-  title="Cumplimiento de objetivos"
-  value="72 %"
-  delta="+1 pp"
+  title="Clientes que vuelven"
+  value="63 %"
+  delta="+2 puntos"
   trend="positive"
-  description="Objetivos cerrados sobre el total"
-  sparklineData={cumplimientoPorSemana}
+  description="Este mes"
+  sparklineData={vuelvenPorCorte}
   actions={<Button variant="ghost" size="icon-xs" aria-label="Más opciones"><EllipsisVertical /></Button>}
-  footer="Corte al 30 de septiembre · ver detalle"
+  footer="Corte al 9 de diciembre"
 />`,
       render: () => (
         <ThemedChart>
           <KpiCard
             className="w-full max-w-xs"
-            title="Cumplimiento de objetivos"
-            value="72 %"
-            delta="+1 pp"
+            title="Clientes que vuelven"
+            value="63 %"
+            delta="+2 puntos"
             trend="positive"
-            description="Objetivos cerrados sobre el total"
-            sparklineData={CUMPLIMIENTO_SEMANA}
+            description="Este mes"
+            sparklineData={VUELVEN_CORTE}
             actions={
               <Button variant="ghost" size="icon-xs" aria-label="Más opciones">
                 <EllipsisVertical />
               </Button>
             }
-            footer="Corte al 30 de septiembre · ver detalle"
+            footer="Corte al 9 de diciembre"
           />
         </ThemedChart>
       ),
@@ -147,8 +148,8 @@ export const kpiCardEntry = defineEntry({
   ],
   guidelines: {
     do: [
-      "Formatea el valor antes de pasarlo: «1.740», «5,1 h», «72 %». La tarjeta no formatea.",
-      "Elige `trend` por lo que significa el cambio, no por su signo: una rotación que sube es negativa.",
+      "Formatea el valor antes de pasarlo: «$5.470.000», «165», «63 %». La tarjeta no formatea.",
+      "Elige `trend` por lo que significa el cambio, no por su signo: más clientes que no vinieron es negativo.",
       "Mantén la misma altura en una fila pasando o no `sparklineData` a todas las tarjetas.",
     ],
     dont: [

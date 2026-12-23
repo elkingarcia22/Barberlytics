@@ -1,6 +1,6 @@
 # MagicCard
 
-Tarjeta seleccionable con barrido de luz al pasar el cursor, leve elevación y un estado seleccionado que no mueve el contenido. Úsala cuando la persona elige una opción entre varias tarjetas (tipos de encuesta, formas de convocar) o en pares sí/no.
+Tarjeta seleccionable con barrido de luz al pasar el cursor, leve elevación y un estado seleccionado que no mueve el contenido. Úsala cuando la persona elige una opción entre varias tarjetas (tipos de campaña, formas de avisar) o en pares sí/no.
 
 Familia: Primitivos · Doc: `/docs#/components/magic-card` · Fuente: `src/components/ui/magic-card.tsx`
 
@@ -36,15 +36,15 @@ Relacionados: card, button, radio-group
 Cada tarjeta se selecciona en su propio color; el chip revela el tono al pasar el cursor.
 
 ```tsx
-const [selected, setSelected] = React.useState("pulse");
+const [selected, setSelected] = React.useState("return");
 
-<MagicCard tone="brand" isSelected={selected === "pulse"} onClick={() => setSelected("pulse")} contentClassName="flex-col items-start gap-2">
-  <span className="tone-reveal-chip flex size-8 items-center justify-center rounded-lg"><ClipboardList className="size-4" /></span>
-  <span className="text-sm font-semibold">Pulso</span>
-  <span className="text-xs text-text-secondary">Cinco preguntas, cada semana.</span>
+<MagicCard tone="brand" isSelected={selected === "return"} onClick={() => setSelected("return")} contentClassName="flex-col items-start gap-2">
+  <span className="tone-reveal-chip flex size-8 items-center justify-center rounded-lg"><ThemaIcon name="loyalClients" className="size-4" /></span>
+  <span className="text-sm font-semibold">Que vuelvan</span>
+  <span className="text-xs text-text-secondary">Clientes que pasaron su ritmo.</span>
 </MagicCard>
-<MagicCard tone="positive" isSelected={selected === "climate"} onClick={() => setSelected("climate")}>…</MagicCard>
-<MagicCard tone="warning" isSelected={selected === "feedback"} onClick={() => setSelected("feedback")}>…</MagicCard>
+<MagicCard tone="positive" isSelected={selected === "birthday"} onClick={() => setSelected("birthday")}>…</MagicCard>
+<MagicCard tone="warning" isSelected={selected === "review"} onClick={() => setSelected("review")}>…</MagicCard>
 ```
 
 ### Par sí / no
@@ -69,6 +69,6 @@ Malla de color y anillo degradado al seleccionar. Reservada a la superficie de I
 ```tsx
 <MagicCard variant="ai" isSelected={selected} onClick={toggle} contentClassName="flex-col gap-1.5">
   <span className="flex items-center gap-2 text-sm font-semibold"><Sparkles className="size-4" /> Generar con Clipper</span>
-  <span className="text-xs text-text-secondary">Redactamos las preguntas a partir de tu objetivo.</span>
+  <span className="text-xs text-text-secondary">Escribe la campaña a partir de tu objetivo.</span>
 </MagicCard>
 ```

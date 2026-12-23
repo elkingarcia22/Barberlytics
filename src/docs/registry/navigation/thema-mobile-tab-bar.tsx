@@ -7,18 +7,18 @@ import { themaMobileTabBarVisual } from "./visuals";
 
 const ITEMS: NavigationItem[] = [
   { id: "home", label: "Inicio", icon: "home" },
-  { id: "learning", label: "Aprender", icon: "graduation" },
-  { id: "tasks", label: "Tareas", icon: "layers", badge: { count: 3 } },
+  { id: "agenda", label: "Agenda", icon: "calendar" },
+  { id: "clients", label: "Clientes", icon: "users", badge: { count: 3 } },
   { id: "alerts", label: "Avisos", icon: "notification", badge: { dot: true } },
-  { id: "profile", label: "Perfil", icon: "users" },
+  { id: "till", label: "Caja", icon: "cashRegister" },
 ];
 
 const COPY: Record<string, string> = {
   home: "Tu resumen del día.",
-  learning: "Cursos en curso y recomendados.",
-  tasks: "Tres tareas pendientes esta semana.",
+  agenda: "Las citas de hoy, por barbero.",
+  clients: "Tres clientes por llamar.",
   alerts: "Hay novedades sin leer.",
-  profile: "Tus datos y preferencias.",
+  till: "Lo cobrado y lo que falta por cobrar.",
 };
 
 /** Un marco de teléfono para que la barra se lea abajo, como en la app. */
@@ -87,7 +87,7 @@ export const themaMobileTabBarEntry = defineEntry({
     {
       id: "basic",
       title: "Cinco destinos con badges",
-      description: "Un contador en Tareas y un punto en Avisos. La pantalla cambia con la pestaña activa.",
+      description: "Un contador en Clientes y un punto en Avisos. La pantalla cambia con la pestaña activa.",
       layout: "stretch",
       frameClassName: "min-h-[380px]",
       code: `const [active, setActive] = React.useState("home");
@@ -95,10 +95,10 @@ export const themaMobileTabBarEntry = defineEntry({
 <ThemaMobileTabBar
   items={[
     { id: "home", label: "Inicio", icon: "home" },
-    { id: "learning", label: "Aprender", icon: "graduation" },
-    { id: "tasks", label: "Tareas", icon: "layers", badge: { count: 3 } },
+    { id: "agenda", label: "Agenda", icon: "calendar" },
+    { id: "clients", label: "Clientes", icon: "users", badge: { count: 3 } },
     { id: "alerts", label: "Avisos", icon: "notification", badge: { dot: true } },
-    { id: "profile", label: "Perfil", icon: "users" },
+    { id: "till", label: "Caja", icon: "cashRegister" },
   ]}
   activeItemId={active}
   onItemSelect={setActive}
@@ -114,13 +114,13 @@ export const themaMobileTabBarEntry = defineEntry({
       code: `<ThemaMobileTabBar
   items={[
     { id: "home", label: "Inicio", icon: "home" },
-    { id: "learning", label: "Aprender", icon: "graduation" },
-    { id: "profile", label: "Perfil", icon: "users" },
+    { id: "agenda", label: "Agenda", icon: "calendar" },
+    { id: "till", label: "Caja", icon: "cashRegister" },
   ]}
   activeItemId={active}
   onItemSelect={setActive}
 />`,
-      render: () => <BarDemo items={[ITEMS[0], ITEMS[1], ITEMS[4]]} initial="learning" />,
+      render: () => <BarDemo items={[ITEMS[0], ITEMS[1], ITEMS[4]]} initial="agenda" />,
     },
   ],
   props: [

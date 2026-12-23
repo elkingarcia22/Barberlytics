@@ -19,9 +19,8 @@ import { GlowCard } from "../pages/dos/DosBits";
 import { LivePreview } from "../pages/dos/LivePreview";
 import { routeToHash } from "../router";
 import { SHOWCASE_COMPONENT_IDS, SHOWCASE_GROUP_LABEL, useShowcaseMode } from "../showcase";
-import { mobileInfo } from "../mobile/mobilePlatform";
+import { isBrowserOnly, mobileInfo, replacedOnSmall } from "../mobile/mobilePlatform";
 import { EntryHeaderActions } from "./EntryHeaderActions";
-import { isPointerOnly } from "../mobile/appStandIns";
 import { StandInCases } from "../mobile/AppStandInSamples";
 import { compareAspects } from "../mobile/compareAspects";
 import { PlatformCompare } from "../mobile/PlatformCompare";
@@ -151,10 +150,9 @@ function useEntryGroups(entry: DocEntry): DosGroup[] {
   const samples = info && nativeSampleId(entry.id);
   // Tipos, Anatomía, Tamaños, Casos y Estados: las muestras de la app, en las mismas tarjetas.
   const real: Readonly<Record<string, React.ReactNode>> = view === "movil" && demo ? { pruebalo: <NativePlayground id={demo} name={entry.name} />, ...(samples && nativeSections(samples)) } : {};
-  // Lo que vive del cursor no se enseña con el dedo: en su sitio va lo que hace la app.
-  const shown = view === "movil" && info && isPointerOnly(entry.id)
-    ? [{ id: "pruebalo", title: "En su lugar", lead: "En el teléfono no hay cursor ni atajos: esto es lo que se ve allí.", content: <StandInCases entry={entry} /> }, ...uso.filter((section) => section.id === "cuando")]
-    : uso;
+  // La que solo vive en el navegador se mira en «Responsive»; si ahí se oculta o la cambia otra, no se enseña como si siguiera.
+  const browserOnly = isBrowserOnly(info);
+  const shown = view === "movil" && browserOnly && replacedOnSmall(info) ? uso.filter((section) => section.id === "cuando") : uso;
   // «En acción» también es la de la app; si la app no tiene con qué enseñarla, no se pone la de la web.
   const inAction = view === "movil" && samples ? nativeInActionSection(entry, samples) : undefined;
   const looked = view === "movil" && info
@@ -170,14 +168,27 @@ function useEntryGroups(entry: DocEntry): DosGroup[] {
   const diff = info
     ? [
         {
-          ...diffSectionFor(view),
+          ...diffSectionFor(view, browserOnly),
           content: (
             <div className="space-y-4">
-              <PlatformCompare aspects={compareAspects(entry)} />
-              <PlatformDiff id={entry.id} webImport={entry.importPath} />
+              <PlatformCompare aspects={compareAspects(entry)} other={browserOnly ? "Responsive" : "App"} />
+              {!browserOnly && <PlatformDiff id={entry.id} webImport={entry.importPath} />}
             </div>
           ),
         },
+        ...(browserOnly
+          ? [{
+              id: "en-la-app",
+              title: "En la app",
+              lead: info?.onHold ? "Aún no está allí: llega cuando una pantalla la necesite." : "Esta pieza no existe allí. Esto es lo que pasa en su lugar.",
+              content: (
+                <div className="space-y-4">
+                  <StandInCases entry={entry} />
+                  <PlatformDiff id={entry.id} webImport={entry.importPath} />
+                </div>
+              ),
+            }]
+          : []),
       ]
     : [];
   const statesAt = looked.findIndex((section) => section.id === "estados");
@@ -315,7 +326,7 @@ function EntryPage({ entry }: { entry: DocEntry }) {
         </>
       }
       actions={<EntryHeaderActions id={entry.id} name={entry.name} webImport={entry.importPath} webAi={aiBrief(entry, description)} />}
-      toolbar={!showcase && mobileInfo(entry.id) ? <PlatformViewBar /> : undefined}
+      toolbar={!showcase && mobileInfo(entry.id) ? <PlatformViewBar browserOnly={isBrowserOnly(mobileInfo(entry.id))} /> : undefined}
       groups={groups}
     />
   );

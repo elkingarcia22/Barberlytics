@@ -36,19 +36,21 @@ Relacionados: account-menu, app-sidebar, sidebar-icon-rail, admin-shell, dropdow
 
 ## Ejemplos
 
-### Menú y cambio de empresa
+### Menú y cambio de sucursal
 
-Abre el menú y pasa por «Cambiar de empresa»: el submenú sale al lado y marca la activa con un check. Muestra el plan y las personas de cada una. Elegir otra dispara `onSelectCompany` y cierra todo.
+Abre el menú y pasa por «Cambiar de sucursal»: el submenú sale al lado y marca la activa con un check. Muestra la dirección y las sillas de cada una. Elegir otra dispara `onSelectCompany` y cierra todo.
 
 ```tsx
-const [activeId, setActiveId] = React.useState(COMPANIES[0].id);
-const activeCompany = COMPANIES.find((c) => c.id === activeId) ?? COMPANIES[0];
+const [activeId, setActiveId] = React.useState(BRANCHES[0].id);
+const activeBranch = BRANCHES.find((b) => b.id === activeId) ?? BRANCHES[0];
 
 <CompanyMenu
-  companies={COMPANIES}
-  activeCompany={activeCompany}
+  companies={BRANCHES}
+  activeCompany={activeBranch}
   onSelectCompany={setActiveId}
-  links={COMPANY_MENU_LINKS}
+  links={[]}
+  showUsage={false}
+  labels={{ entity: "Sucursal", change: "Cambiar de sucursal", list: "Tus sucursales" }}
 />
 ```
 

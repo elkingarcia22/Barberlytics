@@ -5,17 +5,17 @@ import { View } from "react-native";
 import type { ChartSpec } from "@/lib/charts/spec";
 import { TEMPLATE_GROUPS } from "~/demos/panelData";
 import type { RailAction } from "~/vaho/actions";
-import { ActionFooter, DashboardSection, MetricRow, SettingsIndex, useDetailDrawer, useSettingsDrawer, useTaskPanel, type DetailHero, type FooterAction, type SettingsIndexItem, type TaskHead } from "~/vaho/blocks";
-import { BarList, ChartCard, DeltaPill, SparklineChart } from "~/vaho/charts";
+import { ActionFooter, DashboardSection, MetricRow, SettingsIndex, useDetailDrawer, useSettingsDrawer, useTaskPanel, type DetailHero, type FooterAction, type MetricRowItem, type SettingsIndexItem, type TaskHead } from "~/vaho/blocks";
+import { BarList, ChartCard, CompositionDonut, DeltaPill, SparklineChart } from "~/vaho/charts";
 import { Avatar, StatusBadge } from "~/vaho/data-display";
 import { SkeletonRow, toast } from "~/vaho/feedback";
 import { FilterTiles } from "~/vaho/filters";
 import { Field, FormSheet, Input, PhoneInput, SettingsBlock, SettingsSwitch, Stepper, Textarea } from "~/vaho/forms";
-import { InfoCard, Stat } from "~/vaho/layout";
+import { Stat } from "~/vaho/layout";
 import { DataList, ListItem, ListSection, type DataListAction, type DataListServer, type ListItemSpec } from "~/vaho/lists";
 import { ModuleScreen } from "~/vaho/navigation";
 import { confirm, DrawerSection, Menu, RecordScreen, useActionSheet } from "~/vaho/overlays";
-import { PanelCard, PanelCardHead, PanelQuestion, PanelSubpage, PickerField } from "~/vaho/panel";
+import { PanelCard, PanelCardHead, PanelField, PanelQuestion, PanelSubpage, PickerField } from "~/vaho/panel";
 import { Button } from "~/vaho/primitives";
 import { TimeSlotPicker } from "~/vaho/scheduling";
 import { RadioGroup, SelectionScreen } from "~/vaho/selection";
@@ -34,27 +34,36 @@ const HEADER = { headerShown: true };
 interface Client {
   id: string;
   name: string;
-  phone: string;
+  barber: string;
   lastVisit: string;
-  risk?: boolean;
+  visits: number;
+  rhythm: "active" | "pending" | "inactive";
 }
 const CLIENTS: readonly Client[] = [
-  { id: "1", name: "Carlos Pérez", phone: "300 123 4567", lastVisit: "hace 6 días" },
-  { id: "2", name: "Mateo Vargas", phone: "301 456 7812", lastVisit: "hace 12 días" },
-  { id: "3", name: "Andrés Gómez", phone: "310 987 6543", lastVisit: "hace 52 días", risk: true },
-  { id: "4", name: "Julián Ríos", phone: "315 222 1840", lastVisit: "hace 20 días" },
-  { id: "5", name: "Santiago Mejía", phone: "320 654 0912", lastVisit: "hace 63 días", risk: true },
-  { id: "6", name: "Felipe Duarte", phone: "311 730 4421", lastVisit: "hace 3 días" },
+  { id: "1", name: "Santiago Pérez", barber: "Mateo", lastVisit: "1 nov", visits: 4, rhythm: "active" },
+  { id: "2", name: "Mateo Rojas", barber: "Daniela", lastVisit: "4 nov", visits: 11, rhythm: "active" },
+  { id: "3", name: "Andrés Gómez", barber: "Camilo", lastVisit: "7 nov", visits: 18, rhythm: "pending" },
+  { id: "4", name: "Julián Torres", barber: "Mateo", lastVisit: "10 nov", visits: 25, rhythm: "active" },
+  { id: "5", name: "Sebastián Castro", barber: "Daniela", lastVisit: "13 nov", visits: 9, rhythm: "inactive" },
+  { id: "6", name: "Felipe Moreno", barber: "Camilo", lastVisit: "16 nov", visits: 16, rhythm: "pending" },
+  { id: "7", name: "Nicolás Herrera", barber: "Mateo", lastVisit: "19 nov", visits: 23, rhythm: "active" },
+  { id: "8", name: "Daniel Vargas", barber: "Daniela", lastVisit: "22 nov", visits: 7, rhythm: "active" },
+  { id: "9", name: "Alejandro Ríos", barber: "Camilo", lastVisit: "25 nov", visits: 14, rhythm: "pending" },
+  { id: "10", name: "Tomás Mejía", barber: "Mateo", lastVisit: "28 nov", visits: 21, rhythm: "active" },
+  { id: "11", name: "Camilo Ortiz", barber: "Daniela", lastVisit: "3 nov", visits: 5, rhythm: "inactive" },
+  { id: "12", name: "David Salazar", barber: "Camilo", lastVisit: "6 nov", visits: 12, rhythm: "pending" },
 ];
-const AT_RISK = CLIENTS.filter((client) => client.risk);
+const TO_CALL = CLIENTS.filter((client) => client.rhythm === "pending");
 const CLIENT_IDS = ["1", "2", "3", "4"];
+const RHYTHM_LABEL = { active: "Al día", pending: "Toca llamar", inactive: "Se perdió" } as const;
 const clientId = (client: Client) => client.id;
-const clientText = (client: Client) => `${client.name} ${client.phone}`;
+const clientText = (client: Client) => client.name;
 const clientItem = (client: Client): ListItemSpec => ({
   leading: <Avatar name={client.name} size="md" />,
   title: client.name,
-  description: `${client.phone} · ${client.lastVisit}`,
-  badge: client.risk ? <StatusBadge status="warning" label="En riesgo" /> : undefined,
+  description: `${client.barber} · última visita ${client.lastVisit}`,
+  meta: `${client.visits} visitas`,
+  badge: <StatusBadge status={client.rhythm} label={RHYTHM_LABEL[client.rhythm]} />,
 });
 const CLIENT_ACTIONS: readonly DataListAction<Client>[] = [
   { id: "call", label: "Llamar", icon: "phone", tone: "positive", swipe: "leading", onPress: say("Llamada iniciada") },
@@ -63,54 +72,64 @@ const CLIENT_ACTIONS: readonly DataListAction<Client>[] = [
 const SERVER: DataListServer = { total: 128, hasMore: true, loadingMore: true, onLoadMore: NOOP, search: "", onSearchChange: NOOP, resetKey: "" };
 
 const VIEWS = [
-  { value: "all", label: "Todos", count: 6 },
-  { value: "risk", label: "En riesgo", count: 2 },
+  { value: "all", label: "Todos", count: 12 },
+  { value: "pending", label: "Toca llamar", count: 4 },
+  { value: "inactive", label: "Se perdieron", count: 2 },
 ];
 const CATEGORIES = [
   { value: "all", label: "Todas", count: 24 },
-  { value: "corte", label: "Corte", count: 9 },
+  { value: "cortes", label: "Cortes", count: 9 },
   { value: "barba", label: "Barba", count: 6 },
   { value: "color", label: "Color", count: 4 },
+  { value: "combos", label: "Combos", count: 3 },
 ];
-const SIX_CATEGORIES = [...CATEGORIES, { value: "cejas", label: "Cejas", count: 3 }, { value: "facial", label: "Facial", count: 2 }];
+const SIX_CATEGORIES = [...CATEGORIES, { value: "ninos", label: "Niños", count: 2 }];
 const UNCOUNTED = [
   { value: "all", label: "Todas", count: 24 },
-  { value: "corte", label: "Corte", count: 9 },
+  { value: "cortes", label: "Cortes", count: 9 },
   { value: "color", label: "Color" },
 ];
-const APPOINTMENT_STATUS = [
-  { value: "all", label: "Todas", count: 24 },
-  { value: "confirmed", label: "Confirmadas", count: 17 },
-  { value: "pending", label: "Sin confirmar", count: 5 },
+const BILL_STATUS = [
+  { value: "all", label: "Todas", count: 18 },
+  { value: "paid", label: "Pagada", count: 14 },
+  { value: "due", label: "Por cobrar", count: 4 },
 ];
 
-const TREND = [12, 14, 13, 17, 16, 21, 24].map((value, index) => ({ label: `${15 + index} dic`, value }));
+const TREND = [28, 31, 30, 34, 36, 35, 38].map((value, index) => ({ label: `Semana ${index + 1}`, value }));
+const RETURNED: MetricRowItem = { label: "Volvieron este mes", value: 38, caption: "de 52 que tocaba", icon: "refresh", tone: "positive", delta: 6, deltaLabel: "+6" };
+const DRIFTING: MetricRowItem = { label: "Se están alejando", value: 5, caption: "pasaron su ritmo", icon: "warning", tone: "negative" };
+const NEWCOMERS: MetricRowItem = { label: "Nuevos", value: 14, caption: "9 con cita en línea", icon: "users" };
+const OCCUPANCY: MetricRowItem = { label: "Ocupación", value: "71 %", caption: "de las horas abiertas", icon: "calendar" };
 const WEEK: ChartSpec = {
   categories: ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"],
   series: [{ id: "booked", label: "Citas", kind: "bar", values: [14, 12, 18, 19, 27, 31] }],
   summary: "El sábado fue el día más lleno: 31 citas",
 };
 const SERVICES = [
-  { id: "corte", label: "Corte clásico", value: 148 },
-  { id: "barba", label: "Corte y barba", value: 96 },
-  { id: "perfilado", label: "Perfilado de barba", value: 54 },
+  { id: "corte", label: "Corte", value: 96 },
+  { id: "barba", label: "Barba", value: 61 },
+  { id: "combo", label: "Corte y barba", value: 48 },
+  { id: "cejas", label: "Cejas", value: 19 },
+];
+const BOOKED_BY = [
+  { id: "online", label: "En línea", value: 186 },
+  { id: "phone", label: "Por teléfono", value: 94 },
+  { id: "walkin", label: "Sin cita", value: 51 },
 ];
 
 const MODULE_TABS = [
-  { id: "list", label: "Lista" },
   { id: "followup", label: "Seguimiento" },
-  { id: "retention", label: "Retención" },
+  { id: "list", label: "Lista" },
+  { id: "metrics", label: "Métricas" },
 ];
 const PENDING_TABS = [
-  { id: "list", label: "Lista" },
   { id: "followup", label: "Seguimiento", count: 4, badge: 4 },
-  { id: "retention", label: "Retención" },
+  { id: "list", label: "Lista" },
+  { id: "metrics", label: "Métricas" },
 ];
 const RECORD_TABS = [
   { id: "summary", label: "Resumen" },
-  { id: "visits", label: "Visitas", count: 14 },
-  { id: "purchases", label: "Compras" },
-  { id: "notes", label: "Notas" },
+  { id: "visits", label: "Visitas" },
 ];
 const MODULE_ACTIONS: readonly RailAction[] = [
   { id: "new", label: "Crear cliente", icon: "plus", scope: ["screen"], primary: true, onSelect: say("Abre el cliente nuevo") },
@@ -118,38 +137,52 @@ const MODULE_ACTIONS: readonly RailAction[] = [
 ];
 
 const BOOK: FooterAction = { id: "book", label: "Agendar", onSelect: say("Abre la cita nueva") };
-const WRITE: FooterAction = { id: "write", label: "Escribirle", onSelect: say("Abre el mensaje") };
-const SNOOZE: FooterAction = { id: "snooze", label: "Recordar en una semana", onSelect: say("Recordatorio guardado") };
+const WRITE: FooterAction = { id: "write", label: "Escribir", onSelect: say("Abre el mensaje") };
+const SNOOZE: FooterAction = {
+  id: "snooze",
+  label: "Dejar para luego",
+  options: [
+    { id: "3", label: "En 3 días", onSelect: say("Vuelve en 3 días") },
+    { id: "7", label: "En una semana", onSelect: say("Vuelve en una semana") },
+  ],
+};
+const DONE: FooterAction = { id: "done", label: "Marcar como hecho", menuOnly: true, onSelect: say("Caso hecho") };
 const DROP: FooterAction = { id: "drop", label: "No insistir más", tone: "danger", onSelect: say("Caso cerrado") };
 
 const RULES: readonly SettingsIndexItem[] = [
-  { id: "away", icon: "clock", tone: "warning", title: "Van tarde", summary: "A los 45 días sin venir" },
-  { id: "birthday", icon: "award", title: "Cumpleaños", summary: "Un mensaje ese día" },
-  { id: "vip", icon: "star", title: "Cliente frecuente", summary: "Apagada", off: true },
+  { id: "away", icon: "clock", tone: "warning", title: "Van tarde", summary: "Escribir a los 7 días de pasar su ritmo" },
+  { id: "birthday", icon: "star", title: "Cumpleaños", summary: "Un mensaje 3 días antes" },
+  { id: "first", icon: "users", title: "Primera visita", summary: "Apagado", off: true },
 ];
-const AWAY_DAYS = ["30", "45", "60"].map((value) => ({ value, label: `${value} días` }));
+const AWAY_DAYS = ["7", "15", "30"].map((value) => ({ value, label: `${value} días` }));
 
 const AWAY_HERO: DetailHero = {
-  eyebrow: "Pasaron su ritmo",
+  eyebrow: "Pasaron su ritmo de siempre",
   value: "5 clientes",
-  lead: "No vuelven desde hace más de lo que acostumbran",
-  trend: <DeltaPill value={2} label="+2" tone="negative" />,
+  trend: <DeltaPill value={12} tone="negative" />,
   stats: [
-    { label: "Dejaron de gastar", value: "$ 240.000", tone: "negative" },
-    { label: "Con cita próxima", value: "1" },
+    { label: "Dejan al año", value: "$ 2.700.000" },
+    { label: "Promedio sin venir", value: "69 días" },
   ],
 };
-const SALE_HEAD: TaskHead = { eyebrow: "Por cobrar", title: "Carlos Pérez", lead: "Corte y barba con Andrés" };
-const PAY_OPTIONS = [
-  { value: "cash", label: "En efectivo" },
-  { value: "card", label: "Con tarjeta" },
-];
+const LATE = ["Julián Torres", "Felipe Moreno", "Andrés Gómez"];
+const LOST = ["Camilo Díaz", "Mateo Rojas"];
+const AWAY = "Con Mateo · hace 2 meses";
+const SALE_HEAD: TaskHead = { eyebrow: "Por cobrar", title: "Santiago Pérez", lead: "Corte y barba con Mateo" };
+const WALK_IN: TaskHead = { eyebrow: "Venta sin cita", title: "Hoy · 3:00 p. m.", lead: "Con Mateo · 75 min" };
 
-const BARBERS = ["Mateo Ruiz", "Andrés Gómez", "Julián Ríos"].map((name) => ({ value: name, label: name, leading: <Avatar name={name} size="sm" /> }));
+const BARBERS = [
+  { value: "Mateo Ruiz", label: "Mateo Ruiz", detail: "Senior · libre a las 3:00 p. m.", leading: <Avatar name="Mateo Ruiz" size="sm" /> },
+  { value: "Andrés Beltrán", label: "Andrés Beltrán", detail: "Master · libre a las 4:30 p. m.", leading: <Avatar name="Andrés Beltrán" size="sm" /> },
+];
 const EXTRAS = [
-  { value: "corte", label: "Corte clásico", detail: "30 min · $ 30.000" },
-  { value: "barba", label: "Arreglo de barba", detail: "20 min · $ 20.000" },
-  { value: "cejas", label: "Perfilado de cejas", detail: "10 min · $ 12.000" },
+  { value: "corte", label: "Corte", detail: "45 min · $ 45.000" },
+  { value: "barba", label: "Barba", detail: "30 min · $ 23.000" },
+  { value: "cejas", label: "Cejas", detail: "15 min · $ 12.000" },
+];
+const KNOWN_CLIENTS = [
+  { value: "julian", label: "Julián Torres", detail: "Frecuente · 300 123 45 67" },
+  { value: "felipe", label: "Felipe Moreno", detail: "Nuevo · 301 555 12 34" },
 ];
 const FIRST_DAY = new Date(2026, 11, 22);
 const CHOSEN_TIME = new Date(2026, 11, 22, 10, 30);
@@ -158,11 +191,11 @@ const REFUND_STEPS = [
   { id: "amount", label: "Monto" },
 ];
 
-function ClientRows({ clients = CLIENTS.slice(0, 3), onOpen }: { clients?: readonly Client[]; onOpen?: (name: string) => void }) {
+function ClientRows({ names = LATE.slice(0, 2), detail = "Con Mateo", onOpen }: { names?: readonly string[]; detail?: string; onOpen?: (name: string) => void }) {
   return (
     <ListSection>
-      {clients.map((client) => (
-        <ListItem key={client.id} leading={<Avatar name={client.name} size="md" />} title={client.name} description={`Vino ${client.lastVisit}`} onPress={onOpen ? () => onOpen(client.name) : undefined} />
+      {names.map((name) => (
+        <ListItem key={name} leading={<Avatar name={name} size="md" />} title={name} description={detail} onPress={onOpen ? () => onOpen(name) : undefined} />
       ))}
     </ListSection>
   );
@@ -195,8 +228,7 @@ function ConfirmThenWork() {
 function TypeToConfirm() {
   const [name, setName] = React.useState("");
   return (
-    <FormSheet title="Borrar la sucursal" tone="danger" submitLabel="Borrar la sucursal" disabled={name !== "Sucursal Norte"} onSubmit={say("Sucursal borrada")}>
-      <Text>Se borran su agenda y sus horarios. No se puede deshacer.</Text>
+    <FormSheet title="¿Borrar la Sucursal Norte?" tone="danger" description="Se borran su horario y sus 3 sillas." submitLabel="Borrar sucursal" disabled={name !== "Sucursal Norte"} onSubmit={say("Sucursal borrada")}>
       <Field label="Escribe «Sucursal Norte» para confirmar">
         <Input value={name} onChangeText={setName} autoCapitalize="words" />
       </Field>
@@ -222,12 +254,12 @@ function ThreeWaysOut() {
 
 function CatalogGallery() {
   const { open } = useTemplateCatalog({ groups: TEMPLATE_GROUPS, onUseTemplate: (template) => void toast.success(`Usas «${template.name}»`) });
-  return <Button onPress={open}>Ver las plantillas</Button>;
+  return <Button onPress={open}>Ver plantillas</Button>;
 }
 
 function CatalogDetail() {
   const { openTemplate } = useTemplateCatalog({ groups: TEMPLATE_GROUPS, onUseTemplate: (template) => void toast.success(`Usas «${template.name}»`) });
-  return <Button variant="outline" onPress={() => openTemplate("cumple")}>Saludo de cumpleaños</Button>;
+  return <Button variant="outline" onPress={() => openTemplate("cumple")}>Usar «Cumpleaños»</Button>;
 }
 
 /* ── FilterTiles y DataListBlock ───────────────────────────────────────────────────────── */
@@ -243,14 +275,14 @@ function ChosenTile() {
 }
 
 function ListWithViews() {
-  const [view, setView] = React.useState("risk");
+  const [view, setView] = React.useState("all");
   return (
     <>
       <Stack.Screen options={HEADER} />
       <DataList
         title="Clientes"
         noun="cliente"
-        rows={view === "risk" ? AT_RISK : CLIENTS}
+        rows={view === "all" ? CLIENTS : CLIENTS.filter((client) => client.rhythm === view)}
         getRowId={clientId}
         item={clientItem}
         header={
@@ -268,11 +300,11 @@ function ListWithViews() {
 function DetailPeople() {
   const open = useDetailDrawer({
     title: "Se están alejando",
-    description: "Diciembre · Sucursal Centro",
+    description: "Toda la barbería · diciembre",
     hero: AWAY_HERO,
     tabs: [
-      { id: "month", label: "Este mes", count: 3, body: <ClientRows /> },
-      { id: "before", label: "Antes", count: 2, body: <ClientRows clients={AT_RISK} /> },
+      { id: "late", label: "Van tarde", count: 3, body: <ClientRows names={LATE} detail={AWAY} /> },
+      { id: "lost", label: "Se perdieron", count: 2, body: <ClientRows names={LOST} detail={AWAY} /> },
     ],
     destination: { id: "followup", label: "Ver en Seguimiento", onSelect: say("Abre Seguimiento") },
   });
@@ -283,7 +315,7 @@ function DetailSingleList() {
   const open = useDetailDrawer({
     title: "Se están alejando",
     hero: AWAY_HERO,
-    tabs: [{ id: "month", label: "Este mes", count: 3, body: <ClientRows /> }],
+    tabs: [{ id: "late", label: "Van tarde", count: 3, body: <ClientRows names={LATE} detail={AWAY} /> }],
   });
   return <Button variant="outline" onPress={open}>Ver la lista</Button>;
 }
@@ -312,7 +344,7 @@ function DetailPerson() {
   const open = useDetailDrawer({
     title: "Se están alejando",
     hero: AWAY_HERO,
-    tabs: [{ id: "month", label: "Este mes", count: 3, body: <ClientRows onOpen={setClient} /> }],
+    tabs: [{ id: "late", label: "Van tarde", count: 3, body: <ClientRows names={LATE} detail={AWAY} onOpen={setClient} /> }],
     subpage: client ? { title: client, onBack: () => setClient(null), content: <Text>Venía cada tres semanas, siempre con Mateo.</Text> } : null,
   });
   return <Button variant="outline" onPress={open}>Ver a Andrés</Button>;
@@ -324,31 +356,35 @@ function DetailLoading() {
 }
 
 function DetailEmpty() {
-  const open = useDetailDrawer({ title: "Se están alejando", hero: { eyebrow: "Pasaron su ritmo", value: "0 clientes" }, tabs: [], empty: "Todos volvieron a tiempo este mes." });
+  const open = useDetailDrawer({ title: "Se están alejando", hero: { eyebrow: "Pasaron su ritmo de siempre", value: "0 clientes" }, tabs: [], empty: "Todos volvieron a tiempo este mes." });
   return <Button variant="outline" onPress={open}>Abrir sin nadie</Button>;
 }
 
 /* ── FormDrawer ────────────────────────────────────────────────────────────────────────── */
 
 function CreateClient() {
-  const [name, setName] = React.useState("");
-  const [phone, setPhone] = React.useState("");
+  const [name, setName] = React.useState("Julián Torres");
+  const [phone, setPhone] = React.useState("+573001234567");
+  const [email, setEmail] = React.useState("");
   return (
-    <FormSheet title="Crear cliente" submitLabel="Crear cliente" disabled={!name.trim()} onSubmit={say("Cliente creado")}>
+    <FormSheet title="Crear cliente" description="Con el nombre y el celular basta" submitLabel="Crear cliente" disabled={!name.trim()} onSubmit={say("Cliente creado")}>
       <Field label="Nombre" required>
-        <Input value={name} onChangeText={setName} placeholder="Andrés Gómez" />
+        <Input value={name} onChangeText={setName} placeholder="Julián Torres" />
       </Field>
-      <Field label="Celular" description="Para enviarle sus recordatorios.">
+      <Field label="Celular" required>
         <PhoneInput value={phone} onValueChange={setPhone} />
+      </Field>
+      <Field label="Correo" description="Para enviarle el recibo">
+        <Input value={email} onChangeText={setEmail} inputMode="email" placeholder="nombre@correo.com" />
       </Field>
     </FormSheet>
   );
 }
 
 function AddTag() {
-  const [tag, setTag] = React.useState("Frecuente");
+  const [tag, setTag] = React.useState("Novios");
   return (
-    <FormSheet title="Añadir etiqueta" submitLabel="Guardar etiqueta" disabled={!tag.trim()} onSubmit={say("Etiqueta guardada")}>
+    <FormSheet title="Agregar etiqueta" description="Julián Torres" submitLabel="Guardar etiqueta" disabled={!tag.trim()} onSubmit={say("Etiqueta guardada")}>
       <Field label="Etiqueta">
         <Input value={tag} onChangeText={setTag} />
       </Field>
@@ -386,34 +422,35 @@ function RefundInSteps() {
 
 function SettingsWithTabs() {
   const [saved, setSaved] = React.useState(true);
-  const [reminders, setReminders] = React.useState(saved);
-  const [tab, setTab] = React.useState("rules");
+  const [drafts, setDrafts] = React.useState(saved);
+  const [tab, setTab] = React.useState("when");
   const open = useSettingsDrawer({
-    title: "Configurar fidelización",
-    tabs: [{ id: "rules", label: "Reglas" }, { id: "notices", label: "Avisos" }],
+    title: "Configurar seguimiento",
+    description: "A quién avisar y cuándo",
+    tabs: [{ id: "when", label: "Cuándo avisar" }, { id: "general", label: "General" }],
     tab,
     onTabChange: setTab,
-    dirty: reminders !== saved,
-    onSave: () => setSaved(reminders),
-    onDiscard: () => setReminders(saved),
+    dirty: drafts !== saved,
+    onSave: () => setSaved(drafts),
+    onDiscard: () => setDrafts(saved),
     children:
-      tab === "rules" ? (
-        <SettingsIndex items={RULES} onOpen={say("Abre la regla")} />
+      tab === "when" ? (
+        <SettingsIndex title="Momentos" hint="2 de 3 activos" items={RULES} onOpen={say("Abre la regla")} />
       ) : (
-        <SettingsBlock title="Avisos">
-          <SettingsSwitch label="Recordarle su cita" hint="Un mensaje el día antes" checked={reminders} onCheckedChange={setReminders} />
+        <SettingsBlock title="General">
+          <SettingsSwitch label="Escribir el borrador con IA" hint="Lo revisas antes de enviarlo" checked={drafts} onCheckedChange={setDrafts} />
         </SettingsBlock>
       ),
   });
-  return <Button onPress={open}>Configurar fidelización</Button>;
+  return <Button onPress={open}>Configurar seguimiento</Button>;
 }
 
 function SettingsRulePage() {
-  const [saved, setSaved] = React.useState("45");
+  const [saved, setSaved] = React.useState("7");
   const [days, setDays] = React.useState(saved);
   const [isRuleOpen, setIsRuleOpen] = React.useState(true);
   const open = useSettingsDrawer({
-    title: "Configurar momentos",
+    title: "Configurar seguimiento",
     dirty: days !== saved,
     onSave: () => setSaved(days),
     onDiscard: () => setDays(saved),
@@ -422,8 +459,8 @@ function SettingsRulePage() {
           title: "Van tarde",
           onBack: () => setIsRuleOpen(false),
           content: (
-            <PanelQuestion title="¿A los cuántos días sin venir?">
-              <RadioGroup aria-label="Días sin venir" options={AWAY_DAYS} value={days} onValueChange={setDays} />
+            <PanelQuestion title="¿A los cuántos días de pasar su ritmo?">
+              <RadioGroup aria-label="Días de pasar su ritmo" options={AWAY_DAYS} value={days} onValueChange={setDays} />
             </PanelQuestion>
           ),
         }
@@ -451,31 +488,39 @@ function SettingsSingle() {
 }
 
 function SettingsLoading() {
-  const open = useSettingsDrawer({ title: "Configurar momentos", loading: true, dirty: false, onSave: NOOP, onDiscard: NOOP });
+  const open = useSettingsDrawer({ title: "Configurar seguimiento", loading: true, dirty: false, onSave: NOOP, onDiscard: NOOP });
   return <Button variant="outline" onPress={open}>Abrir cargando</Button>;
 }
 
 function SettingsFailed() {
-  const open = useSettingsDrawer({ title: "Configurar momentos", error: "Revisa tu conexión.", onRetry: say("Reglas al día"), dirty: false, onSave: NOOP, onDiscard: NOOP });
+  const open = useSettingsDrawer({ title: "Configurar seguimiento", error: "Revisa tu conexión.", onRetry: say("Reglas al día"), dirty: false, onSave: NOOP, onDiscard: NOOP });
   return <Button variant="outline" onPress={open}>Abrir con error</Button>;
 }
 
 /* ── TaskPanel ─────────────────────────────────────────────────────────────────────────── */
 
-function SaleTask() {
-  const [method, setMethod] = React.useState("cash");
-  const open = useTaskPanel({
-    title: "Cobrar",
-    head: SALE_HEAD,
-    summary: { label: "Total", value: "$ 45.000" },
-    action: { label: "Cobrar $ 45.000", onPress: say("Pago registrado") },
-    children: (
-      <PanelQuestion title="¿Cómo paga?">
-        <RadioGroup aria-label="Cómo paga" options={PAY_OPTIONS} value={method} onValueChange={setMethod} />
+function WalkInQuestions() {
+  return (
+    <>
+      <PanelQuestion title="¿Quién vino?">
+        <PanelField eyebrow="Cliente" value="Cliente de paso" detail="Sin ficha" icon="users" round onOpen={say("Abre los clientes")} />
       </PanelQuestion>
-    ),
+      <PanelQuestion title="¿Qué se hizo?">
+        <PanelField eyebrow="Servicios" value="Corte + Barba" detail="75 min · $ 68.000" icon="scissors" onOpen={say("Abre los servicios")} />
+      </PanelQuestion>
+    </>
+  );
+}
+
+function SaleTask() {
+  const open = useTaskPanel({
+    title: "Venta sin cita",
+    head: WALK_IN,
+    summary: { label: "2 servicios · 75 min", value: "$ 68.000" },
+    action: { label: "Registrar y cobrar", onPress: say("Venta registrada") },
+    children: <WalkInQuestions />,
   });
-  return <Button onPress={open}>Cobrar la cita</Button>;
+  return <Button variant="outline" onPress={open}>Registrar venta sin cita</Button>;
 }
 
 function ReadTask() {
@@ -492,9 +537,9 @@ function WaitingTask() {
   const open = useTaskPanel({
     title: "Cobrar",
     tone: "warning",
-    head: { eyebrow: "Esperando hace 10 minutos", title: "Carlos Pérez", lead: "Corte y barba con Andrés" },
-    summary: { label: "Total", value: "$ 45.000" },
-    action: { label: "Cobrar $ 45.000", onPress: say("Pago registrado") },
+    head: { eyebrow: "Esperando hace 10 minutos", title: "Santiago Pérez", lead: "Corte y barba con Mateo" },
+    summary: { label: "Total", value: "$ 68.000" },
+    action: { label: "Cobrar $ 68.000", onPress: say("Pago registrado") },
   });
   return <Button variant="outline" onPress={open}>Cobrar a quien espera</Button>;
 }
@@ -505,7 +550,7 @@ function TaskWithPage() {
   const open = useTaskPanel({
     title: "Cobrar",
     head: SALE_HEAD,
-    action: { label: "Cobrar $ 45.000", onPress: say("Pago registrado") },
+    action: { label: "Cobrar $ 68.000", onPress: say("Pago registrado") },
     page: isAdding
       ? {
           title: "Añadir nota",
@@ -524,7 +569,7 @@ function TaskWithPage() {
 }
 
 function TaskMissing() {
-  const open = useTaskPanel({ title: "Venta sin cita", head: { eyebrow: "Venta nueva", title: "Carlos Pérez" }, action: { label: "Elige un servicio", disabled: true, onPress: NOOP } });
+  const open = useTaskPanel({ title: "Venta sin cita", head: { ...WALK_IN, lead: "Elige qué se hizo y quién lo hizo" }, action: { label: "Elige un servicio", disabled: true, onPress: NOOP } });
   return <Button variant="outline" onPress={open}>Abrir sin servicio</Button>;
 }
 
@@ -537,7 +582,7 @@ function TaskLoading() {
 
 function PickBarber() {
   const [barber, setBarber] = React.useState("Mateo Ruiz");
-  return <PickerField field={{ eyebrow: "Barbero", value: barber, round: true }} list={{ title: "¿Con quién?", options: BARBERS, value: barber, onChange: (next) => setBarber(String(next)) }} />;
+  return <PickerField field={{ eyebrow: "Barbero", value: barber, detail: BARBERS.find((option) => option.value === barber)?.detail, round: true }} list={{ title: "¿Con quién?", options: BARBERS, value: barber, onChange: (next) => setBarber(String(next)) }} />;
 }
 
 function PickServices() {
@@ -545,7 +590,7 @@ function PickServices() {
   const names = EXTRAS.filter((extra) => picked.includes(extra.value)).map((extra) => extra.label);
   return (
     <PickerField
-      field={{ eyebrow: "Servicios", value: names.join(", "), placeholder: "Elige los servicios", detail: `${picked.length} elegidos`, icon: "scissors" }}
+      field={{ eyebrow: "Servicios", value: names.join(" + "), placeholder: "Elige los servicios", detail: `${picked.length} elegidos`, icon: "scissors" }}
       list={{ title: "Servicios", multiple: true, options: EXTRAS, value: picked, onChange: (next) => setPicked([...next]), summary: (ids) => ({ label: "Elegidos", value: String(ids.length) }) }}
     />
   );
@@ -583,7 +628,7 @@ export const BLOCKS_SCENES = defineScenes({
         full: true,
         note: "El nombre coincide: el botón ya responde.",
         render: () => (
-          <FormSheet title="Borrar la sucursal" tone="danger" submitLabel="Borrar la sucursal" onSubmit={NOOP}>
+          <FormSheet title="¿Borrar la Sucursal Norte?" tone="danger" description="Se borran su horario y sus 3 sillas." submitLabel="Borrar sucursal" onSubmit={NOOP}>
             <Field label="Escribe «Sucursal Norte» para confirmar">
               <Input value="Sucursal Norte" />
             </Field>
@@ -593,7 +638,7 @@ export const BLOCKS_SCENES = defineScenes({
       typed: {
         full: true,
         render: () => (
-          <FormSheet title="Borrar la sucursal" tone="danger" submitLabel="Borrar la sucursal" disabled onSubmit={NOOP}>
+          <FormSheet title="¿Borrar la Sucursal Norte?" tone="danger" description="Se borran su horario y sus 3 sillas." submitLabel="Borrar sucursal" disabled onSubmit={NOOP}>
             <Field label="Escribe «Sucursal Norte» para confirmar">
               <Input value="Sucursal" />
             </Field>
@@ -604,7 +649,7 @@ export const BLOCKS_SCENES = defineScenes({
         full: true,
         note: "El botón gira y la hoja no se cierra a la mitad.",
         render: () => (
-          <FormSheet title="Borrar la sucursal" tone="danger" submitLabel="Borrar la sucursal" pending onSubmit={NOOP}>
+          <FormSheet title="¿Borrar la Sucursal Norte?" tone="danger" description="Se borran su horario y sus 3 sillas." submitLabel="Borrar sucursal" pending onSubmit={NOOP}>
             <Field label="Escribe «Sucursal Norte» para confirmar">
               <Input value="Sucursal Norte" />
             </Field>
@@ -618,29 +663,30 @@ export const BLOCKS_SCENES = defineScenes({
       action: {
         note: "La acción a la derecha del título y el recuento junto a la pista.",
         render: () => (
-          <DrawerSection icon="scissors" title="Servicios" hint="Lo que puede reservar" badge="2" action={<Button size="sm" variant="outline">Añadir</Button>}>
-            <Text>Corte clásico, corte y barba.</Text>
+          <DrawerSection icon="scissors" title="Servicios de la cita" hint="Lo que se le hace hoy." badge="2" action={<Button size="sm" variant="outline">Agregar</Button>}>
+            <View className="flex-row justify-between"><Text>Corte clásico</Text><Text tone="muted">30 min</Text></View>
+            <View className="flex-row justify-between"><Text>Perfilado de barba</Text><Text tone="muted">20 min</Text></View>
           </DrawerSection>
         ),
       },
       plain: {
         render: () => (
-          <DrawerSection icon="users" tone="neutral" title="Equipo" hint="Quién hace este servicio">
-            <Text>Mateo Ruiz y Andrés Gómez.</Text>
+          <DrawerSection icon="users" tone="neutral" title="Quién atiende" hint="Barberos de la Sucursal Centro hoy.">
+            <Text>Mateo, Daniela y Camilo.</Text>
           </DrawerSection>
         ),
       },
       collapsible: {
         render: () => (
-          <DrawerSection icon="settings" tone="neutral" title="Más opciones" hint="Casi nunca se cambian" badge="4 opciones" collapsible>
-            <Text>Color en la agenda, código, impuesto y comisión.</Text>
+          <DrawerSection icon="clock" tone="neutral" title="Horario fijo de la sucursal" hint="De referencia." collapsible>
+            <Text>Martes a sábado, 9:00 a 19:00.</Text>
           </DrawerSection>
         ),
       },
       ai: {
         render: () => (
-          <DrawerSection icon="sparkles" tone="ai" title="Sugerencias de Clipper" hint="A partir de sus últimas visitas">
-            <Text>Ofrécele el arreglo de barba: lo pidió tres veces seguidas.</Text>
+          <DrawerSection icon="sparkles" tone="ai" title="Sugerencia de Clipper" hint="Según sus últimas visitas.">
+            <Text>Ofrecerle el perfilado de barba: lo pidió 5 de 7 veces.</Text>
           </DrawerSection>
         ),
       },
@@ -649,8 +695,8 @@ export const BLOCKS_SCENES = defineScenes({
       action: {
         note: "La acción opera sobre el contenido y vive en la cabecera. Con letra grande baja bajo el título.",
         render: () => (
-          <DrawerSection icon="users" title="Barberos" hint="Quién hace este servicio" badge="2" action={<Button size="sm" variant="outline" onPress={say("Abre el equipo")}>Añadir</Button>}>
-            {CLIENTS.slice(0, 2).map((person) => <Text key={person.id}>{person.name}</Text>)}
+          <DrawerSection icon="users" title="Barberos" hint="Quién hace este servicio" badge="2" action={<Button size="sm" variant="outline" onPress={say("Abre el equipo")}>Agregar</Button>}>
+            {BARBERS.map((barber) => <Text key={barber.value}>{barber.label}</Text>)}
           </DrawerSection>
         ),
       },
@@ -667,15 +713,15 @@ export const BLOCKS_SCENES = defineScenes({
     estados: {
       open: {
         render: () => (
-          <DrawerSection icon="settings" tone="neutral" title="Más opciones" hint="Casi nunca se cambian" collapsible defaultOpen>
-            <Text>Color en la agenda, código, impuesto y comisión.</Text>
+          <DrawerSection icon="clock" tone="neutral" title="Horario fijo de la sucursal" hint="De referencia." collapsible defaultOpen>
+            <Text>Martes a sábado, 9:00 a 19:00.</Text>
           </DrawerSection>
         ),
       },
       closed: {
         render: () => (
-          <DrawerSection icon="settings" tone="neutral" title="Más opciones" hint="Casi nunca se cambian" collapsible>
-            <Text>Color en la agenda, código, impuesto y comisión.</Text>
+          <DrawerSection icon="clock" tone="neutral" title="Horario fijo de la sucursal" hint="De referencia." collapsible>
+            <Text>Martes a sábado, 9:00 a 19:00.</Text>
           </DrawerSection>
         ),
       },
@@ -689,8 +735,8 @@ export const BLOCKS_SCENES = defineScenes({
         render: () => (
           <>
             <Stack.Screen options={HEADER} />
-            <RecordScreen ids={CLIENT_IDS} openId="1" onOpenChange={NOOP} title="Carlos Pérez" titleLeading={<Avatar name="Carlos Pérez" size="lg" />} description="Vino hace 6 días" prevLabel="Cliente anterior" nextLabel="Cliente siguiente">
-              <InfoCard title="Su ritmo"><Stat label="Visitas" value="14" /></InfoCard>
+            <RecordScreen ids={CLIENT_IDS} openId="1" onOpenChange={NOOP} title="Santiago Pérez" titleLeading={<Avatar name="Santiago Pérez" size="lg" />} description="300 123 4567 · Sede Centro" prevLabel="Cliente anterior" nextLabel="Cliente siguiente">
+              <View className="flex-row flex-wrap gap-4"><Stat label="Visitas" value="7" /><Stat label="Última" value="12 dic" /></View>
             </RecordScreen>
           </>
         ),
@@ -701,8 +747,8 @@ export const BLOCKS_SCENES = defineScenes({
         render: () => (
           <>
             <Stack.Screen options={HEADER} />
-            <RecordScreen ids={CLIENT_IDS} openId="2" onOpenChange={NOOP} title="Mateo Vargas" titleLeading={<Avatar name="Mateo Vargas" size="lg" />} description="Vino hace 12 días" prevLabel="Cliente anterior" nextLabel="Cliente siguiente">
-              <InfoCard title="Su ritmo"><Stat label="Visitas" value="9" /></InfoCard>
+            <RecordScreen ids={CLIENT_IDS} openId="2" onOpenChange={NOOP} title="Mateo Rojas" titleLeading={<Avatar name="Mateo Rojas" size="lg" />} description="311 222 3344 · Sede Norte" prevLabel="Cliente anterior" nextLabel="Cliente siguiente">
+              <View className="flex-row flex-wrap gap-4"><Stat label="Visitas" value="12" /><Stat label="Última" value="9 dic" /></View>
             </RecordScreen>
           </>
         ),
@@ -716,8 +762,8 @@ export const BLOCKS_SCENES = defineScenes({
         render: () => (
           <>
             <Stack.Screen options={HEADER} />
-            <RecordScreen ids={CLIENT_IDS} openId="3" onOpenChange={NOOP} title="Andrés Gómez" titleLeading={<Avatar name="Andrés Gómez" size="lg" />} description="Vino hace 52 días" footer={<ActionFooter actions={[BOOK, WRITE, DROP]} />}>
-              <InfoCard title="Su ritmo"><Stat label="Visitas" value="21" hint="Suele venir cada 21 días" /></InfoCard>
+            <RecordScreen ids={CLIENT_IDS} openId="3" onOpenChange={NOOP} title="Andrés Gómez" titleLeading={<Avatar name="Andrés Gómez" size="lg" />} description="320 555 1020 · Sede Centro" footer={<ActionFooter actions={[BOOK, WRITE, DROP]} />}>
+              <View className="flex-row flex-wrap gap-4"><Stat label="Visitas" value="3" /><Stat label="Última" value="1 dic" /></View>
             </RecordScreen>
           </>
         ),
@@ -742,8 +788,8 @@ export const BLOCKS_SCENES = defineScenes({
         render: () => (
           <>
             <Stack.Screen options={HEADER} />
-            <ModuleScreen title="Clientes" description="Quién viene, quién falta y a quién llamar." tabs={MODULE_TABS} tab="list" onTabChange={NOOP}>
-              <ClientRows clients={CLIENTS} />
+            <ModuleScreen title="Clientes" description="Quién viene, quién dejó de venir y a quién llamar." tabs={MODULE_TABS} tab="followup" onTabChange={NOOP}>
+              <ClientRows />
             </ModuleScreen>
           </>
         ),
@@ -754,8 +800,8 @@ export const BLOCKS_SCENES = defineScenes({
         render: () => (
           <>
             <Stack.Screen options={HEADER} />
-            <ModuleScreen title="Carlos Pérez" description="Vino hace 6 días" meta={<StatusBadge status="active" label="Al día" />} tabs={RECORD_TABS} tab="summary" onTabChange={NOOP}>
-              <InfoCard title="Su ritmo"><Stat label="Visitas" value="14" hint="Suele venir cada 21 días" /></InfoCard>
+            <ModuleScreen title="Julián Torres" description="Viene cada 24 días con Mateo." tabs={RECORD_TABS} tab="summary" onTabChange={NOOP}>
+              <ClientRows />
             </ModuleScreen>
           </>
         ),
@@ -766,7 +812,7 @@ export const BLOCKS_SCENES = defineScenes({
         render: () => (
           <>
             <Stack.Screen options={HEADER} />
-            <ModuleScreen title="Vuelve en diciembre" description="Para quien no viene hace 45 días." meta={<StatusBadge status="active" label="Activa" />}>
+            <ModuleScreen title="Vuelve en diciembre" description="Salió hace 6 días · 120 clientes" meta={<StatusBadge status="info" label="Midiendo" />}>
               <ClientRows />
             </ModuleScreen>
           </>
@@ -774,6 +820,24 @@ export const BLOCKS_SCENES = defineScenes({
       },
     },
     casos: {
+      catalog: {
+        full: true,
+        label: "Una lista del catálogo",
+        note: "A todo el ancho del teléfono: aquí no hay anchos de página.",
+        render: () => (
+          <>
+            <Stack.Screen options={HEADER} />
+            <ModuleScreen title="Servicios" description="Catálogo">
+              <ListSection>
+                <ListItem title="Corte clásico" description="45 min · $ 45.000" />
+                <ListItem title="Degradado" description="50 min · $ 50.000" />
+                <ListItem title="Barba" description="30 min · $ 30.000" />
+                <ListItem title="Corte + barba" description="70 min · $ 68.000" />
+              </ListSection>
+            </ModuleScreen>
+          </>
+        ),
+      },
       actions: {
         full: true,
         note: "La principal es el botón redondo de abajo y el resto va en el «⋯».",
@@ -781,7 +845,7 @@ export const BLOCKS_SCENES = defineScenes({
           <>
             <Stack.Screen options={HEADER} />
             <ModuleScreen title="Clientes" actions={MODULE_ACTIONS}>
-              <ClientRows clients={CLIENTS} />
+              <ClientRows />
             </ModuleScreen>
           </>
         ),
@@ -792,8 +856,8 @@ export const BLOCKS_SCENES = defineScenes({
         render: () => (
           <>
             <Stack.Screen options={HEADER} />
-            <ModuleScreen title="Clientes" tabs={PENDING_TABS} tab="list" onTabChange={NOOP}>
-              <ClientRows clients={CLIENTS} />
+            <ModuleScreen title="Clientes" tabs={PENDING_TABS} tab="followup" onTabChange={NOOP}>
+              <ClientRows />
             </ModuleScreen>
           </>
         ),
@@ -805,8 +869,8 @@ export const BLOCKS_SCENES = defineScenes({
         render: () => (
           <>
             <Stack.Screen options={HEADER} />
-            <ModuleScreen title="Clientes" tabs={MODULE_TABS} tab="list" onTabChange={NOOP}>
-              <ClientRows clients={CLIENTS} />
+            <ModuleScreen title="Clientes" tabs={MODULE_TABS} tab="followup" onTabChange={NOOP}>
+              <ClientRows />
             </ModuleScreen>
           </>
         ),
@@ -840,42 +904,20 @@ export const BLOCKS_SCENES = defineScenes({
     tipos: {
       four: {
         note: "El pulso de un tablero, de dos en dos.",
-        render: () => (
-          <MetricRow
-            label="Cómo va la clientela"
-            items={[
-              { label: "Visitas", value: 357, delta: 8, deltaLabel: "+8 %" },
-              { label: "Nuevos", value: 24, delta: 3, deltaLabel: "+3" },
-              { label: "En riesgo", value: 9, delta: 2, deltaLabel: "+2", deltaTone: "negative" },
-              { label: "Volvieron", value: 5 },
-            ]}
-          />
-        ),
+        render: () => <MetricRow label="Cómo va la clientela" items={[RETURNED, DRIFTING, NEWCOMERS, OCCUPANCY]} />,
       },
       three: {
         note: "Si son impares, la primera ocupa la fila entera.",
-        render: () => (
-          <MetricRow
-            label="Resultados"
-            items={[
-              { label: "Ventas del mes", value: "$ 24.860.000", delta: 8, deltaLabel: "+8 %", caption: "frente a noviembre" },
-              { label: "Citas", value: 357 },
-              { label: "Canceladas", value: 19 },
-            ]}
-          />
-        ),
+        render: () => <MetricRow label="Cómo va la clientela" items={[RETURNED, DRIFTING, NEWCOMERS]} />,
       },
       stacked: {
-        label: "Con una gráfica al lado",
-        note: "Con la gráfica junto a la cifra, la fila pasa sola a una por línea.",
+        label: "Junto a una gráfica",
+        note: "En el teléfono no van al lado: la gráfica arriba y las cifras debajo.",
         render: () => (
-          <MetricRow
-            label="Respuestas"
-            items={[
-              { label: "Visitas", value: 24, chart: <SparklineChart data={TREND} width={96} /> },
-              { label: "Reservas en línea", value: 21, chart: <SparklineChart data={TREND} width={96} tone="neutral" /> },
-            ]}
-          />
+          <View className="gap-stack">
+            <BarList title="Servicios más pedidos" items={SERVICES} unit="citas" />
+            <MetricRow label="Cómo va la clientela" items={[RETURNED, DRIFTING]} />
+          </View>
         ),
       },
     },
@@ -883,10 +925,10 @@ export const BLOCKS_SCENES = defineScenes({
       trend: {
         render: () => (
           <MetricRow
-            label="Cifras de la semana"
+            label="Cómo va la clientela"
             items={[
-              { label: "Visitas", value: 117, chart: <SparklineChart data={TREND} height={44} />, chartPlacement: "bottom" },
-              { label: "Nuevos", value: 24, chart: <SparklineChart data={TREND} height={44} />, chartPlacement: "bottom" },
+              { ...RETURNED, chart: <SparklineChart data={TREND} height={44} />, chartPlacement: "bottom" },
+              { ...NEWCOMERS, chart: <SparklineChart data={TREND} height={44} />, chartPlacement: "bottom" },
             ]}
           />
         ),
@@ -895,21 +937,21 @@ export const BLOCKS_SCENES = defineScenes({
       open: {
         render: () => (
           <MetricRow
-            label="Clientela"
+            label="Cómo va la clientela"
             items={[
-              { label: "En riesgo", value: 9, onOpen: say("Abre quiénes están en riesgo") },
-              { label: "Volvieron", value: 5, onOpen: say("Abre quiénes volvieron") },
+              { ...DRIFTING, onOpen: say("Abre quiénes se están alejando") },
+              { ...RETURNED, onOpen: say("Abre quiénes volvieron") },
             ]}
           />
         ),
       },
     },
     estados: {
-      loading: { note: "El título en su sitio; la cifra, en silueta.", render: () => <MetricRow loading label="Clientela" items={[{ label: "Visitas", icon: "calendar" }, { label: "Nuevos", icon: "userAdd" }]} /> },
-      ready: { render: () => <MetricRow label="Clientela" items={[{ label: "Visitas", icon: "calendar", value: 357 }, { label: "Nuevos", icon: "userAdd", value: 24 }]} /> },
+      loading: { note: "El título en su sitio; la cifra, en silueta.", render: () => <MetricRow loading label="Cómo va la clientela" items={[RETURNED, DRIFTING, NEWCOMERS]} /> },
+      ready: { render: () => <MetricRow label="Cómo va la clientela" items={[RETURNED, DRIFTING, NEWCOMERS]} /> },
       none: {
         note: "Dice «Sin datos» y por qué, nunca un cero que no es cierto.",
-        render: () => <MetricRow label="Satisfacción" items={[{ label: "Calificación", value: null, caption: "Aún nadie ha calificado" }, { label: "Reseñas", value: null, caption: "Llegan tras la visita" }]} />,
+        render: () => <MetricRow label="Satisfacción" items={[{ label: "Calificación", value: null, caption: "Aún nadie ha calificado" }, NEWCOMERS]} />,
       },
     },
   },
@@ -919,9 +961,9 @@ export const BLOCKS_SCENES = defineScenes({
         label: "Sección con gráficas",
         note: "Las gráficas que responden la misma pregunta, una por fila. En tableta, dos.",
         render: () => (
-          <DashboardSection title="Qué piden" description="Del lunes al sábado">
-            <ChartCard title="Citas de la semana" spec={WEEK} />
-            <BarList title="Lo más pedido" items={SERVICES} unit="citas" />
+          <DashboardSection title="Qué piden" description="Los servicios y por dónde llegan">
+            <BarList title="Servicios más pedidos" items={SERVICES} unit="citas" />
+            <CompositionDonut title="Cómo reservaron" slices={BOOKED_BY} />
           </DashboardSection>
         ),
       },
@@ -929,8 +971,8 @@ export const BLOCKS_SCENES = defineScenes({
       section: {
         note: "Con una sola pieza a todo el ancho.",
         render: () => (
-          <DashboardSection title="Qué piden">
-            <BarList title="Lo más pedido" items={SERVICES} unit="citas" />
+          <DashboardSection title="Qué piden" description="Los servicios y por dónde llegan">
+            <BarList title="Servicios más pedidos" items={SERVICES} unit="citas" />
           </DashboardSection>
         ),
       },
@@ -944,7 +986,7 @@ export const BLOCKS_SCENES = defineScenes({
         note: "`staleLabel` dice una vez de cuándo son las cifras.",
         render: () => (
           <DashboardSection title="Qué piden" staleLabel="Cifras de hace 2 h">
-            <BarList title="Lo más pedido" items={SERVICES} unit="citas" />
+            <BarList title="Servicios más pedidos" items={SERVICES} unit="citas" />
           </DashboardSection>
         ),
       },
@@ -971,7 +1013,7 @@ export const BLOCKS_SCENES = defineScenes({
   "filter-tiles": {
     tipos: {
       plain: { note: "Solo el nombre y cuántos, en una fila que se desliza.", render: () => <FilterTiles label="Categorías" items={CATEGORIES} value="all" onChange={NOOP} /> },
-      icons: { note: "Sin icono en el teléfono: el nombre y la cuenta bastan.", render: () => <FilterTiles label="Estado de las citas" items={APPOINTMENT_STATUS} value="all" onChange={NOOP} /> },
+      icons: { note: "Sin icono en el teléfono: el nombre y la cuenta bastan.", render: () => <FilterTiles label="Estado de las cuentas" items={BILL_STATUS} value="all" onChange={NOOP} /> },
       action: { skip: "En la app esa acción va en el «⋯» de la pantalla." },
     },
     casos: {
@@ -993,7 +1035,7 @@ export const BLOCKS_SCENES = defineScenes({
         render: () => (
           <>
             <Stack.Screen options={HEADER} />
-            <DataList title="Clientes" noun="cliente" rows={CLIENTS} getRowId={clientId} item={clientItem} searchBy={clientText} selectable actions={CLIENT_ACTIONS} summary="6 clientes" onRowPress={NOOP} />
+            <DataList title="Clientes" noun="cliente" rows={CLIENTS} getRowId={clientId} item={clientItem} searchBy={clientText} selectable actions={CLIENT_ACTIONS} summary="12 clientes" onRowPress={NOOP} />
           </>
         ),
       },
@@ -1028,7 +1070,7 @@ export const BLOCKS_SCENES = defineScenes({
         render: () => (
           <>
             <Stack.Screen options={HEADER} />
-            <DataList title="Clientes" noun="cliente" rows={CLIENTS} getRowId={clientId} item={clientItem} summary="6 clientes · 2 en riesgo" onRowPress={say("Abre la ficha")} />
+            <DataList title="Clientes" noun="cliente" rows={CLIENTS} getRowId={clientId} item={clientItem} summary="12 clientes · 4 por llamar" onRowPress={say("Abre la ficha")} />
           </>
         ),
       },
@@ -1048,7 +1090,7 @@ export const BLOCKS_SCENES = defineScenes({
         render: () => (
           <>
             <Stack.Screen options={HEADER} />
-            <DataList title="En riesgo" noun="cliente" rows={AT_RISK} getRowId={clientId} item={clientItem} />
+            <DataList title="Toca llamar" noun="cliente" rows={TO_CALL} getRowId={clientId} item={clientItem} />
           </>
         ),
       },
@@ -1130,7 +1172,7 @@ export const BLOCKS_SCENES = defineScenes({
         full: true,
         render: () => (
           <FormSheet title="Crear cliente" submitLabel="Crear cliente" disabled onSubmit={NOOP}>
-            <Field label="Nombre" required><Input placeholder="Andrés Gómez" /></Field>
+            <Field label="Nombre" required><Input placeholder="Julián Torres" /></Field>
           </FormSheet>
         ),
       },
@@ -1138,7 +1180,7 @@ export const BLOCKS_SCENES = defineScenes({
         full: true,
         render: () => (
           <FormSheet title="Crear cliente" submitLabel="Crear cliente" onSubmit={NOOP}>
-            <Field label="Nombre" required><Input value="Andrés Gómez" /></Field>
+            <Field label="Nombre" required><Input value="Julián Torres" /></Field>
           </FormSheet>
         ),
       },
@@ -1147,7 +1189,7 @@ export const BLOCKS_SCENES = defineScenes({
         note: "`pending`: el botón gira y la hoja no se cierra a la mitad.",
         render: () => (
           <FormSheet title="Crear cliente" submitLabel="Crear cliente" pending onSubmit={NOOP}>
-            <Field label="Nombre" required><Input value="Andrés Gómez" /></Field>
+            <Field label="Nombre" required><Input value="Julián Torres" /></Field>
           </FormSheet>
         ),
       },
@@ -1155,7 +1197,7 @@ export const BLOCKS_SCENES = defineScenes({
         full: true,
         render: () => (
           <FormSheet title="Crear cliente" submitLabel="Crear cliente" onSubmit={NOOP}>
-            <Field label="Nombre" required><Input value="Andrés Gómez" /></Field>
+            <Field label="Nombre" required><Input value="Julián Torres" /></Field>
             <Field label="Celular" error="Escribe el celular con 10 dígitos"><PhoneInput value="+5730012345" /></Field>
           </FormSheet>
         ),
@@ -1188,8 +1230,13 @@ export const BLOCKS_SCENES = defineScenes({
         note: "La cabeza de la tarea, para una página que no es un panel.",
         render: () => (
           <PanelCard>
-            <PanelCardHead eyebrow="Por cobrar" title="Carlos Pérez" lead="Corte y barba con Andrés" />
-            <Button>Cobrar $ 45.000</Button>
+            <PanelCardHead eyebrow="Venta sin cita" title="Hoy · 3:00 p. m." lead="Con Mateo · 75 min" />
+            <WalkInQuestions />
+            <View className="flex-row justify-between">
+              <Text tone="secondary">2 servicios · 75 min</Text>
+              <Text weight="semibold" tabular>$ 68.000</Text>
+            </View>
+            <Button>Registrar y cobrar</Button>
           </PanelCard>
         ),
       },
@@ -1220,7 +1267,7 @@ export const BLOCKS_SCENES = defineScenes({
         render: () => (
           <>
             <Stack.Screen options={HEADER} />
-            <SelectionScreen request={{ title: "Cliente", mode: "single", options: CLIENTS.slice(0, 3).map((client) => ({ value: client.id, label: client.name, detail: client.phone })), value: null, onChange: NOOP, search: false, footerAction: { label: "Crear cliente", icon: "userAdd", onPress: say("Abre el cliente nuevo") } }} />
+            <SelectionScreen request={{ title: "Cliente", mode: "single", options: KNOWN_CLIENTS, value: null, onChange: NOOP, search: false, footerAction: { label: "Crear cliente", icon: "userAdd", onPress: say("Abre el cliente nuevo") } }} />
           </>
         ),
       },
@@ -1228,7 +1275,7 @@ export const BLOCKS_SCENES = defineScenes({
     },
     estados: {
       empty: { render: () => <PickerField field={{ eyebrow: "Barbero", value: "", placeholder: "Elige un barbero", round: true }} list={{ title: "¿Con quién?", options: BARBERS, value: null, onChange: NOOP }} /> },
-      chosen: { render: () => <PickerField field={{ eyebrow: "Barbero", value: "Mateo Ruiz", round: true }} list={{ title: "¿Con quién?", options: BARBERS, value: "Mateo Ruiz", onChange: NOOP }} /> },
+      chosen: { render: () => <PickerField field={{ eyebrow: "Barbero", value: "Mateo Ruiz", detail: "Senior", round: true }} list={{ title: "¿Con quién?", options: BARBERS, value: "Mateo Ruiz", onChange: NOOP }} /> },
       open: {
         full: true,
         note: "La lista ocupa su pantalla y marca la que está puesta.",
@@ -1242,9 +1289,9 @@ export const BLOCKS_SCENES = defineScenes({
   },
   "action-footer": {
     tipos: {
-      end: { label: "Dos y el menú", note: "La principal a lo ancho, una más al lado y el resto en el «⋯».", render: () => <ActionFooter actions={[BOOK, WRITE, SNOOZE]} /> },
+      end: { label: "Dos y el menú", note: "La principal a lo ancho, una más al lado y el resto en el «⋯».", render: () => <ActionFooter actions={[BOOK, WRITE, SNOOZE, DONE, DROP]} /> },
       stretch: { label: "Una y el menú", note: "Con `menuOnly` en las demás, solo la principal queda a la vista.", render: () => <ActionFooter actions={[BOOK, { ...WRITE, menuOnly: true }, { ...SNOOZE, menuOnly: true }]} /> },
-      menu: { hug: true, label: "Menu", render: () => <Menu items={[{ id: "write", label: "Escribirle" }, { id: "drop", label: "No insistir más", destructive: true }]} onSelect={NOOP} /> },
+      menu: { hug: true, label: "Menu", render: () => <Menu items={[{ id: "write", label: "Escribir" }, { id: "drop", label: "No insistir más", destructive: true }]} onSelect={NOOP} /> },
     },
     casos: {
       danger: { render: () => <ActionFooter actions={[BOOK, DROP]} /> },

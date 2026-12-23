@@ -37,8 +37,8 @@ export function NativePlayground({ id, name }: { id: string; name: string }) {
   const native = NATIVE_IMPLEMENTATIONS[id];
   return (
     <div className="overflow-hidden rounded-3xl border border-border/60 bg-surface shadow-card">
-      <div className="grid md:grid-cols-[minmax(0,1fr)_260px]">
-        <VisualStage className="min-h-[280px] rounded-none border-0 border-b border-border/60 md:border-b-0 md:border-r">
+      <div className="grid xl:grid-cols-[minmax(0,1fr)_260px]">
+        <VisualStage className="min-h-[280px] rounded-none border-0 border-b border-border/60 xl:border-b-0 xl:border-r">
           <NativePiece key={round} id={id} name={name} look={look} />
         </VisualStage>
         <div className="space-y-4 p-5">

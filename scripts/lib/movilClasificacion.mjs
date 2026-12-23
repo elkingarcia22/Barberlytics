@@ -83,12 +83,14 @@ export const CLASIFICACION = [
 
   // ── blocks ──────────────────────────────────────────────────────────────────
   ["action-footer", "transforma", "G", "M", "p", "Pie fijo con la salida recomendada; las demás en hoja de acciones", ["action-sheet", "keyboard-footer"]],
+  ["dashboard-parts", "transforma", "F", "S", "p", "Un tema a la vez, con sus pestañas encima; las cifras quedan fuera", ["dashboard-section", "thema-tabs"]],
   ["dashboard-section", "transforma", "F", "M", "p", "Una columna; cada gráfica a ancho completo", ["chart-card"]],
   ["data-list-block", "transforma", "D", "L", "p", "Lista con búsqueda nativa, filtros en hoja y filas deslizables; sin columnas", ["list-item", "swipe-row", "filter-panel", "search-field", "pull-to-refresh"]],
   ["detail-drawer", "transforma", "F", "M", "p", "Hoja con alturas: a media altura la cifra, completa el detalle", ["bottom-sheet"]],
   ["filter-tiles", "transforma", "D", "M", "p", "Chips con su cifra en una fila con scroll horizontal", ["chip"]],
   ["form-drawer", "transforma", "C", "M", "p", "Hoja o pantalla modal con el botón sobre el teclado", ["bottom-sheet", "keyboard-footer"]],
   ["metric-row", "transforma", "F", "S", "p", "Rejilla de dos; una por fila si la tarjeta lleva gráfica al lado (sin carrusel: esconde cifras)", ["metric-card"]],
+  ["metric-summary", "transforma", "F", "S", "p", "Una línea que se toca y abre las tarjetas en una hoja", ["metric-row", "bottom-sheet"]],
   ["module-shell", "transforma", "A", "L", "p", "Pantalla de la pila con cabecera grande; las pestañas del módulo como control segmentado", ["screen-header", "thema-tabs"]],
   ["picker-field", "transforma", "C", "M", "pr", "Fila que abre una pantalla de selección con búsqueda"],
   ["settings-drawer", "transforma", "G", "L", "p", "Pantallas de ajustes: lista agrupada como la de Ajustes del teléfono", ["settings"]],

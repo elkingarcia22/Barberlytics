@@ -390,6 +390,82 @@ export const SPECS_LOTE06: PieceSpecs = {
     ],
   },
 
+  "metric-summary": {
+    aspects: {
+      medidas: {
+        web: "Tarjetas en computador. En el teléfono, una línea con la cifra en 16 y su nombre en 12.",
+        app: "Cifra de 17 y nombre de 13 en una fila de al menos 60 pt.",
+      },
+      tocar: {
+        web: "En el teléfono se toca la línea entera y abre una hoja con las tarjetas.",
+        app: "Pulsar oscurece la línea y sube la hoja, sin vibrar.",
+      },
+      estados: {
+        web: "Cargando con la cifra en silueta y con datos. Las que no tocan se saltan.",
+        app: "Los mismos, y con letra grande cada cifra en su fila.",
+      },
+      disposicion: {
+        web: "Hasta tres cifras en una línea; con cuatro, dos y dos.",
+        app: "Tres en una línea; con letra grande, una debajo de otra.",
+      },
+      lector: {
+        web: "Un botón que lee el título y cada cifra con su nombre.",
+        app: "Un solo elemento con todas las cifras y la pista «abre el detalle».",
+      },
+      soloApp: {
+        web: "La web no cambia con el tamaño de letra del sistema.",
+        app: "Una cifra por fila cuando la letra del teléfono es grande.",
+      },
+      soloWeb: {
+        web: "La fila de tarjetas a partir de 1024 px, `className` y `testId`.",
+        app: "No aplica: en el teléfono siempre es la línea, y la prueba usa `testID`.",
+      },
+    },
+    references: [
+      { system: "Apple HIG", how: "Un número de un vistazo y el detalle en otra vista, cuando se pida.", url: "https://developer.apple.com/design/human-interface-guidelines/charting-data" },
+      { system: "Material 3", how: "Tarjetas con 8 dp de margen en el teléfono y ripple al tocar.", url: "https://github.com/material-components/material-components-android/blob/master/docs/components/Card.md" },
+      { system: "Ant Design Mobile", how: "Rejilla de columnas fijas con `span`: una celda puede ocupar la fila.", url: "https://github.com/ant-design/ant-design-mobile/blob/master/src/components/grid/index.en.md" },
+    ],
+  },
+
+  "dashboard-parts": {
+    aspects: {
+      medidas: {
+        web: "En el teléfono, una tira de pestañas de 44 px y 12 px hasta la primera tarjeta.",
+        app: "Control de 44 pt y 12 pt hasta la primera tarjeta.",
+      },
+      tocar: {
+        web: "Tocar una pestaña cambia el tema.",
+        app: "Igual, con el toque suave de selección.",
+      },
+      estados: {
+        web: "Una parte abierta. Con una sola parte no hay pestañas.",
+        app: "Los mismos; al volver a la pantalla sigue abierta la última.",
+      },
+      disposicion: {
+        web: "Todas las partes seguidas desde 1024 px; por debajo, una a la vez.",
+        app: "Siempre una a la vez; si no caben, la tira se desliza.",
+      },
+      lector: {
+        web: "`tablist` con sus `tab`; la sección conserva su nombre.",
+        app: "Cada pestaña dice su posición: «Volvieron, 2 de 3».",
+      },
+      soloApp: {
+        web: "La web no vibra al cambiar de pestaña.",
+        app: "El toque suave al cambiar de tema.",
+      },
+      soloWeb: {
+        web: "El tablero entero a partir de 1024 px, `className` y `testId`.",
+        app: "No aplica: el teléfono enseña un tema a la vez, y la prueba usa `testID`.",
+      },
+    },
+    references: [
+      { system: "Apple HIG", how: "Unos cinco segmentos en iPhone, del mismo ancho, todo texto o todo icono.", url: "https://developer.apple.com/design/human-interface-guidelines/segmented-controls" },
+      { system: "Material 3", how: "Pestañas primarias y secundarias de 48 dp, fijas o deslizables, con aviso.", url: "https://github.com/material-components/material-components-android/blob/master/docs/components/Tabs.md" },
+      { system: "Ant Design Mobile", how: "Raya de 2 px en primario; si no caben, la tira se desliza.", url: "https://github.com/ant-design/ant-design-mobile/blob/master/src/components/tabs/index.en.md" },
+    ],
+  },
+
   "module-shell": {
     aspects: {
       medidas: {

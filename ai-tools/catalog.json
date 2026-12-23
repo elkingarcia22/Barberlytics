@@ -1,5 +1,5 @@
 {
-  "sourceHash": "922a7074fdb44605",
+  "sourceHash": "43c2faba283c693b",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -29634,12 +29634,34 @@
         },
         {
           "kind": "change",
+          "title": "Cabe en un teléfono de 320",
+          "body": "En la app las casillas se encogen un poco para que entren las seis.",
+          "pieces": [
+            {
+              "id": "input-otp",
+              "name": "InputOtp"
+            }
+          ]
+        },
+        {
+          "kind": "change",
           "title": "Pegar un número con prefijo",
           "body": "«+57 300 123 4567» entra completo y, si trae otro prefijo, cambia el país. Antes el prefijo ocupaba el lugar de los últimos dígitos.",
           "pieces": [
             {
               "id": "phone-input",
               "name": "PhoneInput"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Los textos con cifra no se cortan",
+          "body": "En la app, con cifras o con cuatro opciones, cada segmento toma el ancho que pide su texto.",
+          "pieces": [
+            {
+              "id": "segmented-control",
+              "name": "SegmentedControl"
             }
           ]
         },

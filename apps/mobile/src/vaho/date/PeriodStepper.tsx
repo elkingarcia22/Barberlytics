@@ -16,6 +16,8 @@ import { SystemCalendar } from "./SystemCalendar";
 export interface PeriodStepperProps {
   /** El periodo ya escrito: «Mié 25 nov», «24 – 30 nov». */
   label: string;
+  /** Lo que dice el lector al moverse, si el rótulo va abreviado. */
+  spokenLabel?: string;
   caption?: string;
   /** Una marca junto al periodo: festivo, día pesado. */
   badge?: React.ReactNode;
@@ -28,15 +30,15 @@ export interface PeriodStepperProps {
   picker?: { selected: Date; onSelect: (date: Date) => void; ariaLabel: string; minDate?: Date; maxDate?: Date };
 }
 
-export function PeriodStepper({ label, caption, badge, onStep, previousLabel, nextLabel, nextDisabled = false, today, picker }: PeriodStepperProps) {
+export function PeriodStepper({ label, spokenLabel = label, caption, badge, onStep, previousLabel, nextLabel, nextDisabled = false, today, picker }: PeriodStepperProps) {
   const [open, setOpen] = React.useState(false);
   // El cambio puede venir de deslizar: sin ver la pantalla no se nota si no se dice.
-  const spoken = React.useRef(label);
+  const spoken = React.useRef(spokenLabel);
   React.useEffect(() => {
-    if (spoken.current === label) return;
-    spoken.current = label;
-    AccessibilityInfo.announceForAccessibility(label);
-  }, [label]);
+    if (spoken.current === spokenLabel) return;
+    spoken.current = spokenLabel;
+    AccessibilityInfo.announceForAccessibility(spokenLabel);
+  }, [spokenLabel]);
 
   const step = (direction: 1 | -1) => {
     haptic("selection");

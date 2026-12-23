@@ -126,6 +126,7 @@ export const segmentedControlVisual: DocVisual = {
     },
   ],
   history: [
+    { date: "22 dic 2026", title: "Los textos con cifra no se cortan", body: "En la app, con cifras o con cuatro opciones, cada segmento toma el ancho que pide su texto." },
     { date: "18 dic 2026", title: "Cabe en un teléfono", body: "Si los segmentos no caben, se desplazan por dentro en vez de salirse de la pantalla." },
     HISTORY_MOLD,
     { date: "20 sep 2026", title: "Nace SegmentedControl", body: "Tres variantes y dos tamaños para elecciones cortas y excluyentes." },

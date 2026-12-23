@@ -73,12 +73,13 @@ export function InputOtp({
   return (
     <Pressable onPress={() => inputRef.current?.focus()} disabled={disabled} accessible={false}>
       <Animated.View style={shakeStyle}>
-        <View className="flex-row items-center justify-center gap-2" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+        <View className="flex-row items-center justify-center gap-1.5" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
           {cells.map((char, i) => (
             <React.Fragment key={i}>
+              {/* Las celdas se encogen para caber en 320 pt; nunca pasan de 44. */}
               <View
                 className={cn(
-                  "h-14 w-11 items-center justify-center rounded-xl border bg-surface",
+                  "h-14 max-w-11 flex-1 items-center justify-center rounded-xl border bg-surface",
                   focused && i === active ? "border-2 border-ring" : char ? "border-border-strong" : "border-input",
                   disabled && "opacity-50",
                 )}

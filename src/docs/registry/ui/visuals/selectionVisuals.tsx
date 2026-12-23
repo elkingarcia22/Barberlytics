@@ -331,6 +331,7 @@ function ShiftScene() {
 }
 
 export const toggleGroupVisual: DocVisual = {
+  history: [{ date: "22 dic 2026", title: "En la app se ven todas las opciones", body: "Los chips pasan a otra línea y los días de la semana se reparten el ancho en una fila. Antes se deslizaban y el domingo quedaba escondido." }],
   ...toggleGroupMolde,
   variants: {
     layout: "wide",

@@ -3,7 +3,9 @@
 ## 2026-12-22
 
 - El punto separa los miles — «25.000» se lee como veinticinco mil. Antes se guardaba 25. La coma sigue siendo el decimal. [NumberField]
+- Cabe en un teléfono de 320 — En la app las casillas se encogen un poco para que entren las seis. [InputOtp]
 - Pegar un número con prefijo — «+57 300 123 4567» entra completo y, si trae otro prefijo, cambia el país. Antes el prefijo ocupaba el lugar de los últimos dígitos. [PhoneInput]
+- Los textos con cifra no se cortan — En la app, con cifras o con cuatro opciones, cada segmento toma el ancho que pide su texto. [SegmentedControl]
 - Admite un motor propio y llena la pantalla en el teléfono — Con `engine`, la búsqueda responde preguntas, enseña la frase donde aparece lo buscado y corrige lo mal escrito. Por debajo de 1024 px ocupa la pantalla entera y se cierra con «Cancelar». [GlobalSearch]
 - Año a mano y fecha opcional — pickYear elige mes y año de una lista, clearable quita la fecha y Field ya lo puede envolver. Abre en el mes de la fecha guardada. [DatePicker]
 - Cabe en una tarjeta — Baja a una segunda línea cuando le falta sitio, también dentro de una tarjeta estrecha en una pantalla grande. [PeriodNavigator]

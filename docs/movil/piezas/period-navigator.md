@@ -29,6 +29,7 @@ teléfono, el periodo baja a otra línea. `clampToToday` frena el avance. Con de
 
 Se transforma (S): es `period-stepper` con el `segmented-control` nativo encima, como Salud de Apple.
 
+- **Rótulo.** «Mié 18 nov», «16 a 22 de nov», «Noviembre»: cabe en una línea junto a «Hoy»; el año solo si no es este.
 - **Medidas.** Segmentado de 36 pt de alto, tocable en 44 (el de Vaho ya mide así). Stepper con flechas de 44.
 - **Al tocar.** Tocar un grano vibra «selección»; deslizar el contenido da un paso.
 - **Estados.** Grano, hoy, otro periodo con «Hoy», avance frenado (el gesto rebota) y cargando.

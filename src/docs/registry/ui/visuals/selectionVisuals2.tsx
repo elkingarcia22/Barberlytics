@@ -35,8 +35,8 @@ function RadioOption({ id, value, label, hint }: { id: string; value: string; la
   return (
     <div className="flex items-start gap-2.5">
       <RadioGroupItem id={id} value={value} className="mt-0.5" />
-      <div className="flex flex-col gap-0.5">
-        <Label htmlFor={id}>{label}</Label>
+      <div className="flex flex-col">
+        <Label htmlFor={id} className="leading-5">{label}</Label>
         {hint && <span className="text-xs text-text-muted">{hint}</span>}
       </div>
     </div>

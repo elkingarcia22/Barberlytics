@@ -32,6 +32,10 @@ export const BUTTON_SCENES = defineScenes({
       leading: { hug: true, label: "Icono delante", render: () => <LeadingIcon /> },
       trailing: { hug: true, label: "Icono detrás", render: () => <Button variant="outline"><Text>Ver agenda</Text><ThemaIcon name="arrowRight" size="sm" /></Button> },
       only: { hug: true, label: "Solo icono", render: () => <Button variant="outline" size="icon" aria-label="Descargar recibo"><ThemaIcon name="download" /></Button> },
+      "empty-icon": { hug: true, render: () => <Button variant="outline"><ThemaIcon name="plus" size="sm" /><Text>Crear servicio</Text></Button> },
+      "empty-text": { hug: true, render: () => <Button variant="outline">Ver plantillas</Button> },
+      "empty-loading": { hug: true, render: () => <Button variant="outline" loading loadingLabel="Generando…">Sugerir con IA</Button> },
+      "empty-disabled": { hug: true, render: () => <Button variant="outline" disabled><ThemaIcon name="upload" size="sm" /><Text>Importar catálogo</Text></Button> },
     },
     estados: {
       rest: { hug: true, label: "Reposo", render: () => <Button size="lg">Guardar cita</Button> },

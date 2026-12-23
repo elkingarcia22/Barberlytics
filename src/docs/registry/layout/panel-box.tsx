@@ -8,9 +8,9 @@ import { defineEntry, definePlayground } from "../types";
 import { panelBoxVisual } from "./visuals/boxVisuals";
 
 const VISITS = [
-  { when: "29 nov", service: "Corte clásico", barber: "Mateo", total: "US$ 68" },
-  { when: "6 nov", service: "Corte y barba", barber: "Mateo", total: "US$ 92" },
-  { when: "14 oct", service: "Corte clásico", barber: "Camilo", total: "US$ 68" },
+  { when: "29 nov", service: "Corte clásico", barber: "Mateo", total: "$ 45.000" },
+  { when: "6 nov", service: "Corte y barba", barber: "Mateo", total: "$ 68.000" },
+  { when: "14 oct", service: "Corte clásico", barber: "Camilo", total: "$ 45.000" },
 ];
 
 function Visits() {
@@ -40,11 +40,11 @@ export const panelBoxEntry = defineEntry({
     controls: { tone: { type: "select", label: "Tono", options: ["default", "subtle", "primary", "warning"], default: "default" } },
     render: ({ tone }) => (
       <PanelBox tone={tone as "default"} className="w-full max-w-md">
-        <PanelBoxHead leading={<IconTile shape="circle" icon={<ThemaIcon name="wallet" />} />} title="Saldo a favor" description="US$ 20 disponibles" action={<Button size="sm" variant="outline">Usar</Button>} />
+        <PanelBoxHead leading={<IconTile shape="circle" icon={<ThemaIcon name="wallet" />} />} title="Saldo a favor" description="$ 20.000 disponibles" action={<Button size="sm" variant="outline">Usar</Button>} />
       </PanelBox>
     ),
     code: ({ tone }) => `<PanelBox${tone === "default" ? "" : ` tone="${tone}"`}>
-  <PanelBoxHead leading={<IconTile … />} title="Saldo a favor" description="US$ 20 disponibles" action={<Button size="sm" variant="outline">Usar</Button>} />
+  <PanelBoxHead leading={<IconTile … />} title="Saldo a favor" description="$ 20.000 disponibles" action={<Button size="sm" variant="outline">Usar</Button>} />
 </PanelBox>`,
   }),
   examples: [
@@ -54,7 +54,7 @@ export const panelBoxEntry = defineEntry({
       description: "`divided` pone el separador y el relleno de cada fila. Para filas que se tocan está ListItem.",
       layout: "start",
       code: `<PanelBox as="ul" divided>
-  <li><PanelBoxHead title="Corte clásico" description="29 nov · Mateo" action="US$ 68" /></li>
+  <li><PanelBoxHead title="Corte clásico" description="29 nov · Mateo" action="$ 45.000" /></li>
 </PanelBox>`,
       render: () => <Visits />,
     },

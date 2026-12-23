@@ -17,20 +17,22 @@ import { RadioGroup, SelectMark } from "~/vaho/selection";
 import { Sortable } from "~/vaho/sortable";
 import { Text } from "~/vaho/typography";
 
+import { Live } from "../Live";
 import { defineScenes } from "./types";
 
 const noop = () => undefined;
 
-/** Un miércoles fijo: las muestras no cambian cada día. */
-const TODAY = new Date(2026, 11, 16, 10, 20);
-const DECEMBER = new Date(2026, 11, 1);
-const WEEK = [14, 15, 16, 17, 18, 19, 20].map((day) => new Date(2026, 11, day));
+/** Un viernes fijo: las muestras no cambian cada día. */
+const TODAY = new Date(2026, 8, 25, 11, 20);
+const SEPTEMBER = new Date(2026, 8, 1);
+const WEEK = [21, 22, 23, 24, 25, 26, 27].map((day) => new Date(2026, 8, day));
 const at = (hour: number, minute = 0) => atMinutes(TODAY, hour * 60 + minute);
 
 const APPOINTMENT_ACTIONS: readonly MenuItem[] = [
-  { id: "open", label: "Ver la cita" },
   { id: "charge", label: "Cobrar" },
-  { id: "cancel", label: "Cancelar la cita", destructive: true },
+  { id: "move", label: "Reagendar" },
+  { id: "remind", label: "Enviar recordatorio" },
+  { id: "cancel", label: "Cancelar cita", destructive: true },
 ];
 
 /** La hoja de acciones ya abierta, para señalar sus partes. Solo en la doc (web): en el teléfono la abre quien toca. */
@@ -47,7 +49,7 @@ function OpenRowMenu() {
   return (
     <View className="flex-1 bg-background p-page">
       <ListSection>
-        <ListItem title="Santiago Pérez" description="10:00 a. m. · Corte" onPress={noop} actions={<Menu items={APPOINTMENT_ACTIONS} onSelect={noop} accessibilityLabel="Acciones de Santiago Pérez" />} />
+        <ListItem title="Santiago Pérez" description="10:00 · Corte y barba" onPress={noop} actions={<Menu items={APPOINTMENT_ACTIONS} onSelect={noop} accessibilityLabel="Acciones de Santiago Pérez" />} />
       </ListSection>
     </View>
   );
@@ -59,7 +61,7 @@ function OpenContextMenu() {
     <View className="flex-1 bg-background p-page">
       <View testID="registro">
         <ListSection>
-          <ListItem leading={<Avatar name="Santiago Pérez" />} title="Santiago Pérez" description="10:00 a. m. · Corte" onPress={noop} />
+          <ListItem leading={<Avatar name="Santiago Pérez" />} title="Santiago Pérez" description="10:00 · Corte y barba" onPress={noop} />
         </ListSection>
       </View>
     </View>
@@ -67,12 +69,12 @@ function OpenContextMenu() {
 }
 
 const ORDER_OPTIONS = [
-  { value: "recent", label: "Última visita, la más reciente" },
-  { value: "name", label: "Nombre, de la A a la Z" },
+  { value: "early", label: "Hora, de la más temprana a la más tarde" },
+  { value: "name", label: "Cliente, de la A a la Z" },
 ];
 const BARBER_OPTIONS = [
   { value: "all", label: "Todos" },
-  { value: "emilio", label: "Emilio Rojas" },
+  { value: "mateo", label: "Mateo" },
 ];
 
 function OrderableServices() {
@@ -86,22 +88,21 @@ function OrderableServices() {
 
 /* ——— Agenda ——— */
 
-const HOURS = [{ start: "10:00", end: "13:00" }, { start: "14:00", end: "19:00" }];
 const BARBERS: readonly ScheduleResource[] = [
-  { id: "emilio", name: "Emilio Rojas", subtitle: "10:00 a. m. a 7:00 p. m.", workingHours: HOURS },
-  { id: "andres", name: "Andrés Beltrán", workingHours: HOURS },
-  { id: "daniela", name: "Daniela Osorio", workingHours: HOURS },
+  { id: "mateo", name: "Mateo", subtitle: "09:00–19:00 · 4 citas", workingHours: [{ start: "09:00", end: "19:00" }] },
+  { id: "daniela", name: "Daniela", subtitle: "10:00–18:00 · 3 citas", workingHours: [{ start: "10:00", end: "13:00" }, { start: "14:00", end: "18:00" }] },
+  { id: "camilo", name: "Camilo", subtitle: "08:00–16:00 · 2 citas", workingHours: [{ start: "08:00", end: "16:00" }] },
 ];
 const DAY_EVENTS: readonly ScheduleEvent[] = [
-  { id: "1", resourceId: "emilio", start: at(11), end: at(12), title: "Mateo Vargas", subtitle: "Corte clásico", tone: "info", fill: "tone", status: { label: "Confirmada", tone: "positive" }, meta: "US$ 35" },
-  { id: "2", resourceId: "emilio", start: at(13), end: at(14), title: "Almuerzo", kind: "block", locked: true },
+  { id: "1", resourceId: "mateo", start: at(11, 30), end: at(12, 15), title: "Andrés Gómez", subtitle: "Fade · $ 40.000", tone: "primary", status: { label: "Agendada", tone: "neutral" }, badge: { label: "Nuevo", tone: "info" } },
+  { id: "2", resourceId: "mateo", start: at(13), end: at(14), title: "Almuerzo", kind: "block", locked: true },
 ];
 
-/** De domingo a sábado; `null`, no trabaja. */
-const LOAD = [null, 0.35, 0.42, 0.48, 0.55, 0.66, 0.84] as const;
-const MONTH: readonly MonthOccupancyDay[] = Array.from({ length: 31 }, (_, index) => addDays(DECEMBER, index)).map((date) => {
-  const occupancy = LOAD[date.getDay()];
-  return { date, occupancy, count: occupancy === null ? 0 : Math.round(occupancy * 16), marker: date.getDate() === 18 ? "Día pesado" : undefined };
+const MONTH: readonly MonthOccupancyDay[] = Array.from({ length: 30 }, (_, index) => {
+  const date = addDays(SEPTEMBER, index);
+  if (date.getDay() === 0) return { date, occupancy: null, count: 0 };
+  const occupancy = Math.min(1, (0.4 + 0.25 * Math.sin(index / 2.5) + (date.getDay() === 6 ? 0.3 : 0)) * 1.3);
+  return { date, occupancy, count: Math.round(occupancy * 14), marker: occupancy >= 0.9 ? "Día pesado" : undefined };
 });
 
 const isTaken = (date: Date) => date.getHours() === 10 && date.getMinutes() === 30;
@@ -115,9 +116,9 @@ function StripFromToday() {
 
 const shiftRow = (id: string, name: string, start: string, end: string): ShiftRow => ({ id, name, days: WEEK.map((date) => ({ date, range: { start, end } })) });
 const SHIFTS: readonly ShiftRow[] = [
-  shiftRow("emilio", "Emilio Rojas", "09:00", "18:00"),
-  { id: "daniela", name: "Daniela Osorio", days: WEEK.map((date) => ({ date, range: { start: "10:00", end: "15:00" }, overridden: true })) },
-  { id: "andres", name: "Andrés Beltrán", days: WEEK.map((date) => ({ date, range: null })) },
+  shiftRow("mateo", "Mateo Ruiz", "09:00", "19:00"),
+  { id: "daniela", name: "Daniela Osorio", days: WEEK.map((date) => ({ date, range: { start: "10:00", end: "18:00" }, overridden: true })) },
+  { id: "camilo", name: "Camilo Díaz", days: WEEK.map((date) => ({ date, range: null })) },
 ];
 
 /** Anatomía y tamaños de esta familia; sus muestras están en `data.tsx`. */
@@ -129,7 +130,7 @@ export const DATA_PARTS = defineScenes({
           { mark: "leading: avatar, icono o IconTile.", at: "css:[data-testid=inicio]" },
           { mark: "title: lo que identifica el registro.", at: "Corte clásico" },
           { mark: "description: una línea, se corta con «…». Con `descriptionLines` puede ocupar más.", at: "30 min" },
-          { mark: "meta: un dato corto a la derecha. El estado va a su lado, en `badge`.", at: "US$ 35" },
+          { mark: "meta: un dato corto a la derecha. El estado va a su lado, en `badge`.", at: "$35.000" },
           { mark: "actions: el «⋯», al lado de la parte que se toca y no encima.", at: "Acciones de Corte clásico" },
         ],
         render: () => (
@@ -138,7 +139,7 @@ export const DATA_PARTS = defineScenes({
               leading={<View testID="inicio"><IconTile icon="scissors" /></View>}
               title="Corte clásico"
               description="30 min"
-              meta="US$ 35"
+              meta="$35.000"
               onPress={noop}
               actions={<Menu items={[{ id: "edit", label: "Editar" }]} onSelect={noop} accessibilityLabel="Acciones de Corte clásico" />}
             />
@@ -147,8 +148,8 @@ export const DATA_PARTS = defineScenes({
       },
     },
     tamanos: {
-      sm: { note: "44 px de alto · paneles y listas largas", render: () => <ListSection><ListItem size="sm" title="Corte clásico" meta="US$ 35" accessory="chevron" onPress={noop} /></ListSection> },
-      default: { note: "56 px de alto · listas de pantalla", render: () => <ListSection><ListItem title="Corte clásico" description="30 min" meta="US$ 35" accessory="chevron" onPress={noop} /></ListSection> },
+      sm: { note: "44 px de alto · paneles y listas largas", render: () => <ListSection><ListItem size="sm" title="Corte clásico" meta="$35.000" accessory="chevron" onPress={noop} /></ListSection> },
+      default: { note: "56 px de alto · listas de pantalla", render: () => <ListSection><ListItem title="Corte clásico" description="30 min" meta="$35.000" accessory="chevron" onPress={noop} /></ListSection> },
     },
   },
   "status-badge": {
@@ -177,16 +178,16 @@ export const DATA_PARTS = defineScenes({
           { mark: "El buscador va encima de la sección, no dentro de su cabecera.", at: "css:[data-testid=buscador]" },
           { mark: "title: un texto corto sobre el marco.", at: "Citas de hoy" },
           { mark: "El marco rodea las filas; entre ellas solo hay una línea.", at: ["css:[data-testid=fila-1] ^3", "css:[data-testid=fila-2] ^3"] },
-          { mark: "footer: el resumen, debajo del marco.", at: "2 citas · US$ 85" },
+          { mark: "footer: el resumen, debajo del marco.", at: "2 citas · $80.000" },
         ],
         render: () => (
           <View className="gap-section">
             <View testID="buscador">
               <SearchField value="" onChangeText={noop} placeholder="Buscar una cita" />
             </View>
-            <ListSection title="Citas de hoy" footer="2 citas · US$ 85">
-              <ListItem leading={<View testID="fila-1"><Avatar name="Carlos Pérez" /></View>} title="Carlos Pérez" description="10:30 a. m. · Barba" meta="US$ 50" />
-              <ListItem leading={<View testID="fila-2"><Avatar name="Mateo Vargas" /></View>} title="Mateo Vargas" description="11:15 a. m. · Corte" meta="US$ 35" />
+            <ListSection title="Citas de hoy" footer="2 citas · $80.000">
+              <ListItem leading={<View testID="fila-1"><Avatar name="Santiago Pérez" /></View>} title="Santiago Pérez" description="10:00 · Corte y barba" meta="$45.000" />
+              <ListItem leading={<View testID="fila-2"><Avatar name="Mateo Rojas" /></View>} title="Mateo Rojas" description="10:45 · Fade" meta="$35.000" />
             </ListSection>
           </View>
         ),
@@ -212,17 +213,17 @@ export const DATA_PARTS = defineScenes({
                 <Button variant="ghost" size="sm">Listo</Button>
               </View>
               <ListSection>
-                <ListItem leading={<View testID="casilla"><SelectMark kind="checkbox" checked /></View>} title="Carlos Pérez" selected onPress={noop} />
-                <ListItem leading={<SelectMark kind="checkbox" />} title="Mateo Vargas" onPress={noop} />
+                <ListItem leading={<View testID="casilla"><SelectMark kind="checkbox" checked /></View>} title="Santiago Pérez" selected onPress={noop} />
+                <ListItem leading={<SelectMark kind="checkbox" />} title="Mateo Rojas" onPress={noop} />
               </ListSection>
             </View>
-            <FilterSheet count={1} noun="cliente" onClear={noop}>
+            <FilterSheet count={1} noun="cita" onClear={noop}>
               <Field label="Barbero">
-                <RadioGroup aria-label="Barbero" options={BARBER_OPTIONS} defaultValue="emilio" />
+                <RadioGroup aria-label="Barbero" options={BARBER_OPTIONS} defaultValue="mateo" />
               </Field>
             </FilterSheet>
             <Field label="Ordenar por">
-              <RadioGroup aria-label="Ordenar por" options={ORDER_OPTIONS} defaultValue="recent" />
+              <RadioGroup aria-label="Ordenar por" options={ORDER_OPTIONS} defaultValue="early" />
             </Field>
           </View>
         ),
@@ -236,8 +237,8 @@ export const DATA_PARTS = defineScenes({
         parts: [
           { mark: "El «⋯», con nombre para el lector: «Acciones de Santiago Pérez».", at: "Acciones de Santiago Pérez" },
           { mark: "En Android sale una hoja con el nombre de la fila. En iOS, el menú del sistema junto al botón.", at: "Cita de Santiago Pérez" },
-          { mark: "Cada acción con su verbo, sin icono, en el orden de uso.", at: ["Ver la cita ^1", "Cobrar ^1"] },
-          { mark: "Lo destructivo, al final y en rojo.", at: "Cancelar la cita ^1" },
+          { mark: "Cada acción con su verbo, sin icono, en el orden de uso.", at: ["Cobrar ^1", "Reagendar ^1", "Enviar recordatorio ^1"] },
+          { mark: "Lo destructivo, al final y en rojo.", at: "Cancelar cita ^1" },
           { mark: "«Cancelar» cierra la hoja sin hacer nada. También sirve tocar fuera.", at: "Cancelar ^1" },
         ],
         render: () => <OpenRowMenu />,
@@ -252,8 +253,8 @@ export const DATA_PARTS = defineScenes({
         parts: [
           { mark: "El registro: se mantiene pulsado. Un toque corto lo abre, como siempre.", at: "css:[data-testid=registro]" },
           { mark: "title encabeza la hoja en Android: sobre qué se actúa. En iOS se ve la propia fila levantada.", at: "Cita de Santiago Pérez" },
-          { mark: "Las acciones regulares, en orden. Están también a la vista, en el «⋯» o en su ficha.", at: ["Ver la cita ^1", "Cobrar ^1"] },
-          { mark: "Lo destructivo, al final y en rojo.", at: "Cancelar la cita ^1" },
+          { mark: "Las acciones regulares, en orden. Están también a la vista, en el «⋯» o en su ficha.", at: ["Cobrar ^1", "Reagendar ^1", "Enviar recordatorio ^1"] },
+          { mark: "Lo destructivo, al final y en rojo.", at: "Cancelar cita ^1" },
         ],
         render: () => <OpenContextMenu />,
       },
@@ -277,7 +278,7 @@ export const DATA_PARTS = defineScenes({
                 <Badge variant="secondary">Perfilado de cejas</Badge>
               </View>
             </TimelineItem>
-            <TimelineItem icon="check" tone="positive" title="Confirmó la cita" time="6:04 p. m." />
+            <TimelineItem icon="check" tone="positive" title="Llegó a tiempo" time="4:27 p. m." />
           </Timeline>
         ),
       },
@@ -334,22 +335,22 @@ export const DATA_PARTS = defineScenes({
         parts: [
           { mark: "El talón (`stub`), de 80 px: un número o una etiqueta. El lector lo salta.", at: "Parte ^1" },
           { mark: "La perforación punteada con sus muescas recortadas.", at: "css:[data-testid=perforacion]" },
-          { mark: "El cuerpo (`children`): título, lo que sigue y las acciones.", at: "Corte clásico ^1" },
+          { mark: "El cuerpo (`children`): título, lo que sigue y las acciones.", at: "Corte clásico con Mateo ^1" },
         ],
         render: () => (
           <View>
             <TicketCard
-              accessibilityLabel="Parte 1 de 2 de tu visita"
+              accessibilityLabel="Parte 1 de 3 de tu visita"
               stub={
                 <>
                   <Text size="xs" weight="semibold">Parte</Text>
                   <Text size="xl" weight="semibold" tabular>1</Text>
-                  <Text size="xs">de 2</Text>
+                  <Text size="xs">de 3</Text>
                 </>
               }
             >
-              <Text weight="semibold">Corte clásico</Text>
-              <Text variant="caption">Con Emilio, a las 10:30 a. m.</Text>
+              <Text weight="semibold">Corte clásico con Mateo</Text>
+              <Text variant="caption">Jueves 19 · 4:30 p. m. · 30 min</Text>
               <Button variant="outline" size="sm">Juntar todo</Button>
             </TicketCard>
             {/* La línea es un trazo sin caja: esta zona vacía dice dónde cae, con sus muescas. */}
@@ -398,9 +399,9 @@ export const DATA_PARTS = defineScenes({
         lead: "Un barbero por página: arriba el equipo; debajo, sus horas y sus citas.",
         parts: [
           { mark: "Las caras del equipo: toca una, o desliza la agenda de lado, para cambiar de persona.", at: "css:[role=tablist][aria-label='Agenda de']" },
-          { mark: "De quién es la agenda: nombre y horario. Si hay un aviso, ocupa el sitio del horario.", at: ["Emilio Rojas", "10:00 a. m. a 7:00 p. m."] },
+          { mark: "De quién es la agenda: nombre y horario. Si hay un aviso, ocupa el sitio del horario.", at: "09:00–19:00 · 4 citas ^1" },
           { mark: "La regla de horas; cada franja mide `slotMinutes`.", at: ["10 a. m.", "1 p. m."] },
-          { mark: "La cita: cliente, hora, servicio y estado. Mantenla pulsada para moverla.", at: "css:[aria-label^='Mateo Vargas']" },
+          { mark: "La cita: cliente, hora, servicio y estado. Mantenla pulsada para moverla.", at: "css:[aria-label^='Andrés Gómez']" },
           { mark: "La línea roja del ahora, con su punto en el borde de las horas.", at: "css:[data-testid=agenda] .bg-destructive" },
           { mark: "Un bloqueo va rayado, igual que las horas fuera de la jornada.", at: "css:[aria-label*='Almuerzo']" },
         ],
@@ -429,13 +430,13 @@ export const DATA_PARTS = defineScenes({
         lead: "Siete columnas de lunes a domingo. Cada día es un botón y el elegido se detalla debajo.",
         parts: [
           { mark: "Los días de la semana. El lector los salta: cada día ya dice el suyo.", at: ["lun", "dom"] },
-          { mark: "Cada día: número y porcentaje reservado. Desde el 80 %, en tono de aviso.", at: "css:[aria-label*='12 de diciembre']" },
+          { mark: "Cada día: número y porcentaje reservado. Desde el 80 %, en tono de aviso.", at: "css:[aria-label*='21 de septiembre']" },
           { mark: "El de hoy, en círculo.", at: "css:[aria-label^='Hoy'] > div" },
-          { mark: "El elegido, teñido. El punto avisa de que hay algo que saber.", at: "css:[aria-label*='18 de diciembre']" },
-          { mark: "Un día sin jornada (`occupancy: null`) va sin porcentaje y apagado.", at: "css:[aria-label*='20 de diciembre']" },
-          { mark: "La franja del día elegido: su barra, sus citas y el texto de la marca.", at: "66 % ocupado · 11 citas ^2" },
+          { mark: "El elegido, teñido. El punto avisa de que hay algo que saber.", at: "css:[aria-label*='19 de septiembre']" },
+          { mark: "Un día sin jornada (`occupancy: null`) va sin porcentaje y apagado.", at: "css:[aria-label*='20 de septiembre']" },
+          { mark: "La franja del día elegido: su barra, sus citas y el texto de la marca.", at: "100 % ocupado, lleno · 14 citas ^2" },
         ],
-        render: () => <MonthOccupancyGrid month={DECEMBER} days={MONTH} today={TODAY} selected={new Date(2026, 11, 18)} onSelectDay={noop} />,
+        render: () => <MonthOccupancyGrid month={SEPTEMBER} days={MONTH} today={TODAY} selected={new Date(2026, 8, 19)} onSelectDay={noop} />,
       },
     },
   },
@@ -449,7 +450,7 @@ export const DATA_PARTS = defineScenes({
           { mark: "Una hora ocupada o fuera de horario: tachada, y no responde.", at: "10:30 a. m. ^1" },
           { mark: "La elegida, teñida y con su check.", at: "11:00 a. m. ^1" },
         ],
-        render: () => <TimeSlotPicker startDate={TODAY} value={at(11)} onChange={noop} startHour={10} endHour={14} isSlotDisabled={isTaken} isDayDisabled={(day) => day.getDay() === 6} />,
+        render: () => <Live start={at(11)}>{(value, setValue) => <TimeSlotPicker startDate={TODAY} value={value} onChange={setValue} startHour={10} endHour={14} isSlotDisabled={isTaken} isDayDisabled={(day) => day.getDay() === 6} />}</Live>,
       },
     },
     tamanos: {
@@ -457,7 +458,7 @@ export const DATA_PARTS = defineScenes({
         label: "Único",
         note: "Días de 64 × 80 px y horas de 44; en Android, de 48",
         lead: "En la app hay un solo tamaño, y ya es el del dedo.",
-        render: () => <TimeSlotPicker startDate={TODAY} value={at(11)} onChange={noop} startHour={10} endHour={14} />,
+        render: () => <Live start={at(11)}>{(value, setValue) => <TimeSlotPicker startDate={TODAY} value={value} onChange={setValue} startHour={10} endHour={14} />}</Live>,
       },
       lg: { skip: "En la app hay un solo tamaño, y ya es el del dedo." },
     },
@@ -479,7 +480,7 @@ export const DATA_PARTS = defineScenes({
         label: "Único",
         note: "64 × 80 px por día",
         lead: "En la app hay un solo tamaño, y ya es el del dedo.",
-        render: () => <DayStrip first={TODAY} count={14} value={TODAY} onChange={noop} />,
+        render: () => <Live start={TODAY}>{(value, setValue) => <DayStrip first={TODAY} count={14} value={value} onChange={setValue} />}</Live>,
       },
       lg: { skip: "En la app hay un solo tamaño, y ya es el del dedo." },
     },
@@ -507,7 +508,7 @@ export const DATA_PARTS = defineScenes({
                   { time: "10:30", label: "10:30 a. m.", disabled: true, reason: "Ya está ocupada" },
                 ],
               },
-              { id: "afternoon", label: "Tarde", options: [{ time: "14:00", label: "2:00 p. m.", trailing: <View testID="quien"><Avatar size="sm" name="Emilio Rojas" /></View> }] },
+              { id: "afternoon", label: "Tarde", options: [{ time: "14:00", label: "2:00 p. m.", trailing: <View testID="quien"><Avatar size="sm" name="Daniela" /></View> }] },
             ]}
           />
         ),
@@ -529,9 +530,9 @@ export const DATA_PARTS = defineScenes({
         lead: "Arriba se elige el día; debajo, una fila por persona con su turno de ese día.",
         parts: [
           { mark: "Los días de la semana; se abre en hoy. Un punto marca un cierre o un festivo.", at: "css:[role=radiogroup][aria-label='Día de la semana']" },
-          { mark: "El día que se mira, escrito entero.", at: "miércoles, 16 de diciembre" },
-          { mark: "La persona, con su foto o sus iniciales, y su turno. Tocar la fila lo abre.", at: "css:[aria-label^='Emilio Rojas']" },
-          { mark: "«Cambiado solo este día»: ese turno no es el de siempre.", at: "10:00 a. m. a 3:00 p. m. Cambiado solo este día" },
+          { mark: "El día que se mira, escrito entero.", at: "viernes, 25 de septiembre" },
+          { mark: "La persona, con su foto o sus iniciales, y su turno. Tocar la fila lo abre.", at: "css:[aria-label^='Mateo Ruiz']" },
+          { mark: "«Cambiado solo este día»: ese turno no es el de siempre.", at: "10:00 a. m. a 6:00 p. m. Cambiado solo este día" },
           { mark: "«No trabaja» también se toca, para darle turno.", at: "No trabaja" },
         ],
         render: () => <ShiftWeekCompact days={WEEK} rows={SHIFTS} today={TODAY} onSelect={noop} />,

@@ -43,10 +43,10 @@ export function ShellFrame({
 }
 
 const STATS = [
-  { label: "Colaboradores activos", value: "1.284", delta: "+3,2 %" },
-  { label: "Cursos en curso", value: "96", delta: "+12" },
-  { label: "Evaluaciones pendientes", value: "27", delta: "−4" },
-  { label: "Participación", value: "87 %", delta: "+1,5 pt" },
+  { label: "Clientes activos", value: "1.284", delta: "+3,2 %" },
+  { label: "Citas de hoy", value: "24", delta: "+3" },
+  { label: "Sin confirmar", value: "7", delta: "−4" },
+  { label: "Ocupación", value: "87 %", delta: "+1,5 pt" },
 ] as const;
 
 /** Cuatro tarjetas de métricas, el contenido típico de un dashboard. */

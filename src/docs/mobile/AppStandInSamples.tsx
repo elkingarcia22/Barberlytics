@@ -52,7 +52,7 @@ export function StandIn({ item, name }: { item: AppStandIn; name: string }) {
   );
 }
 
-/** Con la vista «Móvil», una pieza que la app no tiene se cuenta por la que va en su lugar, viva. */
+/** «En la app»: la pieza no está, y esto es lo que se usa allí, vivo. */
 export function StandInCases({ entry }: { entry: DocEntry }) {
   const items = standInsFor(mobileInfo(entry.id)) ?? [];
   const pieces = [...new Set(items.flatMap(({ piece }) => piece ?? []))];

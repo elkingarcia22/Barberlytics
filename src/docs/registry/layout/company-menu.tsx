@@ -124,19 +124,21 @@ const activeCompany = COMPANIES.find((c) => c.id === activeId)!;
   examples: [
     {
       id: "default",
-      title: "Menú y cambio de empresa",
+      title: "Menú y cambio de sucursal",
       description:
-        "Abre el menú y pasa por «Cambiar de empresa»: el submenú sale al lado y marca la activa con un check. Muestra el plan y las personas de cada una. Elegir otra dispara `onSelectCompany` y cierra todo.",
-      code: `const [activeId, setActiveId] = React.useState(COMPANIES[0].id);
-const activeCompany = COMPANIES.find((c) => c.id === activeId) ?? COMPANIES[0];
+        "Abre el menú y pasa por «Cambiar de sucursal»: el submenú sale al lado y marca la activa con un check. Muestra la dirección y las sillas de cada una. Elegir otra dispara `onSelectCompany` y cierra todo.",
+      code: `const [activeId, setActiveId] = React.useState(BRANCHES[0].id);
+const activeBranch = BRANCHES.find((b) => b.id === activeId) ?? BRANCHES[0];
 
 <CompanyMenu
-  companies={COMPANIES}
-  activeCompany={activeCompany}
+  companies={BRANCHES}
+  activeCompany={activeBranch}
   onSelectCompany={setActiveId}
-  links={COMPANY_MENU_LINKS}
+  links={[]}
+  showUsage={false}
+  labels={{ entity: "Sucursal", change: "Cambiar de sucursal", list: "Tus sucursales" }}
 />`,
-      render: () => <CompanyMenuDemo />,
+      render: () => <CompanyMenuDemo companies={BRANCHES} initialCompanyId={BRANCHES[0].id} links={[]} labels={BRANCH_LABELS} showUsage={false} />,
     },
     {
       id: "branches",

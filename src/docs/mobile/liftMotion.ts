@@ -13,13 +13,19 @@ function play(node: HTMLElement, frames: Keyframe[], options: KeyframeAnimationO
   return node.animate?.(frames, isReduced() ? { ...options, duration: 1 } : options);
 }
 
+/** Dónde queda la pieza dentro del teléfono: centrada de lado a lado y con su margen arriba. */
+export interface PieceInset {
+  left: number;
+  top: number;
+}
+
 /** El marco ya puesto, recortado a la pieza y en su sitio: de ahí crece hasta ser un teléfono. */
-function overPiece(node: HTMLElement, holder: HTMLElement): Keyframe {
+function overPiece(node: HTMLElement, holder: HTMLElement, { left, top }: PieceInset): Keyframe {
   const from = holder.getBoundingClientRect();
   const to = node.getBoundingClientRect();
-  const right = Math.max(0, to.width - from.width);
-  const bottom = Math.max(0, to.height - from.height);
-  return { transform: `translate(${from.left - to.left}px, ${from.top - to.top}px)`, clipPath: `inset(0 ${right}px ${bottom}px 0 round 28px)`, backgroundColor: "transparent" };
+  const right = Math.max(0, to.width - from.width - left);
+  const bottom = Math.max(0, to.height - from.height - top);
+  return { transform: `translate(${from.left - to.left - left}px, ${from.top - to.top - top}px)`, clipPath: `inset(${top}px ${right}px ${bottom}px ${left}px round 28px)`, backgroundColor: "transparent" };
 }
 
 const PHONE: Keyframe = { transform: "none", clipPath: "inset(0 0 0 0 round 28px)" };
@@ -27,16 +33,16 @@ const BELOW: Keyframe = { opacity: 0, transform: "translateY(40px) scale(0.97)" 
 const PLACED: Keyframe = { opacity: 1, transform: "none" };
 
 /** La pantalla sube; la hoja hace crecer la pieza hasta el teléfono, y dentro sube ella; el globo se anima solo. */
-export function enter(node: HTMLElement, holder: HTMLElement, kind: LiftKind) {
+export function enter(node: HTMLElement, holder: HTMLElement, kind: LiftKind, inset: PieceInset) {
   if (kind === "screen") return play(node, [BELOW, PLACED], ENTER);
-  if (kind === "layer") return play(node, [overPiece(node, holder), PHONE], ENTER);
+  if (kind === "layer") return play(node, [overPiece(node, holder, inset), PHONE], ENTER);
   return undefined;
 }
 
 /** La salida. Una pantalla se va antes de que la app la quite; una hoja, cuando ya bajó. */
-export function leave(node: HTMLElement, holder: HTMLElement, kind: LiftKind) {
+export function leave(node: HTMLElement, holder: HTMLElement, kind: LiftKind, inset: PieceInset) {
   if (kind === "screen") return play(node, [PLACED, BELOW], LEAVE);
-  if (kind === "layer") return play(node, [PHONE, overPiece(node, holder)], LEAVE);
+  if (kind === "layer") return play(node, [PHONE, overPiece(node, holder, inset)], LEAVE);
   return undefined;
 }
 

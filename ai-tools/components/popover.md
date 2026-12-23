@@ -101,12 +101,12 @@ Se abre al tocar, así que sirve en el celular; un tooltip no. Con `side="right"
 
 ```tsx
 <Popover>
-  <PopoverTrigger asChild><Button variant="link">US$ 46</Button></PopoverTrigger>
+  <PopoverTrigger asChild><Button variant="link">$46.000</Button></PopoverTrigger>
   <PopoverContent side="right" align="start" className="w-56">
     <PopoverHeader><PopoverTitle>Cómo sale el total</PopoverTitle></PopoverHeader>
     <dl className="grid grid-cols-[1fr_auto] gap-y-1 text-sm tabular-nums">
-      <dt>Corte clásico</dt><dd>US$ 26</dd>
-      <dt>Barba</dt><dd>US$ 20</dd>
+      <dt>Corte clásico</dt><dd>$26.000</dd>
+      <dt>Barba</dt><dd>$20.000</dd>
     </dl>
   </PopoverContent>
 </Popover>

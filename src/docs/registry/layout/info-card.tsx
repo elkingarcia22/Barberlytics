@@ -8,7 +8,7 @@ function Stats() {
     <div className="grid grid-cols-3 gap-2">
       <Stat label="Visitas">18</Stat>
       <Stat label="Vuelve cada">24 días</Stat>
-      <Stat label="Gasta">US$ 42</Stat>
+      <Stat label="Gasta">$ 42.000</Stat>
     </div>
   );
 }

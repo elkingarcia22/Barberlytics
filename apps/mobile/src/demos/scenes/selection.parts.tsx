@@ -2,19 +2,21 @@ import * as React from "react";
 import { View } from "react-native";
 
 import { Avatar, Badge, Card, IconTile } from "~/vaho/data-display";
-import { DatePicker, DateRangePicker, PeriodNavigator, PeriodStepper, TimePicker, type DateRange } from "~/vaho/date";
+import { DatePicker, DateRangePicker, PeriodNavigator, PeriodStepper, TimePicker, type DateRange, type PeriodGranularity } from "~/vaho/date";
 import { PanelField } from "~/vaho/panel";
 import { Button } from "~/vaho/primitives";
 import { CardSelection, RadioGroup, SegmentedControl, SelectableRow, SelectionScreen, SelectMark, type CardOption, type SelectOption } from "~/vaho/selection";
 import { TemplateTile } from "~/vaho/templates";
 import type { TemplateDefinition } from "~/vaho/templates";
 
+import { Live } from "../Live";
+import { MATEO_PHOTO } from "../photos";
 import { defineScenes } from "./types";
 
 /** Fechas fijas: la muestra es la misma todos los días. */
 const TODAY = new Date(2026, 11, 9);
 const CHRISTMAS = new Date(2026, 11, 25);
-const NOVEMBER = new Date(2026, 10, 18);
+const SEPTEMBER = new Date(2026, 8, 25);
 const WEEK: DateRange = { from: new Date(2026, 11, 7), to: new Date(2026, 11, 13) };
 
 const noop = () => undefined;
@@ -37,8 +39,8 @@ const VIEWS = [
   { value: "month", label: "Mes" },
 ];
 const SERVICE_OPTIONS: readonly SelectOption[] = [
-  { value: "corte", label: "Corte clásico", detail: "30 min · $ 30.000" },
-  { value: "fade", label: "Degradado", detail: "45 min · $ 38.000" },
+  { value: "corte", label: "Corte clásico", detail: "30 min · $ 35.000" },
+  { value: "fade", label: "Fade", detail: "45 min · $ 38.000" },
   { value: "barba", label: "Arreglo de barba", detail: "20 min · $ 20.000" },
 ];
 const PRESETS = [
@@ -50,17 +52,17 @@ const PRESET_OPTIONS = [
   { value: "quarter", label: "Trimestre" },
 ];
 const TEMPLATE: TemplateDefinition = {
-  id: "frecuente",
-  label: "Cliente frecuente",
-  name: "Cliente frecuente",
-  description: "Cada cinco visitas, la sexta va por la casa.",
-  meta: "3 reglas · 1 mes",
-  icon: "star",
+  id: "vuelve",
+  label: "Que vuelva",
+  name: "Clientes que no vuelven",
+  description: "Un mensaje a quien pasó su ritmo de visitas, con un hueco sugerido.",
+  meta: "3 pasos · 45 días",
+  icon: "users",
   tone: "primary",
   items: [
-    { label: "Cuenta las visitas", weight: 5 },
-    { label: "Avisa en la cuarta", weight: 3 },
-    { label: "Regala la sexta", weight: 2 },
+    { label: "Mensaje con su barbero de siempre", weight: 50 },
+    { label: "Recordatorio a los 7 días", weight: 30 },
+    { label: "Descuento si no reserva", weight: 20 },
   ],
 };
 const twoServices = () => ({ label: "Vas sumando", value: "2 servicios" });
@@ -77,7 +79,7 @@ export const SELECTION_PARTS = defineScenes({
           { mark: "La descripción: una línea que dice qué cambia al elegirla.", at: "Llega aunque no tenga internet." },
           { mark: "La marca, siempre a la derecha: llena en la elegida y vacía en las demás.", at: "css:[role=radio] > :last-child" },
         ],
-        render: () => <CardSelection aria-label="Por dónde avisar" options={CHANNELS} value="sms" onChange={noop} />,
+        render: () => <Live start="sms">{(value, setValue) => <CardSelection aria-label="Por dónde avisar" options={CHANNELS} value={value} onChange={setValue} />}</Live>,
       },
     },
   },
@@ -91,7 +93,7 @@ export const SELECTION_PARTS = defineScenes({
           { mark: "El nombre y qué cambia al elegirla. La recomendada se dice aquí, sin etiqueta aparte.", at: ["Al llegar", "Lo más usado: paga en la sucursal."] },
           { mark: "La marca redonda: solo una va llena.", at: "css:[role=radio] > :last-child" },
         ],
-        render: () => <CardSelection aria-label="Cómo se cobra la reserva" options={PAYMENTS} value="arrive" onChange={noop} />,
+        render: () => <Live start="arrive">{(value, setValue) => <CardSelection aria-label="Cómo se cobra la reserva" options={PAYMENTS} value={value} onChange={setValue} />}</Live>,
       },
     },
   },
@@ -123,7 +125,7 @@ export const SELECTION_PARTS = defineScenes({
           { mark: "La descripción: una línea que dice qué cambia al elegirla.", at: "Ventas y ocupación por barbero." },
           { mark: "La casilla: cuadrada y con visto, porque caben varias. Tocar otra vez la quita.", at: "css:[role=checkbox] > :last-child" },
         ],
-        render: () => <CardSelection mode="multiple" aria-label="Módulos activos" options={MODULES} value={["reports"]} onChange={noop} />,
+        render: () => <Live start={["reports"]}>{(value, setValue) => <CardSelection mode="multiple" aria-label="Módulos activos" options={MODULES} value={value} onChange={setValue} />}</Live>,
       },
     },
   },
@@ -136,12 +138,12 @@ export const SELECTION_PARTS = defineScenes({
           { mark: "El segmento activo, elevado sobre la pista.", at: "css:[role=tab][aria-selected=true]" },
           { mark: "Los demás segmentos, en reposo. Como mucho, cinco en total.", at: ["Semana ^1", "Mes ^1"] },
         ],
-        render: () => <SegmentedControl accessibilityLabel="Vista de la agenda" options={VIEWS} value="day" onChange={noop} />,
+        render: () => <Live start="day">{(value, setValue) => <SegmentedControl accessibilityLabel="Vista de la agenda" options={VIEWS} value={value} onChange={setValue} />}</Live>,
       },
     },
     tamanos: {
       sm: { skip: "El control del sistema tiene un solo tamaño." },
-      md: { note: "El único: el alto lo pone el sistema y va a todo el ancho", render: () => <SegmentedControl accessibilityLabel="Vista de la agenda" options={VIEWS} value="week" onChange={noop} /> },
+      md: { note: "El único: el alto lo pone el sistema y va a todo el ancho", render: () => <Live start="week">{(value, setValue) => <SegmentedControl accessibilityLabel="Vista de la agenda" options={VIEWS} value={value} onChange={setValue} />}</Live> },
     },
   },
   "template-tile": {
@@ -151,8 +153,8 @@ export const SELECTION_PARTS = defineScenes({
         parts: [
           { mark: "La portada, teñida con el tono de la plantilla.", at: "css:[data-testid=plantilla] [role=button] > :first-child" },
           { mark: "La miniatura: una línea por cada parte, tan larga como su peso.", at: "css:[data-testid=plantilla] [role=button] > :first-child > :first-child" },
-          { mark: "El nombre y para qué sirve, en dos líneas como mucho.", at: ["Cliente frecuente", "Cada cinco visitas, la sexta va por la casa."] },
-          { mark: "La medida (`meta`), que escribe quien tiene el dato.", at: "3 reglas · 1 mes" },
+          { mark: "El nombre y para qué sirve, en dos líneas como mucho.", at: ["Clientes que no vuelven", "Un mensaje a quien pasó su ritmo de visitas, con un hueco sugerido."] },
+          { mark: "La medida (`meta`), que escribe quien tiene el dato.", at: "3 pasos · 45 días" },
         ],
         render: () => (
           <View testID="plantilla">
@@ -220,7 +222,7 @@ export const SELECTION_PARTS = defineScenes({
             checked
             label="Mateo Ruiz"
             description="Libre a las 3:30 p. m."
-            leading={<Avatar name="Mateo Ruiz" />}
+            leading={<Avatar name="Mateo Ruiz" src={MATEO_PHOTO} />}
             onPress={noop}
             action={<Button variant="link" size="sm">Ver ficha</Button>}
           />
@@ -228,8 +230,8 @@ export const SELECTION_PARTS = defineScenes({
       },
     },
     tamanos: {
-      sm: { label: "sm", note: "48 de alto, sin descripción: listas largas", render: () => <SelectableRow size="sm" checked label="Mateo Ruiz" leading={<Avatar name="Mateo Ruiz" size="sm" />} onPress={noop} /> },
-      default: { note: "56 de alto o más: la de siempre", render: () => <SelectableRow checked label="Mateo Ruiz" description="Libre a las 3:30 p. m." leading={<Avatar name="Mateo Ruiz" />} onPress={noop} /> },
+      sm: { label: "sm", note: "48 de alto, sin descripción: listas largas", render: () => <SelectableRow size="sm" checked label="Mateo Ruiz" leading={<Avatar name="Mateo Ruiz" src={MATEO_PHOTO} size="sm" />} onPress={noop} /> },
+      default: { note: "56 de alto o más: la de siempre", render: () => <SelectableRow checked label="Mateo Ruiz" description="Libre a las 3:30 p. m." leading={<Avatar name="Mateo Ruiz" src={MATEO_PHOTO} />} onPress={noop} /> },
       lg: { skip: "En la app las tallas son dos: la de siempre y `sm`." },
     },
   },
@@ -243,7 +245,7 @@ export const SELECTION_PARTS = defineScenes({
           { mark: "El detalle: una línea más, pequeña.", at: "Su barbero de siempre" },
           { mark: "La flecha apunta a la derecha: entra a otra pantalla, no despliega. Bloqueado, sale un candado.", at: "css:[data-testid=campo] > svg" },
         ],
-        render: () => <PanelField testID="campo" eyebrow="Barbero" value="Mateo Ruiz" detail="Su barbero de siempre" round onOpen={noop} />,
+        render: () => <PanelField testID="campo" eyebrow="Barbero" value="Mateo Ruiz" detail="Su barbero de siempre" imageUrl={MATEO_PHOTO} round onOpen={noop} />,
       },
     },
   },
@@ -276,7 +278,7 @@ export const SELECTION_PARTS = defineScenes({
           { mark: "La cruz quita la fecha. Solo sale con `clearable`.", at: "Quitar fecha de la cita" },
           { mark: "La ayuda; con error, el mismo sitio lleva el mensaje en rojo y el borde se tiñe.", at: "Solo desde el 9 de diciembre." },
         ],
-        render: () => <DatePicker label="Fecha de la cita" description="Solo desde el 9 de diciembre." value={TODAY} onChange={noop} minDate={TODAY} clearable />,
+        render: () => <Live<Date | null> start={TODAY}>{(value, setValue) => <DatePicker label="Fecha de la cita" description="Solo desde el 9 de diciembre." value={value} onChange={(next) => setValue(next ?? null)} minDate={TODAY} clearable />}</Live>,
       },
     },
   },
@@ -290,11 +292,11 @@ export const SELECTION_PARTS = defineScenes({
           { mark: "La flecha dice que se abre una lista.", at: "css:[role=combobox] svg" },
           { mark: "La ayuda o, si hay, el error en su lugar.", at: "Cada 30 minutos." },
         ],
-        render: () => <TimePicker label="Abre" description="Cada 30 minutos." value="09:30" onChange={noop} />,
+        render: () => <Live start="09:30">{(value, setValue) => <TimePicker label="Abre" description="Cada 30 minutos." value={value} onChange={setValue} />}</Live>,
       },
     },
     tamanos: {
-      default: { note: "44 de alto, a todo el ancho. En Android, 48", render: () => <TimePicker label="Abre" value="09:30" onChange={noop} /> },
+      default: { note: "44 de alto, a todo el ancho. En Android, 48", render: () => <Live start="09:30">{(value, setValue) => <TimePicker label="Abre" value={value} onChange={setValue} />}</Live> },
       sm: { skip: "En la app hay un solo tamaño: más bajo no se acierta con el dedo." },
     },
   },
@@ -311,12 +313,12 @@ export const SELECTION_PARTS = defineScenes({
         ],
         render: () => (
           <View className="gap-stack">
-            <DateRangePicker variant="field" label="Periodo" description="Se compara con el periodo anterior." presets={PRESETS} value={WEEK} onChange={noop} />
+            <Live<DateRange | null> start={WEEK}>{(value, setValue) => <DateRangePicker variant="field" label="Periodo" description="Se compara con el periodo anterior." presets={PRESETS} value={value} onChange={(next) => setValue(next ?? null)} />}</Live>
             <Card>
-              <RadioGroup aria-label="Atajos" options={PRESET_OPTIONS} value="" onValueChange={noop} />
+              <Live start="">{(value, setValue) => <RadioGroup aria-label="Atajos" options={PRESET_OPTIONS} value={value} onValueChange={setValue} />}</Live>
               <View testID="fechas" className="gap-1">
-                <DatePicker label="Desde" value={WEEK.from ?? null} onChange={noop} clearable />
-                <DatePicker label="Hasta" value={WEEK.to ?? null} onChange={noop} clearable />
+                <Live<Date | null> start={WEEK.from ?? null}>{(value, setValue) => <DatePicker label="Desde" value={value} onChange={(next) => setValue(next ?? null)} clearable />}</Live>
+                <Live<Date | null> start={WEEK.to ?? null}>{(value, setValue) => <DatePicker label="Hasta" value={value} onChange={(next) => setValue(next ?? null)} clearable />}</Live>
               </View>
             </Card>
           </View>
@@ -324,8 +326,8 @@ export const SELECTION_PARTS = defineScenes({
       },
     },
     tamanos: {
-      sm: { hug: true, label: "chip", note: "`variant=\"chip\"`: 32 de alto, junto a los filtros. Al dedo responde en 44", render: () => <DateRangePicker label="Periodo" value={WEEK} onChange={noop} /> },
-      default: { label: "field", note: "`variant=\"field\"`: 44 de alto, en formularios. En Android, 48", render: () => <DateRangePicker variant="field" label="Periodo" value={WEEK} onChange={noop} /> },
+      sm: { hug: true, label: "chip", note: "`variant=\"chip\"`: 32 de alto, junto a los filtros. Al dedo responde en 44", render: () => <Live<DateRange | null> start={WEEK}>{(value, setValue) => <DateRangePicker label="Periodo" value={value} onChange={(next) => setValue(next ?? null)} />}</Live> },
+      default: { label: "field", note: "`variant=\"field\"`: 44 de alto, en formularios. En Android, 48", render: () => <Live<DateRange | null> start={WEEK}>{(value, setValue) => <DateRangePicker variant="field" label="Periodo" value={value} onChange={(next) => setValue(next ?? null)} />}</Live> },
     },
   },
   "period-navigator": {
@@ -335,11 +337,11 @@ export const SELECTION_PARTS = defineScenes({
         parts: [
           { mark: "El grano en un `SegmentedControl`: al cambiarlo se conserva la fecha.", at: "css:[role=tablist]" },
           { mark: "El periodo anterior.", at: "Periodo anterior" },
-          { mark: "El periodo escrito. El lector lo anuncia al cambiar.", at: "Noviembre de 2026" },
+          { mark: "El periodo escrito. El lector lo anuncia al cambiar.", at: "Septiembre de 2026" },
           { mark: "El siguiente: se apaga cuando el periodo ya incluye hoy (`clampToToday`).", at: "Periodo siguiente" },
           { mark: "«Hoy» vuelve al periodo actual. Solo sale cuando miras otro.", at: "Hoy ^1" },
         ],
-        render: () => <PeriodNavigator granularity="month" onGranularityChange={noop} date={NOVEMBER} onDateChange={noop} />,
+        render: () => <Live<{ granularity: PeriodGranularity; date: Date }> start={{ granularity: "month", date: SEPTEMBER }}>{(period, setPeriod) => <PeriodNavigator granularity={period.granularity} onGranularityChange={(granularity) => setPeriod({ ...period, granularity })} date={period.date} onDateChange={(date) => setPeriod({ ...period, date })} />}</Live>,
       },
     },
   },

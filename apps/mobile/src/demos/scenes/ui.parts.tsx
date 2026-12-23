@@ -1,3 +1,4 @@
+import { Image } from "expo-image";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -15,6 +16,8 @@ import { Checkbox, RadioGroup, Select, Switch, Toggle, ToggleGroup, type SelectO
 import { Text } from "~/vaho/typography";
 
 import { SheetPhone } from "../SheetPhone";
+import { Live } from "../Live";
+import { BEARD_PHOTO, CUT_PHOTO, FADE_PHOTO, MATEO_PHOTO, PREMIUM_PHOTO, SHAVE_PHOTO } from "../photos";
 import { defineScenes } from "./types";
 
 const noop = () => undefined;
@@ -22,14 +25,14 @@ const noop = () => undefined;
 /* ---------- Datos ---------- */
 
 const FAQ = [
-  { id: "pago", title: "¿Cómo se paga?", summary: "Al terminar", content: <Text variant="muted">En efectivo o con tarjeta.</Text> },
-  { id: "cancelar", title: "¿Hasta cuándo puedo cancelar?", content: <Text variant="muted">Hasta 2 horas antes, sin costo.</Text> },
+  { id: "pago", title: "¿Cómo pago?", summary: "Al terminar", content: <Text variant="muted">Efectivo, tarjeta o transferencia.</Text> },
+  { id: "cancelar", title: "¿Puedo cancelar?", content: <Text variant="muted">Hasta 2 horas antes de la cita.</Text> },
 ];
 
 const BARBERS: readonly SelectOption[] = [
   { value: "daniela", label: "Daniela Osorio" },
   { value: "mateo", label: "Mateo Ruiz" },
-  { value: "camilo", label: "Camilo Rojas" },
+  { value: "camilo", label: "Camilo Vargas" },
 ];
 
 const REMINDERS = [
@@ -51,37 +54,39 @@ const EXTRAS = [
 ];
 
 const VIEW_TABS = [
-  { id: "dia", label: "Día" },
+  { id: "hoy", label: "Hoy" },
   { id: "semana", label: "Semana" },
   { id: "mes", label: "Mes" },
 ];
 
 const APPOINTMENT_ACTIONS: readonly MenuItem[] = [
-  { id: "reschedule", label: "Reagendar" },
-  { id: "notify", label: "Avisar", children: [{ id: "sms", label: "Por SMS" }, { id: "email", label: "Por correo" }] },
-  { id: "cancel", label: "Cancelar la cita", destructive: true },
+  { id: "remind", label: "Enviar recordatorio" },
+  { id: "move", label: "Pasar a otro barbero", children: [{ id: "daniela", label: "Daniela Osorio" }, { id: "santiago", label: "Santiago Pérez" }] },
+  { id: "no-show", label: "No vino", destructive: true },
 ];
 
 const PRESS_ACTIONS: readonly MenuItem[] = [
-  { id: "reschedule", label: "Reagendar" },
-  { id: "charge", label: "Cobrar" },
+  { id: "new", label: "Nueva cita" },
+  { id: "queue", label: "Lista de espera" },
+  { id: "block", label: "Bloquear" },
 ];
 
-const WORKS = ["Corte degradado bajo", "Barba perfilada", "Corte clásico con raya", "Corte con textura"];
-
-/** Un retrato dibujado aquí mismo: la muestra no pide nada a la red. */
-const PORTRAIT = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600"><rect width="600" height="600" fill="#cbd5e1"/><path d="M90 600c0-120 90-170 210-170s210 50 210 170z" fill="#1f2937"/><rect x="250" y="360" width="100" height="110" rx="40" fill="#d9a47c"/><ellipse cx="300" cy="280" rx="105" ry="130" fill="#d9a47c"/><path d="M190 270c-10-110 50-150 110-150s120 40 110 150c-20-60-50-80-110-80s-90 20-110 80z" fill="#2b1d16"/></svg>',
-)}`;
+const WORKS = [
+  { name: "Fade", photo: FADE_PHOTO },
+  { name: "Corte clásico", photo: CUT_PHOTO },
+  { name: "Barba", photo: BEARD_PHOTO },
+  { name: "Afeitado", photo: SHAVE_PHOTO },
+  { name: "Premium", photo: PREMIUM_PHOTO },
+];
 
 /* ---------- Piezas de las muestras ---------- */
 
-function Work({ name }: { name: string }) {
+function Work({ name, photo }: { name: string; photo: string }) {
   return (
     <View className="px-3">
-      <View testID="pagina" className="h-48 items-center justify-center gap-2 rounded-2xl bg-muted">
-        <ThemaIcon name="scissors" size="lg" tone="muted" />
-        <Text variant="muted">{name}</Text>
+      <View testID="pagina" className="overflow-hidden rounded-2xl border border-border bg-card">
+        <Image source={{ uri: photo }} accessibilityLabel={name} contentFit="cover" style={{ width: "100%", aspectRatio: 16 / 10 }} />
+        <Text weight="medium" className="px-3 py-2">{name}</Text>
       </View>
     </View>
   );
@@ -101,7 +106,7 @@ function BeamCard({ borderWidth }: { borderWidth: number }) {
   return (
     <View className="gap-1 rounded-2xl bg-card p-card">
       <Text weight="semibold">Plan Barbería</Text>
-      <Text variant="muted">Agenda, caja y reservas en línea.</Text>
+      <Text variant="muted">El que más eligen las barberías de 2 sucursales.</Text>
       <BorderBeam radius={16} borderWidth={borderWidth} />
     </View>
   );
@@ -113,11 +118,11 @@ export const UI_PARTS = defineScenes({
     anatomia: {
       pieza: {
         parts: [
-          { mark: "El título: la fila entera es un botón de 48 de alto como mínimo.", at: "¿Hasta cuándo puedo cancelar? ^1" },
+          { mark: "El título: la fila entera es un botón de 48 de alto como mínimo.", at: "¿Puedo cancelar? ^1" },
           { mark: "La flecha gira al abrir; el lector dice si está abierta o cerrada.", at: "css:[aria-expanded=true] svg" },
-          { mark: "El contenido: aparece debajo con un fundido corto.", at: "Hasta 2 horas antes, sin costo." },
+          { mark: "El contenido: aparece debajo con un fundido corto.", at: "Hasta 2 horas antes de la cita." },
           { mark: "El resumen, opcional: adelanta lo de dentro y solo sale con la sección cerrada.", at: "Al terminar" },
-          { mark: "Cada sección, separada de la anterior por una línea; id la identifica.", at: ["¿Hasta cuándo puedo cancelar? ^1", "Hasta 2 horas antes, sin costo. ^1"] },
+          { mark: "Cada sección, separada de la anterior por una línea; id la identifica.", at: ["¿Puedo cancelar? ^1", "Hasta 2 horas antes de la cita. ^1"] },
         ],
         render: () => <Accordion items={FAQ} defaultOpen={["cancelar"]} />,
       },
@@ -157,17 +162,17 @@ export const UI_PARTS = defineScenes({
         ],
         render: () => (
           <View className="flex-row gap-5">
-            <Avatar size="xl" name="Mateo Ruiz" src={PORTRAIT} />
+            <Avatar size="xl" name="Mateo Ruiz" src={MATEO_PHOTO} />
             <Avatar size="xl" name="Daniela Osorio" />
           </View>
         ),
       },
     },
     tamanos: {
-      sm: { hug: true, note: "28 de diámetro. Listas densas", render: () => <Avatar size="sm" name="Mateo Ruiz" src={PORTRAIT} /> },
-      default: { hug: true, label: "md", note: "40, el de serie. Filas y tarjetas", render: () => <Avatar name="Mateo Ruiz" src={PORTRAIT} /> },
-      lg: { hug: true, note: "56. Fichas y selección", render: () => <Avatar size="lg" name="Mateo Ruiz" src={PORTRAIT} /> },
-      xl: { hug: true, label: "xl", note: "80. La portada de una ficha", render: () => <Avatar size="xl" name="Mateo Ruiz" src={PORTRAIT} /> },
+      sm: { hug: true, note: "28 de diámetro. Listas densas", render: () => <Avatar size="sm" name="Mateo Ruiz" src={MATEO_PHOTO} /> },
+      default: { hug: true, label: "md", note: "40, el de serie. Filas y tarjetas", render: () => <Avatar name="Mateo Ruiz" src={MATEO_PHOTO} /> },
+      lg: { hug: true, note: "56. Fichas y selección", render: () => <Avatar size="lg" name="Mateo Ruiz" src={MATEO_PHOTO} /> },
+      xl: { hug: true, label: "xl", note: "80. La portada de una ficha", render: () => <Avatar size="xl" name="Mateo Ruiz" src={MATEO_PHOTO} /> },
     },
   },
   badge: {
@@ -199,7 +204,7 @@ export const UI_PARTS = defineScenes({
         render: () => (
           <View testID="contenedor" className="gap-1 rounded-2xl bg-card p-card">
             <Text weight="semibold">Plan Barbería</Text>
-            <Text variant="muted">Agenda, caja y reservas en línea.</Text>
+            <Text variant="muted">El que más eligen las barberías de 2 sucursales.</Text>
             <BorderBeam radius={16} />
             <EdgeMarks />
           </View>
@@ -219,7 +224,7 @@ export const UI_PARTS = defineScenes({
         parts: [
           { mark: "El título: lo que se lee primero; una cifra o un hecho.", at: "Caja sin cerrar" },
           { mark: "El contexto, en texto secundario.", at: "Ayer, sucursal Centro" },
-          { mark: "El cuerpo, con el mismo margen lateral.", at: "Quedan US$ 120 por cuadrar." },
+          { mark: "El cuerpo, con el mismo margen lateral.", at: "Quedan $120.000 por cuadrar." },
           { mark: "La acción, opcional: abajo y a lo ancho.", at: "css:[data-testid=accion]" },
         ],
         render: () => (
@@ -228,7 +233,7 @@ export const UI_PARTS = defineScenes({
               <Text weight="semibold">Caja sin cerrar</Text>
               <Text variant="caption">Ayer, sucursal Centro</Text>
             </View>
-            <Text>Quedan US$ 120 por cuadrar.</Text>
+            <Text>Quedan $120.000 por cuadrar.</Text>
             <Button testID="accion">Cerrar caja</Button>
           </Card>
         ),
@@ -242,9 +247,9 @@ export const UI_PARTS = defineScenes({
         parts: [
           { mark: "La ventana: recorta las páginas y se desliza con el dedo.", at: "css:[data-testid=carousel]" },
           { mark: "La página: una por vez; dentro va lo que tú pongas.", at: "css:[data-testid=pagina]" },
-          { mark: "Los puntos: dicen en cuál vas. Tocar a un lado pasa una; con más de diez sale «2 de 14».", at: "Trabajo 1 de 4" },
+          { mark: "Los puntos: dicen en cuál vas. Tocar a un lado pasa una; con más de diez sale «2 de 14».", at: "Trabajo 1 de 5" },
         ],
-        render: () => <Carousel itemLabel="Trabajo">{WORKS.map((name) => <Work key={name} name={name} />)}</Carousel>,
+        render: () => <Carousel itemLabel="Trabajo">{WORKS.map((work) => <Work key={work.name} {...work} />)}</Carousel>,
       },
     },
   },
@@ -269,20 +274,20 @@ export const UI_PARTS = defineScenes({
         lead: "Un botón «⋯» que sube una hoja con las opciones. En iPhone es el menú del sistema, pegado al botón.",
         parts: [
           { mark: "El «⋯»: abre el menú; accessibilityLabel dice de qué es.", at: "Acciones de la cita" },
-          { mark: "title: de qué es el menú. En iPhone no sale.", at: "Cita de Andrés" },
-          { mark: "La opción: una fila de 48 que se toca entera.", at: "Reagendar ^1" },
-          { mark: "Con children, la flecha: abre una segunda hoja con sus opciones.", at: "Avisar ^1" },
-          { mark: "destructive: en rojo y la última.", at: "Cancelar la cita ^1" },
+          { mark: "title: de qué es el menú. En iPhone no sale.", at: "Cita de Julián" },
+          { mark: "La opción: una fila de 48 que se toca entera.", at: "Enviar recordatorio ^1" },
+          { mark: "Con children, la flecha: abre una segunda hoja con sus opciones.", at: "Pasar a otro barbero ^1" },
+          { mark: "destructive: en rojo y la última.", at: "No vino ^1" },
           { mark: "«Cancelar»: cierra la hoja sin hacer nada.", at: "Cancelar ^1" },
         ],
         render: () => (
-          <SheetPhone title="Cita de Andrés" items={APPOINTMENT_ACTIONS}>
+          <SheetPhone title="Cita de Julián" items={APPOINTMENT_ACTIONS}>
             <ListSection>
               <ListItem
-                leading={<Avatar name="Andrés Gómez" />}
-                title="Andrés Gómez"
-                description="Corte y barba · 10:30"
-                actions={<Menu title="Cita de Andrés" accessibilityLabel="Acciones de la cita" items={APPOINTMENT_ACTIONS} onSelect={noop} />}
+                leading={<Avatar name="Julián Mora" />}
+                title="Julián Mora"
+                description="Corte clásico · 11:15"
+                actions={<Menu title="Cita de Julián" accessibilityLabel="Acciones de la cita" items={APPOINTMENT_ACTIONS} onSelect={noop} />}
               />
             </ListSection>
           </SheetPhone>
@@ -433,7 +438,7 @@ export const UI_PARTS = defineScenes({
           { mark: "La elegida: lleva el visto a la derecha.", at: "Mateo Ruiz ^1" },
         ],
         render: () => (
-          <SheetPhone title="Barbero" items={[{ id: "daniela", label: "Daniela Osorio" }, { id: "mateo", label: "Mateo Ruiz", checked: true }, { id: "camilo", label: "Camilo Rojas" }]}>
+          <SheetPhone title="Barbero" items={[{ id: "daniela", label: "Daniela Osorio" }, { id: "mateo", label: "Mateo Ruiz", checked: true }, { id: "camilo", label: "Camilo Vargas" }]}>
             <Field label="Barbero"><Select options={BARBERS} value="mateo" /></Field>
           </SheetPhone>
         ),
@@ -462,7 +467,7 @@ export const UI_PARTS = defineScenes({
             <View testID="fila" className="h-6 flex-row items-center gap-3">
               <Text size="sm">45 min</Text>
               <Separator vertical />
-              <Text size="sm">US$ 25</Text>
+              <Text size="sm">$45.000</Text>
             </View>
           </View>
         ),
@@ -497,15 +502,15 @@ export const UI_PARTS = defineScenes({
         parts: [
           { mark: "La pista: del color de la marca encendida, gris apagada.", at: "css:div:has(> [role=switch]) > div" },
           { mark: "El tirador: se desliza solo, con el movimiento del sistema.", at: "css:div:has(> [role=switch]) > div:nth-of-type(2)" },
-          { mark: "label: el nombre de lo que se enciende, no «Sí/No». Tocarlo también lo cambia.", at: "Agenda en línea" },
+          { mark: "label: el nombre de lo que se enciende, no «Sí/No». Tocarlo también lo cambia.", at: "Agenda online" },
           { mark: "La descripción (opcional), debajo de la etiqueta.", at: "Tus clientes reservan sin llamarte." },
         ],
-        render: () => <Switch label="Agenda en línea" description="Tus clientes reservan sin llamarte." checked onCheckedChange={noop} />,
+        render: () => <Live start={true}>{(value, setValue) => <Switch label="Agenda online" description="Tus clientes reservan sin llamarte." checked={value} onCheckedChange={setValue} />}</Live>,
       },
     },
     tamanos: {
       sm: { skip: "En la app el interruptor es el del sistema y tiene un solo tamaño." },
-      default: { hug: true, note: "Lo que mide lo pone el teléfono", render: () => <Switch accessibilityLabel="Agenda en línea" checked onCheckedChange={noop} /> },
+      default: { hug: true, note: "Lo que mide lo pone el teléfono", render: () => <Live start={true}>{(value, setValue) => <Switch accessibilityLabel="Agenda online" checked={value} onCheckedChange={setValue} />}</Live> },
     },
   },
   tabs: {
@@ -519,9 +524,9 @@ export const UI_PARTS = defineScenes({
         ],
         render: () => (
           <View className="gap-stack">
-            <ThemaTabs accessibilityLabel="Vista de la agenda" tabs={VIEW_TABS} activeTabId="dia" onTabChange={noop} />
+            <Live start="hoy">{(value, setValue) => <ThemaTabs accessibilityLabel="Periodo" tabs={VIEW_TABS} activeTabId={value} onTabChange={setValue} />}</Live>
             <View testID="contenido">
-              <Text weight="semibold">Hoy, 14 citas</Text>
+              <Text weight="semibold">Hoy, 12 citas</Text>
               <Text variant="muted">La próxima es Andrés Gómez, a las 10:30.</Text>
             </View>
           </View>
@@ -591,16 +596,16 @@ export const UI_PARTS = defineScenes({
         lead: "Una fila que se mantiene pulsada y una hoja con sus acciones. En iPhone es el menú del sistema.",
         parts: [
           { mark: "La fila: un toque la abre; mantenerla pulsada saca sus acciones.", at: "css:[data-testid=cita]" },
-          { mark: "La hoja: sube desde abajo, no donde se tocó.", at: "Reagendar ^2" },
-          { mark: "title: de qué son las acciones. En iPhone no sale.", at: "Cita de Andrés" },
-          { mark: "Cada acción: una fila de 48. Tiene que estar también en otro sitio a la vista.", at: "Cobrar ^1" },
+          { mark: "La hoja: sube desde abajo, no donde se tocó.", at: "Nueva cita ^2" },
+          { mark: "title: de qué son las acciones. En iPhone no sale.", at: "Hueco de las 16:00" },
+          { mark: "Cada acción: una fila de 48. Tiene que estar también en otro sitio a la vista.", at: "Lista de espera ^1" },
         ],
         render: () => (
-          <SheetPhone title="Cita de Andrés" items={PRESS_ACTIONS}>
+          <SheetPhone title="Hueco de las 16:00" items={PRESS_ACTIONS}>
             <View testID="cita">
               <ListSection>
-                <ContextMenu title="Cita de Andrés" items={PRESS_ACTIONS} onSelect={noop}>
-                  <ListItem leading={<Avatar name="Andrés Gómez" />} title="Andrés Gómez" description="Corte y barba · 10:30" onPress={noop} />
+                <ContextMenu title="Hueco de las 16:00" items={PRESS_ACTIONS} onSelect={noop}>
+                  <ListItem title="Hueco libre · 16:00" onPress={noop} />
                 </ContextMenu>
               </ListSection>
             </View>
@@ -620,7 +625,7 @@ export const UI_PARTS = defineScenes({
         ],
         render: () => (
           <View className="flex-row items-center gap-5">
-            <Toggle icon="flag" aria-label="Fijar la cita" pressed onPressedChange={noop} />
+            <Live start={true}>{(value, setValue) => <Toggle icon="flag" aria-label="Fijar la cita" pressed={value} onPressedChange={setValue} />}</Live>
             <Chip selected>Mis citas</Chip>
           </View>
         ),
@@ -628,7 +633,7 @@ export const UI_PARTS = defineScenes({
     },
     tamanos: {
       sm: { skip: "En la app el Toggle tiene un solo tamaño." },
-      default: { hug: true, note: "36 a la vista; responde al dedo en 44 o 48", render: () => <Toggle icon="flag" aria-label="Fijar la cita" pressed onPressedChange={noop} /> },
+      default: { hug: true, note: "36 a la vista; responde al dedo en 44 o 48", render: () => <Live start={true}>{(value, setValue) => <Toggle icon="flag" aria-label="Fijar la cita" pressed={value} onPressedChange={setValue} />}</Live> },
       lg: { skip: "En la app el Toggle tiene un solo tamaño." },
     },
   },
@@ -644,15 +649,15 @@ export const UI_PARTS = defineScenes({
         ],
         render: () => (
           <View className="gap-stack">
-            <ToggleGroup type="single" aria-label="Vista de la agenda" options={VIEWS} value="dia" onValueChange={noop} />
-            <ToggleGroup type="multiple" aria-label="Extras del corte" options={EXTRAS} value={["wash"]} onValueChange={noop} />
+            <Live start="dia">{(value, setValue) => <ToggleGroup type="single" aria-label="Vista de la agenda" options={VIEWS} value={value} onValueChange={setValue} />}</Live>
+            <Live start={["wash"]}>{(value, setValue) => <ToggleGroup type="multiple" aria-label="Extras del corte" options={EXTRAS} value={value} onValueChange={setValue} />}</Live>
           </View>
         ),
       },
     },
     tamanos: {
       sm: { skip: "En la app el grupo tiene un solo tamaño." },
-      default: { note: "Formularios y encima de una lista", render: () => <ToggleGroup type="single" aria-label="Vista de la agenda" options={VIEWS} value="dia" onValueChange={noop} /> },
+      default: { note: "Formularios y encima de una lista", render: () => <Live start="dia">{(value, setValue) => <ToggleGroup type="single" aria-label="Vista de la agenda" options={VIEWS} value={value} onValueChange={setValue} />}</Live> },
     },
   },
 });

@@ -27,7 +27,7 @@ test("por comisión: la cifra es la suma de sus líneas y cada servicio abre su 
   const [total = 0, ...parts] = amounts;
   expect(Math.abs(parts.reduce((sum, value) => sum + value, 0) - total)).toBeLessThan(parts.length + 0.01);
   await page.screenshot({ path: info.outputPath("anterior.png") });
-  await page.getByRole("button", { name: / % / }).first().click();
+  await page.getByRole("button", { name: /%, US\$/ }).first().click();
   await expect(page).toHaveURL(/agenda/);
 });
 

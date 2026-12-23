@@ -1,11 +1,11 @@
 import { denominationsOf } from "@/features/transactions/denominations";
 import { format, isThisYear } from "date-fns";
-import { es } from "date-fns/locale";
 
 import { CONDITION_HINT_KEYS, CONDITION_KEYS, CONDITIONS, RESTRICTION_KEYS, rhythmLabel, STAGE_HINT_KEYS, STAGE_KEYS, STAGES } from "@/features/customers2/bookModel";
 import type { NoteKind } from "@/features/calendar/types";
 import type { BookConditionKind, BookRow, BookStage, BookVisit } from "@/features/customers2/types";
 import { t } from "~/i18n";
+import { DATE_FNS, DATE_LOCALE, DATE_PATTERNS } from "~/vaho/date/dateText";
 import type { StatusStyle, TimelineTone } from "~/vaho/data-display";
 
 /** Cómo se dice y cómo se pinta un cliente en la app: los mismos nombres y tonos que en la web. */
@@ -13,11 +13,11 @@ import type { StatusStyle, TimelineTone } from "~/vaho/data-display";
 /** «12 nov», y con el año si no es este. */
 export function shortDay(iso: string): string {
   const day = new Date(iso);
-  return format(day, isThisYear(day) ? "d MMM" : "d MMM yyyy", { locale: es });
+  return format(day, isThisYear(day) ? DATE_PATTERNS.day : DATE_PATTERNS.dayYear, DATE_FNS);
 }
 
 /** «jue 24 dic, 10:30 a. m.» */
-export const dayAndTime = (iso: string): string => format(new Date(iso), "EEE d MMM, h:mm aaaa", { locale: es });
+export const dayAndTime = (iso: string): string => format(new Date(iso), DATE_PATTERNS.weekdayTime, DATE_FNS);
 
 export const visitsText = (count: number): string => `${count} ${count === 1 ? "visita" : "visitas"}`;
 
@@ -35,7 +35,7 @@ export function rhythmText(days: number | null): string {
 }
 
 export function moneyText(value: number, currency = "USD"): string {
-  return new Intl.NumberFormat("es-CO", { style: "currency", currency, maximumFractionDigits: value % 1 === 0 ? 0 : 2 }).format(value);
+  return new Intl.NumberFormat(DATE_LOCALE, { style: "currency", currency, maximumFractionDigits: value % 1 === 0 ? 0 : 2 }).format(value);
 }
 
 /** El símbolo y los decimales de un campo de dinero. En pesos colombianos no hay centavos que contar; en dólares, sí. */

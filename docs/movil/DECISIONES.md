@@ -418,3 +418,20 @@ Ninguna frena el trabajo de hoy: cada una tiene una opción por defecto en su in
 - **Cerrar, vender, anotar y devolver no se envían con la tecla de retorno**: mueven dinero.
 - **Sin conexión se ve lo último cargado.** Vender, anotar, cerrar y devolver esperan a tener internet.
 - **Necesita un teléfono:** el teclado al contar billetes y las hojas largas.
+
+## Inicio, Mi pago y Más (22 dic 2026)
+
+- **La cifra de Inicio es la de Caja.** No usa `/metrics/business`: cuenta otra cosa y las dos no cuadrarían.
+- **Inicio es de dueño y administración.** Los demás roles entran directo a su agenda.
+- **Mi pago es solo el propio.** El certificado de ingresos y la reputación siguen en la web.
+- **«Más» abre en la web los módulos que la app no tiene**, con la dirección de `EXPO_PUBLIC_WEB_URL`.
+
+## La app en inglés (22 dic 2026)
+
+- **El inglés se pone al compilar.** El código se sigue leyendo en español y no hay que inventar claves: el texto es la clave.
+- **El idioma es el del teléfono**, fijo desde que abre la app. Inglés si está en inglés; español en cualquier otro caso.
+- **Los errores que escribe el servidor llegan en su idioma.** Los propios de la app sí salen en inglés.
+- **Los motivos de un «No útil» al chat se envían en el idioma en que se leen.** Si se van a contar, conviene un código fijo.
+- **Quedan en español** las demos de la doc y los widgets, que corren fuera de la app.
+- **Para revisar:** el inglés lo escribió la IA con la voz de Vaho. Falta que lo lea alguien que trabaje en inglés.
+- **Necesita un teléfono:** los avisos de permisos en inglés, que solo salen en la app instalada.

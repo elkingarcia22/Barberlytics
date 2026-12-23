@@ -1,6 +1,8 @@
 const { existsSync, readFileSync } = require("node:fs");
 const { dirname, join } = require("node:path");
 
+const spanishText = require("./scripts/spanish-text.cjs");
+
 const ICONS = "@hugeicons/core-free-icons";
 const ICON_FILES = dirname(require.resolve(ICONS));
 
@@ -39,6 +41,6 @@ module.exports = function (api) {
   api.cache(true);
   return {
     presets: [["babel-preset-expo", { jsxImportSource: "nativewind" }], "nativewind/babel"],
-    plugins: [onlyUsedIcons],
+    plugins: [onlyUsedIcons, spanishText],
   };
 };

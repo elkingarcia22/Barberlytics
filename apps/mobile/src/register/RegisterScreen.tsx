@@ -197,7 +197,7 @@ interface AccountsProps {
   onRetry: () => void;
 }
 
-const FILTER_LABEL: Readonly<Record<AccountStatus, string>> = { open: t(ACCOUNT_STATUS_KEYS.open), paid: "Cobradas", refunded: "Devueltas", void: "Anuladas" };
+const FILTER_LABEL: Readonly<Record<AccountStatus, string>> = { open: t(ACCOUNT_STATUS_KEYS.open), paid: "Cobradas", refunded: "Devueltas", void: "Cuentas anuladas" };
 
 function Accounts({ accounts, filter, onFilter, dateKey, loading, error, onRetry }: AccountsProps) {
   const { formatMoney } = useRegisterAccess();

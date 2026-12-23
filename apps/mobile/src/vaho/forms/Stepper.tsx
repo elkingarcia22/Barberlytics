@@ -37,7 +37,7 @@ export function Stepper({ steps, current }: StepperProps) {
     >
       <Text size="sm" tone="secondary">
         <Text size="sm" weight="semibold">
-          Paso {index + 1} de {steps.length}
+          {`Paso ${index + 1} de ${steps.length}`}
         </Text>
         {step ? ` · ${step.label}` : ""}
       </Text>

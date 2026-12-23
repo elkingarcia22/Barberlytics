@@ -43,7 +43,7 @@ for (const { name, phone } of [{ name: "recepción", phone: FRONT_DESK }, { name
   test(`${name} no ve el resumen del negocio`, async ({ page }) => {
     await signIn(page, phone);
     await page.goto("/inicio");
-    await expect(page.getByRole("button", { name: "Hoy", exact: true }).or(page.getByText(/lo ven el dueño/)).first()).toBeVisible(FIRST);
+    await expect(page.getByRole("tab", { name: "Agenda" })).toHaveAttribute("aria-selected", "true", FIRST);
     await expect(page.getByTestId("inicio-cobrado")).toHaveCount(0);
   });
 }
@@ -73,7 +73,8 @@ test("Más: lo que vive en la web se abre en el navegador", async ({ page, conte
   await expect(page.getByText("En la web", { exact: true })).toBeVisible(FIRST);
   await settle(page);
   await page.screenshot({ path: info.outputPath("mas.png") });
+  await context.route("**/gastos", (route) => route.fulfill({ contentType: "text/html", body: "Gastos" }));
   const opened = context.waitForEvent("page");
   await page.getByRole("button", { name: "Gastos" }).click();
-  expect((await opened).url()).toContain("/gastos");
+  await (await opened).waitForURL("**/gastos");
 });

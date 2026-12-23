@@ -2,6 +2,7 @@ import { router, Stack, useLocalSearchParams } from "expo-router";
 import * as React from "react";
 import { ScrollView, View } from "react-native";
 
+import { FORMAT_LOCALE } from "~/l10n/locale";
 import { IconTile } from "~/vaho/data-display/IconTile";
 import { ListItem, ListSection, SwipeRow } from "~/vaho/lists";
 import { KeyboardFooter } from "~/vaho/overlays";
@@ -36,7 +37,7 @@ function Topics({ topics, onOpen }: { topics: readonly AttentionTopic[]; onOpen:
             leading={<IconTile icon={topic.icon} tone={tile} />}
             title={topic.label}
             description={topic.hint}
-            meta={topic.count.toLocaleString("es-CO")}
+            meta={topic.count.toLocaleString(FORMAT_LOCALE)}
             accessory="chevron"
             accessibilityLabel={[topic.label, `${topic.count} ${topic.count === 1 ? "caso" : "casos"}`, word, topic.hint].filter(Boolean).join(", ")}
             onPress={() => onOpen(topic)}

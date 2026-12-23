@@ -7,6 +7,10 @@
     "icon": "./assets/images/icon.png",
     "scheme": "vaho",
     "userInterfaceStyle": "automatic",
+    "locales": {
+      "es": "./locales/es.json",
+      "en": "./locales/en.json"
+    },
     "ios": {
       "bundleIdentifier": "com.barberlytics.vaho",
       "supportsTablet": true

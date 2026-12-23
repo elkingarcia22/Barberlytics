@@ -7,8 +7,8 @@ Matriz: `docs/movil/MATRIZ.md` (`npm run movil:matriz`) · App: `apps/mobile`.
 
 De las 222 piezas que van a la app (206 del catálogo y 16 solo de móvil), **188 están hechas**, todas en
 `beta`, y **34 no necesitan pieza propia** (otra hace su papel o nadie las usa; la lista está en la matriz).
-**No queda ninguna por hacer**: las olas A a J están completas. Las 270 fichas tienen su investigación. «Clientes» y «Mi cartera» ya
-enseñan su lista con datos; las demás pestañas todavía dicen «Pantalla en camino».
+**No queda ninguna por hacer**: las olas A a J están completas. Las 270 fichas tienen su investigación. «Agenda», «Clientes» y
+«Mi cartera» ya funcionan con datos; las demás pestañas todavía dicen «Pantalla en camino».
 
 | # | Bloque | Por qué va aquí | Termina cuando |
 |---|---|---|---|
@@ -17,7 +17,7 @@ enseñan su lista con datos; las demás pestañas todavía dicen «Pantalla en c
 | 3 | **Cerrar A–D** | Las piezas están todas (22 dic). Faltan retoques: `AvatarGroup`; carga y error en `SelectionScreen`; «Cambios sin guardar» en las hojas | Las piezas de A–D en `stable`. Las absorbidas ya están marcadas (22 dic) |
 | 4 | **Datos y sesión** | **Hecho el 22 dic**: se entra con el código, la sesión se guarda en el teléfono y Clientes sale del mismo contrato que la web. Sigue en español: el inglés llega cuando lo tengan las piezas | Falta mirar en un teléfono el llavero, Face ID y el código que propone el teclado |
 | 5 | **Pantalla piloto** | **Hecha en la web de la app el 22 dic**: Clientes y Mi cartera con grupos, filtros y orden; la ficha con resumen, visitas y datos; y crear, editar, anotar, bloquear y borrar según el rol. `e2e/customers.spec.ts` lo recorre en los cinco roles | Falta mirarla en un iPhone y un Android |
-| 6 | **Olas E, F y G** | Las tres están completas (22 dic) | «Mi día» del barbero: agenda, cita y cobro |
+| 6 | **Agenda** (olas E, F y G) | **Hecha en la web de la app el 22 dic**: el día por barbero, la cita con lo que toca, crear, cambiar, mover, cobrar y bloquear según el rol. `e2e/agenda.spec.ts` lo recorre en los cinco roles | Falta mirarla en un iPhone y un Android |
 | 7 | **H, I y J** | Las tres están completas (22 dic) | Chat, avisos y atmósfera, probados en un teléfono |
 
 **En la web por debajo de 1024 px**, lo que más frena: en tableta no se mueve una cita con el dedo

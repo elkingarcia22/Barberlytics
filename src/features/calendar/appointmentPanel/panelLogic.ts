@@ -2,6 +2,8 @@ import { isSameDay } from "date-fns";
 import type { useAppT } from "@/app/i18n";
 import { appointmentEnd, appointmentStart, durationLabel, isFirstVisit } from "../calendarModel";
 import type { AppointmentActionId } from "../appointmentPlaybook";
+
+export { previousStatus } from "../appointmentPlaybook";
 import { CONDUCT_REASON_KEYS, PAYMENT_METHOD_KEYS, type AppointmentStatus } from "../types";
 import { LOYALTY_EVERY, type AppointmentModel } from "./useAppointmentModel";
 
@@ -65,17 +67,6 @@ export function clockRelation(model: AppointmentModel, now: Date | undefined, t:
     default:
       return null;
   }
-}
-
-/**
- * El estado al que vuelve la cita si se deshace el último paso: de «Llegó» a
- * pendiente, de «En silla» a «Llegó», y una cancelada o que no asistió se
- * reactiva. Cobrada no se deshace aquí (eso es una devolución).
- */
-export function previousStatus(status: AppointmentStatus): AppointmentStatus | null {
-  if (status === "arrived" || status === "cancelled" || status === "no_show") return "scheduled";
-  if (status === "seated") return "arrived";
-  return null;
 }
 
 /** Las acciones del playbook que no son la principal ni un enlace de contacto. */

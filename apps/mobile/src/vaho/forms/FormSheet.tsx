@@ -28,6 +28,8 @@ export interface FormSheetProps {
   dirty?: boolean;
   pending?: boolean;
   disabled?: boolean;
+  /** `false`: «Listo» en el teclado solo lo cierra. Para lo que no se deshace, como cobrar. */
+  submitOnReturn?: boolean;
   tone?: "default" | "danger";
   /** El Stepper u otra cosa fija encima de los campos. */
   header?: React.ReactNode;
@@ -44,6 +46,7 @@ export function FormSheet({
   dirty = false,
   pending = false,
   disabled = false,
+  submitOnReturn = true,
   tone = "default",
   header,
   children,
@@ -73,6 +76,8 @@ export function FormSheet({
   });
 
   const submit = async () => {
+    // La tecla de retorno también llega aquí, y ella no sabe que el botón está apagado.
+    if (disabled || pending) return;
     try {
       await onSubmit();
       haptic("success");
@@ -101,7 +106,7 @@ export function FormSheet({
       <KeyboardAwareScrollView bottomOffset={96} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 20, padding: 16 }}>
         {description ? <Text tone="secondary">{description}</Text> : null}
         {header}
-        <FormFocusScope onSubmit={submit} submitKeyHint="done">
+        <FormFocusScope onSubmit={submitOnReturn ? submit : undefined} submitKeyHint="done">
           <View className="gap-5">{children}</View>
         </FormFocusScope>
       </KeyboardAwareScrollView>

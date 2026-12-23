@@ -40,7 +40,8 @@ export function DayStrip({ first, count, value, onChange, marked, markedLabel = 
   const centered = Math.max(0, index * STEP - (width - DAY_WIDTH) / 2);
   const mounted = React.useRef(false);
   React.useEffect(() => {
-    if (mounted.current && index >= 0) list.current?.scrollToOffset({ offset: centered, animated: true });
+    // Al abrir, sin movimiento: `contentOffset` no hace nada en web y el día elegido quedaba fuera de la vista.
+    if (index >= 0) list.current?.scrollToOffset({ offset: centered, animated: mounted.current });
     mounted.current = true;
   }, [index, centered]);
 

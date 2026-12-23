@@ -1,4 +1,4 @@
-import type { Access } from "@/features/access";
+import type { Access } from "@/features/access/access";
 import type { CalendarCatalog, CalendarDay, TimeBlock, WaitlistEntry } from "./types";
 
 /**

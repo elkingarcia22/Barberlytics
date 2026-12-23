@@ -372,9 +372,31 @@ Ninguna frena el trabajo de hoy: cada una tiene una opción por defecto en su in
   módulo nuevo suma el suyo.
 - **La ficha tiene tres pestañas, no cinco:** Resumen, Visitas y Datos. Cortes, Fidelidad y Métricas siguen en la
   web hasta decidir qué de ellas hace falta de pie y con una mano.
-- **Sin «Crear cita».** La agenda todavía no está en la app. Tampoco se enlaza a Seguimiento ni a Momentos.
+- **«Crear cita» es la acción principal de la ficha**, salvo si el cliente está bloqueado. No se enlaza a Seguimiento
+  ni a Momentos: todavía no están en la app.
 - **«Aprendiendo su ritmo» no sale en la fila**: no pide hacer nada y le quitaba sitio al nombre.
 - **El barbero ve lo que cobró él**, visita por visita y en el total. En la web el total suma lo de todos.
 - **Las notas de salud piden el permiso del cliente**, que por ahora se registra en la web.
 - **Sin conexión se ve lo último que se cargó**, pero no se guarda nada: el cambio falla, se avisa y lo escrito queda.
 - **Necesita un teléfono:** llamar, abrir WhatsApp, los gestos de la fila y el teclado en los formularios.
+
+## Agenda (22 dic 2026)
+
+- **Un día y un barbero a la vez**, para los cinco roles. El barbero ve solo su columna. Semana y mes siguen en la web.
+- **El día se cambia con flechas y calendario**, no con la tira de días: la tira le quitaba dos citas a la vista.
+- **Las canceladas y las que no vinieron no ocupan sitio.** Se ven con el filtro «Anuladas», que sale si hay alguna.
+- **La cita dice primero lo que cuida la salud** (alergia, medicamento) y después qué toca. El pie trae esa acción.
+- **«Cancelar cita», no «Cancelar».** En una hoja de acciones, «Cancelar» a secas es cerrarla.
+- **Crear y cambiar son la misma hoja.** Solo ofrece horas libres. Quien puede saltarse el horario tiene «Otra hora» y
+  un aviso con el motivo del choque. El barbero no lo tiene, igual que en la web.
+- **Mover en la agenda** revisa el choque antes de soltar. Dueño, administración y recepción pueden mover igual, con
+  una pregunta.
+- **Un solo aviso a la vez.** El nuevo quita el anterior: su «Deshacer» ya no volvería a donde dice.
+- **El cobro es el de todos los días:** una cita, con propina, en efectivo, tarjeta o transferencia. Cupones, saldo,
+  tarjetas de regalo, pagos en partes y visitas de varias citas se cobran en la web. La hoja lo dice.
+- **Los bloqueos son de una vez.** Los que se repiten se crean en la web. El barbero por comisión no bloquea.
+- **En la agenda se escribe por SMS**, como en la web. En Clientes, por WhatsApp.
+- **Fuera de la app, por ahora:** repetir una cita, citas enlazadas nuevas, productos, precios a mano y las sugerencias
+  de IA. A un cliente nuevo se le crea la ficha y desde ahí la cita.
+- **Sin conexión se ve el último día cargado** y se puede llamar. Crear, cambiar y cobrar esperan a tener internet.
+- **Necesita un teléfono:** arrastrar una cita, llamar, los atajos del icono y el teclado al escribir el efectivo.

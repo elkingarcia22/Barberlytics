@@ -48,7 +48,7 @@ export function CustomerNoteSheet({ id, name }: { id: string; name: string }) {
       submitLabel={t("customers.note.save")}
       onSubmit={save}
       dirty={!isSaved && text !== ""}
-      pending={addNote.isPending}
+      pending={addNote.isPending && !isSaved}
       disabled={text.trim().length < MIN_LENGTH || (isHealth && consent.data !== true)}
     >
       <Field label="Tipo">

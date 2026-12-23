@@ -1,56 +1,7 @@
 import * as React from "react";
+import { DEFAULT_CARD_PREFS, type CalendarCardPref, type CalendarCardPrefs } from "./calendarCardDefaults";
 
-/**
- * Qué cuenta cada tarjeta de la agenda. Como la densidad, es una preferencia
- * de la persona y no de la pantalla: la recepcionista que cobra quiere ver el
- * precio; el barbero, el servicio y si el cliente trae una nota. Vive fuera de
- * React y se guarda para sobrevivir a una recarga.
- *
- * Las alergias no se pueden apagar: avisan siempre con su icono de alerta.
- */
-export interface CalendarCardPrefs {
-  /** La etiqueta del tipo de cliente (Nuevo, Frecuente, VIP…). */
-  clientType: boolean;
-  service: boolean;
-  price: boolean;
-  time: boolean;
-  /** La píldora de en qué va: en espera, en silla, cobrada… */
-  status: boolean;
-  /** El botón del siguiente paso: Check-in, Sentar, Cobrar. */
-  nextStep: boolean;
-  /** Icono si el cliente tiene notas en su ficha o la cita trae una. */
-  notes: boolean;
-  /** Icono si pidió a este barbero. */
-  requested: boolean;
-  /** Icono de reserva online o de llegada sin cita. */
-  origin: boolean;
-  /** Icono si la cita se repite. */
-  repeat: boolean;
-  /** Icono de primera visita. */
-  firstVisit: boolean;
-  /**
-   * El estilo del color cuando las tarjetas se tiñen: pastel (suave, por defecto) o vivo
-   * —más color, una barra a la izquierda y el texto en el mismo tono—.
-   */
-  vivid: boolean;
-}
-
-export type CalendarCardPref = keyof CalendarCardPrefs;
-
-export const DEFAULT_CARD_PREFS: CalendarCardPrefs = {
-  clientType: true,
-  service: true,
-  price: true,
-  time: true,
-  status: true,
-  nextStep: true,
-  notes: true,
-  requested: true,
-  origin: false,
-  repeat: false,
-  firstVisit: false,
-  vivid: false,
-};
+export { DEFAULT_CARD_PREFS, type CalendarCardPref, type CalendarCardPrefs };
 
 const STORAGE_KEY = "thema.calendar.card.v1";
 

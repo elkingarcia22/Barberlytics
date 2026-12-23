@@ -9,3 +9,5 @@ const digitsOf = (phone: string): string => phone.replace(/[^\d+]/g, "");
 
 export const callCustomer = (phone: string): void => void open(`tel:${digitsOf(phone)}`, "Este teléfono no puede llamar");
 export const writeCustomer = (phone: string): void => void open(`https://wa.me/${digitsOf(phone).replace("+", "")}`, "No se pudo abrir WhatsApp");
+/** Un SMS. En la agenda se escribe por SMS, como en la web. */
+export const textCustomer = (phone: string): void => void open(`sms:${digitsOf(phone)}`, "Este teléfono no puede enviar mensajes");

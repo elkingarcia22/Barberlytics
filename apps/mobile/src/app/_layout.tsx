@@ -70,6 +70,10 @@ function RootStack() {
         <Stack.Screen name="cliente/nuevo" options={sheetScreenOptions({ detents: ["full"] })} />
         <Stack.Screen name="cliente/[id]/editar" options={sheetScreenOptions({ detents: ["full"] })} />
         <Stack.Screen name="cliente/[id]/nota" options={sheetScreenOptions({ detents: ["full"] })} />
+        <Stack.Screen name="cita/nueva" options={sheetScreenOptions({ detents: ["full"] })} />
+        <Stack.Screen name="cita/bloquear" options={sheetScreenOptions({ detents: ["full"] })} />
+        <Stack.Screen name="cita/[id]/editar" options={sheetScreenOptions({ detents: ["full"] })} />
+        <Stack.Screen name="cita/[id]/cobrar" options={sheetScreenOptions({ detents: ["full"] })} />
       </Stack.Protected>
       <Stack.Screen name="piezas/index" options={{ title: "Piezas de Vaho" }} />
       <Stack.Screen name="piezas/[id]" options={{ title: "Pieza" }} />

@@ -1,5 +1,6 @@
 import { customerPermissions } from "@/features/customers/customerPermissions";
 import type { BookRow } from "@/features/customers2/types";
+import { newAppointment } from "~/agenda/agendaRoutes";
 import { useDeleteCustomer, useSetCustomerBlocked } from "~/data/customers";
 import { t } from "~/i18n";
 import { useSession } from "~/session/SessionProvider";
@@ -48,6 +49,8 @@ export function useCustomerActions(row: BookRow | undefined): { actions: readonl
   };
 
   const actions: FooterAction[] = [
+    // A un cliente bloqueado no se le agenda: primero se desbloquea.
+    ...(isBlocked ? [] : [{ id: "book", label: t("calendar.create.title"), onSelect: () => newAppointment({ clientId: id }) }]),
     ...(showContact
       ? [
           { id: "write", label: t("customers.action.whatsapp"), onSelect: () => writeCustomer(phone) },

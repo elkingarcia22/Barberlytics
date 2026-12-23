@@ -1,9 +1,9 @@
 import { addMinutes, differenceInMinutes, format, isSameDay, isValid, parseISO } from "date-fns";
 import type { AppMessageKey } from "@/app/i18n/types";
-import type { MessageParams } from "@/i18n";
-import type { ScheduleEvent, ScheduleEventGroup, ScheduleMarker, ScheduleResource, ScheduleTone, ScheduleWorkingHours } from "@/components/scheduling";
-import { atMinutes, formatClock, formatClockRange, minutesOfDay, parseClock, rangesOverlap, workingMinutes } from "@/components/scheduling";
-import { DEFAULT_CARD_PREFS, type CalendarCardPref, type CalendarCardPrefs } from "./calendarCardPrefs";
+import type { MessageParams } from "@/i18n/translate";
+import type { ScheduleEvent, ScheduleEventGroup, ScheduleMarker, ScheduleResource, ScheduleTone, ScheduleWorkingHours } from "@/components/scheduling/scheduleTypes";
+import { atMinutes, formatClock, formatClockRange, minutesOfDay, parseClock, rangesOverlap, workingMinutes } from "@/components/scheduling/scheduleUtils";
+import { DEFAULT_CARD_PREFS, type CalendarCardPref, type CalendarCardPrefs } from "./calendarCardDefaults";
 import type { CalendarAccess } from "./calendarAccess";
 import {
   BLOCK_CATEGORY_KEYS,

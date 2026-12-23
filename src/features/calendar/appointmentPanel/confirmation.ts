@@ -1,4 +1,4 @@
-import type { AppMessageKey } from "@/app/i18n";
+import type { AppMessageKey } from "@/app/i18n/types";
 import type { Appointment } from "../types";
 
 /**

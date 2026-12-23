@@ -92,7 +92,7 @@ export function CustomerFormSheet({ customer }: { customer: CustomerDetail | nul
       submitLabel={t(customer ? "customers.form.save" : "customers.form.create")}
       onSubmit={submit}
       dirty={!leave && input !== initial}
-      pending={save.isPending}
+      pending={save.isPending && !leave}
       disabled={!customer && !branch}
     >
       {duplicate ? (

@@ -1,5 +1,5 @@
 import { pulseGroup } from "./pulseModel";
-import type { Appointment } from "./types";
+import type { Appointment, AppointmentStatus } from "./types";
 
 /**
  * Qué toca hacer con una cita según dónde va: la acción principal, las que
@@ -50,4 +50,15 @@ export function appointmentPlaybook(appointment: Appointment, now: Date | undefi
     case "cancelled":
       return { stage, primary: ["rebook"], secondary: contact, more: [] };
   }
+}
+
+/**
+ * El estado al que vuelve la cita si se deshace el último paso: de «Llegó» a
+ * pendiente, de «En silla» a «Llegó», y una cancelada o que no asistió se
+ * reactiva. Cobrada no se deshace aquí (eso es una devolución).
+ */
+export function previousStatus(status: AppointmentStatus): AppointmentStatus | null {
+  if (status === "arrived" || status === "cancelled" || status === "no_show") return "scheduled";
+  if (status === "seated") return "arrived";
+  return null;
 }

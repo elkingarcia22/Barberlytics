@@ -6,7 +6,7 @@ import { calendarLocale } from "@/components/date/calendarLocale";
 import { formatClock, type TimeSlotGroup } from "@/components/scheduling";
 import { matchesPerson } from "@/lib/search/personSearch";
 import type { Client } from "../types";
-import { windowOf, type FreeTime } from "./useDaySlots";
+import { windowOf, type FreeTime } from "./daySlots";
 
 /** Lo que comparten las propuestas de «Crear cita» y no se pinta: buscar clientes, decir la hora, armar las franjas. */
 

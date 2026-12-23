@@ -75,3 +75,16 @@ describe("lo que comparte la app móvil", () => {
     expect(problems).toEqual([]);
   });
 });
+
+describe("textos que la app lee de la web", () => {
+  it("todo texto del calendario que usa la lógica compartida está en un diccionario que la app carga", () => {
+    const loader = readFileSync(join(SRC, "../apps/mobile/src/i18n.ts"), "utf8");
+    const dictionaries = [...loader.matchAll(/"@\/(app\/i18n\/[^"]+\.es)"/g)].map(([, file]) => readFileSync(join(SRC, `${file}.ts`), "utf8"));
+    const known = new Set(dictionaries.flatMap((code) => [...code.matchAll(/^\s*"([\w.]+)":/gm)].map(([, key]) => key)));
+    const missing = walk()
+      .files.filter((file) => file.startsWith("features/calendar/"))
+      .flatMap((file) => [...readFileSync(join(SRC, file), "utf8").matchAll(/"(calendar\.[\w.]+)"/g)].map(([, key]) => ({ file, key })))
+      .filter(({ key }) => !known.has(key));
+    expect(missing).toEqual([]);
+  });
+});

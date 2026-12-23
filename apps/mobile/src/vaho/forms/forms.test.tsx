@@ -39,3 +39,23 @@ describe("formularios", () => {
     expect(screen.getByDisplayValue("Mateo")).toBeTruthy();
   });
 });
+
+test("FormSheet: la tecla de retorno no guarda con el botón apagado, ni si la hoja lo pide", async () => {
+  const save = jest.fn();
+  const sheet = (props: { disabled?: boolean; submitOnReturn?: boolean }) => (
+    <FormSheet title="Cobrar" submitLabel="Cobrar" onSubmit={save} {...props}>
+      <Field label="Referencia">
+        <Input />
+      </Field>
+    </FormSheet>
+  );
+  const { rerender } = await renderVaho(sheet({ disabled: true }));
+  await fireEvent(screen.getByLabelText("Referencia"), "submitEditing");
+  expect(save).not.toHaveBeenCalled();
+  await rerender(sheet({ submitOnReturn: false }));
+  await fireEvent(screen.getByLabelText("Referencia"), "submitEditing");
+  expect(save).not.toHaveBeenCalled();
+  await rerender(sheet({}));
+  await fireEvent(screen.getByLabelText("Referencia"), "submitEditing");
+  expect(save).toHaveBeenCalledTimes(1);
+});

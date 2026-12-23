@@ -78,13 +78,14 @@ export function useHealthConsent(id: string) {
   });
 }
 
-/** Lo que cambia un cliente cambia también la lista y su ficha: se piden de nuevo. */
+/** Lo que cambia un cliente cambia también la lista, su ficha y la agenda (su nombre, sus alergias): se piden de nuevo. */
 function useRefreshCustomers() {
   const queryClient = useQueryClient();
   const { scopeKey } = useSession();
   return (customer?: CustomerDetail) => {
     if (customer) queryClient.setQueryData(keys.file(scopeKey, customer.id), customer);
     void queryClient.invalidateQueries({ queryKey: keys.all(scopeKey) });
+    void queryClient.invalidateQueries({ queryKey: ["calendar", scopeKey] });
   };
 }
 
@@ -114,7 +115,7 @@ export function useDeleteCustomer() {
   return useMutation({
     mutationFn: (id: string) => api.delete<void>(`/customers/${encodeURIComponent(id)}`),
     // Solo la lista: su ficha sigue abierta un instante y pedirla otra vez daría «no existe».
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.list(scopeKey) }),
+    onSuccess: () => Promise.all([queryClient.invalidateQueries({ queryKey: keys.list(scopeKey) }), queryClient.invalidateQueries({ queryKey: ["calendar", scopeKey] })]),
   });
 }
 

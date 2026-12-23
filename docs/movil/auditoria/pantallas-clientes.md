@@ -1,0 +1,82 @@
+# Auditoría · Pantallas de clientes
+
+Clientes, Fidelización y Métricas en la web por debajo de 1024 px, recorridas a 375 y 320 px con dueño y con barbero, y sus
+pantallas en la app. La lista se cerró antes de cambiar nada. El alto es el de la pantalla entera a 375 px, antes.
+
+A qué se viene con el teléfono en la mano, y por eso qué va primero:
+
+- **Clientes y Seguimiento**: a encontrar a alguien o a ver a quién llamar. Primero la lista.
+- **Ficha**: a saber qué hacer con quien está en la silla. Primero lo que sigue y lo que hay que tener en cuenta.
+- **Métricas y tableros**: a ver cómo va, en un minuto. Primero la cifra; el detalle, por partes.
+- **Campañas**: a ver si la última funcionó o a sacar otra. Primero la lista y el botón de crear.
+
+Ninguna pantalla se sale por los lados, ni a 320.
+
+## Web · Métricas
+
+| pieza | respuesta de la regla 1 | qué estaba mal | qué se hizo | estado |
+|---|---|---|---|---|
+| Negocio (5199) | Ver cómo va el mes | Descripción, resumen de la semana, pestañas y cuatro filas de controles: 580 px antes de la primera cifra. Luego, diez pantallas seguidas | Sin descripción. Periodo y «Filtros» en una fila; día, semana, sucursal y barbero en la hoja. Primero las cuatro cifras, luego el resumen de la semana y el tablero por partes: Ventas, Citas, Catálogo y Dinero. Mide 1737 | hecho |
+| Clientes (2219), Barberos (2766), Marketing (2765) | Ver la cifra de ese tema | El resumen de la semana se repetía en todas; los mismos cuatro controles | Los mismos filtros en una hoja; el resumen de la semana ya no se repite. Miden 1709, 2257 y 2255 | hecho |
+| Agente IA (3172) | Leer lo que encontró | El resumen de la semana delante | Empieza por lo que encontró | hecho |
+| Barbero: Negocio (4292), Clientes (1811), Barberos (1098) | Ver lo mío | Descripción y tres filas de controles | Igual que el dueño, con lo suyo. Miden 1996, 1709 y 996 | hecho |
+
+## Web · Clientes
+
+| pieza | respuesta de la regla 1 | qué estaba mal | qué se hizo | estado |
+|---|---|---|---|---|
+| Lista (2010) | Encontrar a alguien | Tres cifras apiladas antes de la lista; solo el nombre se podía tocar, y mide 20 px | Las cifras van en una línea que abre su hoja; la fila entera abre el vistazo | hecho |
+| Seguimiento › Resultados y Por hacer (2564) | Ver a quién llamar | Descripción, avisos y tres cifras antes de la lista; el cambio entre Resultados y Por hacer escondido en «Filtros» | Resultados y Por hacer a la vista, con su cifra; cifras en una línea; fila entera. El dueño sigue abriendo en Resultados: lo decidió el usuario el 1 dic | hecho |
+| Seguimiento con barbero | Ver los míos | Tres renglones de aviso de solo lectura antes de la lista | El aviso baja al final | hecho |
+| Por barbero (1803) | Comparar al equipo | Cifras primero y una tabla cortada por la derecha | Primero lo urgente, luego las cifras en una línea y una fila por barbero que abre su cartera | hecho |
+| Métricas › Clientela (4289), Hoy (2219), Nuevos (1666), Camino (1274) | Ver una sola respuesta | Pestañas, fichas de sección y tres o cuatro selectores apilados | La vista se elige en un selector, junto a «Filtros». Una línea dice sucursal, periodo y corte. Clientela va por partes. Miden 1326, 1935, 1426 y 1034 | hecho |
+| Métricas › Seguimiento (1926) | Ver si llamar sirve | Cuatro selectores apilados | El mismo selector y los cuatro filtros en la hoja | hecho |
+| Mi cartera, con barbero (1966) | Ver mi clientela | Cuatro cifras apiladas y una descripción de tres renglones | Las cuatro cifras son filas que abren a esas personas; sin descripción | hecho |
+
+## Web · Ficha del cliente
+
+| pieza | respuesta de la regla 1 | qué estaba mal | qué se hizo | estado |
+|---|---|---|---|---|
+| Resumen (3469) | Qué hago con esta persona | «Para atenderlo» muy abajo; el botón de agendar cortado por los dos lados | Primero lo que sigue, luego «Para atenderlo» y después su ritmo; el botón dice «Agendar a esta hora» | hecho |
+| Métricas (5969) | Ver su ritmo y su gasto | Una tarjeta con tres selectores antes de la primera cifra; ocho cifras en columna | «Filtros» en una fila y el detalle por partes; un enlace a «Su ritmo» abre esa parte. Mide 3176. Las ocho cifras de a dos las lleva `movil-datos` | hecho |
+| Visitas (1216) | Encontrar una cita | Buscador, fecha y «Filtros» apilados | Buscador y «Filtros» en una fila; la fecha entra en la hoja | hecho |
+| Perfil (2710) | Leer y corregir un dato | Direcciones cortadas junto a su acción | Se queda igual | pendiente: el renglón es de `PanelField`, pieza general |
+| Cortes (771) y Fidelidad (1855) | Leer la fórmula, ver su plan | Renglones de la fórmula cortados; la pestaña elegida queda fuera de la vista | Se queda igual | pendiente: el corte es de la fila general y la pestaña que se esconde la lleva `movil-hojas` |
+
+## Web · Fidelización y campañas
+
+| pieza | respuesta de la regla 1 | qué estaba mal | qué se hizo | estado |
+|---|---|---|---|---|
+| Satisfacción (1940) | Ver quién quedó molesto | Descripción cortada; solo se tocaba el nombre | Sin descripción; fila entera y texto corto | hecho |
+| Momentos (2492) | Ver a quién escribir | Lo mismo que Seguimiento | Lo mismo que Seguimiento | hecho |
+| Métricas (7962) | Ver si volvieron | Cuatro selectores en una tarjeta y dieciséis pantallas seguidas | Un botón «Filtros»; las cifras y un tema a la vez: Opiniones, Volvieron, Campañas. Mide 4008 | hecho |
+| Campañas (1046) | Sacar una campaña | Sin botón redondo: crear no estaba a la vista. Cifras antes de la lista | Botón redondo «Nueva campaña»; cifras en una línea; fila entera. Mide 787 | hecho |
+| Página de una campaña (3350) | Ver si funcionó | Sin «Atrás»: no había cómo volver | «Atrás» en la cabecera y las dos pestañas dentro de la página | hecho |
+
+## Web · Ventanas
+
+| pieza | respuesta de la regla 1 | qué estaba mal | qué se hizo | estado |
+|---|---|---|---|---|
+| Filtros de la lista, de Seguimiento y de las métricas | Acotar lo que veo | En las métricas no había hoja | Una sola hoja, que los quita todos a la vez | hecho |
+| Por atender | Ver qué urge | Se abre en la misma pantalla y baja la lista | | pendiente: lo cambia `movil-hojas` |
+| Vistazo, caso, personas de una cifra, cartera de un barbero, satisfacción de un cliente | Mirar a alguien | Se miran pero son hojas altas; la ✕ mide 28 px | | pendiente: `DetailDrawer` es de `movil-hojas` |
+| Crear cliente, Nueva campaña, Reglas, Configurar | Llenar algo | Hoja, como toca; la ✕ mide 28 px | Nueva campaña ya se abre desde el botón redondo | pendiente: la ✕ es de `movil-hojas` |
+| Detalle de una gráfica (métricas, fidelización, campaña, ficha) | Ver qué hay detrás | Ya abre una hoja y no otra pantalla. En una campaña, «Ver detalle» estrecha el texto | | pendiente: la cabecera de la gráfica es de `movil-datos` |
+
+## App
+
+Revisada en el código; no se abrió en un teléfono ni en el simulador.
+
+| pieza | respuesta de la regla 1 | qué estaba mal | qué se hizo | estado |
+|---|---|---|---|---|
+| Clientes (`(tabs)/clientes`) y sus filtros (`filtros`) | Encontrar a alguien | Nada: buscador, lista, hoja de filtros y un botón redondo | | no hacía falta |
+| Mi cartera (`(tabs)/cartera`) | Ver mi clientela | Es la misma lista con otro título: no trae sus cifras ni su ciclo | | pendiente: la función no existe en la app |
+| Cliente (`cliente`) | Qué hago con esta persona | Nada en lo que tiene. No trae métricas, visitas filtradas ni fidelidad | | no hacía falta |
+| Métricas, Fidelización, Seguimiento, Por barbero y Campañas | Ver cómo va, a quién llamar | No existen en la app | | pendiente: las funciones no existen en la app |
+
+## Lo que queda para las piezas generales
+
+- `ModuleShell` quita «Atrás» cuando la pantalla tiene dos o más pestañas. Una ficha con pestañas se queda sin salida:
+  en la campaña se resolvió poniendo las pestañas dentro.
+- El botón «⋮» de las filas mide 28 px.
+- `DashboardSection` esconde su título dentro de `DashboardParts`: es el único cambio en una pieza que ya existía.

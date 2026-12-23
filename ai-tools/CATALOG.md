@@ -2,7 +2,7 @@
 
 Generado con `npm run catalog` desde `src/docs/registry`. No se edita a mano. Las reglas están en `AGENTS.md`.
 
-**256 componentes** en 22 familias · 116 iconos en el registro · 116 tokens.
+**258 componentes** en 22 familias · 116 iconos en el registro · 116 tokens.
 
 Este archivo es el índice: sirve para elegir la pieza. Antes de usarla, abre su ficha en `ai-tools/components/<id>.md` (props, guías y ejemplos); el `<id>` va entre corchetes en cada línea. No leas `catalog.json` entero: es el mismo contenido para consultarlo con un script.
 
@@ -394,17 +394,19 @@ Fondos con material, la personalidad del oficio y la aparición al hacer scroll:
 - **Vapor** [vapor] (beta) — Vapor: humo con los colores de marca del tema, como el de la toalla caliente, pintado por un shader detrás del contenido de un contenedor r… `@/components/atmosphere`
 - **Vignette** [vignette] — Viñeta: los bordes se hunden y el centro respira. `@/components/atmosphere`
 
-## Bloques · 11
+## Bloques · 13
 
 Composiciones completas listas para una pantalla: piezas del sistema ya cableadas entre sí.
 
 - **ActionFooter** [action-footer] (beta) — El pie de un caso con varias salidas. `@/components/blocks`
+- **DashboardParts** [dashboard-parts] (beta) — Un tablero largo, por temas. `@/components/blocks`
 - **DashboardSection** [dashboard-section] (beta) — Un grupo de gráficas que responden la misma pregunta. `@/components/blocks`
 - **DataListBlock** [data-list-block] — Una lista de datos con todo lo que se le pide a una. `@/components/blocks`
 - **DetailDrawer** [detail-drawer] (beta) — El cajón que se abre al tocar una cifra o una gráfica. `@/components/blocks`
 - **FilterTiles** [filter-tiles] (beta) — Las fichas que reparten una lista y la filtran de un toque: por categoría, por estado o por rol, cada una con cuántos hay. `@/components/blocks`
 - **FormDrawer** [form-drawer] (beta) — Una tarea corta en un cajón o en un modal: unos campos, Cancelar y un botón que dice lo que hace. `@/components/blocks`
 - **MetricRow** [metric-row] (beta) — La fila de cifras de una pantalla. `@/components/blocks`
+- **MetricSummary** [metric-summary] (beta) — Las cifras que acompañan a una lista. `@/components/blocks`
 - **ModuleShell** [module-shell] (beta) — El marco de las pantallas de un módulo. `@/components/blocks`
 - **PickerField** [picker-field] (beta) — Elegir dentro de un panel sin abrir otra ventana: un campo con foto que dice qué hay elegido y, al tocarlo, su lista justo debajo. `@/components/blocks`
 - **SettingsDrawer** [settings-drawer] (beta) — Configurar una pantalla sin salir de ella. `@/components/blocks`

@@ -330,12 +330,14 @@ Reglas:
 ## Componentes: Bloques
 
 - [ActionFooter](/vaho/components/action-footer.md): El pie de un caso con varias salidas.
+- [DashboardParts](/vaho/components/dashboard-parts.md): Un tablero largo, por temas.
 - [DashboardSection](/vaho/components/dashboard-section.md): Un grupo de gráficas que responden la misma pregunta.
 - [DataListBlock](/vaho/components/data-list-block.md): Una lista de datos con todo lo que se le pide a una.
 - [DetailDrawer](/vaho/components/detail-drawer.md): El cajón que se abre al tocar una cifra o una gráfica.
 - [FilterTiles](/vaho/components/filter-tiles.md): Las fichas que reparten una lista y la filtran de un toque: por categoría, por estado o por rol, cada una con cuántos hay.
 - [FormDrawer](/vaho/components/form-drawer.md): Una tarea corta en un cajón o en un modal: unos campos, Cancelar y un botón que dice lo que hace.
 - [MetricRow](/vaho/components/metric-row.md): La fila de cifras de una pantalla.
+- [MetricSummary](/vaho/components/metric-summary.md): Las cifras que acompañan a una lista.
 - [ModuleShell](/vaho/components/module-shell.md): El marco de las pantallas de un módulo.
 - [PickerField](/vaho/components/picker-field.md): Elegir dentro de un panel sin abrir otra ventana: un campo con foto que dice qué hay elegido y, al tocarlo, su lista justo debajo.
 - [SettingsDrawer](/vaho/components/settings-drawer.md): Configurar una pantalla sin salir de ella.

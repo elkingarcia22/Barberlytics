@@ -3,6 +3,7 @@
 ## 2026-12-23
 
 - **Rompe** · El humo se dispersa, sin recuadro — `fade="edges"` es el valor por defecto: el humo se deshace en jirones antes del borde y se mezcla con lo que haya detrás. Qué hacer: Si lo usas de fondo a pantalla completa, añade `fade="none"`. En lo demás, quita el borde, el fondo y el `overflow-hidden` del contenedor. [Vapor]
+- Piezas nuevas (2): DashboardParts, MetricSummary
 
 ## 2026-12-22
 

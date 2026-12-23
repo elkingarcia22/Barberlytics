@@ -354,7 +354,6 @@ function SegmentedDemo() {
         value={who}
         onChange={setWho}
       />
-      <Text variant="muted">Elegido: {view} · {who}</Text>
     </View>
   );
 }

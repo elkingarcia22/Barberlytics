@@ -27,7 +27,7 @@ Donde se ve en la doc: `#/guides/tableros` y `#/guides/formularios`, sección «
 | `Sortable` | Se transforma: arrastrar desde el asa | Nada | Nada | no hacía falta |
 | `StatusBadge` | Se usa igual | El globo de `hint` no abría con el dedo | Un toque lo abre; dentro de una fila manda la fila | hecho |
 | StatusBadge animado | La reemplaza StatusBadge | Nada | Nada | no hacía falta |
-| `TableConfig` | No va: no hay columnas que configurar | La doc no enseñaba qué la reemplaza | Ficha con FilterPanel como sustituta | hecho |
+| `TableConfig` | No va: no hay columnas que configurar | La doc no enseñaba qué la reemplaza | Ficha con la lista como sustituta | hecho |
 | `TableHeaderControls` | Se transforma: buscar arriba, filtros en hoja | En la app mide 32, pero su zona de toque llega a 44 | Nada | no hacía falta |
 | `TableShell` | Se transforma: la tabla es lista | Nada | Nada | no hacía falta |
 | `TicketCard` | Se usa igual | Nada | Nada | no hacía falta |
@@ -94,7 +94,7 @@ Donde se ve en la doc: `#/guides/tableros` y `#/guides/formularios`, sección «
 | `PanelQuestion` | Se transforma: opciones a lo ancho | Nada | Nada | no hacía falta |
 | `PanelSubpage` | Se transforma: entra de lado | Nada | Nada | no hacía falta |
 | `ProcessCenter` | Se transforma: pantalla | Web: el error se cortaba | El error se lee entero | hecho |
-| `Resizable` | No va: una pantalla detrás de otra | La doc no enseñaba qué la reemplaza | Ficha con DetailDrawer como sustituta | hecho |
+| `Resizable` | No va: una pantalla detrás de otra | La doc no enseñaba qué la reemplaza | Ficha con ListItem como sustituta | hecho |
 | `SidebarIconRail` | No va: pestañas abajo | Nada: la doc ya lo enseña | Nada | no hacía falta |
 | `WorkspaceMenu` | No va: la cuenta tiene su pantalla | Nada: la doc ya lo enseña | Nada | no hacía falta |
 
@@ -117,7 +117,7 @@ Donde se ve en la doc: `#/guides/tableros` y `#/guides/formularios`, sección «
 | `FilePreview` | Se usa igual | Web: el nombre perdía la extensión | Se corta por el medio | hecho |
 | `FileUpload` | Se transforma: cámara, fotos o archivos | Nada en pantalla. No se abrió la cámara de un teléfono real | Nada | no hacía falta |
 | `ImageCropper` | Se transforma: recorte del sistema | Nada en pantalla. No se abrió en un teléfono real | Nada | no hacía falta |
-| `ImportCsvPanel` | No va: importar se hace en el computador | Web: error cortado y poco sitio. Doc sin sustituta | Error entero, relleno de tarjeta y FileUpload como sustituta | hecho |
+| `ImportCsvPanel` | No va: importar se hace en el computador | Web: error cortado y poco sitio. Doc sin sustituta | Error entero, relleno de tarjeta; la ficha dice por qué no va | hecho |
 | `UploadProgress` | Se usa igual | Web: el motivo del error se cortaba | Se lee entero | hecho |
 | `UploadZone` | No va: la reemplaza FileUpload | Web: pedía «arrastra» en el teléfono si la pantalla pasaba su texto | Bajo 1024 px dice «Toca para elegir…»; `tapText` lo cambia | hecho |
 
@@ -185,5 +185,5 @@ Donde se ve en la doc: `#/guides/tableros` y `#/guides/formularios`, sección «
 
 | pieza | qué pasa | de quién es |
 |---|---|---|
-| `SelectableCard`, `CheckboxCardGroup` | La marca de elegir solo sale al pasar el puntero; con el dedo no se ve hasta elegir. Falta `pointer-coarse:opacity-100` | Campos y selección |
+| `SelectableCard`, `CheckboxCardGroup` | Web: la marca de elegir solo salía al pasar el puntero. Corregido: con el dedo o bajo 1024 px se ve siempre, y la insignia ya no queda debajo | Hecho aquí, por encargo |
 | Configuración › Marca | La zona del logo pasa su texto de escritorio. En el teléfono ya dice «Toca para elegir un archivo»; con `tapText` podría decir «Toca para elegir el logo» | Pantallas de operación |

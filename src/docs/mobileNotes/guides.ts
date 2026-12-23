@@ -72,6 +72,8 @@ export const GUIDE_NOTES: Readonly<Record<string, PageMobileNotes>> = {
       { id: "elegir", title: "Elegir de una lista", web: "Se despliega bajo el campo.", app: "Hasta siete opciones, un menú. Desde ocho, una pantalla con buscador.", piece: "select", scene: "tipos.simple" },
       { id: "archivo", title: "Fotos y archivos", web: "Se arrastran a una zona. Bajo 1024 px, la zona dice «Toca para elegir».", app: "Un botón que ofrece cámara, fotos o archivos.", piece: "file-upload", scene: "casos.single", webPiece: "upload-zone" },
       { id: "nombre-archivo", title: "El nombre de un archivo", web: "Se corta por el medio: la extensión siempre se ve.", app: "También por el medio. El nombre entero sale al abrir el archivo.", piece: "file-preview", scene: "tipos.row" },
+      { id: "varias", title: "Marcar varias", web: "Botones pegados en una fila.", app: "Se ven todas: los chips pasan a otra línea y los siete días se reparten el ancho. Nada se esconde al deslizar.", piece: "toggle-group", scene: "casos.working-days" },
+      { id: "cantidad", title: "Poner una cantidad", web: "Un deslizador, si basta con un valor aproximado.", app: "Una cifra con − y +. El dedo tapa el deslizador y no acierta el número.", piece: "number-field", scene: "tipos.percent", webPiece: "slider" },
       { id: "fecha", title: "Fecha y hora", web: "El calendario de Vaho; bajo 1024 px, el del navegador.", app: "La fecha es del sistema. La hora es la lista de Vaho: sabe cuáles están ocupadas.", piece: "time-picker", scene: "tipos.taken" },
       { id: "error", title: "Al fallar", web: "El error bajo su campo.", app: "Igual, y el foco va al primero. El lector dice cuántos faltan.", piece: "field", scene: "estados.error" },
       { id: "codigo", title: "Código de acceso", web: "Se pega o se escribe.", app: "El teclado ofrece el que llegó por mensaje.", piece: "input-otp", scene: "tipos.six" },
@@ -106,7 +108,7 @@ export const GUIDE_NOTES: Readonly<Record<string, PageMobileNotes>> = {
       { id: "nombres", title: "Los nombres largos", web: "Al lado de la barra; bajo 1024 px, encima.", app: "Encima de la barra y enteros. Nada se corta para que quepa el dibujo.", piece: "bar-list", scene: "tipos.card" },
       { id: "se-abre", title: "Saber qué se abre", web: "El fondo cambia al pasar el puntero.", app: "Una flecha en la fila o en la tarjeta. Sin flecha, solo se lee.", piece: "bar-list", scene: "estados.clickable" },
       { id: "ayuda", title: "La ayuda de una cifra", web: "Un globo en el «?». Con el dedo, un toque lo abre.", app: "Tocar la «i» abre un aviso con qué mide.", piece: "metric-card", scene: "casos.pulso" },
-      { id: "periodo", title: "El periodo", web: "En la cabecera del tablero.", app: "Arriba. También cambia deslizando el contenido de lado.", piece: "period-navigator", scene: "tipos.week" },
+      { id: "periodo", title: "El periodo", web: "En la cabecera del tablero.", app: "Arriba. También cambia deslizando el contenido de lado. El rótulo va corto, «Mié 18 nov», y el lector dice la fecha entera.", piece: "period-navigator", scene: "tipos.week" },
     ],
   },
   detalle: {

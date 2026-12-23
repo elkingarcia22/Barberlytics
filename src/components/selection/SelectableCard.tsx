@@ -65,7 +65,7 @@ export function SelectableCard({
             {Icon ? <Icon className="h-5 w-5" /> : <CheckCircle2 className={cn('h-5 w-5', selected ? 'opacity-100' : 'opacity-20')} />}
           </div>
           {option.badge && (
-            <Badge variant={selected ? "default" : "outline"} className="font-bold   text-[10px]">
+            <Badge variant={selected ? "default" : "outline"} className="mr-3 font-bold text-[10px]">
               {option.badge}
             </Badge>
           )}
@@ -91,7 +91,7 @@ export function SelectableCard({
         {/* Indicator */}
         <div className={cn(
           "absolute top-2 right-2 flex items-center justify-center h-5 w-5 rounded-full shadow-card transition-all duration-200",
-          selected ? "bg-primary text-primary-foreground scale-100" : "bg-muted border border-border/60 text-transparent scale-90 opacity-0 group-hover:opacity-100"
+          selected ? "bg-primary text-primary-foreground scale-100" : "bg-background border border-muted-foreground/70 text-transparent scale-90 opacity-0 group-hover:opacity-100 pointer-coarse:opacity-100 max-lg:opacity-100"
         )}>
           {mode === 'single' ? (
             <CheckCircle2 className="h-3 w-3" />

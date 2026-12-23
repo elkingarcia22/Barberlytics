@@ -40,7 +40,7 @@ const PACKAGE: TemplateDefinition = {
   label: "Paquete de cortes",
   name: "Paquete de cuatro cortes",
   description: "Paga tres y lleva cuatro.",
-  meta: "4 cortes · 3 meses",
+  meta: "4 cortes",
   icon: "scissors",
   tone: "positive",
   items: [
@@ -51,8 +51,8 @@ const PACKAGE: TemplateDefinition = {
 const COME_BACK: TemplateDefinition = {
   id: "volver",
   label: "Te extrañamos",
-  name: "Mensaje a quien dejó de venir",
-  description: "Invita a volver después de 45 días.",
+  name: "Te extrañamos",
+  description: "A los 45 días sin venir.",
   meta: "1 mensaje",
   icon: "chat",
   tone: "info",
@@ -65,7 +65,7 @@ const BIRTHDAY: TemplateDefinition = {
   id: "cumple",
   label: "Cumpleaños",
   name: "Saludo de cumpleaños",
-  description: "Un mensaje el día de su cumpleaños.",
+  description: "Un mensaje ese día.",
   meta: "1 mensaje",
   icon: "award",
   tone: "warning",
@@ -163,7 +163,7 @@ function RowWithBadge() {
     <ListSection>
       <ListItem
         title="Andrés Gómez"
-        description="Hoy, 10:30 · Corte"
+        description="Hoy, 10:30"
         badge={<Badge variant="warning">Llega tarde</Badge>}
         accessory="chevron"
         onPress={() => toast("Abre la cita de Andrés Gómez")}
@@ -177,7 +177,9 @@ function RemovableFilters() {
   const remove = (filter: string) => setActive((filters) => filters.filter((item) => item !== filter));
   return (
     <View className="gap-3">
-      <FilterChips filters={active.map((filter) => ({ id: filter, label: filter, onRemove: () => remove(filter) }))} />
+      <View className="-mx-4">
+        <FilterChips filters={active.map((filter) => ({ id: filter, label: filter, onRemove: () => remove(filter) }))} />
+      </View>
       <Text variant="muted">{active.length ? `Citas con: ${active.join(", ")}` : "Sin filtros: ves todas las citas."}</Text>
     </View>
   );
@@ -298,7 +300,9 @@ function ClientFilters() {
         </Field>
         <Switch label="Solo VIP" description="Los que más vuelven" checked={onlyVip} onCheckedChange={setOnlyVip} />
       </FilterSheet>
-      <FilterChips filters={applied} onClear={clear} />
+      <View className="-mx-4">
+        <FilterChips filters={applied} onClear={clear} />
+      </View>
       <ListSection>
         {found.map((client) => (
           <ListItem key={client.name} title={client.name} leading={<Avatar name={client.name} />} />

@@ -27,7 +27,7 @@ import { Slider } from "@/components/ui/slider"
 
 Es otra pieza si:
 
-- El número exacto importa → `number-field`
+- El número exacto importa, o se usa en el teléfono → `number-field`
 - Son pocas opciones con nombre → `segmented-control`
 
 Trampas:

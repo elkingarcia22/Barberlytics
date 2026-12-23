@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { MetricRow } from "@/components/blocks/MetricRow";
+import { SelectableCard } from "@/components/selection/SelectableCard";
 import { Timeline, TimelineItem } from "@/components/data-display/Timeline";
 import { ImageGrid } from "@/components/media";
 import { UploadZone } from "@/components/upload";
@@ -49,4 +50,9 @@ test("MetricRow va de dos en dos: con tres cifras, la primera a lo ancho y el an
   const [wide, half] = screen.getAllByTestId("anillo");
   expect(wide.parentElement).not.toHaveClass("max-lg:hidden");
   expect(half.parentElement).toHaveClass("max-lg:hidden");
+});
+
+test("lo que se elige enseña su marca vacía sin puntero", () => {
+  const { container } = render(<SelectableCard option={{ value: "corte", label: "Corte clásico" }} mode="multiple" />);
+  expect(container.querySelector(".absolute")).toHaveClass("pointer-coarse:opacity-100", "max-lg:opacity-100");
 });

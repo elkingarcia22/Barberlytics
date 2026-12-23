@@ -28,6 +28,7 @@ export const TEXT_WEIGHT: Record<TextWeight, string> = {
   bold: "font-body-bold",
 };
 const HEAVIER: Record<TextWeight, TextWeight> = { normal: "medium", medium: "semibold", semibold: "bold", bold: "bold" };
+/** Los tonos de estado usan su versión de texto: la de relleno no llega a 4,5 sobre el fondo de la pantalla. */
 export const TEXT_TONE: Record<TextTone, string> = {
   default: "text-text-primary",
   secondary: "text-text-secondary",

@@ -4,7 +4,7 @@ import { View } from "react-native";
 import { formatPeriodLabel, isCurrentPeriod, shiftPeriod, type PeriodGranularity } from "@/components/date/periodRange";
 import { SegmentedControl } from "~/vaho/selection/SegmentedControl";
 
-import { DATE_LOCALE } from "./dateText";
+import { DATE_LOCALE, shortDate, shortWeekday } from "./dateText";
 import { PeriodStepper } from "./PeriodStepper";
 
 export type { PeriodGranularity };
@@ -22,6 +22,16 @@ export interface PeriodNavigatorLabels {
 }
 
 const LABELS: PeriodNavigatorLabels = { day: "Día", week: "Semana", month: "Mes", today: "Hoy", previous: "Periodo anterior", next: "Periodo siguiente", aria: "Periodo" };
+
+/** El rótulo cabe en una línea junto a «Hoy»: el día va corto y el año solo se dice si no es este. */
+export function phonePeriodLabel(date: Date, granularity: PeriodGranularity, today = new Date()): string {
+  if (granularity === "day") {
+    const weekday = shortWeekday(date);
+    return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} ${shortDate(date, today)}`;
+  }
+  const label = formatPeriodLabel(date, granularity, DATE_LOCALE);
+  return label.replace(new RegExp(` de ${today.getFullYear()}$`), "");
+}
 
 /** PeriodNavigator (ola E): el grano arriba (día, semana, mes) y debajo el `PeriodStepper`, en dos filas. */
 export interface PeriodNavigatorProps {
@@ -47,7 +57,8 @@ export function PeriodNavigator({ granularity, onGranularityChange, date, onDate
         options={GRANULARITIES.map((value) => ({ value, label: labels[value] }))}
       />
       <PeriodStepper
-        label={formatPeriodLabel(date, granularity, DATE_LOCALE)}
+        label={phonePeriodLabel(date, granularity)}
+        spokenLabel={formatPeriodLabel(date, granularity, DATE_LOCALE)}
         onStep={(direction) => onDateChange(shiftPeriod(date, granularity, direction))}
         previousLabel={labels.previous}
         nextLabel={labels.next}

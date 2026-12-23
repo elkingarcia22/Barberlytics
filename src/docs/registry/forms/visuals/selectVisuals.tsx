@@ -579,5 +579,5 @@ export const inputOtpVisual: DocVisual = {
       good: { note: "Qué revisar y, al lado, cómo pedir otro código.", render: () => <div className="flex max-w-xs flex-col items-start gap-1"><Field error="Ese código no es. Revisa el SMS."><Otp value="111111" groups={[3, 3]} /></Field><Button variant="link" size="sm" className="px-0">Reenviar código en 0:42</Button></div> },
     },
   ],
-  history: [HISTORY_MOLD],
+  history: [{ date: "22 dic 2026", title: "Cabe en un teléfono de 320", body: "En la app las casillas se encogen un poco para que entren las seis." }, HISTORY_MOLD],
 };

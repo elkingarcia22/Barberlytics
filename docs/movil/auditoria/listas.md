@@ -39,7 +39,7 @@ Decisiones tomadas aquí, para no volver a discutirlas:
 | `ModuleScreen` | El marco de la pantalla | Dos `px-4` (valen 16, pero no son el token) | «Cabecera y barra» los pasó a `px-page` | hecho |
 | `ActionSheetPanel` | Elegir una acción | `mx-3`: 12 en vez de 16 | Anotado | pendiente: es de «Hojas y navegación» |
 | `ResourceDayGrid`, `ResourceStrip`, `WhenPicker`, `ShiftWeekCompact` | Tocar un hueco | `mx-4`, `-mx-4`, `px-4` y 8 sueltos | Anotado | pendiente: es de «Agenda» |
-| `SelectableRow` | Tocar la fila entera | `px-4` dentro de la fila | Anotado; dentro de un bloque ya queda en 16 | pendiente: es de «Campos y selección» |
+| `SelectableRow` | Tocar la fila entera | `px-4` dentro de la fila | «Campos y selección» lo pasó a `px-card` | hecho |
 | Inicio, Mi pago | Tocar abre el detalle | Nada: ya nacen con `ListSection` | Revisado en el código | no hacía falta |
 | Caja | Cobrar y leer | Las listas ya son bloques. La tira de estados usa `-mx-4` con número y la carga pinta filas sin bloque | Anotado | pendiente: es de «Sistema de diseño» |
 | Ficha de la cita, «Vienen juntos» | Tocar abre la otra cita | Filas sueltas dentro de una tarjeta, sin grupo | Anotado | pendiente: es de «Agenda» |

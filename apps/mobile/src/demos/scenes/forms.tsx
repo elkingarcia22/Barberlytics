@@ -142,7 +142,7 @@ function FullFilterBar() {
   ];
   return (
     <View className="gap-3">
-      <SearchField value={search} onChangeText={setSearch} placeholder="Buscar por nombre o celular" />
+      <SearchField value={search} onChangeText={setSearch} placeholder="Nombre o celular" />
       <FilterSheet count={applied.length} noun="cliente" onClear={clear}>
         <Field label="Barbero">
           <Select options={BARBERS} value={barber} onValueChange={setBarber} inSheet />
@@ -151,7 +151,9 @@ function FullFilterBar() {
           <MultiSelect options={BRANCHES} value={branches} onValueChange={setBranches} inSheet />
         </Field>
       </FilterSheet>
-      <FilterChips filters={applied} onClear={clear} />
+      <View className="-mx-4">
+        <FilterChips filters={applied} onClear={clear} />
+      </View>
     </View>
   );
 }
@@ -527,7 +529,7 @@ export const FORMS_SCENES = defineScenes({
       },
       inline: {
         note: "Un `Text` dentro de otro sigue en la misma línea.",
-        render: () => <Text>Tu cita es con <Text weight="semibold">Mateo</Text> a las 10:30 a. m.</Text>,
+        render: () => <Text>Tu cita es con <Text weight="semibold">Mateo</Text> {"a las 10:30 a.\u00a0m."}</Text>,
       },
     },
     estados: {
@@ -602,14 +604,16 @@ export const FORMS_SCENES = defineScenes({
           <View className="gap-3">
             <Live start="">{(value, setValue) => <SearchField value={value} onChangeText={setValue} placeholder="Buscar cliente" />}</Live>
             <FilterSheet count={2} noun="cliente" onClear={() => undefined}>{null}</FilterSheet>
-            <FilterChips
+            <View className="-mx-4">
+              <FilterChips
               filters={[
                 { id: "barber", label: "Barbero: Mateo", onRemove: () => undefined },
                 { id: "status", label: "Estado: Sin confirmar", onRemove: () => undefined },
               ]}
               onClear={() => undefined}
               clearLabel="Limpiar filtros"
-            />
+              />
+            </View>
           </View>
         ),
       },
@@ -638,14 +642,16 @@ export const FORMS_SCENES = defineScenes({
           <View className="gap-3">
             <Live start="">{(value, setValue) => <SearchField value={value} onChangeText={setValue} placeholder="Buscar cliente" />}</Live>
             <FilterSheet count={2} noun="cliente" onClear={() => undefined}>{null}</FilterSheet>
-            <FilterChips
-              filters={[
-                { id: "barber", label: "Barbero: Mateo", onRemove: () => undefined },
-                { id: "status", label: "Estado: Sin confirmar", onRemove: () => undefined },
-              ]}
-              onClear={() => undefined}
-              clearLabel="Limpiar filtros"
-            />
+            <View className="-mx-4">
+              <FilterChips
+                filters={[
+                  { id: "barber", label: "Barbero: Mateo", onRemove: () => undefined },
+                  { id: "status", label: "Estado: Sin confirmar", onRemove: () => undefined },
+                ]}
+                onClear={() => undefined}
+                clearLabel="Limpiar filtros"
+              />
+            </View>
           </View>
         ),
       },
@@ -879,12 +885,12 @@ export const FORMS_SCENES = defineScenes({
           </View>
         ),
       },
-      applied: { label: "FilterChips", note: "Un criterio puesto, fuera de la hoja: dice cuál es y se quita de un toque.", render: () => <FilterChips filters={[{ id: "barber", label: "Barbero: Mateo", onRemove: () => undefined }, { id: "client", label: "Cliente: VIP", onRemove: () => undefined }]} /> },
+      applied: { label: "FilterChips", note: "Un criterio puesto, fuera de la hoja: dice cuál es y se quita de un toque.", render: () => <View className="-mx-4"><FilterChips filters={[{ id: "barber", label: "Barbero: Mateo", onRemove: () => undefined }, { id: "client", label: "Cliente: VIP", onRemove: () => undefined }]} /></View> },
     },
     casos: {
       table: { note: "En la cabecera de una lista, debajo de la búsqueda.", render: () => <SearchAndFilter /> },
       named: { hug: true, render: () => <StatusAndPayment /> },
-      outside: { note: "Lo puso un enlace o un grupo guardado: se ve igual que los demás.", render: () => <FilterChips filters={[{ id: "group", label: "Grupo: no han vuelto", onRemove: () => toast("Filtro quitado") }]} /> },
+      outside: { note: "Lo puso un enlace o un grupo guardado: se ve igual que los demás.", render: () => <View className="-mx-4"><FilterChips filters={[{ id: "group", label: "Grupo: no han vuelto", onRemove: () => toast("Filtro quitado") }]} /></View> },
     },
     estados: {
       clean: { hug: true, note: "Sin contador.", render: () => <FilterSheet count={0} noun="cliente" onClear={() => undefined}>{null}</FilterSheet> },

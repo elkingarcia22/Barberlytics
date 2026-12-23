@@ -326,7 +326,7 @@ function StatusSwitch() {
         options={[
           { value: "all", label: "Todos", count: 14 },
           { value: "active", label: "Activos", count: 12 },
-          { value: "archived", label: "Archivados" },
+          { value: "off", label: "Fuera", count: 2 },
         ]}
         value={status}
         onChange={setStatus}

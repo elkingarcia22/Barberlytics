@@ -44,6 +44,18 @@ theme.duration.fast;    // el mismo tiempo de movimiento
 // Y con clases: NativeWind usa los mismos nombres que Tailwind en la web.
 <View className="rounded-lg bg-surface p-card" />`;
 
+const MARGIN_CODE = `// La pantalla pone el margen; el bloque, su relleno. Los dos valen 16.
+<ScrollView contentContainerClassName="gap-section p-page">
+  <ListSection title="Sucursal">…</ListSection>
+</ScrollView>
+
+// Un estilo que solo se puede escribir en JavaScript:
+import { SCREEN_MARGIN } from "~/vaho/theme/spacing";
+<FlashList contentContainerStyle={{ paddingBottom: SCREEN_MARGIN }} … />
+
+// npm run check avisa con «margen-suelto» si escribes px-4, mx-3
+// o cualquier margen lateral con número en apps/mobile.`;
+
 const SHARED_CODE = `// src/mobile-shared.json dice qué archivos de la web lee la app.
 // Solo lógica pura: tokens, temas, registro de iconos, textos, permisos.
 // mobileShared.test.ts falla si uno de ellos toca window, document o el DOM.
@@ -256,6 +268,7 @@ const GROUPS: DosGroup[] = [
     label: "Código",
     sections: [
       { id: "tokens", title: "Los tokens", lead: "La app lee el CSS de la web convertido a JSON y lo resuelve por tema y modo.", content: <CodeCard code={TOKENS_CODE} language="tsx" /> },
+      { id: "margen", title: "El margen", lead: "Lo pone la pantalla con una clase, nunca la pieza y nunca con un número.", content: <CodeCard code={MARGIN_CODE} language="tsx" /> },
       { id: "compartido", title: "Lo que se comparte", lead: "Solo archivos sin interfaz. Lo visual se escribe para cada plataforma.", content: <CodeCard code={SHARED_CODE} language="tsx" /> },
       {
         id: "ancho",

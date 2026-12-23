@@ -25,8 +25,8 @@ export function nativeExamples(entry: DocEntry, piece: string): React.ReactNode 
 }
 
 /**
- * «Con datos reales» con la pieza de la app: la misma tarjeta, con su código y en qué fijarse. La que la app no tiene se
- * queda con la de la web, y al final van las que solo existen en la app (subir fotos, que en la web es de `upload-zone`).
+ * «Con datos reales» con la pieza de la app: la misma tarjeta, con su código y en qué fijarse. La que la app no tiene
+ * no sale, y al final van las que solo existen en la app (subir fotos, que en la web es de `upload-zone`).
  */
 export function nativeRecipes(entry: DocEntry, piece: string): readonly DocRecipe[] {
   const web = entry.recipes ?? [];
@@ -45,7 +45,7 @@ export function nativeRecipes(entry: DocEntry, piece: string): readonly DocRecip
   };
   const inApp = new Map(scenes.map((scene) => [scene.id, toRecipe(scene)]));
   const extra = piece === entry.id ? [...inApp.values()].filter(({ id }) => !web.some((recipe) => recipe.id === id)) : [];
-  return [...web.map((recipe) => inApp.get(recipe.id) ?? recipe), ...extra];
+  return [...web.flatMap((recipe) => inApp.get(recipe.id) ?? []), ...extra];
 }
 
 /** «En acción» con la pieza de la app puesta en un caso real. `undefined` si la app no tiene con qué enseñarlo. */
@@ -56,7 +56,7 @@ export function nativeInActionSection(entry: DocEntry, piece: string): { lead: s
 
 /**
  * Tipos, Anatomía, Tamaños, Casos y Estados con las muestras de la app, en las mismas tarjetas de la web. Solo trae las secciones
- * que la app tiene; las demás se quedan como están.
+ * que la app tiene; las demás no salen en la ficha.
  */
 export function nativeSections(piece: string): Partial<Record<NativeSampleSection, React.ReactNode>> {
   const entry = findEntry(piece);

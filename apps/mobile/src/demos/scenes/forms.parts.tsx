@@ -152,14 +152,16 @@ export const FORMS_PARTS = defineScenes({
           <View className="gap-3">
             <SearchField value="" onChangeText={noop} placeholder="Buscar cliente" />
             <FilterSheet count={2} noun="cliente" onClear={noop}>{null}</FilterSheet>
-            <FilterChips
-              filters={[
-                { id: "barber", label: "Barbero: Mateo", onRemove: noop },
-                { id: "status", label: "Estado: Sin confirmar", onRemove: noop },
-              ]}
-              onClear={noop}
-              clearLabel="Limpiar filtros"
-            />
+            <View className="-mx-4">
+              <FilterChips
+                filters={[
+                  { id: "barber", label: "Barbero: Mateo", onRemove: noop },
+                  { id: "status", label: "Estado: Sin confirmar", onRemove: noop },
+                ]}
+                onClear={noop}
+                clearLabel="Limpiar filtros"
+              />
+            </View>
           </View>
         ),
       },

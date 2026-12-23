@@ -45,7 +45,7 @@ export const SPECS_LOTE24: PieceSpecs = {
     aspects: {
       medidas: {
         web: "Ítems de 28, 32 o 36 px con letra de 14; `segmented` con pista de `p-1` y letra de 11 en `sm`. Los de `multiple` no llegan a 44.",
-        app: "`single`: segmentos de 36 pt a lo ancho, letra de 15 y toque de 44. `multiple`: chips de 32 pt con toque de 44.",
+        app: "`single`: segmentos de 36 pt a lo ancho, letra de 15 y toque de 44. `multiple`: chips de 32 pt con toque de 44. Los siete días, casillas de 44 de alto.",
       },
       tocar: {
         web: "Clic en un ítem; flechas para moverse y espacio para elegir. En `single`, tocar el activo lo apaga.",
@@ -57,7 +57,7 @@ export const SPECS_LOTE24: PieceSpecs = {
       },
       disposicion: {
         web: "Ítems pegados en fila (`w-fit`), o en rejilla de tres con más de cuatro opciones.",
-        app: "El segmentado ocupa el ancho, hasta cinco opciones. Los chips van en fila con scroll lateral.",
+        app: "El segmentado ocupa el ancho, hasta cinco opciones. Los chips pasan a otra línea y los siete días caben en una fila: no se esconde ninguna.",
       },
       lector: {
         web: "`single` es un grupo de `radio`; `multiple`, botones con `aria-pressed`.",

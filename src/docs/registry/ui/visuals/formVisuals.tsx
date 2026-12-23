@@ -186,6 +186,7 @@ function ReassignScene() {
 }
 
 export const selectVisual: DocVisual = {
+  history: [{ date: "22 dic 2026", title: "En el teléfono sube desde abajo", body: "Por debajo de 1024 px la lista es una hoja a lo ancho, con filas de 48. No cambia nada en el código que ya la usa." }],
   ...selectMolde,
   sizes: {
     items: [

@@ -5271,6 +5271,12 @@
     "text": []
    },
    {
+    "id": "margen",
+    "title": "El margen",
+    "lead": "Lo pone la pantalla con una clase, nunca la pieza y nunca con un número.",
+    "text": []
+   },
+   {
     "id": "compartido",
     "title": "Lo que se comparte",
     "lead": "Solo archivos sin interfaz. Lo visual se escribe para cada plataforma.",

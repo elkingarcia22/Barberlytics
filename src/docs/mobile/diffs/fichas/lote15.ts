@@ -88,8 +88,8 @@ export const SPECS_LOTE15: PieceSpecs = {
   "panel-box": {
     aspects: {
       medidas: {
-        web: "Radio de 12, borde de 1 px y relleno de 12. Título de 14, detalle de 12; filas `divided` de 12 × 10.",
-        app: "Radio de 12, borde de 1 pt y relleno de 16. Título de 17, detalle de 15; filas `divided` de 44 pt como mínimo.",
+        web: "Radio de 12, borde de 1 px y relleno de 12; bajo 1024 px, 16 y 16. Título de 14, detalle de 12; filas `divided` de 12 × 10.",
+        app: "Radio de 16, borde de 1 pt y relleno de 16, los mismos de una lista. Título de 17, detalle de 15; filas `divided` de 44 pt como mínimo.",
       },
       tocar: {
         web: "No se toca. Con `as=\"label\"`, un clic en la caja acciona su control.",

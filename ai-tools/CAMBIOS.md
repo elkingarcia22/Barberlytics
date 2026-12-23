@@ -1,5 +1,9 @@
 # Cambios de Vaho
 
+## 2026-12-23
+
+- **Rompe** · El humo se dispersa, sin recuadro — `fade="edges"` es el valor por defecto: el humo se deshace en jirones antes del borde y se mezcla con lo que haya detrás. Qué hacer: Si lo usas de fondo a pantalla completa, añade `fade="none"`. En lo demás, quita el borde, el fondo y el `overflow-hidden` del contenedor. [Vapor]
+
 ## 2026-12-22
 
 - **Rompe** · Una sola acción, sin abanico — El botón hace la acción principal. Las demás pasan al «⋯» de la cabecera y la selección tiene su barra. Qué hacer: Marca con `primary` la acción principal de cada pantalla: sin ella no hay botón. [ActionFab]

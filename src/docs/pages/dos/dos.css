@@ -389,6 +389,11 @@
 }
 /* En la portada el humo es fondo: más tenue, y con el centro casi del color de la página para que
    el logo y el buscador manden. El humo se queda en los bordes. */
+/* A los lados también se dispersa: sin esto el humo se corta recto en el menú y en la barra de scroll. */
+.home-hero .home-vapor {
+  -webkit-mask-image: linear-gradient(to right, transparent, black 16%, black 84%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 16%, black 84%, transparent);
+}
 .home-hero [data-slot="vapor"] {
   opacity: 0.7;
 }

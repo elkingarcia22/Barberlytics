@@ -14,7 +14,7 @@ import { Vapor } from "@/components/atmosphere"
 |---|---|---|---|
 | `shape` | `"full" \| "side" \| "column" \| "floor" \| "corner" \| "veil" \| "fog" \| "ceiling" \| "margin" \| "halo"` | `"side"` | Dónde vive el humo. `full` es la portada; `side`, `column`, `floor`, `corner` y `veil` son cabeceras; `fog`, `ceiling`, `margin` y `halo` son fondos de pantalla. |
 | `veil` | `"strong" \| "soft" \| "none"` | `"none"` | Un velo del fondo en el centro, para un título encima del humo a pantalla completa. |
-| `fade` | `"bottom" \| "none"` | `"none"` | `bottom` disuelve el borde inferior sin escalón, para que el hero se funda con la página. |
+| `fade` | `"edges" \| "bottom" \| "none"` | `"edges"` | Cómo termina el humo. `edges` lo deshace en jirones antes del borde y lo mezcla con lo que haya detrás; `bottom` es la caída suave de un hero a todo el ancho; `none` llena el contenedor, solo para el fondo de una pantalla entera. |
 | `maxDpr` | `number` | `1.25` | Tope de densidad de píxeles del lienzo. Un fondo detrás de toda la app va a `0.5`: casi todo está tapado y cuesta una fracción. |
 | `fps` | `number` | `30` | Cuadros por segundo. El humo se mueve despacio: el fondo de la app va a 24. |
 | `className` | `string` |  | Normalmente `-z-10`, dentro de un contenedor `relative isolate`. |
@@ -25,7 +25,9 @@ import { Vapor } from "@/components/atmosphere"
 - Sí: En pantallas de trabajo usa las formas discretas (`halo`, `ceiling`, `margin`); `full` es solo para la portada.
 - Sí: La app usa `hair` en todas las pantallas (lo fija `AppLayout`): un rayo de luz que sigue al cursor y, al moverlo, suelta cabello corto como en el acceso. El vapor (`halo`, `ceiling`) y los fondos de módulo (`silk`, `aurora`, `showcase`, `brushed`, `threads`, `neon`, `edge`, `moire`, `grid`) quedan guardados aquí para volver a usarlos; si se usan, que sean premium y sutiles, nunca puntos ni piezas grandes.
 - Sí: Con vapor detrás, deja que las piezas usen sus fondos de siempre (`bg-card`, `bg-surface`, `bg-popover`, `bg-muted`): el vidrio se aplica solo. No pintes fondos sólidos a mano encima.
-- Sí: Deja el título en la zona limpia: con `side` añade el degradado del fondo a la izquierda.
+- Sí: Deja el título en la zona limpia: `side` ya deja libre la izquierda.
+- Sí: Pon el humo sobre la página, en un contenedor sin borde ni fondo: se dispersa hacia las esquinas y se mezcla con lo que haya detrás.
+- No: No le pongas marco ni lo recortes con `overflow-hidden`: el humo se leería como un recuadro.
 - No: No lo metas dentro de tarjetas ni detrás de tablas: compite con los datos.
 - No: No añadas `backdrop-filter` a una tarjeta: se vuelve la raíz del desenfoque y lo pegajoso de dentro se ve más oscuro.
 - No: No pongas texto largo encima del humo sin velo: el contraste cambia mientras se mueve.
@@ -45,12 +47,11 @@ Todos los fondos de página que se probaron, con su nombre: el vapor discreto y 
 
 ### Cabecera con bruma lateral
 
-El humo sube por la derecha, detrás de la pieza; un degradado del fondo deja limpia la zona del título.
+El humo sube por la derecha, detrás de la pieza, y se deshace antes del borde: no se ve la caja y el título queda en la zona limpia.
 
 ```tsx
-<section className="relative isolate overflow-hidden rounded-[32px] border border-border/60 bg-background">
+<section className="relative isolate">
   <Vapor shape="side" className="-z-10" />
-  <div className="absolute inset-0 -z-10 bg-gradient-to-r from-background via-background/70 to-transparent" />
   …
 </section>
 ```

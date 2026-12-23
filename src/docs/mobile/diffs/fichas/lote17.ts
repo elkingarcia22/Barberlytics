@@ -133,7 +133,7 @@ export const SPECS_LOTE17: PieceSpecs = {
         app: "Activa, con contador y con punto de novedades. No hay «encima» ni aviso con número.",
       },
       disposicion: {
-        web: "Rejilla a lo ancho, al texto (`fitContent`) o deslizable (`scrollable`). Bajo 1024 px aún no pasa sola a deslizable.",
+        web: "Rejilla a lo ancho, al texto (`fitContent`) o deslizable (`scrollable`). Bajo 1024 px pasa sola a deslizable.",
         app: "Lo decide la pieza: segmentado hasta cinco que quepan, y tira deslizable con más, con letra grande o con punto.",
       },
       lector: {
@@ -172,7 +172,7 @@ export const SPECS_LOTE17: PieceSpecs = {
         app: "Normal y destructiva. No hay cargando: el progreso se ve en la pantalla de atrás.",
       },
       disposicion: {
-        web: "Centrado sobre un velo; botones apilados con el principal arriba bajo 640 px, y en fila desde ahí.",
+        web: "Centrado sobre un velo; dos botones iguales en una línea. Solo se apilan si el texto no cabe.",
         app: "Centrado, del sistema. Tres salidas pasan a la hoja de acciones y escribir el nombre, a una hoja.",
       },
       lector: {
@@ -242,7 +242,7 @@ export const SPECS_LOTE17: PieceSpecs = {
         app: "Hoja del sistema con esquinas de 24 y asa. Los botones de la cabecera miden 44 pt.",
       },
       tocar: {
-        web: "Equis, Esc o clic fuera. En pantalla chica, además, arrastrar el asa hacia abajo.",
+        web: "Equis, Esc o clic fuera. En pantalla chica, además, arrastrar la cabecera hacia abajo. Con `confirmDiscard`, pregunta.",
         app: "Arrastrar entre alturas y hacia abajo cierra. Con cambios, pregunta «¿Descartar cambios?» en una hoja de acciones.",
       },
       estados: {
@@ -250,7 +250,7 @@ export const SPECS_LOTE17: PieceSpecs = {
         app: "Media altura, completa, cargando, con cambios sin guardar y con el teclado arriba.",
       },
       disposicion: {
-        web: "A la derecha en escritorio y abajo bajo 1024 px. El pie lleva las acciones en fila a la derecha.",
+        web: "A la derecha en escritorio y abajo bajo 1024 px. Allí el pie es una línea, con el principal a lo ancho, y sube con el teclado.",
         app: "Abajo. Para mirar, media y completa; para editar, solo completa, con el principal en el pie.",
       },
       lector: {
@@ -281,7 +281,7 @@ export const SPECS_LOTE17: PieceSpecs = {
         app: "Hoja con esquinas de 24 y la altura de su contenido. `full` ocupa la pantalla entera.",
       },
       tocar: {
-        web: "Equis, Esc o clic fuera. En pantalla chica, arrastrar el asa hacia abajo.",
+        web: "Equis, Esc o clic fuera. En pantalla chica, arrastrar la cabecera hacia abajo. La hoja sube con el teclado.",
         app: "Deslizar abajo cierra. Con el teclado arriba, la hoja sube y el campo queda a la vista.",
       },
       estados: {
@@ -297,8 +297,8 @@ export const SPECS_LOTE17: PieceSpecs = {
         app: "Foco en el título al abrir; el primer campo se enfoca solo si la hoja es de escribir.",
       },
       soloApp: {
-        web: "No existe en la web: la hoja no sigue al teclado del teléfono.",
-        app: "Que la hoja suba con el teclado, y el cierre con el gesto atrás de Android.",
+        web: "No existe en la web: el gesto atrás de Android sale de la página.",
+        app: "El cierre con el gesto atrás de Android.",
       },
       soloWeb: {
         web: "`size`, `scroll` y la ranura de la barra flotante dentro de `full`.",
@@ -367,7 +367,7 @@ export const SPECS_LOTE17: PieceSpecs = {
         app: "Cargando, cita cambiada por otra persona y sin conexión. No hay «al lado».",
       },
       disposicion: {
-        web: "Columna a la derecha que estrecha la página; bajo 1024 px, hoja de abajo modal.",
+        web: "Columna a la derecha que estrecha la página; bajo 1024 px, hoja, o pantalla con `compactAs=\"page\"`.",
         app: "Pantalla propia en la pila. Cada página interna, como reagendar o enviar el recibo, es otra pantalla.",
       },
       lector: {

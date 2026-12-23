@@ -452,6 +452,7 @@ export const es = {
   "heatmap.highlightHint": "Lo que no esté marcado se atenúa; ningún número cambia.",
   "heatmap.reset": "Restablecer vista",
   "heatmap.legend": "Cómo leerlo",
+  "stepper.stepOf": "Paso {current} de {total}",
   "overlays.discard.title": "¿Descartar los cambios?",
   "overlays.discard.body": "Lo que escribiste no se guarda.",
   "overlays.discard.confirm": "Descartar",

@@ -702,7 +702,7 @@ export const BLOCKS_EXAMPLES = defineScenes({
   },
   "metric-row": {
     ejemplos: {
-      open: { note: "Toca una: su detalle sale en una hoja.", render: () => <MetricsWithDetail /> },
+      open: { note: "Toca una: su detalle abre su pantalla.", render: () => <MetricsWithDetail /> },
       query: { note: "Los títulos no esperan a los datos. Toca «Actualizar» para verlo otra vez.", render: () => <MetricsFromQuery /> },
     },
   },

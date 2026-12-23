@@ -414,7 +414,7 @@ export const SPECS_LOTE16: PieceSpecs = {
         app: "Primero, intermedio y último paso. El error se dice en el campo, no en la barra.",
       },
       disposicion: {
-        web: "En fila o en columna. En 375 px los cuatro pasos se aprietan en una sola fila.",
+        web: "En fila o en columna. Bajo 1024 px, la fila pasa a «Paso 2 de 4» con una barra.",
         app: "Fijo arriba de los campos en `FormSheet`, bajo la cabecera de la hoja.",
       },
       lector: {

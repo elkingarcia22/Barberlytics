@@ -177,8 +177,46 @@ Revisadas en el código de `apps/mobile/src/app`; no se abrieron en un teléfono
 | Visor de fotos · `visor/[id]` | Se usa igual | Nada | Nada | no hacía falta |
 | Pruebas · `hoja-prueba`, `formulario-prueba`, `nota-prueba` | Se transforma | Nada: solo existen en la app de piezas | Nada | no hacía falta |
 | Alerta y hoja de acciones del sistema | Se usa igual | Se rediseñaron el 22 dic en otro chat | Nada | no hacía falta |
-| Detalle · `detalle/[id]` | Se transforma: pantalla con «Atrás» | Se abre como hoja a media altura | Por hacer en la segunda parte | pendiente: cambia con las fichas |
+| Detalle · `detalle/[id]` | Se transforma: pantalla con «Atrás» | Se abría como hoja a media altura | Es una pantalla de la pila | hecho |
 
 ## Piezas
 
-<!-- FICHAS -->
+Las 37 fichas se abrieron a 375 px, en «Web» y en «Móvil»: ninguna se sale de la pantalla.
+
+| pieza | respuesta de la regla 1 | qué estaba mal | qué se hizo | estado |
+|---|---|---|---|---|
+| `confirm-dialog` | Se usa igual: alerta | Los dos botones se partían en dos líneas | Dos botones iguales en una línea; se apilan solo si el texto no cabe | hecho |
+| `drawer-section` | Se usa igual | Nada | Nada | no hacía falta |
+| `drawer-shell` | Se transforma: hoja, formulario completo o pantalla | Pie en dos filas y tapado por el teclado; cerraba sin preguntar | `compactAs`, `compactCancelLabel`, `confirmDiscard` y `compactBack`; el pie sube con el teclado | hecho |
+| `modal-shell` | Se transforma: hoja al alto | Ventana con márgenes y pie en dos filas | Hoja con cabecera fija y un solo principal | hecho |
+| `record-modal` | Se transforma: pantalla | Nada: ya ocupaba la pantalla | Nada | no hacía falta |
+| `side-panel-shell` | Se transforma: hoja o pantalla | No dejaba elegir pantalla ni pedía confirmar | Las mismas opciones que `DrawerShell` | hecho |
+| `template-catalog-drawer` | Se transforma: pantalla de galería | Nada | Nada | no hacía falta |
+| `truncation-tooltip` | No va: no hay puntero | «Móvil» enseñaba la de la web | Lo resuelve campos: el texto entero, vivo | pendiente: llega con la rama de campos |
+| `attention-center` | Se transforma: temas y casos en pantallas | Una hoja con flecha y equis a la vez | Pantalla con un solo «Volver» que sube un nivel | hecho |
+| `attention-strip` | Se usa igual | Nada | Nada | no hacía falta |
+| `empty-state` | Se usa igual | Nada | Nada | no hacía falta |
+| `empty-state-action-button` | Se usa igual | Nada | Nada | no hacía falta |
+| `screen-skeletons` | Se usa igual | Nada | Nada | no hacía falta |
+| `spinner` | Se usa igual | Nada | Nada | no hacía falta |
+| `thema-toaster` | Se transforma: aviso arriba en la app | Nada | Nada | no hacía falta |
+| `feedback-campaign` | Se transforma: hoja, sin recorrido | Nada | Nada | no hacía falta |
+| `feedback-dialog` | Se transforma: hoja | Pie de dos filas con la nota en medio | Hoja con un botón; la nota pasa al cuerpo | hecho |
+| `feedback-launcher` | La reemplaza otra: «Contar algo» en «Más» | Nada | Nada | no hacía falta |
+| `guided-tour` | La reemplaza otra: la hoja de la campaña | «Móvil» enseñaba el recorrido de la web | Reemplazo vivo en la rama de campos | pendiente: llega con la rama de campos |
+| `breadcrumbs` | La reemplaza otra: «Atrás» y el título | «Móvil» enseñaba las migas | Reemplazo vivo en la rama de campos | pendiente: llega con la rama de campos |
+| `scrollspy` | La reemplaza otra: pestañas arriba | «Móvil» enseñaba el índice, cortado | Reemplazo vivo en la rama de campos | pendiente: llega con la rama de campos |
+| `thema-product-header` | La reemplaza otra: la cabecera de la pantalla | «Móvil» enseñaba la de la web, cortada | Reemplazo vivo en la rama de campos | pendiente: llega con la rama de campos |
+| comment-layer, comments-panel y comments-toggle | No va en la app: la revisión es de la web | «Móvil» enseñaba el panel de la web | Reemplazo vivo en la rama de campos | pendiente: llega con la rama de campos |
+| `global-search` | Se transforma: pantalla de búsqueda | Ventana flotante que no cabía con el teclado abierto | `CommandDialog` ocupa la pantalla | hecho |
+| `pagination-shell` | Se transforma: la lista carga al llegar al final | Nada en la app | Nada | no hacía falta |
+| `search-field` | Se usa igual | Nada | Nada | no hacía falta |
+| `stepper` | Se transforma: «Paso 2 de 4» y una barra | Los círculos se cortaban a la derecha | `Stepper` cambia solo bajo 1024 px; en vertical sigue igual | hecho |
+| `tabs-nav` | La reemplaza otra: control segmentado | Nada | Nada | no hacía falta |
+| `thema-tabs` | Se transforma: tira que se desliza | Con contadores, los nombres se montaban | Cada pestaña mide lo suyo y la elegida queda a la vista | hecho |
+| `thema-mobile-tab-bar` | Se usa igual: las pestañas del sistema | La lleva el chat de cabecera | Nada | no hacía falta |
+| `page-header` | Se transforma: cabecera de la pantalla | La muestra de la web se sale por los lados a 375 | Es del chat de cabecera | pendiente: es del chat de cabecera |
+| `section-header` | Se usa igual | Nada | Nada | no hacía falta |
+| `action-tile` | Se usa igual | Nada | Nada | no hacía falta |
+| `icon-tile` | Se usa igual | Nada | Nada | no hacía falta |
+| `tag` | Se usa igual | Nada | Nada | no hacía falta |

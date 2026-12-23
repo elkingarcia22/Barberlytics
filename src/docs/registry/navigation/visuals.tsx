@@ -606,7 +606,7 @@ export const stepperVisual: DocVisual = {
     { id: "error", title: "El error dice qué pasó", detail: "status=error y una descripción: «Tarjeta rechazada».", code: 'status: "error"' },
     { id: "pending", title: "Lo pendiente no se salta", detail: "Con onStepClick, los pasos sin hacer quedan deshabilitados.", code: "onStepClick={setCurrent}" },
   ],
-  history: [HISTORY_MOLD],
+  history: [{ date: "23 dic 2026", title: "En pantalla chica, «Paso 2 de 4» y una barra", body: "Los círculos en fila se cortaban. En vertical sigue igual." }, HISTORY_MOLD],
 };
 
 /* ── TabsNav ───────────────────────────────────────────────────────────────────────────── */
@@ -1023,7 +1023,7 @@ export const themaTabsVisual: DocVisual = {
     { id: "tone", title: "Tono solo si son estados", detail: "Un contador normal es una cantidad: sin badgeTone.", code: 'badgeTone="warning"' },
     { id: "url", title: "La activa en la URL", detail: "Al recargar o compartir, se vuelve a la misma pestaña.", code: "?seccion=momentos" },
   ],
-  history: [
+  history: [{ date: "23 dic 2026", title: "En pantalla chica la tira se desliza", body: "Con contadores, los nombres se montaban unos sobre otros." },
     { date: "18 dic 2026", title: "Cabe en un teléfono", body: "Con `fitContent`, si las pestañas no caben la tira se desplaza por dentro en vez de empujar la página." },
     HISTORY_MOLD,
   ],

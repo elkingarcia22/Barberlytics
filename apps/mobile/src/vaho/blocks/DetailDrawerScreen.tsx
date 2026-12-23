@@ -68,7 +68,7 @@ function LoadingDetail() {
   );
 }
 
-/** La hoja del detalle: a media altura, la cifra; al subirla, sus listas. */
+/** La pantalla del detalle: la cifra arriba y sus listas debajo, con el «Atrás» del sistema. */
 export function DetailDrawerScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { bottom } = useSafeAreaInsets();
@@ -76,7 +76,7 @@ export function DetailDrawerScreen() {
   // Aquí y no en las pestañas: al volver de una persona siguen donde estaban.
   const [tab, setTab] = React.useState<string | null>(null);
   const onBack = entry?.subpage?.onBack;
-  // El atrás de Android sale primero de la subpágina y después de la hoja.
+  // El atrás de Android sale primero de la subpágina y después de la pantalla.
   React.useEffect(() => {
     if (!onBack) return;
     const listener = BackHandler.addEventListener("hardwareBackPress", () => {
@@ -88,7 +88,7 @@ export function DetailDrawerScreen() {
   if (!entry) return <EmptyState icon="info" title="Este detalle ya no está abierto" action={<Button onPress={() => router.back()}>Cerrar</Button>} />;
 
   const { title, description, hero, chart, tabs, empty = "No hay nada que mostrar aquí", destination, moreDestinations = [], actions, subpage, loading, children } = entry;
-  // Primero se cierra la hoja: si no, la pantalla de destino se abriría debajo de ella.
+  // Primero se cierra el detalle: «Atrás» desde el destino vuelve a la pantalla de la cifra.
   const go = (target: DetailDestination) => {
     router.back();
     target.onSelect();

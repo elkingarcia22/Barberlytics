@@ -365,7 +365,7 @@ export const SPECS_LOTE22: PieceSpecs = {
         app: "Cerrada, abierta a la altura del contenido y con el teclado arriba. No hay `liquid`: la hoja sube del borde.",
       },
       disposicion: {
-        web: "Anclado al disparador, del lado que quepa. Bajo 1024 px sigue siendo un globo de 288 px.",
+        web: "Anclado al disparador, del lado que quepa. Bajo 1024 px es una hoja; `anchored` lo deja como globo.",
         app: "Hoja de abajo a lo ancho, como ruta de la pila con `sheetScreenOptions({ detents: [\"fit\"] })`.",
       },
       lector: {
@@ -373,8 +373,8 @@ export const SPECS_LOTE22: PieceSpecs = {
         app: "La hoja es una pantalla: el lector empieza por su título y «Atrás» o el gesto de escape la cierran.",
       },
       soloApp: {
-        web: "No existe en la web: allí no hay asa ni deslizar para cerrar.",
-        app: "El asa, deslizar para cerrar, «Atrás» de Android y la URL propia de la hoja.",
+        web: "No existe en la web: la hoja no tiene dirección propia.",
+        app: "«Atrás» de Android y la URL propia de la hoja.",
       },
       soloWeb: {
         web: "`align`, `side`, `sideOffset`, `PopoverAnchor` y la apertura `liquid`.",

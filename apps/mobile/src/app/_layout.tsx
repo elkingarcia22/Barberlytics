@@ -17,7 +17,6 @@ import { BiometricGate } from "~/vaho/device";
 import { screenHeaderOptions } from "~/vaho/navigation";
 import { ActionSheetProvider, sheetScreenOptions } from "~/vaho/overlays";
 import { ThemaToaster } from "~/vaho/feedback";
-import { LARGE_TEXT_SCALE, useFontScale } from "~/vaho/typography";
 import { useVahoFonts, useVahoTheme, VahoThemeProvider } from "~/vaho/theme";
 
 SplashScreen.preventAutoHideAsync().catch(() => {
@@ -56,7 +55,6 @@ function RootStack() {
   const { theme } = useVahoTheme();
   const { status, sessionKey } = useSession();
   const isOpen = status === "authenticated" || status === "demo";
-  const largeText = useFontScale() >= LARGE_TEXT_SCALE;
   return (
     <Stack
       key={sessionKey}
@@ -103,12 +101,8 @@ function RootStack() {
       />
       <Stack.Screen
         name="detalle/[id]"
-        options={{
-          // Con letra grande la cifra no cabe a media altura: se abre completa.
-          ...sheetScreenOptions({ detents: ["half", "full"], initialDetent: largeText ? 1 : 0 }),
-          headerShown: true,
-          title: "Detalle",
-        }}
+        // Un detalle es una pantalla con «Atrás», no una hoja (docs/movil/REGLAS.md, regla 5).
+        options={{ title: "Detalle" }}
       />
       {/* Modales con su propia pila dentro: la hoja de Android no la admite. */}
       <Stack.Screen name="panel/[id]" options={{ presentation: "modal", headerShown: false }} />

@@ -22,7 +22,7 @@ export const APP_STAND_INS: Readonly<Record<string, readonly AppStandIn[]>> = {
     { label: "El icono, con su nombre", text: "El nombre va debajo del icono, sin tocar nada.", piece: "rail-button", scene: "casos.tones", example: "icon-buttons" },
     { label: "La acción, en un botón", text: "Sin teclado no hay atajo: el botón dice lo que hace.", piece: "button", scene: "tipos.default", example: "shortcut" },
   ],
-  "hover-card": [{ label: "El detalle, en una hoja", text: "Toca y el detalle sube en una hoja.", piece: "detail-drawer", scene: "casos.single" }],
+  "hover-card": [{ label: "El detalle, en su pantalla", text: "Toca y el detalle abre su pantalla.", piece: "detail-drawer", scene: "casos.single" }],
   kbd: [{ label: "La acción, en un botón", text: "Sin teclado no hay atajo: la acción es un botón a la vista.", piece: "button", scene: "tipos.default" }],
   "truncation-tooltip": [{ label: "El texto, entero", text: "El texto pasa a la línea siguiente: no hay que descubrir lo cortado.", piece: "text", scene: "tipos.lead" }],
   "magic-card": [{ label: "La tarjeta que se toca", text: "La tarjeta responde al pulsarla, sin barrido de luz.", piece: "card", scene: "casos.link" }],

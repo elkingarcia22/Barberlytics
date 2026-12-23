@@ -434,6 +434,7 @@ export const en: MessageCatalog = {
   "heatmap.highlightHint": "Anything unchecked is dimmed; no number changes.",
   "heatmap.reset": "Reset view",
   "heatmap.legend": "How to read it",
+  "stepper.stepOf": "Step {current} of {total}",
   "overlays.discard.title": "Discard your changes?",
   "overlays.discard.body": "What you typed won't be saved.",
   "overlays.discard.confirm": "Discard",

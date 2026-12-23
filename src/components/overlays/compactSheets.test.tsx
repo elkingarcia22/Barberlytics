@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { FormDrawer } from "@/components/blocks/FormDrawer"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { Stepper } from "@/components/navigation/Stepper"
+import { ThemaTabs } from "@/components/navigation/ThemaTabs"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { ConfirmDialog } from "./ConfirmDialog"
 import { DrawerShell } from "./DrawerShell"
@@ -146,5 +148,33 @@ describe("what a compact window promises", () => {
     render(<ConfirmDialog open onOpenChange={() => {}} title="¿Borrar?" confirmLabel="Borrar" onConfirm={() => {}} />)
     expect(document.querySelector("[data-compact-sheet]")).toBeNull()
     expect(document.querySelectorAll('[data-slot="sheet-footer"] button')).toHaveLength(2)
+  })
+})
+
+describe("navigation below 1024 px", () => {
+  const steps = [{ id: "a", label: "Servicio" }, { id: "b", label: "Barbero" }, { id: "c", label: "Hora" }]
+  const tabs = [{ id: "a", label: "Pendientes", badge: 12 }, { id: "b", label: "Aprobadas", badge: 48 }]
+
+  it("turns the row of circles into «Paso 2 de 3» and a bar", () => {
+    mockViewport(true)
+    render(<Stepper steps={steps} current={1} />)
+    expect(screen.getByRole("group", { name: "Progreso" })).toHaveTextContent("Paso 2 de 3 · Barbero")
+    expect(screen.queryAllByRole("listitem")).toHaveLength(0)
+  })
+
+  it("keeps the vertical list of steps", () => {
+    mockViewport(true)
+    render(<Stepper steps={steps} current={1} orientation="vertical" />)
+    expect(screen.getAllByRole("listitem")).toHaveLength(3)
+  })
+
+  it("lets tabs scroll instead of squeezing their names, only on small screens", () => {
+    mockViewport(true)
+    const { unmount } = render(<ThemaTabs tabs={tabs} activeTabId="a" onTabChange={() => {}} />)
+    expect(screen.getByRole("tablist")).toHaveClass("min-w-max")
+    unmount()
+    mockViewport(false)
+    render(<ThemaTabs tabs={tabs} activeTabId="a" onTabChange={() => {}} />)
+    expect(screen.getByRole("tablist")).toHaveClass("grid")
   })
 })

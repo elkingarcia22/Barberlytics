@@ -57,7 +57,7 @@ export const SPECS_LOTE01: PieceSpecs = {
         app: "Calma, con temas y con un solo tema, que va directo a sus casos. No hay abierto ni «ver más».",
       },
       disposicion: {
-        web: "Acordeón sobre la lista del módulo, con los temas en dos columnas. Bajo 1024 px, el cajón es la hoja de abajo.",
+        web: "Acordeón sobre la lista del módulo, con los temas en dos columnas. Bajo 1024 px, temas y casos son pantallas con «Volver».",
         app: "La tarjeta arriba del módulo, a lo ancho. Temas, casos y detalle en tres pantallas de la pila, en una columna.",
       },
       lector: {

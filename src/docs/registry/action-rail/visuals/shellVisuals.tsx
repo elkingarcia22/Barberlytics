@@ -1,4 +1,5 @@
 import * as React from "react";
+import { cn } from "@/lib/utils";
 import {
   ActionFab,
   ActionRailShell,
@@ -408,8 +409,9 @@ const ICON_CLOSE = iconComponent("close");
 const ICON_CASH = iconComponent("cashRegister");
 
 function DrawerTile({ minimal, hint, tools, actions }: { minimal?: boolean; hint?: string; tools?: boolean; actions?: "step" | "decide" | "none" }) {
+  // La completa no cabe en la tarjeta: con su ancho real, la caja la encoge en vez de cortarla por los lados.
   return (
-    <div className="w-full">
+    <div className={cn("w-full", tools && "min-w-[460px]")}>
       <DrawerActionRail
         keepOpen
         minimal={minimal}

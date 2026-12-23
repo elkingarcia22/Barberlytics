@@ -859,7 +859,7 @@ function AgendaHeaderScene() {
   const [unread, setUnread] = React.useState(2);
   const rows = [...TODAY, ...WALK_INS.slice(0, added)];
   return (
-    <div className="w-full max-w-xl overflow-hidden rounded-3xl bg-surface-subtle ring-1 ring-border/60">
+    <div className="w-full max-w-xl overflow-hidden rounded-xl bg-surface-subtle ring-1 ring-border/60">
       <ThemaProductHeader title="Agenda" logo={BRAND}>
         <Button variant="ghost" size="icon" aria-label={unread ? `Avisos (${unread} sin leer)` : "Avisos"} className="relative" onClick={() => setUnread(0)}>
           <ThemaIcon name="notification" />

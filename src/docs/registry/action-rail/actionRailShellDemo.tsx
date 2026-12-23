@@ -131,7 +131,7 @@ export function RailOrientationKnob({ orientation }: { orientation: RailOrientat
 export function BlockedShellDemo() {
   const [panelOpen, setPanelOpen] = React.useState(false);
   return (
-    <div className="space-y-3">
+    <div className="w-full space-y-3">
       <button
         type="button"
         onClick={() => setPanelOpen((value) => !value)}

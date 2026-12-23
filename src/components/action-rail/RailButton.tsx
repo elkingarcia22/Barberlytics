@@ -146,8 +146,8 @@ export function railAppearAnimation(
 }
 
 /**
- * The one filled call-to-action a rail is allowed: "Crear encuesta", "Crear
- * demográfico".
+ * The one filled call-to-action a rail is allowed: "Nueva cita", "Nuevo
+ * cliente".
  *
  * Upright, the bar is one icon wide and the words have nowhere to go, so the
  * label steps back into a tooltip and the button becomes the same square as

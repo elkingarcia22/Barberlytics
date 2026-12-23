@@ -10,16 +10,16 @@ const BASE = new Date(2026, 8, 15, 9, 0);
 
 const EVENTS: readonly CalendarEvent[] = [
   {
-    id: "induccion",
-    title: "Inducción operativa",
+    id: "capacitacion",
+    title: "Capacitación de fade",
     start: new Date(2026, 8, 15, 9, 0),
     end: new Date(2026, 8, 15, 10, 30),
     tone: "primary",
-    location: "Sala Bogotá",
+    location: "Chapinero",
   },
   {
-    id: "clima",
-    title: "Cierre de encuesta de clima",
+    id: "caja",
+    title: "Cierre de caja",
     start: new Date(2026, 8, 18, 17, 0),
     end: new Date(2026, 8, 18, 18, 0),
     tone: "warning",
@@ -33,13 +33,13 @@ describe("EventCalendar", () => {
     const martes = screen.getByRole("gridcell", { name: /15 de septiembre, 1 evento/i });
     expect(
       within(martes).getByRole("button", {
-        name: "Inducción operativa, 15 de septiembre, 9:00 a 10:30",
+        name: "Capacitación de fade, 15 de septiembre, 9:00 a 10:30",
       })
     ).toBeInTheDocument();
 
     const viernes = screen.getByRole("gridcell", { name: /18 de septiembre, 1 evento/i });
     expect(
-      within(viernes).getByRole("button", { name: /Cierre de encuesta de clima/ })
+      within(viernes).getByRole("button", { name: /Cierre de caja/ })
     ).toBeInTheDocument();
 
     // El día sin nada agendado se anuncia como vacío y no trae chips.
@@ -70,7 +70,7 @@ describe("EventCalendar", () => {
       <EventCalendar events={EVENTS} defaultDate={BASE} now={BASE} onEventClick={onEventClick} />
     );
 
-    await user.click(screen.getByRole("button", { name: /Inducción operativa/ }));
+    await user.click(screen.getByRole("button", { name: /Capacitación de fade/ }));
 
     expect(onEventClick).toHaveBeenCalledTimes(1);
     expect(onEventClick).toHaveBeenCalledWith(EVENTS[0]);

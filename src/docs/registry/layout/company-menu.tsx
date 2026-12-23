@@ -5,10 +5,9 @@ import { Palette } from "@/icons/glyphs/Palette";
 import { ShieldCheck } from "@/icons/glyphs/ShieldCheck";
 import { Users } from "@/icons/glyphs/Users";
 import { CompanyMark, CompanyMenu } from "@/components/app-shell/CompanyMenu";
-import type { Company } from "@/components/app-shell/appShellData";
+import { COMPANIES, COMPANY_MENU_LINKS, type Company } from "@/components/app-shell/appShellData";
 import type { ShellWorkspaceLabels } from "@/components/app-shell";
 import { defineEntry, definePlayground } from "../types";
-import { COMPANIES, COMPANY_MENU_LINKS } from "./shopShell";
 import { companyMenuVisual } from "./visuals/menuVisuals";
 
 const COMPANY_IDS = COMPANIES.map((company) => company.id);

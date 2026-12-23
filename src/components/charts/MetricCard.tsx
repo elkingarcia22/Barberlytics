@@ -30,7 +30,7 @@ export interface MetricCardProps {
   /** Texto de la píldora con su unidad, p. ej. «+3,2 pp». */
   deltaLabel?: string
   /**
-   * Fuerza el tono de la píldora cuando el signo miente: una rotación que
+   * Fuerza el tono de la píldora cuando el signo miente: un gasto que
    * sube es una mala noticia aunque el delta sea positivo.
    */
   deltaTone?: DeltaTone

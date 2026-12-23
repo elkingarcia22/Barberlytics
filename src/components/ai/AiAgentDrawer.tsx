@@ -21,7 +21,7 @@ interface AiAgentDrawerProps {
   context?: AiAgentContext;
   /**
    * Panel a medida que reemplaza la conversación genérica. Solo se usa cuando
-   * context="custom" — el producto (p. ej. un compositor de objetivos) entrega
+   * context="custom" — el producto (p. ej. un compositor de campañas) entrega
    * aquí su propia UI y el drawer solo se ocupa de abrir y cerrar el hueco.
    */
   customPanel?: React.ReactNode;

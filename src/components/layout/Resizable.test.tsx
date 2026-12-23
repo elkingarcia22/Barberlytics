@@ -7,7 +7,7 @@ function MasterDetail(props: { onLayout?: (sizes: number[]) => void }) {
   return (
     <ResizableGroup direction="horizontal" onLayout={props.onLayout}>
       <ResizablePanel defaultSize={30} minSize={15} maxSize={70}>
-        Candidatos
+        Clientes
       </ResizablePanel>
       <ResizableHandle />
       <ResizablePanel defaultSize={70} minSize={20}>
@@ -114,7 +114,7 @@ describe("Resizable", () => {
 
   test("los paneles reciben su porcentaje como flex-basis", () => {
     render(<MasterDetail />);
-    expect(screen.getByText("Candidatos")).toHaveStyle({ flexBasis: "30%" });
+    expect(screen.getByText("Clientes")).toHaveStyle({ flexBasis: "30%" });
     expect(screen.getByText("Ficha")).toHaveStyle({ flexBasis: "70%" });
   });
 
@@ -125,7 +125,7 @@ describe("Resizable", () => {
     const tree = (
       <ResizableGroup direction="horizontal" storageKey="thema:test:resizable">
         <ResizablePanel defaultSize={30} minSize={15} maxSize={70}>
-          Candidatos
+          Clientes
         </ResizablePanel>
         <ResizableHandle />
         <ResizablePanel defaultSize={70}>Ficha</ResizablePanel>

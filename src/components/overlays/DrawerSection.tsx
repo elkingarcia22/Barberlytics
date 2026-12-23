@@ -51,7 +51,7 @@ interface DrawerSectionProps {
  * lo que contenga.
  *
  * Es la unidad con la que se arman todos los paneles laterales del producto
- * —actualizar un avance, asignar objetivos, ver un demográfico— para que
+ * —cobrar una cita, asignar un barbero, ver un cliente— para que
  * cualquiera de ellos se lea como el mismo sistema y no como tres formularios
  * distintos. Lo que cambia entre sitios es el icono, el tono y el texto;
  * nunca la anatomía.

@@ -1695,7 +1695,7 @@ Hooks compartidos entre dominios.
 
 Configuración de la aplicación.
 
-- **navigation.ts** · `NavItemConfig`, `navigationConfig` · piezas: ClipperIcon · usa: @/icons/glyphs
+- **navigation.ts** · `NavItemConfig`, `navigationConfig` · usa: @/icons/glyphs
 
 ## Mocks · `src/mocks`
 

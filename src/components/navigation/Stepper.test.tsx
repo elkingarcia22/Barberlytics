@@ -4,9 +4,9 @@ import userEvent from "@testing-library/user-event";
 import { Stepper, type StepperStep } from "./Stepper";
 
 const STEPS: StepperStep[] = [
-  { id: "datos", label: "Datos de la vacante" },
-  { id: "requisitos", label: "Requisitos" },
-  { id: "publicacion", label: "Publicación" },
+  { id: "datos", label: "Datos de la cita" },
+  { id: "barbero", label: "Barbero" },
+  { id: "pago", label: "Pago" },
 ];
 
 describe("Stepper", () => {
@@ -38,7 +38,7 @@ describe("Stepper", () => {
     const onStepClick = vi.fn();
     render(<Stepper steps={STEPS} current={2} onStepClick={onStepClick} />);
 
-    await user.click(screen.getByRole("button", { name: "Datos de la vacante" }));
+    await user.click(screen.getByRole("button", { name: "Datos de la cita" }));
 
     expect(onStepClick).toHaveBeenCalledTimes(1);
     expect(onStepClick).toHaveBeenCalledWith(0);
@@ -49,7 +49,7 @@ describe("Stepper", () => {
     const onStepClick = vi.fn();
     render(<Stepper steps={STEPS} current={0} onStepClick={onStepClick} />);
 
-    const upcoming = screen.getByRole("button", { name: "Publicación" });
+    const upcoming = screen.getByRole("button", { name: "Pago" });
     expect(upcoming).toBeDisabled();
     await user.click(upcoming);
 

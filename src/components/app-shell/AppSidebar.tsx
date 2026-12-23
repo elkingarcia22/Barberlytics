@@ -30,7 +30,7 @@ import { NewsMenu } from "./NewsMenu";
 import type { ShellMode } from "./shellTypes";
 
 interface DrillLevel {
-  /** La sección de la que se entró, p. ej. "Aprendizaje". */
+  /** La sección de la que se entró, p. ej. "Dinero". */
   parentLabel: string;
   /** Su icono, para encabezar la tarjeta del nivel. */
   parentIcon: NavRoot["icon"];
@@ -43,7 +43,7 @@ interface DrillLevel {
  * Whether the active node lives anywhere under this root item — itself, a
  * direct child, or a grandchild leaf. Collapsed, an accordion's children are
  * hidden, so this is what lets its own icon stand in for "you are somewhere
- * inside here" (e.g. the Desempeño icon lighting up while on Encuestas).
+ * inside here" (e.g. the Clientes icon lighting up while on Seguimiento).
  */
 function accordionHoldsCurrentNode(item: NavRoot, currentNodeId: string): boolean {
   if (item.id === currentNodeId) return true;
@@ -59,7 +59,7 @@ interface AppSidebarProps {
   mobileOpen: boolean;
   mode: ShellMode;
   onModeChange: (mode: ShellMode) => void;
-  /** Fired when the user lands on "Encuestas" in the nav — returns the app home. */
+  /** Fired when the user lands on the `objetivos` node ("Inicio") — returns the app home. */
   onNavigateHome?: () => void;
   /** Closes the mobile drawer after any selection. */
   onCloseMobile?: () => void;

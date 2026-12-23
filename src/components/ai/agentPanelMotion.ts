@@ -2,7 +2,7 @@
  * El gesto de abrir el Agente IA, en un solo sitio.
  *
  * Abrir el panel mueve tres cosas a la vez: el panel entra por la derecha, el
- * cajón de objetivos se corre para dejarle sitio y el velo se recorta hasta
+ * cajón abierto se corre para dejarle sitio y el velo se recorta hasta
  * donde ese sitio empieza. Si cada una lleva su propia duración o su propia
  * curva se leen como tres animaciones sueltas —una empuja, otra se arrastra y
  * otra salta— en vez de como una sola cosa abriéndose.

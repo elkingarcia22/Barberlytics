@@ -9,7 +9,7 @@ interface RailSelectionChipProps {
   onClear: () => void;
   /**
    * Grammatical gender of the thing being counted, so the label reads
-   * "3 seleccionadas" for encuestas and "3 seleccionados" for colaboradores.
+   * "3 seleccionadas" for citas and "3 seleccionados" for clientes.
    */
   gender?: "f" | "m";
   className?: string;

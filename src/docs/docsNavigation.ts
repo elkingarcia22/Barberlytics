@@ -75,7 +75,7 @@ export const GROUP_ICONS: Readonly<Record<string, GlyphIcon>> = {
 /**
  * Subcategorías dentro de una familia, para cuando la lista de componentes es
  * demasiado larga para leerla de una pasada (Primitivos: 45). El sidebar ya
- * sabe abrir un tercer nivel —lo usa "Aprendizaje" en el árbol de la app—, así
+ * sabe abrir un tercer nivel —lo usa "Dinero" en el árbol de la app—, así
  * que aquí solo se agrupan los ids por afinidad; el resto de familias, con
  * listas cortas, se queda con la lista plana de siempre.
  */

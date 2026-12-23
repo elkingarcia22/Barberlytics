@@ -357,7 +357,7 @@ export function resolveShellConfig(overrides?: ShellConfigOverrides): ShellConfi
   };
 }
 
-/** Iniciales para el avatar cuando no hay imagen: "Carolina Vargas" → "CV". */
+/** Iniciales para el avatar cuando no hay imagen: "Camilo Restrepo" → "CR". */
 export function userInitials(name: string): string {
   return name
     .split(/\s+/)

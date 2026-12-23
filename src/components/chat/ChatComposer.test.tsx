@@ -40,10 +40,10 @@ describe("ChatComposer", () => {
   test("las fichas de arranque avisan al tocarlas y el aviso de novedad se cierra", async () => {
     const user = userEvent.setup();
     const onChip = vi.fn();
-    render(<Harness chips={["Evaluaciones vencidas"]} onChip={onChip} news={{ text: "Ya ejecuta acciones en **Selección**." }} />);
+    render(<Harness chips={["Citas sin confirmar"]} onChip={onChip} news={{ text: "Ya ejecuta acciones en **Calendario**." }} />);
 
-    await user.click(screen.getByRole("button", { name: "Evaluaciones vencidas" }));
-    expect(onChip).toHaveBeenCalledWith("Evaluaciones vencidas");
+    await user.click(screen.getByRole("button", { name: "Citas sin confirmar" }));
+    expect(onChip).toHaveBeenCalledWith("Citas sin confirmar");
 
     expect(screen.getByTestId("chat-news")).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Cerrar novedad" }));

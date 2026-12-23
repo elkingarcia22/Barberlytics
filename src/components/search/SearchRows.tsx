@@ -67,7 +67,7 @@ export function SearchRow({
   action?: string;
   /**
    * Etiqueta explícita: los «·» y «›» que separan las partes son decorativos,
-   * así que sin esto un lector de pantalla leía "Analista de datosvacante"
+   * así que sin esto un lector de pantalla leía "Corte clásicoservicio"
    * todo junto. Con comas hace las pausas donde toca.
    */
   ariaLabel: string;

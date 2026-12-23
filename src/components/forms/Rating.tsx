@@ -4,7 +4,7 @@ import { Star } from "@/icons/glyphs/Star";
 import { cn } from "@/lib/utils"
 
 /**
- * Puntuación con estrellas para encuestas y evaluaciones.
+ * Puntuación con estrellas para encuestas y reseñas.
  *
  * Editable es un `radiogroup` con tabulación itinerante: una sola parada de
  * teclado y las flechas mueven la nota. De solo lectura no es un control, es un

@@ -29,15 +29,15 @@ function AgentViewDemo({ userName, suggestions, height = 560 }: { userName?: str
   );
 }
 
-/** Sugerencias de la barbería para el playground: peticiones completas, como se enviarían. */
-const SHOP_SUGGESTIONS = [
-  "¿Qué clientes no vuelven desde hace más de 45 días?",
-  "Resume las ventas de la semana por barbero.",
-  "¿Qué huecos quedan mañana en Chapinero?",
-  "Prepara un mensaje para los que faltaron este mes.",
+/** Sugerencias propias, en lugar de las `AGENT_SUGGESTIONS` por defecto: peticiones completas, como se enviarían. */
+const OWN_SUGGESTIONS = [
+  "¿Qué barbero tiene más huecos esta semana?",
+  "Resume las reseñas del mes.",
+  "¿Quiénes cumplen años esta semana?",
+  "Prepara la promoción del martes.",
 ] as const;
 
-const SUGGESTION_SETS = ["de demostración", "de la barbería"] as const;
+const SUGGESTION_SETS = ["de demostración", "propias"] as const;
 const HEIGHTS = { alta: 560, baja: 360 } as const;
 
 export const agentViewEntry = defineEntry({
@@ -54,21 +54,21 @@ export const agentViewEntry = defineEntry({
     layout: "stretch",
     controls: {
       userName: { type: "text", label: "Persona", default: "Julián Torres" },
-      suggestions: { type: "select", label: "Sugerencias", options: SUGGESTION_SETS, default: "de la barbería" },
+      suggestions: { type: "select", label: "Sugerencias", options: SUGGESTION_SETS, default: "propias" },
       height: { type: "select", label: "Alto", options: ["alta", "baja"], default: "alta" },
     },
     render: ({ userName, suggestions, height }) => (
       <AgentViewDemo
         key={`${userName}-${suggestions}`}
         userName={userName || undefined}
-        suggestions={suggestions === "de la barbería" ? SHOP_SUGGESTIONS : undefined}
+        suggestions={suggestions === "propias" ? OWN_SUGGESTIONS : undefined}
         height={HEIGHTS[height as keyof typeof HEIGHTS]}
       />
     ),
     code: ({ userName, suggestions }) => {
       const fields = [
         userName ? `  user: { name: "${userName}", email: "…" },` : "",
-        suggestions === "de la barbería" ? `  agentSuggestions: [\n${SHOP_SUGGESTIONS.map((item) => `    "${item}",`).join("\n")}\n  ],` : "",
+        suggestions === "propias" ? `  agentSuggestions: [\n${OWN_SUGGESTIONS.map((item) => `    "${item}",`).join("\n")}\n  ],` : "",
         "  onAgentPrompt: (prompt) => askAgent(prompt),",
       ].filter(Boolean);
       return `const config = resolveShellConfig({
@@ -117,12 +117,7 @@ ${fields.join("\n")}
       render: () => (
         <AgentViewDemo
           userName="Julián Torres"
-          suggestions={[
-            "¿Qué barbero tiene más huecos esta semana?",
-            "Resume las reseñas del mes.",
-            "¿Quiénes cumplen años esta semana?",
-            "Prepara la promoción del martes.",
-          ]}
+          suggestions={OWN_SUGGESTIONS}
         />
       ),
     },

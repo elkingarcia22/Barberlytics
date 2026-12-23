@@ -36,7 +36,7 @@ export function DataListTotalsRow<T>({ config, cells, totals, leading, trailing 
 /** Los mismos totales en la vista de lista, donde no hay columnas: cada uno con su nombre. */
 export function DataListTotalsList({ columns, totals }: { columns: readonly TableColumnSpec[]; totals: ReadonlyMap<string, React.ReactNode> }) {
   return (
-    <dl aria-label={TOTAL_LABEL} className="flex flex-wrap gap-x-6 gap-y-2 border-t border-border/60 px-card py-3 text-sm">
+    <dl aria-label={TOTAL_LABEL} className="flex flex-wrap gap-x-6 gap-y-2 border-border/60 px-card py-3 text-sm lg:border-t">
       {columns
         .filter(({ id }) => totals.has(id))
         .map(({ id, label }) => (

@@ -137,7 +137,7 @@ export function VahoMotionRow({ label, durationMs, beats, note, scene }: VahoMot
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
       <div className="flex flex-col gap-4">
         <div ref={seen}>
-          <div ref={stageRef} role="img" aria-label={label} className="relative isolate h-[320px] overflow-hidden rounded-3xl border border-border/60 bg-background">
+          <div ref={stageRef} role="img" aria-label={label} className="relative isolate h-[320px]">
             {size.w > 0 && React.createElement(scene, { t, w: size.w, h: size.h })}
           </div>
         </div>

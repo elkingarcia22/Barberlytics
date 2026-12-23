@@ -5,6 +5,7 @@ import { entrySamples } from "../components/entryCases";
 import { nativeDemoId } from "../mobile/nativePreview";
 import { NATIVE_SCENES } from "../mobile/nativeScenes";
 import { findEntry } from "../registry";
+import { MOVIL_NOTES } from "../pages/guides/movil/movilData";
 import { FOUNDATION_NOTES, FULLY_MOBILE_PAGES, GUIDE_NOTES } from "./index";
 
 const expected = (pages: readonly { id: string }[]) => pages.map((page) => page.id).filter((id) => !FULLY_MOBILE_PAGES.includes(id)).sort();
@@ -26,7 +27,7 @@ describe("notas «En móvil»", () => {
     }
   });
 
-  const notes = Object.values({ ...FOUNDATION_NOTES, ...GUIDE_NOTES }).flatMap((page) => page.items);
+  const notes = [...Object.values({ ...FOUNDATION_NOTES, ...GUIDE_NOTES }), ...MOVIL_NOTES].flatMap((page) => page.items);
 
   it("cada muestra elegida existe en la app", () => {
     const missing = notes
@@ -56,6 +57,6 @@ describe("notas «En móvil»", () => {
   });
 
   it("toda nota enseña algo: una pieza o su escena", () => {
-    expect(notes.filter((note) => !note.piece && !note.stage).map((note) => note.id)).toEqual([]);
+    expect(notes.filter((note) => !note.piece && !note.webPiece && !note.stage).map((note) => note.id)).toEqual([]);
   });
 });

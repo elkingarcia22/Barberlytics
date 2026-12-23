@@ -1,8 +1,9 @@
 import * as React from "react"
+import { useCompactViewport } from "@/lib/viewport"
 import { cn } from "@/lib/utils"
 import { Card, CardHeader, CardDescription, CardContent } from "@/components/ui/card"
 import { Heading } from "@/components/typography"
-import { EmptyState, LoadingRegion, SkeletonTableRows } from "@/components/feedback"
+import { EmptyState, LoadingRegion, SkeletonList, SkeletonTableRows } from "@/components/feedback"
 
 interface TableShellProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
   /**
@@ -70,6 +71,9 @@ export function TableShell({
 }: TableShellProps) {
   const hasHeader = Boolean(title || description || actions)
   const headerOnly = surface === "header"
+  // Lo que carga se parece a lo que llega: en pantalla chica, filas de lista y no columnas.
+  const compact = useCompactViewport()
+  const listLoading = compact && headerOnly
 
   return (
     <Card
@@ -78,7 +82,7 @@ export function TableShell({
         // recorta sobre la cabecera, que es la que sigue teniendo superficie, y
         // así conserva las esquinas redondeadas del tema.
         "overflow-hidden",
-        headerOnly ? "border-transparent bg-transparent shadow-none" : "border-border bg-surface",
+        headerOnly ? cn("border-transparent bg-transparent shadow-none", compact && "rounded-none border-0") : "border-border bg-surface",
         className
       )}
       {...props}
@@ -87,7 +91,9 @@ export function TableShell({
         <CardHeader
           className={cn(
             "flex flex-row flex-wrap items-center justify-between gap-inline space-y-0 border-b border-border/60 pb-4",
-            headerOnly && "bg-surface"
+            // En pantalla chica la cabecera no es otra caja encima del bloque de filas: el título queda a la
+            // altura del texto de las filas y los controles ocupan el ancho del bloque.
+            headerOnly && (compact ? "gap-3 border-0 p-0 pb-3" : "bg-surface")
           )}
         >
           {/*
@@ -96,7 +102,7 @@ export function TableShell({
             La descripción no cuenta para ese mínimo —se corta con «…»—. En el celular, si no cabe, el título se
             corta y las acciones bajan.
           */}
-          <div className="flex max-w-full flex-1 basis-64 flex-col gap-1">
+          <div className={cn("flex max-w-full flex-1 basis-64 flex-col gap-1", headerOnly && compact && "basis-full px-card")}>
             {/*
               Encabezado de verdad, no una `CardTitle` (que es un `div`): el
               título de una lista es la cabecera de su sección, y quien navega
@@ -116,14 +122,18 @@ export function TableShell({
             )}
           </div>
           {/* Si no caben en una línea (un rango de fechas en móvil), bajan a la siguiente en vez de salirse del marco. */}
-          {actions && <div className="flex min-w-0 flex-wrap items-center justify-end gap-inline">{actions}</div>}
+          {actions && <div className={cn("flex min-w-0 flex-wrap items-center justify-end gap-inline", headerOnly && compact && "w-full")}>{actions}</div>}
         </CardHeader>
       )}
 
       <CardContent className="p-0">
         {loading ? (
           <LoadingRegion>
-            <SkeletonTableRows rows={loadingRows} avatar={loadingAvatar} />
+            {listLoading ? (
+              <SkeletonList rows={loadingRows} avatar={loadingAvatar} leading={loadingAvatar} className="rounded-2xl border border-border/60 bg-surface [&>*]:px-card" />
+            ) : (
+              <SkeletonTableRows rows={loadingRows} avatar={loadingAvatar} />
+            )}
           </LoadingRegion>
         ) : empty ? (
           <div className="p-card">
@@ -152,7 +162,7 @@ export function TableShell({
       </CardContent>
 
       {footer && (
-        <div className="flex flex-wrap items-center gap-inline border-t border-border/60 px-card py-3">{footer}</div>
+        <div className={cn("flex flex-wrap items-center gap-inline border-t border-border/60 px-card py-3", headerOnly && compact && "border-0")}>{footer}</div>
       )}
     </Card>
   )

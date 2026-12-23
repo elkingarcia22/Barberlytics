@@ -25,33 +25,39 @@ export interface FilterChipsProps {
   clearLabel?: string;
 }
 
+/** Un filtro puesto: tocarlo lo quita. Suelto, va delante de las fichas (`FilterTiles leading`). */
+export function FilterChip({ filter }: { filter: ActiveFilter }) {
+  return (
+    <VahoPressable
+      role="button"
+      accessibilityLabel={`Quitar ${filter.label}`}
+      visualSize={{ height: 32, width: 72 }}
+      onPress={() => {
+        haptic("selection");
+        filter.onRemove();
+      }}
+      className="h-8 flex-row items-center gap-1 rounded-full border border-primary/40 bg-primary/10 pl-3 pr-2"
+      pressedClassName="active:bg-primary/20"
+    >
+      <Text maxScale={MAX_SCALE.chrome} weight="medium" size="sm">
+        {filter.label}
+      </Text>
+      <ThemaIcon name="close" size="xs" tone="default" />
+    </VahoPressable>
+  );
+}
+
 export function FilterChips({ filters, onClear, clearLabel = "Quitar todos" }: FilterChipsProps) {
   if (filters.length === 0) return null;
   return (
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
-      contentContainerStyle={{ gap: 8, paddingHorizontal: 16, alignItems: "center" }}
+      contentContainerClassName="items-center gap-2 px-page"
       accessibilityLabel="Filtros puestos"
     >
       {filters.map((filter) => (
-        <VahoPressable
-          key={filter.id}
-          role="button"
-          accessibilityLabel={`Quitar ${filter.label}`}
-          visualSize={{ height: 32, width: 72 }}
-          onPress={() => {
-            haptic("selection");
-            filter.onRemove();
-          }}
-          className="h-8 flex-row items-center gap-1 rounded-full border border-primary/40 bg-primary/10 pl-3 pr-2"
-          pressedClassName="active:bg-primary/20"
-        >
-          <Text maxScale={MAX_SCALE.chrome} weight="medium" size="sm">
-            {filter.label}
-          </Text>
-          <ThemaIcon name="close" size="xs" tone="default" />
-        </VahoPressable>
+        <FilterChip key={filter.id} filter={filter} />
       ))}
       {onClear && filters.length > 1 ? (
         <Button variant="ghost" size="sm" onPress={onClear}>

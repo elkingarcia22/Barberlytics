@@ -1,14 +1,13 @@
 import { router } from "expo-router";
 import * as React from "react";
-import { ScrollView, View } from "react-native";
+import { ScrollView } from "react-native";
 
 import { groupConversations, type ConversationGroupKey } from "@/lib/chat/history";
 import type { Conversation } from "@/lib/chat/types";
 import { FORMAT_LOCALE } from "~/l10n/locale";
 import { EmptyState } from "~/vaho/feedback";
 import { confirm } from "~/vaho/overlays";
-import { ListItem, SwipeRow } from "~/vaho/lists";
-import { Heading } from "~/vaho/typography";
+import { ListItem, ListSection, SwipeRow } from "~/vaho/lists";
 
 import { useChat, useChatState } from "./chatContext";
 
@@ -36,13 +35,9 @@ export function ChatHistory({ onOpen = () => router.back(), now }: { onOpen?: ()
     onOpen();
   };
   return (
-    <ScrollView className="flex-1 bg-background" contentInsetAdjustmentBehavior="automatic" contentContainerClassName="w-full max-w-[720px] gap-6 self-center py-4">
+    <ScrollView className="flex-1 bg-background" contentInsetAdjustmentBehavior="automatic" contentContainerClassName="w-full max-w-[720px] gap-6 self-center p-page">
       {groups.map((group) => (
-        <View key={group.key} className="gap-1">
-          <Heading level={6} tone="secondary" className="px-4">
-            {GROUP[group.key]}
-          </Heading>
-          <View>
+        <ListSection key={group.key} title={GROUP[group.key]}>
             {group.items.map((conversation, index) => {
               const status = statusOf(conversation);
               const when = (group.key === "today" || group.key === "yesterday" ? time : day).format(conversation.updatedAt);
@@ -53,8 +48,7 @@ export function ChatHistory({ onOpen = () => router.back(), now }: { onOpen?: ()
                 </SwipeRow>
               );
             })}
-          </View>
-        </View>
+        </ListSection>
       ))}
     </ScrollView>
   );

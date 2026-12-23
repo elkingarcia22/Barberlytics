@@ -68,7 +68,7 @@ export function ServicesForm({ services, value, onChange, formatMoney }: Service
               leading={<Checkbox aria-label={service.name} checked={override.offered} onCheckedChange={(checked) => upsert({ ...override, offered: checked === true })} />}
               title={service.name}
               description={`${service.category} · ${override.durationMin ?? service.durationMin} min · ${formatMoney(override.price ?? service.price)}`}
-              meta={<Badge variant={custom ? "default" : "neutral"}>{custom ? t("teamMember.services.custom") : t("teamMember.services.usesCatalog")}</Badge>}
+              badge={<Badge variant={custom ? "default" : "neutral"}>{custom ? t("teamMember.services.custom") : t("teamMember.services.usesCatalog")}</Badge>}
               actions={
                 <Button size="icon-sm" variant="ghost" aria-label={`${t("teamMember.services.adjust")}: ${service.name}`} disabled={!override.offered} onClick={() => openAdjust(service)}>
                   <SlidersHorizontal />

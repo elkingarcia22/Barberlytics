@@ -108,7 +108,7 @@ lector de pantalla y que el código del SMS se rellene solo. La letra al 130 % s
 | `radio-card-group` | Se usa igual. La tarjeta entera es el blanco; siempre en una columna | Nada | — | no hacía falta |
 | `segmented-control` | Se transforma (la pinta el sistema) | Con cifras cortaba «Activ…»; con cuatro opciones y letra grande, «30 dí…». En oscuro el elegido quedaba hundido | Cada segmento toma lo que pide su texto; en oscuro el elegido es más claro que la pista | hecho |
 | `selectable-card` | La reemplaza otra. Es la misma tarjeta que se elige, con la fila entera como blanco. | Las secciones sin escena enseñaban la web | Enseña viva la que la reemplaza | hecho |
-| `selectable-row` | Se usa igual. La fila entera es el blanco | Nada | — | no hacía falta |
+| `selectable-row` | Se usa igual. La fila entera es el blanco | El relleno iba escrito con número | `px-card`, el mismo de las listas | hecho |
 | `select-mark` | Se usa igual. No se toca: marca la fila | Nada | — | no hacía falta |
 | `template-tile` | Se usa igual. En una lista larga usa la forma de fila | En dos columnas, nombres y descripciones cortados | Textos cortos en los ejemplos: el nombre de una plantilla cabe en dos líneas | hecho |
 

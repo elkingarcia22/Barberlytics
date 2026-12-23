@@ -457,20 +457,13 @@ export function TeamHomePage() {
               meta={
                 row.occupancy === null ? null : (
                   <span className="flex items-center gap-inline">
-                    <Progress value={Math.min(100, row.occupancy)} className="h-1.5 w-20" />
+                    <Progress value={Math.min(100, row.occupancy)} className="h-1.5 w-20 max-lg:hidden" />
                     <span className="w-10 text-right tabular-nums">{row.occupancy}%</span>
                   </span>
                 )
               }
-              actions={
-                <>
-                  <StatusBadge
-                    status={row.status === "active" ? "active" : row.status === "invited" ? "pending" : "inactive"}
-                    label={t(TEAM_STATUS_KEYS[row.status])}
-                  />
-                  {state.menu}
-                </>
-              }
+              badge={<StatusBadge status={row.status === "active" ? "active" : row.status === "invited" ? "pending" : "inactive"} label={t(TEAM_STATUS_KEYS[row.status])} />}
+              actions={state.menu}
               selected={state.selected}
             />
           )}

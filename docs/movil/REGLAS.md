@@ -4,6 +4,10 @@ Decididas el 22 dic 2026 tras mirar 22 pantallas de la web y 12 de la app a 375 
 (`apps/mobile`) y para la web por debajo de 1024 px. Si chocan con una ola o con una ficha de `piezas/`, mandan estas;
 corrige la ficha en el mismo cambio.
 
+**Se leen en la doc de Vaho:** Patrones › «De la web al teléfono» (`#/guides/movil`, datos en
+`src/docs/pages/guides/movil/movilData.ts`). Una regla que cambia se cambia allí y aquí, en el mismo commit; un patrón de una
+pieza va además en su ficha. Lo que solo está en `docs/` no está documentado.
+
 **La idea:** el teléfono no es la web más angosta. Una pantalla responde a una pregunta y ofrece una acción. Lo demás
 está a un toque, en una hoja.
 
@@ -31,6 +35,8 @@ Cada pieza cae en una de cuatro, y su ficha lo dice:
 - **A sangre solo va** lo que se desliza de lado (chips, días, carrusel), que empieza en 16 y sale por el borde; la rejilla
   de la agenda; y las fotos de portada.
 - Dentro de la fila: 16 a cada lado y 12 entre partes. La línea empieza donde empieza el texto.
+- En una fila el nombre ocupa hasta dos líneas, la insignia baja y solo se corta el detalle.
+- Un rótulo se acorta si no cabe; el lector de pantalla lo dice entero.
 - Vertical: 8 entre lo que va junto, 16 entre bloques, 32 entre secciones. El título de sección se alinea con el texto de la fila.
 - Nada de caja dentro de caja: si el bloque ya tiene borde, lo de adentro no.
 - El margen se pone una vez, en la pantalla. Una pieza no trae margen lateral propio.
@@ -96,6 +102,8 @@ Vista, filtros, ausencias, búsqueda, bloquear un rato y ajustes van en la hoja.
 
 - Un solo botón principal por hoja, en una línea. Si no cabe el texto, se acorta el texto.
 - Nunca una hoja sobre otra: el segundo paso reemplaza al primero, con «Atrás».
+- Lo que se llena es una hoja; lo que se mira, una pantalla. Los avisos van en el cuerpo, no en el pie.
+- En un formulario se ven todas las opciones (nada escondido en una tira) y nada se arrastra con precisión: − y +, o tramos.
 - Todo se cierra deslizando, menos con cambios sin guardar: ahí pregunta.
 
 ## 6 · Se da por bueno cuando

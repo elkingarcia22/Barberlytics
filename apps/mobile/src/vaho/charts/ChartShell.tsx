@@ -79,7 +79,7 @@ export function ChartShell({ height = CHART_HEIGHT, loading = false, loadingShap
       <LoadingShape shape={loadingShape} height={height} />
     </View>
   ) : empty ? (
-    <View className="items-center justify-center px-4" style={{ minHeight: height }} accessibilityLiveRegion="polite">
+    <View className="items-center justify-center px-card" style={{ minHeight: height }} accessibilityLiveRegion="polite">
       <Text size="sm" tone="muted" className="text-center">
         {emptyLabel}
       </Text>

@@ -30,7 +30,7 @@ export function PanelBox({ as = "div", tone = "default", divided = false, classN
   return React.createElement(as, {
     "data-slot": "panel-box",
     "data-tone": tone,
-    className: cn("flex flex-col rounded-xl border", TONE[tone], divided ? "divide-y divide-border [&>*]:px-3 [&>*]:py-2.5" : "gap-3 p-3", className),
+    className: cn("flex flex-col rounded-xl border max-lg:rounded-2xl", TONE[tone], divided ? "divide-y divide-border [&>*]:px-3 [&>*]:py-2.5 max-lg:[&>*]:px-4" : "gap-3 p-3 max-lg:p-4", className),
     ...props,
   });
 }

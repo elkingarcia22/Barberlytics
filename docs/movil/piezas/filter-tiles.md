@@ -36,7 +36,8 @@ Chips de una sola elección con su cifra, en una fila con scroll.
 - **Estados.** Web: elegida, sin elegir y cargando con el nombre conocido. App: elegido, sin elegir y
   cargando con cuatro chips sin nombre.
 - **Disposición.** Web: fila deslizable en el celular y rejilla desde `sm`, con título encima. App:
-  una fila con scroll a 16 pt del borde, sin título a la vista.
+  una fila que empieza a 16 pt y se desliza hasta el borde, sin título a la vista. `leading` deja «Filtros» en
+  la misma fila: bajo la cabecera hay una sola línea de controles.
 - **Lector.** Web: `radiogroup` con `aria-label` y cada ficha como `radio`. App: `radiogroup`; cada
   chip se lee «Cortes, 12, seleccionado».
 - **Solo en la app.** La vibración al elegir.

@@ -31,9 +31,9 @@ export function TouchRadiusStage(props: StageProps) {
 export function ListRadiusStage(props: StageProps) {
   const isApp = props.side === "app";
   return (
-    <StageFrame {...props} footer={<Measure side={props.side} label="Bloque" web="tarjeta con margen" app="filas a sangre" />}>
+    <StageFrame {...props} footer={<Measure side={props.side} label="Filas" web="dentro de la tarjeta" app="son el bloque" />}>
       <MorphDevice side={props.side}>
-        <div className={cn("p-4", isApp && "px-3")}>
+        <div className={"p-4"}>
           <div className={cn("border border-border bg-card", MORPH)} style={{ padding: isApp ? 0 : 14, borderRadius: isApp ? "var(--radius-2xl)" : "var(--radius-xl)" }}>
             {["Corte clásico", "Barba", "Corte y barba", "Cejas"].map((name, index) => (
               <div key={name} className={cn("flex items-center justify-between text-sm text-text-primary", MORPH, index > 0 && "border-t border-border/70")} style={{ height: isApp ? 50 : 38, paddingInline: isApp ? 14 : 4 }}>

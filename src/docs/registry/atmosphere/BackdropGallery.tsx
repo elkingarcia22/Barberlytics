@@ -50,7 +50,7 @@ export function BackdropGallery() {
 
   return (
     <div className="flex w-full flex-col gap-4">
-      <Stage className="isolate min-h-[360px]">
+      <Stage className="isolate overflow-visible rounded-none border-0 bg-transparent min-h-[360px]">
         <Vapor key={current.shape} shape={current.shape} className="-z-10" />
         <div className="relative flex min-h-[360px] flex-col justify-end gap-1 p-section">
           <p className="font-heading text-2xl font-bold text-text-primary">{current.name}</p>

@@ -113,7 +113,7 @@ export function ZoomableImage({ item, width, height, drag, reducedMotion, onZoom
     <GestureDetector gesture={gesture}>
       <View style={{ width, height }} className="items-center justify-center overflow-hidden">
         {status === "failed" ? (
-          <View className="mx-6 rounded-2xl bg-surface">
+          <View className="mx-page rounded-2xl bg-surface">
             <EmptyState icon="image" title="No se pudo cargar la foto" description="Revisa tu conexión y vuelve a abrirla." />
           </View>
         ) : (

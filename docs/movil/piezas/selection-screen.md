@@ -42,8 +42,8 @@ La matriz y la ola C aciertan: pantalla propia en la app y lista en hoja en la w
   en la simple vuelve sola.
 - **Estados.** Web: abierto, cerrado y sin resultados. App: con y sin buscador, sin coincidencias y
   opción apagada; no hay «abierto».
-- **Disposición.** Web: lista flotante bajo el campo. App: pantalla de la pila, u hoja grande si ya estás
-  en una hoja.
+- **Disposición.** Web: lista flotante bajo el campo. App: las opciones en un bloque a 16 del borde, en una
+  pantalla de la pila o en una hoja grande si ya estás en una hoja.
 - **Lector.** Web: `listbox` con `option` de Radix. App: cada fila es `radio` o `checkbox` con su estado;
   «Listo» dice cuántas van.
 - **Solo en la app.** Guardar en cada toque, de modo que el gesto de atrás también guarda.

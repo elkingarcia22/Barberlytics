@@ -376,18 +376,17 @@ export const vaporVisual: DocVisual = {
   variants: {
     lead: "`shape` dice dónde vive el humo. Toca uno y pasa el cursor por encima.",
     items: [
-      { id: "full", label: "full", note: "Toda la portada, con velo para el título.", code: '<Vapor shape="full" veil="soft" className="-z-10" />', render: () => <Swatch><Vapor shape="full" veil="soft" className="-z-10" /><Over title="Barberlytics" /></Swatch> },
-      { id: "side", label: "side", note: "Cabecera: el humo sube por la derecha.", code: '<Vapor shape="side" className="-z-10" />', render: () => <Swatch><Vapor shape="side" className="-z-10" /><div className="relative flex h-full items-end p-3"><p className="font-heading text-sm font-semibold text-text-primary">Clientes</p></div></Swatch> },
-      { id: "ceiling", label: "ceiling", note: "Fondo de pantalla: se acumula arriba (el calendario).", code: "<AdminShell config={{ backdrop: \"ceiling\" }} />", render: () => <Swatch><Vapor shape="ceiling" className="-z-10" /><Over title="Agenda de hoy" /></Swatch> },
-      { id: "halo", label: "halo", note: "Fondo de pantalla: solo alrededor del cursor.", code: "<AdminShell config={{ backdrop: \"halo\" }} />", render: () => <Swatch><Vapor shape="halo" className="-z-10" /><Over title="Mueve el cursor" /></Swatch> },
+      { id: "full", label: "full", note: "Toda la portada, con velo para el título.", code: '<Vapor shape="full" veil="soft" className="-z-10" />', render: () => <Swatch className="rounded-none bg-transparent"><Vapor shape="full" veil="soft" className="-z-10" /><Over title="Barberlytics" /></Swatch> },
+      { id: "side", label: "side", note: "Cabecera: el humo sube por la derecha.", code: '<Vapor shape="side" className="-z-10" />', render: () => <Swatch className="rounded-none bg-transparent"><Vapor shape="side" className="-z-10" /><div className="relative flex h-full items-end p-3"><p className="font-heading text-sm font-semibold text-text-primary">Clientes</p></div></Swatch> },
+      { id: "ceiling", label: "ceiling", note: "Fondo de pantalla: se acumula arriba (el calendario).", code: "<AdminShell config={{ backdrop: \"ceiling\" }} />", render: () => <Swatch className="rounded-none bg-transparent"><Vapor shape="ceiling" className="-z-10" /><Over title="Agenda de hoy" /></Swatch> },
+      { id: "halo", label: "halo", note: "Fondo de pantalla: solo alrededor del cursor.", code: "<AdminShell config={{ backdrop: \"halo\" }} />", render: () => <Swatch className="rounded-none bg-transparent"><Vapor shape="halo" className="-z-10" /><Over title="Mueve el cursor" /></Swatch> },
     ],
   },
   anatomy: {
     lead: "El shader pinta detrás; el contenedor aísla la capa y el contenido queda limpio delante.",
     render: () => (
-      <div className="relative isolate h-[220px] w-full max-w-md overflow-hidden rounded-2xl bg-background">
+      <div className="relative isolate h-[220px] w-full max-w-md">
         <Vapor shape="side" className="-z-10" />
-        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-background via-background/70 to-transparent" />
         <div className="relative flex h-full flex-col justify-end gap-1 p-5">
           <Heading level={4}>Clientes</Heading>
           <Text variant="muted">Quién viene, con quién y cada cuánto.</Text>
@@ -399,9 +398,9 @@ export const vaporVisual: DocVisual = {
       </div>
     ),
     marks: [
-      "El contenedor `relative isolate overflow-hidden`: el -z-10 no se escapa de él.",
+      "El contenedor `relative isolate`, sin borde ni fondo: el -z-10 no se escapa de él y no se ve la caja.",
       "El lienzo WebGL con `-z-10`; se para fuera de pantalla.",
-      "El degradado del fondo deja limpia la zona del título.",
+      "La orilla se deshace en jirones y se mezcla con la página; la zona del título queda limpia.",
       "El contenido, con sus colores de siempre: el vidrio se aplica solo.",
     ],
   },
@@ -409,13 +408,13 @@ export const vaporVisual: DocVisual = {
   rules: [
     {
       title: "Nunca detrás de tablas",
-      bad: { note: "El humo pasa por las filas: compite con los datos.", render: () => <RuleStage><Vapor shape="full" className="-z-10" /><AgendaRows /></RuleStage> },
+      bad: { note: "El humo pasa por las filas: compite con los datos.", render: () => <RuleStage className="rounded-none border-0 bg-transparent"><Vapor shape="full" className="-z-10" /><AgendaRows /></RuleStage> },
       good: { note: "La agenda limpia; el vapor, si va, es fondo discreto de la pantalla.", render: () => <RuleStage><AgendaRows /></RuleStage> },
     },
     {
       title: "Velo bajo el texto",
-      bad: { note: "Sin velo, el humo pasa por el titular y el contraste baila.", render: () => <RuleStage><Vapor shape="full" className="-z-10" /><HeroTitle eyebrow="Barberlytics" title="Pocas sillas, mucha voz." /></RuleStage> },
-      good: { note: "Con veil=\"soft\" el titular queda en zona limpia.", render: () => <RuleStage><Vapor shape="full" veil="soft" className="-z-10" /><HeroTitle eyebrow="Barberlytics" title="Pocas sillas, mucha voz." /></RuleStage> },
+      bad: { note: "Sin velo, el humo pasa por el titular y el contraste baila.", render: () => <RuleStage className="rounded-none border-0 bg-transparent"><Vapor shape="full" className="-z-10" /><HeroTitle eyebrow="Barberlytics" title="Pocas sillas, mucha voz." /></RuleStage> },
+      good: { note: "Con veil=\"soft\" el titular queda en zona limpia.", render: () => <RuleStage className="rounded-none border-0 bg-transparent"><Vapor shape="full" veil="soft" className="-z-10" /><HeroTitle eyebrow="Barberlytics" title="Pocas sillas, mucha voz." /></RuleStage> },
     },
   ],
   checks: [
@@ -425,5 +424,5 @@ export const vaporVisual: DocVisual = {
     { id: "once", title: "Una vez por pantalla", detail: "En la cabecera o de fondo, no las dos; nunca dentro de tarjetas.", code: "<AdminShell config={{ backdrop: \"halo\" }} />" },
     { id: "fallback", title: "Sin WebGL, el gradiente", detail: "Si el navegador no tiene WebGL queda el gradiente del tema: revísalo.", code: "failed → gradiente" },
   ],
-  history: [MOLDE_ENTRY, { date: "15 dic 2026", title: "Nace Vapor", body: "Vapor de fondo y vidrio en toda la app; los fondos de módulo quedan guardados." }],
+  history: [MOLDE_ENTRY, { date: "23 dic 2026", title: "El humo se dispersa, sin recuadro", body: "`fade=\"edges\"` es el valor por defecto: el humo se deshace en jirones antes del borde y se mezcla con lo que haya detrás.", breaking: "Si lo usas de fondo a pantalla completa, añade `fade=\"none\"`. En lo demás, quita el borde, el fondo y el `overflow-hidden` del contenedor." }, { date: "15 dic 2026", title: "Nace Vapor", body: "Vapor de fondo y vidrio en toda la app; los fondos de módulo quedan guardados." }],
 };

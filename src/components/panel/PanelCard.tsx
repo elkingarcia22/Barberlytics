@@ -43,7 +43,7 @@ const PANEL_TINT: Record<PanelCardTone, string> = {
 /** La tarjeta teñida que lleva todo. `tone` cambia el tinte según el momento; `primary` por defecto. */
 export function PanelCard({ testId, tone = "primary", className, children }: { testId?: string; tone?: PanelCardTone; className?: string; children: React.ReactNode }) {
   return (
-    <section data-tone={tone} className={cn("-mx-1 flex flex-col gap-4 rounded-2xl bg-gradient-to-b to-transparent p-3 sm:mx-0 sm:p-4", PANEL_TINT[tone], className)} data-testid={testId}>
+    <section data-tone={tone} className={cn("flex flex-col gap-4 rounded-2xl bg-gradient-to-b to-transparent p-4", PANEL_TINT[tone], className)} data-testid={testId}>
       {children}
     </section>
   );

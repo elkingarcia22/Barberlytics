@@ -139,7 +139,7 @@ export function TouchRow({ row, visits, onOpenVisit }: { row: TouchLogRow; visit
       leading={<IconTile size="md" tone={row.outcome === "brought" ? "positive" : "neutral"} icon={<ThemaIcon name={KIND_ICONS[touch.kind]} />} />}
       title={what}
       description={[short(touch.at), t(KIND_KEYS[touch.kind]), extra, touch.auto ? t("book.touches.auto") : null].filter(Boolean).join(" · ")}
-      actions={<StatusBadge vocabulary={OUTCOME_VARIANT} status={row.outcome} label={outcome} />}
+      badge={<StatusBadge vocabulary={OUTCOME_VARIANT} status={row.outcome} label={outcome} />}
       onClick={visit && onOpenVisit ? () => onOpenVisit(visit.id) : undefined}
     />
   );

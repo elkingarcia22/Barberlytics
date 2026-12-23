@@ -14,6 +14,7 @@ import { askInChat, useChat } from "./chatContext";
 import { ChatCardView } from "./ChatCardView";
 import { ChatMarkdown } from "./ChatMarkdown";
 import { useVoiceSession } from "./useVoiceSession";
+import { SCREEN_MARGIN } from "~/vaho/theme/spacing";
 
 /**
  * ChatVoiceMode: hablar con Clipper a pantalla completa (ola H). Una pausa basta para que conteste; lo
@@ -81,7 +82,7 @@ export function ChatVoiceMode({ onClose, onWrite }: ChatVoiceModeProps) {
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "center", width: "100%", maxWidth: 720, alignSelf: "center", padding: 24, gap: 28 }}>
+      <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "center", width: "100%", maxWidth: 720, alignSelf: "center", paddingHorizontal: SCREEN_MARGIN, paddingVertical: 24, gap: 28 }}>
         <View className="items-center py-6">
           <ClipperOrb size={showReply ? 96 : 152} state={ORB[status] ?? "idle"} live={!blocked && status !== "paused"} />
         </View>
@@ -111,7 +112,7 @@ export function ChatVoiceMode({ onClose, onWrite }: ChatVoiceModeProps) {
       </ScrollView>
 
       {blocked ? (
-        <View className="w-full max-w-[720px] gap-2 self-center px-4 pt-3">
+        <View className="w-full max-w-[720px] gap-2 self-center px-page pt-3">
           {status === "denied" && Platform.OS !== "web" ? (
             <Button fullWidth onPress={() => void Linking.openSettings()}>
               Abrir Ajustes
@@ -122,7 +123,7 @@ export function ChatVoiceMode({ onClose, onWrite }: ChatVoiceModeProps) {
           </Button>
         </View>
       ) : (
-        <View className="flex-row items-start justify-center gap-4 px-4 pt-3">
+        <View className="flex-row items-start justify-center gap-4 px-page pt-3">
           <SideButton icon="edit" label="Escribir" onPress={() => onWrite(listening || status === "paused" ? said : "")} />
           <VahoPressable
             key={listening ? "pause" : "talk"}

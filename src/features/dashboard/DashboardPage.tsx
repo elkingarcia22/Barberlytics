@@ -285,12 +285,8 @@ export function DashboardPage() {
                   <span className="w-10 text-right tabular-nums">{row.progress}%</span>
                 </span>
               }
-              actions={
-                <>
-                  <StatusBadge status={row.status} label={t(STATUS_KEYS[row.status])} />
-                  {state.menu}
-                </>
-              }
+              badge={<StatusBadge status={row.status} label={t(STATUS_KEYS[row.status])} />}
+              actions={state.menu}
               selected={state.selected}
             />
           )}

@@ -218,7 +218,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({
       )}
     >
       {/* El vapor va detrás de todo el marco (menú, cabecera y pantalla), no solo de la columna. */}
-      {config.backdrop && <Vapor key={config.backdrop} shape={config.backdrop} maxDpr={APP_BACKDROP_DPR} fps={APP_BACKDROP_FPS} className="-z-10" />}
+      {config.backdrop && <Vapor key={config.backdrop} shape={config.backdrop} fade="none" maxDpr={APP_BACKDROP_DPR} fps={APP_BACKDROP_FPS} className="-z-10" />}
       <AppSidebar
         collapsed={collapsed}
         mobileOpen={mobileOpen}

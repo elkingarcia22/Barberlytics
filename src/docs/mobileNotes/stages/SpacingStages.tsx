@@ -1,6 +1,8 @@
+import * as React from "react";
 import { ThemaIcon } from "@/icons";
 import { cn } from "@/lib/utils";
-import { Measure, MorphDevice, StageFrame } from "./StageFrame";
+import { SegmentedControl } from "@/components/selection/SegmentedControl";
+import { Measure, MorphDevice, StageBackdrop, StageFrame } from "./StageFrame";
 import { MORPH, type StageProps } from "./sides";
 
 const HATCH = "bg-[repeating-linear-gradient(135deg,hsl(var(--primary)/0.35)_0_2px,transparent_2px_7px)]";
@@ -23,6 +25,56 @@ export function MarginStage(props: StageProps) {
         </div>
       </MorphDevice>
     </StageFrame>
+  );
+}
+
+type ListForm = "block" | "edge" | "cards";
+
+const LIST_FORMS: readonly { value: ListForm; label: string; note: string }[] = [
+  { value: "block", label: "Así", note: "Un bloque a 16 del borde. El título empieza donde empieza el texto." },
+  { value: "edge", label: "Pegada", note: "Así no: las filas tocan el borde y nada se alinea con el buscador." },
+  { value: "cards", label: "Sueltas", note: "Así no: una tarjeta por fila son diez bordes para leer cinco nombres." },
+];
+
+/** La misma lista con la forma buena y las dos que había. Se compara tocando. */
+export function ListsStage() {
+  const [form, setForm] = React.useState<ListForm>("block");
+  const isBlock = form === "block";
+  const isCards = form === "cards";
+  const current = LIST_FORMS.find((option) => option.value === form);
+  return (
+    <StageBackdrop>
+      <div className="flex h-full flex-col items-center gap-3 p-4">
+        <SegmentedControl ariaLabel="Forma de la lista" size="sm" value={form} onChange={(next) => setForm(next as ListForm)} options={LIST_FORMS.map(({ value, label }) => ({ value, label }))} />
+        <div className="grid min-h-0 w-full flex-1 grid-cols-[minmax(0,1fr)] place-items-center">
+          <MorphDevice side="app">
+            <div className="grid gap-3 py-3">
+              <div className="mx-4 flex h-9 items-center gap-2 rounded-xl bg-muted px-3 text-xs text-text-secondary">
+                <ThemaIcon name="search" className="size-3.5" />
+                Buscar cliente
+              </div>
+              <div>
+                <p className={cn("pb-1.5 text-xs font-medium text-text-secondary", MORPH)} style={{ paddingInline: isBlock ? 32 : 16 }}>
+                  Vienen hoy
+                </p>
+                <div className={cn("flex flex-col overflow-hidden", MORPH, isBlock && "border border-border bg-card")} style={{ marginInline: form === "edge" ? 0 : 16, gap: isCards ? 8 : 0, borderRadius: isBlock ? "var(--radius-2xl)" : 0 }}>
+                  {["Andrés Gómez", "Carlos Rojas", "Julián Mora", "Mateo Ruiz"].map((name, index) => (
+                    <div key={name} className={cn("flex h-11 shrink-0 items-center gap-3 px-4 text-sm text-text-primary", MORPH, isCards ? "rounded-xl border border-border bg-card" : index > 0 && "border-t border-border/60")}>
+                      <span aria-hidden className="size-6 shrink-0 rounded-full bg-primary/20" />
+                      {name}
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <span aria-hidden className={cn("absolute inset-y-0 left-0 w-4 transition-opacity duration-500", HATCH, form === "edge" ? "opacity-30" : "opacity-100")} />
+            </div>
+          </MorphDevice>
+        </div>
+        <p role="status" className="flex min-h-9 max-w-xs items-center text-center text-xs text-text-secondary">
+          {current?.note}
+        </p>
+      </div>
+    </StageBackdrop>
   );
 }
 

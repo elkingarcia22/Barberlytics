@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { ListItem, ListItemGroup } from "./ListItem";
 
@@ -47,5 +47,20 @@ describe("ListItemGroup", () => {
     const classes = rowClasses("Suelta");
     expect(classes).toContain("bg-surface");
     expect(classes).not.toContain("rounded-xl");
+  });
+});
+
+describe("ListItem con insignia", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  test("en escritorio va a la derecha; en pantalla chica baja con la descripción", () => {
+    const row = <ListItem title="Mateo Restrepo" description="Hace 3 días" badge={<span>En riesgo</span>} />;
+    const { unmount } = render(row);
+    expect(screen.getByText("Hace 3 días").parentElement).not.toContainElement(screen.getByText("En riesgo"));
+    unmount();
+
+    vi.spyOn(window, "matchMedia").mockImplementation((query: string) => ({ matches: query.includes("max-width"), media: query, addEventListener: () => {}, removeEventListener: () => {} }) as unknown as MediaQueryList);
+    render(row);
+    expect(screen.getByText("Hace 3 días").parentElement).toContainElement(screen.getByText("En riesgo"));
   });
 });

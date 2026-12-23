@@ -53,7 +53,7 @@ export function PreviewCard({ title, meta, src, onPress, onSelectedChange, selec
           </View>
         ) : null}
       </View>
-      <View className={cn("gap-0.5 px-4 pb-4", actions && "pr-14")}>
+      <View className={cn("gap-0.5 px-card pb-4", actions && "pr-14")}>
         <Text weight="medium">{title}</Text>
         {meta ? (
           <Text size="xs" tone="muted">

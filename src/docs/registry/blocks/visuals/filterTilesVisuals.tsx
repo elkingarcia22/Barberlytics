@@ -114,5 +114,5 @@ export const filterTilesVisual: DocVisual = {
     { id: "label", title: "El grupo dice qué hace", detail: "El lector de pantalla oye para qué sirven las fichas.", code: 'label="Filtrar el catálogo por categoría"' },
     { id: "nomatch", title: "Sin resultados, se quita de un toque", detail: "La lista de abajo ofrece limpiar el filtro.", code: "noMatch={{ title, onClear }}" },
   ],
-  history: [{ date: "18 dic 2026", title: "Nace FilterTiles", body: "Las categorías de Servicios y Productos, los estados de Transacciones y los roles de Equipo dejan de armar las mismas fichas cuatro veces." }],
+  history: [{ date: "22 dic 2026", title: "Llega al borde", body: "Por debajo de 1024 px la fila empieza en el margen y se desliza hasta el borde." }, { date: "18 dic 2026", title: "Nace FilterTiles", body: "Las categorías de Servicios y Productos, los estados de Transacciones y los roles de Equipo dejan de armar las mismas fichas cuatro veces." }],
 };

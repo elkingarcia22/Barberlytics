@@ -23,7 +23,7 @@ export const vaporEntry = defineEntry({
     },
     layout: "stretch",
     render: ({ shape }) => (
-      <Stage className="isolate min-h-[300px]">
+      <Stage className="isolate overflow-visible rounded-none border-0 bg-transparent min-h-[300px]">
         <Vapor shape={shape as keyof typeof VAPOR_FRAGMENTS} className="-z-10" />
         <div className="relative flex min-h-[300px] flex-col justify-center gap-2 p-section">
           <Heading level={2}>Botón</Heading>
@@ -31,7 +31,7 @@ export const vaporEntry = defineEntry({
         </div>
       </Stage>
     ),
-    code: ({ shape }) => `<section className="relative isolate overflow-hidden">
+    code: ({ shape }) => `<section className="relative isolate">
   <Vapor shape="${shape}" className="-z-10" />
   …
 </section>`,
@@ -48,17 +48,15 @@ export const vaporEntry = defineEntry({
     {
       id: "header",
       title: "Cabecera con bruma lateral",
-      description: "El humo sube por la derecha, detrás de la pieza; un degradado del fondo deja limpia la zona del título.",
+      description: "El humo sube por la derecha, detrás de la pieza, y se deshace antes del borde: no se ve la caja y el título queda en la zona limpia.",
       layout: "stretch",
-      code: `<section className="relative isolate overflow-hidden rounded-[32px] border border-border/60 bg-background">
+      code: `<section className="relative isolate">
   <Vapor shape="side" className="-z-10" />
-  <div className="absolute inset-0 -z-10 bg-gradient-to-r from-background via-background/70 to-transparent" />
   …
 </section>`,
       render: () => (
-        <Stage className="isolate min-h-[240px]">
+        <Stage className="isolate overflow-visible rounded-none border-0 bg-transparent min-h-[240px]">
           <Vapor shape="side" className="-z-10" />
-          <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-background via-background/70 to-transparent" />
           <div className="relative flex min-h-[240px] flex-col justify-end gap-2 p-section">
             <Heading level={2}>Clientes</Heading>
             <Text variant="muted">Quién viene, con quién y cada cuánto.</Text>
@@ -73,7 +71,7 @@ export const vaporEntry = defineEntry({
       layout: "stretch",
       code: `<AdminShell config={{ backdrop: "halo" }}>…</AdminShell>`,
       render: () => (
-        <Stage className="isolate min-h-[240px]">
+        <Stage className="isolate overflow-visible rounded-none border-0 bg-transparent min-h-[240px]">
           <Vapor shape="halo" className="-z-10" />
           <div className="relative flex min-h-[240px] items-start p-section">
             <Text variant="muted">El halo descansa arriba a la derecha y sigue al cursor.</Text>
@@ -90,7 +88,7 @@ export const vaporEntry = defineEntry({
       description: "Dónde vive el humo. `full` es la portada; `side`, `column`, `floor`, `corner` y `veil` son cabeceras; `fog`, `ceiling`, `margin` y `halo` son fondos de pantalla.",
     },
     { name: "veil", type: '"strong" | "soft" | "none"', default: '"none"', description: "Un velo del fondo en el centro, para un título encima del humo a pantalla completa." },
-    { name: "fade", type: '"bottom" | "none"', default: '"none"', description: "`bottom` disuelve el borde inferior sin escalón, para que el hero se funda con la página." },
+    { name: "fade", type: '"edges" | "bottom" | "none"', default: '"edges"', description: "Cómo termina el humo. `edges` lo deshace en jirones antes del borde y lo mezcla con lo que haya detrás; `bottom` es la caída suave de un hero a todo el ancho; `none` llena el contenedor, solo para el fondo de una pantalla entera." },
     { name: "maxDpr", type: "number", default: "1.25", description: "Tope de densidad de píxeles del lienzo. Un fondo detrás de toda la app va a `0.5`: casi todo está tapado y cuesta una fracción." },
     { name: "fps", type: "number", default: "30", description: "Cuadros por segundo. El humo se mueve despacio: el fondo de la app va a 24." },
     { name: "className", type: "string", description: "Normalmente `-z-10`, dentro de un contenedor `relative isolate`." },
@@ -101,9 +99,11 @@ export const vaporEntry = defineEntry({
       "En pantallas de trabajo usa las formas discretas (`halo`, `ceiling`, `margin`); `full` es solo para la portada.",
       "La app usa `hair` en todas las pantallas (lo fija `AppLayout`): un rayo de luz que sigue al cursor y, al moverlo, suelta cabello corto como en el acceso. El vapor (`halo`, `ceiling`) y los fondos de módulo (`silk`, `aurora`, `showcase`, `brushed`, `threads`, `neon`, `edge`, `moire`, `grid`) quedan guardados aquí para volver a usarlos; si se usan, que sean premium y sutiles, nunca puntos ni piezas grandes.",
       "Con vapor detrás, deja que las piezas usen sus fondos de siempre (`bg-card`, `bg-surface`, `bg-popover`, `bg-muted`): el vidrio se aplica solo. No pintes fondos sólidos a mano encima.",
-      "Deja el título en la zona limpia: con `side` añade el degradado del fondo a la izquierda.",
+      "Deja el título en la zona limpia: `side` ya deja libre la izquierda.",
+      "Pon el humo sobre la página, en un contenedor sin borde ni fondo: se dispersa hacia las esquinas y se mezcla con lo que haya detrás.",
     ],
     dont: [
+      "No le pongas marco ni lo recortes con `overflow-hidden`: el humo se leería como un recuadro.",
       "No lo metas dentro de tarjetas ni detrás de tablas: compite con los datos.",
       "No añadas `backdrop-filter` a una tarjeta: se vuelve la raíz del desenfoque y lo pegajoso de dentro se ve más oscuro.",
       "No pongas texto largo encima del humo sin velo: el contraste cambia mientras se mueve.",

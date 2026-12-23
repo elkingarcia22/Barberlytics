@@ -2,6 +2,7 @@ import * as React from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { ArrowLeft } from "@/icons/glyphs/ArrowLeft";
 import { useAppT } from "@/app/i18n";
+import { useCompactViewport } from "@/lib/viewport";
 import { useLocale } from "@/i18n";
 import { QueryBoundary } from "@/lib/query";
 import { CompositionDonut, MetricCard } from "@/components/charts";
@@ -120,14 +121,17 @@ function PortfolioHome({ data, viewing }: { data: Portfolio; viewing: boolean })
   const navigate = useNavigate();
   const { formatNumber } = useLocale();
   const [list, setList] = React.useState<PeopleList | null>(null);
+  const compact = useCompactViewport();
   const active = activeShareOf(data);
   const percent = (value: number | null) => (value === null ? "—" : `${formatNumber(value)} %`);
+
+  const figure = (value: string) => <span className="text-lg font-semibold text-text-primary">{value}</span>;
 
   return (
     <div className="flex min-w-0 flex-col gap-section" data-testid="my-portfolio">
       <PageHeader
         title={viewing ? t("barber.portfolio.titleOf", { name: data.barber.name }) : t("barber.portfolio.title")}
-        description={viewing ? t("barber.portfolio.descriptionOf") : t("barber.portfolio.description")}
+        description={compact ? undefined : viewing ? t("barber.portfolio.descriptionOf") : t("barber.portfolio.description")}
         actions={
           viewing ? (
             <Button variant="outline" onClick={() => navigate("/clientes/metricas?seccion=hoy")}>
@@ -137,6 +141,15 @@ function PortfolioHome({ data, viewing }: { data: Portfolio; viewing: boolean })
         }
       />
 
+      {compact ? (
+        // Cada cifra es una fila y tocarla abre a esas personas: cuatro tarjetas llenaban la primera pantalla.
+        <ListItemGroup data-testid="portfolio-kpis">
+          <ListItem title={t("barber.portfolio.earned")} description={t("barber.portfolio.earnedCaption", { count: formatNumber(data.clients.length) })} meta={figure(formatNumber(data.earned.length))} onClick={() => setList({ title: t("barber.portfolio.earned"), ids: data.earned })} />
+          <ListItem title={t("book.ret.pulse.active")} description={t("barber.portfolio.activeCaption")} meta={figure(percent(active))} />
+          <ListItem title={t("book.ret.barbers.left")} description={t("barber.portfolio.leftCaption")} meta={figure(formatNumber(data.left.length))} onClick={() => setList({ title: t("book.ret.barbers.left"), ids: data.left })} />
+          <ListItem title={t("book.ret.barbers.came")} description={t("barber.portfolio.cameCaption")} meta={figure(formatNumber(data.came.length))} onClick={() => setList({ title: t("book.ret.barbers.came"), ids: data.came })} />
+        </ListItemGroup>
+      ) : (
       <div className="grid grid-cols-1 gap-stack sm:grid-cols-2 lg:grid-cols-4" data-testid="portfolio-kpis">
         <Tile label={t("barber.portfolio.earned")} onOpen={() => setList({ title: t("barber.portfolio.earned"), ids: data.earned })}>
           <MetricCard label={t("barber.portfolio.earned")} value={formatNumber(data.earned.length)} caption={t("barber.portfolio.earnedCaption", { count: formatNumber(data.clients.length) })} icon="users" />
@@ -149,6 +162,7 @@ function PortfolioHome({ data, viewing }: { data: Portfolio; viewing: boolean })
           <MetricCard label={t("book.ret.barbers.came")} value={formatNumber(data.came.length)} caption={t("barber.portfolio.cameCaption")} icon="userAdd" />
         </Tile>
       </div>
+      )}
 
       <PortfolioLoop data={data} onOpen={setList} />
       <Scorecard data={data} onOpen={setList} />

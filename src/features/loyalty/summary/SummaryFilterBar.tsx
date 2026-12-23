@@ -1,5 +1,7 @@
 import * as React from "react";
 import { useAppT } from "@/app/i18n";
+import { useCompactViewport } from "@/lib/viewport";
+import { FilterField, FilterSheetRow } from "@/features/customers2/FilterSheetRow";
 import { useLocale } from "@/i18n";
 import { DateRangePicker } from "@/components/date";
 import { MultiSelect } from "@/components/forms";
@@ -7,7 +9,7 @@ import { SingleSelect } from "@/components/forms/SingleSelect";
 import { SENTIMENTS, type Sentiment } from "@/features/customers2/satisfaction/satisfactionModel";
 import { SENTIMENT_KEYS } from "@/features/customers2/satisfaction/satisfactionLabels";
 import { NO_SUMMARY_FILTERS, dayDate, dayKeyOf, hasSummaryFilters, type SummaryFilters } from "./summaryFilters";
-import { FilterBar } from "@/components/filters";
+import { FilterBar, FilterPanelSelect } from "@/components/filters";
 
 const ALL = "__all";
 
@@ -40,6 +42,45 @@ export function SummaryFilterBar({ filters, onChange, barbers, services, scoped 
     setDraft(null);
     onChange(NO_SUMMARY_FILTERS);
   };
+  const compact = useCompactViewport();
+  const scopedLine =
+    hasSummaryFilters(filters) && scoped ? (
+      <span data-testid="loyalty-scoped">
+        {scoped.answers === 0 && scoped.visits === 0 ? t("loyalty.filters.scopedNone") : t("loyalty.filters.scoped", { answers: formatNumber(scoped.answers), visits: formatNumber(scoped.visits) })}
+        {filters.sentiment !== null && ` ${t("loyalty.filters.sentimentNote")}`}
+      </span>
+    ) : undefined;
+  const serviceField = (
+    <MultiSelect
+      className="min-h-10 w-full py-1.5 lg:w-48"
+      ariaLabel={t("book.v2.visits.services")}
+      placeholder={t("book.v2.visits.allServices")}
+      options={services.map((name) => ({ value: name, label: name }))}
+      value={[...filters.services]}
+      onValueChange={(next) => update({ services: next })}
+      data-testid="loyalty-filter-services"
+    />
+  );
+  if (compact) {
+    return (
+      <FilterSheetRow
+        summary={scopedLine ?? t("loyalty.filters.range")}
+        count={(filters.from || filters.to ? 1 : 0) + (filters.barberId ? 1 : 0) + filters.services.length + (filters.sentiment ? 1 : 0)}
+        onClear={clear}
+        ariaLabel={t("loyalty.filters.label")}
+        testId="loyalty-filters"
+      >
+        <FilterField label={t("book.ret.scope.dates")}>
+          <DateRangePicker className="w-full" placeholder={t("loyalty.filters.range")} value={shownRange} onChange={pickRange} />
+        </FilterField>
+        {barbers.length > 1 && (
+          <FilterPanelSelect id="loyalty-filter-barber" label={t("book.v2.explorer.barber")} value={filters.barberId} anyLabel={t("book.v2.explorer.allBarbers")} options={barbers.map((barber) => ({ value: barber.id, label: barber.name }))} onChange={(barberId) => update({ barberId })} searchPlaceholder={t("book.v2.explorer.searchBarber")} />
+        )}
+        {services.length > 1 && <FilterField label={t("book.v2.visits.service")}>{serviceField}</FilterField>}
+        <FilterPanelSelect id="loyalty-filter-sentiment" label={t("loyalty.filters.sentiment")} value={filters.sentiment} anyLabel={t("book.sat.filter.anySentiment")} options={SENTIMENTS.map((id) => ({ value: id, label: t(SENTIMENT_KEYS[id]) }))} onChange={(sentiment) => update({ sentiment: sentiment as Sentiment | null })} />
+      </FilterSheetRow>
+    );
+  }
   return (
     <FilterBar
       aria-label={t("loyalty.filters.label")}
@@ -59,17 +100,7 @@ export function SummaryFilterBar({ filters, onChange, barbers, services, scoped 
               data-testid="loyalty-filter-barber"
             />
           )}
-          {services.length > 1 && (
-            <MultiSelect
-              className="min-h-10 w-full py-1.5 sm:w-48"
-              ariaLabel={t("book.v2.visits.services")}
-              placeholder={t("book.v2.visits.allServices")}
-              options={services.map((name) => ({ value: name, label: name }))}
-              value={[...filters.services]}
-              onValueChange={(next) => update({ services: next })}
-              data-testid="loyalty-filter-services"
-            />
-          )}
+          {services.length > 1 && serviceField}
           <SingleSelect
             className="h-10 w-full sm:w-52"
             options={[{ value: ALL, label: t("book.sat.filter.anySentiment") }, ...SENTIMENTS.map((id) => ({ value: id, label: t(SENTIMENT_KEYS[id]) }))]}
@@ -81,12 +112,7 @@ export function SummaryFilterBar({ filters, onChange, barbers, services, scoped 
         </>
       }
       summary={
-        hasSummaryFilters(filters) && scoped ? (
-          <span data-testid="loyalty-scoped">
-            {scoped.answers === 0 && scoped.visits === 0 ? t("loyalty.filters.scopedNone") : t("loyalty.filters.scoped", { answers: formatNumber(scoped.answers), visits: formatNumber(scoped.visits) })}
-            {filters.sentiment !== null && ` ${t("loyalty.filters.sentimentNote")}`}
-          </span>
-        ) : undefined
+        scopedLine
       }
       onClearFilters={clear}
       clearLabel={t("calendar.filters.clear")}

@@ -64,12 +64,8 @@ function useFilterLabels(report: RetentionReport, section: MetricsSectionId) {
  */
 export function MetricsFiltersControls({ report, filters, section, onFilter }: MetricsFiltersProps) {
   const t = useAppT();
-  const { names, sourceName } = useFilterLabels(report, section);
+  const { names } = useFilterLabels(report, section);
   const folded = foldedCountOf(filters);
-  const pick = (key: MetricsFilterKey) => (value: string) => onFilter({ [key]: value === ANY ? null : value });
-  const { barbers, sources, services } = report.options;
-  // Un barbero elegido que ya no sale en la lista (otra sede) se sigue viendo, para poder quitarlo.
-  const barberOptions = filters.barber && !barbers.some((barber) => barber.id === filters.barber) ? [...barbers, { id: filters.barber, name: formerBarberName(report, filters.barber, t("book.ret.cohorts.formerBarber")) }] : barbers;
   return (
     <>
       <div className="w-full sm:w-48 xl:shrink-0">
@@ -77,8 +73,8 @@ export function MetricsFiltersControls({ report, filters, section, onFilter }: M
           data-testid="metrics-barber"
           aria-label={names.barber}
           value={filters.barber ?? ANY}
-          onValueChange={pick("barber")}
-          options={[{ value: ANY, label: t("book.ret.cohorts.anyBarber") }, ...barberOptions.map((barber) => ({ value: barber.id, label: barber.name }))]}
+          onValueChange={(value) => onFilter({ barber: value === ANY ? null : value })}
+          options={[{ value: ANY, label: t("book.ret.cohorts.anyBarber") }, ...barberOptionsOf(report, filters, t("book.ret.cohorts.formerBarber"))]}
           searchPlaceholder={t("calendar.filters.search")}
           className="min-h-9 px-3 py-1.5"
         />
@@ -93,14 +89,46 @@ export function MetricsFiltersControls({ report, filters, section, onFilter }: M
         triggerClassName="xl:shrink-0"
         align="start"
       >
+        <FoldedFields report={report} filters={filters} section={section} onFilter={onFilter} />
+      </FilterPanel>
+    </>
+  );
+}
+
+/** Todos los filtros de Métricas para la hoja de pantalla chica: el barbero, que en escritorio va a la vista, y el resto. */
+export function MetricsFilterFields(props: MetricsFiltersProps) {
+  const t = useAppT();
+  const { report, filters, section, onFilter } = props;
+  const { names } = useFilterLabels(report, section);
+  return (
+    <>
+      <PanelSelect id="metrics-barber" label={names.barber} value={filters.barber} anyLabel={t("book.ret.cohorts.anyBarber")} onChange={(value) => onFilter({ barber: value === ANY ? null : value })} options={barberOptionsOf(report, filters, t("book.ret.cohorts.formerBarber"))} />
+      <FoldedFields {...props} />
+    </>
+  );
+}
+
+function FoldedFields({ report, filters, section, onFilter }: MetricsFiltersProps) {
+  const t = useAppT();
+  const { names, sourceName } = useFilterLabels(report, section);
+  const pick = (key: MetricsFilterKey) => (value: string) => onFilter({ [key]: value === ANY ? null : value });
+  const { sources, services } = report.options;
+  return (
+    <>
         <PanelSelect id="metrics-source" label={names.source} value={filters.source} anyLabel={t("customers.origin.any")} onChange={pick("source")} options={sources.map((id) => ({ value: id, label: sourceName(id) }))} />
         <PanelSelect id="metrics-stage" label={names.stage} value={filters.stage} anyLabel={t("book.met.filters.anyStage")} onChange={pick("stage")} options={STAGES.map((id) => ({ value: id, label: t(STAGE_KEYS[id]) }))} />
         <PanelSelect id="metrics-service" label={names.service} value={filters.service} anyLabel={t("book.met.filters.anyService")} onChange={pick("service")} options={services.map((name) => ({ value: name, label: name }))} />
         <PanelSelect id="metrics-value" label={names.value} value={filters.value} anyLabel={t("book.met.filters.anyValue")} onChange={pick("value")} options={VALUE_TIERS.map((id) => ({ value: id, label: t(VALUE_KEYS[id]) }))} />
         {section === "nuevos" && <p className="text-xs text-text-muted">{t("book.met.filters.firstHint")}</p>}
-      </FilterPanel>
     </>
   );
+}
+
+/** Un barbero elegido que ya no sale en la lista (otra sede) se sigue viendo, para poder quitarlo. */
+function barberOptionsOf(report: RetentionReport, filters: MetricsFilters, former: string): { value: string; label: string }[] {
+  const { barbers } = report.options;
+  const all = filters.barber && !barbers.some((barber) => barber.id === filters.barber) ? [...barbers, { id: filters.barber, name: formerBarberName(report, filters.barber, former) }] : barbers;
+  return all.map((barber) => ({ value: barber.id, label: barber.name }));
 }
 
 function formerBarberName(report: RetentionReport, id: string, former: string): string {

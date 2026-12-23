@@ -1,6 +1,7 @@
 import type * as React from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { useAppT } from "@/app/i18n";
+import { useCompactViewport } from "@/lib/viewport";
 import { ModuleShell } from "@/components/blocks";
 import { useAccess } from "@/features/access";
 import { FollowUpRulesActions, FollowUpRulesHost } from "./FollowUpRules";
@@ -48,12 +49,14 @@ export function Customers2Shell({ tab, description, ownsRulesAction = false, for
     if (next === "metrics" && kept.size > 0) kept.set(METRICS_SECTION_PARAM, "seguimiento");
     return kept.size > 0 ? `${TAB_PATH[next]}?${kept.toString()}` : TAB_PATH[next];
   };
+  const compact = useCompactViewport();
   const current = tabs.find((item) => item.id === tab)?.label ?? t("nav.clients2.list");
   return (
     <ModuleShell
       breadcrumbs={[{ label: t("book.title"), onClick: () => navigate(TAB_PATH.followUps) }, current]}
       title={t("book.title")}
-      description={description}
+      // En pantalla chica el título y la pestaña ya lo dicen: la descripción empujaría la lista.
+      description={compact ? undefined : description}
       actions={ownsRulesAction ? undefined : <FollowUpRulesActions />}
       tabs={tabs}
       tab={tab}

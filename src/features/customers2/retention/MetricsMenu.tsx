@@ -6,6 +6,8 @@ import { Scissors } from "@/icons/glyphs/Scissors";
 import { Sparkles } from "@/icons/glyphs/Sparkles";
 import { Users } from "@/icons/glyphs/Users";
 import { useAppT } from "@/app/i18n";
+import { useCompactViewport } from "@/lib/viewport";
+import { SingleSelect } from "@/components/forms/SingleSelect";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { OptionTile } from "@/components/selection";
 import type { MetricsSectionId } from "./metricsSections";
@@ -34,10 +36,24 @@ const ORDER: readonly MetricsSectionId[] = ["clientela", "hoy", "nuevos", "camin
 
 /**
  * El menú de Métricas: una fila de tarjetas arriba, como el reparto por rol de Equipo; con poco ancho se desplaza de
- * lado. La vista elegida va debajo, a todo el ancho.
+ * lado. La vista elegida va debajo, a todo el ancho. En pantalla chica es un selector: cinco fichas ocuparían la
+ * primera pantalla, y va en la misma fila que «Filtros».
  */
 export function MetricsMenu({ section, onSelect }: { section: MetricsSectionId; onSelect: (id: MetricsSectionId) => void }) {
   const t = useAppT();
+  const compact = useCompactViewport();
+  if (compact) {
+    return (
+      <SingleSelect
+        className="min-h-11 px-3"
+        aria-label={t("nav.clients2.metrics")}
+        value={section}
+        onValueChange={(value) => onSelect(value as MetricsSectionId)}
+        options={ORDER.map((id) => ({ value: id, label: t(SECTION_KEYS[id]) }))}
+        data-testid="metrics-menu"
+      />
+    );
+  }
   return (
     <nav aria-label={t("nav.clients2.metrics")} className="min-w-0" data-testid="metrics-menu">
       <div role="radiogroup" aria-label={t("nav.clients2.metrics")} className="-mx-1 flex gap-stack overflow-x-auto px-1 pb-1 [scrollbar-width:thin]">

@@ -3,9 +3,10 @@ import * as React from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { ArrowRight } from "@/icons/glyphs/ArrowRight";
 import { useAppT } from "@/app/i18n";
+import { useCompactViewport } from "@/lib/viewport";
 import { useLocale } from "@/i18n";
 import { BarList, ChartCard, CompositionDonut, SparklineChart, useChartClick, useChartPalette, type EChartsOption } from "@/components/charts";
-import { DashboardGrid, DashboardSection, MetricRow } from "@/components/blocks";
+import { DashboardGrid, DashboardParts, DashboardSection, MetricRow } from "@/components/blocks";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LoadingRegion, SkeletonChart, SkeletonFilterRow } from "@/components/feedback";
@@ -171,57 +172,84 @@ function Dashboard({ report, opinion, filters, onFilters, linkTo, touches, momen
   const { months, current, previous, shown, clients } = opinion;
   const wide = summaryOf(shown, 0);
   const ranged = hasRange(filters);
+  const compact = useCompactViewport();
+  // En pantalla chica, un tema a la vez; ir a Satisfacción o a Campañas ya está en las pestañas de arriba.
   return (
     <>
       <Pulse current={current} previous={previous} months={months} touches={touches} onDetail={onDetail} />
-      <DashboardSection
-        title={t("loyalty.dash.opinion")}
-        description={ranged ? t("loyalty.dash.opinionHintRange") : t("loyalty.dash.opinionHint", { months: OPINION_MONTHS })}
-        actions={
-          <>
-            {report.sample && <Badge variant="outline">{t("book.sat.sample.title")}</Badge>}
-            <Button variant="outline" size="sm" onClick={() => navigate(linkTo())}>
-              {t("loyalty.summary.toSatisfaction")} <ArrowRight />
-            </Button>
-          </>
-        }
-        testId="loyalty-dash-opinion"
-      >
-        <DashboardGrid>
-          <OpinionTrendChart className="lg:col-span-8" months={months} onMonth={(month) => onDetail({ kind: "opinionMonth", month })} />
-          <NpsDonut className="lg:col-span-4" summary={wide} onGroup={(tab) => onDetail({ kind: "nps", tab })} />
-          <ClientHealthCard className="lg:col-span-7" rows={clients} onSee={() => onDetail({ kind: "clients" })} onTrend={(tab) => onDetail({ kind: "clients", tab })} onClients={(ids) => onDetail({ kind: "clients", ids })} />
-          <SentimentCard className="lg:col-span-5" items={shown} active={filters.sentiment} onPick={(sentiment) => onFilters({ ...filters, sentiment })} onSee={() => onDetail({ kind: "sentiment" })} />
-          <ThemesRadar className="lg:col-span-7" items={shown} onPick={(theme) => onDetail({ kind: "theme", theme })} />
-          <StarsByMonth className="lg:col-span-5" months={months} lowRating={lowRating} onMonth={(month) => onDetail({ kind: "opinionMonth", month })} onSee={() => onDetail({ kind: "stars" })} />
-        </DashboardGrid>
-      </DashboardSection>
-      <DashboardSection title={t("loyalty.dash.brought")} description={ranged ? t("loyalty.dash.broughtHintRange") : t("loyalty.all.hint")} testId="loyalty-dash-brought">
-        <DashboardGrid>
-          <BroughtChart className="lg:col-span-8" touches={touches} ranged={ranged} onMonth={(month) => onDetail({ kind: "brought", month })} onSee={() => onDetail({ kind: "brought", month: null })} />
-          <KindDonut className="lg:col-span-4" touches={touches} onKind={(tab) => onDetail({ kind: "brought", month: null, tab })} />
-          <MomentsLift className="lg:col-span-7" items={moments} onMoment={(tab) => onDetail({ kind: "moment", tab })} />
-          <RecoveryGauge className="lg:col-span-5" items={report.items} onStatus={(tab) => onDetail({ kind: "recovery", tab })} />
-          <StagesList className="lg:col-span-6" touches={touches} onStage={(tab) => onDetail({ kind: "stages", tab })} />
-          <PromoCards className="lg:col-span-6" touches={touches} onAnswer={(tab) => onDetail({ kind: "promo", tab })} />
-        </DashboardGrid>
-      </DashboardSection>
-      <DashboardSection
-        title={t("loyalty.dash.campaigns")}
-        description={t("loyalty.dash.campaignsHint")}
-        actions={
-          <Button variant="outline" size="sm" onClick={() => navigate(LOYALTY_PATH.campaigns)}>
-            {t("loyalty.dash.toCampaigns")} <ArrowRight />
-          </Button>
-        }
-        testId="loyalty-dash-campaigns"
-      >
-        <DashboardGrid>
-          <CampaignRanking className="lg:col-span-7" items={campaigns} onCampaign={(tab) => onDetail({ kind: "campaign", tab })} />
-          <CampaignStageChart className="lg:col-span-5" insights={campaignInsights} onStage={(tab) => onDetail({ kind: "campaignStage", tab })} />
-          <CampaignCompare className="lg:col-span-12" insights={campaignInsights} />
-        </DashboardGrid>
-      </DashboardSection>
+      <DashboardParts
+        testId="loyalty-parts"
+        parts={[
+          {
+            id: "opinion",
+            label: t("loyalty.part.opinion"),
+            content: (
+              <DashboardSection
+                title={t("loyalty.dash.opinion")}
+                description={ranged ? t("loyalty.dash.opinionHintRange") : t("loyalty.dash.opinionHint", { months: OPINION_MONTHS })}
+                actions={
+                  <>
+                    {report.sample && <Badge variant="outline">{t("book.sat.sample.title")}</Badge>}
+                    {!compact && (
+                      <Button variant="outline" size="sm" onClick={() => navigate(linkTo())}>
+                        {t("loyalty.summary.toSatisfaction")} <ArrowRight />
+                      </Button>
+                    )}
+                  </>
+                }
+                testId="loyalty-dash-opinion"
+              >
+                <DashboardGrid>
+                  <OpinionTrendChart className="lg:col-span-8" months={months} onMonth={(month) => onDetail({ kind: "opinionMonth", month })} />
+                  <NpsDonut className="lg:col-span-4" summary={wide} onGroup={(tab) => onDetail({ kind: "nps", tab })} />
+                  <ClientHealthCard className="lg:col-span-7" rows={clients} onSee={() => onDetail({ kind: "clients" })} onTrend={(tab) => onDetail({ kind: "clients", tab })} onClients={(ids) => onDetail({ kind: "clients", ids })} />
+                  <SentimentCard className="lg:col-span-5" items={shown} active={filters.sentiment} onPick={(sentiment) => onFilters({ ...filters, sentiment })} onSee={() => onDetail({ kind: "sentiment" })} />
+                  <ThemesRadar className="lg:col-span-7" items={shown} onPick={(theme) => onDetail({ kind: "theme", theme })} />
+                  <StarsByMonth className="lg:col-span-5" months={months} lowRating={lowRating} onMonth={(month) => onDetail({ kind: "opinionMonth", month })} onSee={() => onDetail({ kind: "stars" })} />
+                </DashboardGrid>
+              </DashboardSection>
+            ),
+          },
+          {
+            id: "brought",
+            label: t("loyalty.part.brought"),
+            content: (
+              <DashboardSection title={t("loyalty.dash.brought")} description={ranged ? t("loyalty.dash.broughtHintRange") : t("loyalty.all.hint")} testId="loyalty-dash-brought">
+                <DashboardGrid>
+                  <BroughtChart className="lg:col-span-8" touches={touches} ranged={ranged} onMonth={(month) => onDetail({ kind: "brought", month })} onSee={() => onDetail({ kind: "brought", month: null })} />
+                  <KindDonut className="lg:col-span-4" touches={touches} onKind={(tab) => onDetail({ kind: "brought", month: null, tab })} />
+                  <MomentsLift className="lg:col-span-7" items={moments} onMoment={(tab) => onDetail({ kind: "moment", tab })} />
+                  <RecoveryGauge className="lg:col-span-5" items={report.items} onStatus={(tab) => onDetail({ kind: "recovery", tab })} />
+                  <StagesList className="lg:col-span-6" touches={touches} onStage={(tab) => onDetail({ kind: "stages", tab })} />
+                  <PromoCards className="lg:col-span-6" touches={touches} onAnswer={(tab) => onDetail({ kind: "promo", tab })} />
+                </DashboardGrid>
+              </DashboardSection>
+            ),
+          },
+          {
+            id: "campaigns",
+            label: t("loyalty.part.campaigns"),
+            content: (
+              <DashboardSection
+                title={t("loyalty.dash.campaigns")}
+                description={t("loyalty.dash.campaignsHint")}
+                actions={compact ? undefined : (
+                  <Button variant="outline" size="sm" onClick={() => navigate(LOYALTY_PATH.campaigns)}>
+                    {t("loyalty.dash.toCampaigns")} <ArrowRight />
+                  </Button>
+                )}
+                testId="loyalty-dash-campaigns"
+              >
+                <DashboardGrid>
+                  <CampaignRanking className="lg:col-span-7" items={campaigns} onCampaign={(tab) => onDetail({ kind: "campaign", tab })} />
+                  <CampaignStageChart className="lg:col-span-5" insights={campaignInsights} onStage={(tab) => onDetail({ kind: "campaignStage", tab })} />
+                  <CampaignCompare className="lg:col-span-12" insights={campaignInsights} />
+                </DashboardGrid>
+              </DashboardSection>
+            ),
+          },
+        ]}
+      />
     </>
   );
 }

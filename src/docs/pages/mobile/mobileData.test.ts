@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { nativeDemoId } from "../../mobile/nativePreview";
+import { knownSize, nativeDemoId } from "../../mobile/nativePreview";
 import { findEntry } from "../../registry";
 import { MISTAKES, OFFLINE_ACTIONS, blockedReason, connectionText } from "./usabilityData";
 import { LAYERS, MOMENTS } from "./usageData";
@@ -47,8 +47,12 @@ describe("lo que se cuenta es lo que hace la app", () => {
 });
 
 describe("las piezas de muestra existen", () => {
-  it.each([...MOMENTS, ...MISTAKES])("$title", ({ piece }) => {
+  it.each(MISTAKES)("$title", ({ piece }) => {
     expect(nativeDemoId(piece)).toBe(piece);
+  });
+  it.each(MOMENTS)("$title: la app tiene la pantalla", ({ piece, sample, entry }) => {
+    expect(knownSize(piece, sample)).toBeDefined();
+    if (entry) expect(findEntry(entry)).toBeDefined();
   });
   it.each(LAYERS)("$name", ({ piece }) => {
     expect(findEntry(piece)).toBeDefined();

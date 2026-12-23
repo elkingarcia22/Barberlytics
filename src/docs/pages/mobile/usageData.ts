@@ -1,3 +1,4 @@
+import type { MobileTabId } from "@/features/access/mobileTabs";
 import type { IconName } from "@/icons";
 
 /** Cómo se usa la app en la barbería: los momentos, las partes de una pantalla y qué abre cada cosa. */
@@ -15,13 +16,27 @@ export interface PieceStop {
   does: readonly string[];
 }
 
-export const MOMENTS: readonly PieceStop[] = [
-  { id: "sigue", icon: "clock", title: "Ver quién sigue", scene: "De pie, entre un cliente y otro. Mira el teléfono tres segundos.", piece: "home-widget", name: "El widget de la agenda", does: ["Dice quién sigue y a qué hora sin abrir la app.", "Una cosa grande; lo demás, pequeño.", "Al tocarlo, abre esa cita."] },
-  { id: "encontrar", icon: "search", title: "Encontrar a alguien", scene: "Suena el teléfono: «Hola, soy Carlos». Hay que dar con él mientras habla.", piece: "search-field", name: "El buscador", does: ["Busca desde la primera letra, sin botón.", "El nombre o el celular, en el mismo campo.", "Con una ✕ se empieza de nuevo."] },
-  { id: "resolver", icon: "calendar", title: "Resolver una cita", scene: "El cliente está delante y tiene una mano ocupada.", piece: "swipe-row", name: "La fila de la cita", does: ["Se desliza con el pulgar, sin entrar a la cita.", "Lo mismo está en el «⋯», para quien no desliza.", "Lo que cancela se puede deshacer."] },
-  { id: "hora", icon: "calendar", title: "Dar una hora", scene: "El cliente pregunta «¿qué tienes en la tarde?» y mira la pantalla.", piece: "time-slot-picker", name: "Las horas libres", does: ["Las horas se tocan; no se escriben.", "Solo salen las que se pueden dar.", "La elegida se ve de lejos, con el teléfono girado."] },
-  { id: "escribir", icon: "phone", title: "Apuntar un celular", scene: "Se lo dictan rápido y no hay tiempo de corregir.", piece: "phone-input", name: "El campo de celular", does: ["Abre el teclado de números.", "Separa las cifras mientras escribes: se revisa de un vistazo.", "El país ya viene puesto."] },
-  { id: "cantidad", icon: "cashRegister", title: "Poner una cantidad", scene: "Con prisa, en la caja y con alguien esperando.", piece: "number-field", name: "El campo de número", does: ["Con «+» y «−» no hace falta el teclado.", "No deja pasar del límite.", "La unidad va escrita al lado."] },
+/** Un momento del día, con la pantalla entera del teléfono en la que se resuelve. */
+export interface MomentStop extends PieceStop {
+  /** El título que se lee arriba en el teléfono. */
+  screen: string;
+  /** La pestaña en la que está; sin ella, es una tarea que se abrió encima. */
+  tab?: MobileTabId;
+  /** La muestra de la pieza que se enseña («sección.nombre»); sin ella, su demo. */
+  sample?: string;
+  /** La pantalla ya trae título y «Cancelar». */
+  hasOwnHeader?: boolean;
+  /** La ficha que se enlaza, si la pantalla no tiene una propia. */
+  entry?: string;
+}
+
+export const MOMENTS: readonly MomentStop[] = [
+  { id: "sigue", icon: "clock", title: "Ver quién sigue", scene: "De pie, entre un cliente y otro. Mira el teléfono tres segundos.", piece: "resource-day-grid", name: "La agenda del día", screen: "Agenda", tab: "agenda", does: ["La línea roja marca la hora de ahora.", "Quien está en la silla se lee: no depende del color.", "Arriba se cambia de barbero con un toque."] },
+  { id: "encontrar", icon: "search", title: "Encontrar a alguien", scene: "Suena el teléfono: «Hola, soy Carlos». Hay que dar con él mientras habla.", piece: "data-list-block", name: "La lista de clientes", screen: "Clientes", tab: "clientes", does: ["Busca desde la primera letra, sin botón.", "El nombre o el celular, en el mismo campo.", "Los grupos de más uso están a un toque."] },
+  { id: "resolver", icon: "calendar", title: "Resolver una cita", scene: "El cliente está delante y tiene una mano ocupada.", piece: "swipe-row", name: "La fila de la cita", screen: "Citas", tab: "agenda", does: ["Se desliza con el pulgar, sin entrar a la cita.", "A la derecha confirma; a la izquierda cobra o cancela.", "Lo que cancela se puede deshacer."] },
+  { id: "hora", icon: "calendar", title: "Dar una hora", scene: "El cliente pregunta «¿qué tienes en la tarde?» y mira la pantalla.", piece: "time-slot-picker", sample: "tipos.desk", name: "Las horas libres", screen: "Nueva cita", does: ["Las horas se tocan; no se escriben.", "Las ocupadas salen tachadas y no responden.", "La elegida se ve de lejos, con el teléfono girado."] },
+  { id: "escribir", icon: "phone", title: "Apuntar un celular", scene: "Se lo dictan rápido y no hay tiempo de corregir.", piece: "form-drawer", sample: "ejemplos.rhf", hasOwnHeader: true, entry: "phone-input", name: "El campo de celular", screen: "Crear cliente", does: ["Abre el teclado de números.", "Separa las cifras mientras escribes: se revisa de un vistazo.", "El país ya viene puesto."] },
+  { id: "cantidad", icon: "cashRegister", title: "Poner una cantidad", scene: "Con prisa, en la caja y con alguien esperando.", piece: "number-field", name: "El campo de número", screen: "Editar servicio", does: ["Con «+» y «−» no hace falta el teclado.", "No deja pasar del límite.", "La unidad va escrita al lado."] },
 ];
 
 /** Una parte de la pantalla: qué va ahí y con qué se hace. */

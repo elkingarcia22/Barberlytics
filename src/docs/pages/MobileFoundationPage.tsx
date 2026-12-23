@@ -13,6 +13,7 @@ import { LightLab } from "./mobile/LightLab";
 import { OfflineLab } from "./mobile/OfflineLab";
 import { PageMap } from "./mobile/PageMap";
 import { PieceMap } from "./mobile/PieceMap";
+import { MomentTour } from "./mobile/MomentTour";
 import { PieceTour } from "./mobile/PieceTour";
 import { ReaderLab } from "./mobile/ReaderLab";
 import { RoleTabs } from "./mobile/RoleTabs";
@@ -21,7 +22,6 @@ import { SettingsLab } from "./mobile/SettingsLab";
 import { ThumbZone } from "./mobile/ThumbZone";
 import { TouchLab } from "./mobile/TouchLab";
 import { MISTAKES } from "./mobile/usabilityData";
-import { MOMENTS } from "./mobile/usageData";
 import { WaitLab } from "./mobile/WaitLab";
 import { WidthLab } from "./mobile/WidthLab";
 
@@ -157,7 +157,7 @@ const GROUPS: DosGroup[] = [
     id: "uso",
     label: "Cómo se usa",
     sections: [
-      { id: "momentos", aliases: ["principios"], title: "Un día con la app", lead: "En la barbería el teléfono se mira de pie, con prisa y con una mano. Elige un momento y prueba la pieza.", content: <PieceTour label="Momentos del día" stops={MOMENTS} /> },
+      { id: "momentos", aliases: ["principios"], title: "Un día con la app", lead: "En la barbería el teléfono se mira de pie, con prisa y con una mano. Elige un momento y usa la pantalla.", content: <MomentTour /> },
       { id: "partes", title: "Las partes de una pantalla", lead: "Cada cosa tiene su sitio, y siempre es el mismo. Así se usa sin pensar.", content: <ScreenAnatomy /> },
       { id: "que-se-abre", aliases: ["transforma", "clases"], title: "Qué se abre y cuándo", lead: "Empieza por lo que necesita la persona. Cuanto menos tape, antes vuelve a lo suyo.", content: <LayerPicker /> },
     ],

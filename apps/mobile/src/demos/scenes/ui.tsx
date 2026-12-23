@@ -1279,7 +1279,7 @@ export const UI_SCENES = defineScenes({
       },
       metrics: {
         note: "MetricRow con loading conserva los títulos y solo espera los números.",
-        render: () => <MetricRow label="Hoy" loading items={[{ label: "Citas", icon: "calendar" }, { label: "Por cobrar", icon: "wallet" }]} />,
+        render: () => <MetricRow label="Hoy" loading items={[{ label: "Citas", icon: "calendar" }, { label: "Caja", icon: "wallet" }]} />,
       },
       charts: {
         note: "Las gráficas lo ponen solas con loading; loadingShape cambia la silueta.",

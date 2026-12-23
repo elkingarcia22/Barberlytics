@@ -1,5 +1,5 @@
 {
-  "sourceHash": "cf56e5271116d4d6",
+  "sourceHash": "95fe9a60146a02a7",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -12179,6 +12179,7 @@
         ],
         "dont": [
           "No lo uses para fechas: existen los pickers de rango.",
+          "No lo uses en el teléfono: dos manijas juntas no se aciertan con el pulgar. Ofrece tramos ya hechos.",
           "No lo uses cuando el usuario necesita escribir un valor exacto; ofrece inputs numéricos junto al slider."
         ]
       },
@@ -22008,6 +22009,7 @@
       "guidelines": {
         "do": [
           "Úsalo con 2 a 5 opciones de label corto.",
+          "En el teléfono, usa una palabra por segmento, sobre todo con cuatro opciones o con cifras.",
           "Pasa `ariaLabel` siempre que no haya `label` visible.",
           "Usa underline cuando el control actúa como filtro de una tabla o lista.",
           "En los menús del marco (Personalización, selector de tema) envuélvelo en `SegmentedGroup` de `@/components/ui/segmented-group`: pone la etiqueta en versalitas de 11px encima. En una pantalla, el título de la sección va en la escala normal, sin mayúsculas."
@@ -22457,6 +22459,7 @@
         "do": [
           "Da a cada plantilla el tono que le corresponda: la estantería se lee por color antes que por nombre.",
           "Escribe meta con la medida real de la plantilla («3 elementos · Trimestre»): el sistema no sabe contar lo que no es suyo.",
+          "Dale un nombre corto: en el teléfono, `compact` y `row` tienen una sola línea.",
           "Usa compact en una página, card en una galería que se abre y row para recorrer muchas de un vistazo.",
           "Reserva dashed para la ficha que abre el catálogo completo."
         ],
@@ -26546,7 +26549,7 @@
         ],
         "instead": [
           {
-            "need": "El número exacto importa",
+            "need": "El número exacto importa, o se usa en el teléfono",
             "use": "number-field"
           },
           {
@@ -27437,6 +27440,7 @@
         "do": [
           "Usa `single` para vistas o alineaciones (exclusivas) y `multiple` para atributos combinables.",
           "Pon `aria-label` en el grupo y en cada ítem que solo lleve icono.",
+          "En el teléfono, deja a la vista todas las opciones: los días de la semana, con una a tres letras, caben en una fila.",
           "Fija `variant` y `size` en el grupo, no ítem por ítem.",
           "Si va junto a `SegmentedControl` (un formulario de reglas, una configuración), usa `variant=\"segmented\"` para que la elección múltiple se lea de la misma familia."
         ],
@@ -29773,6 +29777,17 @@
         },
         {
           "kind": "change",
+          "title": "Cabe en un teléfono de 320",
+          "body": "En la app las casillas se encogen un poco para que entren las seis.",
+          "pieces": [
+            {
+              "id": "input-otp",
+              "name": "InputOtp"
+            }
+          ]
+        },
+        {
+          "kind": "change",
           "title": "Pegar un número con prefijo",
           "body": "«+57 300 123 4567» entra completo y, si trae otro prefijo, cambia el país. Antes el prefijo ocupaba el lugar de los últimos dígitos.",
           "pieces": [
@@ -29790,6 +29805,17 @@
             {
               "id": "filter-panel",
               "name": "FilterPanel"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Los textos con cifra no se cortan",
+          "body": "En la app, con cifras o con cuatro opciones, cada segmento toma el ancho que pide su texto.",
+          "pieces": [
+            {
+              "id": "segmented-control",
+              "name": "SegmentedControl"
             }
           ]
         },

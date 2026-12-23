@@ -172,7 +172,7 @@ export const SPECS_LOTE20: PieceSpecs = {
       },
       estados: {
         web: "Ninguno propio: crece con el zoom del navegador.",
-        app: "Crece con la letra del sistema. `truncate` pasa de una a dos líneas desde ×1,35.",
+        app: "Crece con la letra del sistema. `truncate` pasa de una a dos líneas desde ×1,35. Verde, naranja y rojo usan su color de texto, que se lee sobre el fondo.",
       },
       disposicion: {
         web: "En línea o en bloque según la etiqueta que elija `as`.",

@@ -143,22 +143,24 @@ export const FORMS_PARTS = defineScenes({
       pieza: {
         lead: "Tres piezas encima de la lista: buscar, filtrar y lo que ya está puesto. El estado es tuyo.",
         parts: [
-          { mark: "La búsqueda (`SearchField`), a todo el ancho. «Cancelar» sale al tocarla.", at: "Buscar por nombre o celular ^1" },
+          { mark: "La búsqueda (`SearchField`), a todo el ancho. «Cancelar» sale al tocarla.", at: "Nombre o celular ^1" },
           { mark: "El botón «Filtros»: los selectores van en la hoja que abre, no en fila.", at: "css:[aria-label='Filtros, 2 puestos']" },
           { mark: "Una ficha de lo puesto (`FilterChips`): tocarla quita solo ese filtro.", at: "css:[aria-label='Quitar Daniela']" },
           { mark: "«Quitar todos»: sale con dos fichas o más y vacía todo de una vez.", at: "Quitar todos ^1" },
         ],
         render: () => (
           <View className="gap-3">
-            <SearchField value="" onChangeText={noop} placeholder="Buscar por nombre o celular" />
+            <SearchField value="" onChangeText={noop} placeholder="Nombre o celular" />
             <FilterSheet count={2} noun="cliente" onClear={noop}>{null}</FilterSheet>
-            <FilterChips
-              filters={[
-                { id: "barber", label: "Daniela", onRemove: noop },
-                { id: "branch", label: "Norte", onRemove: noop },
-              ]}
-              onClear={noop}
-            />
+            <View className="-mx-4">
+              <FilterChips
+                filters={[
+                  { id: "barber", label: "Daniela", onRemove: noop },
+                  { id: "branch", label: "Norte", onRemove: noop },
+                ]}
+                onClear={noop}
+              />
+            </View>
           </View>
         ),
       },

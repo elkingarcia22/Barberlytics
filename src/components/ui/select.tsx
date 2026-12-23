@@ -2,6 +2,9 @@ import * as React from "react"
 import { Select as SelectPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
+import { useCompactViewport } from "@/lib/viewport"
+
+import "./select.css"
 import { FluidHighlight } from "@/components/ui/fluid-highlight"
 import { ChevronDownIcon } from "@/icons/glyphs/ChevronDownIcon";
 import { CheckIcon } from "@/icons/glyphs/CheckIcon";
@@ -63,18 +66,29 @@ function SelectTrigger({
   )
 }
 
+/**
+ * Por debajo de 1024 px la lista sube desde abajo, a lo ancho y con filas de 48: junto al campo queda
+ * lejos del pulgar y con filas de 36. `[data-compact-select]` la fija abajo en select.css, porque
+ * Radix coloca su envoltorio con estilos en línea.
+ */
+const SHEET_CLASS =
+  "flex !max-h-[70dvh] w-full !min-w-0 !max-w-none flex-col !rounded-b-none !rounded-t-3xl !border-x-0 !border-b-0 !p-2 !pb-[max(1rem,env(safe-area-inset-bottom))] !transform-none data-[state=open]:!zoom-in-100 data-[state=closed]:!zoom-out-100 data-[state=open]:!slide-in-from-bottom motion-reduce:animate-none"
+
 function SelectContent({
   className,
   children,
-  position = "item-aligned",
+  position: positionProp = "item-aligned",
   align = "center",
   collisionPadding = 16,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Content>) {
+  const compact = useCompactViewport()
+  const position = compact ? "popper" : positionProp
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content
         data-slot="select-content"
+        data-compact-select={compact || undefined}
         data-align-trigger={position === "item-aligned"}
         collisionPadding={collisionPadding}
         className={cn(
@@ -83,12 +97,15 @@ function SelectContent({
           // what lets a highlighted item read as a pill instead of a full-bleed bar.
           "relative z-50 max-h-[var(--radix-select-content-available-height)] min-w-[8rem] max-w-[min(24rem,var(--radix-select-content-available-width))] overflow-hidden rounded-md border border-border bg-popover p-1.5 text-popover-foreground shadow-drawer data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
           position === "popper" &&
+            !compact &&
             "data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1",
-          className
+          className,
+          compact && SHEET_CLASS
         )}
         position={position}
         {...props}
       >
+        {compact ? <span aria-hidden className="mx-auto mb-2 mt-1 h-1 w-9 shrink-0 rounded-full bg-border-strong" /> : null}
         <SelectScrollUpButton />
         <SelectPrimitive.Viewport
           data-position={position}
@@ -118,7 +135,7 @@ function SelectLabel({
   return (
     <SelectPrimitive.Label
       data-slot="select-label"
-      className={cn("px-1.5 py-1 text-xs text-muted-foreground", className)}
+      className={cn("px-1.5 py-1 text-xs text-muted-foreground max-lg:px-3 max-lg:pt-3", className)}
       {...props}
     />
   )
@@ -141,7 +158,7 @@ function SelectItem({
         // también se pintara el suyo, el destino ya estaría relleno antes de
         // que la píldora llegue y el recorrido no se vería.
         // `z-[1]` mantiene el texto por encima de esa píldora.
-        "relative z-[1] flex w-full cursor-default select-none items-center rounded-sm py-2 pl-2.5 pr-8 text-sm outline-none transition-colors duration-150 focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+        "relative z-[1] flex w-full cursor-default select-none items-center rounded-sm py-2 pl-2.5 pr-8 text-sm outline-none transition-colors duration-150 focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 max-lg:min-h-12 max-lg:pl-3 max-lg:pr-10 max-lg:text-base",
         className
       )}
       {...props}

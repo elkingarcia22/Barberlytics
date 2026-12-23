@@ -52,7 +52,10 @@ for (const role of ROLES) {
     await page.getByText("Visitas", { exact: true }).last().click();
     await settle(page);
     await page.screenshot({ path: info.outputPath("visitas.png") });
-    if (!role.money) await expect(page.getByText(/\$/)).toHaveCount(0);
+    if (!role.money) {
+      // La pestaña Agenda sigue montada detrás, y ahí recepción sí ve lo que cobró: se mira solo esta ficha.
+      await expect(page.getByText(/\$/).filter({ visible: true })).toHaveCount(0);
+    }
 
     await page.getByText("Datos", { exact: true }).last().click();
     await expect(page.getByText("Datos del cliente")).toBeVisible();

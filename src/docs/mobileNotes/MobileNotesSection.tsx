@@ -4,7 +4,7 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { cn } from "@/lib/utils";
 import { RuleText } from "../components/RuleText";
 import { GlowCard } from "../pages/dos/DosBits";
-import { findEntry } from "../registry";
+import { pieceName } from "../mobileOnly";
 import { routeToHash } from "../router";
 import { NotesDeck } from "./NotesDeck";
 import { NOTE_STAGES } from "./stages";
@@ -69,7 +69,7 @@ interface NoteRowProps {
 
 function NoteRow({ note, number, isOpen, front, onChoose, onFront }: NoteRowProps) {
   const panelId = React.useId();
-  const entry = note.piece ? findEntry(note.piece) : undefined;
+  const sheetName = note.piece ? pieceName(note.piece) : undefined;
   return (
     <li className={cn("rounded-2xl border transition-colors duration-300", isOpen ? "border-primary/40 bg-primary/5" : "border-transparent hover:bg-muted")}>
       <button
@@ -88,12 +88,12 @@ function NoteRow({ note, number, isOpen, front, onChoose, onFront }: NoteRowProp
           <div className="flex flex-col gap-1 px-1.5 pb-2.5">
             <Line side="web" text={note.web} isFront={front === "web"} onFront={onFront} />
             <Line side="app" text={note.app} isFront={front === "app"} onFront={onFront} />
-            {entry && (
+            {note.piece && sheetName && (
               <a
-                href={routeToHash({ kind: "component", id: entry.id })}
+                href={routeToHash({ kind: "component", id: note.piece })}
                 className="ml-2 mt-1.5 inline-flex items-center gap-1.5 self-start rounded-md text-sm font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                Ver ficha de {entry.name}
+                Ver ficha de {sheetName}
                 <ThemaIcon name="arrowRight" className="size-4" />
               </a>
             )}

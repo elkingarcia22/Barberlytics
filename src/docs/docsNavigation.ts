@@ -31,10 +31,12 @@ import { Table2 } from "@/icons/glyphs/Table2";
 import { TextCursorInput } from "@/icons/glyphs/TextCursorInput";
 import { Type } from "@/icons/glyphs/Type";
 import { Wrench } from "@/icons/glyphs/Wrench";
+import { Smartphone } from "@/icons/glyphs/Smartphone";
 import { CalendarClock } from "@/icons/glyphs/CalendarClock";
 import type { NavChild, NavEntry } from "@/components/app-shell";
 import { SOURCE_LOCALE, resolveLocalized, type LocaleId, type Localized } from "@/i18n";
 import { DOC_GROUPS, entriesByGroup, findEntry } from "./registry";
+import { MOBILE_ONLY_GROUP, MOBILE_ONLY_PIECES } from "./mobileOnly";
 import { FOUNDATION_PAGES } from "./foundationPages";
 import { GUIDE_SECTIONS, guidesBySection } from "./guidePages";
 import { routeToHash, type DocsRoute } from "./router";
@@ -326,6 +328,19 @@ export function buildDocsNavigation(locale: LocaleId, options: { showcase?: bool
         },
       ];
     }),
+
+    {
+      kind: "item",
+      id: `section:${MOBILE_ONLY_GROUP.id}`,
+      label: tr(MOBILE_ONLY_GROUP.label),
+      icon: Smartphone,
+      children: MOBILE_ONLY_PIECES.map((piece) => ({
+        id: `component:${piece.id}`,
+        label: piece.name,
+        description: tr(piece.description),
+        path: routeToHash({ kind: "component", id: piece.id }),
+      })),
+    },
   ];
 }
 

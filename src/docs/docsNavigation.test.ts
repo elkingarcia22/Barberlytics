@@ -13,6 +13,7 @@ import { docsSearchDestinations, docsSearchObjects } from "./docsSearchIndex";
 import { SHOWCASE_COMPONENT_IDS, SHOWCASE_GROUP_LABEL, isRouteInShowcase } from "./showcase";
 import { FOUNDATION_PAGES } from "./foundationPages";
 import { GUIDE_PAGES, GUIDE_SECTIONS } from "./guidePages";
+import { MOBILE_ONLY_PIECES } from "./mobileOnly";
 import { ALL_ENTRIES, DOC_GROUPS } from "./registry";
 import { routeToHash, type DocsRoute } from "./router";
 import { SOURCE_LOCALE, resolveLocalized } from "@/i18n";
@@ -71,11 +72,11 @@ describe("DOCS_NAVIGATION", () => {
     expect(DOCS_NAVIGATION.filter((entry) => entry.kind === "item" && entry.id.startsWith("foundation:"))).toEqual([]);
   });
 
-  test("cada componente del registro aparece exactamente una vez", () => {
+  test("cada componente del registro y de la app aparece exactamente una vez", () => {
     const componentIds = flatten()
       .map((node) => node.id)
       .filter((id) => id.startsWith("component:"));
-    expect(componentIds.sort()).toEqual(ALL_ENTRIES.map((entry) => `component:${entry.id}`).sort());
+    expect(componentIds.sort()).toEqual([...ALL_ENTRIES, ...MOBILE_ONLY_PIECES].map((entry) => `component:${entry.id}`).sort());
   });
 
   test("cada grupo es un acordeón que abre directo a sus componentes, sin «Resumen»", () => {
@@ -183,6 +184,6 @@ describe("vitrina", () => {
     expect(docsSearchDestinations(SOURCE_LOCALE, true).map((item) => item.id)).toEqual(["home", "foundation-vaho", "foundation-themes", "foundation-colors"]);
     expect(docsSearchObjects(SOURCE_LOCALE, true).map((item) => item.id).sort()).toEqual([...SHOWCASE_COMPONENT_IDS].sort());
     // Fuera de la vitrina, todo sigue ahí.
-    expect(docsSearchObjects(SOURCE_LOCALE)).toHaveLength(ALL_ENTRIES.length);
+    expect(docsSearchObjects(SOURCE_LOCALE)).toHaveLength(ALL_ENTRIES.length + MOBILE_ONLY_PIECES.length);
   });
 });

@@ -1,7 +1,9 @@
 import * as React from "react";
 import { AlertCircle } from "@/icons/glyphs/AlertCircle";
 import { Check } from "@/icons/glyphs/Check";
+import { useT } from "@/i18n";
 import { cn } from "@/lib/utils";
+import { useCompactViewport } from "@/lib/viewport";
 
 export type StepStatus = "complete" | "current" | "upcoming" | "error";
 
@@ -74,6 +76,32 @@ function StepMark({ status, index, size }: { status: StepStatus; index: number; 
 }
 
 /**
+ * En pantalla chica los círculos en fila no caben: «Paso 2 de 4 · Barbero» y una barra, como en la app.
+ * Volver a un paso lo hace el «Atrás» de la pantalla o de la hoja.
+ */
+function CompactStepper({ steps, current, className, ...props }: Pick<StepperProps, "steps" | "current"> & React.HTMLAttributes<HTMLElement>) {
+  const t = useT();
+  const index = Math.min(Math.max(current, 0), steps.length - 1);
+  const step = steps[index];
+  if (!step) return null;
+  const isError = resolveStatus(step, index, current) === "error";
+  return (
+    <div role="group" aria-label="Progreso" data-orientation="compact" {...props} className={cn("flex w-full flex-col gap-2", className)}>
+      <p className="text-sm text-text-secondary">
+        {t("stepper.stepOf", { current: index + 1, total: steps.length })} ·{" "}
+        <span aria-current="step" className={cn("font-medium", isError ? "text-destructive" : "text-text-primary")}>
+          {step.label}
+        </span>
+        {step.description && ` · ${step.description}`}
+      </p>
+      <span aria-hidden className="block h-1 overflow-hidden rounded-full bg-border">
+        <span className={cn("block h-full origin-left rounded-full transition-transform motion-reduce:transition-none", isError ? "bg-destructive" : "bg-primary")} style={{ transform: `scaleX(${(index + 1) / steps.length})` }} />
+      </span>
+    </div>
+  );
+}
+
+/**
  * Stepper
  *
  * Flujo por pasos: un círculo numerado por paso, unido por un conector que se
@@ -89,7 +117,9 @@ export function Stepper({
   className,
   ...props
 }: StepperProps) {
+  const compact = useCompactViewport();
   const isVertical = orientation === "vertical";
+  if (compact && !isVertical) return <CompactStepper steps={steps} current={current} className={className} {...props} />;
   const sizing = MARK_BY_SIZE[size];
 
   return (

@@ -50,6 +50,10 @@ Es otra pieza si:
 - Es un campo para elegir un valor → `searchable-select`
 - Es corta y no hace falta buscar → `dropdown-menu`
 
+Trampas:
+
+- Bajo 1024 px, `CommandDialog` ocupa la pantalla: con el teclado abierto, una ventana no deja ver los resultados.
+
 ## Guías
 
 - Sí: Agrupa los resultados por tipo y ordena los grupos por frecuencia de uso.

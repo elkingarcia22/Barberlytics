@@ -101,7 +101,9 @@ Vista, filtros, ausencias, búsqueda, bloquear un rato y ajustes van en la hoja.
 | Ver un detalle | Pantalla con «Atrás», no una hoja |
 
 - Un solo botón principal por hoja, en una línea. Si no cabe el texto, se acorta el texto.
-- Nunca una hoja sobre otra: el segundo paso reemplaza al primero, con «Atrás».
+- Nunca una hoja sobre otra: el segundo paso reemplaza al primero, con «Atrás». La hoja de acciones y la alerta sí salen encima:
+  duran un toque.
+- «Cancelar» va a la izquierda en la app y a la derecha en la web, donde la izquierda es de «Volver».
 - Lo que se llena es una hoja; lo que se mira, una pantalla. Los avisos van en el cuerpo, no en el pie.
 - En un formulario se ven todas las opciones (nada escondido en una tira) y nada se arrastra con precisión: − y +, o tramos.
 - Todo se cierra deslizando, menos con cambios sin guardar: ahí pregunta.

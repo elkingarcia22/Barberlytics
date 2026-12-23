@@ -63,7 +63,9 @@ export function UploadProgress({
           )}
           {(description || (isError && error)) && (
             <span className={cn(
-              'text-xs text-muted-foreground truncate',
+              'text-xs text-muted-foreground',
+              // Lo que falló se lee entero: cortado no dice qué arreglar.
+              isError ? '[overflow-wrap:anywhere]' : 'truncate',
               isError && 'text-destructive font-medium'
             )}>
               {isError ? (error || t('upload.failed')) : description}

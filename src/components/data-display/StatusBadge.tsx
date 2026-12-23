@@ -1,6 +1,7 @@
 import * as React from "react"
 import type { GlyphIcon } from "@/icons/glyphs/glyph"
 import { Badge } from "@/components/ui/badge"
+import { useTapTooltip } from "@/hooks/useTapTooltip"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 
@@ -64,6 +65,8 @@ export function StatusBadge<V extends string = StatusType>({ status, vocabulary,
   const text = label || style.label || status
   const help = hint ?? style.hint
 
+  const tap = useTapTooltip()
+
   const badge = (
     <Badge variant={style.variant} className={cn("font-medium", truncate && "max-w-full", className)} {...props}>
       {Icon && <Icon className="size-3" aria-hidden />}
@@ -73,9 +76,9 @@ export function StatusBadge<V extends string = StatusType>({ status, vocabulary,
   if (!help) return badge
   return (
     <TooltipProvider>
-      <Tooltip>
+      <Tooltip {...tap.rootProps}>
         <TooltipTrigger asChild>
-          <span className="inline-flex" tabIndex={0}>
+          <span className="inline-flex" tabIndex={0} {...tap.triggerProps}>
             {badge}
           </span>
         </TooltipTrigger>

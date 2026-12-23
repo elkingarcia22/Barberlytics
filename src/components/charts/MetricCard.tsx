@@ -4,6 +4,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { ThemaIcon } from "@/icons"
 import type { IconName } from "@/icons"
 import { toneBar, toneChip, toneText, type Tone } from "@/lib/tone"
+import { useTapTooltip } from "@/hooks/useTapTooltip"
 import { cn } from "@/lib/utils"
 import { DeltaPill, type DeltaTone } from "./DeltaPill"
 import { SkeletonMetricBody } from "@/components/feedback/Skeletons"
@@ -58,8 +59,16 @@ export interface MetricCardProps {
   onOpen?: () => void
   /** El nombre accesible de la tarjeta que se abre; por defecto, «Ver detalle: {label}». */
   openLabel?: string
+  /**
+   * Va en media pantalla: bajo 1024 px se queda en título, cifra, variación debajo y pie. Sin icono ni gráfico al
+   * lado, que no caben. La pone `MetricRow`; en escritorio no cambia nada.
+   */
+  half?: boolean
   "data-testid"?: string
 }
+
+/** La cifra se ajusta al ancho de la pantalla: «US$ 52.746» cabe entera en media fila desde 320 px. */
+const HALF_VALUE = "max-lg:text-[clamp(18px,5.8vw,26px)]"
 
 /** Miles con punto y decimales con coma, como el resto del producto. */
 const valueFormatter = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 1 })
@@ -108,6 +117,7 @@ export function MetricCard({
   loading = false,
   onOpen,
   openLabel,
+  half = false,
   "data-testid": testId,
 }: MetricCardProps) {
   const bleeds = chartPlacement === "bottom" && Boolean(chart)
@@ -143,15 +153,15 @@ export function MetricCard({
     >
       {/* El relleno vive aquí y no en la Card para que el gráfico a sangre
           pueda salirse de él sin márgenes negativos. */}
-      <div className={cn("flex flex-col gap-stack", bleeds ? "px-card pt-card" : "p-card")}>
+      <div className={cn("flex flex-col gap-stack", bleeds ? "px-card pt-card" : "p-card", half && (bleeds ? "max-lg:gap-2 max-lg:px-3 max-lg:pt-3" : "max-lg:gap-2 max-lg:p-3"))}>
         <div className="flex min-w-0 items-center gap-inline">
           <span aria-hidden className="h-4 w-[3px] shrink-0 rounded-full" style={toneBar(tone)} />
-          <span className="truncate text-sm font-semibold text-text-primary">{label}</span>
+          <span className={cn("line-clamp-2 min-w-0 text-sm font-semibold leading-tight text-text-primary lg:block lg:truncate", half && "max-lg:hyphens-auto max-lg:text-[13px] max-lg:[overflow-wrap:anywhere]")}>{label}</span>
           {hint && <MetricHint label={label} hint={hint} />}
           {icon && (
             <span
               aria-hidden
-              className="ml-auto flex size-6 shrink-0 items-center justify-center rounded-md"
+              className={cn("ml-auto flex size-6 shrink-0 items-center justify-center rounded-md", half && "max-lg:hidden")}
               style={toneChip(tone)}
             >
               <ThemaIcon name={icon} size="xs" className="size-3.5 text-current" />
@@ -161,13 +171,13 @@ export function MetricCard({
 
         {loading ? (
           <div role="status" aria-busy="true" aria-label={`Cargando ${label}`}>
-            <SkeletonMetricBody />
+            <SkeletonMetricBody half={half} />
           </div>
         ) : (
         <div className="flex items-end justify-between gap-inline">
           <div className="flex min-w-0 flex-col gap-1">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span className="text-[26px] font-extrabold leading-none tracking-tight tabular-nums text-text-primary">
+            <div className={cn("flex flex-wrap items-center gap-x-2 gap-y-1", half && "max-lg:flex-col max-lg:items-start max-lg:gap-1.5")}>
+              <span className={cn("text-[26px] font-extrabold leading-none tracking-tight tabular-nums text-text-primary", half && HALF_VALUE)}>
                 {typeof value === "number" ? valueFormatter.format(value) : value}
               </span>
               {delta !== undefined && (
@@ -180,10 +190,10 @@ export function MetricCard({
                 />
               )}
             </div>
-            {caption && <span className="truncate text-xs font-medium text-text-muted">{caption}</span>}
+            {caption && <span className="line-clamp-2 text-xs font-medium text-text-muted">{caption}</span>}
           </div>
           {chart && !bleeds && (
-            <span className="flex shrink-0 items-end" style={tint}>
+            <span className={cn("flex shrink-0 items-end", half && "max-lg:hidden")} style={tint}>
               {chart}
             </span>
           )}
@@ -202,10 +212,11 @@ export function MetricCard({
 
 /** El icono de información del título y su tooltip. */
 function MetricHint({ label, hint }: { label: string; hint: string }) {
+  const tap = useTapTooltip()
   return (
     <TooltipProvider>
-      <Tooltip>
-        <TooltipTrigger asChild>
+      <Tooltip {...tap.rootProps}>
+        <TooltipTrigger asChild {...tap.triggerProps}>
           <button
             type="button"
             aria-label={`Qué mide ${label}`}

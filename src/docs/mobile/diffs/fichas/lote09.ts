@@ -134,7 +134,7 @@ export const SPECS_LOTE09: PieceSpecs = {
       },
       tocar: {
         web: "Clic o Intro en una parada con `onSelect` abre su cajón con la lista.",
-        app: "Tocar una etapa con personas abre su hoja; sin personas no es botón.",
+        app: "Tocar una etapa con personas abre su detalle; sin personas no es botón.",
       },
       estados: {
         web: "Paso débil en el dibujo, parada destacada, encima y foco. La lista chica no marca el paso débil.",

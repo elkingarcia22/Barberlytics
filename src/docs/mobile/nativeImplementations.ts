@@ -701,7 +701,7 @@ export const NATIVE_IMPLEMENTATIONS: Readonly<Record<string, NativeImplementatio
     sourcePath: "apps/mobile/src/vaho/blocks/DetailDrawerScreen.tsx",
     status: "beta",
     demo: true,
-    notes: 'Es un hook: `const open = useDetailDrawer({ title, hero, tabs })`. La hoja abre a media altura y su contenido sigue vivo. Con letra grande abre completa.',
+    notes: 'Es un hook: `const open = useDetailDrawer({ title, hero, tabs })`. Es una pantalla con «Atrás» y su contenido sigue vivo.',
   },
   "segment-donut": {
     importPath: 'import { SegmentDonut } from "~/vaho/charts"',

@@ -47,6 +47,9 @@ const defaultFormatter = new Intl.NumberFormat("es-ES", { maximumFractionDigits:
  * pidió. Cada fila lleva su nombre, una barra proporcional al máximo y su
  * valor escrito; la barra compara, el número informa.
  *
+ * En el teléfono el nombre va entero encima de su barra; en una fila de tres
+ * columnas se quedaba en «Corte de mante…».
+ *
  * La barra se dibuja con `transform: scaleX`, no con `width`, para que la
  * entrada anime en el compositor y una lista de veinte filas no relaye. Con
  * título se envuelve en su `Card`; sin él es solo la lista, para meterla
@@ -97,11 +100,11 @@ export function BarList({
               /* La barra tiene un mínimo garantizado: en una tarjeta estrecha
                  es el nombre el que cede, nunca la barra la que desaparece. */
               className={cn(
-                "group/row relative -mx-2 grid grid-cols-[minmax(0,7.5rem)_minmax(3rem,1fr)_auto] items-center gap-inline rounded-md px-2 py-0.5 text-sm transition-colors duration-fast hover:bg-muted/60",
+                "group/row relative -mx-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1.5 rounded-md px-2 py-0.5 text-sm transition-colors duration-fast hover:bg-muted/60 lg:grid-cols-[minmax(0,7.5rem)_minmax(3rem,1fr)_auto]",
                 onItemClick && "pointer-coarse:min-h-11"
               )}
             >
-              <span className="truncate text-text-secondary transition-colors group-hover/row:text-text-primary">{row.label}</span>
+              <span className="text-text-secondary lg:truncate transition-colors group-hover/row:text-text-primary">{row.label}</span>
               {onItemClick && (
                 <button
                   type="button"
@@ -110,7 +113,7 @@ export function BarList({
                   className="absolute inset-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                 />
               )}
-              <span className="relative h-1.5 overflow-hidden rounded-full bg-muted/50" aria-hidden>
+              <span className="relative order-last col-span-2 h-1.5 overflow-hidden rounded-full bg-muted/50 lg:order-none lg:col-span-1" aria-hidden>
                 <span
                   className="absolute inset-y-0 left-0 w-full origin-left rounded-full transition-transform duration-slow ease-out-expo motion-reduce:transition-none"
                   style={{ transform: `scaleX(${share})` }}

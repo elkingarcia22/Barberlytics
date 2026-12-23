@@ -94,7 +94,7 @@ export const statusBadgeVisual: DocVisual = {
       good: { note: "Si es una clasificación, no un estado, va en un Tag; si es un estado, sale del mapa.", render: () => <StatusBadge status="info" label="Primera visita" /> },
     },
   ],
-  history: [BASE_HISTORY, { date: "20 sep 2026", title: "Nace StatusBadge", body: "El chip de estado sobre Badge, tipado a sus variantes reales." }],
+  history: [{ date: "23 dic 2026", title: "El globo se abre con un toque", body: "Con hint, tocar la insignia lo enseña. Dentro de una fila manda la fila." }, BASE_HISTORY, { date: "20 sep 2026", title: "Nace StatusBadge", body: "El chip de estado sobre Badge, tipado a sus variantes reales." }],
 };
 
 /* ── StatusBadge animado ───────────────────────────────────────────────────────────────── */

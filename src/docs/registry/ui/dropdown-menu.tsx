@@ -263,6 +263,7 @@ export const dropdownMenuEntry = defineEntry({
       { need: "Hay más de 10 y conviene buscar", use: "command" },
       { need: "Lleva campos dentro", use: "popover" },
     ],
+    pitfalls: ["Bajo 1024 px es una hoja de acciones con filas de 48 px. Sale encima de otra hoja y se cierra al elegir."],
   },
   guidelines: {
     do: ["Ordena los ítems por frecuencia y separa lo destructivo al final.", "Usa `align=\"end\"` cuando el trigger está en el borde derecho.", "Añade `aria-label` al trigger si es solo un icono."],

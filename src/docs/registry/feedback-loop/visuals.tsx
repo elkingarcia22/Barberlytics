@@ -185,7 +185,7 @@ export const feedbackDialogVisual: DocVisual = {
       good: { note: "Qué pasó y que el texto sigue ahí para intentarlo de nuevo.", render: () => <DialogStill error="Sin conexión: tu comentario sigue aquí." /> },
     },
   ],
-  history: [MOLD_HISTORY, { date: "3 oct 2026", title: "Nace FeedbackDialog", body: "Un solo diálogo para el menú lateral y las campañas, con captura y video." }],
+  history: [{ date: "22 dic 2026", title: "En pantalla chica, una hoja con un solo botón", body: "El pie va en una línea y sube con el teclado." }, MOLD_HISTORY, { date: "3 oct 2026", title: "Nace FeedbackDialog", body: "Un solo diálogo para el menú lateral y las campañas, con captura y video." }],
 };
 
 /* ── GuidedTour ────────────────────────────────────────────────────────────────────────── */

@@ -10,6 +10,7 @@ import type { AppMessageKey } from "@/app/i18n/types";
 import { describeError, isApiError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
+import { RowActionsMenu } from "@/components/data-display/RowActionsMenu";
 import { EmptyState, SkeletonFor } from "@/components/feedback";
 import { Field, MultiSelect, NumberField } from "@/components/forms";
 import { ConfirmDialog, DrawerShell } from "@/components/overlays";
@@ -17,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { IconTile } from "@/components/utility/IconTile";
+import { useCompactViewport } from "@/lib/viewport";
 import { ServiceGlyph } from "./servicesShared";
 import { useRemoveResource, useResourcesQuery, useSaveResource } from "./queries";
 import { MAX_RESOURCE_UNITS, resourceInputSchema, type CatalogService, type ResourceInput, type ServiceResource } from "./types";
@@ -41,6 +43,7 @@ const EMPTY: ResourceInput = { name: "", description: "", units: 1, serviceIds: 
 type Errors = Partial<Record<keyof ResourceInput, string>>;
 
 export function ResourcesDrawer({ open, onOpenChange, items, canEdit = true }: ResourcesDrawerProps) {
+  const compact = useCompactViewport();
   const t = useAppT();
   const query = useResourcesQuery(open);
   const save = useSaveResource();
@@ -97,12 +100,13 @@ export function ResourcesDrawer({ open, onOpenChange, items, canEdit = true }: R
         open={open}
         onOpenChange={close}
         size="md"
+        compactBack={isForm ? backToList : undefined}
         title={isForm ? t(editing === "new" ? "services.resource.createTitle" : "services.resource.editTitle") : t("services.resource.title")}
         description={isForm ? t("services.resource.formHint") : t("services.resource.hint")}
         actions={
           isForm ? (
             <>
-              <Button type="button" variant="outline" onClick={backToList} disabled={save.isPending}>
+              <Button type="button" variant="outline" data-sheet-cancel onClick={backToList} disabled={save.isPending}>
                 <ArrowLeft /> {t("services.category.back")}
               </Button>
               <Button type="submit" form={FORM_ID} disabled={save.isPending} data-testid="resource-form-submit">
@@ -148,16 +152,25 @@ export function ResourcesDrawer({ open, onOpenChange, items, canEdit = true }: R
               <ListItemGroup plain data-testid="resources-list">
                 {data.items.map((resource) => {
                   const services = resource.serviceIds.map(nameOf).filter(Boolean).join(", ");
+                  const units = t("services.resource.unitsCount", { count: resource.units });
                   return (
                     <ListItem
                       key={resource.id}
                       data-testid={`resource-${resource.id}`}
                       leading={<IconTile size="sm" shape="circle" tone="neutral" icon={<Armchair />} />}
                       title={resource.name}
-                      description={services || t("services.resource.noServices")}
-                      meta={<span className="whitespace-nowrap tabular-nums">{t("services.resource.unitsCount", { count: resource.units })}</span>}
+                      description={compact ? `${units} · ${services || t("services.resource.noServices")}` : services || t("services.resource.noServices")}
+                      meta={compact ? undefined : <span className="whitespace-nowrap tabular-nums">{units}</span>}
                       actions={
-                        canEdit ? (
+                        canEdit && compact ? (
+                          <RowActionsMenu
+                            rowLabel={resource.name}
+                            actions={[
+                              { id: "edit", label: t("common.edit"), icon: <Pencil />, onSelect: () => startEdit(resource) },
+                              { id: "remove", label: t("common.delete"), icon: <Trash2 />, tone: "danger", onSelect: () => setRemoving(resource) },
+                            ]}
+                          />
+                        ) : canEdit ? (
                           <>
                             <Button variant="ghost" size="icon-sm" aria-label={t("services.resource.editAria", { name: resource.name })} onClick={() => startEdit(resource)}>
                               <Pencil />

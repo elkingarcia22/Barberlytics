@@ -65,6 +65,7 @@ export function MetricCard({ label, value, delta, deltaLabel, deltaTone, caption
   const largeText = useFontScale() >= LARGE_TEXT_SCALE;
   const text = value === null ? "Sin datos" : typeof value === "number" ? formatNumber(value) : value;
   const variation = value !== null && delta !== undefined ? { value: delta, label: deltaLabel, tone: deltaTone } : null;
+  const opens = Boolean(onOpen) && !loading;
   const size = figureSize(text, room);
   const bleeds = chartPlacement === "bottom" && Boolean(chart);
   const spoken = loading ? `${label}, cargando` : [label, text, variation && deltaSpoken(variation), caption].filter(Boolean).join(", ");
@@ -78,10 +79,12 @@ export function MetricCard({ label, value, delta, deltaLabel, deltaTone, caption
       <View className="gap-2 p-4">
         <View className={cn("flex-row items-center gap-2", hint && "pr-7")}>
           <View className="h-4 w-[3px] rounded-full" style={{ backgroundColor: colors.tones[tone] }} />
-          <Text size="sm" weight="semibold" truncate className="flex-1">
+          <Text size="sm" weight="semibold" numberOfLines={2} className="flex-1">
             {label}
           </Text>
-          {icon && !hint ? <ThemaIcon name={icon} size="sm" color={colors.tones[tone]} /> : null}
+          {icon && !hint && !opens ? <ThemaIcon name={icon} size="sm" color={colors.tones[tone]} /> : null}
+          {/* Sin cursor no hay otra señal de que la tarjeta se abre: la flecha, como en las filas. */}
+          {opens && !hint ? <ThemaIcon name="chevronRight" size="sm" tone="muted" /> : null}
         </View>
         {loading ? (
           <View className="gap-2">
@@ -128,7 +131,7 @@ export function MetricCard({ label, value, delta, deltaLabel, deltaTone, caption
   const box = "grow overflow-hidden rounded-2xl border border-border/60 bg-card";
   return (
     <View className={cn("grow", className)}>
-      {onOpen && !loading ? (
+      {opens ? (
         <VahoPressable role="button" accessibilityLabel={spoken} accessibilityHint="Abre el detalle" onPress={onOpen} className={box} pressedClassName="active:bg-muted">
           {body}
         </VahoPressable>

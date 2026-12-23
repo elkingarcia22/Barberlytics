@@ -11,7 +11,9 @@ import { Text } from "@/components/typography"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { IconTile, type IconTileProps } from "@/components/utility/IconTile"
+import { useT } from "@/i18n"
 import { cn } from "@/lib/utils"
+import { useCompactViewport } from "@/lib/viewport"
 
 export interface SettingsDrawerLabels {
   /** «Hay cambios sin guardar» */
@@ -58,16 +60,30 @@ export interface SettingsDrawerProps {
  * encima.
  */
 export function SettingsDrawer({ open, onClose, title, description, tabs = [], tab, onTabChange, page, dirty, valid = true, pending = false, onSave, onDiscard, labels, loading = false, error, size = "3xl", testId, children }: SettingsDrawerProps) {
+  const t = useT()
+  const compact = useCompactViewport()
   const ready = !loading && !error
+  const save = (
+    <Button disabled={!dirty || !valid || pending} onClick={onSave} data-testid={testId && `${testId}-save`}>
+      <Save /> {labels.save}
+    </Button>
+  )
   return (
     <DrawerShell
       open={open}
       onOpenChange={(next) => !next && onClose()}
       size={size}
-      title={title}
-      description={description}
+      title={compact && page ? page.title : title}
+      description={compact && page ? undefined : description}
+      compactAs="full"
+      compactCancelLabel={t("common.cancel")}
+      compactBack={page?.onBack}
+      closeDisabled={pending}
+      confirmDiscard={dirty}
       actions={
-        ready ? (
+        ready && compact ? (
+          save
+        ) : ready ? (
           <div className="flex w-full flex-wrap items-center justify-between gap-3">
             <Text as="span" size="sm" tone="muted" role="status">
               {dirty ? labels.dirty : labels.clean}
@@ -76,9 +92,7 @@ export function SettingsDrawer({ open, onClose, title, description, tabs = [], t
               <Button variant="outline" disabled={!dirty || pending} onClick={onDiscard} data-testid={testId && `${testId}-discard`}>
                 <RotateCcw /> {labels.discard}
               </Button>
-              <Button disabled={!dirty || !valid || pending} onClick={onSave} data-testid={testId && `${testId}-save`}>
-                <Save /> {labels.save}
-              </Button>
+              {save}
             </div>
           </div>
         ) : undefined
@@ -92,7 +106,9 @@ export function SettingsDrawer({ open, onClose, title, description, tabs = [], t
         <SkeletonTabbedDrawer testId={testId && `${testId}-loading`} />
       ) : (
         <div className="flex min-w-0 flex-col gap-6" data-testid={testId}>
-          {page ? (
+          {compact && page ? (
+            page.content
+          ) : page ? (
             <PanelSubpage key={page.title} title={page.title} onBack={page.onBack}>
               {page.content}
             </PanelSubpage>

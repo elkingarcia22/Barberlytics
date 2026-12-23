@@ -2,6 +2,7 @@ import * as React from "react";
 import { View } from "react-native";
 
 import type { ChartTone } from "@/lib/charts/spec";
+import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
 import { Button, VahoPressable } from "~/vaho/primitives";
 import { Heading, LARGE_TEXT_SCALE, Text, useFontScale } from "~/vaho/typography";
 import { cn } from "~/vaho/utils";
@@ -80,7 +81,7 @@ export function BarList({ title, description, count, items, formatValue = format
             </View>
           );
           const figures = (
-            <View className="flex-row items-baseline gap-1.5">
+            <View className={cn("flex-row gap-1.5", onItemClick ? "items-center" : "items-baseline")}>
               <Text size="sm" weight="semibold" tabular>
                 {formatValue(row.value)}
               </Text>
@@ -89,6 +90,8 @@ export function BarList({ title, description, count, items, formatValue = format
                   {row.meta}
                 </Text>
               ) : null}
+              {/* Sin cursor no hay otra señal de que la fila se abre. */}
+              {onItemClick ? <ThemaIcon name="chevronRight" size="xs" tone="muted" /> : null}
             </View>
           );
           const name = (
@@ -149,10 +152,10 @@ export function BarList({ title, description, count, items, formatValue = format
     <View role="group" accessibilityLabel={title} className="gap-3 rounded-2xl border border-border/60 bg-card p-4">
       <View className="flex-row items-start gap-3">
         <View className="flex-1 gap-0.5">
-          <View className="flex-row items-baseline gap-2">
+          <View className="flex-row flex-wrap items-baseline gap-x-2">
             <Heading level={6}>{title}</Heading>
             {count !== undefined ? (
-              <Text tone="muted" tabular>
+              <Text tone="muted" tabular numberOfLines={1}>
                 {typeof count === "number" ? formatNumber(count) : count}
               </Text>
             ) : null}

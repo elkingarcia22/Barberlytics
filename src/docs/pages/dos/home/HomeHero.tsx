@@ -35,7 +35,7 @@ export function HomeHero() {
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 overflow-hidden" style={{ height: height ? height + VAPOR_TAIL : undefined }}>
         {/* «Vapor»: el humo de la toalla caliente con los colores de marca; el cursor lo remueve. */}
         <div className="home-vapor absolute inset-0">
-          <Vapor shape="full" veil="strong" fade="bottom" />
+          <Vapor shape="full" fade="bottom" />
         </div>
         {!isDone && (
           <div className="home-smoke absolute inset-0">
@@ -58,7 +58,7 @@ export function HomeHero() {
             </span>
             <span aria-hidden className="home-name font-heading font-semibold lowercase text-text-primary">
               vaho
-              <span className="home-tagline font-body font-normal normal-case text-text-muted">{VAHO_TAGLINE}</span>
+              <span className="home-tagline font-body font-normal normal-case text-text-secondary">{VAHO_TAGLINE}</span>
             </span>
           </button>
         </h1>

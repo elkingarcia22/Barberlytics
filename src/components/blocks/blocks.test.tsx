@@ -35,7 +35,7 @@ describe("ModuleShell", () => {
 describe("MetricRow", () => {
   test("salta las que no tocan y reparte las columnas entre las que quedan", () => {
     const { container, rerender } = render(<MetricRow label="La barbería" items={[{ label: "Vuelven", value: "62 %" }, false, { label: "Con ritmo", value: "48 %" }]} />);
-    expect(screen.getByRole("region", { name: "La barbería" })).toHaveClass("sm:grid-cols-2");
+    expect(screen.getByRole("region", { name: "La barbería" })).toHaveClass("grid-cols-2");
     rerender(<MetricRow label="La barbería" items={[false, null]} />);
     expect(container).toBeEmptyDOMElement();
   });

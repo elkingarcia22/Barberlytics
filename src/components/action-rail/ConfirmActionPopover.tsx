@@ -2,6 +2,8 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { ConfirmDialog } from "@/components/overlays/ConfirmDialog";
+import { useCompactViewport } from "@/lib/viewport";
 import { useRailPopoutSide } from "./railOrientation";
 
 export type ConfirmTone = "destructive" | "warning" | "primary";
@@ -55,6 +57,20 @@ export function ConfirmActionPopover({
   tooltip?: React.ReactNode;
 }) {
   const railSide = useRailPopoutSide();
+  // Con el dedo no hay globo al lado: la pregunta es la alerta, igual que en la app.
+  if (useCompactViewport())
+    return (
+      <ConfirmDialog
+        open={open}
+        onOpenChange={onOpenChange}
+        trigger={trigger}
+        title={title}
+        description={description}
+        confirmLabel={confirmLabel}
+        variant={tone === "primary" ? "default" : tone}
+        onConfirm={onConfirm}
+      />
+    );
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
       {tooltip === undefined ? (

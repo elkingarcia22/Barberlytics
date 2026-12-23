@@ -53,6 +53,7 @@ function CommandDialog({
   return (
     <Dialog {...props}>
       <DialogContent
+        compactAs="page"
         className={cn(
           "top-1/3 translate-y-0 overflow-hidden p-0",
           className

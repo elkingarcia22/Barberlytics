@@ -193,6 +193,7 @@ export const detailDrawerVisual: DocVisual = {
     { id: "open", title: "La tarjeta dice que abre", detail: "Con nombre propio para el lector de pantalla.", code: 'openLabel="Ver quiénes se están alejando"' },
   ],
   history: [
+    { date: "22 dic 2026", title: "En pantalla chica, una pantalla con «Volver»", body: "Un detalle deja de ser una hoja." },
     { date: "18 dic 2026", title: "Ficha completa", body: "Tipos, anatomía, casos, estados, escena, haz y evita, teclado y lista propia." },
     { date: "18 dic 2026", title: "Nace DetailDrawer", body: "Los cajones de detalle de Clientes, Retención y Fidelización comparten el mismo armazón." },
   ],

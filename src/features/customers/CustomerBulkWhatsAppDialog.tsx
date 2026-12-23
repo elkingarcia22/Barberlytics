@@ -95,8 +95,9 @@ export function CustomerBulkWhatsAppDialog({ open, onOpenChange, customers, purp
       title={t("customers.bulk.title", { count: customers.length })}
       description={t("customers.bulk.description")}
       size="lg"
+      compactCancelLabel={t(sent.size > 0 ? "customers.bulk.done" : "common.cancel")}
       actions={
-        <Button variant="outline" onClick={() => onOpenChange(false)}>
+        <Button variant="outline" data-sheet-cancel onClick={() => onOpenChange(false)}>
           {t(sent.size > 0 ? "customers.bulk.done" : "common.cancel")}
         </Button>
       }

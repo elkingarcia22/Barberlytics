@@ -8,6 +8,9 @@ import { MoreHorizontal } from "@/icons/glyphs/MoreHorizontal";
 import { Check } from "@/icons/glyphs/Check";
 import type { ImageGridProps, MediaItem } from './mediaTypes'
 
+/** Miniaturas: en el teléfono van tres por fila, como en el carrete; una por fila era una pantalla por foto. */
+const COMPACT_COLS = { 2: 'grid-cols-2', 3: 'grid-cols-3', 4: 'grid-cols-3 lg:grid-cols-4' } as const
+
 /**
  * ImageGrid - Technical component for rendering media items in a grid.
  * Supports cards, compact and controlled bento layouts.
@@ -30,8 +33,9 @@ export function ImageGrid({
   }[columns]
 
   const containerStyles = cn(
-    'grid gap-6',
-    variant === 'bento' ? 'grid-cols-2 md:grid-cols-4 auto-rows-[200px] grid-flow-dense' : gridCols,
+    'grid',
+    variant === 'cards' ? 'gap-6' : 'gap-2 sm:gap-6',
+    variant === 'compact' ? COMPACT_COLS[columns] : variant === 'bento' ? 'grid-cols-2 md:grid-cols-4 auto-rows-[200px] grid-flow-dense' : gridCols,
     className
   )
 
@@ -137,7 +141,7 @@ function MediaCard({
               'absolute top-3 right-3 h-6 w-6 rounded-full border-2 transition-all flex items-center justify-center z-10',
               selected
                 ? 'bg-primary border-primary text-primary-foreground'
-                : 'bg-black/20 border-white/50 opacity-0 group-hover:opacity-100'
+                : 'bg-black/20 border-white/50 opacity-0 group-hover:opacity-100 pointer-coarse:opacity-100'
             )}>
               {selected && <Check className="h-4 w-4" />}
             </div>
@@ -162,8 +166,8 @@ function MediaCard({
         {/* Content Area (Not for Bento/Compact with no space) */}
         {!isBento && !isCompact && (
           <CardHeader className="p-4 space-y-1">
-            <div className="flex items-start justify-between gap-2">
-              <CardTitle className="text-sm line-clamp-1">{item.title}</CardTitle>
+            <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-0.5">
+              <CardTitle className="text-sm line-clamp-2">{item.title}</CardTitle>
               {item.metadata && <span className="text-[10px] text-muted-foreground whitespace-nowrap">{item.metadata}</span>}
             </div>
             {item.description && (
@@ -177,7 +181,7 @@ function MediaCard({
         {/* Minimal info for compact */}
         {isCompact && (
           <div className="p-2 border-t border-border/60">
-            <p className="text-[11px] font-bold truncate text-center">{item.title}</p>
+            <p className="text-[11px] font-bold line-clamp-2 text-center">{item.title}</p>
           </div>
         )}
       </Card>

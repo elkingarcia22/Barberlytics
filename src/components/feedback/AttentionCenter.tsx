@@ -6,6 +6,7 @@ import { ChevronDown } from "@/icons/glyphs/ChevronDown";
 import { ChevronRight } from "@/icons/glyphs/ChevronRight";
 import { TriangleAlert } from "@/icons/glyphs/TriangleAlert";
 import { cn } from "@/lib/utils";
+import { useCompactViewport } from "@/lib/viewport";
 import { useT } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { DrawerShell } from "@/components/overlays/DrawerShell";
@@ -208,9 +209,14 @@ function TopicRow({ topic, onOpen }: { topic: AttentionTopic; onOpen: () => void
 /** El panel de los temas, con navegación: todos los temas → los casos de uno → el detalle de un caso. */
 function AttentionDrawer({ topics, view, onViewChange }: { topics: readonly AttentionTopic[]; view: DrawerView | null; onViewChange: (view: DrawerView | null) => void }) {
   const t = useT();
+  const compact = useCompactViewport();
   // Mientras se cierra, el panel sigue pintando lo último que enseñaba.
   const [last, setLast] = React.useState<DrawerView>({ level: "topics" });
+  // Por dónde entró: si fue por la lista de temas, «Volver» regresa a ella; si no, cierra.
+  const [entry, setEntry] = React.useState<DrawerView["level"] | null>(null);
   if (view !== null && view !== last) setLast(view);
+  if (view === null && entry !== null) setEntry(null);
+  if (view !== null && entry === null) setEntry(view.level);
   const current = view ?? last;
   const topic = current.level === "topics" ? undefined : topics.find((item) => item.id === current.topicId);
   const item = current.level === "case" ? topic?.cases?.find((entry) => entry.id === current.caseId) : undefined;
@@ -258,8 +264,14 @@ function AttentionDrawer({ topics, view, onViewChange }: { topics: readonly Atte
     );
   }
 
+  const upFrom = (): (() => void) | undefined => {
+    if (!compact || !topic) return undefined;
+    if (current.level === "case") return () => onViewChange({ level: "cases", topicId: topic.id });
+    return entry === "topics" ? () => onViewChange({ level: "topics" }) : undefined;
+  };
+
   return (
-    <DrawerShell open={view !== null} onOpenChange={(next) => !next && onViewChange(null)} title={title} description={description} leading={leading} size="lg" actions={actions}>
+    <DrawerShell open={view !== null} onOpenChange={(next) => !next && onViewChange(null)} title={title} description={description} leading={compact ? undefined : leading} size="lg" actions={actions} compactAs="page" compactBack={upFrom()}>
       <div data-testid="attention-drawer" data-level={current.level}>
         {body}
       </div>

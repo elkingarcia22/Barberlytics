@@ -5,6 +5,9 @@ import { Dialog as DialogPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 import { useT } from "@/i18n"
+import { COMPACT_DIALOG_CLASS, CompactSheetMember, focusSheetNotField } from "@/components/ui/compact-sheet"
+import { SheetGrip } from "@/components/ui/sheet-grip"
+import { useCompactViewport } from "@/lib/viewport"
 import { usePortalContainer } from "@/components/ui/portal-container"
 import { Button } from "@/components/ui/button"
 import { XIcon } from "@/icons/glyphs/XIcon";
@@ -55,11 +58,21 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  compactAs,
+  onOpenAutoFocus,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
+  /**
+   * Qué es por debajo de 1024 px cuando no se usa `ModalShell`: `sheet`, una hoja con asa; `page`, la pantalla
+   * entera (un buscador). El cuerpo tiene que traer su propio scroll. Sin esto se queda como está: un visor de fotos.
+   */
+  compactAs?: "sheet" | "page"
 }) {
   const t = useT()
+  const compact = useCompactViewport()
+  const shape = compact ? compactAs : undefined
+  const gripCloseRef = React.useRef<HTMLButtonElement>(null)
   return (
     <DialogPortal>
       <DialogOverlay />
@@ -67,16 +80,26 @@ function DialogContent({
         data-slot="dialog-content"
         className={cn(
           "fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100dvh-1.5rem)] w-full max-w-[calc(100%-2rem)] overflow-y-auto -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground shadow-drawer ring-1 ring-foreground/10 outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-open:duration-200 data-open:[animation-timing-function:cubic-bezier(0.16,1,0.3,1)] data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-closed:duration-200",
-          className
+          className,
+          shape && COMPACT_DIALOG_CLASS
         )}
+        data-compact-sheet={shape && (shape === "page" ? "page" : "step")}
+        onOpenAutoFocus={onOpenAutoFocus ?? (shape === "sheet" ? focusSheetNotField : undefined)}
         {...props}
       >
+        {shape && <CompactSheetMember />}
+        {shape === "sheet" && (
+          <>
+            <SheetGrip onDismiss={() => gripCloseRef.current?.click()} />
+            <DialogPrimitive.Close ref={gripCloseRef} tabIndex={-1} aria-hidden className="sr-only" />
+          </>
+        )}
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close data-slot="dialog-close" asChild>
             <Button
-              variant="ghost"
-              className="absolute top-2 right-2"
+              variant={shape ? "secondary" : "ghost"}
+              className={cn("absolute top-2 right-2", shape && "right-4 top-5")}
               size="icon-sm"
             >
               <XIcon

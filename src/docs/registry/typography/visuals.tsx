@@ -248,5 +248,5 @@ export const textVisual: DocVisual = {
     { id: "muted", title: "Lo tenue no es lo importante", detail: "muted y caption para lo que se puede saltar; mide su contraste.", code: 'variant="muted"' },
     { id: "inline", title: "Etiqueta correcta", detail: "Dentro de un párrafo, as=\"span\": un p dentro de otro p no es válido.", code: '<Text as="span">' },
   ],
-  history: [MOLDE, { date: "22 sep 2026", title: "Nace Text", body: "Tamaño, peso y tono como ejes, y presets que los combinan." }],
+  history: [MOLDE, { date: "23 dic 2026", title: "Texto con más contraste", body: "positive, negative y warning usan el color de texto de su estado, legible en claro y en oscuro." }, { date: "22 sep 2026", title: "Nace Text", body: "Tamaño, peso y tono como ejes, y presets que los combinan." }],
 };

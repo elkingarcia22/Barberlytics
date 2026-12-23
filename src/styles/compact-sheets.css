@@ -1,0 +1,219 @@
+/*
+ * Las ventanas de la web por debajo de 1024 px (docs/movil/REGLAS.md, regla 5). Quien decide qué ventana es una
+ * hoja son las piezas (`src/components/ui/compact-sheet.tsx`); aquí está cómo se ve y cómo esquiva el teclado.
+ * De escritorio no toca nada: sin `data-compact-sheet` ninguna regla aplica.
+ */
+[data-compact-sheet] {
+  --sheet-visible: var(--visible-height, 100dvh);
+  --sheet-safe-bottom: max(0px, calc(env(safe-area-inset-bottom, 0px) - var(--keyboard-inset, 0px)));
+}
+
+html [data-compact-sheet="step"],
+html [data-compact-sheet="menu"] {
+  max-height: calc(var(--sheet-visible) - 3rem);
+  border-width: 0;
+  border-radius: var(--radius-sheet, 1.5rem) var(--radius-sheet, 1.5rem) 0 0;
+}
+
+[data-slot="sheet-content"][data-compact-sheet],
+[data-slot="dialog-content"][data-compact-sheet],
+[data-slot="feedback-dialog"][data-compact-sheet] {
+  top: auto;
+  right: 0;
+  bottom: var(--keyboard-inset, 0px);
+  left: 0;
+  width: 100%;
+  max-width: none;
+}
+
+/* El formulario: hoja completa. */
+[data-compact-sheet="step"][data-sheet-size="full"] {
+  height: calc(var(--sheet-visible) - 3rem);
+}
+
+/* El detalle: una pantalla. */
+html [data-compact-sheet="page"] {
+  height: var(--sheet-visible);
+  max-height: none;
+  border-width: 0;
+  border-radius: 0;
+}
+
+/* Un globo o un menú: el envoltorio que lo ancla a su botón pasa a ser el fondo de la pantalla. */
+[data-radix-popper-content-wrapper]:has(> [data-compact-sheet]) {
+  inset: auto 0 var(--keyboard-inset, 0px) 0 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  transform: none !important;
+  will-change: auto !important;
+}
+
+[data-radix-popper-content-wrapper]:has(> [data-compact-sheet])::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  content: "";
+  background: rgb(0 0 0 / 0.2);
+  transition: opacity 180ms linear;
+}
+
+[data-radix-popper-content-wrapper]:has(> [data-compact-sheet][data-state="closed"])::before,
+[data-radix-popper-content-wrapper]:has(> [data-compact-sheet][data-nested])::before,
+:is([data-slot="sheet-overlay"], [data-slot="dialog-overlay"]):has(+ [data-nested]) {
+  opacity: 0;
+}
+
+/* Nunca una hoja sobre otra: el paso de antes se va y el nuevo ocupa su sitio, entrando de lado. */
+[data-compact-sheet="step"][data-covered] {
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 150ms linear;
+}
+
+[data-compact-sheet="step"][data-nested] {
+  min-height: min(var(--below-height, 0px), calc(var(--sheet-visible) - 3rem));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-compact-sheet="step"][data-nested][data-state="open"] {
+    animation: compact-step-in 260ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+@keyframes compact-step-in {
+  from {
+    opacity: 0;
+    transform: translate3d(2.5rem, 0, 0);
+  }
+}
+
+/* El asa arriba, el cierre en la esquina: el título les deja su sitio. */
+[data-slot="sheet-content"][data-compact-sheet] > [data-slot="sheet-header"] {
+  flex-shrink: 0;
+  padding-top: 1.25rem;
+}
+
+[data-slot="sheet-content"][data-compact-sheet]:has(> [data-slot="sheet-close"]) > [data-slot="sheet-header"] {
+  padding-right: 3.75rem;
+}
+
+[data-slot="sheet-content"][data-compact-sheet]:is([data-compact-sheet="page"], [data-nested]):has(> [data-slot="sheet-close"]) > [data-slot="sheet-header"] {
+  padding-right: 1rem;
+  padding-left: 3rem;
+}
+
+/*
+ * El dedo necesita 44 px aunque el botón se vea más chico. Esa zona cuelga del botón: sin posición propia (un cierre con
+ * `asChild` no la trae) se mide contra la hoja, la cubre entera y cualquier toque cierra. Con `:where` no pesa nada, así
+ * que el cierre que ya va en la esquina (`absolute`) sigue ahí.
+ */
+:where([data-compact-sheet]) :where([data-slot="sheet-close"], [data-slot="dialog-close"], [data-slot="sheet-header"] > [data-slot="button"]) {
+  position: relative;
+}
+
+[data-compact-sheet] :is([data-slot="sheet-close"], [data-slot="dialog-close"], [data-slot="sheet-header"] > [data-slot="button"])::after {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: max(100%, 2.75rem);
+  height: max(100%, 2.75rem);
+  content: "";
+  transform: translate(-50%, -50%);
+}
+
+[data-compact-sheet] [data-slot="sheet-header"] > [data-slot="button"]:not([data-slot="sheet-close"]) {
+  position: relative;
+}
+
+/* El calendario mide lo suyo: va al centro. */
+[data-compact-sheet] [data-slot="calendar"] {
+  margin-inline: auto;
+}
+
+/* La cabecera entera arrastra la hoja, no solo el asa. */
+[data-compact-sheet]:not([data-compact-sheet="page"]) :is([data-slot="sheet-header"], [data-slot="dialog-header"]) {
+  touch-action: none;
+}
+
+/* La lista de un selector usa el alto de la hoja, sin un segundo scroll dentro. */
+[data-compact-sheet] [data-slot="command-list"] {
+  max-height: none;
+}
+
+/* El título propio de un globo ya sale en la cabecera de la hoja. */
+[data-compact-sheet] [data-slot="popover-title"] {
+  display: none;
+}
+
+/* La hoja de acciones: filas de 48 con letra de 16. Su texto empieza a 16 del borde, como el título y «Cancelar». */
+[data-compact-sheet="menu"] [role^="menuitem"] {
+  min-height: 3rem;
+  gap: 0.75rem;
+  border-radius: 1rem;
+  padding-inline: 0.75rem;
+  font-size: 1rem;
+}
+
+/* La marca de la opción elegida va a la derecha: el contador de la fila le deja su sitio. */
+[data-compact-sheet="menu"] :is([role="menuitemradio"], [role="menuitemcheckbox"]) {
+  padding-right: 2.75rem;
+}
+
+[data-compact-sheet="menu"] [role^="menuitem"] > svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+[data-compact-sheet="menu"] [data-slot="dropdown-menu-label"] {
+  padding-inline: 0.75rem;
+  font-size: 0.8125rem;
+}
+
+[data-compact-sheet="menu"] [data-slot="dropdown-menu-separator"] {
+  margin-inline: 0.75rem;
+}
+
+[data-compact-sheet="menu"] [data-slot="dropdown-menu-shortcut"] {
+  display: none;
+}
+
+/*
+ * El pie: una sola línea. La acción principal va al final y se lleva el ancho que sobra; las demás miden lo suyo.
+ * «Cancelar» (`data-sheet-cancel`) ya está arriba, así que aquí no sale. Las cajas que agrupan botones no cuentan.
+ */
+[data-compact-sheet] :is([data-slot="sheet-footer"], [data-slot="dialog-footer"]) {
+  flex-flow: row nowrap;
+  gap: 0.5rem;
+  margin: 0;
+  border-radius: 0;
+  padding: 0.75rem 1rem calc(0.75rem + var(--sheet-safe-bottom));
+}
+
+[data-compact-sheet] :is([data-slot="sheet-footer"], [data-slot="dialog-footer"]) div:not([data-slot]) {
+  display: contents;
+}
+
+[data-compact-sheet] :is([data-slot="sheet-footer"], [data-slot="dialog-footer"]) [data-slot="button"] {
+  min-width: 0;
+  min-height: 3rem;
+  margin-inline: 0;
+  font-size: 1rem;
+}
+
+[data-compact-sheet] [data-slot="panel-footer"] [data-slot="button"] {
+  min-height: 3rem;
+  font-size: 1rem;
+}
+
+[data-compact-sheet] :is([data-slot="sheet-footer"], [data-slot="dialog-footer"]) [data-slot="button"][data-size^="icon"] {
+  min-width: 3rem;
+}
+
+[data-compact-sheet] :is([data-slot="sheet-footer"], [data-slot="dialog-footer"]) [data-slot="button"]:last-child:not([data-size^="icon"]) {
+  flex: 1 1 0%;
+}
+
+[data-compact-sheet] :is([data-slot="sheet-footer"], [data-slot="dialog-footer"], [data-slot="panel-footer"]) :is([data-sheet-cancel], [role="status"]),
+[data-compact-sheet] :is([data-slot="sheet-footer"], [data-slot="dialog-footer"]):not(:has([data-slot="button"]:not([data-sheet-cancel]))) {
+  display: none;
+}

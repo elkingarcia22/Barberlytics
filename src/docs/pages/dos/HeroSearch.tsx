@@ -135,7 +135,7 @@ export const HeroSearch = React.forwardRef<HTMLDivElement, HeroSearchProps>(func
             placeholder="Busca o pregunta algo"
           />
           {query === "" && (
-            <span aria-hidden className="pointer-events-none absolute inset-y-0 left-0 flex items-center truncate text-lg text-text-muted sm:text-xl">
+            <span aria-hidden className="pointer-events-none absolute inset-0 flex items-center overflow-hidden whitespace-nowrap text-lg text-text-muted sm:text-xl">
               Busca {example}
               <span className="dos-caret ml-0.5 inline-block h-6 w-[2px] rounded-full bg-primary" />
             </span>

@@ -25,6 +25,7 @@ import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, Dialog
 |---|---|---|---|
 | `showCloseButton` | `boolean` | `true` | Muestra la X en la esquina superior derecha. |
 | `className` | `string` |  | Sobrescribe el ancho (`sm:max-w-*`) u otros estilos del panel. |
+| `compactAs` | `"sheet" \| "page"` |  | Qué es bajo 1024 px: una hoja con asa o la pantalla entera. Sin esto se queda como está, como un visor de fotos. |
 
 ### `DialogFooter`
 
@@ -41,6 +42,10 @@ Es otra pieza si:
 - Es un modal normal con título y pie → `modal-shell`
 - Confirma algo destructivo → `confirm-dialog`
 - Son varios pasos o muchos campos → `drawer-shell`
+
+Trampas:
+
+- Bajo 1024 px es una hoja pegada abajo. Abierto desde otra hoja, la reemplaza y trae «Volver».
 
 ## Guías
 

@@ -29,13 +29,17 @@ Es otra pieza si:
 - Es lo que ya pasó → `timeline`
 - Solo importa cuánto falta → `progress`
 
+Trampas:
+
+- Bajo 1024 px, en horizontal, se resume en «Paso 2 de 4» y una barra. Ahí `onStepClick` no aplica: pon «Volver» en la cabecera o en el pie.
+
 ## Guías
 
 - Sí: Usa entre 3 y 6 pasos; con más, agrúpalos o cambia a una lista de tareas.
 - Sí: Etiqueta cada paso con un sustantivo corto («Requisitos»), no con una frase.
 - Sí: Permite volver atrás con `onStepClick`; avanzar debe pasar por la validación del paso actual.
 - No: No marques `error` en un paso pendiente; solo en uno que ya se intentó completar.
-- No: No ocultes el stepper en móvil sin dejar un indicador «Paso 2 de 4».
+- No: No lo ocultes en el teléfono: ya se resume solo.
 
 Relacionados: tabs-nav, thema-tabs, progress, breadcrumbs
 

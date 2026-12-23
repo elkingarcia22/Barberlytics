@@ -1893,7 +1893,7 @@
   "time-slot-groups/tamanos.default": [80,351],
   "time-slot-groups/tipos.faces": [224,351],
   "time-slot-groups/tipos.plain": [172,351],
-  "time-slot-picker": [384],
+  "time-slot-picker": [332],
   "time-slot-picker/anatomia.pieza": [384,351],
   "time-slot-picker/casos.availability": [580,351],
   "time-slot-picker/casos.basic": [684,351],

@@ -66,6 +66,9 @@ Ninguna pantalla se sale por los lados, ni a 320.
 | WhatsApp a uno o a varios, etiquetas y anotar una solicitud | Una o dos preguntas | Cerrar perdía el texto | Hoja al alto de lo que tiene, con «Cancelar»; con texto propio, pregunta antes de cerrar | hecho |
 | Borrar datos, bloquear y borrar cliente | Confirmar | Nada | Se queda en un aviso centrado: interrumpe a propósito | no hacía falta |
 | Configurar fidelización (320) | Elegir cuándo sale la encuesta | Las opciones de tres o más se cortaban y había que deslizarlas | En el teléfono son un selector | hecho |
+| Revisar los mensajes | Leerlos antes de enviarlos | El botón de IA aplastaba el texto a una palabra por línea | El botón va en su propia línea | hecho |
+| Anotar respuesta (320) | Decir qué contestó | Las opciones se salían por la derecha | Caben en la hoja | hecho |
+| Satisfacción de un cliente (320) | Ver cómo califica | La tendencia tapaba la nota | La nota baja a su propia línea si no cabe | hecho |
 | Visita (320) | Ver esa cita | La fecha larga empujaba el cajón de lado | Fecha corta: «dom, 29 de nov, 9:00 a. m.» | hecho |
 | Detalle de una gráfica (métricas, fidelización, campaña, ficha) | Ver qué hay detrás | Ya abre una hoja y no otra pantalla. En una campaña, «Ver detalle» estrecha el texto | | pendiente: la cabecera de la gráfica es de `movil-datos` |
 
@@ -87,6 +90,7 @@ Revisada en el código; no se abrió en un teléfono ni en el simulador.
 - El botón «⋮» de las filas mide 28 px.
 - La hoja del menú «⋯» de la ficha repite «Acciones»: una vez como título y otra encima del primer grupo.
 - `SettingsSwitch` deja el interruptor debajo de su texto en el teléfono; en una fila se lee mejor a la derecha.
+- Al cancelar WhatsApp o Etiquetar en la lista se pierden los clientes marcados, también en computador.
 - `MetricSummary` baja la cifra a 14 px por debajo de 360 px: «US$ 9.451» se partía en dos líneas.
 - `DashboardSection` esconde su título dentro de `DashboardParts`: es el único cambio en una pieza que ya existía.
 
@@ -94,6 +98,5 @@ Revisada en el código; no se abrió en un teléfono ni en el simulador.
 
 - La app en un teléfono o en el simulador: sus pantallas se revisaron leyendo el código.
 - La letra del sistema al 130 %.
-- El modo claro: seis pantallas y diez ventanas a 375 px. A 320 px, solo en oscuro.
-- Las ventanas de aprobar mensajes, responder, etiquetas y WhatsApp a varios: la demo no las ofrecía al recorrerla.
-- Las ventanas con el rol de barbero.
+- El modo claro: seis pantallas y diez ventanas a 375 px. A 320 px, las pantallas del dueño y del barbero y catorce ventanas; las demás ventanas, solo en oscuro.
+

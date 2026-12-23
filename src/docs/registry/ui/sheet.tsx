@@ -234,7 +234,7 @@ export const sheetEntry = defineEntry({
       { need: "Es una confirmación", use: "confirm-dialog" },
       { need: "Debe dejar usable lo de atrás", use: "side-panel-shell" },
     ],
-    pitfalls: ["`modal={false}` va también en SheetContent; solo en Sheet no basta."],
+    pitfalls: ["Bajo 1024 px, `left` y `right` también suben desde abajo; solo `top` se queda arriba.", "`modal={false}` va también en SheetContent; solo en Sheet no basta."],
   },
   guidelines: {
     do: ["Usa `right` para editar, `left` para navegar y `bottom` para acciones en móvil.", "Cierra con SheetClose desde los botones del footer.", "Pon siempre SheetTitle: Radix lo exige para accesibilidad."],

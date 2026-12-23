@@ -216,6 +216,7 @@ export const popoverEntry = defineEntry({
       { need: "Es larga o necesita scroll", use: "drawer-shell" },
       { need: "Se elige un valor de una lista", use: "single-select" },
     ],
+    pitfalls: ["Bajo 1024 px es una hoja con título y cierre. Con `anchored` sigue junto a su botón: solo para una pista de una línea."],
   },
   guidelines: {
     do: ["Usa `asChild` en el disparador para que el botón conserve su semántica.", "Mantén el contenido a una tarea: un filtro, un ajuste, una confirmación ligera.", "Cierra desde dentro con estado controlado cuando hay acciones."],

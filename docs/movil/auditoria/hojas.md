@@ -19,6 +19,20 @@ claro y a 320 px en oscuro; lo que promete toda ventana queda en `e2e/ventanas-m
   perder de vista sobre qué se actúa. Es lo que hace el sistema en iOS y Android.
 - «Cancelar» va a la **derecha** del título en la web. A la izquierda está «Volver», y juntos se confundían.
 
+## Dónde se lee en la doc
+
+| patrón | dónde |
+|---|---|
+| Hoja si se llena, pantalla si se mira | Guía «Ventanas» › En móvil; «Detalle» › En móvil; ficha `drawer-shell` |
+| Un segundo paso reemplaza al primero; la alerta y el menú salen encima | Guía «Ventanas» › En móvil; fichas `drawer-shell` y `dialog` |
+| Dónde va «Cancelar» y cuándo pregunta | Guía «Ventanas» › En móvil; fichas `drawer-shell` y `form-drawer` |
+| Un principal en una línea; el aviso, en el cuerpo | Guía «Ventanas» › En móvil; ficha `drawer-shell` |
+| El nombre se lleva el ancho en una lista de la hoja | Ficha `drawer-shell` |
+| Globo, menú y alerta | Fichas `popover`, `dropdown-menu` y `confirm-dialog` |
+| Buscar ocupa la pantalla | Fichas `global-search` y `command` |
+| Pasos y pestañas | Fichas `stepper` y `thema-tabs` |
+| Por atender, con un solo «Volver» | Ficha `attention-center` |
+
 ## Ventanas de la web
 
 | pieza | respuesta de la regla 1 | qué estaba mal | qué se hizo | estado |

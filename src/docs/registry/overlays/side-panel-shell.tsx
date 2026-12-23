@@ -156,7 +156,7 @@ export const sidePanelShellEntry = defineEntry({
       { need: "La tarea pide toda la atención", use: "drawer-shell" },
       { need: "Son uno o dos campos", use: "modal-shell" },
     ],
-    pitfalls: ["Por debajo de 1024 px, o sin el shell alrededor, se vuelve una hoja que sube desde abajo: pruébalo también así."],
+    pitfalls: ["Por debajo de 1024 px, o sin el shell alrededor, se vuelve una hoja que tapa la página. Si es un detalle, usa `compactAs=\"page\"`: ocupa la pantalla, con «Volver»."],
   },
   guidelines: {
     do: ["Úsalo cuando la tarea necesita ver la página de atrás: una agenda, una lista, un tablero.", "Mantén un solo panel abierto a la vez: abrir otro cierra el anterior y el hueco no salta.", "Compón el cuerpo con `DrawerSection`, igual que en un drawer.", "Envuelve la acción principal en `PanelFooter`: queda fija abajo, como pie, aunque viva dentro de una página del cuerpo."],

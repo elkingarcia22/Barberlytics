@@ -247,6 +247,7 @@ const submit = async (event: React.FormEvent) => {
       { need: "Confirma algo destructivo", use: "confirm-dialog" },
       { need: "Son varios pasos o muchos campos", use: "drawer-shell" },
     ],
+    pitfalls: ["Bajo 1024 px es una hoja pegada abajo. Abierto desde otra hoja, la reemplaza y trae «Volver»."],
   },
   guidelines: {
     do: ["Incluye siempre `DialogTitle` (y `DialogDescription` si aporta contexto) para accesibilidad.", "Mantén el contenido en una sola columna y sin scroll interno cuando sea posible.", "Devuelve el foco al trigger al cerrar; Radix lo hace por ti si usas `DialogTrigger`."],

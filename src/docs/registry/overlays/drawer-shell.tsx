@@ -229,10 +229,10 @@ export const drawerShellEntry = defineEntry({
       { need: "Explica una cifra o una gráfica", use: "detail-drawer" },
       { need: "Es una confirmación", use: "confirm-dialog" },
     ],
-    pitfalls: ["Al abrir, el foco va a lo primero enfocable: si es un buscador, en el celular sube el teclado. Se cambia con `onOpenAutoFocus`.", "Dentro de un marco (la reserva, un widget) se abre en la ventana si no lo envuelves en `PortalContainerProvider`."],
+    pitfalls: ["Bajo 1024 px es una hoja. Di con `compactAs` qué es: `full` si se llena, `page` si solo se mira.", "Bajo 1024 px, otro cajón abierto desde este lo reemplaza y trae «Volver». La alerta y el menú sí salen encima: duran un toque.", "Al abrir, el foco va a lo primero enfocable: si es un buscador, en el celular sube el teclado. Se cambia con `onOpenAutoFocus`.", "Dentro de un marco (la reserva, un widget) se abre en la ventana si no lo envuelves en `PortalContainerProvider`."],
   },
   guidelines: {
-    do: ["Compón el cuerpo con `DrawerSection` para que todos los paneles se lean igual.", "Las acciones van en el pie, en una fila alineada a la derecha. Primero el «⋮» con lo demás, luego las secundarias como `outline` y la primaria al final.", "El cierre es un botón secundario (`secondary`, `icon-sm`) y lo pone el drawer: no lo cambies.", "Usa `lg` o más solo para vistas de detalle con varias columnas."],
+    do: ["En el teléfono, un solo botón principal en una línea. Si el texto no cabe, acórtalo.", "En el teléfono, un aviso va en el cuerpo, no entre los botones del pie.", "En una lista dentro de la hoja, el nombre se lleva el ancho. La cifra baja a la segunda línea; editar y borrar van en el «⋮».", "Al formulario ponle `compactCancelLabel` y `confirmDiscard`: «Cancelar» queda arriba a la derecha y no se pierde lo escrito.", "Compón el cuerpo con `DrawerSection` para que todos los paneles se lean igual.", "Las acciones van en el pie, en una fila alineada a la derecha. Primero el «⋮» con lo demás, luego las secundarias como `outline` y la primaria al final.", "El cierre es un botón secundario (`secondary`, `icon-sm`) y lo pone el drawer: no lo cambies.", "Usa `lg` o más solo para vistas de detalle con varias columnas."],
     dont: ["No apagues `modal` salvo para convivir con un panel fuera del portal.", "No pongas un menú de acciones («⋮») en la cabecera: la cabecera es quién o qué se abrió, y navegación (anterior / siguiente) si hace falta."],
   },
   visual: drawerShellVisual,

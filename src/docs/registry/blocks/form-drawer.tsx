@@ -116,7 +116,7 @@ export const formDrawerEntry = defineEntry({
       { need: "Solo confirmar", use: "confirm-dialog" },
       { need: "Pasos que dependen uno de otro", use: "stepper" },
     ],
-    pitfalls: ["No cierra al enviar: ciérralo tú cuando el guardado salga bien.", "Un botón de dentro sin `type=\"button\"` no envía el formulario: solo el del pie, o Enter."],
+    pitfalls: ["En el teléfono, deslizar o cancelar con algo escrito pregunta «¿Descartar los cambios?». Lo nota solo; pasa `dirty` si tu campo no es un `input`.", "No cierra al enviar: ciérralo tú cuando el guardado salga bien.", "Un botón de dentro sin `type=\"button\"` no envía el formulario: solo el del pie, o Enter."],
   },
   guidelines: {
     do: ["Deja lo escrito si el guardado falla."],

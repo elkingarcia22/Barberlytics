@@ -9,7 +9,7 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { QueryBoundary } from "@/lib/query";
 import { cn } from "@/lib/utils";
-import { DataListBlock, MetricRow, type MetricRowItem, ModuleShell } from "@/components/blocks";
+import { DataListBlock, MetricRow, type MetricRowItem, ModuleShell, PageActions } from "@/components/blocks";
 import { ListItem } from "@/components/data-display/ListItem";
 import { PeriodNavigator } from "@/components/date";
 import { EmptyState, LoadingRegion, SkeletonMetricRow, SkeletonTable, SkeletonText } from "@/components/feedback";
@@ -88,16 +88,15 @@ export function MyPayPage() {
       breadcrumbs={[title]}
       title={title}
       description={t(isRent ? "payroll.mine.rentDescription" : "payroll.mine.commissionDescription")}
+      phoneDescription={false}
       actions={
         memberId ? (
-          <>
-            <Button variant="ghost" size="sm" onClick={() => navigate(`/usuarios/miembros/${memberId}`)} data-testid="my-pay-profile">
-              <UserRound /> {t("payroll.mine.profileLink")}
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => navigate(`/mi-pago/certificado?sucursal=${branchId}&miembro=${memberId}`)} data-testid="my-pay-certificate">
-              <FileBadge /> {t("payroll.certificate.open")}
-            </Button>
-          </>
+          <PageActions
+            actions={[
+              { id: "profile", label: t("payroll.mine.profileLink"), icon: <UserRound />, quiet: true, onSelect: () => navigate(`/usuarios/miembros/${memberId}`), testId: "my-pay-profile" },
+              { id: "certificate", label: t("payroll.certificate.open"), icon: <FileBadge />, onSelect: () => navigate(`/mi-pago/certificado?sucursal=${branchId}&miembro=${memberId}`), testId: "my-pay-certificate" },
+            ]}
+          />
         ) : undefined
       }
       tabs={tabs}

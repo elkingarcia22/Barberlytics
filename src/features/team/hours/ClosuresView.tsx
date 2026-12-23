@@ -13,7 +13,8 @@ import { Field } from "@/components/forms";
 import { formatClock } from "@/components/scheduling";
 import { Text } from "@/components/typography";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { ConfirmDialog } from "@/components/overlays";
+import { ConfirmDialog, DrawerShell } from "@/components/overlays";
+import { PageActions } from "@/components/blocks";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -24,6 +25,7 @@ import { useAddClosure, useClosureImpact, useClosuresQuery, useRemoveClosure, us
 import type { ClosureInput } from "../types";
 import { FIRST_SHIFT_HOUR, STEP_MINUTES, minutesOf } from "./shiftEditing";
 import { InfoCard } from "@/components/layout";
+import { useCompactViewport } from "@/lib/viewport";
 
 /**
  * La pestaña «Festivos y cierres» (docs/WORK_HOURS_RESEARCH.md, P1): los festivos del país de la sede
@@ -42,6 +44,7 @@ export interface ClosuresViewProps {
 
 export function ClosuresView({ branchId, manages, today }: ClosuresViewProps) {
   const t = useAppT();
+  const compact = useCompactViewport();
   const { locale, current } = useLocale();
   const dateLocale = calendarLocale(locale);
   const [year, setYear] = React.useState(today.getFullYear());
@@ -120,19 +123,21 @@ export function ClosuresView({ branchId, manages, today }: ClosuresViewProps) {
         description={t("hours.closures.ownHint")}
         actions={
           manages &&
-          !adding && (
+          (compact ? (
+            <PageActions isBlocked={adding || removing !== null} actions={[{ id: "add-closure", label: t("hours.closures.add"), icon: <Plus />, primary: true, onSelect: () => setAdding(true) }]} />
+          ) : !adding && (
             <Button size="sm" variant="outline" onClick={() => setAdding(true)} data-testid="closure-add">
               <Plus /> {t("hours.closures.add")}
             </Button>
-          )
+          ))
         }
       >
         <div className="flex flex-col gap-4">
-          {adding && <ClosureForm branchId={branchId} today={today} clock={clock} onDone={() => setAdding(false)} />}
+          {adding && !compact && <ClosureForm branchId={branchId} today={today} clock={clock} onDone={() => setAdding(false)} />}
           {closures.isPending ? (
             <DividedRowsSkeleton rows={2} trailing={manages ? "button" : "none"} />
           ) : (data?.closures ?? []).length === 0 ? (
-            !adding && (
+            (compact || !adding) && (
               <Text size="sm" tone="muted">
                 {t("hours.closures.emptyOwn")}
               </Text>
@@ -160,6 +165,12 @@ export function ClosuresView({ branchId, manages, today }: ClosuresViewProps) {
           )}
         </div>
       </InfoCard>
+      {/* En el teléfono lo que se llena es una hoja: en medio de la lista, el teclado la taparía. */}
+      {compact && (
+        <DrawerShell open={adding} onOpenChange={setAdding} title={t("hours.closures.add")}>
+          <ClosureForm branchId={branchId} today={today} clock={clock} onDone={() => setAdding(false)} />
+        </DrawerShell>
+      )}
       <ConfirmDialog
         open={removing !== null}
         onOpenChange={(open) => !open && setRemoving(null)}
@@ -202,7 +213,7 @@ function ClosureForm({ branchId, today, clock, onDone }: { branchId: string; tod
   };
 
   return (
-    <div className="flex flex-col gap-4 rounded-xl bg-surface-subtle p-4" data-testid="closure-form">
+    <div className="flex flex-col gap-4 rounded-xl bg-surface-subtle p-4 max-lg:bg-transparent max-lg:p-0" data-testid="closure-form">
       <div className="grid gap-4 sm:grid-cols-2">
         <DatePicker label={t("hours.closures.date")} value={date} onChange={(next) => setDate(next ?? null)} minDate={today} locale={locale} />
         <Field label={t("hours.closures.name")}>
@@ -241,10 +252,11 @@ function ClosureForm({ branchId, today, clock, onDone }: { branchId: string; tod
         </Alert>
       )}
       <div className="flex justify-end gap-2">
-        <Button variant="ghost" onClick={onDone}>
+        {/* La hoja ya se cierra con su aspa: en el teléfono queda un solo botón, a todo el ancho. */}
+        <Button variant="ghost" className="max-lg:hidden" onClick={onDone}>
           {t("common.cancel")}
         </Button>
-        <Button disabled={!input || add.isPending} onClick={save} data-testid="closure-save">
+        <Button className="max-lg:h-11 max-lg:flex-1" disabled={!input || add.isPending} onClick={save} data-testid="closure-save">
           {affected.length > 0 ? t("hours.editor.saveAnyway") : t("hours.closures.save")}
         </Button>
       </div>

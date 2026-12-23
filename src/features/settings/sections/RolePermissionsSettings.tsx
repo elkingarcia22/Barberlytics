@@ -1,5 +1,7 @@
 import * as React from "react";
 import { useAppT } from "@/app/i18n";
+import { useCompactViewport } from "@/lib/viewport";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ThemaTabs } from "@/components/navigation";
 import { PermissionsForm } from "@/features/team/forms/PermissionsForm";
 import { ROLE_DEFAULT_PERMISSIONS } from "@/features/team/permissionsCatalog";
@@ -14,10 +16,25 @@ import { SettingsCard } from "../SettingsFormParts";
  */
 export function RolePermissionsSettings() {
   const t = useAppT();
+  const compact = useCompactViewport();
   const [role, setRole] = React.useState<TeamRole>("barbero-comision");
 
   return (
     <SettingsCard title={t("settings.permissions")} description={t("cfg.permissions.hint")}>
+      {compact ? (
+        <Select value={role} onValueChange={(id) => setRole(id as TeamRole)}>
+          <SelectTrigger aria-label={t("settings.permissions")} data-testid="permissions-role">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {teamRoleSchema.options.map((option) => (
+              <SelectItem key={option} value={option}>
+                {t(TEAM_ROLE_KEYS[option])}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      ) : (
       <ThemaTabs
         className="mb-0"
         fitContent
@@ -25,6 +42,7 @@ export function RolePermissionsSettings() {
         activeTabId={role}
         onTabChange={(id) => setRole(id as TeamRole)}
       />
+      )}
       <PermissionsForm role={role} value={ROLE_DEFAULT_PERMISSIONS[role]} />
     </SettingsCard>
   );

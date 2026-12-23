@@ -237,6 +237,7 @@ function MemberProfile({ member, levels, services, formatMoney, editing, onEditi
   return (
     <ModuleShell
       breadcrumbs={[{ label: t("team.title"), onClick: () => navigate("/usuarios") }, memberName(member)]}
+      back
       leading={<MemberAvatar member={member} size="lg" />}
       title={
         <span className="flex flex-wrap items-center gap-2">
@@ -248,7 +249,7 @@ function MemberProfile({ member, levels, services, formatMoney, editing, onEditi
       }
       description={subtitle}
       actions={
-        <Button variant="ghost" size="sm" onClick={() => navigate("/usuarios")}>
+        <Button variant="ghost" size="sm" className="max-lg:hidden" onClick={() => navigate("/usuarios")}>
           <ArrowLeft /> {t("teamMember.back")}
         </Button>
       }

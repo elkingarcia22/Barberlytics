@@ -18,6 +18,7 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { describeError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
+import { useCompactViewport } from "@/lib/viewport";
 import { ScreenActions } from "@/components/app-shell";
 import { railFilterAction, type RailActionSpec } from "@/components/action-rail";
 import { DataListBlock, FilterTiles, MetricRow, ModuleShell } from "@/components/blocks";
@@ -77,6 +78,7 @@ export function ServicesPage() {
       breadcrumbs={[t("services.title")]}
       title={t("services.title")}
       description={t("services.description")}
+      phoneDescription={false}
       // Sin el dinero del catálogo queda una sola vista, y con una no hay tira.
       tabs={[{ id: "catalog", label: t("services.view.catalog") }, ...(seesMoney ? [{ id: "menu", label: t("services.view.menu") }] : [])]}
       tab={view}
@@ -118,6 +120,7 @@ function ServicesHome({ catalog, branchId }: { catalog: ServicesCatalog; branchI
   const setActive = useSetServicesActive(branchId);
   const remove = useRemoveService();
   const { categories, items } = catalog;
+  const compact = useCompactViewport();
 
   const category = parseCategory(searchParams.get("categoria"), categories);
   const kind = parseKind(searchParams.get("tipo"));
@@ -360,7 +363,8 @@ function ServicesHome({ catalog, branchId }: { catalog: ServicesCatalog; branchI
         selectable
         selected={selected}
         onSelectedChange={setSelected}
-        recordActions={actions}
+        // En pantalla chica la fila abre la ficha: «Abrir ficha» en su «⋮» sería repetirlo.
+        recordActions={compact ? actions.filter((action) => action.id !== "open") : actions}
         noMatch={{
           title: hasFilter ? t("services.emptyFiltered") : t("services.emptySearch"),
           onClear: hasFilter ? () => setFilters({ categoria: null, tipo: null, aviso: null }) : undefined,
@@ -378,8 +382,9 @@ function ServicesHome({ catalog, branchId }: { catalog: ServicesCatalog; branchI
             description={`${categoryName(categories, row.categoryId)} · ${formatDuration(row.durationMin)}`}
             meta={<span className="font-medium tabular-nums text-text-primary">{formatMoney(row.branchPrice ?? row.price)}</span>}
             badge={<ActiveBadge active={row.active} />}
-              actions={state.menu}
+            actions={state.menu}
             selected={state.selected}
+            onClick={compact && !state.checkbox ? () => navigate(`/servicios/${row.id}`) : undefined}
           />
         )}
       />

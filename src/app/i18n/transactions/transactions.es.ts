@@ -54,6 +54,7 @@ export const transactionsEs = {
   "transactions.method.cash": "Efectivo",
   "transactions.method.card": "Tarjeta",
   "transactions.method.transfer": "Transferencia",
+  "transactions.barberLabel": "Barbero",
   "transactions.barberFilter": "Filtrar por barbero",
   "transactions.barberAll": "Todos los barberos",
   "transactions.methodFilter": "Filtrar por forma de pago",

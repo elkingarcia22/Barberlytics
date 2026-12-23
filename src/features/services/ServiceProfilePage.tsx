@@ -164,6 +164,7 @@ function ServiceProfile({ service, categories, items, branchId }: ServiceProfile
   return (
     <ModuleShell
       breadcrumbs={crumbs(service.name)}
+      back
       leading={<ServiceGlyph kind={service.kind} size="xl" imageUrl={service.imageUrl} />}
       title={
         <span className="flex flex-wrap items-center gap-2">
@@ -174,7 +175,7 @@ function ServiceProfile({ service, categories, items, branchId }: ServiceProfile
       }
       description={[t(service.kind === "combo" ? "services.kind.combo" : "services.kind.service"), categoryName(categories, service.categoryId), formatDuration(service.durationMin), formatMoney(service.branchPrice ?? service.price)].join(" · ")}
       actions={
-        <Button variant="ghost" size="sm" onClick={() => navigate("/servicios")}>
+        <Button variant="ghost" size="sm" className="max-lg:hidden" onClick={() => navigate("/servicios")}>
           <ArrowLeft /> {t("services.profile.back")}
         </Button>
       }

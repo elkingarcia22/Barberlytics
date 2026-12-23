@@ -24,6 +24,7 @@ import { ActivateTeamDrawer } from "./ActivateTeamDrawer";
 import { ImportMembersDrawer } from "./ImportMembersDrawer";
 import { ConfirmDialog } from "@/components/overlays";
 import { toast } from "sonner";
+import { useCompactViewport } from "@/lib/viewport";
 import { describeError } from "@/lib/api";
 import { ShellRailSlot } from "@/components/app-shell";
 import { DataListBlock, DataListViews, FilterTiles, MetricRow, ModuleShell } from "@/components/blocks";
@@ -137,6 +138,7 @@ const METRIC_ICONS = ["calendar", "chart", "users"] as const;
  * conectarla se sustituye ese módulo por la consulta de la sucursal activa.
  */
 export function TeamHomePage() {
+  const compact = useCompactViewport();
   const t = useAppT();
   const navigate = useNavigate();
   const { current, formatNumber } = useLocale();
@@ -307,6 +309,7 @@ export function TeamHomePage() {
       breadcrumbs={[t("team.title")]}
       title={t("team.title")}
       description={t("team.description")}
+      phoneDescription={false}
       actions={railOwnsActions ? undefined : <ScreenHeaderActions actions={actions} moreLabel={t("action.more")} />}
     >
       {/* Donde el home de procesos ofrece plantillas, aquí va el reparto por
@@ -451,8 +454,9 @@ export function TeamHomePage() {
                 </span>
               }
               title={row.name}
+              // En el teléfono, quién es y dónde: la última vez que entró está en su ficha.
               description={`${t(ROLE_BY_ID[row.role].labelKey)} · ${branchName(row.branchId)}${
-                row.lastActiveOffset === null ? "" : ` · ${formatRowDate(row.lastActiveOffset, current.intl)}`
+                compact || row.lastActiveOffset === null ? "" : ` · ${formatRowDate(row.lastActiveOffset, current.intl)}`
               }`}
               meta={
                 row.occupancy === null ? null : (
@@ -462,7 +466,7 @@ export function TeamHomePage() {
                   </span>
                 )
               }
-              badge={<StatusBadge status={row.status === "active" ? "active" : row.status === "invited" ? "pending" : "inactive"} label={t(TEAM_STATUS_KEYS[row.status])} />}
+              badge={compact && row.status === "active" ? undefined : <StatusBadge status={row.status === "active" ? "active" : row.status === "invited" ? "pending" : "inactive"} label={t(TEAM_STATUS_KEYS[row.status])} />}
               actions={state.menu}
               selected={state.selected}
             />

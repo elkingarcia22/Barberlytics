@@ -20,7 +20,8 @@ export function ActionSheetHost({ request: current, onClose }: { request: Action
   return (
     // Una capa dentro del árbol y no un Modal: el Modal de React Native para web sale del contexto
     // donde NativeWind resuelve las variables del tema, y la hoja se pintaba sin colores.
-    <View style={StyleSheet.absoluteFill} className="z-50 justify-end overflow-hidden" accessibilityViewIsModal>
+    // Mientras sale ya no recibe toques: ni tapa lo de debajo ni se elige dos veces.
+    <View style={[StyleSheet.absoluteFill, { pointerEvents: current ? "auto" : "none" }]} className="z-50 justify-end overflow-hidden" accessibilityViewIsModal>
       <Animated.View style={[StyleSheet.absoluteFill, { opacity: progress }]}>
         <Pressable testID={BACKDROP_ID} accessibilityLabel={request.cancelLabel ?? DEFAULT_CANCEL_LABEL} className="flex-1 bg-black/40" onPress={onClose} />
       </Animated.View>

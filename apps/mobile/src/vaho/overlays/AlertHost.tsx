@@ -22,7 +22,8 @@ export function AlertHost() {
   };
   const scale = progress.interpolate({ inputRange: [0, 1], outputRange: [1.08, 1] });
   return (
-    <View style={StyleSheet.absoluteFill} className="z-50 items-center justify-center p-8" accessibilityViewIsModal>
+    // Mientras sale ya no recibe toques: ni tapa lo de debajo ni se elige dos veces.
+    <View style={[StyleSheet.absoluteFill, { pointerEvents: current ? "auto" : "none" }]} className="z-50 items-center justify-center p-8" accessibilityViewIsModal>
       <Animated.View style={[StyleSheet.absoluteFill, { opacity: progress }]}>
         <Pressable testID={BACKDROP_ID} accessibilityLabel={alert.cancelLabel ?? alert.confirmLabel} className="flex-1 bg-black/50" onPress={() => answer(false)} />
       </Animated.View>

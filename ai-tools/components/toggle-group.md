@@ -46,6 +46,7 @@ Trampas:
 
 - Sí: Usa `single` para vistas o alineaciones (exclusivas) y `multiple` para atributos combinables.
 - Sí: Pon `aria-label` en el grupo y en cada ítem que solo lleve icono.
+- Sí: En el teléfono, deja a la vista todas las opciones: los días de la semana, con una a tres letras, caben en una fila.
 - Sí: Fija `variant` y `size` en el grupo, no ítem por ítem.
 - Sí: Si va junto a `SegmentedControl` (un formulario de reglas, una configuración), usa `variant="segmented"` para que la elección múltiple se lea de la misma familia.
 

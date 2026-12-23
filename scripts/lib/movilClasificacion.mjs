@@ -310,7 +310,7 @@ export const CLASIFICACION = [
   ["thema-logo", "web", "—", "", "", "Isotipo antiguo (legacy)"],
   ["sonner", "transforma", "B", "M", "pr", "Aviso arriba con háptico", ["thema-toaster"]],
   ["toggle", "igual", "C", "S", "p", "Mismo botón de dos estados"],
-  ["toggle-group", "transforma", "C", "S", "p", "Control segmentado", ["segmented-control"]],
+  ["toggle-group", "transforma", "C", "S", "p", "Una opción: control segmentado. Varias: chips que pasan de línea, y los días en siete casillas", ["segmented-control"]],
   ["tooltip", "web", "—", "", "", "No hay hover: la ayuda se escribe en la pantalla"],
 
   // ── upload ──────────────────────────────────────────────────────────────────

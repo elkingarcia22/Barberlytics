@@ -135,11 +135,11 @@ export const SPECS_LOTE11: PieceSpecs = {
       },
       disposicion: {
         web: "Una sola línea: grano, flechas y «Hoy». En un teléfono el periodo baja a una segunda línea.",
-        app: "Siempre en dos filas a lo ancho: el segmentado arriba y el periodo con flechas debajo.",
+        app: "Siempre en dos filas a lo ancho: el segmentado arriba y el periodo debajo. El rótulo va corto para caber junto a «Hoy»: «Mié 18 nov», «Noviembre».",
       },
       lector: {
         web: "`role=\"group\"` con `aria-label`. El segmentado es un `radiogroup` y el periodo se anuncia con `aria-live`.",
-        app: "El segmentado se lee «Semana, 2 de 3, seleccionado». Al cambiar de periodo se anuncia el nuevo.",
+        app: "El segmentado se lee «Semana, 2 de 3, seleccionado». Al cambiar de periodo se anuncia la fecha entera, aunque en pantalla vaya corta.",
       },
       soloApp: {
         web: "No existe en la web: el paso se da solo con las flechas.",

@@ -294,6 +294,7 @@ export const toggleGroupEntry = defineEntry({
     do: [
       "Usa `single` para vistas o alineaciones (exclusivas) y `multiple` para atributos combinables.",
       "Pon `aria-label` en el grupo y en cada ítem que solo lleve icono.",
+      "En el teléfono, deja a la vista todas las opciones: los días de la semana, con una a tres letras, caben en una fila.",
       "Fija `variant` y `size` en el grupo, no ítem por ítem.",
       "Si va junto a `SegmentedControl` (un formulario de reglas, una configuración), usa `variant=\"segmented\"` para que la elección múltiple se lea de la misma familia.",
     ],

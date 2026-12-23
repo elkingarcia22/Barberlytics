@@ -6,8 +6,10 @@ import { cn } from "@/lib/utils";
 
 import { ImportCard } from "../components/EntryVisuals";
 import type { DocEntry } from "../registry";
+import { replacementId } from "./appStandIns";
 import { diffGroups } from "./diffGroups";
 import type { DiffText } from "./diffRows";
+import { mobileInfo } from "./mobilePlatform";
 import { NATIVE_IMPLEMENTATIONS } from "./nativeImplementations";
 import { setDocsPlatform, useDocsPlatform } from "./platformPreference";
 import { PlatformViewContext, usePlatformView, type PlatformView } from "./platformViewState";
@@ -54,10 +56,10 @@ export function PlatformViewBar() {
   );
 }
 
-/** «Importar»: la misma tarjeta de la web; con «Móvil», el import y el archivo de la app. */
+/** «Importar»: la misma tarjeta de la web; con «Móvil», el import y el archivo de la app, o los de la pieza que hace su papel. */
 export function PlatformImport({ entry }: { entry: DocEntry }) {
   const { view } = usePlatformView();
-  const native = NATIVE_IMPLEMENTATIONS[entry.id];
+  const native = NATIVE_IMPLEMENTATIONS[entry.id] ?? NATIVE_IMPLEMENTATIONS[replacementId(mobileInfo(entry.id)) ?? ""];
   if (view === "movil" && native) return <ImportCard entry={{ ...entry, importPath: native.importPath, sourcePath: native.sourcePath }} />;
   return <ImportCard entry={entry} />;
 }

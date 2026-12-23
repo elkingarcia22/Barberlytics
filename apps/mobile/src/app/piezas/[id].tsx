@@ -32,7 +32,8 @@ export default function PieceDemo() {
   if (demo?.fullScreen) {
     return (
       <>
-        <Stack.Screen options={{ title: demo.title, headerShown: !isEmbedded }} />
+        {/* La cabecera es la pieza en la ficha de `screen-header`; en las demás sobra. */}
+        <Stack.Screen options={{ title: demo.title, headerShown: !isEmbedded || id === "screen-header" }} />
         <demo.Demo />
       </>
     );

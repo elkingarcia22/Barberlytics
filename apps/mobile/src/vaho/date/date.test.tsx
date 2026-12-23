@@ -144,6 +144,8 @@ describe("PeriodNavigator", () => {
     expect(onDateChange).toHaveBeenCalledWith(day(11, 1));
     await screen.rerender(ui(day(11, 1)));
     expect(announce).toHaveBeenCalledWith("Noviembre de 2026");
+    // A la vista va corto, para caber junto a «Hoy».
+    expect(screen.getByText("Noviembre")).toBeTruthy();
     expect(screen.getByText("Hoy")).toBeTruthy();
   });
 

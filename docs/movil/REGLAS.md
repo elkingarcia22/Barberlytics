@@ -39,7 +39,7 @@ Cada pieza cae en una de cuatro, y su ficha lo dice:
 
 - **Como máximo:** «Atrás» si hay de dónde volver, el título entero y un botón «⋯». El título nunca se corta por culpa de los botones.
 - En las pantallas de las pestañas, el avatar puede ir al lado del «⋯»: abre la cuenta, la sucursal, los avisos y los comentarios.
-- **La acción principal no va arriba:** va en la barra de abajo (regla 4), donde llega el pulgar.
+- **La acción principal no va arriba:** es el botón redondo de abajo (regla 4), donde llega el pulgar.
 - **El «⋯» abre una hoja** con todo lo demás, en grupos: lo que cambia la vista, lo que se hace, los ajustes. Lo peligroso, al final.
 - Debajo de la cabecera cabe **una** fila de control: la fecha, las pestañas o los filtros rápidos. Lo que pase de ahí va a la hoja «Ver».
 - La descripción de la página no se enseña en móvil si solo repite el título. Nunca se corta con «…».
@@ -48,7 +48,7 @@ Cada pieza cae en una de cuatro, y su ficha lo dice:
 
 | En la web | En el teléfono |
 |---|---|
-| Un botón principal y varios secundarios | Principal en la barra de abajo; el resto en «⋯» |
+| Un botón principal y varios secundarios | Principal en el botón redondo de abajo; el resto en «⋯» |
 | Varios selectores de filtro | Un botón «Filtros» con su cifra; una hoja con todos |
 | Selector de vista (día, semana, mes) | Grupo «Ver» de la hoja |
 | Buscador fijo | Lupa, o campo que aparece al bajar la lista |
@@ -58,21 +58,30 @@ Cada pieza cae en una de cuatro, y su ficha lo dice:
 **Ejemplo, la agenda.** La web tiene 28 controles arriba. En el teléfono: «Hoy, 22 dic ⌄», el «⋯» y la tira de barberos.
 Vista, filtros, ausencias, búsqueda, bloquear un rato y ajustes van en la hoja. Se cambia de día deslizando.
 
-## 4 · Clipper y la barra de abajo
+## 4 · Clipper y la acción principal
 
-**Clipper vive en una barra justo encima de las pestañas, la misma en todas las pantallas.** A la izquierda, una pastilla con
-el orbe y «Pregunta a Clipper»; a la derecha, un botón redondo con la acción principal de la pantalla.
+**Clipper vive en el menú de abajo, en la pestaña del centro**, con su orbe. Lo decidió el usuario el 22 dic 2026.
 
-- Por qué no en la cabecera: compite con el título y el pulgar no llega. Por qué no una pestaña: el dueño ya tiene cinco.
-  Por qué no un flotante propio: chocaría con el de crear y taparía filas.
-- Al bajar por la pantalla, la pastilla se encoge al orbe; al subir, vuelve.
-- La pastilla cuenta lo que pasa: «Clipper está pensando», «Tienes una respuesta». Sugiere según la pantalla, sin moverse sola.
-- Tocarla abre el chat con el contexto de la pantalla. Mantenerla pulsada abre la voz.
-- Sin acción principal, la pastilla ocupa todo el ancho. Con varias, el botón es la de crear y las demás van al «⋯».
-- Desaparece con el teclado, dentro de una hoja y al seleccionar filas: ahí manda la barra de selección.
-- El contenido deja abajo el alto de la barra: la última fila siempre se puede leer.
-- Es la única pieza flotante. Reemplaza al botón flotante de Android y al botón de Clipper de las páginas.
-- En iOS 26 se intenta con el accesorio de las pestañas del sistema (`NativeTabs.BottomAccessory`); en lo demás la dibuja Vaho.
+- Por qué ahí: está siempre a la vista, el pulgar llega y no tapa contenido. En la cabecera compite con el título; un
+  flotante chocaría con el de crear.
+- Máximo cinco pestañas:
+
+| Rol | Pestañas |
+|---|---|
+| Dueño y administración | Inicio · Agenda · **Clipper** · Clientes · Más |
+| Recepción | Agenda · Clientes · **Clipper** · Caja · Más |
+| Barbero | Agenda · Mi cartera · **Clipper** · Mi pago · Más |
+
+- Al dueño, Caja le queda en «Más» y enlazada desde Inicio, que ya enseña lo cobrado hoy.
+- La pestaña abre el chat sabiendo de qué pantalla vienes. Al volver sigues donde estabas.
+- Un punto avisa de una respuesta sin leer.
+- En ninguna otra parte hay botón de Clipper. Un aviso o una gráfica puede enlazar una pregunta concreta.
+
+**La acción principal es un botón redondo abajo a la derecha**, igual en iOS, Android y web chica.
+
+- Uno por pantalla y solo si hay acción principal. Nunca es un «⋮»: el resto va en el «⋯» de la cabecera.
+- Se esconde con el teclado, dentro de una hoja y al seleccionar filas: ahí manda la barra de selección.
+- El contenido deja abajo su alto: la última fila siempre se puede leer.
 
 ## 5 · Hojas y ventanas
 

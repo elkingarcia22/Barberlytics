@@ -4,7 +4,7 @@ Reglas: `docs/movil/REGLAS.md`. Cada frente lo lleva un chat y escribe **solo su
 
 | Frente | Archivo | Alcance |
 |---|---|---|
-| Cabecera y barra con Clipper | `cabecera.md` | Marco de la web chica, cabecera y barra de la app |
+| Cabecera, Clipper y acción principal | `cabecera.md` | Marco de la web chica, cabecera, pestañas y botón de la app |
 | Espaciado y listas | `listas.md` | Margen, filas, bloques de lista y paneles |
 | Campos y selección | `campos.md` | Fichas de ui, formularios, selección y fechas |
 | Hojas y navegación | `hojas.md` | Overlays, avisos, navegación y todas las ventanas del producto |

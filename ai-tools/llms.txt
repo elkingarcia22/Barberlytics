@@ -350,6 +350,7 @@ Guías con ejemplos vivos; se leen en el navegador.
 - [Trabajar con la IA](/docs#/guides/trabajar-con-ia): Qué sabe la IA de este proyecto y de dónde lo saca.
 - [Paridad web y móvil](/docs#/guides/paridad): En qué está cada pieza en la web y en la app.
 - [Cambios](/docs#/guides/cambios): Qué piezas nacieron, cuáles cambiaron y qué obliga a tocar código.
+- [De la web al teléfono](/docs#/guides/movil): Qué piezas van, la cabecera, las listas, Clipper y las hojas.
 - [Botones](/docs#/guides/botones): Jerarquía, combinaciones y el botón de IA.
 - [Modales y drawers](/docs#/guides/ventanas): Cuándo una ventana, cuándo un panel, cuándo un aviso.
 - [Estados y avisos](/docs#/guides/estados): Vacíos, carga, avisos, confirmaciones y errores.

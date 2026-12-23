@@ -71,14 +71,14 @@ export function ImportCsvPanel({
 
   return (
     <Card className={cn('flex flex-col overflow-hidden', className)}>
-      <div className="p-6 space-y-6">
+      <div className="space-y-6 p-card">
         {/* Header/Instruction */}
         <div className="flex items-start gap-4">
-          <div className="p-3 rounded-xl bg-primary/5 text-primary border border-primary/10">
+          <div className="hidden p-3 sm:block rounded-xl bg-primary/5 text-primary border border-primary/10">
             <FileSpreadsheet className="h-6 w-6" />
           </div>
           <div className="flex flex-col">
-            <h3 className="text-lg font-bold">Importar Datos</h3>
+            <h3 className="text-lg font-bold">Importar datos</h3>
             <p className="text-sm text-muted-foreground">
               Carga tu archivo CSV para previsualizar y validar los datos antes de importar.
             </p>
@@ -122,7 +122,7 @@ export function ImportCsvPanel({
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <h4 className="text-sm font-bold flex items-center gap-2">
-                Previsualización de Datos
+                Previsualización
                 <span className="text-[10px] font-normal px-1.5 py-0.5 rounded bg-muted text-muted-foreground uppercase">
                   Primeras {previewRows?.length} filas
                 </span>
@@ -176,7 +176,7 @@ export function ImportCsvPanel({
 
       {/* Footer Actions */}
       {actions && (
-        <div className="px-6 py-4 bg-muted/30 border-t border-border/60 flex flex-wrap items-center justify-end gap-3">
+        <div className="px-card py-4 bg-muted/30 border-t border-border/60 flex flex-wrap items-center justify-end gap-3">
           {actions}
         </div>
       )}

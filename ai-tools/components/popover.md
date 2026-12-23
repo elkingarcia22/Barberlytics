@@ -19,6 +19,9 @@ import { Popover, PopoverTrigger, PopoverContent, PopoverHeader, PopoverTitle, P
 | `container` | `HTMLElement` |  | Nodo donde se monta el portal (por defecto, body). |
 | `liquid` | `boolean` | `false` | Reservado a los paneles del header del shell: sustituye el zoom por un clip-path circular desde `--reveal-x`/`--reveal-y`. |
 | `open / onOpenChange` | `boolean / (open) => void` |  | Estado controlado, en `Popover`. |
+| `Popover.anchored` | `boolean` | `false` | Bajo 1024 px se queda como globo en vez de abrirse como hoja. Solo para una pista de una línea. |
+| `sheetTitle` | `string` |  | El título de la hoja bajo 1024 px. Sin él usa el `PopoverTitle` de dentro o el nombre del botón que lo abre. |
+| `sheetClassName` | `string` |  | Clases de la hoja bajo 1024 px, para un globo con otra superficie, como los de la barra de acciones. |
 
 ## Cuándo usarlo
 
@@ -30,6 +33,10 @@ Es otra pieza si:
 - Solo informa en una línea → `tooltip`
 - Es larga o necesita scroll → `drawer-shell`
 - Se elige un valor de una lista → `single-select`
+
+Trampas:
+
+- Bajo 1024 px es una hoja con título y cierre. Con `anchored` sigue junto a su botón: solo para una pista de una línea.
 
 ## Guías
 
@@ -94,12 +101,12 @@ Se abre al tocar, así que sirve en el celular; un tooltip no. Con `side="right"
 
 ```tsx
 <Popover>
-  <PopoverTrigger asChild><Button variant="link">US$ 46</Button></PopoverTrigger>
+  <PopoverTrigger asChild><Button variant="link">$46.000</Button></PopoverTrigger>
   <PopoverContent side="right" align="start" className="w-56">
     <PopoverHeader><PopoverTitle>Cómo sale el total</PopoverTitle></PopoverHeader>
     <dl className="grid grid-cols-[1fr_auto] gap-y-1 text-sm tabular-nums">
-      <dt>Corte clásico</dt><dd>US$ 26</dd>
-      <dt>Barba</dt><dd>US$ 20</dd>
+      <dt>Corte clásico</dt><dd>$26.000</dd>
+      <dt>Barba</dt><dd>$20.000</dd>
     </dl>
   </PopoverContent>
 </Popover>

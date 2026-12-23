@@ -83,15 +83,15 @@ export function ChartCard({
   return (
     <Card className={cn("flex flex-col", className)}>
       {/* Header — custom layout to keep tight spacing without CardHeader default gap */}
-      <div className="px-6 pt-6 pb-4 flex flex-col gap-1">
-        <div className="flex items-start justify-between gap-4">
+      <div className="px-4 pt-4 pb-3 flex flex-col gap-1 lg:px-6 lg:pt-6 lg:pb-4">
+        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
           <div className="flex flex-col gap-0.5 min-w-0">
             {meta && (
               <span className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
                 {meta}
               </span>
             )}
-            <h3 className="text-base font-semibold leading-tight text-foreground truncate">
+            <h3 className="text-base font-semibold leading-tight text-foreground lg:truncate">
               {title}
             </h3>
             {description && (
@@ -105,7 +105,7 @@ export function ChartCard({
         {filters && <div className="mt-2">{filters}</div>}
       </div>
 
-      <CardContent className="px-6 pb-6 pt-0 flex-1">
+      <CardContent className="px-4 pb-4 pt-0 lg:px-6 lg:pb-6 flex-1">
         <ChartShell
           option={option}
           height={height}

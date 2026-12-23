@@ -332,7 +332,7 @@ function ProcessLine({ process }: { process: ShellProcess }) {
 const RUNNING: ShellProcess = { id: "importar", icon: "upload", title: "Importar clientes", meta: "120 de 480", progress: 25 };
 const WAITING: ShellProcess = { id: "exportar", icon: "download", title: "Exportar nómina de noviembre", meta: "En cola" };
 const DONE: ShellProcess = { id: "fotos", icon: "image", title: "Subir fotos de la galería", meta: "24 fotos subidas", done: true, actionLabel: "Ver" };
-const FAILED: ShellProcess = { id: "productos", title: "Importar productos", meta: "Faltan las columnas «precio» y «categoría»", failed: true, actionLabel: "Reintentar" };
+const FAILED: ShellProcess = { id: "productos", title: "Importar productos", meta: "Faltan las columnas «precio» y «categoría»", failed: true, actionLabel: "Intentar de nuevo" };
 
 export const processCenterVisual: DocVisual = {
   variants: {
@@ -400,7 +400,7 @@ export const processCenterVisual: DocVisual = {
     { id: "live", title: "El resumen se anuncia", detail: "El resumen va en aria-live: el lector oye cuando algo termina.", code: 'aria-live="polite"' },
     { id: "short", title: "Lo corto es un toast", detail: "Lo que dura un segundo no pasa por aquí.", code: 'toast.success("Guardado")' },
   ],
-  history: [MOLD_HISTORY, { date: "3 oct 2026", title: "Nace el Centro de procesos", body: "Portado de playground-ux: importaciones, subidas y exportaciones con su avance en la cabecera." }],
+  history: [MOLD_HISTORY, { date: "23 dic 2026", title: "El error se lee entero", body: "Lo que falló ocupa las líneas que necesite." }, { date: "3 oct 2026", title: "Nace el Centro de procesos", body: "Portado de playground-ux: importaciones, subidas y exportaciones con su avance en la cabecera." }],
 };
 
 const SCENE_ID = "doc-visual-importar-clientes";

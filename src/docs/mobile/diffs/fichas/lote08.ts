@@ -217,7 +217,7 @@ export const SPECS_LOTE08: PieceSpecs = {
       },
       tocar: {
         web: "La tarjeta no se pulsa; la línea abre su globo al pasar el ratón.",
-        app: "Toda la tarjeta abre su hoja de detalle, con estado pulsado. La línea no se toca.",
+        app: "Toda la tarjeta abre su detalle, con estado pulsado. La línea no se toca.",
       },
       estados: {
         web: "Solo el estado lleno: no tiene carga ni «sin datos».",
@@ -293,8 +293,8 @@ export const SPECS_LOTE08: PieceSpecs = {
         app: "16 pt de relleno y `rounded-2xl`. Título de 15, cifra de 28 y pie de 13. El icono de información se toca en 44.",
       },
       tocar: {
-        web: "Con `onOpen`, clic, Intro o espacio abren su cajón. El icono de información abre un tooltip al pasar.",
-        app: "Con `onOpen`, toda la tarjeta se pulsa y abre la hoja de detalle. El icono de información abre una alerta.",
+        web: "Con `onOpen`, clic, Intro o espacio abren su cajón. El icono de información abre su globo al pasar y, con el dedo, con un toque.",
+        app: "Con `onOpen`, lleva una flecha y toda la tarjeta abre la hoja de detalle. El icono de información abre una alerta.",
       },
       estados: {
         web: "Cargando, con cifra, encima (anillo), foco de teclado y abrible.",
@@ -393,7 +393,7 @@ export const SPECS_LOTE08: PieceSpecs = {
       },
       soloWeb: {
         web: "`showTooltip` y `empty`, que escribe un aviso en 32 px.",
-        app: "No existen en la app: una línea de 32 pt no se recorre con el dedo y el detalle está en la hoja.",
+        app: "No existen en la app: una línea de 32 pt no se recorre con el dedo y el detalle está en su pantalla.",
       },
     },
     references: [

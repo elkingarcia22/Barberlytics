@@ -72,7 +72,7 @@ export function FormSheet({
           onPress: () => setDiscardAction({ action: data.action }),
         },
       ],
-      cancelLabel: "Seguir editando",
+      cancelLabel: "Seguir aquí",
     });
   });
 

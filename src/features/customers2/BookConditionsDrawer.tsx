@@ -38,6 +38,8 @@ export function BookConditionsDrawer({ value, fields, rows, onApply, onClose }: 
       open
       onOpenChange={(open) => !open && onClose()}
       size="xl"
+      compactAs="full"
+      compactCancelLabel={t("common.cancel")}
       title={t("book.cond.title")}
       description={t("book.cond.hint")}
       actions={
@@ -46,7 +48,7 @@ export function BookConditionsDrawer({ value, fields, rows, onApply, onClose }: 
             {pending > 0 ? t("book.cond.pending", { count: pending }) : t("book.cond.count", { count: formatNumber(fitting), total: formatNumber(rows.length) })}
           </span>
           <div className="flex gap-2">
-            <Button variant="outline" onClick={onClose}>
+            <Button variant="outline" data-sheet-cancel onClick={onClose}>
               {t("common.cancel")}
             </Button>
             <Button onClick={apply} disabled={pending > 0} data-testid="book-conditions-apply">

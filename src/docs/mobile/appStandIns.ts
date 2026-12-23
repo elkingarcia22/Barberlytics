@@ -2,30 +2,28 @@ import { notInAppText, type MobileInfo } from "./mobilePlatform";
 
 /**
  * Qué se ve en el teléfono cuando la pieza no existe allí: la muestra real de la app que hace su papel. Sin esto,
- * el lado «App» del comparador enseñaría la pieza de la web con otra etiqueta (un «Pasa el cursor» donde no hay cursor).
+ * la ficha diría que no está y no qué usar en su lugar.
  */
 export interface AppStandIn {
-  /** El caso, para la vista «Móvil». */
+  /** El caso. */
   label: string;
   /** Qué pasa en el teléfono, en una frase. */
   text: string;
   /** La pieza de la app y su muestra (`nativeScenes.json`). Sin muestra, la pieza entera; sin pieza, solo la frase. */
   piece?: string;
   scene?: string;
-  /** El ejemplo de la web con el que se compara. Sin él, la pieza entera. */
-  example?: string;
 }
 
 export const APP_STAND_INS: Readonly<Record<string, readonly AppStandIn[]>> = {
   tooltip: [
     { label: "La ayuda, escrita", text: "La ayuda va escrita debajo del campo: siempre a la vista.", piece: "field", scene: "tipos.help" },
-    { label: "El icono, con su nombre", text: "El nombre va debajo del icono, sin tocar nada.", piece: "rail-button", scene: "casos.tones", example: "icon-buttons" },
-    { label: "La acción, en un botón", text: "Sin teclado no hay atajo: el botón dice lo que hace.", piece: "button", scene: "tipos.default", example: "shortcut" },
+    { label: "El icono, con su nombre", text: "El nombre va debajo del icono, sin tocar nada.", piece: "rail-button", scene: "casos.tones" },
+    { label: "La acción, en un botón", text: "Sin teclado no hay atajo: el botón dice lo que hace.", piece: "button", scene: "tipos.default" },
   ],
-  "hover-card": [{ label: "El detalle, en una hoja", text: "Toca y el detalle sube en una hoja.", piece: "detail-drawer", scene: "casos.single" }],
+  "hover-card": [{ label: "El detalle, en su pantalla", text: "Toca y el detalle abre su pantalla.", piece: "detail-drawer", scene: "casos.single" }],
   kbd: [{ label: "La acción, en un botón", text: "Sin teclado no hay atajo: la acción es un botón a la vista.", piece: "button", scene: "tipos.default" }],
   "truncation-tooltip": [{ label: "El texto, entero", text: "El texto pasa a la línea siguiente: no hay que descubrir lo cortado.", piece: "text", scene: "tipos.lead" }],
-  "magic-card": [{ label: "La tarjeta que se toca", text: "La tarjeta responde al pulsarla, sin barrido de luz.", piece: "card", scene: "casos.link" }],
+  "magic-card": [{ label: "La tarjeta que se toca", text: "Tócala: queda elegida con su marca, sin barrido de luz.", piece: "card-selection", scene: "casos.campaign" }],
   "fluid-highlight": [{ label: "Lo pulsado", text: "No hay cursor que seguir: el teléfono resalta la fila que se pulsa.", piece: "list-item", scene: "tipos.clickable" }],
   tilt: [{ label: "La tarjeta, quieta", text: "La tarjeta no se inclina: no hay cursor que seguir.", piece: "card", scene: "casos.link" }],
   command: [{ label: "La lupa", text: "Se busca desde la lupa, que abre una pantalla entera.", piece: "global-search", scene: "tipos.trigger" }],
@@ -48,7 +46,7 @@ export const APP_STAND_INS: Readonly<Record<string, readonly AppStandIn[]>> = {
   "month-picker": [{ label: "El mes, con flechas", text: "Se pasa de un mes a otro con las flechas: una rejilla de doce meses no hace falta.", piece: "period-navigator", scene: "tipos.month" }],
   "quarter-selector": [{ label: "Los periodos", text: "El trimestre es una opción más del control de periodos.", piece: "segmented-control", scene: "casos.periods" }],
   "event-calendar": [{ label: "La agenda del día", text: "Un mes con citas no se lee en un teléfono: se ve el día.", piece: "resource-day-grid", scene: "tipos.team" }],
-  breadcrumbs: [{ label: "La cabecera de la pantalla", text: "Arriba va el título y se vuelve con «Atrás»: la ruta entera no cabe.", piece: "screen-header" }],
+  breadcrumbs: [{ label: "La navegación", text: "No va: arriba se lee el título de la pantalla y se vuelve con «Atrás»." }],
   "thema-product-header": [{ label: "La cabecera de la pantalla", text: "Arriba van «Atrás», el título y un menú: nada más.", piece: "screen-header" }],
   header: [{ label: "La cabecera de la pantalla", text: "Arriba van «Atrás», el título y un menú: nada más.", piece: "screen-header" }],
   scrollspy: [{ label: "Las pestañas", text: "No hay sitio para un índice al lado: las secciones van en pestañas.", piece: "thema-tabs", scene: "casos.view" }],
@@ -80,7 +78,7 @@ export const APP_STAND_INS: Readonly<Record<string, readonly AppStandIn[]>> = {
 };
 
 /** Las que ni existen en el teléfono ni nada las reemplaza (regla 1, «No va»): se dice por qué y nada más. */
-export const NOT_IN_PHONE: ReadonlySet<string> = new Set(["scroll-area", "import-csv-panel", "barber-pole", "pole-ring", "marquee", "rotating-seal", "foil"]);
+export const NOT_IN_PHONE: ReadonlySet<string> = new Set(["breadcrumbs", "scroll-area", "import-csv-panel", "barber-pole", "pole-ring", "marquee", "rotating-seal", "foil"]);
 
 /** Las que en la app son otra pieza (`absorbedBy`): por qué, en una línea. */
 export const REPLACED_WHY: Readonly<Record<string, string>> = {
@@ -121,7 +119,3 @@ export function standInsFor(info: MobileInfo | undefined): readonly AppStandIn[]
   if (!info || info.native || info.absorbedBy) return undefined;
   return APP_STAND_INS[info.id] ?? [{ label: "En la app", text: notInAppText(info) ?? "" }];
 }
-
-/** La pieza de la app que hace el papel de esta: la que la absorbe o la primera de sus reemplazos. */
-export const replacementId = (info: MobileInfo | undefined): string | undefined =>
-  info?.native ? undefined : (info?.absorbedBy ?? standInsFor(info)?.find(({ piece }) => piece)?.piece);

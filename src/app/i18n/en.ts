@@ -1799,7 +1799,7 @@ export const appEn: AppMessageCatalog = {
   "campaigns.who.chosen": "Chosen",
   "campaigns.who.more": "Showing {shown} of {total}: search or filter to find the rest. The box above includes them all.",
   "campaigns.who.pickSomeone": "Choose at least one client",
-  "campaigns.who.next": "Next · {count} clients",
+  "campaigns.who.next": "Next ({count})",
   "campaigns.sendNobodyEligible": "Nobody can receive it",
   "campaigns.build.followUp": "Follow-up",
   "campaigns.build.barber": "Their barber",

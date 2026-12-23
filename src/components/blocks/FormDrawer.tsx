@@ -4,6 +4,7 @@ import { ModalShell, type ModalShellProps } from "@/components/overlays/ModalShe
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/feedback/Spinner"
 import { useT } from "@/i18n"
+import { useCompactViewport } from "@/lib/viewport"
 
 interface FormDrawerBase {
   open: boolean
@@ -25,6 +26,11 @@ interface FormDrawerBase {
   /** El `id` de un `<form>` que ya está dentro (React Hook Form). Sin él, el bloque pone el suyo. */
   formId?: string
   cancelLabel?: string
+  /**
+   * Hay algo escrito. En pantalla chica, cerrar con el dedo pregunta antes de perderlo. Sin esto lo nota solo:
+   * basta con escribir o elegir algo.
+   */
+  dirty?: boolean
   /** `data-testid` del cuerpo; el botón principal lleva el suyo en `submitTestId`. */
   testId?: string
   submitTestId?: string
@@ -37,6 +43,9 @@ export type FormDrawerProps = FormDrawerBase &
     | { /** Un modal: una o dos preguntas. */ as: "modal"; size?: Exclude<ModalShellProps["size"], "full"> }
   )
 
+/** Lo que cambia un formulario sin escribir. */
+const CHOICE_SELECTOR = '[role="option"], [role="switch"], [role="checkbox"], [role="radio"], [aria-pressed], [role="gridcell"] button'
+
 /**
  * FORM DRAWER
  *
@@ -47,6 +56,9 @@ export type FormDrawerProps = FormDrawerBase &
 export function FormDrawer(props: FormDrawerProps) {
   const { open, onClose, title, description, submitLabel, submitIcon, tone, disabled = false, pending = false, onSubmit, formId, cancelLabel, testId, submitTestId, children } = props
   const t = useT()
+  const compact = useCompactViewport()
+  const [touched, setTouched] = React.useState(false)
+  if (!open && touched) setTouched(false)
   const ownId = React.useId()
   const id = formId ?? ownId
   const submitRef = React.useRef<HTMLButtonElement>(null)
@@ -69,25 +81,38 @@ export function FormDrawer(props: FormDrawerProps) {
     if (tone === "danger" && event.key === "Enter" && event.target instanceof HTMLInputElement) event.preventDefault()
   }
 
+  // Los interruptores y las opciones no avisan con `input`: se nota al tocarlos, también en la lista que se abre aparte.
+  const onChoice = (event: React.MouseEvent) => {
+    if (event.target instanceof Element && event.target.closest(CHOICE_SELECTOR)) setTouched(true)
+  }
+  const cancel = cancelLabel ?? t("common.cancel")
+  // En pantalla chica «Cancelar» va arriba y abajo queda un solo botón.
   const actions = (
     <>
-      <Button type="button" variant="outline" onClick={onClose} disabled={pending}>
-        {cancelLabel ?? t("common.cancel")}
-      </Button>
+      {!compact && (
+        <Button type="button" variant="outline" onClick={onClose} disabled={pending}>
+          {cancel}
+        </Button>
+      )}
       <Button ref={submitRef} type="submit" variant={tone === "danger" ? "destructive" : "default"} form={id} disabled={disabled || pending} data-testid={submitTestId}>
         {pending ? <Spinner /> : submitIcon}
         {submitLabel}
       </Button>
     </>
   )
-  const body = formId ? (
+  const fields = formId ? (
     <div data-testid={testId}>{children}</div>
   ) : (
     <form id={id} onSubmit={submit} onKeyDown={onKeyDown} noValidate className="flex flex-col gap-5" data-testid={testId}>
       {children}
     </form>
   )
-  const shell = { open, onOpenChange, title, description, actions }
+  const body = (
+    <div className="contents" onInput={() => setTouched(true)} onClickCapture={onChoice}>
+      {fields}
+    </div>
+  )
+  const shell = { open, onOpenChange, title, description, actions, compactCancelLabel: cancel, closeDisabled: pending, confirmDiscard: (props.dirty ?? touched) && !pending }
   if (props.as === "modal")
     return (
       <ModalShell {...shell} size={props.size ?? "md"}>
@@ -95,7 +120,7 @@ export function FormDrawer(props: FormDrawerProps) {
       </ModalShell>
     )
   return (
-    <DrawerShell {...shell} size={props.size ?? "md"}>
+    <DrawerShell {...shell} compactAs="full" size={props.size ?? "md"}>
       {body}
     </DrawerShell>
   )

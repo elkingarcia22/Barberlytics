@@ -11,9 +11,13 @@ import {
   DialogClose,
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
+import { COMPACT_DIALOG_CLASS, CompactSheetMember, focusSheetNotField } from "@/components/ui/compact-sheet"
 import { SheetGrip } from "@/components/ui/sheet-grip"
+import { useT } from "@/i18n"
+import { ChevronLeft } from "@/icons/glyphs/ChevronLeft"
 import { useCompactViewport } from "@/lib/viewport"
 import { X } from "@/icons/glyphs/X";
+import { useDiscardGuard } from "./useDiscardGuard"
 import { ShellRailSlotProvider } from "@/components/app-shell/shellRailSlot"
 
 export interface ModalShellProps {
@@ -48,6 +52,12 @@ export interface ModalShellProps {
    * del modal y el contenido reparte su propio scroll (p. ej. pestañas y lista fijas, solo el detalle se desplaza).
    */
   scroll?: "body" | "content"
+  /** En pantalla chica, el cierre es este texto («Cancelar») en vez de la X. Es de los formularios. */
+  compactCancelLabel?: string
+  /** El cierre no responde: se está guardando. */
+  closeDisabled?: boolean
+  /** Hay algo escrito sin guardar: en pantalla chica, deslizar, tocar fuera o cancelar pregunta antes de cerrar. */
+  confirmDiscard?: boolean
 }
 
 const sizeClasses = {
@@ -58,10 +68,6 @@ const sizeClasses = {
   // Casi a pantalla completa, con aire alrededor; el cuerpo hace scroll y la cabecera se queda.
   full: "flex h-[calc(100dvh-1.5rem)] max-h-none max-w-[calc(100%-1.5rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-[calc(100%-3rem)]",
 }
-
-/** El modal como hoja de la web chica: abajo, a todo el ancho, sube en vez de crecer. */
-const COMPACT_SHEET_CLASS =
-  "top-auto bottom-0 left-0 max-w-none translate-x-0 translate-y-0 rounded-b-none rounded-t-2xl pt-6 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:max-w-none max-h-[calc(100dvh-4rem)] data-open:zoom-in-100 data-closed:zoom-out-100 data-open:slide-in-from-bottom data-closed:slide-out-to-bottom data-open:duration-300"
 
 export function ModalShell({
   open,
@@ -78,31 +84,41 @@ export function ModalShell({
   headerActions,
   titleLeading,
   scroll = "body",
+  compactCancelLabel,
+  closeDisabled = false,
+  confirmDiscard = false,
 }: ModalShellProps) {
+  const t = useT()
   const isFull = size === "full"
   // Por debajo de 1024 px el modal centrado es una hoja «fit» pegada abajo, con asa (ola A): Apple
-  // no quiere diálogos centrados en anchos compactos. `full` ya es una pantalla y se queda igual.
-  const compactSheet = useCompactViewport() && !isFull
+  // no quiere diálogos centrados en anchos compactos. `full` es una pantalla con «Volver».
+  const compact = useCompactViewport()
+  const compactSheet = compact && !isFull
+  const [nested, setNested] = React.useState(false)
+  const { guard, dialog } = useDiscardGuard(compact && confirmDiscard, onOpenChange)
   const gripCloseRef = React.useRef<HTMLButtonElement>(null)
   // Un modal a pantalla completa es una pantalla: su barra flotante (`ShellRailSlot`) se ancla abajo del modal,
   // no en la del marco, que queda detrás del velo.
   const [railHost, setRailHost] = React.useState<HTMLElement | null>(null)
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={compact ? guard : onOpenChange}>
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
       <DialogContent 
-        className={cn(sizeClasses[size], compactSheet && COMPACT_SHEET_CLASS, className)}
+        className={cn(sizeClasses[size], compactSheet && COMPACT_DIALOG_CLASS, className)}
         // En `full` la X va en la cabecera, junto a sus controles, con el mismo tamaño y estilo que ellos.
-        showCloseButton={showCloseButton && !isFull}
+        showCloseButton={showCloseButton && !isFull && !compact}
+        data-compact-sheet={compact ? (isFull ? "page" : "step") : undefined}
+        onOpenAutoFocus={compact ? focusSheetNotField : undefined}
         aria-describedby={undefined}
       >
+        {compact && <CompactSheetMember onNested={setNested} />}
         {compactSheet && (
           <>
             <SheetGrip onDismiss={() => gripCloseRef.current?.click()} />
             <DialogClose ref={gripCloseRef} tabIndex={-1} aria-hidden className="sr-only" />
           </>
         )}
-        {(title || description) && (
+        {(title || description) && !compact && (
           <DialogHeader className={cn(isFull && "shrink-0 flex-col items-stretch gap-3 border-b border-border px-4 py-4 text-left sm:px-6 md:flex-row md:items-center md:justify-between md:gap-4")}>
             <div className="flex min-w-0 items-center gap-3">
               {titleLeading}
@@ -126,13 +142,47 @@ export function ModalShell({
           </DialogHeader>
         )}
 
+        {compact && (
+          <DialogHeader className="shrink-0 flex-row flex-wrap items-center gap-x-3 gap-y-2 border-b bg-muted/30 px-4 pb-4 pt-5">
+            {(isFull || nested) && !compactCancelLabel && showCloseButton && (
+              <DialogClose asChild>
+                <Button variant="ghost" size="icon" className="-ml-2 shrink-0" aria-label={t("common.back")}>
+                  <ChevronLeft />
+                </Button>
+              </DialogClose>
+            )}
+            {titleLeading}
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+              {title && <DialogTitle className="leading-snug">{title}</DialogTitle>}
+              {description && !compactCancelLabel && <DialogDescription>{description}</DialogDescription>}
+            </div>
+            {compactCancelLabel ? (
+              <Button type="button" variant="ghost" className="-my-1 -mr-2 shrink-0 self-start text-base text-text-secondary" disabled={closeDisabled} onClick={() => guard(false)}>
+                {compactCancelLabel}
+              </Button>
+            ) : (
+              showCloseButton &&
+              !isFull &&
+              !nested && (
+                <DialogClose asChild>
+                  <Button variant="secondary" size="icon-sm" className="shrink-0 self-start" aria-label={t("common.close")}>
+                    <X />
+                  </Button>
+                </DialogClose>
+              )
+            )}
+            {description && compactCancelLabel && <DialogDescription className="basis-full">{description}</DialogDescription>}
+            {headerActions && <div className="flex basis-full flex-wrap items-center gap-2">{headerActions}</div>}
+          </DialogHeader>
+        )}
+
         {isFull ? (
           <ShellRailSlotProvider value={railHost}>
             <div className={cn("min-h-0 flex-1 px-4 pt-5 sm:px-6", scroll === "content" ? "flex flex-col overflow-hidden pb-5" : "overflow-y-auto pb-28")}>{children}</div>
             <div ref={setRailHost} className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex justify-center" />
           </ShellRailSlotProvider>
         ) : (
-          <div className="py-2">{children}</div>
+          <div className={compactSheet ? "min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4" : "py-2"}>{children}</div>
         )}
 
         {footer ? (
@@ -142,6 +192,7 @@ export function ModalShell({
             {actions}
           </DialogFooter>
         ) : null}
+        {dialog}
       </DialogContent>
     </Dialog>
   )

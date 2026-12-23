@@ -43,12 +43,12 @@ El caso típico: título, acción a la derecha y tres tarjetas por vista en escr
 
 ```tsx
 <ThemaCarousel
-  title="Cursos recomendados"
-  description="Seleccionados según tu rol."
-  actions={<Button size="sm" variant="outline"><Plus /> Añadir</Button>}
+  title="Trabajos recientes"
+  description="Lo último de Mateo"
+  actions={<Button size="sm" variant="outline">Ver todos</Button>}
   itemClassName="md:basis-1/2 lg:basis-1/3"
 >
-  {courses.map((item) => (
+  {works.map((item) => (
     <PreviewCard key={item.id} item={item} />
   ))}
 </ThemaCarousel>
@@ -59,17 +59,13 @@ El caso típico: título, acción a la derecha y tres tarjetas por vista en escr
 Un slide por vista, `loop` y puntos en lugar de flechas: el patrón de banner de portada.
 
 ```tsx
-// Placeholder SVG inline; en producción `src` es la URL real
-const placeholder = (label: string) =>
-  "data:image/svg+xml;charset=utf-8," +
-  encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360">
-    <rect width="640" height="360" fill="#2563eb"/>
-    <text x="320" y="180" fill="#fff" font-size="40" text-anchor="middle">${label}</text>
-  </svg>`);
-
 <ThemaCarousel loop showControls={false} showDots ariaLabel="Novedades">
-  {["Onboarding", "Liderazgo", "Bienestar"].map((label) => (
-    <img key={label} src={placeholder(label)} alt={label} className="aspect-[21/9] w-full rounded-lg object-cover" />
+  {news.map((item) => (
+    <div key={item.id}>
+      <img src={item.src} alt="" className="aspect-[21/9] w-full rounded-lg object-cover" />
+      <p className="mt-2 text-sm font-semibold">{item.title}</p>
+      <p className="text-sm text-text-secondary">{item.detail}</p>
+    </div>
   ))}
 </ThemaCarousel>
 ```
@@ -80,8 +76,8 @@ En vertical el contenedor necesita una altura fija vía `contentClassName`; cada
 
 ```tsx
 <ThemaCarousel orientation="vertical" contentClassName="h-[260px]" itemClassName="basis-1/2">
-  {slides.map((slide) => (
-    <img key={slide} src={placeholder(slide)} alt={slide} className="h-full w-full rounded-lg object-cover" />
+  {works.map((work) => (
+    <img key={work.id} src={work.src} alt={work.title} className="h-full w-full rounded-lg object-cover" />
   ))}
 </ThemaCarousel>
 ```

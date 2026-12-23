@@ -92,6 +92,7 @@ export function FollowUpCaseDrawer({ clientId, item, latest, canWrite, nameOf, o
       open={clientId !== null}
       onOpenChange={(open) => !open && onClose()}
       size="lg"
+      compactAs="page"
       title={name}
       description={subtitle}
       leading={<CustomerAvatar name={name} avatarUrl={item?.avatarUrl ?? latest?.avatarUrl ?? null} />}

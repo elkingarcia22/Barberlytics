@@ -1,6 +1,12 @@
 import { fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
+import { FormDrawer } from "@/components/blocks/FormDrawer"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { Stepper } from "@/components/navigation/Stepper"
+import { ThemaTabs } from "@/components/navigation/ThemaTabs"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { ConfirmDialog } from "./ConfirmDialog"
 import { DrawerShell } from "./DrawerShell"
 import { ModalShell } from "./ModalShell"
 
@@ -85,5 +91,90 @@ describe("ModalShell below 1024 px", () => {
     mockViewport(true)
     render(<ModalShell open onOpenChange={() => {}} title="Informe" size="full">x</ModalShell>)
     expect(document.querySelector('[data-slot="sheet-grip"]')).toBeNull()
+  })
+})
+
+describe("what a compact window promises", () => {
+  it("puts «Cancelar» at the top of a form and leaves one button at the bottom", () => {
+    mockViewport(true)
+    render(<FormDrawer open onClose={() => {}} title="Nuevo gasto" submitLabel="Guardar" onSubmit={() => {}}><input aria-label="Nombre" /></FormDrawer>)
+    const footer = document.querySelector<HTMLElement>('[data-slot="sheet-footer"]')!
+    expect(footer.querySelectorAll("button")).toHaveLength(1)
+    expect(footer.contains(screen.getByRole("button", { name: "Cancelar" }))).toBe(false)
+  })
+
+  it("asks before throwing away what was typed, and only then", () => {
+    mockViewport(true)
+    const onClose = vi.fn()
+    render(<FormDrawer open onClose={onClose} title="Nuevo gasto" submitLabel="Guardar" onSubmit={() => {}}><input aria-label="Nombre" /></FormDrawer>)
+    fireEvent.input(screen.getByLabelText("Nombre"), { target: { value: "Luz" } })
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }))
+    expect(onClose).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole("button", { name: "Descartar" }))
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it("closes an untouched form without asking", () => {
+    mockViewport(true)
+    const onClose = vi.fn()
+    render(<FormDrawer open onClose={onClose} title="Nuevo gasto" submitLabel="Guardar" onSubmit={() => {}}><input aria-label="Nombre" /></FormDrawer>)
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }))
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it("replaces the sheet below with the second step, which goes back", () => {
+    mockViewport(true)
+    render(<DrawerShell open onOpenChange={() => {}} title="Cliente">x</DrawerShell>)
+    const first = sheet()!
+    render(<DrawerShell open onOpenChange={() => {}} title="Editar nota">y</DrawerShell>)
+    expect(first.hasAttribute("data-covered")).toBe(true)
+    const [, second] = document.querySelectorAll<HTMLElement>("[data-compact-sheet]")
+    expect(second.hasAttribute("data-covered")).toBe(false)
+    expect(second.textContent).toContain("Volver")
+  })
+
+  it("turns a popover and a menu into a sheet named after their button", () => {
+    mockViewport(true)
+    render(<Popover open><PopoverTrigger>Fechas</PopoverTrigger><PopoverContent>Calendario</PopoverContent></Popover>)
+    expect(screen.getByRole("dialog", { name: "Fechas" }).dataset.compactSheet).toBe("step")
+    render(<DropdownMenu open><DropdownMenuTrigger>Más</DropdownMenuTrigger><DropdownMenuContent><DropdownMenuItem>Borrar</DropdownMenuItem></DropdownMenuContent></DropdownMenu>)
+    expect(screen.getByRole("menu").dataset.compactSheet).toBe("menu")
+  })
+
+  it("leaves popovers, menus and forms as they were on a wide screen", () => {
+    mockViewport(false)
+    render(<Popover open><PopoverTrigger>Fechas</PopoverTrigger><PopoverContent>Calendario</PopoverContent></Popover>)
+    render(<FormDrawer open onClose={() => {}} title="Nuevo gasto" submitLabel="Guardar" onSubmit={() => {}}>x</FormDrawer>)
+    render(<ConfirmDialog open onOpenChange={() => {}} title="¿Borrar?" confirmLabel="Borrar" onConfirm={() => {}} />)
+    expect(document.querySelector("[data-compact-sheet]")).toBeNull()
+    expect(document.querySelectorAll('[data-slot="sheet-footer"] button')).toHaveLength(2)
+  })
+})
+
+describe("navigation below 1024 px", () => {
+  const steps = [{ id: "a", label: "Servicio" }, { id: "b", label: "Barbero" }, { id: "c", label: "Hora" }]
+  const tabs = [{ id: "a", label: "Pendientes", badge: 12 }, { id: "b", label: "Aprobadas", badge: 48 }]
+
+  it("turns the row of circles into «Paso 2 de 3» and a bar", () => {
+    mockViewport(true)
+    render(<Stepper steps={steps} current={1} />)
+    expect(screen.getByRole("group", { name: "Progreso" })).toHaveTextContent("Paso 2 de 3 · Barbero")
+    expect(screen.queryAllByRole("listitem")).toHaveLength(0)
+  })
+
+  it("keeps the vertical list of steps", () => {
+    mockViewport(true)
+    render(<Stepper steps={steps} current={1} orientation="vertical" />)
+    expect(screen.getAllByRole("listitem")).toHaveLength(3)
+  })
+
+  it("lets tabs scroll instead of squeezing their names, only on small screens", () => {
+    mockViewport(true)
+    const { unmount } = render(<ThemaTabs tabs={tabs} activeTabId="a" onTabChange={() => {}} />)
+    expect(screen.getByRole("tablist")).toHaveClass("min-w-max")
+    unmount()
+    mockViewport(false)
+    render(<ThemaTabs tabs={tabs} activeTabId="a" onTabChange={() => {}} />)
+    expect(screen.getByRole("tablist")).toHaveClass("grid")
   })
 })

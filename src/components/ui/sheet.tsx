@@ -5,7 +5,10 @@ import { cn } from "@/lib/utils"
 import { useT } from "@/i18n"
 import { usePortalContainer } from "@/components/ui/portal-container"
 import { Button } from "@/components/ui/button"
+import { CompactSheetMember, focusSheetNotField, type CompactSheetKind } from "@/components/ui/compact-sheet"
 import { SheetGrip } from "@/components/ui/sheet-grip"
+import { ChevronLeft } from "@/icons/glyphs/ChevronLeft"
+import { useCompactViewport } from "@/lib/viewport"
 import { XIcon } from "@/icons/glyphs/XIcon";
 
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
@@ -111,6 +114,8 @@ function SheetContent({
   overlayClassName,
   overlayStyle,
   grip,
+  compactKind = "step",
+  onOpenAutoFocus,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: "top" | "right" | "bottom" | "left"
@@ -124,8 +129,17 @@ function SheetContent({
   overlayStyle?: React.CSSProperties
   /** El asa para arrastrar hacia abajo y cerrar. Por defecto, solo en la hoja de abajo. */
   grip?: boolean
+  /** Qué es en pantalla chica: un paso (hoja), una pantalla entera (`page`) o la hoja de acciones (`menu`). */
+  compactKind?: CompactSheetKind
 }) {
-  const showGrip = grip ?? side === "bottom"
+  // Por debajo de 1024 px todo cajón sube desde abajo, pegado al borde, como en la app.
+  const compact = useCompactViewport()
+  const isPage = compact && compactKind === "page"
+  if (compact && side !== "top") side = "bottom"
+  const showGrip = !isPage && (grip ?? side === "bottom")
+  const isCompactSheet = compact && side === "bottom"
+  const [nested, setNested] = React.useState(false)
+  const goesBack = isPage || nested
   const gripCloseRef = React.useRef<HTMLButtonElement>(null)
   const t = useT()
   return (
@@ -153,6 +167,8 @@ function SheetContent({
       <SheetPrimitive.Content
         data-slot="sheet-content"
         data-side={side}
+        data-compact-sheet={isCompactSheet ? compactKind : undefined}
+        onOpenAutoFocus={onOpenAutoFocus ?? (isCompactSheet ? focusSheetNotField : undefined)}
         className={cn(
           "fixed z-50 flex flex-col gap-4 overflow-hidden bg-popover bg-clip-padding text-sm text-popover-foreground shadow-drawer will-change-transform",
           sidePositionClasses[side],
@@ -161,6 +177,7 @@ function SheetContent({
         )}
         {...props}
       >
+        {isCompactSheet && <CompactSheetMember onNested={setNested} />}
         {showGrip && (
           <>
             <SheetGrip onDismiss={() => gripCloseRef.current?.click()} />
@@ -173,13 +190,12 @@ function SheetContent({
           <SheetPrimitive.Close data-slot="sheet-close" asChild>
             {/* Cerrar es un botón secundario, igual en todos los drawers: se ve sin competir con las acciones del pie. */}
             <Button
-              variant="secondary"
-              className="absolute top-3 right-3"
+              variant={isCompactSheet && goesBack ? "ghost" : "secondary"}
+              className={cn("absolute top-3 right-3", isCompactSheet && (goesBack ? "left-2 right-auto top-4 z-10" : "right-4 top-5 z-10"))}
               size="icon-sm"
             >
-              <XIcon
-              />
-              <span className="sr-only">{t("common.close")}</span>
+              {isCompactSheet && goesBack ? <ChevronLeft /> : <XIcon />}
+              <span className="sr-only">{t(isCompactSheet && goesBack ? "common.back" : "common.close")}</span>
             </Button>
           </SheetPrimitive.Close>
         )}

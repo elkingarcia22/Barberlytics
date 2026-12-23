@@ -23,26 +23,22 @@ export function SectionHeader({
   ...props
 }: SectionHeaderProps) {
   return (
-    <div className={cn("flex items-end justify-between gap-4 pb-4 border-b", className)} {...props}>
-      <div className="space-y-1">
-        {eyebrow && (
-          <p className="text-xs font-semibold   text-muted-foreground">
-            {eyebrow}
-          </p>
-        )}
-        <h3 className="text-lg font-semibold tracking-tight text-foreground">
-          {title}
-        </h3>
-        {description && (
-          <p className="text-sm text-muted-foreground">
-            {description}
-          </p>
-        )}
+    // En el teléfono la descripción va debajo, a lo ancho: al lado de un botón quedaba en una columna de tres palabras.
+    <div
+      className={cn(
+        "flex flex-wrap items-end justify-between gap-x-4 gap-y-1 border-b pb-4 lg:grid",
+        actions ? "lg:grid-cols-[minmax(0,1fr)_auto]" : "lg:grid-cols-1",
+        className,
+      )}
+      {...props}
+    >
+      <div className="min-w-[min(10rem,100%)] flex-1 space-y-1">
+        {eyebrow && <p className="text-xs font-semibold text-muted-foreground">{eyebrow}</p>}
+        <h3 className="text-lg font-semibold tracking-tight text-foreground">{title}</h3>
       </div>
+      {description && <p className="text-sm text-muted-foreground max-lg:order-last max-lg:w-full lg:col-start-1">{description}</p>}
       {actions && (
-        <div className="flex items-center gap-2">
-          {actions}
-        </div>
+        <div className={cn("flex items-center gap-2 lg:col-start-2 lg:row-start-1 lg:self-end", description && "lg:row-span-2")}>{actions}</div>
       )}
     </div>
   )

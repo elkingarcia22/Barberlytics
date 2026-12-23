@@ -70,7 +70,7 @@ export const SPECS_LOTE07: PieceSpecs = {
         app: "Los mismos, más teclado abierto y guardado bien con vibración. No hay «Descartar» apagado: no está en el pie.",
       },
       disposicion: {
-        web: "Cajón lateral con pestañas arriba y el pie con el estado y dos botones. Bajo 1024 px, hoja de abajo a altura completa.",
+        web: "Cajón lateral con pestañas arriba y el pie con el estado y dos botones. Bajo 1024 px, hoja completa con «Cancelar» arriba y un solo «Guardar».",
         app: "Modal con su propia pila, en iOS y en Android. Pestañas como segmentado, hasta cinco, y reglas en lista agrupada.",
       },
       lector: {
@@ -221,14 +221,14 @@ export const SPECS_LOTE07: PieceSpecs = {
       },
       tocar: {
         web: "Con `onItemClick`, un botón cubre la fila; cambia el fondo al pasar y abre con clic o Intro.",
-        app: "Tocar la fila oscurece el fondo y abre su detalle en hoja. No vibra: la hoja ya responde.",
+        app: "Con `onItemClick`, la fila lleva una flecha; tocarla oscurece el fondo y abre su detalle. No vibra: la pantalla ya responde.",
       },
       estados: {
         web: "Con filas, vacío con `emptyLabel`, cortada con `limit`, tono por fila y encima.",
         app: "Con filas, vacío, cortada con «Ver todos» y tono por fila. Sin encima: el dedo no flota.",
       },
       disposicion: {
-        web: "Etiqueta, barra y cifra en una línea; la etiqueta se trunca antes que la barra.",
+        web: "Etiqueta, barra y cifra en una línea. Bajo 1024 px la etiqueta va encima de la barra, entera.",
         app: "La etiqueta pasa arriba de la barra si no cabe, y con letra grande siempre. La cifra sigue a la derecha.",
       },
       lector: {
@@ -236,8 +236,8 @@ export const SPECS_LOTE07: PieceSpecs = {
         app: "Cada fila se lee «Corte clásico, 42 ventas, 1.º de 8»; con `onItemClick`, como botón.",
       },
       soloApp: {
-        web: "No existe en la web: el anuncio no dice el puesto y la etiqueta nunca sube.",
-        app: "El puesto en el anuncio y la etiqueta arriba de la barra cuando no cabe.",
+        web: "No existe en la web: el anuncio no dice el puesto ni la fila lleva flecha.",
+        app: "El puesto en el anuncio y la flecha de la fila que se abre.",
       },
       soloWeb: {
         web: "El `title` al pasar el cursor, `className` y la etiqueta de ancho fijo.",
@@ -260,7 +260,7 @@ export const SPECS_LOTE07: PieceSpecs = {
       },
       tocar: {
         web: "El globo sale al pasar el cursor. Abrir el cajón al tocar lo cablea cada pantalla.",
-        app: "Arrastrar sobre el lienzo lee valores. «Ver detalle» abre la hoja; el lienzo nunca abre.",
+        app: "Arrastrar sobre el lienzo lee valores. «Ver detalle» abre su pantalla; el lienzo nunca abre.",
       },
       estados: {
         web: "Datos, cargando con silueta, vacío y error con el mensaje dentro de la tarjeta.",

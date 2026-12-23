@@ -1,6 +1,7 @@
 @import "./tokens.css";
 @import "./themes/premium.css";
 @import "./atmosphere.css";
+@import "./compact-sheets.css";
 
 @tailwind base;
 @tailwind components;

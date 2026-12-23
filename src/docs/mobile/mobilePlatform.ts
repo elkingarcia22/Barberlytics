@@ -79,6 +79,18 @@ export function mobileOnlyInfo(): readonly MobileInfo[] {
   return SOLO_MOVIL.map(toInfo);
 }
 
+/** Vive solo en el navegador: ni está en la app ni otra pieza hace su papel allí. Su otra vista es «Responsive», no «Móvil». */
+export const isBrowserOnly = (info: MobileInfo | undefined): info is MobileInfo => Boolean(info && !info.native && !info.absorbedBy);
+
+/** Las que por debajo de 1024 px se ocultan o ceden su sitio a otra: ahí no hay pieza que enseñar, solo qué pasa. */
+const REPLACED_ON_SMALL: ReadonlySet<string> = new Set([
+  "app-sidebar", "breadcrumbs", "command", "dual-date-range-picker", "event-calendar", "guided-tour", "header", "hover-card", "kbd", "rail-drag-handle",
+  "rail-settings-menu", "scrollspy", "sidebar-icon-rail", "table", "table-config", "tooltip", "truncation-tooltip", "upload-zone", "workspace-menu",
+]);
+
+/** Qué hay en su lugar en pantalla chica; `undefined` si la pieza sigue ahí. */
+export const replacedOnSmall = (info: MobileInfo): string | undefined => (REPLACED_ON_SMALL.has(info.id) ? `${info.webCompacta.replace(/\s*\([^)]*\)/g, "").replaceAll("`", "").replace(/[.\s]*$/, "")}.` : undefined);
+
 /** ¿Va a la app nativa? Las «solo web» no. */
 export const goesToApp = (info: MobileInfo | undefined): boolean => Boolean(info && info.clase !== "web");
 

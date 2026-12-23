@@ -64,13 +64,13 @@ La acción hereda las variantes de Button; usa `destructive` para dejar claro el
 ```tsx
 <AlertDialog>
   <AlertDialogTrigger asChild>
-    <Button variant="destructive"><Trash2 /> Eliminar curso</Button>
+    <Button variant="destructive"><Trash2 /> Eliminar servicio</Button>
   </AlertDialogTrigger>
   <AlertDialogContent>
     <AlertDialogHeader>
-      <AlertDialogTitle>¿Eliminar este curso?</AlertDialogTitle>
+      <AlertDialogTitle>¿Eliminar el servicio?</AlertDialogTitle>
       <AlertDialogDescription>
-        Los 230 colaboradores inscritos perderán su progreso. Esta acción no se puede deshacer.
+        Las citas que ya lo tienen no cambian.
       </AlertDialogDescription>
     </AlertDialogHeader>
     <AlertDialogFooter>
@@ -115,14 +115,14 @@ const [pending, setPending] = React.useState(false);
 const confirm = async (event: React.MouseEvent) => {
   event.preventDefault(); // evita que Radix cierre antes de terminar
   setPending(true);
-  await deleteTeam();
+  await deleteTemplate();
   setPending(false);
   setOpen(false);
 };
 
 <AlertDialog open={open} onOpenChange={setOpen}>
   <AlertDialogTrigger asChild>
-    <Button variant="destructive"><Trash2 /> Eliminar equipo</Button>
+    <Button variant="destructive"><Trash2 /> Eliminar plantilla</Button>
   </AlertDialogTrigger>
   <AlertDialogContent>
     …

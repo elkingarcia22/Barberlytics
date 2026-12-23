@@ -167,7 +167,7 @@ const competencias = ["Liderazgo", "Comunicación", "Datos", "Ventas", "Idiomas"
   seriesName="Sesiones"
   height={300}
   summary="El pico es jueves de 15 a 18 con 82 sesiones; el mínimo, domingo de 06 a 09 con 2."
-  footer="Verde = baja actividad, rojo = alta. Promedio de las últimas 4 semanas."
+  footer="Más intenso, más actividad. Promedio de las últimas 4 semanas."
 />`,
       render: () => (
         <ThemedChart>
@@ -179,7 +179,7 @@ const competencias = ["Liderazgo", "Comunicación", "Datos", "Ventas", "Idiomas"
             seriesName="Sesiones"
             height={300}
             summary="El pico es jueves de 15 a 18 con 82 sesiones; el mínimo, domingo de 06 a 09 con 2."
-            footer="Verde = baja actividad, rojo = alta. Promedio de las últimas 4 semanas."
+            footer="Más intenso, más actividad. Promedio de las últimas 4 semanas."
           />
         </ThemedChart>
       ),

@@ -173,7 +173,7 @@ export const SPECS_LOTE06: PieceSpecs = {
         app: "Normal, desactivada y en curso con giro en la principal. Con letra grande, los botones se apilan.",
       },
       disposicion: {
-        web: "En fila: la principal al final, hasta tres a la vista y el «⋮» al principio.",
+        web: "En fila: la principal al final, hasta tres a la vista y el «⋮» al principio. Bajo 1024 px, una sola línea que sube con el teclado.",
         app: "La principal a lo ancho, una secundaria y el «⋯». Sube sobre el teclado con `KeyboardFooter`.",
       },
       lector: {
@@ -181,8 +181,8 @@ export const SPECS_LOTE06: PieceSpecs = {
         app: "Orden principal, secundaria, «⋯». La destructiva dice su verbo y va en rojo en la hoja.",
       },
       soloApp: {
-        web: "No existe en la web: el navegador no vibra y el pie no sigue al teclado.",
-        app: "La vibración de éxito o de error y el pie que sube sobre el teclado.",
+        web: "No existe en la web: el navegador no vibra.",
+        app: "La vibración de éxito o de error.",
       },
       soloWeb: {
         web: "`layout` (`end` o `stretch`) y la tercera acción a la vista.",
@@ -239,19 +239,19 @@ export const SPECS_LOTE06: PieceSpecs = {
     aspects: {
       medidas: {
         web: "Cajón de 512 px a todo el alto. Cuatro cifras de 14 px con etiqueta de 12 y botón de 32 al pie.",
-        app: "Hoja a media pantalla y completa, asa de 48, filas de 56 pt y botón de 44 al pie.",
+        app: "La pantalla entera, con la cabecera del sistema, filas de 56 pt y botón de 44 al pie.",
       },
       tocar: {
         web: "Se cierra con la equis, Esc o un clic fuera. Las pestañas se recorren con flechas.",
-        app: "Arrastrar entre alturas y hacia abajo para cerrar. Cambiar de pestaña vibra suave.",
+        app: "«Atrás» o el gesto desde el borde vuelve. Cambiar de pestaña vibra suave.",
       },
       estados: {
         web: "Cargando, vacío, con pestañas y con subpágina.",
-        app: "Los mismos, más media altura y altura completa. Con letra grande abre completa.",
+        app: "Los mismos.",
       },
       disposicion: {
-        web: "Cajón a la derecha; bajo 1024 px, hoja de abajo. El botón al pie con el «⋮» al lado.",
-        app: "Hoja de abajo. La subpágina cambia el contenido de la misma hoja y el «⋯» va arriba.",
+        web: "Cajón a la derecha; bajo 1024 px, pantalla con «Volver». El botón al pie con el «⋮» al lado.",
+        app: "Pantalla de la pila. La subpágina cambia su contenido y el «⋯» va arriba.",
       },
       lector: {
         web: "Diálogo con su título y el foco atrapado dentro.",
@@ -259,11 +259,11 @@ export const SPECS_LOTE06: PieceSpecs = {
       },
       soloApp: {
         web: "No existe en la web: la gráfica grande la pasa quien lo usa como hijo.",
-        app: "`chart`, la gráfica en grande debajo de la cifra, y las dos alturas.",
+        app: "`chart`, la gráfica en grande debajo de la cifra.",
       },
       soloWeb: {
         web: "`open` y `onClose` para abrirlo y cerrarlo desde la pantalla.",
-        app: "No existen en la app: la abre la función que devuelve `useDetailDrawer` y se cierra con el gesto.",
+        app: "No existen en la app: la abre la función que devuelve `useDetailDrawer` y se cierra con «Atrás».",
       },
     },
     references: [
@@ -323,11 +323,11 @@ export const SPECS_LOTE06: PieceSpecs = {
         app: "El retorno pasa de campo y en el último envía. Arrastrar abajo cierra y el resultado vibra.",
       },
       estados: {
-        web: "Abierta, desactivada y guardando: el principal gira y no se cierra.",
+        web: "Abierta, desactivada y guardando: el principal gira y no se cierra. Con cambios, bajo 1024 px pregunta antes de cerrar.",
         app: "Los mismos, más con cambios: cerrar pide «¿Descartar los cambios?». Si falla, lo escrito se queda.",
       },
       disposicion: {
-        web: "Cancelar y el verbo juntos en el pie. Bajo 1024 px, sube como hoja de abajo.",
+        web: "Cancelar y el verbo juntos en el pie. Bajo 1024 px, hoja completa con «Cancelar» arriba y el verbo solo en el pie.",
         app: "«Cancelar» arriba a la izquierda (la equis en Android) y el verbo en el pie, sobre el teclado.",
       },
       lector: {
@@ -336,7 +336,7 @@ export const SPECS_LOTE06: PieceSpecs = {
       },
       soloApp: {
         web: "No existen en la web: los pasos se arman dentro del cuerpo y el navegador no vibra.",
-        app: "`dirty`, `onBack` para los pasos, `header` para el `Stepper` y la vibración.",
+        app: "`onBack` para los pasos, `header` para el `Stepper` y la vibración.",
       },
       soloWeb: {
         web: "`as=\"modal\"`, `size`, `formId` y `submitIcon`.",
@@ -359,15 +359,15 @@ export const SPECS_LOTE06: PieceSpecs = {
       },
       tocar: {
         web: "Clic en la tarjeta que abre su detalle.",
-        app: "Pulsar oscurece el fondo y abre su hoja, sin vibrar.",
+        app: "Pulsar oscurece el fondo y abre su detalle, sin vibrar.",
       },
       estados: {
         web: "Cargando con la cifra en silueta y con datos. Las que no tocan se saltan.",
         app: "Los mismos, más una por fila con letra grande.",
       },
       disposicion: {
-        web: "Una columna bajo 640 px; dos, tres o cuatro según el ancho y cuántas hay.",
-        app: "Dos por fila; una si llevan gráfica al lado. Con tres, la primera ocupa la fila.",
+        web: "Dos, tres o cuatro según el ancho y cuántas hay. Bajo 1024 px, dos; si son impares, la primera ocupa la fila.",
+        app: "Dos por fila. Si son impares, la primera ocupa la fila: es la única que lleva gráfica al lado.",
       },
       lector: {
         web: "`section` con `aria-label`; cada tarjeta se lee por partes.",

@@ -58,6 +58,7 @@ export function BookProfilePeek({ ids, openId, onOpenChange }: BookProfilePeekPr
       open={openId !== null}
       onOpenChange={(open) => !open && onOpenChange(null)}
       size="lg"
+      compactAs="page"
       title={item?.name ?? t("book.profile.loading")}
       description={item ? (perms.showContact ? `${maskPhone(item.phone)} · ${branchName(item.branchId)}` : branchName(item.branchId)) : undefined}
       leading={item ? <CustomerAvatar name={item.name} avatarUrl={item.avatarUrl} /> : undefined}

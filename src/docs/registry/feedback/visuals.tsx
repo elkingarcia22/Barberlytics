@@ -267,7 +267,7 @@ export const attentionCenterVisual: DocVisual = {
     { id: "action", title: "Cada caso con su acción", detail: "La acción principal del caso; sin ella sale «Ver el caso».", code: 'action={{ label: "Agendar", onSelect }}' },
     { id: "not-filter", title: "No es un filtro", detail: "El panel es donde se atiende; la lista de abajo no cambia.", code: "cases={[…]}" },
   ],
-  history: [BASE_HISTORY, { date: "24 nov 2026", title: "Nace AttentionCenter", body: "Lo que hay por atender en un solo elemento: acordeón de temas por prioridad con cajón de casos." }],
+  history: [{ date: "22 dic 2026", title: "En pantalla chica, temas y casos son pantallas", body: "«Volver» sube un nivel; antes había una flecha y una X." }, BASE_HISTORY, { date: "24 nov 2026", title: "Nace AttentionCenter", body: "Lo que hay por atender en un solo elemento: acordeón de temas por prioridad con cajón de casos." }],
 };
 
 /* ── EmptyState ────────────────────────────────────────────────────────────────────────── */

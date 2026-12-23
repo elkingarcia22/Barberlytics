@@ -114,7 +114,8 @@
     "lib/chat/greeting.ts",
     "lib/chat/spokenText.ts",
     "lib/chat/voiceTypes.ts",
-    "lib/chat/voiceSession.ts"
+    "lib/chat/voiceSession.ts",
+    "mocks/media.ts"
   ],
   "packages": [
     "zod",

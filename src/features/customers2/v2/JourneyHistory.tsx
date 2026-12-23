@@ -210,6 +210,7 @@ export function VisitDrawer({ entry, barbers, nameOf, showMoney, formatMoney, on
       open={entry !== null}
       onOpenChange={(open) => !open && onClose()}
       size="lg"
+      compactAs="page"
       title={visit?.service ?? ""}
       description={visit ? [formatDate(new Date(visit.start), DRAWER_DATE), nameOf(visit.barberId)].filter(Boolean).join(" · ") : undefined}
       leading={visit ? <DateLeaf visit={visit} /> : undefined}

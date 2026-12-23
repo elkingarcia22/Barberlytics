@@ -1,9 +1,10 @@
+import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { ALL_ENTRIES } from "../registry";
 import { APP_STAND_INS, NOT_IN_PHONE, REPLACED_WHY, standInsFor } from "./appStandIns";
 import { compareAspects } from "./compareAspects";
-import { mobileInfo } from "./mobilePlatform";
+import { allMobileInfo, isBrowserOnly, mobileInfo, replacedOnSmall } from "./mobilePlatform";
 import { nativeDemoId } from "./nativePreview";
 import { NATIVE_SCENES, type NativeSceneSection } from "./nativeScenes";
 
@@ -22,11 +23,24 @@ describe("qué se enseña del lado de la app", () => {
     expect(missing).toEqual([]);
   });
 
-  it("cada reemplazo es de una pieza sin versión en la app, y su ejemplo está en el comparador", () => {
-    for (const [id, items] of Object.entries(APP_STAND_INS)) {
-      expect(nativeDemoId(id), id).toBeUndefined();
-      expect(compareAspects(entryOf(id)!), id).toHaveLength(items.length);
-    }
+  it("cada reemplazo es de una pieza que solo vive en el navegador", () => {
+    expect(Object.keys(APP_STAND_INS).filter((id) => !isBrowserOnly(mobileInfo(id)))).toEqual([]);
+  });
+
+  it("si la app no tiene la pieza, el otro lado es la web en pantalla chica y nunca la app", () => {
+    render(<>{compareAspects(entryOf("scroll-area")!)[0].app}</>);
+    expect(document.querySelector("iframe")).toBeNull();
+    expect(document.querySelector('[data-slot="scroll-area"]')).not.toBeNull();
+  });
+
+  it("si en pantalla chica cede su sitio, dice a qué en vez de enseñarla", () => {
+    render(<>{compareAspects(entryOf("table")!)[0].app}</>);
+    expect(screen.getByText(/^Pasa a lista/)).toBeInTheDocument();
+    expect(document.querySelector("table")).toBeNull();
+  });
+
+  it("solo ceden su sitio las que viven en el navegador", () => {
+    expect(allMobileInfo().filter((info) => replacedOnSmall(info) && !isBrowserOnly(info)).map(({ id }) => id)).toEqual([]);
   });
 
   it("toda pieza que la app no tiene enseña viva la que la reemplaza, o dice que no va", () => {

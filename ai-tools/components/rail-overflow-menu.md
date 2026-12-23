@@ -50,7 +50,7 @@ El menú se cierra al elegir y llama al `onClick` de la fila. Una fila con `bloc
   items={[
     { id: "duplicate", label: "Duplicar", icon: <Copy />, onClick: duplicate },
     { id: "share", label: "Compartir", icon: <Share2 />, onClick: share },
-    { id: "archive", label: "Archivar", icon: <Archive />, onClick: archive, blockedReason: "La encuesta sigue activa" },
+    { id: "archive", label: "Archivar", icon: <Archive />, onClick: archive, blockedReason: "Tiene citas reservadas" },
     { id: "delete", label: "Eliminar", icon: <Trash2 />, onClick: remove, tone: "danger" },
   ]}
 />

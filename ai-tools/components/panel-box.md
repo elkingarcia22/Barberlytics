@@ -57,7 +57,7 @@ Relacionados: panel-card, panel-field, info-card, list-item
 
 ```tsx
 <PanelBox as="ul" divided>
-  <li><PanelBoxHead title="Corte clásico" description="29 nov · Mateo" action="US$ 68" /></li>
+  <li><PanelBoxHead title="Corte clásico" description="29 nov · Mateo" action="$ 45.000" /></li>
 </PanelBox>
 ```
 

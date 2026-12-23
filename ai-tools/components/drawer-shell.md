@@ -43,6 +43,16 @@ import { DrawerShell } from "@/components/overlays"
 | `overlayClassName / overlayStyle` | `string / CSSProperties` |  | Recortan o animan el velo. |
 | `contentStyle` | `CSSProperties` |  | Estilo en línea del cajón, para sincronizar su movimiento con otro panel. |
 
+### En pantalla chica
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `compactAs` | `"fit" \| "full" \| "page"` | `"fit"` | Qué es bajo 1024 px. `fit`: hoja al alto de su contenido. `full`: hoja completa, para un formulario. `page`: pantalla con «Volver», para un detalle. |
+| `compactCancelLabel` | `string` |  | Bajo 1024 px, el cierre es este texto («Cancelar») en vez de la X. Es de los formularios. El «Cancelar» del pie lleva `data-sheet-cancel` para que no salga dos veces. |
+| `closeDisabled` | `boolean` | `false` | Bajo 1024 px, «Cancelar» no responde: se está guardando. |
+| `confirmDiscard` | `boolean` | `false` | Hay algo escrito: bajo 1024 px, deslizar, tocar fuera o cancelar pregunta antes de cerrar. |
+| `compactBack` | `() => void` |  | Bajo 1024 px, «Volver» de una página de dentro. Mientras está, reemplaza al cierre. |
+
 ## Cuándo usarlo
 
 - Se crea o edita un registro, o se mira su detalle, sin salir de la pantalla.
@@ -57,11 +67,17 @@ Es otra pieza si:
 
 Trampas:
 
+- Bajo 1024 px es una hoja. Di con `compactAs` qué es: `full` si se llena, `page` si solo se mira.
+- Bajo 1024 px, otro cajón abierto desde este lo reemplaza y trae «Volver». La alerta y el menú sí salen encima: duran un toque.
 - Al abrir, el foco va a lo primero enfocable: si es un buscador, en el celular sube el teclado. Se cambia con `onOpenAutoFocus`.
 - Dentro de un marco (la reserva, un widget) se abre en la ventana si no lo envuelves en `PortalContainerProvider`.
 
 ## Guías
 
+- Sí: En el teléfono, un solo botón principal en una línea. Si el texto no cabe, acórtalo.
+- Sí: En el teléfono, un aviso va en el cuerpo, no entre los botones del pie.
+- Sí: En una lista dentro de la hoja, el nombre se lleva el ancho. La cifra baja a la segunda línea; editar y borrar van en el «⋮».
+- Sí: Al formulario ponle `compactCancelLabel` y `confirmDiscard`: «Cancelar» queda arriba a la derecha y no se pierde lo escrito.
 - Sí: Compón el cuerpo con `DrawerSection` para que todos los paneles se lean igual.
 - Sí: Las acciones van en el pie, en una fila alineada a la derecha. Primero el «⋮» con lo demás, luego las secundarias como `outline` y la primaria al final.
 - Sí: El cierre es un botón secundario (`secondary`, `icon-sm`) y lo pone el drawer: no lo cambies.

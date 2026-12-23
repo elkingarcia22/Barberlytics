@@ -35,7 +35,7 @@ export const PROP_SECTIONS: Readonly<Record<string, PropSections>> = {
     Comparación: ["delta", "deltaLabel", "deltaTone"],
     Gráfica: ["chart", "chartPlacement"],
     "Abrir el detalle": ["onOpen", "openLabel"],
-    "Estados y otras": ["loading", "className", "data-testid"],
+    "Estados y otras": ["loading", "half", "className", "data-testid"],
   },
   "data-list-block": {
     "Las filas": ["tableId", "rows", "columns", "cells", "getRowId", "getRowLabel", "noun", "gender"],
@@ -54,7 +54,7 @@ export const PROP_SECTIONS: Readonly<Record<string, PropSections>> = {
   "form-drawer": {
     Abrir: ["open", "onClose", "as", "size"],
     Textos: ["title", "description", "submitLabel", "submitIcon", "cancelLabel"],
-    Enviar: ["onSubmit", "formId", "disabled", "pending", "tone"],
+    Enviar: ["onSubmit", "formId", "disabled", "pending", "dirty", "tone"],
     "Contenido y pruebas": ["children", "testId", "submitTestId"],
   },
   "settings-drawer": {
@@ -97,6 +97,19 @@ export const PROP_SECTIONS: Readonly<Record<string, PropSections>> = {
     Abrir: ["open / onOpenChange", "trigger", "modal", "onInteractOutside", "onOpenAutoFocus"],
     Contenido: ["title / description", "leading", "headerActions", "children", "actions", "footer", "loading"],
     Aspecto: ["side", "size", "showCloseButton", "disablePadding / disableScrollbarGutter", "overlayClassName / overlayStyle", "contentStyle"],
+    "En pantalla chica": ["compactAs", "compactCancelLabel", "closeDisabled", "confirmDiscard", "compactBack"],
+  },
+  "side-panel-shell": {
+    Abrir: ["open / onOpenChange"],
+    Contenido: ["title / description", "leading", "headerActions", "children", "actions", "footer", "loading"],
+    Aspecto: ["size", "showCloseButton", "disablePadding"],
+    "En pantalla chica": ["compactAs", "compactCancelLabel", "closeDisabled", "confirmDiscard", "compactBack"],
+  },
+  "modal-shell": {
+    Abrir: ["open / onOpenChange", "trigger"],
+    Contenido: ["title / description", "titleLeading", "headerActions", "children", "actions", "footer"],
+    Aspecto: ["size", "scroll", "showCloseButton", "showCloseButton (full)", "barra flotante (full)", "className"],
+    "En pantalla chica": ["compactCancelLabel", "closeDisabled", "confirmDiscard"],
   },
   "resource-day-grid": {
     "El día": ["date", "resources", "events", "startHour / endHour", "slotMinutes", "now"],
@@ -107,7 +120,7 @@ export const PROP_SECTIONS: Readonly<Record<string, PropSections>> = {
   "upload-zone": {
     Archivos: ["value", "onChange", "multiple"],
     "Qué se admite": ["accept", "maxFiles", "maxSizeMB", "validate"],
-    Textos: ["label", "description", "idleText", "activeText", "error"],
+    Textos: ["label", "description", "idleText", "tapText", "activeText", "error"],
     Aspecto: ["isAI", "disabled", "className"],
   },
 };

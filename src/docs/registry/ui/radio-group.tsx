@@ -51,7 +51,7 @@ function AudienceCards() {
         >
           <RadioGroupItem id={`aud-${option.value}`} value={option.value} className="mt-0.5" />
           <span className="flex flex-col gap-0.5">
-            <span className="text-sm font-medium leading-none">{option.title}</span>
+            <span className="text-sm font-medium">{option.title}</span>
             <span className="text-xs font-normal text-text-secondary">{option.hint}</span>
           </span>
         </Label>

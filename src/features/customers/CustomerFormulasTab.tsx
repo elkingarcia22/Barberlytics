@@ -155,6 +155,7 @@ function FormulaDetailDrawer({ customerId, cut, onClose, onRepeat, onEdit }: { c
     <DrawerShell
       open={cut !== null}
       onOpenChange={(next) => !next && onClose()}
+      compactAs="page"
       title={cut ? t(SERVICE_KEYS[cut.formula.service]) : ""}
       description={cut ? [formatDate(new Date(`${cut.date}T12:00:00`), DATE), cut.barber].filter(Boolean).join(" · ") : undefined}
       leading={cut ? <IconTile size="md" icon={React.createElement(SERVICE_ICONS[cut.formula.service])} /> : undefined}

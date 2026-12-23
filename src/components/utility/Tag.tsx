@@ -27,10 +27,10 @@ export function Tag({
   const t = useT()
   const toneClasses = {
     neutral: "bg-secondary text-secondary-foreground border-transparent",
-    info: "bg-status-info/10 text-status-info border-status-info/20",
-    success: "bg-status-positive/10 text-status-positive border-status-positive/20",
-    warning: "bg-status-warning/10 text-status-warning border-status-warning/20",
-    danger: "bg-status-negative/10 text-status-negative border-status-negative/20",
+    info: "bg-status-info/10 text-info-text border-status-info/20",
+    success: "bg-status-positive/10 text-success-text border-status-positive/20",
+    warning: "bg-status-warning/10 text-warning-text border-status-warning/20",
+    danger: "bg-status-negative/10 text-destructive-text border-status-negative/20",
   }
 
   return (

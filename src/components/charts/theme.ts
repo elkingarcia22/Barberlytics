@@ -1,3 +1,4 @@
+import { chartNumber } from "./chartNumber"
 import { GOLD_MIX, goldRamp, HEAT_STEPS, mixHex } from "./chartMath"
 
 /**
@@ -33,7 +34,7 @@ export interface ChartTheme {
   valueAxis: {
     axisLine: { show: boolean }
     axisTick: { show: boolean }
-    axisLabel: { color: string; fontSize: number }
+    axisLabel: { color: string; fontSize: number; formatter: (value: number) => string }
     splitLine: { show: boolean; lineStyle: { color: string; type: number[]; opacity: number } }
   }
   legend: {
@@ -43,7 +44,10 @@ export interface ChartTheme {
     itemHeight: number
     itemGap: number
   }
+  /** Dentro de la tarjeta (`confine`): en un teléfono se salía de la pantalla. */
   tooltip: {
+    confine: boolean
+    valueFormatter: (value: unknown) => string
     backgroundColor: string
     borderColor: string
     borderWidth: number
@@ -64,6 +68,9 @@ export interface ChartTheme {
   /** La red: hilos del color de los bordes y sin franjas de fondo. */
   radar: { axisName: { color: string; fontSize: number }; axisLine: { lineStyle: { color: string } }; splitLine: { lineStyle: { color: string } }; splitArea: { show: boolean } }
 }
+
+/** Lo que llega a un eje o a un globo, escrito como en el resto de la pantalla; lo que no es número pasa igual. */
+const formatChartValue = (value: unknown): string => (typeof value === "number" ? chartNumber(value) : value == null ? "—" : String(value))
 
 /**
  * getChartTheme
@@ -162,6 +169,7 @@ export function getChartTheme(): ChartTheme {
       axisLabel: {
         color: colorMuted,
         fontSize: 11,
+        formatter: formatChartValue,
       },
       splitLine: {
         show: true,
@@ -183,6 +191,8 @@ export function getChartTheme(): ChartTheme {
       itemGap: 16,
     },
     tooltip: {
+      confine: true,
+      valueFormatter: formatChartValue,
       backgroundColor: colorBg,
       borderColor: colorBorder,
       borderWidth: 1,

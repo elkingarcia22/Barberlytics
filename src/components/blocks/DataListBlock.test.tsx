@@ -581,6 +581,23 @@ describe("DataListBlock en pantalla chica", () => {
     expect(onViewChange).toHaveBeenCalledWith("all")
   })
 
+  test("el «⋮» de una fila abre sus acciones y la lista no se pone a marcar", async () => {
+    mockCompactViewport()
+    const onEdit = vi.fn()
+    renderBlock({
+      selectable: true,
+      recordActions: [
+        { id: "edit", label: "Editar", icon: <span />, scope: ["single"], onSelect: onEdit },
+        { id: "remove", label: "Borrar", icon: <span />, scope: ["single"], onSelect: () => {} },
+      ],
+      renderListItem: (row, state) => <ListItem leading={state.checkbox} title={row.name} actions={state.menu} />,
+    })
+    await userEvent.click(screen.getAllByRole("button", { name: /^Acciones de / })[0])
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Editar" }))
+    expect(onEdit).toHaveBeenCalledTimes(1)
+    expect(screen.queryAllByRole("checkbox")).toHaveLength(0)
+  })
+
   test("el orden de una columna se elige desde la hoja", async () => {
     mockCompactViewport()
     const onSort = vi.fn()

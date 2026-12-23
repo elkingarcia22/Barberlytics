@@ -126,7 +126,7 @@ export const globalSearchEntry = defineEntry({
       { need: "Se filtra una lista que ya se ve", use: "search-field" },
       { need: "Se elige un valor en un formulario", use: "searchable-select" },
     ],
-    pitfalls: ["Filtra en el navegador: con más de unos cientos de registros, filtra en el servidor y pasa el resultado.", "Con `engine`, `objects` y `navigate` no se usan: todo lo que se encuentra lo da el motor."],
+    pitfalls: ["Bajo 1024 px ocupa la pantalla, con el campo arriba y los resultados sobre el teclado.", "Filtra en el navegador: con más de unos cientos de registros, filtra en el servidor y pasa el resultado.", "Con `engine`, `objects` y `navigate` no se usan: todo lo que se encuentra lo da el motor."],
   },
   guidelines: {
     do: [

@@ -4,11 +4,45 @@
 
 - **Rompe** · El humo se dispersa, sin recuadro — `fade="edges"` es el valor por defecto: el humo se deshace en jirones antes del borde y se mezcla con lo que haya detrás. Qué hacer: Si lo usas de fondo a pantalla completa, añade `fade="none"`. En lo demás, quita el borde, el fondo y el `overflow-hidden` del contenedor. [Vapor]
 - Piezas nuevas (2): DashboardParts, MetricSummary
+- Texto con más contraste — positive, negative y warning usan el color de texto de su estado, legible en claro y en oscuro. [Text]
+- Se ve que se elige — La marca vacía se ve siempre con el dedo o bajo 1024 px. Antes solo salía al pasar el puntero. [SelectableCard]
+- Se ve que se elige — La casilla sin marcar se ve siempre con el dedo o bajo 1024 px. Antes solo salía al pasar el puntero. [CheckboxCardGroup]
+- En pantalla chica, «Paso 2 de 4» y una barra — Los círculos en fila se cortaban. En vertical sigue igual. [Stepper]
+- En pantalla chica la tira se desliza — Con contadores, los nombres se montaban unos sobre otros. [ThemaTabs]
+- El globo se abre con un toque — Con hint, tocar la insignia lo enseña. Dentro de una fila manda la fila. [StatusBadge]
+- A un solo lado en el teléfono — align="alternate" pasa a la izquierda bajo 1024 px: las fechas se salían de la pantalla. [Timeline]
+- «Toca para elegir» en el teléfono — Bajo 1024 px no se arrastra: idleText no sale y manda tapText. [UploadZone]
+- La extensión siempre se ve — Un nombre largo se corta por el medio: el final distingue un archivo de otro. Bajo el nombre va la extensión, no la familia. [FilePreview]
+- El error se lee entero — El motivo ocupa las líneas que necesite en vez de cortarse. [UploadProgress]
+- Más sitio en el teléfono — Relleno de tarjeta y sin icono decorativo en pantalla chica. El error se lee entero. [ImportCsvPanel]
+- Título entero en el teléfono — El título ya no se corta y las acciones bajan de línea si no caben. [ChartCard]
+- Barras acostadas en el teléfono — Con nombres largos, las columnas se acuestan bajo 1024 px: cada nombre se lee entero. [BarChart]
+- Leyenda abajo en el teléfono — Los rótulos alrededor no cabían: bajo 1024 px pasan a la leyenda, con su porcentaje. [DonutChart]
+- La ayuda se abre con un toque — El rótulo ocupa hasta dos líneas y el «?» responde al dedo. En la app, la tarjeta que se abre lleva una flecha. [MetricCard]
+- Carga y rótulos en el teléfono — Al cargar se ve la silueta de un mapa. Los nombres largos de columna se inclinan en pantalla chica. [HeatmapChart]
+- Se lee con el dedo — Tocar una celda abre su globo. En el teléfono, los nombres saltan de línea y las celdas miden 44. [HeatmapMatrix]
+- Nombres enteros en el teléfono — Bajo 1024 px el nombre va encima de su barra, sin cortarse. En la app, la fila que se abre lleva una flecha. [BarList]
+- Zona de toque de 44 — Con el dedo, el chip entero responde en 44 px. Los tonos tienen más contraste. [Chip]
+- El globo se abre con un toque — Con el dedo, tocar el orbe dice «Generado por Clipper». [AiGeneratedBadge]
+- Sin atajos donde no hay teclado — Los números 1, 2, 3 de cada opción no salen con el dedo. [ChatQuestionCard]
+- Cabe en el teléfono — El margen es el de la pantalla y el campo de búsqueda solo sale en escritorio. [Header]
+- El error se lee entero — Lo que falló ocupa las líneas que necesite. [ProcessCenter]
+- Tres por fila en el teléfono — Las miniaturas van de a tres, los nombres ocupan dos líneas y la marca de elegir se ve sin puntero. [ImageGrid]
+- Título entero en una tarjeta estrecha — El dato baja de línea antes que cortar el título. La marca de elegir se ve sin puntero. [PreviewCard]
+- Texto con más contraste — Los tonos usan el color de texto de su estado, legible en claro y en oscuro. [Tag]
+- La descripción, a lo ancho — Bajo 1024 px va debajo del título y del botón, no en una columna estrecha. [SectionHeader]
+- Descripción entera en el teléfono — Bajo 1024 px la descripción salta de línea en vez de cortarse. [PageHeader]
+- De dos en dos en el teléfono — Bajo 1024 px van dos por fila; si son impares, la primera a lo ancho. En media fila no salen el icono ni la gráfica del lado. [MetricRow]
 
 ## 2026-12-22
 
 - **Rompe** · Una sola acción, sin abanico — El botón hace la acción principal. Las demás pasan al «⋯» de la cabecera y la selección tiene su barra. Qué hacer: Marca con `primary` la acción principal de cada pantalla: sin ella no hay botón. [ActionFab]
 - **Rompe** · Otra cabecera en pantalla chica — Por debajo de 1024 px queda en «Atrás», título, avatar y «⋯». Lo que salió está en la hoja del avatar. Qué hacer: `onToggleSidebar` y `onOpenNews` ya no existen en AppHeader: quítalas. [AppHeader]
+- El buscador ocupa la pantalla en el teléfono — Con el teclado abierto, una ventana flotante no cabía. [Command]
+- Llega `compactAs` — Bajo 1024 px un diálogo hecho a mano puede ser hoja o pantalla entera. [Dialog]
+- Bajo 1024 px es la hoja de acciones — Filas de 48 px y «Cancelar», como en la app. [DropdownMenu]
+- Bajo 1024 px se abre como hoja — Con título, cierre y todo el ancho. `anchored` lo deja como globo. [Popover]
+- Nunca una hoja sobre otra — Bajo 1024 px el segundo paso reemplaza al primero y trae «Volver». La cabecera entera se arrastra para cerrar. [Sheet]
 - Verde también en la app — Encendido usa el verde de éxito en la web y en el teléfono. Antes la app usaba el color principal del tema. [Switch]
 - El punto separa los miles — «25.000» se lee como veinticinco mil. Antes se guardaba 25. La coma sigue siendo el decimal. [NumberField]
 - Cabe en un teléfono de 320 — En la app las casillas se encogen un poco para que entren las seis. [InputOtp]
@@ -17,6 +51,12 @@
 - Los textos con cifra no se cortan — En la app, con cifras o con cuatro opciones, cada segmento toma el ancho que pide su texto. [SegmentedControl]
 - Admite un motor propio y llena la pantalla en el teléfono — Con `engine`, la búsqueda responde preguntas, enseña la frase donde aparece lo buscado y corrige lo mal escrito. Por debajo de 1024 px ocupa la pantalla entera y se cierra con «Cancelar». [GlobalSearch]
 - Clipper, al centro — Cada rol lleva a Clipper en la pestaña del medio, con un punto si hay una respuesta sin leer. La etiqueta sube a 11 px. [ThemaMobileTabBar]
+- Los dos botones, en una línea — En pantalla chica miden lo mismo y van lado a lado. Solo se apilan si el texto no cabe. [ConfirmDialog]
+- En pantalla chica: hoja, formulario o pantalla — `compactAs` elige hoja al alto de su contenido, formulario completo o pantalla con «Volver». El pie es una línea con un solo principal y sube con el teclado. [DrawerShell]
+- En pantalla chica, una hoja con pie de una línea — Cabecera fija, cuerpo con su scroll y un solo principal. «Cancelar» sube a la cabecera con `compactCancelLabel`. [ModalShell]
+- Las mismas opciones que DrawerShell en pantalla chica — Acepta `compactAs`, `compactCancelLabel`, `confirmDiscard` y `compactBack`. [SidePanelShell]
+- En pantalla chica, temas y casos son pantallas — «Volver» sube un nivel; antes había una flecha y una X. [AttentionCenter]
+- En pantalla chica, una hoja con un solo botón — El pie va en una línea y sube con el teclado. [FeedbackDialog]
 - Un bloque en pantalla chica — Por debajo de 1024 px, `ListItemGroup` junta sus filas en un bloque con líneas. Llega `badge`: el estado va con la cifra en escritorio y baja a la línea del detalle en el teléfono. Con `plain`, el grupo deja las filas sin borde en escritorio. [ListItem]
 - Sin marco en pantalla chica — Por debajo de 1024 px, `surface="header"` deja título, controles y el bloque de filas, sin una tarjeta alrededor. [TableShell]
 - Año a mano y fecha opcional — pickYear elige mes y año de una lista, clearable quita la fecha y Field ya lo puede envolver. Abre en el mes de la fecha guardada. [DatePicker]
@@ -27,6 +67,10 @@
 - La misma forma que una lista — Por debajo de 1024 px lleva 16 de relleno y la esquina de los bloques de lista. [PanelBox]
 - Llega al borde — Por debajo de 1024 px la fila empieza en el margen y se desliza hasta el borde. [FilterTiles]
 - Una lista, una forma — Por debajo de 1024 px las filas van en un bloque con líneas y la cabecera cabe en una: buscador y «Filtros» con su cifra. Vistas, orden y «Seleccionar» pasan a la hoja. `filterCount` cuenta los filtros que no usan `FilterPanel`. [DataListBlock]
+- En pantalla chica, una pantalla con «Volver» — Un detalle deja de ser una hoja. [DetailDrawer]
+- En pantalla chica, «Cancelar» arriba y un botón abajo — Ocupa la hoja completa y pregunta antes de perder lo escrito. [FormDrawer]
+- En pantalla chica, «Cancelar» arriba y un solo «Guardar» — Los ajustes ocupan la hoja completa y las páginas de dentro traen «Volver». [SettingsDrawer]
+- En pantalla chica, una sola línea — El principal se lleva el ancho; lo demás va en el «⋮». [ActionFooter]
 
 ## 2026-12-21
 
@@ -70,7 +114,7 @@
 ## 2026-12-17
 
 - **Rompe** · `lucide-react` sale del proyecto — Todos los iconos se dibujan con Hugeicons. Qué hacer: Pide el icono al registro con `<ThemaIcon name="…" />`. Si no tiene el concepto, el mismo nombre de lucide está en `@/icons/glyphs`. [ThemaIcon]
-- Fichas completadas (230): Accordion, AccountMenu, ActionFab, ActionRailShell, ActionTile, ActivityDropdown, AdminShell, AgentView, AiAgentDrawer, AiAnalyzingState, AIButton, AiGeneratedBadge, AIInsightCard, AILoader, AIPanel, AiSparkGlyph, Alert, AlertDialog, AppHeader, AppSidebar, AreaChart, AttachmentList, AttentionCenter, AttentionStrip, Avatar, Badge, BarberGlyph, BarberlyticsLogo, BarberPole, BarChart, BarList, BorderBeam, Breadcrumbs, ButtonGroup, Calendar, Card, CardSelection, Carousel, ChartCard, ChartShell, ChatActionCard, ChatComposer, ChatPanel, ChatQuestionCard, ChatScreen, ChatThread, ChatVoiceMode, Checkbox, CheckboxCardGroup, Chip, ClipperOrb, Collapsible, ColorPicker, Command, CommentLayer, CommentsPanel, CommentsToggle, CompanyMenu, CompositionDonut, ConfirmActionPopover, ConfirmDialog, ContextMenu, CoverHero, CutLine, DataListActionRail, DataListBlock, DateFilterBar, DatePicker, DateRangePicker, DayStrip, Dialog, DistributionBar, DonutChart, DrawerActionRail, DrawerSection, DrawerShell, DropdownMenu, DualDateRangePicker, EChart, EmptyGalleryState, EmptyState, EmptyStateActionButton, Enter, EventCalendar, FeedbackCampaign, FeedbackDialog, FeedbackLauncher, Field, FilePreview, FileUpload, FilterBar, FluidHighlight, Foil, FormSection, Gallery, GlassIcon, GlobalSearch, Grain, GuidedTour, HairBurst, HairCanvas, Halo, Header, Heading, HeatmapChart, HeatmapExplorer, HeatmapMatrix, HoverCard, IconTile, ImageCropper, ImageGrid, ImportCsvPanel, InlineList, Input, InputGroup, InputOtp, JourneyLoop, Kanban, Kbd, KpiCard, Label, LineChart, ListItem, MagicCard, Marquee, MediaPreview, MetricCard, ModalShell, MonthOccupancyGrid, MonthPicker, MovingBorderBeam, MultiSelect, NavRow, NumberField, OptionTile, PageHeader, PageShell, Pagination, PaginationShell, PanelCard, PanelField, PanelQuestion, PanelSubpage, PeriodNavigator, PeriodSelector, PhoneInput, PoleRing, Popover, PreviewCard, ProcessCenter, Progress, ProgressRing, QuarterSelector, RadioCardGroup, RadioGroup, RailButton, RailDragHandle, RailOverflowMenu, RailSelectionChip, RailSettingsMenu, RangeSlider, Rating, RecordModal, Resizable, ResourceDayGrid, Reveal, RotatingSeal, RowActionsMenu, RowContextMenu, SaveIndicator, ScrollArea, Scrollspy, SearchableSelect, SectionHeader, SegmentDonut, SegmentedControl, Select, SelectableCard, SelectableRow, SelectMark, Separator, Sheet, SidebarIconRail, SidePanelShell, SingleSelect, Skeleton, Slider, Sortable, SparklineChart, Spinner, StatusBadge, StatusBadge (animado), Stepper, Switch, Tabla configurable, Table, TableHeaderControls, TableShell, Tabs, TabsNav, Tag, TemplateCatalogDrawer, TemplateTile, Text, Textarea, ThemaCarousel, ThemaIcon, ThemaLogo, ThemaMobileTabBar, ThemaProductHeader, ThemaTabs, ThemaToaster, TicketCard, Tilt, Timeline, TimeSlotGroups, TimeSlotPicker, Toaster / toast(), Toggle, ToggleGroup, Tooltip, Tree, TruncationTooltip, UploadProgress, UploadZone, Utilidades de fecha, Vapor, Vignette, WaffleChart, WorkspaceMenu
+- Fichas completadas (225): Accordion, AccountMenu, ActionFab, ActionRailShell, ActionTile, ActivityDropdown, AdminShell, AgentView, AiAgentDrawer, AiAnalyzingState, AIButton, AiGeneratedBadge, AIInsightCard, AILoader, AIPanel, AiSparkGlyph, Alert, AlertDialog, AppHeader, AppSidebar, AreaChart, AttachmentList, AttentionCenter, AttentionStrip, Avatar, Badge, BarberGlyph, BarberlyticsLogo, BarberPole, BarChart, BarList, BorderBeam, Breadcrumbs, ButtonGroup, Calendar, Card, CardSelection, Carousel, ChartCard, ChartShell, ChatActionCard, ChatComposer, ChatPanel, ChatQuestionCard, ChatScreen, ChatThread, ChatVoiceMode, Checkbox, CheckboxCardGroup, Chip, ClipperOrb, Collapsible, ColorPicker, CommentLayer, CommentsPanel, CommentsToggle, CompanyMenu, CompositionDonut, ConfirmActionPopover, ConfirmDialog, ContextMenu, CoverHero, CutLine, DataListActionRail, DataListBlock, DateFilterBar, DatePicker, DateRangePicker, DayStrip, DistributionBar, DonutChart, DrawerActionRail, DrawerSection, DrawerShell, DualDateRangePicker, EChart, EmptyGalleryState, EmptyState, EmptyStateActionButton, Enter, EventCalendar, FeedbackCampaign, FeedbackDialog, FeedbackLauncher, Field, FilePreview, FileUpload, FilterBar, FluidHighlight, Foil, FormSection, Gallery, GlassIcon, GlobalSearch, Grain, GuidedTour, HairBurst, HairCanvas, Halo, Header, Heading, HeatmapChart, HeatmapExplorer, HeatmapMatrix, HoverCard, IconTile, ImageCropper, ImageGrid, ImportCsvPanel, InlineList, Input, InputGroup, InputOtp, JourneyLoop, Kanban, Kbd, KpiCard, Label, LineChart, ListItem, MagicCard, Marquee, MediaPreview, MetricCard, ModalShell, MonthOccupancyGrid, MonthPicker, MovingBorderBeam, MultiSelect, NavRow, NumberField, OptionTile, PageHeader, PageShell, Pagination, PaginationShell, PanelCard, PanelField, PanelQuestion, PanelSubpage, PeriodNavigator, PeriodSelector, PhoneInput, PoleRing, PreviewCard, ProcessCenter, Progress, ProgressRing, QuarterSelector, RadioCardGroup, RadioGroup, RailButton, RailDragHandle, RailOverflowMenu, RailSelectionChip, RailSettingsMenu, RangeSlider, Rating, RecordModal, Resizable, ResourceDayGrid, Reveal, RotatingSeal, RowActionsMenu, RowContextMenu, SaveIndicator, ScrollArea, Scrollspy, SearchableSelect, SectionHeader, SegmentDonut, SegmentedControl, Select, SelectableCard, SelectableRow, SelectMark, Separator, SidebarIconRail, SidePanelShell, SingleSelect, Skeleton, Slider, Sortable, SparklineChart, Spinner, StatusBadge, StatusBadge (animado), Stepper, Switch, Tabla configurable, Table, TableHeaderControls, TableShell, Tabs, TabsNav, Tag, TemplateCatalogDrawer, TemplateTile, Text, Textarea, ThemaCarousel, ThemaIcon, ThemaLogo, ThemaMobileTabBar, ThemaProductHeader, ThemaTabs, ThemaToaster, TicketCard, Tilt, Timeline, TimeSlotGroups, TimeSlotPicker, Toaster / toast(), Toggle, ToggleGroup, Tooltip, Tree, TruncationTooltip, UploadProgress, UploadZone, Utilidades de fecha, Vapor, Vignette, WaffleChart, WorkspaceMenu
 
 ## 2026-12-16
 
@@ -93,13 +137,11 @@
 
 ## 2026-12-09
 
-- Al ancho de su texto — Menús y listas toman el ancho de lo que dicen; nada se corta. [DropdownMenu]
 - Al ancho de su texto — El menú y sus submenús miden lo que su texto pide. [AccountMenu]
 - Al ancho de su texto — El menú y el submenú miden lo que su texto pide. [CompanyMenu]
 
 ## 2026-12-08
 
-- Cierre secundario y acciones en el pie — Los cajones llevan su «Cerrar» y las acciones abajo. [Sheet]
 - Atajos dentro del selector — presets, preset y onPresetChange: el periodo rápido y el personalizado en un solo filtro. [DateRangePicker]
 
 ## 2026-12-02
@@ -198,8 +240,6 @@
 ## 2026-10-07
 
 - Se abre dentro del dispositivo — En la reserva, la pregunta vive dentro del marco del celular o la tablet. [AlertDialog]
-- Se abre dentro del dispositivo — En la reserva, la ventana vive dentro del marco del celular o la tablet. [Dialog]
-- Se abre dentro del dispositivo — En la reserva, el cajón vive dentro del marco del celular o la tablet. [Sheet]
 - Para la reserva online — day/onDayChange, isDayDisabled, hideUnavailable, loading y size lg. [TimeSlotPicker]
 
 ## 2026-10-05
@@ -221,7 +261,6 @@
 ## 2026-09-29
 
 - Piezas nuevas (10): ChatComposer, ChatPanel, ChatQuestionCard, ChatScreen, ChatThread, ChatVoiceMode, ImageCropper, MonthOccupancyGrid, ResourceDayGrid, TimeSlotPicker
-- Overlays del marco — El velo y la caja se ajustan al marco de la app. [Dialog]
 - La marca abre los ajustes — Con `config.settings`, la marca es el disparador de WorkspaceMenu. [AppSidebar]
 - La marca abre los ajustes — El engranaje de la cabecera y el selector de tema pasan al menú de la marca. [WorkspaceMenu]
 
@@ -234,7 +273,6 @@
 - **Rompe** · Se retira `AppShell` — La aplicación y la documentación comparten marco. Qué hacer: Monta `AdminShell`. [AdminShell]
 - Piezas nuevas (28): AccountMenu, ActionFab, ActivityDropdown, AttentionStrip, ButtonGroup, Collapsible, ContextMenu, DataListActionRail, DataListBlock, EventCalendar, GlassIcon, Heading, HeatmapMatrix, IconTile, Kanban, Kbd, ListItem, MetricCard, Resizable, RowActionsMenu, Sortable, Spinner, TemplateTile, Text, Timeline, Toggle, ToggleGroup, Tree
 - Ajustes de la tarjeta — Cabecera, contenido y pie con el mismo margen del sistema. [Card]
-- Ajustes de la paleta — Filas con el fondo que se desliza y el diálogo con título accesible. [Command]
 - Textos en español — Anterior y Siguiente con text, y el salto con su etiqueta oculta. [Pagination]
 - Hijos y pie — Acepta children en vez de option y un footer bajo el lienzo. [ChartShell]
 - Media móvil — rolling suaviza las series diarias con días cerrados. [SparklineChart]
@@ -243,7 +281,6 @@
 ## 2026-09-20
 
 - **Rompe** · Se retiran `SidebarRail`, `PlaygroundSidebar` y `ThemaSubNav` — Repetían lo que ya resuelven el marco y las pestañas. Qué hacer: La navegación lateral la pone `AdminShell`; la secundaria, `ThemaTabs` o `TabsNav`. [AdminShell, TabsNav, ThemaTabs]
-- Piezas nuevas (108): Accordion, ActionRailShell, AdminShell, AgentView, AiAgentDrawer, AiAnalyzingState, AIButton, AIInsightCard, AILoader, AIPanel, Alert, AlertDialog, AppHeader, AreaChart, AttachmentList, Avatar, Badge, BarChart, BorderBeam, Calendar, Card, CardSelection, Carousel, ChartCard, ChartShell, Checkbox, CheckboxCardGroup, Chip, Command, ConfirmActionPopover, DateFilterBar, DatePicker, DateRangePicker, Dialog, DonutChart, DrawerActionRail, DropdownMenu, DualDateRangePicker, EChart, EmptyGalleryState, EmptyState, EmptyStateActionButton, FilePreview, FileUpload, FluidHighlight, Gallery, Header, HeatmapChart, HoverCard, ImageGrid, ImportCsvPanel, Input, InputGroup, KpiCard, Label, LineChart, MagicCard, MediaPreview, MonthPicker, MovingBorderBeam, OptionTile, PageHeader, PageShell, Pagination, PeriodSelector, Popover, PreviewCard, Progress, QuarterSelector, RadioCardGroup, RadioGroup, RailButton, RailDragHandle, RailOverflowMenu, RailSelectionChip, RailSettingsMenu, RangeSlider, SaveIndicator, ScrollArea, SectionHeader, SegmentedControl, Select, SelectableCard, Separator, Sheet, SidebarIconRail, Skeleton, Slider, SparklineChart, StatusBadge, StatusBadge (animado), Switch, Tabla configurable, Table, TableHeaderControls, TableShell, Tabs, Tag, Textarea, ThemaCarousel, ThemaIcon, ThemaLogo, ThemaToaster, Toaster / toast(), Tooltip, UploadProgress, UploadZone, Utilidades de fecha
-- Submenús al lado — Los submenús salen junto al menú padre, no encima. [DropdownMenu]
+- Piezas nuevas (103): Accordion, ActionRailShell, AdminShell, AgentView, AiAgentDrawer, AiAnalyzingState, AIButton, AIInsightCard, AILoader, AIPanel, Alert, AlertDialog, AppHeader, AreaChart, AttachmentList, Avatar, Badge, BarChart, BorderBeam, Calendar, Card, CardSelection, Carousel, ChartCard, ChartShell, Checkbox, CheckboxCardGroup, Chip, ConfirmActionPopover, DateFilterBar, DatePicker, DateRangePicker, DonutChart, DrawerActionRail, DualDateRangePicker, EChart, EmptyGalleryState, EmptyState, EmptyStateActionButton, FilePreview, FileUpload, FluidHighlight, Gallery, Header, HeatmapChart, HoverCard, ImageGrid, ImportCsvPanel, Input, InputGroup, KpiCard, Label, LineChart, MagicCard, MediaPreview, MonthPicker, MovingBorderBeam, OptionTile, PageHeader, PageShell, Pagination, PeriodSelector, PreviewCard, Progress, QuarterSelector, RadioCardGroup, RadioGroup, RailButton, RailDragHandle, RailOverflowMenu, RailSelectionChip, RailSettingsMenu, RangeSlider, SaveIndicator, ScrollArea, SectionHeader, SegmentedControl, Select, SelectableCard, Separator, SidebarIconRail, Skeleton, Slider, SparklineChart, StatusBadge, StatusBadge (animado), Switch, Tabla configurable, Table, TableHeaderControls, TableShell, Tabs, Tag, Textarea, ThemaCarousel, ThemaIcon, ThemaLogo, ThemaToaster, Toaster / toast(), Tooltip, UploadProgress, UploadZone, Utilidades de fecha
 - Rail fijo y panel deslizante — Plegar deja de encoger el panel: lo aparta y descubre el rail. [AppSidebar]
 - Cambiar es un submenú — El cambio de empresa sale al lado en vez de sustituir el menú. [CompanyMenu]

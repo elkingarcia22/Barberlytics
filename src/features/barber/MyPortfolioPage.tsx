@@ -295,7 +295,7 @@ function PeopleDrawer({ list, data, onClose }: { list: PeopleList | null; data: 
   const navigate = useNavigate();
   const people = (list?.ids ?? []).map((id) => ({ id, person: data.people[id] })).filter((entry) => entry.person);
   return (
-    <DrawerShell open={list !== null} onOpenChange={(open) => !open && onClose()} title={list?.title} description={t("barber.portfolio.peopleCount", { count: people.length })}>
+    <DrawerShell compactAs="page" open={list !== null} onOpenChange={(open) => !open && onClose()} title={list?.title} description={t("barber.portfolio.peopleCount", { count: people.length })}>
       {people.length === 0 ? (
         <p className="text-sm text-text-secondary">{t("barber.portfolio.peopleEmpty")}</p>
       ) : (

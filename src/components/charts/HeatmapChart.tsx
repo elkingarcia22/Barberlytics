@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useCompactViewport } from "@/lib/viewport"
 import { ChartCard } from "./ChartCard"
 import { brandScale } from "./theme"
 import type { EChartsOption, EChartsInstance } from "./types"
@@ -54,6 +55,10 @@ export interface HeatmapChartProps {
   onChartReady?: (instance: EChartsInstance) => void
 }
 
+/** Lo que ocupa una letra del eje y lo que queda para la rejilla en un teléfono de 375, en px. */
+const LETTER_WIDTH = 6
+const COMPACT_PLOT_WIDTH = 190
+
 /**
  * HeatmapChart
  *
@@ -103,6 +108,10 @@ export function HeatmapChart({
   className,
   onChartReady,
 }: HeatmapChartProps) {
+  const isCompact = useCompactViewport()
+  // En el teléfono, unos nombres de columna largos se montaban unos sobre otros: se inclinan y se leen todos.
+  const isTight = isCompact && xLabels.some((label) => label.length * LETTER_WIDTH > COMPACT_PLOT_WIDTH / xLabels.length)
+
   // Build ECharts option
   const themeKey = useThemeKey()
   const option: EChartsOption = React.useMemo(() => {
@@ -175,7 +184,7 @@ export function HeatmapChart({
         boundaryGap: true,
         axisLabel: {
           interval: 0,
-          rotate: 0,
+          rotate: isTight ? 45 : 0,
           color: textSecondary,
           fontSize: 12,
         },
@@ -241,7 +250,7 @@ export function HeatmapChart({
     }
     // `themeKey`: la escala sale del color del tema, que se vuelve a leer al cambiar de tema.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, xLabels, yLabels, seriesName, min, max, themeKey])
+  }, [data, xLabels, yLabels, seriesName, min, max, themeKey, isTight])
 
   return (
     <ChartCard
@@ -250,6 +259,7 @@ export function HeatmapChart({
       option={option}
       height={height}
       loading={loading}
+      loadingShape="grid"
       empty={empty}
       error={error}
       ariaLabel={ariaLabel ?? title}

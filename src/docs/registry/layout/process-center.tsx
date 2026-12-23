@@ -41,7 +41,7 @@ function ProcessCenterDemo() {
 
   const addOthers = () => {
     publishProcess({ id: "doc-exportar-nomina", icon: "download", title: "Exportar nómina de septiembre", meta: "En cola" });
-    publishProcess({ id: "doc-importar-productos", title: "Importar productos", meta: "Faltan las columnas «precio» y «categoría»", failed: true, actionLabel: "Reintentar" });
+    publishProcess({ id: "doc-importar-productos", title: "Importar productos", meta: "Faltan las columnas «precio» y «categoría»", failed: true, actionLabel: "Intentar de nuevo" });
   };
 
   return (
@@ -82,7 +82,7 @@ function playgroundProcess(state: PlaygroundState, title: string, progress: numb
     case "terminado":
       return { id: PLAYGROUND_ID, icon: "upload", title, meta: `${TOTAL} clientes importados`, done: true, actionLabel: "Ver" };
     case "fallido":
-      return { id: PLAYGROUND_ID, icon: "upload", title, meta: "Faltan las columnas «celular» y «correo»", failed: true, actionLabel: "Reintentar" };
+      return { id: PLAYGROUND_ID, icon: "upload", title, meta: "Faltan las columnas «celular» y «correo»", failed: true, actionLabel: "Intentar de nuevo" };
   }
 }
 

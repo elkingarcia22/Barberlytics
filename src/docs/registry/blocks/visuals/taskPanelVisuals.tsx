@@ -15,7 +15,7 @@ import { SERVICES } from "./pickerFieldVisuals";
 
 const DONE: TaskCardProps = {
   head: { eyebrow: "Venta sin cita", title: "Hoy · 3:00 p. m.", lead: "Con Mateo · 75 min" },
-  summary: { label: "2 servicios · 75 min", value: "US$ 40" },
+  summary: { label: "2 servicios · 75 min", value: "$ 68.000" },
   action: { label: "Registrar y cobrar", icon: <ThemaIcon name="check" />, onClick: noop },
 };
 const START: TaskCardProps = {
@@ -30,7 +30,7 @@ function Questions({ filled = true }: { filled?: boolean }) {
         <PanelField eyebrow="Cliente" value="Cliente de paso" detail="Sin ficha" icon="users" round onOpen={noop} />
       </PanelQuestion>
       <PanelQuestion title="¿Qué se hizo?">
-        <PanelField eyebrow="Servicios" value={filled ? "Corte + Barba" : ""} placeholder="Elige qué se hizo" detail={filled ? "75 min · US$ 40" : undefined} icon="scissors" onOpen={noop} />
+        <PanelField eyebrow="Servicios" value={filled ? "Corte + Barba" : ""} placeholder="Elige qué se hizo" detail={filled ? "75 min · $ 68.000" : undefined} icon="scissors" onOpen={noop} />
       </PanelQuestion>
     </>
   );
@@ -129,7 +129,7 @@ export const taskPanelVisual: DocVisual = {
     { key: "Escape", does: "cierra el panel" },
   ],
   checks: [
-    { id: "label", title: "El botón dice el dato", detail: "La hora, el monto o el nombre.", code: 'label: "Cobrar US$ 45"' },
+    { id: "label", title: "El botón dice el dato", detail: "La hora, el monto o el nombre.", code: 'label: "Cobrar $ 68.000"' },
     { id: "missing", title: "Si falta algo, lo dice", detail: "Un botón apagado sin explicación no ayuda.", code: 'label: falta ? "Elige un servicio" : …' },
     { id: "one", title: "Un panel a la vez", detail: "Abrir otro cierra este.", code: "const [panel, setPanel] = useState<Panel | null>(null)" },
     { id: "forms", title: "Los formularios son páginas", detail: "Nunca un modal sobre el panel.", code: "subpage={…}" },

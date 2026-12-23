@@ -27,7 +27,7 @@ export function PanelHeading({ title, count, description, actions, className }: 
     <div className={cn("flex items-start justify-between gap-inline", className)}>
       <div className="flex min-w-0 flex-col gap-0.5">
         <div className="flex min-w-0 items-center gap-inline">
-          <h3 className="truncate text-sm font-semibold text-text-primary">{title}</h3>
+          <h3 className="text-sm lg:truncate font-semibold text-text-primary">{title}</h3>
           {count !== undefined && (
             <Badge variant="neutral" className="shrink-0 tabular-nums">
               {count}

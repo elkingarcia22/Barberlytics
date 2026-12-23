@@ -166,5 +166,5 @@ export const settingsDrawerVisual: DocVisual = {
     { id: "summary", title: "El resumen sale del borrador", detail: "Al volver, la fila ya dice lo nuevo.", code: "summary: `A los ${borrador.dias} días`" },
     { id: "off", title: "Lo apagado se puede abrir", detail: "Se atenúa, no se bloquea.", code: "off: !regla.activa" },
   ],
-  history: [{ date: "18 dic 2026", title: "Nacen SettingsDrawer y SettingsIndex", body: "Configurar Seguimiento y Configurar Fidelización comparten borrador, pie y lista de reglas." }],
+  history: [{ date: "22 dic 2026", title: "En pantalla chica, «Cancelar» arriba y un solo «Guardar»", body: "Los ajustes ocupan la hoja completa y las páginas de dentro traen «Volver»." }, { date: "18 dic 2026", title: "Nacen SettingsDrawer y SettingsIndex", body: "Configurar Seguimiento y Configurar Fidelización comparten borrador, pie y lista de reglas." }],
 };

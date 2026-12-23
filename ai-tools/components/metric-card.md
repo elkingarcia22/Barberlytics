@@ -27,7 +27,7 @@ import { MetricCard, DeltaPill } from "@/components/charts"
 |---|---|---|---|
 | `delta` | `number` |  | La variación con signo frente al periodo anterior, en su propia unidad. Si falta, no hay píldora. |
 | `deltaLabel` | `string` |  | El texto de la píldora con su unidad, p. ej. «+3,2 pp». Sin él se formatea `delta` en es-ES. |
-| `deltaTone` | `"positive" \| "negative" \| "neutral"` |  | Fuerza el tono de la píldora cuando el signo miente: una rotación que sube es una mala noticia. |
+| `deltaTone` | `"positive" \| "negative" \| "neutral"` |  | Fuerza el tono de la píldora cuando el signo miente: unas inasistencias que suben son una mala noticia. |
 
 ### Gráfica
 
@@ -48,6 +48,7 @@ import { MetricCard, DeltaPill } from "@/components/charts"
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `loading` | `boolean` | `false` | Mientras llega la cifra: conserva el título y el icono y pone skeleton en el número y el pie. |
+| `half` | `boolean` | `false` | Va en media pantalla: bajo 1024 px pierde el icono y la gráfica del lado, y la variación baja. La pone `MetricRow`. |
 | `className` | `string` |  | Clases para la Card. |
 | `data-testid` | `string` |  | Identificador para pruebas, sobre la tarjeta. |
 
@@ -56,7 +57,7 @@ import { MetricCard, DeltaPill } from "@/components/charts"
 - Sí: Formatea el valor antes de pasarlo: «72 %», «5,1 h», «1.740». La tarjeta solo formatea si le llega un número pelado.
 - Sí: Elige el tono por lo que significa el dato hoy, no por lo que mide: la misma métrica pasa de positive a warning cuando baja.
 - Sí: Da a cada escala su gráfico. Anillo para un reparto sobre el total, línea a sangre para una serie en el tiempo y medidor para un 0–100 por zonas.
-- Sí: Usa `deltaTone` en las métricas invertidas (rotación, incidencias, bajas) para que el verde no premie una mala noticia.
+- Sí: Usa `deltaTone` en las métricas invertidas (inasistencias, cancelaciones, gastos) para que el verde no premie una mala noticia.
 - Sí: Mantén el mismo `chartPlacement` en toda una fila; mezclar `side` y `bottom` descuadra las alturas.
 - No: No dejes el dato clave solo en el gráfico: el número en texto es la información y el gráfico es el contexto.
 - No: No pongas un 0 donde todavía no hay medición; baja a `tone="neutral"` con una raya y quita la píldora.
@@ -126,20 +127,20 @@ Sin gráfico la tarjeta sigue en pie: acento, número, píldora y pie bastan. El
 
 ```tsx
 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-  <MetricCard label="Horas de formación" value="5,1 h" delta={0.3} deltaLabel="+0,3 h" caption="Promedio por colaborador" tone="brand" icon="graduation" />
-  <MetricCard label="Cursos completados" value={1284} delta={12.4} deltaLabel="+12,4 %" caption="Acumulado del trimestre" tone="positive" icon="award" />
+  <MetricCard label="Horas de silla" value="5,1 h" delta={0.3} deltaLabel="+0,3 h" caption="Promedio por barbero" tone="brand" icon="clock" />
+  <MetricCard label="Citas atendidas" value={1284} delta={12.4} deltaLabel="+12,4 %" caption="Acumulado del trimestre" tone="positive" icon="award" />
   <MetricCard label="Evaluaciones vencidas" value={37} delta={6} deltaLabel="+6" caption="Con más de 15 días de retraso" tone="warning" deltaTone="negative" icon="warning" />
-  <MetricCard label="Encuestas sin respuesta" value={214} delta={-18} deltaLabel="-18" caption="Frente al envío anterior" tone="negative" icon="survey" />
+  <MetricCard label="Mensajes sin respuesta" value={214} delta={-18} deltaLabel="-18" caption="Frente al envío anterior" tone="negative" icon="survey" />
 </div>
 ```
 
 ### Métricas invertidas y sin dato
 
-En una rotación que sube, el signo miente: `deltaTone` separa «hacia dónde se movió» de «si eso es bueno». Cuando todavía no hay nada que medir, la tarjeta baja a neutro con una raya en lugar del número. No lleva píldora ni gráfico: nunca un cero que se lee como un dato real.
+En unas inasistencias que suben, el signo miente: `deltaTone` separa «hacia dónde se movió» de «si eso es bueno». Cuando todavía no hay nada que medir, la tarjeta baja a neutro con una raya en lugar del número. No lleva píldora ni gráfico: nunca un cero que se lee como un dato real.
 
 ```tsx
 <div className="grid gap-4 sm:grid-cols-2">
-  <MetricCard label="Rotación voluntaria" value="4,8 %" delta={1.7} deltaLabel="+1,7 pp" deltaTone="negative" caption="Acumulado del trimestre" tone="negative" icon="users" />
+  <MetricCard label="Inasistencias" value="4,8 %" delta={1.7} deltaLabel="+1,7 pp" deltaTone="negative" caption="Acumulado del trimestre" tone="negative" icon="users" />
   <MetricCard label="Satisfacción del ciclo" value={<span className="text-text-muted">—</span>} caption="Sin ciclos cerrados todavía" tone="neutral" icon="survey" />
 </div>
 ```

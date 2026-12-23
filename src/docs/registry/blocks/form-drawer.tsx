@@ -101,6 +101,7 @@ export const formDrawerEntry = defineEntry({
     { name: "formId", type: "string", description: "El `id` de un `<form>` que ya está dentro. Sin él, el bloque pone el suyo." },
     { name: "disabled", type: "boolean", default: "false", description: "Falta algo: el principal se apaga." },
     { name: "pending", type: "boolean", default: "false", description: "Se está guardando: el pie no responde y la ventana no se cierra." },
+    { name: "dirty", type: "boolean", description: "Hay algo escrito. Bajo 1024 px, cerrar pregunta antes de perderlo. Sin esto lo nota solo: basta con escribir o elegir algo." },
     { name: "cancelLabel", type: "string", default: '"Cancelar"', description: "El otro botón." },
     { name: "size", type: "DrawerShellProps[\"size\"]", default: '"md"', description: "El ancho de la ventana. En un modal no hay `full`." },
     { name: "testId", type: "string", description: "Identificador para pruebas (`data-testid`) del cuerpo." },
@@ -115,7 +116,7 @@ export const formDrawerEntry = defineEntry({
       { need: "Solo confirmar", use: "confirm-dialog" },
       { need: "Pasos que dependen uno de otro", use: "stepper" },
     ],
-    pitfalls: ["No cierra al enviar: ciérralo tú cuando el guardado salga bien.", "Un botón de dentro sin `type=\"button\"` no envía el formulario: solo el del pie, o Enter."],
+    pitfalls: ["En el teléfono, deslizar o cancelar con algo escrito pregunta «¿Descartar los cambios?». Lo nota solo; pasa `dirty` si tu campo no es un `input`.", "No cierra al enviar: ciérralo tú cuando el guardado salga bien.", "Un botón de dentro sin `type=\"button\"` no envía el formulario: solo el del pie, o Enter."],
   },
   guidelines: {
     do: ["Deja lo escrito si el guardado falla."],

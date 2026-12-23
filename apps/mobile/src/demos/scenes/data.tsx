@@ -19,36 +19,35 @@ import { RadioGroup, SelectMark } from "~/vaho/selection";
 import { Sortable } from "~/vaho/sortable";
 import { Heading, Text } from "~/vaho/typography";
 
+import { Live } from "../Live";
+import { DANIELA_ROW_PHOTO } from "../photos";
 import { defineScenes } from "./types";
 
-/** Un miércoles fijo: las muestras no cambian cada día. */
-const TODAY = new Date(2026, 11, 16, 10, 20);
-const DECEMBER = new Date(2026, 11, 1);
-const WEEK = [14, 15, 16, 17, 18, 19, 20].map((day) => new Date(2026, 11, day));
+/** Un viernes fijo: las muestras no cambian cada día. */
+const TODAY = new Date(2026, 8, 25, 11, 20);
+const SEPTEMBER = new Date(2026, 8, 1);
+const WEEK = [21, 22, 23, 24, 25, 26, 27].map((day) => new Date(2026, 8, day));
 const at = (hour: number, minute = 0, day: Date = TODAY) => atMinutes(day, hour * 60 + minute);
 const isSunday = (day: Date) => day.getDay() === 0;
 
 /* ——— Listas y menús ——— */
 
 const SERVICES = [
-  { id: "corte", name: "Corte clásico", detail: "30 min", price: "US$ 35", icon: "scissors" },
-  { id: "barba", name: "Arreglo de barba", detail: "20 min", price: "US$ 20", icon: "mustache" },
-  { id: "combo", name: "Corte y barba", detail: "50 min", price: "US$ 50", icon: "grooming" },
+  { id: "corte", name: "Corte clásico", detail: "30 min", price: "$35.000", icon: "scissors" },
+  { id: "barba", name: "Arreglo de barba", detail: "30 min", price: "$25.000", icon: "mustache" },
+  { id: "combo", name: "Corte y barba", detail: "60 min", price: "$45.000", icon: "grooming" },
 ] as const;
 
 const APPOINTMENT_ACTIONS: readonly MenuItem[] = [
-  { id: "open", label: "Ver la cita" },
   { id: "charge", label: "Cobrar" },
-  { id: "cancel", label: "Cancelar la cita", destructive: true },
+  { id: "move", label: "Reagendar" },
+  { id: "remind", label: "Enviar recordatorio" },
+  { id: "cancel", label: "Cancelar cita", destructive: true },
 ];
 const CHARGED_ACTIONS: readonly MenuItem[] = [{ id: "open", label: "Ver la cita" }, { id: "receipt", label: "Enviar el recibo" }];
 /** «Cobrar» está apagada: el servicio no ha terminado. */
-const BLOCKED_ACTIONS: readonly MenuItem[] = [
-  { id: "open", label: "Ver la cita" },
-  { id: "charge", label: "Cobrar", disabled: true },
-  { id: "cancel", label: "Cancelar la cita", destructive: true },
-];
-const sayAction = (id: string) => void toast(`Elegiste «${id === "charge" ? "Cobrar" : id === "cancel" ? "Cancelar la cita" : id === "receipt" ? "Enviar el recibo" : "Ver la cita"}»`);
+const BLOCKED_ACTIONS: readonly MenuItem[] = APPOINTMENT_ACTIONS.map((action) => (action.id === "charge" ? { ...action, disabled: true } : action));
+const sayAction = (id: string) => void toast(`Elegiste «${[...APPOINTMENT_ACTIONS, ...CHARGED_ACTIONS].find((action) => action.id === id)?.label ?? id}»`);
 
 function SelectableServices() {
   const [selected, setSelected] = React.useState("corte");
@@ -89,10 +88,10 @@ function SearchableTeam() {
   );
 }
 
-const CLIENTS = ["Carlos Pérez", "Mateo Vargas", "Andrés Gómez"];
+const CLIENTS = ["Santiago Pérez", "Mateo Rojas", "Andrés Gómez", "Julián Torres", "Felipe Castro"];
 
 function SelectingClients() {
-  const [picked, setPicked] = React.useState<readonly string[]>(["Carlos Pérez"]);
+  const [picked, setPicked] = React.useState<readonly string[]>(["Santiago Pérez", "Mateo Rojas"]);
   const toggle = (name: string) => setPicked(picked.includes(name) ? picked.filter((item) => item !== name) : [...picked, name]);
   return (
     <View className="gap-3">
@@ -111,14 +110,15 @@ function SelectingClients() {
 }
 
 const SORT_OPTIONS = [
-  { value: "recent", label: "Última visita, la más reciente" },
-  { value: "oldest", label: "Última visita, la más antigua" },
-  { value: "name", label: "Nombre, de la A a la Z" },
+  { value: "early", label: "Hora, de la más temprana a la más tarde" },
+  { value: "late", label: "Hora, de la más tarde a la más temprana" },
+  { value: "name", label: "Cliente, de la A a la Z" },
 ];
 const BARBER_OPTIONS = [
   { value: "all", label: "Todos" },
-  { value: "emilio", label: "Emilio Rojas" },
-  { value: "andres", label: "Andrés Beltrán" },
+  { value: "mateo", label: "Mateo" },
+  { value: "camilo", label: "Camilo" },
+  { value: "daniela", label: "Daniela" },
 ];
 const CONDITION_OPTIONS = [
   { value: "all", label: "Todas" },
@@ -128,12 +128,12 @@ const CONDITION_OPTIONS = [
 ];
 
 function SortAndFilter() {
-  const [barber, setBarber] = React.useState("emilio");
-  const [sort, setSort] = React.useState("recent");
+  const [barber, setBarber] = React.useState("mateo");
+  const [sort, setSort] = React.useState("early");
   const clear = () => setBarber("all");
   return (
     <View className="gap-3">
-      <FilterSheet count={barber === "all" ? 0 : 1} noun="cliente" onClear={clear}>
+      <FilterSheet count={barber === "all" ? 0 : 1} noun="cita" onClear={clear}>
         <Field label="Barbero">
           <RadioGroup aria-label="Barbero" options={BARBER_OPTIONS} value={barber} onValueChange={setBarber} />
         </Field>
@@ -151,6 +151,20 @@ function ConditionFilter() {
     <Field label="Condición">
       <RadioGroup aria-label="Condición" options={CONDITION_OPTIONS} value={condition} onValueChange={setCondition} />
     </Field>
+  );
+}
+
+const STEPS = [
+  { id: "lavado", name: "Lavado", minutes: 5 },
+  { id: "corte", name: "Corte", minutes: 25 },
+];
+
+function SortableSteps() {
+  const [steps, setSteps] = React.useState(STEPS);
+  return (
+    <View className="overflow-hidden rounded-2xl border border-border/60">
+      <Sortable items={steps} getId={(step) => step.id} getLabel={(step) => step.name} editing onReorder={setSteps} renderItem={(step) => <ListItem title={`${steps.indexOf(step) + 1}. ${step.name}`} meta={`${step.minutes} min`} />} />
+    </View>
   );
 }
 
@@ -184,66 +198,74 @@ const LOOP: readonly JourneyLoopStep[] = [
   { id: "wonBack", label: "Recuperados", value: "5", tone: "brand" },
 ];
 
-function TicketStub() {
+function TicketStub({ part = 1, total = 3 }: { part?: number; total?: number }) {
   return (
     <>
       <Text size="xs" weight="semibold">Parte</Text>
-      <Text size="xl" weight="semibold" tabular>1</Text>
-      <Text size="xs">de 2</Text>
+      <Text size="xl" weight="semibold" tabular>{part}</Text>
+      <Text size="xs">{`de ${total}`}</Text>
     </>
   );
 }
 
 /* ——— Agenda del día ——— */
 
-const HOURS = [{ start: "09:00", end: "13:00" }, { start: "14:00", end: "19:00" }];
-const EMILIO: ScheduleResource = { id: "emilio", name: "Emilio Rojas", subtitle: "9:00 a. m. a 7:00 p. m.", workingHours: HOURS };
-const ANDRES: ScheduleResource = { id: "andres", name: "Andrés Beltrán", subtitle: "9:00 a. m. a 7:00 p. m.", workingHours: HOURS };
-const TOMAS: ScheduleResource = { id: "tomas", name: "Tomás Peña", workingHours: [] };
-const NICOLAS: ScheduleResource = { id: "nicolas", name: "Nicolás Duarte", workingHours: HOURS, alert: { label: "Hueco 12:00 · 2 en espera", tone: "warning" } };
-const BARBERS = [EMILIO, ANDRES, TOMAS];
+const MATEO: ScheduleResource = { id: "mateo", name: "Mateo", subtitle: "09:00–19:00 · 4 citas", workingHours: [{ start: "09:00", end: "19:00" }] };
+const DANIELA: ScheduleResource = { id: "daniela", name: "Daniela", subtitle: "10:00–18:00 · 3 citas", workingHours: [{ start: "10:00", end: "13:00" }, { start: "14:00", end: "18:00" }] };
+const CAMILO: ScheduleResource = { id: "camilo", name: "Camilo", subtitle: "08:00–16:00 · 2 citas", workingHours: [{ start: "08:00", end: "16:00" }] };
+const SEBASTIAN: ScheduleResource = { id: "sebastian", name: "Sebastián", subtitle: "No trabaja", workingHours: [] };
+const CAMILO_WITH_GAP: ScheduleResource = { ...CAMILO, alert: { label: "Hueco 11:00 · 2 en espera", tone: "warning" } };
+const BARBERS = [MATEO, DANIELA, CAMILO, SEBASTIAN];
 
 const DAY_EVENTS: readonly ScheduleEvent[] = [
-  { id: "1", resourceId: "emilio", start: at(9), end: at(9, 45), title: "Carlos Pérez", subtitle: "Corte y barba", tone: "positive", fill: "tone", status: { label: "Cobrada", tone: "positive" }, locked: true },
-  { id: "2", resourceId: "emilio", start: at(10), end: at(11), title: "Mateo Vargas", subtitle: "Corte clásico", tone: "info", fill: "tone", status: { label: "En silla", tone: "info" }, meta: "US$ 35", badge: { label: "VIP" } },
-  { id: "3", resourceId: "emilio", start: at(11, 30), end: at(12, 30), title: "Samuel Ruiz", subtitle: "Arreglo de barba", color: 3, fill: "category" },
-  { id: "4", resourceId: "emilio", start: at(13), end: at(14), title: "Almuerzo", kind: "block", locked: true },
-  { id: "5", resourceId: "andres", start: at(10, 30), end: at(11, 30), title: "Felipe Cano", subtitle: "Corte y barba", color: 1, fill: "category" },
+  { id: "1", resourceId: "mateo", start: at(9), end: at(9, 30), title: "Santiago Pérez", subtitle: "Corte clásico · $ 35.000", tone: "positive", status: { label: "Cobrada", tone: "positive" }, locked: true },
+  { id: "2", resourceId: "mateo", start: at(10), end: at(11), title: "Julián Torres", subtitle: "Corte + barba · $ 55.000", tone: "warning", status: { label: "Por cobrar", tone: "warning" } },
+  { id: "3", resourceId: "mateo", start: at(11, 30), end: at(12, 15), title: "Andrés Gómez", subtitle: "Fade · $ 40.000", tone: "primary", status: { label: "Agendada", tone: "neutral" }, badge: { label: "Nuevo", tone: "info" } },
+  { id: "4", resourceId: "mateo", start: at(13), end: at(14), title: "Almuerzo", kind: "block", locked: true },
+  { id: "5", resourceId: "daniela", start: at(10, 30), end: at(11, 30), title: "Felipe Ruiz", subtitle: "Ritual premium · $ 95.000", tone: "info", status: { label: "Ya ingresó", tone: "info" } },
+  { id: "6", resourceId: "daniela", start: at(12), end: at(12, 30), title: "Nicolás Herrera", subtitle: "Arreglo de barba · $ 25.000", tone: "primary", status: { label: "12 min tarde", tone: "negative" }, flexible: true },
+  { id: "7", resourceId: "camilo", start: at(9), end: at(9, 45), title: "Mateo Rojas", subtitle: "Afeitado clásico · $ 45.000", tone: "positive", status: { label: "Cobrada", tone: "positive" }, locked: true },
+  { id: "8", resourceId: "camilo", start: at(10), end: at(10, 30), title: "Tomás Rojas (niño)", subtitle: "Corte niño · $ 25.000", tone: "primary", status: { label: "Agendada", tone: "neutral" } },
 ];
 const PROPOSAL_EVENTS: readonly ScheduleEvent[] = [
-  { id: "1", resourceId: "nicolas", start: at(10), end: at(11), title: "Mateo Vargas", subtitle: "Corte clásico", flexible: true, status: { label: "Ya ingresó", tone: "info" }, markers: [{ id: "online", icon: "online", label: "Reservó en línea" }] },
-  { id: "2", resourceId: "nicolas", start: at(12), end: at(13), title: "Hueco para Julián Mora", note: "Sin dejar hueco entre citas", tone: "primary", ghost: true, intent: "book" },
+  ...DAY_EVENTS,
+  { id: "p", resourceId: "camilo", start: at(11), end: at(11, 45), title: "Hueco para Andrés Gómez", note: "Camilo está libre y es 15 min antes", badge: { label: "Sugerido", tone: "primary" }, tone: "primary", ghost: true, intent: "book" },
 ];
 const LINKED_EVENTS: readonly ScheduleEvent[] = [
-  { id: "g1", resourceId: "emilio", start: at(10), end: at(10, 45), title: "Andrés Ruiz", subtitle: "Corte clásico", group: { id: "ruiz", index: 1, size: 3, color: 1, highlight: true } },
-  { id: "g2", resourceId: "emilio", start: at(11), end: at(11, 45), title: "Samuel Ruiz (hijo)", subtitle: "Corte de niño", group: { id: "ruiz", index: 2, size: 3, color: 1, highlight: true } },
-  { id: "g3", resourceId: "andres", start: at(10), end: at(10, 45), title: "Tomás Ruiz", subtitle: "Barba", group: { id: "ruiz", index: 3, size: 3, color: 1, highlight: true } },
-  { id: "g4", resourceId: "emilio", start: at(12), end: at(12, 45), title: "Pedro Gil", subtitle: "Corte", group: { id: "gil", index: 1, size: 2, color: 2, highlight: true } },
+  { id: "g1", resourceId: "mateo", start: at(10), end: at(10, 45), title: "Andrés Ruiz", subtitle: "Corte clásico", group: { id: "ruiz", index: 1, size: 3, color: 1, highlight: true } },
+  { id: "g2", resourceId: "mateo", start: at(11), end: at(11, 45), title: "Samuel Ruiz (hijo)", subtitle: "Corte de niño", group: { id: "ruiz", index: 2, size: 3, color: 1, highlight: true } },
+  { id: "g3", resourceId: "daniela", start: at(10), end: at(10, 45), title: "Tomás Ruiz", subtitle: "Barba", group: { id: "ruiz", index: 3, size: 3, color: 1, highlight: true } },
+  { id: "g4", resourceId: "mateo", start: at(12), end: at(12, 45), title: "Pedro Gil", subtitle: "Corte", group: { id: "gil", index: 1, size: 2, color: 2, highlight: true } },
 ];
 const MULTI_SERVICE_EVENTS: readonly ScheduleEvent[] = [
   {
     id: "s1",
-    resourceId: "emilio",
+    resourceId: "mateo",
     start: at(10),
     end: at(11),
-    title: "Mateo Vargas",
+    title: "Julián Torres",
     segments: [{ id: "corte", label: "Corte clásico", minutes: 30, color: 1 }, { id: "barba", label: "Barba", minutes: 30, color: 2 }],
-    meta: "US$ 55",
+    meta: "$ 55.000",
   },
 ];
-const WEEKDAYS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+const WEEKDAYS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes"];
 /** Cada columna es un día de la misma persona. */
-const WEEK_RESOURCES: readonly ScheduleResource[] = WEEKDAYS.map((name, index) => ({ id: toIsoDate(WEEK[index]), name, subtitle: `${WEEK[index].getDate()} de diciembre`, date: WEEK[index], workingHours: HOURS }));
+const WEEK_RESOURCES: readonly ScheduleResource[] = WEEKDAYS.map((name, index) => ({ id: toIsoDate(WEEK[index]), name, subtitle: `${WEEK[index].getDate()} de septiembre`, date: WEEK[index], workingHours: MATEO.workingHours }));
 const WEEK_EVENTS: readonly ScheduleEvent[] = [
-  { id: "w1", resourceId: "2026-12-14", start: at(9, 0, WEEK[0]), end: at(10, 0, WEEK[0]), title: "Felipe Cano", subtitle: "Corte" },
-  { id: "w2", resourceId: "2026-12-16", start: at(10), end: at(11), title: "Mateo Vargas", subtitle: "Corte clásico", tone: "info", fill: "tone" },
-  { id: "w3", resourceId: "2026-12-16", start: at(11, 30), end: at(12, 30), title: "Samuel Ruiz", subtitle: "Barba" },
-  { id: "w4", resourceId: "2026-12-17", start: at(10, 0, WEEK[3]), end: at(11, 0, WEEK[3]), title: "Julián Mora", subtitle: "Color" },
+  { id: "w1", resourceId: "2026-09-21", start: at(9, 0, WEEK[0]), end: at(9, 45, WEEK[0]), title: "Santiago Pérez", subtitle: "Corte clásico" },
+  { id: "w2", resourceId: "2026-09-23", start: at(10, 0, WEEK[2]), end: at(11, 0, WEEK[2]), title: "Julián Torres", subtitle: "Corte + barba" },
+  { id: "w3", resourceId: "2026-09-25", start: at(11, 30), end: at(12, 15), title: "Andrés Gómez", subtitle: "Fade" },
 ];
 
+/** Abre en Camilo, que es quien tiene el hueco. */
+function DayWithProposal() {
+  const [barber, setBarber] = React.useState("camilo");
+  return <ResourceDayGrid date={TODAY} now={TODAY} resources={BARBERS} resourceId={barber} onResourceChange={setBarber} events={PROPOSAL_EVENTS} startHour={9} endHour={14} />;
+}
+
 function WeekOfOne() {
-  const [day, setDay] = React.useState("2026-12-16");
-  return <ResourceDayGrid date={TODAY} now={TODAY} resources={WEEK_RESOURCES} resourceId={day} onResourceChange={setDay} events={WEEK_EVENTS} startHour={8} endHour={20} />;
+  const [day, setDay] = React.useState("2026-09-25");
+  return <ResourceDayGrid date={TODAY} now={TODAY} resources={WEEK_RESOURCES} resourceId={day} onResourceChange={setDay} events={WEEK_EVENTS} startHour={9} endHour={14} />;
 }
 
 function MovableDay() {
@@ -286,29 +308,42 @@ function ValidatedDay() {
 
 /* ——— Ocupación del mes ——— */
 
-/** Una ocupación por día de la semana, de domingo a sábado; `null`, no trabaja. */
-const monthDays = (load: readonly (number | null)[], off: readonly number[] = [], marker?: { day: number; text: string }): readonly MonthOccupancyDay[] =>
-  Array.from({ length: 31 }, (_, index) => addDays(DECEMBER, index)).map((date) => {
-    const base = off.includes(date.getDate()) ? null : load[date.getDay()];
-    const occupancy = base === null ? null : Math.min(1, base + (date.getDate() % 4) * 0.05);
-    return { date, occupancy, count: occupancy === null ? 0 : Math.round(occupancy * 16), marker: marker?.day === date.getDate() ? marker.text : undefined };
-  });
-const NORMAL_MONTH = monthDays([null, 0.35, 0.42, 0.48, 0.55, 0.66, 0.84]);
-const FULL_MONTH = monthDays([null, 0.8, 0.82, 0.85, 0.88, 0.95, 1]);
-const CALM_MONTH = monthDays([null, 0.05, 0.1, 0.12, 0.15, 0.2, 0.3]);
-const HEAVY_DAY_MONTH = monthDays([null, 0.35, 0.42, 0.48, 0.55, 0.66, 0.84], [], { day: 19, text: "Día pesado" });
-const VACATION_WEEK_MONTH = monthDays([null, 0.35, 0.42, 0.48, 0.55, 0.66, 0.84], [7, 8, 9, 10, 11, 12]);
-const OFF_MONTH = monthDays([null, null, null, null, null, null, null]);
+interface MonthOptions {
+  /** Días de vacaciones: van sin jornada. */
+  off?: readonly number[];
+  /** Marca los días pesados. */
+  markers?: boolean;
+}
 
-function OneBarberMonth() {
-  const [selected, setSelected] = React.useState<Date | null>(TODAY);
-  return <MonthOccupancyGrid month={DECEMBER} days={VACATION_WEEK_MONTH} today={TODAY} selected={selected} onSelectDay={setSelected} />;
+/** Sube y baja a lo largo del mes, con los sábados más llenos. Los domingos no se trabaja. */
+const monthDays = (load: number, { off = [], markers = false }: MonthOptions = {}): readonly MonthOccupancyDay[] =>
+  Array.from({ length: 30 }, (_, index) => {
+    const date = addDays(SEPTEMBER, index);
+    if (isSunday(date) || off.includes(date.getDate())) return { date, occupancy: null, count: 0 };
+    const occupancy = Math.min(1, Math.max(0.05, (0.4 + 0.25 * Math.sin(index / 2.5) + (date.getDay() === 6 ? 0.3 : 0)) * load));
+    return { date, occupancy, count: Math.round(occupancy * 14), marker: markers && occupancy >= 0.9 ? "Día pesado" : undefined };
+  });
+const NORMAL_MONTH = monthDays(1);
+const FULL_MONTH = monthDays(1.5);
+const CALM_MONTH = monthDays(0.5);
+const HEAVY_DAY_MONTH = monthDays(1.3, { markers: true });
+const VACATION_WEEK_MONTH = monthDays(1, { off: [7, 8, 9, 10, 11, 12] });
+const OFF_MONTH = NORMAL_MONTH.map(({ date }): MonthOccupancyDay => ({ date, occupancy: null, count: 0 }));
+
+function SelectableMonth({ days, start = TODAY }: { days: readonly MonthOccupancyDay[]; start?: Date | null }) {
+  const [selected, setSelected] = React.useState<Date | null>(start);
+  return <MonthOccupancyGrid month={SEPTEMBER} days={days} today={TODAY} selected={selected} onSelectDay={setSelected} />;
 }
 
 /* ——— Día y hora ——— */
 
-const BUSY_HOURS = [10, 10.5, 13, 13.5, 15];
-const isBusy = (date: Date) => BUSY_HOURS.includes(date.getHours() + date.getMinutes() / 60);
+const BUSY_HOURS = [10, 10.5, 15];
+/** Fuera de la jornada, o ya ocupada hoy. */
+const isBusy = (date: Date) => {
+  const hour = date.getHours() + date.getMinutes() / 60;
+  const isOpen = (hour >= 9 && hour < 13) || (hour >= 14 && hour < 19);
+  return !isOpen || (isSameDay(date, TODAY) && BUSY_HOURS.includes(hour));
+};
 
 function PickDayAndTime() {
   const [value, setValue] = React.useState<Date | null>(null);
@@ -339,7 +374,7 @@ function PickAsClient() {
   );
 }
 
-const IN_CART = new Set(["2026-12-17", "2026-12-19"]);
+const IN_CART = new Set(["2026-09-27", "2026-09-30"]);
 
 function MarkedDays() {
   const [day, setDay] = React.useState(TODAY);
@@ -349,7 +384,7 @@ function MarkedDays() {
 const MORNING = [
   { time: "09:00", label: "9:00 a. m." },
   { time: "09:30", label: "9:30 a. m." },
-  { time: "10:30", label: "10:30 a. m." },
+  { time: "10:00", label: "10:00 a. m.", disabled: true, reason: "Ya está ocupada" },
 ];
 const AFTERNOON = [
   { time: "14:00", label: "2:00 p. m." },
@@ -380,43 +415,47 @@ function DayWithSlots() {
   );
 }
 
-function PickTime() {
-  const [time, setTime] = React.useState<string | null>(null);
+function PickTime({ start = null }: { start?: string | null }) {
+  const [time, setTime] = React.useState(start);
   return <TimeSlotGroups groups={groupsWith(time)} onPick={setTime} />;
 }
 
-function PickTimeWithBarbers() {
-  const [time, setTime] = React.useState<string | null>(null);
-  return (
-    <TimeSlotGroups
-      onPick={setTime}
-      groups={[
-        {
-          id: "morning",
-          label: "Mañana",
-          options: [
-            { time: "09:00", label: "9:00 a. m.", selected: time === "09:00", trailing: <Avatar size="sm" name="Emilio Rojas" /> },
-            { time: "10:00", label: "10:00 a. m.", disabled: true, reason: "Ya está ocupada" },
-            { time: "11:00", label: "11:00 a. m.", selected: time === "11:00", trailing: <Avatar size="sm" name="Andrés Beltrán" /> },
-          ],
-        },
-      ]}
-    />
-  );
+/** Quién puede a cada hora. */
+const FREE_BARBERS: Readonly<Record<string, readonly string[]>> = {
+  "09:00": ["Mateo", "Camilo"],
+  "09:30": ["Mateo"],
+  "14:00": ["Daniela"],
+  "15:30": ["Mateo", "Daniela", "Camilo"],
+};
+
+function PickTimeWithBarbers({ start = null }: { start?: string | null }) {
+  const [time, setTime] = React.useState(start);
+  const facesAt = (slot: string) => {
+    const names = FREE_BARBERS[slot];
+    return names ? <View className="flex-row gap-0.5">{names.map((name) => <Avatar key={name} size="sm" name={name} />)}</View> : undefined;
+  };
+  const groups = groupsWith(time).map((group) => ({ ...group, options: group.options.map((option) => ({ ...option, trailing: facesAt(option.time) })) }));
+  return <TimeSlotGroups groups={groups} onPick={setTime} />;
 }
 
 /* ——— Turnos ——— */
 
-const shiftRow = (id: string, name: string, start: string, end: string, offDay: number): ShiftRow => ({ id, name, days: WEEK.map((date, index) => ({ date, range: index === offDay ? null : { start, end } })) });
-const EMILIO_SHIFTS = shiftRow("emilio", "Emilio Rojas", "09:00", "18:00", 6);
-const SHIFTS: readonly ShiftRow[] = [EMILIO_SHIFTS, shiftRow("andres", "Andrés Beltrán", "11:00", "20:00", 2), shiftRow("daniela", "Daniela Osorio", "10:00", "19:00", 6)];
-const CHANGED_SHIFTS: readonly ShiftRow[] = [
-  EMILIO_SHIFTS,
-  {
-    id: "daniela",
-    name: "Daniela Osorio",
-    days: WEEK.map((date, index) => ({ date, range: { start: "10:00", end: index === 3 ? "15:00" : "19:00" }, overridden: index === 3 })),
-  },
+interface ShiftOptions {
+  off: readonly number[];
+  /** El día que se cambió aparte de su horario. */
+  changed?: number;
+}
+
+const shiftRow = (id: string, name: string, start: string, end: string, { off, changed }: ShiftOptions): ShiftRow => ({
+  id,
+  name,
+  days: WEEK.map((date, index) => ({ date, range: off.includes(index) ? null : { start, end }, overridden: index === changed })),
+});
+const MATEO_SHIFTS = shiftRow("mateo", "Mateo Ruiz", "09:00", "19:00", { off: [6] });
+const SHIFTS: readonly ShiftRow[] = [
+  MATEO_SHIFTS,
+  shiftRow("daniela", "Daniela Osorio", "10:00", "18:00", { off: [0, 6], changed: 3 }),
+  shiftRow("camilo", "Camilo Díaz", "08:00", "16:00", { off: [5, 6] }),
 ];
 const NO_SHIFTS: readonly ShiftRow[] = SHIFTS.map((row) => ({ ...row, days: WEEK.map((date) => ({ date, range: null })) }));
 const hoursText = ({ range }: ShiftDay) => (range ? `${Number(range.end.slice(0, 2)) - Number(range.start.slice(0, 2))} horas` : "No trabaja");
@@ -430,8 +469,8 @@ export const DATA_SCENES = defineScenes({
         note: "ListSection: las filas comparten un marco y las separa una línea.",
         render: () => (
           <ListSection>
-            <ListItem leading={<Avatar name="Santiago Pérez" />} title="Santiago Pérez" description="Vino hace 12 días" />
-            <ListItem leading={<Avatar name="Mateo Vargas" />} title="Mateo Vargas" description="Vino hace 20 días" />
+            <ListItem leading={<Avatar name="Santiago Pérez" />} title="Santiago Pérez" description="Corte y barba · cada 3 semanas" meta="hace 12 días" />
+            <ListItem leading={<Avatar name="Mateo Rojas" />} title="Mateo Rojas" description="Fade · siempre con Camilo" meta="hace 20 días" />
           </ListSection>
         ),
       },
@@ -439,7 +478,7 @@ export const DATA_SCENES = defineScenes({
         note: "onPress: la fila entera abre. La flecha dice que lleva a otra pantalla.",
         render: () => (
           <ListSection>
-            <ListItem title="Corte clásico" description="30 min" meta="US$ 35" accessory="chevron" onPress={() => undefined} />
+            <ListItem leading={<IconTile icon="scissors" />} title="Corte clásico" description="30 min · $35.000" meta="128 este mes" accessory="chevron" onPress={() => undefined} />
           </ListSection>
         ),
       },
@@ -447,11 +486,11 @@ export const DATA_SCENES = defineScenes({
         note: "actions va al lado de la parte que se toca, no encima.",
         render: () => (
           <ListSection>
-            <ListItem title="Corte clásico" description="30 min" onPress={() => undefined} actions={<Menu items={[{ id: "edit", label: "Editar" }]} onSelect={() => undefined} accessibilityLabel="Acciones de Corte clásico" />} />
+            <ListItem leading={<Avatar name="Julián Torres" />} title="Julián Torres" description="Mañana 9:00 a. m. · con Daniela" onPress={() => undefined} actions={<Menu items={APPOINTMENT_ACTIONS} onSelect={sayAction} title="Julián Torres" accessibilityLabel="Más acciones de Julián Torres" />} />
           </ListSection>
         ),
       },
-      plain: { note: "Fuera de una sección no lleva borde: para paneles y hojas.", render: () => <ListItem title="Daniela Osorio" description="Barbera · sucursal Centro" separator={false} /> },
+      plain: { note: "Fuera de una sección no lleva borde: para paneles y hojas.", render: () => <ListItem leading={<Avatar name="Daniela Osorio" src={DANIELA_ROW_PHOTO} />} title="Daniela Osorio" description="Barbera · sede Centro" separator={false} /> },
     },
     casos: {
       plans: { label: "Elegir de una lista", note: "Con `selected`, la fila elegida se tiñe y lleva la marca a la derecha.", render: () => <SelectableServices /> },
@@ -495,10 +534,10 @@ export const DATA_SCENES = defineScenes({
       },
     },
     estados: {
-      rest: { note: "Superficie de tarjeta, sin adornos.", render: () => <ListSection><ListItem title="Corte clásico" description="30 min" meta="US$ 35" onPress={() => undefined} /></ListSection> },
+      rest: { note: "Superficie de tarjeta, sin adornos.", render: () => <ListSection><ListItem leading={<Avatar name="Andrés Gómez" />} title="Andrés Gómez" description="Corte clásico" onPress={() => undefined} /></ListSection> },
       hover: { skip: "Con el dedo no hay «encima»: la fila responde al pulsarla." },
       focus: { skip: "En el teléfono no hay foco de teclado que dibujar." },
-      selected: { note: "selected: tinte primario y la marca a la derecha.", render: () => <ListSection><ListItem title="Corte clásico" description="30 min" meta="US$ 35" selected accessory="check" onPress={() => undefined} /></ListSection> },
+      selected: { note: "selected: tinte primario y la marca a la derecha.", render: () => <ListSection><ListItem leading={<Avatar name="Andrés Gómez" />} title="Andrés Gómez" description="Corte clásico" selected accessory="check" onPress={() => undefined} /></ListSection> },
     },
   },
   "status-badge": {
@@ -512,11 +551,15 @@ export const DATA_SCENES = defineScenes({
       inactive: { hug: true, render: () => <StatusBadge status="inactive" label="Archivado" /> },
     },
     casos: {
+      "import-pending": { hug: true, label: "Pendiente", render: () => <StatusBadge status="pending" label="Pendiente" /> },
+      "import-success": { hug: true, label: "Completado", render: () => <StatusBadge status="completed" label="Completado" /> },
+      "import-failed": { hug: true, label: "Con error", render: () => <StatusBadge status="error" label="Con error" /> },
+      "import-info": { hug: true, label: "Información", render: () => <StatusBadge status="info" label="Información" /> },
       row: {
         note: "A la derecha de la fila, en `badge`. Uno solo por fila.",
         render: () => (
           <ListSection>
-            <ListItem title="Carlos Pérez" description="10:30 a. m." badge={<StatusBadge status="pending" label="Sin confirmar" />} />
+            <ListItem title="Santiago Pérez" description="10:30 a. m." badge={<StatusBadge status="pending" label="Sin confirmar" />} />
           </ListSection>
         ),
       },
@@ -537,9 +580,8 @@ export const DATA_SCENES = defineScenes({
         label: "Sección",
         note: "En la app la tabla es una sección de filas con su título y su marco.",
         render: () => (
-          <ListSection title="Citas de hoy">
-            <ListItem title="Carlos Pérez" description="10:30 a. m. · Corte y barba" meta="US$ 50" />
-            <ListItem title="Mateo Vargas" description="11:15 a. m. · Corte" meta="US$ 35" />
+          <ListSection title="Citas de hoy · 5">
+            <ListItem title="Santiago Pérez" description="10:00" badge={<StatusBadge status="completed" label="Cobrada" />} />
           </ListSection>
         ),
       },
@@ -547,9 +589,8 @@ export const DATA_SCENES = defineScenes({
       footer: {
         note: "footer: el resumen, debajo del marco y en texto apagado.",
         render: () => (
-          <ListSection title="Citas de hoy" footer="2 citas · US$ 85">
-            <ListItem title="Carlos Pérez" description="10:30 a. m. · Corte y barba" meta="US$ 50" />
-            <ListItem title="Mateo Vargas" description="11:15 a. m. · Corte" meta="US$ 35" />
+          <ListSection title="Citas de hoy" footer="1 de 5 citas · $45.000">
+            <ListItem title="Santiago Pérez" description="10:00" badge={<StatusBadge status="completed" label="Cobrada" />} />
           </ListSection>
         ),
       },
@@ -562,16 +603,17 @@ export const DATA_SCENES = defineScenes({
     estados: {
       data: {
         render: () => (
-          <ListSection title="Servicios">
-            <ListItem title="Corte clásico" description="30 min" meta="US$ 35" />
-            <ListItem title="Arreglo de barba" description="20 min" meta="US$ 20" />
+          <ListSection title="Citas de hoy">
+            <ListItem title="Santiago Pérez" description="10:00 · Corte y barba · Mateo" meta="$45.000" badge={<StatusBadge status="completed" label="Cobrada" />} />
+            <ListItem title="Mateo Rojas" description="10:45 · Fade · Camilo" meta="$35.000" badge={<StatusBadge status="active" label="En la silla" />} />
+            <ListItem title="Andrés Gómez" description="11:30 · Corte clásico · Daniela" meta="$30.000" badge={<StatusBadge status="pending" label="Sin confirmar" />} />
           </ListSection>
         ),
       },
       loading: {
         note: "Filas de skeleton dentro del marco, con el alto de las de verdad.",
         render: () => (
-          <ListSection title="Servicios">
+          <ListSection title="Citas de hoy">
             <LoadingRegion className="px-4">
               <SkeletonRow />
               <SkeletonRow />
@@ -584,7 +626,7 @@ export const DATA_SCENES = defineScenes({
         note: "Un EmptyState dentro del marco: qué falta y qué hacer.",
         render: () => (
           <ListSection title="Citas de hoy">
-            <EmptyState icon="calendar" title="Sin citas hoy" description="Cuando alguien reserve, aparece aquí." action={<Button variant="outline" size="sm">Crear cita</Button>} />
+            <EmptyState icon="calendar" title="No hay citas hoy" description="Comparte el enlace de reserva para llenar la agenda." action={<Button variant="outline" size="sm">Crear cita</Button>} />
           </ListSection>
         ),
       },
@@ -596,7 +638,7 @@ export const DATA_SCENES = defineScenes({
         note: "Sin columnas, el orden se elige en una lista de opciones con nombre.",
         render: () => (
           <Field label="Ordenar por">
-            <RadioGroup aria-label="Ordenar por" options={SORT_OPTIONS} defaultValue="recent" />
+            <RadioGroup aria-label="Ordenar por" options={SORT_OPTIONS} defaultValue="early" />
           </Field>
         ),
       },
@@ -605,22 +647,14 @@ export const DATA_SCENES = defineScenes({
         note: "Un solo botón «Filtros» para todos los criterios. Al tocarlo se abre la hoja.",
         hug: true,
         render: () => (
-          <FilterSheet count={0} noun="cliente" onClear={() => undefined}>
+          <FilterSheet count={0} noun="cita" onClear={() => undefined}>
             <Field label="Barbero">
               <RadioGroup aria-label="Barbero" options={BARBER_OPTIONS} defaultValue="all" />
             </Field>
           </FilterSheet>
         ),
       },
-      selection: {
-        note: "Al tocar «Seleccionar», cada fila enseña su casilla y se toca entera.",
-        render: () => (
-          <ListSection>
-            <ListItem leading={<SelectMark kind="checkbox" />} title="Carlos Pérez" onPress={() => undefined} />
-            <ListItem leading={<SelectMark kind="checkbox" />} title="Mateo Vargas" onPress={() => undefined} />
-          </ListSection>
-        ),
-      },
+      selection: { note: "Al tocar «Seleccionar», cada fila enseña su casilla y se toca entera. Arriba se lee cuántas van.", render: () => <SelectingClients /> },
     },
     casos: {
       selection: { note: "La lista carga al bajar, así que no hay «esta página»: «Todos» marca lo que ya está cargado.", render: () => <SelectingClients /> },
@@ -633,7 +667,7 @@ export const DATA_SCENES = defineScenes({
         note: "La opción elegida dice el campo y la dirección.",
         render: () => (
           <Field label="Ordenar por">
-            <RadioGroup aria-label="Ordenar por" options={SORT_OPTIONS} defaultValue="oldest" />
+            <RadioGroup aria-label="Ordenar por" options={SORT_OPTIONS} defaultValue="late" />
           </Field>
         ),
       },
@@ -643,12 +677,12 @@ export const DATA_SCENES = defineScenes({
           <View className="gap-3">
             <FilterSheet count={2} noun="cliente" onClear={() => undefined}>
               <Field label="Barbero">
-                <RadioGroup aria-label="Barbero" options={BARBER_OPTIONS} defaultValue="emilio" />
+                <RadioGroup aria-label="Barbero" options={BARBER_OPTIONS} defaultValue="mateo" />
               </Field>
             </FilterSheet>
             <FilterChips
               filters={[
-                { id: "barber", label: "Emilio Rojas", onRemove: () => undefined },
+                { id: "barber", label: "Mateo", onRemove: () => undefined },
                 { id: "condition", label: "Toca volver", onRemove: () => undefined },
               ]}
             />
@@ -659,8 +693,8 @@ export const DATA_SCENES = defineScenes({
         note: "Cada fila marcada se tiñe. En la cabecera de la lista se lee cuántas van.",
         render: () => (
           <ListSection>
-            <ListItem leading={<SelectMark kind="checkbox" checked />} title="Carlos Pérez" selected onPress={() => undefined} />
-            <ListItem leading={<SelectMark kind="checkbox" />} title="Mateo Vargas" onPress={() => undefined} />
+            <ListItem leading={<SelectMark kind="checkbox" checked />} title="Santiago Pérez" selected onPress={() => undefined} />
+            <ListItem leading={<SelectMark kind="checkbox" />} title="Mateo Rojas" onPress={() => undefined} />
           </ListSection>
         ),
       },
@@ -668,8 +702,8 @@ export const DATA_SCENES = defineScenes({
         note: "Todas las filas teñidas. «Listo», en la cabecera, sale de la selección.",
         render: () => (
           <ListSection>
-            <ListItem leading={<SelectMark kind="checkbox" checked />} title="Carlos Pérez" selected onPress={() => undefined} />
-            <ListItem leading={<SelectMark kind="checkbox" checked />} title="Mateo Vargas" selected onPress={() => undefined} />
+            <ListItem leading={<SelectMark kind="checkbox" checked />} title="Santiago Pérez" selected onPress={() => undefined} />
+            <ListItem leading={<SelectMark kind="checkbox" checked />} title="Mateo Rojas" selected onPress={() => undefined} />
           </ListSection>
         ),
       },
@@ -681,7 +715,7 @@ export const DATA_SCENES = defineScenes({
         note: "Un «⋯» al final de la fila. Abre el menú del sistema en iOS y una hoja en Android.",
         render: () => (
           <ListSection>
-            <ListItem title="Santiago Pérez" description="10:00 a. m. · Corte" actions={<Menu items={APPOINTMENT_ACTIONS} onSelect={() => undefined} title="Santiago Pérez" accessibilityLabel="Acciones de Santiago Pérez" />} />
+            <ListItem title="Santiago Pérez" description="10:00 · Corte y barba" actions={<Menu items={APPOINTMENT_ACTIONS} onSelect={sayAction} title="Santiago Pérez" accessibilityLabel="Acciones de Santiago Pérez" />} />
           </ListSection>
         ),
       },
@@ -689,7 +723,7 @@ export const DATA_SCENES = defineScenes({
         note: "También va en el «⋯»: así todas las filas se abren igual.",
         render: () => (
           <ListSection>
-            <ListItem title="Santiago Pérez" description="10:00 a. m. · Corte" actions={<Menu items={[{ id: "charge", label: "Cobrar" }]} onSelect={() => undefined} accessibilityLabel="Acciones de Santiago Pérez" />} />
+            <ListItem title="Mateo Rojas" description="10:45 · Fade" actions={<Menu items={[{ id: "charge", label: "Cobrar" }]} onSelect={sayAction} accessibilityLabel="Acciones de Mateo Rojas" />} />
           </ListSection>
         ),
       },
@@ -697,11 +731,11 @@ export const DATA_SCENES = defineScenes({
     },
     casos: {
       basic: {
-        note: "El «⋯» nombra la fila para el lector: «Acciones de Carlos Pérez». Tócalo para ver el menú.",
+        note: "El «⋯» nombra la fila para el lector: «Acciones de Santiago Pérez». Tócalo para ver el menú.",
         render: () => (
           <ListSection>
-            <ListItem title="Carlos Pérez" description="10:30 a. m. · Corte y barba" actions={<Menu items={APPOINTMENT_ACTIONS} onSelect={sayAction} title="Carlos Pérez" accessibilityLabel="Acciones de Carlos Pérez" />} />
-            <ListItem title="Mateo Vargas" description="11:15 a. m. · Corte" actions={<Menu items={APPOINTMENT_ACTIONS} onSelect={sayAction} title="Mateo Vargas" accessibilityLabel="Acciones de Mateo Vargas" />} />
+            <ListItem title="Santiago Pérez" description="10:30 a. m. · Corte y barba" actions={<Menu items={APPOINTMENT_ACTIONS} onSelect={sayAction} title="Santiago Pérez" accessibilityLabel="Acciones de Santiago Pérez" />} />
+            <ListItem title="Mateo Rojas" description="11:15 a. m. · Corte" actions={<Menu items={APPOINTMENT_ACTIONS} onSelect={sayAction} title="Mateo Rojas" accessibilityLabel="Acciones de Mateo Rojas" />} />
           </ListSection>
         ),
       },
@@ -709,7 +743,7 @@ export const DATA_SCENES = defineScenes({
         note: "Con `disabled`, «Cobrar» no se puede elegir mientras el servicio no termine. La razón va en la fila.",
         render: () => (
           <ListSection>
-            <ListItem title="Mateo Vargas" description="En silla · se cobra al terminar" actions={<Menu items={BLOCKED_ACTIONS} onSelect={sayAction} title="Mateo Vargas" accessibilityLabel="Acciones de Mateo Vargas" />} />
+            <ListItem title="Mateo Rojas" description="En silla · se cobra al terminar" actions={<Menu items={BLOCKED_ACTIONS} onSelect={sayAction} title="Mateo Rojas" accessibilityLabel="Acciones de Mateo Rojas" />} />
           </ListSection>
         ),
       },
@@ -717,13 +751,13 @@ export const DATA_SCENES = defineScenes({
         note: "Con una sola, el «⋯» se mantiene: el botón no cambia de forma entre una fila y otra.",
         render: () => (
           <ListSection>
-            <ListItem title="Cierre de caja de ayer" description="US$ 640" actions={<Menu items={[{ id: "receipt", label: "Enviar el recibo" }]} onSelect={sayAction} accessibilityLabel="Acciones del cierre de caja" />} />
+            <ListItem title="Cierre de caja de ayer" description="$640.000" actions={<Menu items={[{ id: "receipt", label: "Enviar el recibo" }]} onSelect={sayAction} accessibilityLabel="Acciones del cierre de caja" />} />
           </ListSection>
         ),
       },
     },
     estados: {
-      rest: { note: "El «⋯» en reposo, con todo su menú detrás.", hug: true, render: () => <Menu items={APPOINTMENT_ACTIONS} onSelect={() => undefined} accessibilityLabel="Acciones de Carlos Pérez" /> },
+      rest: { note: "El «⋯» en reposo, con todo su menú detrás.", hug: true, render: () => <Menu items={APPOINTMENT_ACTIONS} onSelect={() => undefined} accessibilityLabel="Acciones de Santiago Pérez" /> },
       blocked: { skip: "Cerrado, el «⋯» se ve igual: lo bloqueado se nota al abrirlo, en Casos." },
       "single-blocked": { skip: "En la app una acción sola también va dentro del «⋯», que se ve igual cerrado." },
     },
@@ -734,8 +768,8 @@ export const DATA_SCENES = defineScenes({
         label: "Sobre una fila",
         note: "Mantén pulsada la cita y salen sus acciones.",
         render: () => (
-          <ContextMenu title="Santiago Pérez · 10:00 a. m." items={APPOINTMENT_ACTIONS} onSelect={() => undefined}>
-            <ListItem leading={<Avatar name="Santiago Pérez" />} title="Santiago Pérez" description="10:00 a. m. · Corte" separator={false} onPress={() => undefined} />
+          <ContextMenu title="Santiago Pérez · 10:00" items={APPOINTMENT_ACTIONS} onSelect={sayAction}>
+            <ListItem title="Santiago Pérez" description="Corte y barba · Mateo" meta="10:00" badge={<StatusBadge status="completed" label="Cobrada" />} separator={false} onPress={() => undefined} />
           </ContextMenu>
         ),
       },
@@ -744,7 +778,7 @@ export const DATA_SCENES = defineScenes({
         note: "Con la lista vacía no envuelve nada: mantener pulsada la fila no hace nada.",
         render: () => (
           <ContextMenu items={[]} onSelect={() => undefined}>
-            <ListItem leading={<Avatar name="Santiago Pérez" />} title="Santiago Pérez" description="10:00 a. m. · Corte" separator={false} />
+            <ListItem title="Julián Torres" description="Barba · Mateo" meta="12:15" badge={<StatusBadge status="error" label="No vino" />} separator={false} />
           </ContextMenu>
         ),
       },
@@ -754,13 +788,13 @@ export const DATA_SCENES = defineScenes({
         label: "Mantener pulsada una fila",
         note: "Es un atajo: las mismas acciones están en el «⋯», a la vista.",
         render: () => (
-          <ContextMenu title="Carlos Pérez" items={APPOINTMENT_ACTIONS} onSelect={sayAction}>
+          <ContextMenu title="Santiago Pérez" items={APPOINTMENT_ACTIONS} onSelect={sayAction}>
             <ListItem
-              title="Carlos Pérez"
+              title="Santiago Pérez"
               description="10:30 a. m. · Corte y barba"
               separator={false}
-              onPress={() => toast("Abre la cita de Carlos")}
-              actions={<Menu items={APPOINTMENT_ACTIONS} onSelect={sayAction} title="Carlos Pérez" accessibilityLabel="Acciones de Carlos Pérez" />}
+              onPress={() => toast("Abre la cita de Santiago")}
+              actions={<Menu items={APPOINTMENT_ACTIONS} onSelect={sayAction} title="Santiago Pérez" accessibilityLabel="Acciones de Santiago Pérez" />}
             />
           </ContextMenu>
         ),
@@ -769,11 +803,11 @@ export const DATA_SCENES = defineScenes({
         note: "La primera ya se cobró: su menú ofrece el recibo y no «Cobrar».",
         render: () => (
           <ListSection>
-            <ContextMenu title="Carlos Pérez" items={CHARGED_ACTIONS} onSelect={sayAction}>
-              <ListItem title="Carlos Pérez" description="9:00 a. m." badge={<StatusBadge status="completed" label="Cobrada" />} onPress={() => toast("Abre la cita de Carlos")} />
+            <ContextMenu title="Santiago Pérez" items={CHARGED_ACTIONS} onSelect={sayAction}>
+              <ListItem title="Santiago Pérez" description="9:00 a. m." badge={<StatusBadge status="completed" label="Cobrada" />} onPress={() => toast("Abre la cita de Santiago")} />
             </ContextMenu>
-            <ContextMenu title="Mateo Vargas" items={APPOINTMENT_ACTIONS} onSelect={sayAction}>
-              <ListItem title="Mateo Vargas" description="10:00 a. m." separator={false} onPress={() => toast("Abre la cita de Mateo")} />
+            <ContextMenu title="Mateo Rojas" items={APPOINTMENT_ACTIONS} onSelect={sayAction}>
+              <ListItem title="Mateo Rojas" description="10:00 a. m." separator={false} onPress={() => toast("Abre la cita de Mateo")} />
             </ContextMenu>
           </ListSection>
         ),
@@ -786,8 +820,8 @@ export const DATA_SCENES = defineScenes({
         render: () => (
           <Timeline>
             <TimelineItem tone="primary" icon="calendarAdd" title="Reservó en línea" time="9:12 a. m." />
-            <TimelineItem icon="smsCode" title="Recibió el recordatorio" time="6:00 p. m." />
-            <TimelineItem tone="positive" icon="check" title="Confirmó la cita" time="6:04 p. m." />
+            <TimelineItem icon="notification" title="Recordatorio por SMS" time="2:30 p. m." />
+            <TimelineItem tone="positive" icon="check" title="Llegó a tiempo" time="4:27 p. m." />
           </Timeline>
         ),
       },
@@ -795,9 +829,8 @@ export const DATA_SCENES = defineScenes({
       dots: {
         render: () => (
           <Timeline>
-            <TimelineItem tone="primary" title="Llegó" time="10:28 a. m." />
-            <TimelineItem title="Pasó a la silla" time="10:35 a. m." />
-            <TimelineItem tone="positive" title="Pagó" time="11:20 a. m." />
+            <TimelineItem tone="primary" title="Cita creada" time="9:12" />
+            <TimelineItem tone="negative" title="Cancelada por el cliente" time="11:40" description="Avisó con 5 horas" />
           </Timeline>
         ),
       },
@@ -846,7 +879,7 @@ export const DATA_SCENES = defineScenes({
     },
     estados: {
       primary: { render: () => <Timeline><TimelineItem tone="primary" icon="calendarAdd" title="Reservó en línea" time="9:12 a. m." /></Timeline> },
-      positive: { render: () => <Timeline><TimelineItem tone="positive" icon="check" title="Pagó US$ 50" time="11:20 a. m." /></Timeline> },
+      positive: { render: () => <Timeline><TimelineItem tone="positive" icon="check" title="Pagó $45.000" time="5:10 p. m." /></Timeline> },
       warning: { render: () => <Timeline><TimelineItem tone="warning" icon="clock" title="Cambió la hora" time="8:40 a. m." /></Timeline> },
       negative: { render: () => <Timeline><TimelineItem tone="negative" icon="close" title="No vino" time="10:45 a. m." /></Timeline> },
     },
@@ -855,11 +888,7 @@ export const DATA_SCENES = defineScenes({
     tipos: {
       handle: {
         note: "Con `editing` salen las asas: se arrastra desde ellas y el resto de la fila queda libre.",
-        render: () => (
-          <View className="overflow-hidden rounded-2xl border border-border/60">
-            <Sortable items={TEAM_NAMES} getId={(name) => name} getLabel={(name) => name} editing onReorder={() => undefined} renderItem={(name) => <ListItem leading={<Avatar name={name} />} title={name} />} />
-          </View>
-        ),
+        render: () => <SortableSteps />,
       },
       row: { skip: "En la app se arrastra solo desde el asa: mantener pulsada la fila abre su menú." },
       horizontal: { skip: "En la app el orden se cambia siempre en vertical." },
@@ -893,11 +922,11 @@ export const DATA_SCENES = defineScenes({
   },
   "progress-ring": {
     tipos: {
-      primary: { hug: true, render: () => <ProgressRing value={7} max={10} label="7 de 10 visitas" /> },
-      pending: { hug: true, render: () => <ProgressRing value={7} max={10} pending={1} label="7 de 10 visitas y una por sumar" /> },
-      success: { hug: true, render: () => <ProgressRing color="success" value={10} max={10} label="10 de 10 visitas" /> },
-      warning: { hug: true, render: () => <ProgressRing color="warning" value={2} max={5} label="Quedan 2 de 5 sesiones" /> },
-      destructive: { hug: true, render: () => <ProgressRing color="destructive" value={1} max={5} label="Queda 1 de 5 sesiones" /> },
+      primary: { hug: true, render: () => <ProgressRing value={7} max={10} label="7 de 10 visitas"><Text size="xs" weight="semibold" tabular>7</Text></ProgressRing> },
+      pending: { hug: true, render: () => <ProgressRing value={7} max={10} pending={1} label="7 de 10 visitas y una por sumar"><Text size="xs" weight="semibold" tabular>7</Text></ProgressRing> },
+      success: { hug: true, render: () => <ProgressRing color="success" value={10} max={10} label="10 de 10 visitas"><ThemaIcon name="check" size="sm" tone="positive" /></ProgressRing> },
+      warning: { hug: true, render: () => <ProgressRing color="warning" value={2} max={5} label="2 de 5 sesiones"><Text size="xs" weight="semibold" tabular>2</Text></ProgressRing> },
+      destructive: { hug: true, render: () => <ProgressRing color="destructive" value={1} max={5} label="Queda 1 de 5 sesiones"><Text size="xs" weight="semibold" tabular>1</Text></ProgressRing> },
     },
     casos: {
       membership: {
@@ -928,25 +957,25 @@ export const DATA_SCENES = defineScenes({
     tipos: {
       brand: {
         render: () => (
-          <TicketCard stub={<TicketStub />} accessibilityLabel="Parte 1 de 2 de tu visita">
-            <Text weight="semibold">Corte clásico</Text>
-            <Text variant="caption">Con Emilio, a las 10:30 a. m.</Text>
+          <TicketCard stub={<TicketStub />} accessibilityLabel="Parte 1 de 3 de tu visita">
+            <Text weight="semibold">Corte clásico con Mateo</Text>
+            <Text variant="caption">Jueves 19 · 4:30 p. m. · 30 min</Text>
           </TicketCard>
         ),
       },
       neutral: {
         render: () => (
-          <TicketCard tone="neutral" stub={<TicketStub />} accessibilityLabel="Parte 1 de 2 de tu visita">
-            <Text weight="semibold">Arreglo de barba</Text>
-            <Text variant="caption">Con Andrés, a las 11:00 a. m.</Text>
+          <TicketCard tone="neutral" stub={<TicketStub part={2} />} accessibilityLabel="Parte 2 de 3 de tu visita">
+            <Text weight="semibold">Perfilado de barba con Mateo</Text>
+            <Text variant="caption">Jueves 19 · 5:00 p. m. · 20 min</Text>
           </TicketCard>
         ),
       },
       icon: {
         render: () => (
-          <TicketCard stub={<ThemaIcon name="ticket" tone="inverse" />} accessibilityLabel="Bono de regalo">
-            <Text weight="semibold">Bono de regalo</Text>
-            <Text variant="caption">US$ 50 para usar en cualquier servicio</Text>
+          <TicketCard stub={<ThemaIcon name="ticket" tone="inverse" />} accessibilityLabel="Paquete de 5 cortes">
+            <Text weight="semibold">Paquete de 5 cortes</Text>
+            <Text variant="caption">Quedan 3 · vence el 30 de enero</Text>
           </TicketCard>
         ),
       },
@@ -955,7 +984,7 @@ export const DATA_SCENES = defineScenes({
       neutral: {
         note: "Con `tone=\"neutral\"` el talón es gris suave: para cuando el color de la marca ya está en otra parte de la pantalla.",
         render: () => (
-          <TicketCard tone="neutral" stub={<TicketStub />} accessibilityLabel="Parte 1 de 2 de tu visita">
+          <TicketCard tone="neutral" stub={<TicketStub total={2} />} accessibilityLabel="Parte 1 de 2 de tu visita">
             <Text weight="semibold">Corte clásico</Text>
             <Text variant="caption">Luego: corte de niño</Text>
             <Button variant="outline" size="sm">Juntar todo</Button>
@@ -974,10 +1003,11 @@ export const DATA_SCENES = defineScenes({
       short: {
         render: () => (
           <JourneyLoop
-            path={[{ id: "new", label: "Nuevo", value: "120" }, { id: "repeat", label: "Recurrente", value: "41" }]}
+            path={[{ id: "new", label: "Nuevo", value: "120", caption: "Llegaron" }, { id: "repeat", label: "Recurrente", value: "41" }]}
+            transitions={["Pasa el 34 %"]}
             loop={[{ id: "atRisk", label: "Se alejan", value: "14", tone: "warning" }, { id: "wonBack", label: "Recuperados", value: "5", tone: "brand" }]}
-            outLabel="Se alejan"
-            backLabel="Vuelven"
+            outLabel="Se alejan desde cualquier etapa"
+            backLabel="Vuelven al camino"
             accessibilityLabel="De nuevo a recurrente"
           />
         ),
@@ -1005,15 +1035,15 @@ export const DATA_SCENES = defineScenes({
   },
   "resource-day-grid": {
     tipos: {
-      team: { full: true, note: "Un barbero por página: arriba, las caras del equipo; de lado se pasa al siguiente.", render: () => <ResourceDayGrid date={TODAY} now={TODAY} resources={BARBERS} events={DAY_EVENTS} startHour={8} endHour={20} /> },
-      week: { full: true, note: "Con resource.date, cada página es un día de la misma persona.", render: () => <ResourceDayGrid date={TODAY} now={TODAY} resources={WEEK_RESOURCES} resourceId="2026-12-16" events={WEEK_EVENTS} startHour={8} endHour={20} /> },
-      proposal: { full: true, render: () => <ResourceDayGrid date={TODAY} now={TODAY} resources={[NICOLAS, EMILIO]} events={PROPOSAL_EVENTS} startHour={8} endHour={20} /> },
+      team: { full: true, note: "Un barbero por página: arriba, las caras del equipo; de lado se pasa al siguiente.", render: () => <ResourceDayGrid date={TODAY} now={TODAY} resources={BARBERS} events={DAY_EVENTS} startHour={9} endHour={14} /> },
+      week: { full: true, note: "Con resource.date, cada página es un día de la misma persona.", render: () => <WeekOfOne /> },
+      proposal: { full: true, render: () => <DayWithProposal /> },
       compact: { skip: "En la app cada franja mide 56 puntos: más baja no se acierta con el dedo." },
     },
     casos: {
       basic: {
         full: true,
-        note: "Fuera de la jornada la columna se raya. El almuerzo va tachado y no se mueve. Tomás no trabaja y su página lo dice.",
+        note: "Fuera de la jornada la columna se raya. El almuerzo va tachado y no se mueve. Sebastián no trabaja y su página lo dice.",
         render: () => (
           <ResourceDayGrid
             date={TODAY}
@@ -1029,7 +1059,7 @@ export const DATA_SCENES = defineScenes({
       },
       week: { full: true, note: "Cada página es un día: toca arriba o desliza de lado para cambiar. Abre en hoy.", render: () => <WeekOfOne /> },
       drag: { full: true, label: "Mover con el dedo", note: "Mantén pulsada una cita y muévela: cambia de hora de 15 en 15 minutos. Suéltala sin mover y salen sus acciones.", render: () => <MovableDay /> },
-      nobody: { full: true, note: "Quien no trabaja ese día tiene la columna rayada entera y el aviso junto a su nombre.", render: () => <ResourceDayGrid date={TODAY} now={TODAY} resources={[TOMAS]} events={[]} startHour={8} endHour={20} /> },
+      nobody: { full: true, note: "Quien no trabaja ese día tiene la columna rayada entera y el aviso junto a su nombre.", render: () => <ResourceDayGrid date={TODAY} now={TODAY} resources={[SEBASTIAN]} events={[]} startHour={8} endHour={20} /> },
       grouped: { full: true, note: "Las citas de un mismo agendamiento llevan el enlace con «1/3» y un borde discontinuo del color de su grupo.", render: () => <ResourceDayGrid date={TODAY} now={TODAY} resources={BARBERS} events={LINKED_EVENTS} startHour={8} endHour={20} /> },
       segments: { full: true, note: "Es una sola cita en un solo hueco: los servicios se leen en una línea y el total va abajo.", render: () => <ResourceDayGrid date={TODAY} now={TODAY} resources={BARBERS} events={MULTI_SERVICE_EVENTS} startHour={8} endHour={20} /> },
       proposals: {
@@ -1039,7 +1069,7 @@ export const DATA_SCENES = defineScenes({
           <ResourceDayGrid
             date={TODAY}
             now={TODAY}
-            resources={[NICOLAS, EMILIO]}
+            resources={[CAMILO_WITH_GAP, MATEO]}
             events={PROPOSAL_EVENTS}
             startHour={8}
             endHour={20}
@@ -1050,35 +1080,35 @@ export const DATA_SCENES = defineScenes({
       validate: { full: true, label: "Validar al mover", note: "Con `validateDrop`, si el destino no sirve la cita se pone roja y dice por qué. Al soltarla, vuelve a su sitio.", render: () => <ValidatedDay /> },
     },
     estados: {
-      day: { full: true, render: () => <ResourceDayGrid date={TODAY} now={TODAY} resources={[EMILIO]} events={DAY_EVENTS} startHour={8} endHour={20} /> },
-      alert: { full: true, note: "resource.alert: un punto en su cara y el texto junto al nombre.", render: () => <ResourceDayGrid date={TODAY} now={TODAY} resources={[NICOLAS, EMILIO]} events={[]} startHour={8} endHour={20} /> },
-      nobody: { full: true, render: () => <ResourceDayGrid date={TODAY} now={TODAY} resources={[TOMAS]} events={[]} startHour={8} endHour={20} /> },
+      day: { full: true, render: () => <ResourceDayGrid date={TODAY} now={TODAY} resources={[MATEO]} events={DAY_EVENTS} startHour={8} endHour={20} /> },
+      alert: { full: true, note: "resource.alert: un punto en su cara y el texto junto al nombre.", render: () => <ResourceDayGrid date={TODAY} now={TODAY} resources={[CAMILO_WITH_GAP, MATEO]} events={[]} startHour={8} endHour={20} /> },
+      nobody: { full: true, render: () => <ResourceDayGrid date={TODAY} now={TODAY} resources={[SEBASTIAN]} events={[]} startHour={8} endHour={20} /> },
     },
   },
   "month-occupancy-grid": {
     tipos: {
-      normal: { render: () => <MonthOccupancyGrid month={DECEMBER} days={NORMAL_MONTH} today={TODAY} onSelectDay={() => undefined} /> },
-      full: { render: () => <MonthOccupancyGrid month={DECEMBER} days={FULL_MONTH} today={TODAY} onSelectDay={() => undefined} /> },
+      normal: { render: () => <SelectableMonth days={NORMAL_MONTH} /> },
+      full: { render: () => <SelectableMonth days={FULL_MONTH} /> },
       markers: {
         note: "marker: un punto en el día; su texto, como «Día pesado», sale al elegirlo.",
-        render: () => <MonthOccupancyGrid month={DECEMBER} days={HEAVY_DAY_MONTH} today={TODAY} selected={new Date(2026, 11, 19)} onSelectDay={() => undefined} />,
+        render: () => <SelectableMonth days={HEAVY_DAY_MONTH} />,
       },
-      calm: { render: () => <MonthOccupancyGrid month={DECEMBER} days={CALM_MONTH} today={TODAY} onSelectDay={() => undefined} /> },
+      calm: { render: () => <SelectableMonth days={CALM_MONTH} start={null} /> },
     },
     casos: {
-      basic: { label: "Diciembre de un barbero", note: "Descansa los domingos y estuvo de vacaciones del 7 al 12: esos días van sin porcentaje. Toca un día para ver su detalle.", render: () => <OneBarberMonth /> },
+      basic: { label: "Septiembre de un barbero", note: "Descansa los domingos y estuvo de vacaciones del 7 al 12: esos días van sin porcentaje. Toca un día para ver su detalle.", render: () => <SelectableMonth days={VACATION_WEEK_MONTH} /> },
     },
     estados: {
-      selected: { note: "Debajo sale el día elegido, con su ocupación y sus citas.", render: () => <MonthOccupancyGrid month={DECEMBER} days={NORMAL_MONTH} today={TODAY} selected={new Date(2026, 11, 18)} onSelectDay={() => undefined} /> },
-      none: { render: () => <MonthOccupancyGrid month={DECEMBER} days={NORMAL_MONTH} today={TODAY} selected={null} onSelectDay={() => undefined} /> },
-      off: { render: () => <MonthOccupancyGrid month={DECEMBER} days={OFF_MONTH} today={TODAY} onSelectDay={() => undefined} /> },
+      selected: { note: "Debajo sale el día elegido, con su ocupación y sus citas.", render: () => <SelectableMonth days={NORMAL_MONTH} /> },
+      none: { render: () => <SelectableMonth days={NORMAL_MONTH} start={null} /> },
+      off: { render: () => <SelectableMonth days={OFF_MONTH} /> },
     },
   },
   "time-slot-picker": {
     tipos: {
-      desk: { render: () => <TimeSlotPicker startDate={TODAY} value={null} onChange={() => undefined} startHour={9} endHour={17} isSlotDisabled={isBusy} /> },
-      client: { note: "hideUnavailable: solo lo libre. En la app el tamaño ya es el del dedo.", render: () => <TimeSlotPicker startDate={TODAY} value={null} onChange={() => undefined} startHour={9} endHour={17} isSlotDisabled={isBusy} hideUnavailable /> },
-      step: { render: () => <TimeSlotPicker startDate={TODAY} value={null} onChange={() => undefined} startHour={9} endHour={12} slotMinutes={15} /> },
+      desk: { render: () => <Live<Date | null> start={at(11)}>{(value, setValue) => <TimeSlotPicker startDate={TODAY} value={value} onChange={setValue} startHour={9} endHour={14} isSlotDisabled={isBusy} />}</Live> },
+      client: { note: "hideUnavailable: solo lo libre. En la app el tamaño ya es el del dedo.", render: () => <Live<Date | null> start={null}>{(value, setValue) => <TimeSlotPicker startDate={TODAY} value={value} onChange={setValue} startHour={9} endHour={14} isSlotDisabled={isBusy} hideUnavailable />}</Live> },
+      step: { render: () => <Live<Date | null> start={null}>{(value, setValue) => <TimeSlotPicker startDate={TODAY} value={value} onChange={setValue} startHour={9} endHour={12} slotMinutes={15} isSlotDisabled={isBusy} />}</Live> },
     },
     casos: {
       basic: { note: "La tira de días se desliza con el dedo. Las horas van de media en media y se agrupan en mañana, tarde y noche.", render: () => <PickDayAndTime /> },
@@ -1086,15 +1116,15 @@ export const DATA_SCENES = defineScenes({
       client: { note: "Solo las horas libres, con los domingos apagados. La pantalla lleva el día para pedir sus horas al servidor.", render: () => <PickAsClient /> },
     },
     estados: {
-      empty: { render: () => <TimeSlotPicker startDate={TODAY} value={null} onChange={() => undefined} startHour={9} endHour={17} /> },
-      picked: { render: () => <TimeSlotPicker startDate={TODAY} value={at(11)} onChange={() => undefined} startHour={9} endHour={17} /> },
+      empty: { render: () => <Live<Date | null> start={null}>{(value, setValue) => <TimeSlotPicker startDate={TODAY} value={value} onChange={setValue} startHour={9} endHour={17} />}</Live> },
+      picked: { render: () => <Live start={at(11)}>{(value, setValue) => <TimeSlotPicker startDate={TODAY} value={value} onChange={setValue} startHour={9} endHour={17} />}</Live> },
       loading: { render: () => <TimeSlotPicker startDate={TODAY} value={null} onChange={() => undefined} loading /> },
       emptyDay: {
         render: () => (
-          <TimeSlotPicker
+          <Live<Date | null> start={null}>{(value, setValue) => <TimeSlotPicker
             startDate={TODAY}
-            value={null}
-            onChange={() => undefined}
+            value={value}
+            onChange={setValue}
             hideUnavailable
             isSlotDisabled={() => true}
             emptyDay={
@@ -1103,15 +1133,15 @@ export const DATA_SCENES = defineScenes({
                 <Button variant="outline">Ver el siguiente día</Button>
               </View>
             }
-          />
+          />}</Live>
         ),
       },
     },
   },
   "day-strip": {
     tipos: {
-      default: { render: () => <DayStrip first={TODAY} count={14} value={TODAY} onChange={() => undefined} /> },
-      marked: { render: () => <DayStrip first={TODAY} count={14} value={TODAY} onChange={() => undefined} marked={IN_CART} /> },
+      default: { render: () => <Live start={TODAY}>{(value, setValue) => <DayStrip first={TODAY} count={14} value={value} onChange={setValue} />}</Live> },
+      marked: { render: () => <Live start={WEEK[6]}>{(value, setValue) => <DayStrip first={TODAY} count={14} value={value} onChange={setValue} marked={IN_CART} />}</Live> },
       lg: { skip: "En la app hay un solo tamaño, y ya es el del dedo." },
     },
     casos: {
@@ -1119,31 +1149,15 @@ export const DATA_SCENES = defineScenes({
       "with-slots": { render: () => <DayWithSlots /> },
     },
     estados: {
-      first: { render: () => <DayStrip first={TODAY} count={14} value={TODAY} onChange={() => undefined} /> },
-      other: { render: () => <DayStrip first={TODAY} count={14} value={new Date(2026, 11, 22)} onChange={() => undefined} /> },
-      marked: { render: () => <DayStrip first={TODAY} count={14} value={new Date(2026, 11, 17)} onChange={() => undefined} marked={IN_CART} /> },
+      first: { render: () => <Live start={TODAY}>{(value, setValue) => <DayStrip first={TODAY} count={14} value={value} onChange={setValue} />}</Live> },
+      other: { render: () => <Live start={new Date(2026, 8, 29)}>{(value, setValue) => <DayStrip first={TODAY} count={14} value={value} onChange={setValue} />}</Live> },
+      marked: { render: () => <Live start={WEEK[6]}>{(value, setValue) => <DayStrip first={TODAY} count={14} value={value} onChange={setValue} marked={IN_CART} />}</Live> },
     },
   },
   "time-slot-groups": {
     tipos: {
-      plain: { render: () => <TimeSlotGroups groups={SLOT_GROUPS} onPick={() => undefined} /> },
-      faces: {
-        render: () => (
-          <TimeSlotGroups
-            onPick={() => undefined}
-            groups={[
-              {
-                id: "morning",
-                label: "Mañana",
-                options: [
-                  { time: "09:00", label: "9:00 a. m.", trailing: <Avatar size="sm" name="Emilio Rojas" /> },
-                  { time: "09:30", label: "9:30 a. m.", trailing: <Avatar size="sm" name="Andrés Beltrán" /> },
-                ],
-              },
-            ]}
-          />
-        ),
-      },
+      plain: { render: () => <PickTime start="09:30" /> },
+      faces: { render: () => <PickTimeWithBarbers start="09:30" /> },
       lg: { skip: "En la app hay un solo tamaño, y ya es el del dedo." },
     },
     casos: {
@@ -1186,16 +1200,16 @@ export const DATA_SCENES = defineScenes({
       start: { render: () => <ShiftWeekCompact days={WEEK} rows={SHIFTS} today={TODAY} cellValue={startText} onSelect={() => undefined} /> },
       note: {
         note: "El día marcado lleva un punto y, al elegirlo, un aviso con su nombre.",
-        render: () => <ShiftWeekCompact days={WEEK} rows={SHIFTS} today={WEEK[5]} dayNote={(date) => (isSameDay(date, WEEK[5]) ? { name: "Inventario de fin de año", closed: true } : undefined)} onSelect={() => undefined} />,
+        render: () => <ShiftWeekCompact days={WEEK} rows={SHIFTS} today={WEEK[3]} dayNote={(date) => (isSameDay(date, WEEK[3]) ? { name: "Cierre por inventario", closed: true } : undefined)} onSelect={() => undefined} />,
       },
     },
     casos: {
-      one: { note: "En la ficha de un barbero: su semana, día por día.", render: () => <ShiftWeekCompact days={WEEK} rows={[EMILIO_SHIFTS]} today={TODAY} onSelect={openShift} /> },
-      locked: { note: "Un barbero abre el suyo y ve los demás, que van sin flecha.", render: () => <ShiftWeekCompact days={WEEK} rows={SHIFTS} today={TODAY} isDisabled={(row) => row.id !== "emilio"} onSelect={openShift} /> },
+      one: { note: "En la ficha de un barbero: su semana, día por día.", render: () => <ShiftWeekCompact days={WEEK} rows={[MATEO_SHIFTS]} today={TODAY} onSelect={openShift} /> },
+      locked: { note: "Un barbero abre el suyo y ve los demás, que van sin flecha.", render: () => <ShiftWeekCompact days={WEEK} rows={SHIFTS} today={TODAY} isDisabled={(row) => row.id !== "mateo"} onSelect={openShift} /> },
     },
     estados: {
       normal: { render: () => <ShiftWeekCompact days={WEEK} rows={SHIFTS} today={TODAY} onSelect={() => undefined} /> },
-      override: { note: "El jueves de Daniela dice «Cambiado solo este día» bajo sus horas.", render: () => <ShiftWeekCompact days={WEEK} rows={CHANGED_SHIFTS} today={WEEK[3]} onSelect={() => undefined} /> },
+      override: { note: "El jueves de Daniela dice «Cambiado solo este día» bajo sus horas.", render: () => <ShiftWeekCompact days={WEEK} rows={SHIFTS} today={WEEK[3]} onSelect={() => undefined} /> },
       off: { note: "Todos en «No trabaja»: se tocan para empezar.", render: () => <ShiftWeekCompact days={WEEK} rows={NO_SHIFTS} today={TODAY} onSelect={() => undefined} /> },
     },
   },

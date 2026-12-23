@@ -105,13 +105,13 @@ export function ImageCropDialog({
 
   return (
     <Dialog open={open} onOpenChange={(next) => !isApplying && onOpenChange(next)}>
-      <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-3xl">
-        <DialogHeader>
+      <DialogContent compactAs="sheet" className="max-h-[92dvh] overflow-y-auto sm:max-w-3xl">
+        <DialogHeader className="max-lg:border-b max-lg:bg-muted/30 max-lg:py-4 max-lg:pl-4 max-lg:pr-14 max-lg:pt-5">
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
 
-        <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_16rem]">
+        <div className="grid gap-6 max-lg:min-h-0 max-lg:flex-1 max-lg:overflow-y-auto max-lg:p-4 md:grid-cols-[minmax(0,1fr)_16rem]">
           <ImageCropper key={image} image={image} onChange={setValue} {...cropperProps} />
           <section aria-label="Vista previa" className="space-y-3">
             <Text size="sm" weight="semibold">
@@ -143,7 +143,7 @@ export function ImageCropDialog({
               {skipLabel}
             </Button>
           )}
-          <Button type="button" variant="outline" disabled={isApplying} onClick={() => onOpenChange(false)}>
+          <Button type="button" variant="outline" data-sheet-cancel disabled={isApplying} onClick={() => onOpenChange(false)}>
             {cancelLabel}
           </Button>
           <Button type="button" disabled={!value || isApplying} onClick={() => void apply()} data-testid="image-crop-apply">

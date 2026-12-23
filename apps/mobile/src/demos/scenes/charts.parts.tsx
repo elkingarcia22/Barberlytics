@@ -2,47 +2,51 @@ import * as React from "react";
 import { View } from "react-native";
 
 import type { ChartSpec } from "@/lib/charts/spec";
-import { AreaChart, BarChart, BarList, CartesianChart, ChartCard, ChartLegend, ChartShell, CompositionDonut, DistributionBar, formatNumber, HeatmapChart, MetricCard, SegmentDonut, SparklineChart, useChartColors, WaffleChart } from "~/vaho/charts";
+import { AreaChart, BarChart, BarList, CartesianChart, ChartCard, ChartLegend, ChartShell, CompositionDonut, DistributionBar, HeatmapChart, MetricCard, SegmentDonut, SparklineChart, useChartColors, WaffleChart } from "~/vaho/charts";
 import { Menu } from "~/vaho/overlays";
 import { Text } from "~/vaho/typography";
 
 import { defineScenes } from "./types";
 
 const noop = () => undefined;
-const money = (value: number) => `US$ ${formatNumber(value)}`;
 
 const DAYS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
-const CITAS_POR_DIA = [18, 16, 23, 27, 36, 45].map((value, index) => ({ label: DAYS[index], value }));
-const VENTAS_ACUMULADAS = [620, 1160, 1940, 2750, 3990, 5470].map((value, index) => ({ label: DAYS[index], value }));
-const TENDENCIA = [12, 14, 13, 17, 16, 21, 24].map((value, index) => ({ label: `Semana ${index + 1}`, value }));
-/** Lejos del piso, para que el relleno se vea aparte de la línea. */
-const ALTA = [15, 17, 16, 19, 18, 22, 24].map((value, index) => ({ label: `Semana ${index + 1}`, value }));
+const CITAS_POR_DIA = [18, 22, 24, 27, 34, 41].map((value, index) => ({ label: DAYS[index], value }));
+/** En miles de pesos. */
+const INGRESOS_ACUMULADOS = [820, 1760, 2770, 3950, 5510, 7400].map((value, index) => ({ label: DAYS[index], value }));
+const MESES = ["Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+/** En millones de pesos. */
+const INGRESOS_POR_MES = [18.4, 19.1, 20.6, 21.3, 22.8, 24.5].map((value, index) => ({ label: MESES[index], value }));
 const CITAS: ChartSpec = {
   categories: DAYS,
-  series: [{ id: "citas", label: "Citas", kind: "bar", values: [18, 16, 23, 27, 36, 45] }],
-  summary: "El sábado fue el día más lleno: 45 citas",
+  series: [{ id: "citas", label: "Citas", kind: "bar", values: [18, 22, 24, 27, 34, 41] }],
+  summary: "El sábado fue el día más lleno: 41 citas",
 };
-const FRANJAS = ["8–10", "10–12", "2–4", "4–6"];
-const CITAS_POR_FRANJA = [
-  [3, 2, 4, 5, 7, 11],
-  [5, 4, 6, 7, 9, 14],
-  [4, 3, 5, 6, 10, 13],
-  [6, 5, 8, 9, 15, 10],
-].flatMap((row, index) => row.map((value, day) => ({ x: DAYS[day], y: FRANJAS[index], value })));
+const HORAS = ["9 a. m.", "11 a. m.", "1 p. m.", "3 p. m.", "5 p. m.", "7 p. m."];
+/** Una fila por hora, de lunes a sábado. */
+const SILLAS_OCUPADAS = [
+  [40, 35, 45, 50, 60, 85],
+  [55, 50, 60, 65, 75, 95],
+  [60, 45, 55, 60, 70, 90],
+  [70, 65, 75, 80, 90, 100],
+  [85, 80, 90, 95, 100, 100],
+  [95, 90, 98, 100, 100, 92],
+].flatMap((row, index) => row.map((value, day) => ({ x: DAYS[day], y: HORAS[index], value })));
 const CITAS_DE_DICIEMBRE = [
-  { id: "completed", label: "Completadas", value: 247 },
-  { id: "pending", label: "Por cobrar", value: 23 },
-  { id: "cancelled", label: "Canceladas", value: 86, tone: "negative" },
+  { id: "done", label: "Atendidas", value: 412 },
+  { id: "cancelled", label: "Canceladas", value: 38 },
+  { id: "missed", label: "No-show", value: 17, tone: "negative" },
 ] as const;
 const SERVICIOS = [
-  { id: "corte", label: "Corte clásico", value: 148, meta: "US$ 2.960" },
-  { id: "barba", label: "Corte y barba", value: 96, meta: "US$ 2.880" },
-  { id: "nino", label: "Corte de niño", value: 38, meta: "US$ 608" },
+  { id: "corte", label: "Corte clásico", value: 64, meta: "$2,2 M" },
+  { id: "corte-barba", label: "Corte + barba", value: 48, meta: "$2,6 M" },
+  { id: "fade", label: "Fade", value: 37, meta: "$1,4 M" },
+  { id: "barba", label: "Barba", value: 29, meta: "$0,7 M" },
 ];
-const HORARIOS = [
-  { id: "morning", label: "Mañana", hint: "8 a 12", value: 105 },
-  { id: "afternoon", label: "Tarde", hint: "12 a 6", value: 138 },
-  { id: "night", label: "Noche", hint: "6 a 9", value: 60 },
+const CANALES = [
+  { id: "online", label: "Reserva en línea", value: 58 },
+  { id: "phone", label: "Por teléfono", value: 27 },
+  { id: "walkin", label: "Sin cita", value: 15 },
 ];
 
 function ActionsMenu() {
@@ -57,6 +61,16 @@ function useClientela() {
     { id: "due", label: "Le toca", value: 48, color: gold[0] },
     { id: "late", label: "Tarde", value: 31, color: gold[2] },
     { id: "lost", label: "Perdido", value: 22, color: tones.negative },
+  ];
+}
+
+/** Las reseñas del mes, de cien. */
+function useResenas() {
+  const { gold, tones } = useChartColors();
+  return [
+    { id: "positive", label: "Positivas", value: 72, color: gold[0] },
+    { id: "mixed", label: "De los dos", value: 12, color: gold[2] },
+    { id: "negative", label: "Negativas", value: 16, color: tones.negative },
   ];
 }
 
@@ -97,21 +111,21 @@ function DonutOfSize({ size, thickness }: { size: number; thickness?: number }) 
 }
 
 function WaffleWithLegend() {
-  const comentarios = useComentarios();
+  const resenas = useResenas();
   const [focus, setFocus] = React.useState<string | null>(null);
   return (
     <View className="gap-4">
       <View className="items-center">
-        <WaffleChart segments={comentarios} focusId={focus} onFocusChange={setFocus} />
+        <WaffleChart segments={resenas} focusId={focus} onFocusChange={setFocus} />
       </View>
-      <ChartLegend items={comentarios.map((part) => ({ ...part, value: `${part.value} %` }))} focusId={focus} onFocusChange={setFocus} />
+      <ChartLegend items={resenas.map((part) => ({ ...part, value: `${part.value} %` }))} focusId={focus} onFocusChange={setFocus} />
     </View>
   );
 }
 
 function WaffleOfSize({ size }: { size: number }) {
-  const comentarios = useComentarios();
-  return <WaffleChart segments={comentarios} size={size} />;
+  const resenas = useResenas();
+  return <WaffleChart segments={resenas} size={size} />;
 }
 
 function FullLegend() {
@@ -126,7 +140,7 @@ export const CHARTS_PARTS = defineScenes({
       pieza: {
         lead: "El titular escrito, el lienzo y el pie: lo que comparten todas las gráficas, sin la tarjeta.",
         parts: [
-          { mark: "El titular (summary): lo que pasó, escrito. Al tocar la gráfica, aquí se lee el valor.", at: "El sábado fue el día más lleno: 45 citas" },
+          { mark: "El titular (summary): lo que pasó, escrito. Al tocar la gráfica, aquí se lee el valor.", at: "El sábado fue el día más lleno: 41 citas" },
           { mark: "El lienzo. Mientras carga, sin datos o con error, el aviso ocupa su lugar.", at: "css:[data-testid=chart-canvas] ^2" },
           { mark: "Sin conexión, desde cuándo es la cifra (staleLabel).", at: "Cifras de hace 2 h ^1" },
           { mark: "El pie (footer), en texto apagado: la fuente o la fecha de corte.", at: "Fuente: citas cobradas" },
@@ -142,7 +156,7 @@ export const CHARTS_PARTS = defineScenes({
         parts: [
           { mark: "Antetítulo, título y descripción: dónde, qué se mide y de cuándo.", at: ["Sucursal Centro", "Citas por día", "Del 14 al 19 de diciembre"] },
           { mark: "El menú «⋯» con lo secundario (actions), a la derecha del título.", at: "Más acciones" },
-          { mark: "El ChartShell: el titular, el lienzo y sus estados.", at: ["El sábado fue el día más lleno: 45 citas", "css:[data-testid=chart-canvas] ^2"] },
+          { mark: "El ChartShell: el titular, el lienzo y sus estados.", at: ["El sábado fue el día más lleno: 41 citas", "css:[data-testid=chart-canvas] ^2"] },
           { mark: "El pie: la fuente o una aclaración.", at: "Fuente: citas cobradas" },
           { mark: "«Ver detalle» (onOpen): un botón aparte, porque tocar el lienzo sirve para leer.", at: "Ver detalle: Citas por día" },
         ],
@@ -157,11 +171,11 @@ export const CHARTS_PARTS = defineScenes({
         parts: [
           { mark: "Cabecera: el título (obligatorio, nombra la tarjeta) y la descripción con el periodo.", at: ["Citas de la semana", "Del 14 al 19 de diciembre"] },
           { mark: "El menú «⋯» a la derecha: descargar, compartir.", at: "Más acciones" },
-          { mark: "El titular, escrito. Al tocar una barra, aquí se lee su valor, donde no lo tapa el dedo.", at: "El sábado llegó casi el triple que el martes" },
+          { mark: "El titular, escrito. Al tocar una barra, aquí se lee su valor, donde no lo tapa el dedo.", at: "El sábado llegó casi el doble que el martes" },
           { mark: "El lienzo: toca o arrastra. El lector lo recorre barra por barra.", at: "css:[data-testid=chart-canvas] ^2" },
           { mark: "El pie: la fuente o la fecha de corte, en texto apagado.", at: "Fuente: citas cobradas" },
         ],
-        render: () => <BarChart title="Citas de la semana" description="Del 14 al 19 de diciembre" seriesName="Citas" data={CITAS_POR_DIA} summary="El sábado llegó casi el triple que el martes" actions={<ActionsMenu />} footer="Fuente: citas cobradas" />,
+        render: () => <BarChart title="Citas de la semana" description="Del 14 al 19 de diciembre" seriesName="Citas" data={CITAS_POR_DIA} summary="El sábado llegó casi el doble que el martes" actions={<ActionsMenu />} footer="Fuente: citas cobradas" />,
       },
     },
   },
@@ -170,13 +184,13 @@ export const CHARTS_PARTS = defineScenes({
       pieza: {
         lead: "La línea con un relleno suave hasta el eje, dentro de ChartCard.",
         parts: [
-          { mark: "Cabecera: el título (obligatorio, nombra la tarjeta) y la descripción con el periodo.", at: ["Ventas acumuladas", "Del 14 al 19 de diciembre"] },
+          { mark: "Cabecera: el título (obligatorio, nombra la tarjeta) y la descripción con el periodo.", at: ["Ingresos acumulados", "Del 14 al 19 de diciembre"] },
           { mark: "El menú «⋯» a la derecha: descargar, compartir.", at: "Más acciones" },
-          { mark: "El titular, escrito. Al tocar la gráfica, aquí se lee el valor de ese día.", at: "La mitad de la semana se vendió entre viernes y sábado" },
+          { mark: "El titular, escrito. Al tocar la gráfica, aquí se lee el valor de ese día.", at: "Casi la mitad de la semana entró entre viernes y sábado" },
           { mark: "El lienzo: toca o arrastra. El lector lo recorre punto por punto.", at: "css:[data-testid=chart-canvas] ^2" },
           { mark: "El pie: la fuente o la fecha de corte, en texto apagado.", at: "Fuente: citas cobradas" },
         ],
-        render: () => <AreaChart title="Ventas acumuladas" description="Del 14 al 19 de diciembre" seriesName="Ventas" data={VENTAS_ACUMULADAS} formatValue={money} summary="La mitad de la semana se vendió entre viernes y sábado" actions={<ActionsMenu />} footer="Fuente: citas cobradas" />,
+        render: () => <AreaChart title="Ingresos acumulados" description="Del 14 al 19 de diciembre" seriesName="Miles de pesos" data={INGRESOS_ACUMULADOS} summary="Casi la mitad de la semana entró entre viernes y sábado" actions={<ActionsMenu />} footer="Fuente: citas cobradas" />,
       },
     },
   },
@@ -189,16 +203,16 @@ export const CHARTS_PARTS = defineScenes({
         ],
         render: () => (
           <View testID="tendencia">
-            <SparklineChart data={ALTA} height={120} tone="positive" />
+            <SparklineChart data={INGRESOS_POR_MES} height={120} tone="positive" />
             <View testID="relleno" className="absolute inset-x-0 bottom-0 h-8" />
           </View>
         ),
       },
     },
     tamanos: {
-      "32": { label: "32", note: "El alto por defecto: en una fila de lista", hug: true, render: () => <SparklineChart data={TENDENCIA} width={96} height={32} /> },
-      "48": { label: "48", hug: true, render: () => <SparklineChart data={TENDENCIA} width={144} height={48} /> },
-      "72": { label: "72", render: () => <SparklineChart data={TENDENCIA} height={72} /> },
+      "32": { label: "32", note: "El alto por defecto: en una fila de lista", hug: true, render: () => <SparklineChart data={INGRESOS_POR_MES} width={96} height={32} /> },
+      "48": { label: "48", hug: true, render: () => <SparklineChart data={INGRESOS_POR_MES} width={144} height={48} /> },
+      "72": { label: "72", render: () => <SparklineChart data={INGRESOS_POR_MES} height={72} /> },
     },
   },
   "metric-card": {
@@ -206,22 +220,22 @@ export const CHARTS_PARTS = defineScenes({
       pieza: {
         lead: "El color se gasta solo donde significa algo: el acento, el icono y la gráfica.",
         parts: [
-          { mark: "El acento vertical del tono y el título.", at: ["css:[aria-label^='Ventas de hoy'] > div > div > div:first-child", "Ventas de hoy"] },
-          { mark: "El icono, teñido del tono. Con hint, su lugar lo ocupa la «i» que explica la cifra.", at: "css:[aria-label^='Ventas de hoy'] svg" },
-          { mark: "El número grande y neutro, con la variación (DeltaPill) debajo.", at: ["US$ 1.480", "+12 % ^1"] },
-          { mark: "El pie apagado: sobre qué se calcula o contra qué compara.", at: "frente al sábado pasado" },
+          { mark: "El acento vertical del tono y el título.", at: ["css:[aria-label^='Ingresos del mes'] > div > div > div:first-child", "Ingresos del mes"] },
+          { mark: "El icono, teñido del tono. Con hint, su lugar lo ocupa la «i» que explica la cifra.", at: "css:[aria-label^='Ingresos del mes'] svg" },
+          { mark: "El número grande y neutro, con la variación (DeltaPill) debajo.", at: ["$24,5 M", "+7,5 % ^1"] },
+          { mark: "El pie apagado: sobre qué se calcula o contra qué compara.", at: "Frente a noviembre" },
           { mark: "La gráfica pequeña, a sangre por abajo o junto al número.", at: "css:[data-testid=grafica]" },
         ],
         render: () => (
           <MetricCard
-            label="Ventas de hoy"
-            value="US$ 1.480"
-            delta={12}
-            deltaLabel="+12 %"
-            caption="frente al sábado pasado"
+            label="Ingresos del mes"
+            value="$24,5 M"
+            delta={7.5}
+            deltaLabel="+7,5 %"
+            caption="Frente a noviembre"
             icon="wallet"
             chartPlacement="bottom"
-            chart={<View testID="grafica"><SparklineChart data={TENDENCIA} height={56} /></View>}
+            chart={<View testID="grafica"><SparklineChart data={INGRESOS_POR_MES} height={56} /></View>}
           />
         ),
       },
@@ -232,22 +246,23 @@ export const CHARTS_PARTS = defineScenes({
       pieza: {
         lead: "Una cuadrícula de día por franja: el color dice cuánto y, al tocar una casilla, el número exacto sale arriba.",
         parts: [
-          { mark: "Cabecera: el título (obligatorio, nombra la tarjeta) y la descripción con el periodo.", at: ["Citas por día y franja", "Promedio de 4 semanas"] },
+          { mark: "Cabecera: el título (obligatorio, nombra la tarjeta) y la descripción con el periodo.", at: ["Ocupación de sillas", "Semana del 14 al 19 de dic"] },
           { mark: "El menú «⋯» a la derecha: descargar, compartir.", at: "Más acciones" },
-          { mark: "El titular, escrito. Al tocar una casilla, aquí se lee su cifra.", at: "El viernes de 4 a 6 es lo más lleno" },
+          { mark: "El titular, escrito. Al tocar una casilla, aquí se lee su cifra.", at: "El viernes desde las 5 p. m. no queda una silla libre" },
           { mark: "La cuadrícula: cada casilla es una franja de un día. Mide 40 de alto, para el dedo.", at: ["Lun", "css:[data-testid=heatmap] ^2"] },
           { mark: "La escala de color, de menos a más, con sus dos extremos escritos.", at: "css:[aria-label^='La escala va de']" },
           { mark: "El pie: la fuente o la fecha de corte, en texto apagado.", at: "Fuente: citas cobradas" },
         ],
         render: () => (
           <HeatmapChart
-            title="Citas por día y franja"
-            description="Promedio de 4 semanas"
+            title="Ocupación de sillas"
+            description="Semana del 14 al 19 de dic"
             xLabels={DAYS}
-            yLabels={FRANJAS}
-            data={CITAS_POR_FRANJA}
-            seriesName="Citas"
-            summary="El viernes de 4 a 6 es lo más lleno"
+            yLabels={HORAS}
+            data={SILLAS_OCUPADAS}
+            seriesName="Ocupación"
+            formatValue={(value) => `${value} %`}
+            summary="El viernes desde las 5 p. m. no queda una silla libre"
             actions={<ActionsMenu />}
             footer="Fuente: citas cobradas"
           />
@@ -309,11 +324,11 @@ export const CHARTS_PARTS = defineScenes({
       pieza: {
         lead: "El anillo con su cifra en el centro y la leyenda debajo, que es lo que se lee.",
         parts: [
-          { mark: "La cabecera: título, descripción y acciones.", at: ["En qué acabaron las citas", "Diciembre", "Más acciones"] },
+          { mark: "La cabecera: título, descripción y acciones.", at: ["Citas de diciembre", "Por cómo terminaron", "Más acciones"] },
           { mark: "El anillo, con el total en el centro o lo que pases en center. Al tocar una porción, dice la suya.", at: "css:[data-testid=donut]" },
           { mark: "La leyenda: nombre, valor y %. Cada fila destaca su porción; con onSliceClick, el segundo toque abre su detalle.", at: "css:[role=list]" },
         ],
-        render: () => <CompositionDonut title="En qué acabaron las citas" description="Diciembre" center={{ value: "356", label: "citas" }} slices={CITAS_DE_DICIEMBRE} showShare actions={<ActionsMenu />} />,
+        render: () => <CompositionDonut title="Citas de diciembre" description="Por cómo terminaron" center={{ value: "467", label: "citas" }} slices={CITAS_DE_DICIEMBRE} showShare actions={<ActionsMenu />} />,
       },
     },
     tamanos: {
@@ -326,12 +341,12 @@ export const CHARTS_PARTS = defineScenes({
     anatomia: {
       pieza: {
         parts: [
-          { mark: "La cabecera: título, cuenta y descripción.", at: ["Servicios más vendidos", "282", "Diciembre"] },
+          { mark: "La cabecera: título, cuenta y descripción.", at: ["Servicios más pedidos", "190", "Diciembre, hasta hoy"] },
           { mark: "El nombre. Si alguno no cabe al lado de su barra, todos van encima.", at: "Corte clásico" },
           { mark: "La barra, proporcional al valor más alto.", at: "css:[aria-label^='Corte clásico'] > div > div:last-child" },
-          { mark: "El valor en negrita y el meta apagado.", at: "148 ^1" },
+          { mark: "El valor en negrita y el meta apagado.", at: "64 ^1" },
         ],
-        render: () => <BarList title="Servicios más vendidos" count={282} description="Diciembre" items={SERVICIOS} unit="citas" />,
+        render: () => <BarList title="Servicios más pedidos" count={190} description="Diciembre, hasta hoy" items={SERVICIOS} />,
       },
     },
   },
@@ -340,11 +355,11 @@ export const CHARTS_PARTS = defineScenes({
       pieza: {
         lead: "Una barra de tramos y, debajo, una fila de leyenda por tramo, en el mismo orden.",
         parts: [
-          { mark: "La cabecera, solo si pasas title.", at: ["Cuándo se reservan", "Diciembre"] },
-          { mark: "La barra: cada tramo mide según su parte. El lector la salta y lee la leyenda.", at: "css:[data-testid=segment-morning] ^1" },
+          { mark: "La cabecera, solo si pasas title.", at: ["Cómo llegan las citas", "Diciembre, sede Centro"] },
+          { mark: "La barra: cada tramo mide según su parte. El lector la salta y lee la leyenda.", at: "css:[data-testid=segment-online] ^1" },
           { mark: "La leyenda: nombre y pista a la izquierda; valor, unidad y % a la derecha. Toca una fila para destacar su tramo.", at: "css:[role=list]" },
         ],
-        render: () => <DistributionBar title="Cuándo se reservan" description="Diciembre" unit="citas" segments={HORARIOS} />,
+        render: () => <DistributionBar title="Cómo llegan las citas" description="Diciembre, sede Centro" unit="%" segments={CANALES} />,
       },
     },
   },

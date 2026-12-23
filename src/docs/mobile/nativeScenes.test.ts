@@ -26,6 +26,14 @@ describe("las muestras de la app en la ficha", () => {
     expect(missing).toEqual([]);
   });
 
+  // Los dos lados de «Diferencias con la web» enseñan lo mismo: precios en pesos y fotos de verdad, no dibujos.
+  it("ninguna muestra cobra en dólares ni dibuja la foto", () => {
+    const odd = Object.entries(NATIVE_SCENES).flatMap(([piece, sections]) =>
+      Object.entries(sections).flatMap(([section, scenes]) => scenes.filter((scene) => /US\$|data:image/.test(JSON.stringify(scene))).map((scene) => `${piece}.${section}.${scene.id}`))
+    );
+    expect(odd).toEqual([]);
+  });
+
   it("lo que solo está en la app trae su nombre", () => {
     const nameless = own.flatMap((entry) =>
       SECTIONS.flatMap((section) => (NATIVE_SCENES[entry.id]?.[section] ?? []).filter((scene) => !scene.skip && !scene.label && !entrySamples(entry)[section].some((item) => item.id === scene.id)).map((scene) => `${entry.id}.${section}.${scene.id}`))

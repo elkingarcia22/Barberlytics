@@ -19,14 +19,14 @@ import { GlowCard } from "../pages/dos/DosBits";
 import { LivePreview } from "../pages/dos/LivePreview";
 import { routeToHash } from "../router";
 import { SHOWCASE_COMPONENT_IDS, SHOWCASE_GROUP_LABEL, useShowcaseMode } from "../showcase";
-import { mobileInfo } from "../mobile/mobilePlatform";
+import { isBrowserOnly, mobileInfo, replacedOnSmall } from "../mobile/mobilePlatform";
 import { EntryHeaderActions } from "./EntryHeaderActions";
+import { StandInCases } from "../mobile/AppStandInSamples";
 import { appUso } from "../mobile/appUso";
-import { replacementId } from "../mobile/appStandIns";
 import { compareAspects } from "../mobile/compareAspects";
 import { PlatformCompare } from "../mobile/PlatformCompare";
 import { PlatformDiff, PlatformImport, PlatformViewBar, PlatformViewProvider } from "../mobile/PlatformView";
-import { diffSectionFor, usePlatformView } from "../mobile/platformViewState";
+import { diffSectionFor, MOBILE_LOOK_CLASS, usePlatformView } from "../mobile/platformViewState";
 import { nativeDemoId } from "../mobile/nativePreview";
 import { nativeSampleId } from "../mobile/nativeScenes";
 import { nativeExamples, nativeRecipes } from "../mobile/nativeSections";
@@ -143,26 +143,46 @@ function useEntryGroups(entry: DocEntry): DosGroup[] {
   ];
   // Con la vista «Móvil» solo sale lo que la app tiene, en las mismas tarjetas. Una muestra de la web nunca hace de app.
   const info = showcase ? undefined : mobileInfo(entry.id);
-  const isApp = view === "movil" && Boolean(info);
-  // La pieza de la app: la suya o la que hace su papel. Sin ninguna, `StandInCases`.
+  const browserOnly = isBrowserOnly(info);
+  const isApp = view === "movil" && Boolean(info) && !browserOnly;
+  // La pieza de la app: la suya o la que hace su papel.
   const demo = info && nativeDemoId(entry.id);
-  // Lo que se escribió para la web (reglas, props, contraste) no cuenta nada de una pieza que en la app es otra o no está.
-  const isWebOnly = isApp && demo !== entry.id;
   // Las muestras: las de la ficha si las tiene, o las de la pieza que hace su papel.
   const samples = info && nativeSampleId(entry.id);
-  const looked = isApp ? appUso(entry, uso, demo) : uso;
+  // Lo que se escribió para la web (reglas, props, contraste) no cuenta nada de una pieza que en la app es otra o no está.
+  const isWebOnly = isApp && demo !== entry.id;
+  // La que solo vive en el navegador se mira en «Responsive»; si ahí se oculta o la cambia otra, no se enseña como si siguiera.
+  const responsive = browserOnly && replacedOnSmall(info) ? uso.filter((section) => section.id === "cuando") : uso;
+  const looked = isApp && demo
+    ? appUso(entry, uso, demo)
+    : view === "movil" && browserOnly
+      ? responsive.map((section) => ({ ...section, content: <div className={MOBILE_LOOK_CLASS}>{section.content}</div> }))
+      : uso;
   // «Diferencias con la web / con la app», detrás de «Estados» (o al final de «Uso» si no hay).
   const diff = info
     ? [
         {
-          ...diffSectionFor(view),
+          ...diffSectionFor(view, browserOnly),
           content: (
             <div className="space-y-4">
-              <PlatformCompare aspects={compareAspects(entry)} />
-              <PlatformDiff id={entry.id} webImport={entry.importPath} />
+              <PlatformCompare aspects={compareAspects(entry)} other={browserOnly ? "Responsive" : "App"} />
+              {!browserOnly && <PlatformDiff id={entry.id} webImport={entry.importPath} />}
             </div>
           ),
         },
+        ...(browserOnly
+          ? [{
+              id: "en-la-app",
+              title: "En la app",
+              lead: info?.onHold ? "Aún no está allí: llega cuando una pantalla la necesite." : "Esta pieza no existe allí. Esto es lo que pasa en su lugar.",
+              content: (
+                <div className="space-y-4">
+                  <StandInCases entry={entry} />
+                  <PlatformDiff id={entry.id} webImport={entry.importPath} />
+                </div>
+              ),
+            }]
+          : []),
       ]
     : [];
   const statesAt = looked.findIndex((section) => section.id === "estados");
@@ -195,7 +215,7 @@ function useEntryGroups(entry: DocEntry): DosGroup[] {
   const shownRecipes = isApp ? (samples ? nativeRecipes(entry, samples) : []) : recipes;
   const shownExamples = isApp ? samples && nativeExamples(entry, samples) : inCode.length > 0 && <CasesGrid items={inCode} wide />;
   const codeSections: DosGroup["sections"] = [
-    ...(isWebOnly && !replacementId(info) ? [] : [{ id: "importar", title: "Importar", content: <PlatformImport entry={entry} /> }]),
+    { id: "importar", title: "Importar", content: <PlatformImport entry={entry} /> },
     // Con «Casos» propios, los ejemplos del registro no salen en Uso: van aquí, enteros y con su código.
     ...(shownExamples ? [{ id: "ejemplos", title: "Ejemplos", lead: "Completos, para copiar y partir de ahí.", content: shownExamples }] : []),
     ...(shownRecipes.length ? [{ id: "datos-reales", title: "Con datos reales", lead: "Guardar, esperar y deshacer. Enciende «Que falle» para ver qué pasa cuando el servidor dice que no.", content: <div className="space-y-6">{shownRecipes.map((recipe) => <RecipeCard key={recipe.id} recipe={recipe} />)}</div> }] : []),
@@ -298,7 +318,7 @@ function EntryPage({ entry }: { entry: DocEntry }) {
         </>
       }
       actions={<EntryHeaderActions id={entry.id} name={entry.name} webImport={entry.importPath} webAi={aiBrief(entry, description)} />}
-      toolbar={!showcase && mobileInfo(entry.id) ? <PlatformViewBar /> : undefined}
+      toolbar={!showcase && mobileInfo(entry.id) ? <PlatformViewBar browserOnly={isBrowserOnly(mobileInfo(entry.id))} /> : undefined}
       groups={groups}
     />
   );

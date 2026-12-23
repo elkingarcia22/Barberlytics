@@ -183,7 +183,7 @@ export function CampaignDrawer({ onClose, initialSelected = [], initialCriteria 
     ),
     [STEP.message]: (
       <>
-        <Button type="button" variant="ghost" onClick={() => setStep(STEP.who)}>
+        <Button type="button" variant="ghost" data-sheet-cancel onClick={() => setStep(STEP.who)}>
           <ArrowLeft /> {t("campaigns.step.back")}
         </Button>
         <Button type="button" onClick={() => setStep(STEP.send)} disabled={!messageReady} data-testid="campaign-next">
@@ -193,7 +193,7 @@ export function CampaignDrawer({ onClose, initialSelected = [], initialCriteria 
     ),
     [STEP.send]: (
       <>
-        <Button type="button" variant="ghost" onClick={() => setStep(STEP.message)}>
+        <Button type="button" variant="ghost" data-sheet-cancel onClick={() => setStep(STEP.message)}>
           <ArrowLeft /> {t("campaigns.step.back")}
         </Button>
         <Button type="button" onClick={send} disabled={!fresh || !data || data.eligible === 0 || create.isPending || (when === "later" && scheduleAt === null)} data-testid="campaign-send">
@@ -204,7 +204,7 @@ export function CampaignDrawer({ onClose, initialSelected = [], initialCriteria 
   }[step];
 
   return (
-    <DrawerShell open onOpenChange={(open) => !open && onClose()} size="lg" title={t("campaigns.newTitle")} description={t("campaigns.newHint")} actions={footer}>
+    <DrawerShell open onOpenChange={(open) => !open && onClose()} compactAs="full" compactCancelLabel={t("common.cancel")} compactBack={step === STEP.who ? undefined : () => setStep(step === STEP.send ? STEP.message : STEP.who)} confirmDiscard={selected.size > 0} closeDisabled={create.isPending} size="lg" title={t("campaigns.newTitle")} description={t("campaigns.newHint")} actions={footer}>
       <div className="space-y-5" data-testid="campaign-drawer">
         <Stepper
           size="sm"

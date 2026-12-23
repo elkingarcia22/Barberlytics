@@ -143,6 +143,7 @@ export const themaTabsEntry = defineEntry({
       { need: "Cambia lo que lista una tabla: va en sus `views`", use: "data-list-block" },
       { need: "Los pasos tienen orden", use: "stepper" },
     ],
+    pitfalls: ["Bajo 1024 px, cada pestaña mide lo suyo y la tira se desliza; la elegida queda a la vista. Con `fitContent` conserva su ancho."],
   },
   guidelines: {
     do: ["Una sola tira `page` por pantalla, arriba del todo.", "Usa `fitContent` con dos o tres pestañas; con cinco o seis deja que repartan el ancho.", "Da `badgeTone` a los contadores solo cuando la pestaña es un estado."],

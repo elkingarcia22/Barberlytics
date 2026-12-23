@@ -205,11 +205,14 @@ export function CustomerGuestsTab({ customer }: { customer: CustomerDetail }) {
         open={adding}
         onOpenChange={(open) => (open ? setAdding(true) : closeForm())}
         size="md"
+        compactCancelLabel={t("common.cancel")}
+        closeDisabled={addGuest.isPending}
+        confirmDiscard={name.trim() !== ""}
         title={t("customers.guests.add")}
         description={t("customers.guests.addHint", { name: customer.name })}
         actions={
           <>
-            <Button type="button" variant="outline" onClick={closeForm} disabled={addGuest.isPending}>
+            <Button type="button" variant="outline" data-sheet-cancel onClick={closeForm} disabled={addGuest.isPending}>
               {t("common.cancel")}
             </Button>
             <Button type="submit" form="customer-guest-form" disabled={name.trim().length < MIN_GUEST_NAME || addGuest.isPending} data-testid="customer-guest-submit">

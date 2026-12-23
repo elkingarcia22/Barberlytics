@@ -68,7 +68,7 @@ function DetailPopover() {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="link">US$ 46</Button>
+        <Button variant="link">$46.000</Button>
       </PopoverTrigger>
       <PopoverContent side="right" align="start" className="w-56">
         <PopoverHeader>
@@ -76,9 +76,9 @@ function DetailPopover() {
         </PopoverHeader>
         <dl className="grid grid-cols-[1fr_auto] gap-y-1 text-sm tabular-nums">
           <dt className="text-text-secondary">Corte clásico</dt>
-          <dd>US$ 26</dd>
+          <dd>$26.000</dd>
           <dt className="text-text-secondary">Barba</dt>
-          <dd>US$ 20</dd>
+          <dd>$20.000</dd>
         </dl>
       </PopoverContent>
     </Popover>
@@ -184,12 +184,12 @@ export const popoverEntry = defineEntry({
       title: "El detalle de una cifra",
       description: "Se abre al tocar, así que sirve en el celular; un tooltip no. Con `side=\"right\"` no tapa la fila de abajo.",
       code: `<Popover>
-  <PopoverTrigger asChild><Button variant="link">US$ 46</Button></PopoverTrigger>
+  <PopoverTrigger asChild><Button variant="link">$46.000</Button></PopoverTrigger>
   <PopoverContent side="right" align="start" className="w-56">
     <PopoverHeader><PopoverTitle>Cómo sale el total</PopoverTitle></PopoverHeader>
     <dl className="grid grid-cols-[1fr_auto] gap-y-1 text-sm tabular-nums">
-      <dt>Corte clásico</dt><dd>US$ 26</dd>
-      <dt>Barba</dt><dd>US$ 20</dd>
+      <dt>Corte clásico</dt><dd>$26.000</dd>
+      <dt>Barba</dt><dd>$20.000</dd>
     </dl>
   </PopoverContent>
 </Popover>`,
@@ -204,6 +204,9 @@ export const popoverEntry = defineEntry({
     { name: "container", type: "HTMLElement", description: "Nodo donde se monta el portal (por defecto, body)." },
     { name: "liquid", type: "boolean", default: "false", description: "Reservado a los paneles del header del shell: sustituye el zoom por un clip-path circular desde `--reveal-x`/`--reveal-y`." },
     { name: "open / onOpenChange", type: "boolean / (open) => void", description: "Estado controlado, en `Popover`." },
+    { name: "Popover.anchored", type: "boolean", default: "false", description: "Bajo 1024 px se queda como globo en vez de abrirse como hoja. Solo para una pista de una línea." },
+    { name: "sheetTitle", type: "string", description: "El título de la hoja bajo 1024 px. Sin él usa el `PopoverTitle` de dentro o el nombre del botón que lo abre." },
+    { name: "sheetClassName", type: "string", description: "Clases de la hoja bajo 1024 px, para un globo con otra superficie, como los de la barra de acciones." },
   ],
   choose: {
     when: ["Una tarea pequeña pegada al botón que la abre: un filtro, un ajuste."],
@@ -213,6 +216,7 @@ export const popoverEntry = defineEntry({
       { need: "Es larga o necesita scroll", use: "drawer-shell" },
       { need: "Se elige un valor de una lista", use: "single-select" },
     ],
+    pitfalls: ["Bajo 1024 px es una hoja con título y cierre. Con `anchored` sigue junto a su botón: solo para una pista de una línea."],
   },
   guidelines: {
     do: ["Usa `asChild` en el disparador para que el botón conserve su semántica.", "Mantén el contenido a una tarea: un filtro, un ajuste, una confirmación ligera.", "Cierra desde dentro con estado controlado cuando hay acciones."],

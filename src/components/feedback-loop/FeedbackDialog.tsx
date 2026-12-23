@@ -9,6 +9,7 @@ import { Spinner } from "@/components/feedback/Spinner"
 import { Text } from "@/components/typography"
 import { GlassIcon, ThemaIcon } from "@/icons"
 import { useResetOnChange } from "@/lib/useResetOnChange"
+import { useCompactViewport } from "@/lib/viewport"
 import { AreaSelector, type AreaSelectorLabels } from "./AreaSelector"
 import { FeedbackAttachments, RecordingPill, type FeedbackAttachmentsLabels } from "./FeedbackAttachments"
 import { FEEDBACK_PLACEHOLDER, FEEDBACK_TEXT, FEEDBACK_TYPE_LABEL, FEEDBACK_TYPES, tooShort, type FeedbackSectionOption, type FeedbackType } from "./feedbackText"
@@ -129,6 +130,7 @@ export function FeedbackDialog({
   maxLength = 1000,
   labels,
 }: FeedbackDialogProps) {
+  const compact = useCompactViewport()
   const text = React.useMemo(() => ({ ...DEFAULT_LABELS, ...labels }), [labels])
   const [type, setType] = React.useState<FeedbackType>("improvement")
   const [section, setSection] = React.useState(defaultSection ?? sections[0]?.value ?? "")
@@ -193,10 +195,16 @@ export function FeedbackDialog({
     }
   }
 
+  const footnote = (
+    <Text size="sm" tone="secondary" className="mr-auto">
+      {text.footnote}
+    </Text>
+  )
+
   return (
     <>
       <Dialog open={open && !isCapturing} onOpenChange={onOpenChange}>
-        <DialogContent data-slot="feedback-dialog" className="flex max-h-[min(calc(100dvh-1.5rem),46rem)] flex-col gap-0 overflow-hidden rounded-2xl p-0 sm:max-w-xl">
+        <DialogContent compactAs="sheet" data-slot="feedback-dialog" className="flex max-h-[min(calc(100dvh-1.5rem),46rem)] flex-col gap-0 overflow-hidden rounded-2xl p-0 sm:max-w-xl">
           {status === "sent" ? (
             <div className="flex flex-col items-center gap-2 px-6 py-10 text-center" role="status">
               <GlassIcon name="success" tone="green" size={64} className="mb-1" />
@@ -211,12 +219,12 @@ export function FeedbackDialog({
             </div>
           ) : (
             <form onSubmit={submit} noValidate className="flex min-h-0 flex-col">
-              <header className="space-y-1 px-6 pb-3 pt-5 pr-12">
+              <header data-slot="dialog-header" className="space-y-1 px-6 pb-3 pt-5 pr-12 max-lg:px-4 max-lg:pr-16">
                 <DialogTitle className="text-lg font-semibold text-text-primary">{text.title}</DialogTitle>
                 <DialogDescription className="text-sm text-text-secondary">{text.description}</DialogDescription>
               </header>
 
-              <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-6 pb-5 pt-1">
+              <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-6 pb-5 pt-1 max-lg:px-4">
                 <div className="space-y-2">
                   <Text as="span" size="sm" weight="medium" className="block">
                     {text.type}
@@ -330,14 +338,13 @@ export function FeedbackDialog({
                       </Text>
                     </label>
                   </div>
+                  {compact && footnote}
                 </div>
               </div>
 
-              <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-border/60 bg-surface-subtle px-6 py-3">
-                <Text size="sm" tone="secondary" className="mr-auto">
-                  {text.footnote}
-                </Text>
-                <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isSending}>
+              <footer data-slot="dialog-footer" className="flex flex-wrap items-center justify-end gap-2 border-t border-border/60 bg-surface-subtle px-6 py-3">
+                {!compact && footnote}
+                <Button type="button" variant="outline" data-sheet-cancel onClick={() => onOpenChange(false)} disabled={isSending}>
                   {text.cancel}
                 </Button>
                 <Button type="submit" disabled={isSending || trimmed.length === 0}>

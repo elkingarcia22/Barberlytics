@@ -254,6 +254,7 @@ React.useEffect(() => {
       { need: "Es un campo para elegir un valor", use: "searchable-select" },
       { need: "Es corta y no hace falta buscar", use: "dropdown-menu" },
     ],
+    pitfalls: ["Bajo 1024 px, `CommandDialog` ocupa la pantalla: con el teclado abierto, una ventana no deja ver los resultados."],
   },
   guidelines: {
     do: ["Agrupa los resultados por tipo y ordena los grupos por frecuencia de uso.", "Muestra un `CommandEmpty` con una acción alternativa cuando no hay coincidencias.", "Registra el atajo ⌘K/Ctrl+K si la paleta es global."],

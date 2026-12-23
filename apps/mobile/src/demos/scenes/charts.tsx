@@ -9,49 +9,69 @@ import { ListItem } from "~/vaho/lists";
 import { Menu } from "~/vaho/overlays";
 import { Heading, Text } from "~/vaho/typography";
 
+import { Live } from "../Live";
 import { defineScenes } from "./types";
 
-const money = (value: number) => `US$ ${formatNumber(value)}`;
+const miles = (value: number) => `$${formatNumber(value)} mil`;
+const millones = (value: number) => `$${formatNumber(value)} M`;
 const percent = (value: number) => `${value} %`;
 
-const DAYS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+const DAYS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+const SEMANA = [...DAYS, "Dom"];
 const CITAS_POR_DIA = [
   { label: "Lun", value: 18 },
-  { label: "Mar", value: 16 },
-  { label: "Mié", value: 23 },
+  { label: "Mar", value: 22 },
+  { label: "Mié", value: 24 },
   { label: "Jue", value: 27 },
-  { label: "Vie", value: 36 },
-  { label: "Sáb", value: 45 },
+  { label: "Vie", value: 34 },
+  { label: "Sáb", value: 41 },
 ];
 const CITAS_POR_BARBERO = [
-  { label: "Andrés", value: 42 },
-  { label: "Mateo", value: 38 },
-  { label: "Julián", value: 31 },
-  { label: "Daniela", value: 24 },
+  { id: "mateo", label: "Mateo", value: 42 },
+  { id: "daniela", label: "Daniela", value: 38 },
+  { id: "camilo", label: "Camilo", value: 31 },
+  { id: "julian", label: "Julián", value: 27 },
+  { id: "andres", label: "Andrés", value: 19 },
 ];
-const SERVICIOS_POR_MES = [
-  { label: "Corte clásico", value: 148 },
-  { label: "Corte y barba", value: 96 },
-  { label: "Perfilado de barba", value: 54 },
-  { label: "Corte de niño", value: 38 },
-  { label: "Color", value: 21 },
+const BARBEROS_CON_AVISO = [
+  { id: "mateo", label: "Mateo", value: 42 },
+  { id: "daniela", label: "Daniela", value: 38 },
+  { id: "camilo", label: "Camilo", value: 31 },
+  { id: "julian", label: "Julián", value: 27 },
+  { id: "andres", label: "Andrés", value: 19, tone: "warning" },
+] as const;
+const SERVICIOS = [
+  { id: "corte", label: "Corte clásico", value: 64 },
+  { id: "corte-barba", label: "Corte + barba", value: 48 },
+  { id: "fade", label: "Fade", value: 37 },
+  { id: "barba", label: "Barba", value: 29 },
+  { id: "cejas", label: "Cejas", value: 12 },
 ];
-const VENTAS_POR_DIA = [
-  { label: "Lun", value: 620 },
-  { label: "Mar", value: 540 },
-  { label: "Mié", value: 780 },
-  { label: "Jue", value: 810 },
-  { label: "Vie", value: 1240 },
-  { label: "Sáb", value: 1480 },
-  { label: "Dom", value: null },
+/** En miles de pesos. */
+const INGRESOS_POR_DIA = [
+  { label: "Lun", value: 820 },
+  { label: "Mar", value: 940 },
+  { label: "Mié", value: 1010 },
+  { label: "Jue", value: 1180 },
+  { label: "Vie", value: 1560 },
+  { label: "Sáb", value: 1890 },
 ];
-const VENTAS_ACUMULADAS = [
-  { label: "Lun", value: 620 },
-  { label: "Mar", value: 1160 },
-  { label: "Mié", value: 1940 },
-  { label: "Jue", value: 2750 },
-  { label: "Vie", value: 3990 },
-  { label: "Sáb", value: 5470 },
+const INGRESOS_ACUMULADOS = [
+  { label: "Lun", value: 820 },
+  { label: "Mar", value: 1760 },
+  { label: "Mié", value: 2770 },
+  { label: "Jue", value: 3950 },
+  { label: "Vie", value: 5510 },
+  { label: "Sáb", value: 7400 },
+];
+/** En millones de pesos. */
+const INGRESOS_POR_MES = [
+  { label: "Jul", value: 18.4 },
+  { label: "Ago", value: 19.1 },
+  { label: "Sep", value: 20.6 },
+  { label: "Oct", value: 21.3 },
+  { label: "Nov", value: 22.8 },
+  { label: "Dic", value: 24.5 },
 ];
 const CITAS_DEL_ANIO = [
   { label: "Ene", value: 280 },
@@ -70,8 +90,8 @@ const CITAS_DEL_ANIO = [
 
 const CITAS: ChartSpec = {
   categories: ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"],
-  series: [{ id: "citas", label: "Citas", kind: "bar", values: [18, 16, 23, 27, 36, 45] }],
-  summary: "El sábado fue el día más lleno: 45 citas",
+  series: [{ id: "citas", label: "Citas", kind: "bar", values: [18, 22, 24, 27, 34, 41] }],
+  summary: "El sábado fue el día más lleno: 41 citas",
 };
 const ANIO_AREA: ChartSpec = {
   categories: CITAS_DEL_ANIO.map((item) => item.label),
@@ -84,23 +104,33 @@ const ANIO_LINEA: ChartSpec = {
   summary: "El ritmo no bajó en ningún mes",
 };
 
-const TENDENCIA = [12, 14, 13, 17, 16, 21, 24].map((value, index) => ({ label: DAYS[index], value }));
 /** Dos semanas con los domingos cerrados. */
-const CATORCE_DIAS = [18, 16, 21, 24, 30, 38, 0, 19, 17, 23, 27, 33, 42, 0].map((value, index) => ({ label: `${index + 7} dic`, value }));
+const CITAS_14_DIAS = [22, 24, 27, 31, 38, 0, 19, 23, 26, 29, 35, 42, 0, 21].map((value, index) => ({ label: String(index + 1), value }));
 const EQUIPO = [
   { name: "Andrés", occupancy: "86 %", tone: "positive", trend: [62, 66, 70, 71, 78, 80, 84, 86] },
   { name: "Mateo", occupancy: "74 %", tone: "neutral", trend: [73, 75, 72, 74, 76, 73, 75, 74] },
   { name: "Daniela", occupancy: "51 %", tone: "negative", trend: [70, 68, 66, 61, 60, 56, 53, 51] },
 ] as const;
 
-const FRANJAS = ["8–10", "10–12", "12–2", "2–4", "4–6"];
+const HORAS = ["9 a. m.", "11 a. m.", "1 p. m.", "3 p. m.", "5 p. m.", "7 p. m."];
+/** Una fila por hora, de lunes a sábado. */
+const SILLAS_OCUPADAS = [
+  [40, 35, 45, 50, 60, 85],
+  [55, 50, 60, 65, 75, 95],
+  [60, 45, 55, 60, 70, 90],
+  [70, 65, 75, 80, 90, 100],
+  [85, 80, 90, 95, 100, 100],
+  [95, 90, 98, 100, 100, 92],
+].flatMap((row, index) => row.map((value, day) => ({ x: DAYS[day], y: HORAS[index], value })));
+
+const FRANJAS_DE_CITAS = ["8–10", "10–12", "12–2", "2–4", "4–6"];
 const CITAS_POR_FRANJA = [
   [3, 2, 4, 5, 7, 11],
   [5, 4, 6, 7, 9, 14],
   [3, 4, 3, 4, 6, 12],
   [4, 3, 5, 6, 10, 13],
   [6, 5, 8, 9, 15, 10],
-].flatMap((row, index) => row.map((value, day) => ({ x: DAYS[day], y: FRANJAS[index], value })));
+].flatMap((row, index) => row.map((value, day) => ({ x: DAYS[day], y: FRANJAS_DE_CITAS[index], value })));
 const BARBEROS = ["Andrés", "Mateo", "Julián", "Daniela"];
 const OCUPACION = [
   [58, 52, 66, 74, 91, 98],
@@ -110,36 +140,34 @@ const OCUPACION = [
 ].flatMap((row, index) => row.map((value, day) => ({ x: DAYS[day], y: BARBEROS[index], value })));
 
 const CITAS_DE_DICIEMBRE = [
-  { id: "completed", label: "Completadas", value: 247 },
-  { id: "pending", label: "Por cobrar", value: 23 },
-  { id: "cancelled", label: "Canceladas", value: 86, tone: "negative" },
+  { id: "done", label: "Atendidas", value: 412 },
+  { id: "cancelled", label: "Canceladas", value: 38 },
+  { id: "missed", label: "No-show", value: 17, tone: "negative" },
 ] as const;
+/** Cuentas cobradas con cada una. */
 const PAGOS = [
-  { id: "card", label: "Tarjeta", value: 7840 },
-  { id: "cash", label: "Efectivo", value: 4290 },
-  { id: "transfer", label: "Transferencia", value: 2511 },
+  { id: "card", label: "Tarjeta", value: 46 },
+  { id: "cash", label: "Efectivo", value: 31 },
+  { id: "transfer", label: "Transferencia", value: 18 },
+  { id: "balance", label: "Saldo a favor", value: 5 },
 ];
 const RECOMIENDAN = [
   { id: "yes", label: "Nos recomiendan", value: 58 },
   { id: "maybe", label: "Les da igual", value: 24 },
   { id: "no", label: "No lo harían", value: 18, tone: "negative" },
 ] as const;
-const SERVICIOS = [
-  { id: "corte", label: "Corte clásico", value: 148 },
-  { id: "barba", label: "Corte y barba", value: 96 },
-  { id: "perfilado", label: "Perfilado de barba", value: 54 },
-  { id: "nino", label: "Corte de niño", value: 38 },
-  { id: "color", label: "Color", value: 21 },
-];
 const SERVICIOS_CON_IMPORTE = [
-  { id: "corte", label: "Corte clásico", value: 148, meta: "US$ 2.960" },
-  { id: "barba", label: "Corte y barba", value: 96, meta: "US$ 2.880" },
-  { id: "nino", label: "Corte de niño", value: 38, meta: "US$ 608" },
+  { id: "corte", label: "Corte clásico", value: 64, meta: "$2,2 M" },
+  { id: "corte-barba", label: "Corte + barba", value: 48, meta: "$2,6 M" },
+  { id: "fade", label: "Fade", value: 37, meta: "$1,4 M" },
+  { id: "barba", label: "Barba", value: 29, meta: "$0,7 M" },
+  { id: "cejas", label: "Cejas", value: 12, meta: "$0,1 M" },
 ];
+/** En millones de pesos. */
 const INGRESO = [
-  { id: "services", label: "Servicios", value: 12840 },
-  { id: "products", label: "Productos", value: 1390 },
-  { id: "tips", label: "Propinas", value: 1412 },
+  { id: "services", label: "Servicios", value: 20.1 },
+  { id: "products", label: "Productos", value: 2.2 },
+  { id: "tips", label: "Propinas", value: 2.2 },
 ];
 const BARBEROS_DE_HOY = [
   { id: "andres", label: "Andrés", value: 9 },
@@ -147,14 +175,14 @@ const BARBEROS_DE_HOY = [
   { id: "daniela", label: "Daniela", value: 5 },
 ];
 const CANALES = [
-  { id: "online", label: "Reserva en línea", value: 168 },
-  { id: "phone", label: "Teléfono", value: 74 },
-  { id: "walkin", label: "Sin cita", value: 41 },
+  { id: "online", label: "Reserva en línea", value: 58 },
+  { id: "phone", label: "Por teléfono", value: 27 },
+  { id: "walkin", label: "Sin cita", value: 15 },
 ];
 const HORARIOS = [
-  { id: "morning", label: "Mañana", hint: "8 a 12", value: 105 },
-  { id: "afternoon", label: "Tarde", hint: "12 a 6", value: 138 },
-  { id: "night", label: "Noche", hint: "6 a 9", value: 60 },
+  { id: "morning", label: "Mañana", hint: "9–12", value: 31 },
+  { id: "afternoon", label: "Tarde", hint: "12–5", value: 46 },
+  { id: "night", label: "Noche", hint: "5–8", value: 23 },
 ];
 
 /** La clientela, con los colores del tema: los mismos para la gráfica y su leyenda. */
@@ -165,6 +193,26 @@ function useClientela() {
     { id: "due", label: "Le toca", value: 48, color: gold[0] },
     { id: "late", label: "Tarde", value: 31, color: gold[2] },
     { id: "lost", label: "Perdido", value: 22, color: tones.negative },
+  ];
+}
+
+/** Las reseñas del mes, de cien. */
+function useResenas() {
+  const { gold, tones } = useChartColors();
+  return [
+    { id: "positive", label: "Positivas", value: 72, color: gold[0] },
+    { id: "mixed", label: "De los dos", value: 12, color: gold[2] },
+    { id: "negative", label: "Negativas", value: 16, color: tones.negative },
+  ];
+}
+
+/** En qué etapa va cada cliente. */
+function useEtapas() {
+  const { gold, tones } = useChartColors();
+  return [
+    { id: "ok", label: "Al día", value: 68, color: gold[1] },
+    { id: "late", label: "Va tarde", value: 31, color: gold[0] },
+    { id: "lost", label: "Se perdió", value: 12, color: tones.negative },
   ];
 }
 
@@ -183,7 +231,7 @@ function useComentarios() {
 function HalfRingMetric() {
   const { gold, grid } = useChartColors();
   const parts = [{ id: "score", value: 88, color: gold[0] }, { id: "rest", value: 12, color: grid }];
-  return <MetricCard label="Satisfacción" value={88} caption="De 100, en diciembre" chart={<SegmentDonut half size={96} thickness={10} segments={parts} />} />;
+  return <MetricCard label="Satisfacción" value={88} delta={2} deltaLabel="+2" icon="star" chart={<SegmentDonut half size={96} thickness={10} segments={parts} />} />;
 }
 
 // SegmentDonut
@@ -193,7 +241,6 @@ function FullDonut() {
   return (
     <SegmentDonut segments={clientela}>
       <Text size="xl" weight="bold" tabular>243</Text>
-      <Text variant="caption">clientes</Text>
     </SegmentDonut>
   );
 }
@@ -201,8 +248,8 @@ function FullDonut() {
 function HalfDonut() {
   const { gold, grid } = useChartColors();
   return (
-    <SegmentDonut half segments={[{ id: "done", value: 72, color: gold[0] }, { id: "left", value: 28, color: grid }]}>
-      <Text size="lg" weight="bold" tabular>72 %</Text>
+    <SegmentDonut half segments={[{ id: "done", value: 34, color: gold[0] }, { id: "left", value: 7, color: grid }]}>
+      <Text size="lg" weight="bold" tabular>34/41</Text>
     </SegmentDonut>
   );
 }
@@ -212,14 +259,33 @@ function FocusedDonut() {
   return (
     <SegmentDonut segments={clientela} focusId="lost">
       <Text size="xl" weight="bold" tabular>22</Text>
-      <Text variant="caption">Perdido</Text>
     </SegmentDonut>
   );
 }
 
 function ThinDonut() {
+  const resenas = useResenas();
+  return <SegmentDonut segments={resenas} size={96} thickness={8} />;
+}
+
+function RestDonut() {
   const clientela = useClientela();
-  return <SegmentDonut segments={clientela} size={96} thickness={8} />;
+  return (
+    <SegmentDonut segments={clientela}>
+      <Text size="xl" weight="bold" tabular>243</Text>
+      <Text variant="caption">clientes</Text>
+    </SegmentDonut>
+  );
+}
+
+function DueDonut() {
+  const clientela = useClientela();
+  return (
+    <SegmentDonut segments={clientela} focusId="due">
+      <Text size="xl" weight="bold" tabular>48</Text>
+      <Text variant="caption">Le toca</Text>
+    </SegmentDonut>
+  );
 }
 
 function DonutWithLegend() {
@@ -242,8 +308,8 @@ function DonutWithLegend() {
 function SinglePartDonut() {
   const { gold } = useChartColors();
   return (
-    <SegmentDonut segments={[{ id: "ok", value: 38, color: gold[0] }]}>
-      <Text size="xl" weight="bold" tabular>38</Text>
+    <SegmentDonut segments={[{ id: "ok", value: 41, color: gold[0] }]}>
+      <Text size="xl" weight="bold" tabular>41</Text>
       <Text variant="caption">al día</Text>
     </SegmentDonut>
   );
@@ -262,29 +328,29 @@ function EmptyDonut() {
 // WaffleChart
 
 function HundredWaffle() {
-  const comentarios = useComentarios();
-  return <WaffleChart segments={comentarios} />;
+  const resenas = useResenas();
+  return <WaffleChart segments={resenas} />;
 }
 
 function CoarseWaffle() {
-  const comentarios = useComentarios();
-  return <WaffleChart side={5} size={88} segments={comentarios} />;
+  const resenas = useResenas();
+  return <WaffleChart side={5} size={88} segments={resenas} />;
 }
 
 function FocusedWaffle() {
-  const comentarios = useComentarios();
-  return <WaffleChart focusId="negative" segments={comentarios} />;
+  const resenas = useResenas();
+  return <WaffleChart focusId="negative" segments={resenas} />;
 }
 
 function WaffleWithLegend() {
-  const comentarios = useComentarios();
+  const resenas = useResenas();
   const [focus, setFocus] = React.useState<string | null>(null);
   return (
     <View className="gap-4">
       <View className="items-center">
-        <WaffleChart segments={comentarios} focusId={focus} onFocusChange={setFocus} />
+        <WaffleChart segments={resenas} focusId={focus} onFocusChange={setFocus} />
       </View>
-      <ChartLegend items={comentarios.map((part) => ({ ...part, value: `${part.value} %` }))} focusId={focus} onFocusChange={setFocus} />
+      <ChartLegend items={resenas.map((part) => ({ ...part, value: `${part.value} %` }))} focusId={focus} onFocusChange={setFocus} />
     </View>
   );
 }
@@ -292,17 +358,17 @@ function WaffleWithLegend() {
 // ChartLegend
 
 function StackedLegend() {
-  const clientela = useClientela();
-  return <ChartLegend items={clientela.map((part) => ({ ...part, value: String(part.value) }))} onSelect={() => toast("Abre su detalle")} />;
+  const etapas = useEtapas();
+  return <ChartLegend items={etapas.map((part) => ({ ...part, value: String(part.value) }))} onSelect={() => toast("Abre su detalle")} />;
 }
 
 function FilterLegend() {
-  const comentarios = useComentarios();
-  const [active, setActive] = React.useState<string | null>("positive");
+  const etapas = useEtapas();
+  const [active, setActive] = React.useState<string | null>("late");
   return (
     <ChartLegend
-      accessibilityLabel="Filtrar por cómo suenan"
-      items={comentarios.map((part) => ({ ...part, value: `${part.value} %` }))}
+      accessibilityLabel="Clientes por etapa"
+      items={etapas.map((part) => ({ ...part, value: String(part.value) }))}
       selectedId={active}
       onSelect={(id) => setActive(id === active ? null : id)}
     />
@@ -310,19 +376,21 @@ function FilterLegend() {
 }
 
 function ReadOnlyLegend() {
-  const clientela = useClientela();
-  return <ChartLegend items={clientela.map((part) => ({ ...part, value: String(part.value) }))} />;
+  const etapas = useEtapas();
+  return <ChartLegend items={etapas.map((part) => ({ ...part, value: String(part.value) }))} />;
 }
 
 function LegendUnderDonut() {
-  const clientela = useClientela();
+  const etapas = useEtapas();
   const [focus, setFocus] = React.useState<string | null>("late");
   return (
     <View className="gap-4">
       <View className="items-center">
-        <SegmentDonut segments={clientela} focusId={focus} onFocusChange={setFocus} />
+        <SegmentDonut segments={etapas} focusId={focus} onFocusChange={setFocus}>
+          <Text size="xl" weight="bold" tabular>111</Text>
+        </SegmentDonut>
       </View>
-      <ChartLegend items={clientela.map((part) => ({ ...part, value: String(part.value) }))} focusId={focus} onFocusChange={setFocus} onSelect={() => toast("Abre su detalle")} />
+      <ChartLegend items={etapas.map((part) => ({ ...part, value: String(part.value) }))} focusId={focus} onFocusChange={setFocus} onSelect={() => toast("Abre su detalle")} />
     </View>
   );
 }
@@ -332,9 +400,9 @@ function LegendWithZero() {
   return (
     <ChartLegend
       items={[
-        { id: "ok", label: "Al día", value: "142", color: gold[1] },
-        { id: "due", label: "Le toca", value: "48", color: gold[0] },
-        { id: "lost", label: "Perdido", value: "0", color: tones.negative, disabled: true },
+        { id: "ok", label: "Al día", value: "68", color: gold[1] },
+        { id: "late", label: "Va tarde", value: "31", color: gold[0] },
+        { id: "lost", label: "Se perdió", value: "0", color: tones.negative, disabled: true },
       ]}
       onSelect={() => toast("Abre su detalle")}
     />
@@ -347,31 +415,35 @@ function LegendWithPercent() {
 }
 
 function FocusedLegend() {
-  const clientela = useClientela();
-  return <ChartLegend items={clientela.map((part) => ({ ...part, value: String(part.value) }))} focusId="due" onFocusChange={() => undefined} onSelect={() => undefined} />;
+  const etapas = useEtapas();
+  const [focus, setFocus] = React.useState<string | null>("late");
+  return <ChartLegend items={etapas.map((part) => ({ ...part, value: String(part.value) }))} focusId={focus} onFocusChange={setFocus} onSelect={() => toast("Abre su detalle")} />;
 }
 
 function FilteringLegend() {
-  const comentarios = useComentarios();
-  return <ChartLegend items={comentarios.map((part) => ({ ...part, value: `${part.value} %` }))} selectedId="negative" onSelect={() => undefined} />;
+  const etapas = useEtapas();
+  return <Live start="lost">{(value, setValue) => <ChartLegend items={etapas.map((part) => ({ ...part, value: String(part.value) }))} selectedId={value} onSelect={setValue} />}</Live>;
 }
 
 function DisabledLegend() {
   const { tones } = useChartColors();
-  return <ChartLegend items={[{ id: "lost", label: "Perdido", value: "0", color: tones.negative, disabled: true }]} onSelect={() => undefined} />;
+  return <ChartLegend items={[{ id: "lost", label: "Se perdió", value: "0", color: tones.negative, disabled: true }]} onSelect={() => undefined} />;
 }
 
 export const CHARTS_SCENES = defineScenes({
   "chart-shell": {
     tipos: {
       option: { label: "Con su gráfica", note: "La gráfica va dentro: CartesianChart con sus datos.", render: () => <ChartShell><CartesianChart spec={CITAS} /></ChartShell> },
-      footer: { note: "footer debajo de la gráfica: la fuente o la fecha de corte.", render: () => <ChartShell footer="Corte: hoy a las 6:00 p. m."><CartesianChart spec={CITAS} /></ChartShell> },
+      footer: { note: "footer debajo de la gráfica: la fuente o la fecha de corte.", render: () => <ChartShell footer="Corte: hoy 6:00 p. m."><CartesianChart spec={CITAS} /></ChartShell> },
       children: {
         note: "Cualquier otra pieza, con los mismos estados.",
         render: () => (
-          <ChartShell footer="Meta de la semana: 200 citas">
-            <Text weight="semibold">165 citas</Text>
-            <Progress value={82} label="Meta de la semana" />
+          <ChartShell>
+            <View className="flex-row items-center justify-between gap-3">
+              <Text>Meta de la semana</Text>
+              <Text weight="semibold" tabular>74 %</Text>
+            </View>
+            <Progress value={74} label="Meta de la semana" />
           </ChartShell>
         ),
       },
@@ -384,9 +456,9 @@ export const CHARTS_SCENES = defineScenes({
           <ChartShell>
             <CartesianChart
               spec={{
-                categories: ["Andrés", "Mateo", "Julián", "Daniela"],
-                series: [{ id: "citas", label: "Citas", kind: "bar", values: [42, 38, 31, 24] }],
-                summary: "Andrés atendió más que nadie: 42 citas",
+                categories: ["Mateo", "Daniela", "Camilo", "Julián", "Andrés"],
+                series: [{ id: "citas", label: "Citas", kind: "bar", values: [42, 38, 31, 27, 19] }],
+                summary: "Mateo atendió más que nadie: 42 citas",
               }}
             />
           </ChartShell>
@@ -411,7 +483,7 @@ export const CHARTS_SCENES = defineScenes({
       data: { render: () => <ChartShell><CartesianChart spec={CITAS} /></ChartShell> },
       loading: { render: () => <ChartShell loading /> },
       empty: { render: () => <ChartShell empty emptyLabel="Este mes la sucursal estuvo cerrada" /> },
-      error: { note: "error dice qué falló, en palabras.", render: () => <ChartShell error="Revisa tu conexión." onRetry={() => undefined} /> },
+      error: { note: "error dice qué falló, en palabras.", render: () => <ChartShell error="No se pudo traer el reporte de la sucursal. Inténtalo de nuevo en un momento." onRetry={() => undefined} /> },
     },
   },
   "chart-card": {
@@ -419,13 +491,12 @@ export const CHARTS_SCENES = defineScenes({
       title: { note: "title es obligatorio: también nombra la tarjeta para el lector.", render: () => <ChartCard title="Citas por día" spec={CITAS} /> },
       meta: { render: () => <ChartCard meta="Sucursal Centro" title="Citas por día" spec={CITAS} /> },
       actions: {
-        note: "actions a la derecha: un menú con lo secundario. El detalle se abre con onOpen, debajo.",
+        note: "actions a la derecha: un menú con lo secundario.",
         render: () => (
           <ChartCard
             title="Citas por día"
             spec={CITAS}
             actions={<Menu items={[{ id: "download", label: "Descargar" }]} onSelect={() => toast("Descarga las cifras")} />}
-            onOpen={() => toast("Abre el detalle")}
           />
         ),
       },
@@ -433,8 +504,11 @@ export const CHARTS_SCENES = defineScenes({
         note: "children para otra pieza con la misma cabecera.",
         render: () => (
           <ChartCard title="Meta de la semana">
-            <Text weight="semibold">165 de 200 citas</Text>
-            <Progress value={82} label="Meta de la semana" />
+            <View className="flex-row items-center justify-between gap-3">
+              <Text>Meta de la semana</Text>
+              <Text weight="semibold" tabular>74 %</Text>
+            </View>
+            <Progress value={74} label="Meta de la semana" />
           </ChartCard>
         ),
       },
@@ -446,10 +520,10 @@ export const CHARTS_SCENES = defineScenes({
           <ChartCard
             meta="Sucursal Centro"
             title="Citas por día"
-            description="Del 14 al 19 de diciembre"
+            description="Semana del 14 al 19 de dic"
             spec={CITAS}
             actions={<Menu items={[{ id: "download", label: "Descargar" }, { id: "share", label: "Compartir" }]} onSelect={() => toast("Prepara el archivo")} />}
-            footer="Fuente: citas cobradas"
+            footer="Solo citas atendidas."
           />
         ),
       },
@@ -466,7 +540,7 @@ export const CHARTS_SCENES = defineScenes({
       data: { render: () => <ChartCard title="Citas por día" spec={CITAS} /> },
       loading: { render: () => <ChartCard title="Citas por día" loading loadingShape="bar" /> },
       empty: { render: () => <ChartCard title="Citas por día" empty emptyLabel="Sin citas esta semana" /> },
-      error: { render: () => <ChartCard title="Citas por día" error="Revisa tu conexión." onRetry={() => undefined} /> },
+      error: { render: () => <ChartCard title="Citas por día" error="No se pudo traer el reporte de la sucursal. Inténtalo de nuevo en un momento." onRetry={() => undefined} /> },
     },
   },
   "bar-chart": {
@@ -477,9 +551,9 @@ export const CHARTS_SCENES = defineScenes({
         note: "actions a la derecha del título: un menú con lo secundario.",
         render: () => (
           <BarChart
-            title="Citas por día"
-            seriesName="Citas"
-            data={CITAS_POR_DIA}
+            title="Servicios del mes"
+            seriesName="Pedidos"
+            data={SERVICIOS}
             actions={<Menu items={[{ id: "download", label: "Descargar" }]} onSelect={() => toast("Descarga las cifras")} />}
           />
         ),
@@ -492,7 +566,7 @@ export const CHARTS_SCENES = defineScenes({
       },
       horizontal: {
         note: "Los nombres largos van encima de su barra. Ordena los datos antes de pasarlos: la pieza no los reordena.",
-        render: () => <BarChart title="Servicios de diciembre" description="De más a menos pedido" seriesName="Citas" data={SERVICIOS_POR_MES} />,
+        render: () => <BarChart title="Servicios de diciembre" description="De más a menos pedido" seriesName="Citas" data={SERVICIOS} />,
       },
       "with-actions": {
         label: "Con acciones, pie y titular",
@@ -502,7 +576,7 @@ export const CHARTS_SCENES = defineScenes({
             title="Citas de la semana"
             seriesName="Citas"
             data={CITAS_POR_DIA}
-            summary="El sábado llegó casi el triple que el martes"
+            summary="El sábado llegó casi el doble que el martes"
             actions={<Menu items={[{ id: "download", label: "Descargar" }]} onSelect={() => toast("Descarga las cifras")} />}
             footer="Fuente: citas cobradas hasta el 19 de diciembre"
           />
@@ -513,13 +587,13 @@ export const CHARTS_SCENES = defineScenes({
       data: { note: "Las barras con su titular encima.", render: () => <BarChart title="Citas por día" seriesName="Citas" data={CITAS_POR_DIA} /> },
       loading: { render: () => <BarChart title="Citas por día" seriesName="Citas" data={[]} loading /> },
       empty: { render: () => <BarChart title="Citas por día" seriesName="Citas" data={[]} emptyLabel="Sin citas esta semana" /> },
-      error: { render: () => <BarChart title="Citas por día" seriesName="Citas" data={[]} error="Revisa tu conexión." onRetry={() => undefined} /> },
+      error: { render: () => <BarChart title="Citas por día" seriesName="Citas" data={[]} error="No se pudo traer el reporte de la sucursal. Inténtalo de nuevo en un momento." onRetry={() => undefined} /> },
     },
   },
   "area-chart": {
     tipos: {
-      cumulative: { render: () => <AreaChart title="Ventas acumuladas" seriesName="Ventas" data={VENTAS_ACUMULADAS} formatValue={money} /> },
-      daily: { render: () => <AreaChart title="Ventas por día" seriesName="Ventas" data={VENTAS_POR_DIA} formatValue={money} /> },
+      cumulative: { render: () => <AreaChart title="Ingresos acumulados" seriesName="Miles de pesos" data={INGRESOS_ACUMULADOS} /> },
+      daily: { render: () => <AreaChart title="Ingresos por día" seriesName="Miles de pesos" data={INGRESOS_POR_DIA} /> },
       straight: { skip: "En la app la línea siempre va suavizada, sin pasarse de ningún dato." },
     },
     casos: {
@@ -527,7 +601,7 @@ export const CHARTS_SCENES = defineScenes({
       weekly: {
         label: "Volumen semanal",
         note: "El domingo la sucursal no abre: un día sin dato corta el área, no baja a cero.",
-        render: () => <AreaChart title="Ventas de la semana" description="Del 14 al 20 de diciembre" seriesName="Ventas" data={VENTAS_POR_DIA} summary="El sábado se vendió más que ningún día" formatValue={money} />,
+        render: () => <AreaChart title="Ingresos de la semana" description="Del 14 al 20 de diciembre" seriesName="Ingresos" data={[...INGRESOS_POR_DIA, { label: "Dom", value: null }]} summary="El sábado entró más que ningún día" formatValue={miles} />,
       },
       "vs-line": {
         note: "Los mismos datos. El área subraya cuánto se acumuló; la línea, la forma del cambio.",
@@ -540,23 +614,23 @@ export const CHARTS_SCENES = defineScenes({
       },
     },
     estados: {
-      data: { note: "El área con su titular encima.", render: () => <AreaChart title="Ventas por día" seriesName="Ventas" data={VENTAS_POR_DIA} formatValue={money} /> },
-      loading: { render: () => <AreaChart title="Ventas por día" seriesName="Ventas" data={[]} loading /> },
-      empty: { note: "Sin ventas en el periodo, un aviso en lugar de ejes vacíos.", render: () => <AreaChart title="Ventas por día" seriesName="Ventas" data={[]} emptyLabel="Sin ventas esta semana" /> },
-      error: { render: () => <AreaChart title="Ventas por día" seriesName="Ventas" data={[]} error="Revisa tu conexión." onRetry={() => undefined} /> },
+      data: { note: "El área con su titular encima.", render: () => <AreaChart title="Ingresos por mes" seriesName="Ingresos (M)" data={INGRESOS_POR_MES} /> },
+      loading: { render: () => <AreaChart title="Ingresos por mes" seriesName="Ingresos (M)" data={[]} loading /> },
+      empty: { note: "Sin ingresos en el periodo, un aviso en lugar de ejes vacíos.", render: () => <AreaChart title="Ingresos por mes" seriesName="Ingresos (M)" data={[]} /> },
+      error: { render: () => <AreaChart title="Ingresos por mes" seriesName="Ingresos (M)" data={[]} error="No se pudo traer el reporte de la sucursal. Inténtalo de nuevo en un momento." onRetry={() => undefined} /> },
     },
   },
   "sparkline-chart": {
     tipos: {
-      trend: { note: "La línea con su relleno que se desvanece. tone le da el color.", render: () => <SparklineChart data={TENDENCIA} tone="positive" /> },
-      neutral: { note: "tone=\"neutral\": contexto, sin juicio.", render: () => <SparklineChart data={TENDENCIA} tone="neutral" /> },
-      rolling: { render: () => <SparklineChart data={CATORCE_DIAS} rolling={3} /> },
-      raw: { render: () => <SparklineChart data={CATORCE_DIAS} /> },
+      trend: { note: "La línea con su relleno que se desvanece. tone le da el color.", render: () => <SparklineChart data={INGRESOS_POR_MES} tone="positive" /> },
+      neutral: { note: "tone=\"neutral\": contexto, sin juicio.", render: () => <SparklineChart data={CITAS_POR_DIA} tone="neutral" /> },
+      rolling: { render: () => <SparklineChart data={CITAS_14_DIAS} rolling={3} /> },
+      raw: { render: () => <SparklineChart data={CITAS_14_DIAS} /> },
     },
     casos: {
       inline: {
         note: "Lo más común: la cifra en grande y la línea al lado, como contexto.",
-        render: () => <MetricCard label="Citas de la semana" value={165} delta={18} deltaLabel="+18 %" chart={<SparklineChart data={TENDENCIA} width={112} tone="positive" />} />,
+        render: () => <MetricCard label="Citas de la semana" value={166} delta={12} deltaLabel="+12" chart={<SparklineChart data={CITAS_POR_DIA} width={112} tone="positive" />} />,
       },
       table: {
         label: "En filas de una lista",
@@ -577,7 +651,7 @@ export const CHARTS_SCENES = defineScenes({
       tooltip: { skip: "En la app no se toca: la cifra va escrita al lado. Para leer cada punto está AreaChart." },
     },
     estados: {
-      data: { render: () => <SparklineChart data={TENDENCIA} /> },
+      data: { render: () => <SparklineChart data={INGRESOS_POR_MES} /> },
       tooltip: { skip: "Con el dedo no hay «encima»: la cifra va escrita al lado." },
       loading: { render: () => <SparklineChart data={[]} loading /> },
       empty: {
@@ -588,13 +662,13 @@ export const CHARTS_SCENES = defineScenes({
   },
   "metric-card": {
     tipos: {
-      plain: { render: () => <MetricCard label="Ticket promedio" value="US$ 41" delta={-3.1} deltaLabel="-3,1 %" caption="frente a noviembre" /> },
+      plain: { render: () => <MetricCard label="Ticket promedio" value="$41.200" delta={-3.1} deltaLabel="-3,1 %" caption="Frente a noviembre" icon="cashRegister" /> },
       ring: {
         note: "ProgressRing junto al número: una parte de un total.",
-        render: () => <MetricCard label="Ocupación" value="82 %" delta={4} deltaLabel="+4 %" caption="esta semana" chart={<ProgressRing value={82} size="lg" label="Ocupación" />} />,
+        render: () => <MetricCard label="Ocupación" value="82 %" delta={4} deltaLabel="+4 pp" tone="positive" icon="barberChair" chart={<ProgressRing value={82} size="lg" label="Ocupación" />} />,
       },
       bottom: {
-        render: () => <MetricCard label="Ventas de hoy" value="US$ 1.480" delta={12} deltaLabel="+12 %" caption="frente al sábado pasado" chartPlacement="bottom" chart={<SparklineChart data={TENDENCIA} height={44} />} />,
+        render: () => <MetricCard label="Ingresos del mes" value="$24,5 M" delta={7.5} deltaLabel="+7,5 %" icon="wallet" chartPlacement="bottom" chart={<SparklineChart data={INGRESOS_POR_MES} height={44} />} />,
       },
       dial: { label: "Medio anillo", note: "SegmentDonut con half para una nota de 0 a 100.", render: () => <HalfRingMetric /> },
     },
@@ -603,8 +677,8 @@ export const CHARTS_SCENES = defineScenes({
         note: "Cada cifra pide su gráfica: una parte del total, en anillo; lo que cambia con el tiempo, en línea a sangre.",
         render: () => (
           <View className="gap-3">
-            <MetricCard label="Ocupación" value="82 %" delta={4} deltaLabel="+4 %" caption="esta semana" chart={<ProgressRing value={82} size="lg" label="Ocupación" />} />
-            <MetricCard label="Ventas" value="US$ 5.470" delta={12} deltaLabel="+12 %" caption="frente a la semana pasada" chartPlacement="bottom" chart={<SparklineChart data={TENDENCIA} height={44} />} />
+            <MetricCard label="Ocupación" value="82 %" delta={4} deltaLabel="+4 pp" caption="esta semana" chart={<ProgressRing value={82} size="lg" label="Ocupación" />} />
+            <MetricCard label="Ingresos" value="$7,4 M" delta={12} deltaLabel="+12 %" caption="frente a la semana pasada" chartPlacement="bottom" chart={<SparklineChart data={INGRESOS_POR_DIA} height={44} />} />
             <MetricCard label="Clientes que vuelven" value="63 %" delta={-4.1} deltaLabel="-4,1 %" caption="153 de 243 clientes" tone="warning" chart={<ProgressRing value={63} size="lg" color="warning" label="Clientes que vuelven" />} />
           </View>
         ),
@@ -614,8 +688,8 @@ export const CHARTS_SCENES = defineScenes({
         render: () => (
           <View className="gap-3">
             <View className="flex-row gap-3">
-              <MetricCard className="flex-1" label="Ventas" value="US$ 5.470" delta={12} deltaLabel="+12 %" tone="brand" icon="wallet" />
-              <MetricCard className="flex-1" label="Citas" value={165} delta={18} deltaLabel="+18 %" tone="positive" icon="calendar" />
+              <MetricCard className="flex-1" label="Ingresos" value="$7,4 M" delta={12} deltaLabel="+12 %" tone="brand" icon="wallet" />
+              <MetricCard className="flex-1" label="Citas" value={166} delta={12} deltaLabel="+12" tone="positive" icon="calendar" />
             </View>
             <View className="flex-row gap-3">
               <MetricCard className="flex-1" label="Por cobrar" value={23} delta={6} deltaLabel="+6" deltaTone="negative" tone="warning" icon="clock" />
@@ -646,27 +720,27 @@ export const CHARTS_SCENES = defineScenes({
       },
     },
     estados: {
-      data: { render: () => <MetricCard label="Citas de hoy" value={45} delta={12} deltaLabel="+12 %" caption="frente al sábado pasado" icon="calendar" /> },
-      loading: { render: () => <MetricCard label="Citas de hoy" value={null} icon="calendar" loading /> },
-      "good-down": { render: () => <MetricCard label="No vino" value={4} delta={-3} deltaLabel="-3" deltaTone="positive" caption="frente a la semana pasada" /> },
-      flat: { render: () => <MetricCard label="Ticket promedio" value="US$ 41" delta={0.2} deltaLabel="0 %" caption="frente a noviembre" /> },
+      data: { render: () => <MetricCard label="Citas de la semana" value={166} delta={12} deltaLabel="+12" caption="Frente a la semana pasada" icon="appointment" /> },
+      loading: { render: () => <MetricCard label="Citas de la semana" value={null} icon="appointment" loading /> },
+      "good-down": { render: () => <MetricCard label="Inasistencias" value={4} delta={-2} deltaLabel="-2" deltaTone="positive" caption="Citas perdidas este mes" tone="negative" icon="appointment" /> },
+      flat: { render: () => <MetricCard label="Ticket promedio" value="$41.200" delta={0.2} deltaLabel="+0,2 %" caption="Frente a noviembre" icon="cashRegister" /> },
     },
   },
   "heatmap-chart": {
     tipos: {
-      auto: { render: () => <HeatmapChart title="Cuándo se llena la agenda" xLabels={DAYS} yLabels={FRANJAS} data={CITAS_POR_FRANJA} seriesName="Citas" /> },
-      fixed: { render: () => <HeatmapChart title="Ocupación por barbero" min={0} max={100} xLabels={DAYS} yLabels={BARBEROS} data={OCUPACION} seriesName="Ocupación" formatValue={percent} /> },
+      auto: { render: () => <HeatmapChart title="Ocupación de sillas" xLabels={DAYS} yLabels={HORAS} data={SILLAS_OCUPADAS} seriesName="Ocupación" formatValue={percent} /> },
+      fixed: { render: () => <HeatmapChart title="Ocupación de sillas" min={0} max={100} xLabels={DAYS} yLabels={HORAS} data={SILLAS_OCUPADAS} seriesName="Ocupación" formatValue={percent} /> },
     },
     casos: {
       activity: {
         note: "Siete días por cinco franjas. Toca una casilla para leer su cifra. El domingo, sin datos, va con borde discontinuo.",
-        render: () => <HeatmapChart title="Citas por día y franja" description="Promedio de las últimas 4 semanas" xLabels={DAYS} yLabels={FRANJAS} data={CITAS_POR_FRANJA} seriesName="Citas" />,
+        render: () => <HeatmapChart title="Citas por día y franja" description="Promedio de las últimas 4 semanas" xLabels={SEMANA} yLabels={FRANJAS_DE_CITAS} data={CITAS_POR_FRANJA} seriesName="Citas" />,
       },
       "fixed-scale": {
         label: "Escala fija por barbero",
         note: "Con min={0} y max={100}, dos semanas se comparan con el mismo color.",
         render: () => (
-          <HeatmapChart title="Ocupación por barbero" description="Semana del 14 de diciembre, de 0 a 100 %" xLabels={DAYS} yLabels={BARBEROS} data={OCUPACION} seriesName="Ocupación" min={0} max={100} formatValue={percent} />
+          <HeatmapChart title="Ocupación por barbero" description="Semana del 14 de diciembre, de 0 a 100 %" xLabels={SEMANA} yLabels={BARBEROS} data={OCUPACION} seriesName="Ocupación" min={0} max={100} formatValue={percent} />
         ),
       },
       "with-summary": {
@@ -675,8 +749,8 @@ export const CHARTS_SCENES = defineScenes({
         render: () => (
           <HeatmapChart
             title="Citas por día y franja"
-            xLabels={DAYS}
-            yLabels={FRANJAS}
+            xLabels={SEMANA}
+            yLabels={FRANJAS_DE_CITAS}
             data={CITAS_POR_FRANJA}
             seriesName="Citas"
             summary="El viernes de 4 a 6 es lo más lleno; el martes de 8 a 10, lo más vacío"
@@ -686,10 +760,10 @@ export const CHARTS_SCENES = defineScenes({
       },
     },
     estados: {
-      data: { note: "La cuadrícula con su titular y su escala.", render: () => <HeatmapChart title="Cuándo se llena la agenda" xLabels={DAYS} yLabels={FRANJAS} data={CITAS_POR_FRANJA} seriesName="Citas" /> },
-      loading: { render: () => <HeatmapChart title="Cuándo se llena la agenda" xLabels={DAYS} yLabels={FRANJAS} data={[]} loading /> },
-      empty: { note: "Sin citas en el periodo, un aviso en lugar de una cuadrícula vacía.", render: () => <HeatmapChart title="Cuándo se llena la agenda" xLabels={DAYS} yLabels={FRANJAS} data={[]} emptyLabel="Sin citas en diciembre" /> },
-      error: { render: () => <HeatmapChart title="Cuándo se llena la agenda" xLabels={DAYS} yLabels={FRANJAS} data={[]} error="Revisa tu conexión." onRetry={() => undefined} /> },
+      data: { note: "La cuadrícula con su titular y su escala.", render: () => <HeatmapChart title="Ocupación de sillas" description="Semana del 14 al 19 de dic · % de sillas ocupadas" min={0} max={100} xLabels={DAYS} yLabels={HORAS} data={SILLAS_OCUPADAS} seriesName="Ocupación" formatValue={percent} /> },
+      loading: { render: () => <HeatmapChart title="Ocupación de sillas" xLabels={DAYS} yLabels={HORAS} data={[]} loading /> },
+      empty: { note: "Sin citas en el periodo, un aviso en lugar de una cuadrícula vacía.", render: () => <HeatmapChart title="Ocupación de sillas" xLabels={DAYS} yLabels={HORAS} data={[]} emptyLabel="Sin citas en diciembre" /> },
+      error: { render: () => <HeatmapChart title="Ocupación de sillas" xLabels={DAYS} yLabels={HORAS} data={[]} error="No se pudo traer el reporte de la sucursal. Inténtalo de nuevo en un momento." onRetry={() => undefined} /> },
     },
   },
   "segment-donut": {
@@ -707,8 +781,8 @@ export const CHARTS_SCENES = defineScenes({
       },
     },
     estados: {
-      rest: { hug: true, render: () => <FullDonut /> },
-      focus: { hug: true, note: "Al tocarla, o al tocar su fila en la leyenda: crece y el centro dice su cifra.", render: () => <FocusedDonut /> },
+      rest: { hug: true, render: () => <RestDonut /> },
+      focus: { hug: true, note: "Al tocarla, o al tocar su fila en la leyenda: crece y el centro dice su cifra.", render: () => <DueDonut /> },
       single: { hug: true, render: () => <SinglePartDonut /> },
       empty: { hug: true, render: () => <EmptyDonut /> },
     },
@@ -762,8 +836,8 @@ export const CHARTS_SCENES = defineScenes({
         note: "Uno debajo de otro, con la misma forma. Tono solo en la parte que está mal; el resto, dorado.",
         render: () => (
           <View className="gap-4">
-            <CompositionDonut title="En qué acabaron las citas" center={{ value: "356", label: "citas" }} slices={CITAS_DE_DICIEMBRE} showShare />
-            <CompositionDonut title="Cómo se pagó" center={{ value: "14,6 mil", label: "cobrado" }} slices={PAGOS} formatValue={money} showShare />
+            <CompositionDonut title="En qué acabaron las citas" center={{ value: "467", label: "citas" }} slices={CITAS_DE_DICIEMBRE} showShare />
+            <CompositionDonut title="Formas de pago" center={{ value: "100", label: "cuentas" }} slices={PAGOS} showShare />
           </View>
         ),
       },
@@ -775,25 +849,24 @@ export const CHARTS_SCENES = defineScenes({
       vacio: { note: "Con todo en cero, una línea lo dice. Nunca un anillo pintado sobre nada.", render: () => <CompositionDonut title="Cómo se agendaron" slices={[]} emptyLabel="Sin citas en este periodo" /> },
     },
     estados: {
-      data: { render: () => <CompositionDonut title="Cómo se pagó" center={{ value: "14,6 mil", label: "cobrado" }} slices={PAGOS} formatValue={money} /> },
+      data: { render: () => <CompositionDonut title="Formas de pago" center={{ value: "100", label: "cuentas" }} slices={PAGOS} /> },
       stacked: { note: "Siempre en columna: una fila por parte, con su cifra.", render: () => <CompositionDonut title="Citas de diciembre" slices={CITAS_DE_DICIEMBRE} showShare /> },
-      empty: { note: "Todo en cero: emptyLabel en lugar del anillo.", render: () => <CompositionDonut title="Citas de diciembre" slices={[]} emptyLabel="Sin citas en diciembre" /> },
+      empty: { note: "Todo en cero: un aviso en lugar del anillo. emptyLabel lo cambia.", render: () => <CompositionDonut title="Formas de pago" slices={[]} /> },
     },
   },
   "bar-list": {
     tipos: {
-      card: { note: "Con title lleva su tarjeta, con cabecera y cuenta.", render: () => <BarList title="Lo más pedido" count={357} items={SERVICIOS} unit="citas" /> },
-      bare: { render: () => <BarList items={BARBEROS_DE_HOY} unit="citas" /> },
-      meta: { render: () => <BarList title="Lo más pedido" items={SERVICIOS_CON_IMPORTE} unit="citas" /> },
+      card: { note: "Con title lleva su tarjeta, con cabecera y cuenta.", render: () => <BarList title="Servicios" count={190} items={SERVICIOS} /> },
+      bare: { render: () => <BarList items={CITAS_POR_BARBERO} /> },
+      meta: { render: () => <BarList items={SERVICIOS_CON_IMPORTE} /> },
       tone: {
         render: () => (
           <BarList
-            title="Citas por barbero"
-            unit="citas"
             items={[
-              { id: "andres", label: "Andrés", value: 42 },
-              { id: "mateo", label: "Mateo", value: 38 },
-              { id: "daniela", label: "Daniela", value: 19, tone: "warning" },
+              { id: "daniela", label: "Daniela", value: 38 },
+              { id: "camilo", label: "Camilo", value: 31 },
+              { id: "julian", label: "Julián", value: 27 },
+              { id: "andres", label: "Andrés", value: 19, tone: "warning" },
             ]}
           />
         ),
@@ -802,11 +875,11 @@ export const CHARTS_SCENES = defineScenes({
     casos: {
       ranking: {
         note: "meta pone un segundo dato apagado junto al valor: mandan las citas y el importe acompaña.",
-        render: () => <BarList title="Servicios más vendidos" count={282} items={SERVICIOS_CON_IMPORTE} unit="citas" />,
+        render: () => <BarList title="Servicios más vendidos" count={190} items={SERVICIOS_CON_IMPORTE} unit="citas" />,
       },
       desglose: {
         note: "Con sorted={false} las filas se quedan como llegan: servicios, productos y propinas, no de mayor a menor.",
-        render: () => <BarList title="De dónde salió el ingreso" count="US$ 15.642" items={INGRESO} formatValue={money} sorted={false} />,
+        render: () => <BarList title="De dónde salió el ingreso" count="$24,5 M" items={INGRESO} formatValue={millones} sorted={false} />,
       },
       "sin-tarjeta": {
         note: "Sin title es solo la lista: entra en una Card con su propia cabecera sin duplicar el marco.",
@@ -819,26 +892,25 @@ export const CHARTS_SCENES = defineScenes({
       },
     },
     estados: {
-      data: { render: () => <BarList title="Lo más pedido" items={SERVICIOS} unit="citas" /> },
-      limit: { note: "limit={3}: los tres primeros y un «Ver todos» que muestra el resto.", render: () => <BarList title="Lo más pedido" items={SERVICIOS} limit={3} unit="citas" /> },
-      clickable: { note: "onItemClick: cada fila es un botón que abre su detalle.", render: () => <BarList title="Lo más pedido" items={SERVICIOS} unit="citas" onItemClick={() => undefined} /> },
-      empty: { render: () => <BarList title="Lo más pedido" items={[]} emptyLabel="Sin citas esta semana" /> },
+      data: { render: () => <BarList title="Citas por barbero" items={BARBEROS_CON_AVISO} /> },
+      limit: { note: "limit={3}: los tres primeros y un «Ver todos» que muestra el resto.", render: () => <BarList title="Citas por barbero" items={BARBEROS_CON_AVISO} limit={3} /> },
+      clickable: { note: "onItemClick: cada fila es un botón que abre su detalle.", render: () => <BarList title="Citas por barbero" items={BARBEROS_CON_AVISO} onItemClick={() => toast("Abre su detalle")} /> },
+      empty: { render: () => <BarList title="Citas por barbero" items={[]} emptyLabel="Ningún barbero atendió en este periodo" /> },
     },
   },
   "distribution-bar": {
     tipos: {
-      column: { note: "La leyenda va debajo, una parte por fila.", render: () => <DistributionBar title="Cómo llegan las citas" unit="citas" segments={CANALES} /> },
+      column: { note: "La leyenda va debajo, una parte por fila.", render: () => <DistributionBar unit="%" segments={CANALES} /> },
       row: { skip: "En la app la leyenda va siempre en columna: en fila no cabe el dedo." },
-      hint: { render: () => <DistributionBar title="Cuándo se reservan" unit="citas" segments={HORARIOS} /> },
+      hint: { render: () => <DistributionBar unit="%" segments={HORARIOS} /> },
       tone: {
         render: () => (
           <DistributionBar
-            title="En qué acabaron las citas"
-            unit="citas"
+            unit="%"
             segments={[
-              { id: "done", label: "Completadas", value: 247 },
-              { id: "cancelled", label: "Canceladas", value: 38 },
-              { id: "missed", label: "No vino", value: 13, tone: "negative" },
+              { id: "done", label: "Atendidas", value: 88 },
+              { id: "cancelled", label: "Canceladas", value: 8 },
+              { id: "missed", label: "No-show", value: 4, tone: "negative" },
             ]}
           />
         ),
@@ -847,24 +919,24 @@ export const CHARTS_SCENES = defineScenes({
     casos: {
       franjas: {
         note: "Los tramos van en su orden: mañana, tarde y noche. Toca uno para destacarlo en la barra.",
-        render: () => <DistributionBar title="Cuándo se reservan" description="Diciembre" unit="citas" segments={HORARIOS} />,
+        render: () => <DistributionBar title="Cuándo se reservan" description="Diciembre" unit="%" segments={HORARIOS} />,
       },
       "sin-tono": {
         note: "Sin tone reparte la escala dorada. Sin title es solo la barra con su leyenda, para otro panel.",
-        render: () => <DistributionBar unit="citas" segments={CANALES} />,
+        render: () => <DistributionBar unit="%" segments={CANALES} />,
       },
     },
     estados: {
-      data: { render: () => <DistributionBar title="Cómo llegan las citas" unit="citas" segments={CANALES} /> },
+      data: { render: () => <DistributionBar title="Cómo llegan las citas" unit="%" segments={CANALES} /> },
       zero: {
         render: () => (
           <DistributionBar
-            title="Cuándo se reservan"
-            unit="citas"
+            title="Cómo llegan las citas"
+            unit="%"
             segments={[
-              { id: "morning", label: "Mañana", value: 105 },
-              { id: "afternoon", label: "Tarde", value: 138 },
-              { id: "night", label: "Noche", value: 0 },
+              { id: "online", label: "Reserva en línea", value: 58 },
+              { id: "phone", label: "Por teléfono", value: 0 },
+              { id: "walkin", label: "Sin cita", value: 15 },
             ]}
           />
         ),

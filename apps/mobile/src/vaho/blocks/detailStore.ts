@@ -57,14 +57,14 @@ export interface DetailDrawerProps {
   moreDestinations?: readonly DetailDestination[];
   /** El siguiente paso de un caso que se resuelve aquí. Sustituye a `destination`. */
   actions?: React.ReactNode;
-  /** Lo que se abrió desde una fila: ocupa la misma hoja y vuelve. */
+  /** Lo que se abrió desde una fila: ocupa la misma pantalla y vuelve. */
   subpage?: DetailSubpage | null;
   loading?: boolean;
   children?: React.ReactNode;
 }
 
 /**
- * useDetailDrawer: el detalle de una cifra. La pantalla le da el contenido, que sigue vivo con la hoja abierta, y
+ * useDetailDrawer: el detalle de una cifra. La pantalla le da el contenido, que sigue vivo con el detalle abierto, y
  * recibe la función que la abre: `const open = useDetailDrawer({ … })`.
  */
 export const { useSheet: useDetailDrawer, useEntry: useDetailEntry } = createLiveSheet<DetailDrawerProps>("detail", "/detalle/[id]");

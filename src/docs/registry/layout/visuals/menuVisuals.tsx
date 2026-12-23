@@ -332,7 +332,7 @@ function ProcessLine({ process }: { process: ShellProcess }) {
 const RUNNING: ShellProcess = { id: "importar", icon: "upload", title: "Importar clientes", meta: "120 de 480", progress: 25 };
 const WAITING: ShellProcess = { id: "exportar", icon: "download", title: "Exportar nómina de noviembre", meta: "En cola" };
 const DONE: ShellProcess = { id: "fotos", icon: "image", title: "Subir fotos de la galería", meta: "24 fotos subidas", done: true, actionLabel: "Ver" };
-const FAILED: ShellProcess = { id: "productos", title: "Importar productos", meta: "Faltan las columnas «precio» y «categoría»", failed: true, actionLabel: "Reintentar" };
+const FAILED: ShellProcess = { id: "productos", title: "Importar productos", meta: "Faltan las columnas «precio» y «categoría»", failed: true, actionLabel: "Intentar de nuevo" };
 
 export const processCenterVisual: DocVisual = {
   variants: {

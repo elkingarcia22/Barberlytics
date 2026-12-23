@@ -56,6 +56,10 @@ Es otra pieza si:
 - Hay más de 10 y conviene buscar → `command`
 - Lleva campos dentro → `popover`
 
+Trampas:
+
+- Bajo 1024 px es una hoja de acciones con filas de 48 px. Sale encima de otra hoja y se cierra al elegir.
+
 ## Guías
 
 - Sí: Ordena los ítems por frecuencia y separa lo destructivo al final.

@@ -32,6 +32,10 @@ Es otra pieza si:
 - Cambia lo que lista una tabla: va en sus `views` → `data-list-block`
 - Los pasos tienen orden → `stepper`
 
+Trampas:
+
+- Bajo 1024 px, cada pestaña mide lo suyo y la tira se desliza; la elegida queda a la vista. Con `fitContent` conserva su ancho.
+
 ## Guías
 
 - Sí: Una sola tira `page` por pantalla, arriba del todo.

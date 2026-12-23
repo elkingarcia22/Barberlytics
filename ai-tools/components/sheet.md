@@ -15,6 +15,7 @@ import { Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle, SheetDescri
 | `side` | `"top" \| "right" \| "bottom" \| "left"` | `"right"` | Lado de anclaje; fija posición, radio, borde y la animación de entrada/salida. |
 | `showCloseButton` | `boolean` | `true` | Botón X fantasma en la esquina superior derecha. |
 | `modal` | `boolean` | `true` | Debe coincidir con el `modal` de `Sheet`. En `false` el componente pinta su propio velo (z-40) para no dejar la página clicable. |
+| `compactKind` | `"step" \| "page" \| "menu"` | `"step"` | Qué es bajo 1024 px: un paso, que reemplaza a la hoja de debajo; una pantalla con «Volver»; o la hoja de acciones, que dura un toque. |
 | `overlayClassName / overlayStyle` | `string / CSSProperties` |  | Recortan o desplazan el velo cuando el panel convive con algo fuera de él (p. ej. el Agente IA). |
 | `open / onOpenChange` | `boolean / (open) => void` |  | Estado controlado, en `Sheet`. |
 | `useBodyScrollLock(active)` | `hook` |  | Exportado del mismo archivo: bloquea el scroll del body en drawers no modales, con contador para varios a la vez. |
@@ -31,6 +32,7 @@ Es otra pieza si:
 
 Trampas:
 
+- Bajo 1024 px, `left` y `right` también suben desde abajo; solo `top` se queda arriba.
 - `modal={false}` va también en SheetContent; solo en Sheet no basta.
 
 ## Guías

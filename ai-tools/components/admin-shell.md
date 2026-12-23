@@ -42,7 +42,7 @@ Relacionados: app-sidebar, app-header, action-rail-shell, ai-agent-drawer
 ```tsx
 <AdminShell scrollContent={false} onNavigateHome={goHome}>
   <ShellHeaderSlot>
-    <span className="text-sm font-semibold">Ciclo de desempeño 2026</span>
+    <span className="text-sm font-semibold">Agenda de diciembre 2026</span>
     <Badge variant="secondary">Borrador</Badge>
   </ShellHeaderSlot>
 

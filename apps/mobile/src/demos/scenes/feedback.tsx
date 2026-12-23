@@ -11,89 +11,63 @@ import { Button, Spinner } from "~/vaho/primitives";
 import { Text } from "~/vaho/typography";
 import { AttachmentList, FilePreview, FileUpload, UploadProgress, type FileItem } from "~/vaho/upload";
 
+import { Live } from "../Live";
+import { BEARD_PHOTO, CLASSIC_PHOTO, COMBO_PHOTO, CROP_PHOTO, CUT_AND_BEARD_PHOTO, FADE_PHOTO, MATEO_PHOTO, OIL_PHOTO, POMADE_PHOTO, SHARP_FADE_PHOTO, SHOP_PHOTO, SIDE_PART_PHOTO, TAPER_PHOTO, WAX_PHOTO } from "../photos";
 import { defineScenes } from "./types";
 
 const noop = () => undefined;
 const say = (text: string) => () => void toast.success(text);
 
-/** Fotos dibujadas aquí mismo: la muestra no pide nada a la red. */
-function drawing(from: string, to: string, shape: string): string {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs><rect width="600" height="600" fill="url(#g)"/>${shape}</svg>`;
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-}
-const portrait = (skin: string, hair: string, beard: string) =>
-  `<path d="M90 600c0-120 90-170 210-170s210 50 210 170z" fill="#1f2937"/><rect x="250" y="360" width="100" height="110" rx="40" fill="${skin}"/><ellipse cx="300" cy="280" rx="105" ry="130" fill="${skin}"/><path d="${hair}" fill="#2b1d16"/><path d="${beard}" fill="#2b1d16"/>`;
-const jar = (body: string, lid: string) => `<rect x="190" y="250" width="220" height="200" rx="28" fill="${body}"/><rect x="180" y="190" width="240" height="75" rx="18" fill="${lid}"/><rect x="225" y="315" width="150" height="70" rx="10" fill="#ffffff" fill-opacity="0.85"/>`;
-
-const SHORT_HAIR = "M190 270c-10-110 50-150 110-150s120 40 110 150c-20-60-50-80-110-80s-90 20-110 80z";
-const HIGH_HAIR = "M195 250c-20-130 60-175 130-165 70 5 100 70 80 165-15-45-45-60-105-60s-90 15-105 60z";
-const FULL_BEARD = "M196 300c0 90 50 125 104 125s104-35 104-125c-15 35-40 50-104 50s-89-15-104-50z";
-const NO_BEARD = "M0 0";
-
-const FADE = drawing("#cbd5e1", "#64748b", portrait("#d9a47c", SHORT_HAIR, NO_BEARD));
-const BEARD = drawing("#e7d3bd", "#a8764f", portrait("#c98d64", SHORT_HAIR, FULL_BEARD));
-const TEXTURE = drawing("#c7d2c4", "#5f7a68", portrait("#e6b892", HIGH_HAIR, NO_BEARD));
-const COMBO = drawing("#d6cfe3", "#6d6286", portrait("#a86f4a", HIGH_HAIR, FULL_BEARD));
-
 const WORKS: readonly MediaItem[] = [
-  { id: "fade", src: FADE, alt: "Corte degradado bajo", title: "Corte degradado bajo", meta: "12 dic · Mateo Vargas" },
-  { id: "barba", src: BEARD, alt: "Barba perfilada", title: "Barba perfilada", meta: "10 dic · Mateo Vargas" },
-  { id: "textura", src: TEXTURE, alt: "Corte con textura", title: "Corte con textura", meta: "9 dic · Mateo Vargas" },
-  { id: "combo", src: COMBO, alt: "Corte y barba", title: "Corte y barba", meta: "7 dic · Mateo Vargas" },
-  { id: "clasico", src: drawing("#f1dfb8", "#b98b3a", portrait("#d9a47c", HIGH_HAIR, NO_BEARD)), alt: "Corte clásico", title: "Corte clásico", meta: "5 dic · Mateo Vargas" },
-  { id: "corto", src: drawing("#bfdbe6", "#3f7288", portrait("#8d5a3b", SHORT_HAIR, FULL_BEARD)), alt: "Corte corto a tijera", title: "Corte corto a tijera", meta: "3 dic · Mateo Vargas" },
+  { id: "fade", src: SHARP_FADE_PHOTO, alt: "Fade bajo con raya marcada a navaja", title: "Fade bajo con raya", meta: "Mateo · 12 dic" },
+  { id: "taper", src: TAPER_PHOTO, alt: "Taper clásico con volumen arriba", title: "Taper clásico", meta: "Mateo · 10 dic" },
+  { id: "barba", src: CLASSIC_PHOTO, alt: "Barba perfilada con línea de mejilla", title: "Barba perfilada", meta: "Camilo · 9 dic" },
+  { id: "crop", src: CROP_PHOTO, alt: "Crop texturizado con fade medio", title: "Crop texturizado", meta: "Daniela · 7 dic" },
+  { id: "clasico", src: SIDE_PART_PHOTO, alt: "Corte clásico peinado de lado", title: "Corte clásico", meta: "Mateo · 5 dic" },
+  { id: "combo", src: CUT_AND_BEARD_PHOTO, alt: "Corte con barba arreglada", title: "Corte + barba", meta: "Camilo · 3 dic" },
 ];
+const FIRST_WORKS = WORKS.slice(0, 3);
 const SERVICES: readonly MediaItem[] = [
-  { id: "corte", src: FADE, alt: "Corte clásico", title: "Corte clásico", meta: "30 min · $ 30.000" },
-  { id: "arreglo", src: BEARD, alt: "Arreglo de barba", title: "Arreglo de barba", meta: "20 min · $ 20.000" },
-  { id: "completo", src: COMBO, alt: "Corte y barba", title: "Corte y barba", meta: "45 min · $ 45.000" },
+  { id: "fade", src: FADE_PHOTO, alt: "Fade", title: "Fade", meta: "45 min · $38.000" },
+  { id: "barba", src: BEARD_PHOTO, alt: "Barba", title: "Barba", meta: "30 min · $25.000" },
+  { id: "completo", src: COMBO_PHOTO, alt: "Corte y barba", title: "Corte y barba", meta: "60 min · $45.000" },
 ];
 const PRODUCTS: readonly MediaItem[] = [
-  { id: "pomada", src: drawing("#e2e8f0", "#94a3b8", jar("#334155", "#0f172a")), alt: "Pomada mate", title: "Pomada mate", meta: "$ 42.000" },
-  { id: "aceite", src: drawing("#fdeccf", "#d9a441", jar("#92400e", "#451a03")), alt: "Bálsamo de barba", title: "Bálsamo de barba", meta: "$ 36.000" },
-  { id: "cera", src: drawing("#d5e8dc", "#6b9b80", jar("#14532d", "#052e16")), alt: "Cera de peinado", title: "Cera de peinado", meta: "$ 38.000" },
+  { id: "pomada", src: POMADE_PHOTO, alt: "Pomada mate", title: "Pomada mate", meta: "$42.000" },
+  { id: "aceite", src: OIL_PHOTO, alt: "Aceite de barba", title: "Aceite de barba", meta: "$36.000" },
+  { id: "cera", src: WAX_PHOTO, alt: "Cera de peinado", title: "Cera de peinado", meta: "$38.000" },
 ];
-const REFERENCE: readonly MediaItem[] = [{ id: "referencia", src: TEXTURE, alt: "Corte con textura", title: "Referencia de Julián Torres", meta: "La trajo para su cita del sábado" }];
+const REFERENCE: readonly MediaItem[] = [{ id: "referencia", src: CROP_PHOTO, alt: "Crop texturizado con fade medio", title: "Referencia de Julián Torres", meta: "La trajo para su cita del sábado con Mateo." }];
 
 const LATE: AttentionTopic = {
-  id: "ritmo",
-  icon: "clock",
-  label: "Se pasaron de su ritmo",
-  hint: "Venían cada mes y ya van más de 45 días.",
-  count: 2,
+  id: "alejando",
+  icon: "trendDown",
+  label: "Se están alejando",
+  hint: "Pasó su ritmo de visita y no tienen cita.",
+  count: 3,
   tone: "negative",
+  action: { label: "Escribir a todos", icon: "send", onSelect: say("Mensajes listos") },
   cases: [
-    { id: "hernan", title: "Hernán Moreno", leading: <Avatar name="Hernán Moreno" />, description: "Corte · vino hace 52 días", action: { label: "Escribir", icon: "chat", onSelect: say("Mensaje listo") } },
-    { id: "camilo", title: "Camilo Restrepo", leading: <Avatar name="Camilo Restrepo" />, description: "Corte y barba · vino hace 47 días", action: { label: "Escribir", icon: "chat", onSelect: say("Mensaje listo") } },
+    { id: "santiago", title: "Santiago Pérez", leading: <Avatar name="Santiago Pérez" />, description: "Venía cada 3 semanas · hace 6", meta: "hace 42 días", action: { label: "Agendar", icon: "calendarAdd", onSelect: say("Cita agendada") } },
+    { id: "mateo", title: "Mateo Rojas", leading: <Avatar name="Mateo Rojas" />, description: "Corte y barba · siempre con Camilo", meta: "hace 35 días", action: { label: "Agendar", icon: "calendarAdd", onSelect: say("Cita agendada") } },
+    { id: "andres", title: "Andrés Gómez", leading: <Avatar name="Andrés Gómez" />, description: "Cliente desde 2024", meta: "hace 30 días", detail: <Text tone="secondary">Dejó una reseña de 3 estrellas en su última visita: la espera fue larga.</Text> },
   ],
 };
 const UNCONFIRMED: AttentionTopic = {
   id: "confirmar",
-  icon: "calendar",
+  icon: "clock",
   label: "Citas sin confirmar",
-  hint: "Son para mañana y no respondieron.",
-  count: 1,
+  hint: "Son de mañana y el cliente no respondió el recordatorio.",
+  count: 2,
   tone: "warning",
-  cases: [{ id: "andres", title: "Andrés Gómez", leading: <Avatar name="Andrés Gómez" />, description: "Mañana, 10:30 · Corte y barba", action: { label: "Recordar", icon: "send", onSelect: say("Recordatorio enviado") } }],
+  cases: [
+    { id: "julian", title: "Julián Torres", leading: <Avatar name="Julián Torres" />, description: "Mañana 9:00 a. m. · con Daniela", action: { label: "Llamar", icon: "phone", onSelect: say("Llamando a Julián") } },
+    { id: "felipe", title: "Felipe Castro", leading: <Avatar name="Felipe Castro" />, description: "Mañana 4:30 p. m. · con Mateo", action: { label: "Llamar", icon: "phone", onSelect: say("Llamando a Felipe") } },
+  ],
 };
-const BIRTHDAYS: AttentionTopic = {
-  id: "cumple",
-  icon: "award",
-  label: "Cumplen años esta semana",
-  hint: "Un saludo a tiempo los trae de vuelta.",
-  count: 1,
-  tone: "brand",
-  cases: [{ id: "juan", title: "Juan Pablo Ríos", leading: <Avatar name="Juan Pablo Ríos" />, description: "Cumple el 24 de diciembre", action: { label: "Saludar", icon: "chat", onSelect: say("Saludo listo") } }],
-};
-const NO_PHONE: AttentionTopic = {
-  id: "celular",
-  icon: "phone",
-  label: "Clientes sin celular",
-  hint: "No les llegan los recordatorios.",
-  count: 1,
-  tone: "neutral",
-  cases: [{ id: "samuel", title: "Samuel Ruiz", leading: <Avatar name="Samuel Ruiz" />, description: "Vino el 18 de diciembre", action: { label: "Agregar", icon: "phone", onSelect: say("Celular guardado") } }],
-};
+const BIRTHDAYS: AttentionTopic = { id: "cumple", icon: "star", label: "Cumplen años esta semana", hint: "Un mensaje con un detalle los trae de vuelta.", count: 4, tone: "brand", onOpen: say("Abre los cumpleaños") };
+const NO_PHONE: AttentionTopic = { id: "celular", icon: "phone", label: "Sin celular registrado", hint: "No reciben recordatorios.", count: 7, tone: "neutral", onOpen: say("Abre los clientes sin celular") };
+const REVIEWS: AttentionTopic = { id: "resenas", icon: "thumbsDown", label: "Reseñas por responder", hint: "Llevan más de dos días sin respuesta.", count: 1, tone: "warning", onOpen: say("Abre las reseñas") };
 const UNPAID: AttentionTopic = {
   id: "cobrar",
   icon: "cashRegister",
@@ -101,29 +75,26 @@ const UNPAID: AttentionTopic = {
   hint: "Quedaron abiertas de días anteriores.",
   count: 1,
   tone: "negative",
-  cases: [{ id: "felipe", title: "Felipe Cano", leading: <Avatar name="Felipe Cano" />, description: "Corte y barba · 20 dic", meta: "$ 45.000", action: { label: "Cobrar", icon: "wallet", onSelect: say("Cuenta cobrada") } }],
+  cases: [{ id: "felipe", title: "Felipe Cano", leading: <Avatar name="Felipe Cano" />, description: "Corte y barba · 20 dic", meta: "$45.000", action: { label: "Cobrar", icon: "wallet", onSelect: say("Cuenta cobrada") } }],
 };
-const TOPICS: readonly AttentionTopic[] = [LATE, UNCONFIRMED, BIRTHDAYS, NO_PHONE];
+const TOPICS: readonly AttentionTopic[] = [LATE, UNCONFIRMED, BIRTHDAYS, NO_PHONE, REVIEWS];
 
-const CONTRACT: FileItem = { id: "contrato", name: "Contrato de arriendo.pdf", size: 2_457_600, type: "application/pdf" };
-const PHOTO: FileItem = { id: "foto", name: "fachada.jpg", size: 845_000, type: "image/jpeg", uri: FADE };
-const PHOTO_2: FileItem = { id: "foto2", name: "sillas.jpg", size: 620_000, type: "image/jpeg", uri: BEARD };
-const SHEET: FileItem = { id: "inventario", name: "inventario.xlsx", size: 48_200, type: "application/vnd.ms-excel" };
-const TOO_BIG: FileItem = { id: "video", name: "local.mp4", size: 64_000_000, type: "video/mp4", status: "error", error: "Pesa más de 50 MB" };
-const CUT_OFF: FileItem = { id: "recibo", name: "recibo-luz.pdf", size: 120_000, type: "application/pdf", status: "error", error: "Se cortó la conexión" };
-const FILES: readonly FileItem[] = [CONTRACT, PHOTO, SHEET];
-const KINDS: readonly FileItem[] = [
-  PHOTO,
-  CONTRACT,
-  SHEET,
-  { id: "respaldo", name: "fotos-2026.zip", size: 18_400_000, type: "application/zip" },
-  { id: "nota", name: "nota de voz.m4a", size: 410_000, type: "audio/mp4" },
-  { id: "recorrido", name: "recorrido.mp4", size: 24_000_000, type: "video/mp4" },
-];
+const KB = 1024;
+const PRICES: FileItem = { id: "precios", name: "lista-de-precios.pdf", size: 420 * KB, type: "application/pdf" };
+const PHOTO: FileItem = { id: "fachada", name: "fachada-sede-centro.png", size: 1340 * KB, type: "image/png", uri: SHOP_PHOTO };
+const PHOTO_2: FileItem = { id: "fade", name: "fade-bajo.jpg", size: 620 * KB, type: "image/jpeg", uri: SHARP_FADE_PHOTO };
+const SHEET: FileItem = { id: "nomina", name: "nomina-septiembre.xlsx", size: 96 * KB, type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" };
+const CONTRACT: FileItem = { id: "contrato", name: "contrato-camilo.docx", size: 58 * KB, type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" };
+const GALLERY_ZIP: FileItem = { id: "cortes", name: "cortes-de-la-semana.zip", size: 8200 * KB, type: "application/zip" };
+const TOO_BIG: FileItem = { id: "tutorial", name: "tutorial-fade.mp4", size: 18_200 * KB, type: "video/mp4", status: "error", error: "Pesa más de 10 MB." };
+const CUT_OFF: FileItem = { id: "recibo", name: "recibo-luz.pdf", size: 120 * KB, type: "application/pdf", status: "error", error: "Se cortó la conexión" };
+const FILES: readonly FileItem[] = [PRICES, PHOTO, SHEET];
+const KINDS: readonly FileItem[] = [PRICES, PHOTO, SHEET, CONTRACT, GALLERY_ZIP, { ...TOO_BIG, status: "ready", error: undefined }];
 
 const SECTIONS = [
-  { value: "agenda", label: "Agenda" },
-  { value: "clientes", label: "Clientes" },
+  { value: "agenda", label: "Calendario y agenda" },
+  { value: "cobro", label: "Cobro" },
+  { value: "falta", label: "Algo que falta" },
 ];
 const failToSend = () => Promise.reject(new Error("No se pudo enviar. Tu comentario sigue aquí; inténtalo de nuevo."));
 const sendNothing = () => Promise.resolve();
@@ -170,11 +141,11 @@ function EmptySearch() {
 function ToastKinds() {
   return (
     <View className="gap-2 pt-24">
-      <Button variant="outline" onPress={() => toast("Recordatorio enviado")}>Normal</Button>
-      <Button variant="outline" onPress={() => toast.success("Cita agendada")}>Éxito</Button>
+      <Button variant="outline" onPress={() => toast("Recordatorio enviado", { description: "Santiago Pérez lo recibirá por SMS." })}>Normal</Button>
+      <Button variant="outline" onPress={() => toast.success("Cita agendada", { description: "Mateo Rojas · jueves 10:00 a. m. con Daniela." })}>Éxito</Button>
       <Button variant="outline" onPress={() => toast.info("Hay una versión nueva de la reserva")}>Info</Button>
       <Button variant="outline" onPress={() => toast.warning("La caja cierra en 15 minutos")}>Aviso</Button>
-      <Button variant="outline" onPress={() => toast.error("No se pudo cobrar")}>Error</Button>
+      <Button variant="outline" onPress={() => toast.error("No se pudo cobrar", { description: "La tarjeta fue rechazada. Prueba otro medio." })}>Error</Button>
     </View>
   );
 }
@@ -196,7 +167,7 @@ function CampaignCase() {
   const [round, setRound] = React.useState(1);
   return (
     <View className="gap-3">
-      <FeedbackCampaign campaign={{ id: `escena-agenda-${round}`, name: "la nueva agenda", sections: SECTIONS }} context="Agenda" done />
+      <FeedbackCampaign campaign={{ id: `escena-agenda-${round}`, name: "el calendario nuevo", sections: SECTIONS }} context="Calendario" done />
       <Button variant="ghost" size="sm" onPress={() => setRound(round + 1)}>Mostrar de nuevo</Button>
     </View>
   );
@@ -206,23 +177,23 @@ function FeedbackRow() {
   const open = useFeedbackEntry();
   return (
     <ListSection>
-      <ListItem title="Contar algo" description="Qué funciona y qué falta" accessory="chevron" separator={false} onPress={() => void open({ context: "Agenda", capture: false })} />
+      <ListItem title="Contar algo" description="Qué funciona y qué falta" accessory="chevron" separator={false} onPress={() => void open({ context: "Calendario", capture: false })} />
     </ListSection>
   );
 }
 
 function OneFile() {
   const [files, setFiles] = React.useState<readonly FileItem[]>([]);
-  return <FileUpload accept={[".pdf"]} files={files} onFilesChange={setFiles} label="Elegir el contrato" hint="Solo PDF, hasta 5 MB." maxSizeMB={5} />;
+  return <FileUpload accept={[".pdf"]} files={files} onFilesChange={setFiles} label="Elegir la lista de precios" hint="Solo PDF, hasta 5 MB." maxSizeMB={5} />;
 }
 
 function SeveralFiles() {
-  const [files, setFiles] = React.useState<readonly FileItem[]>([CONTRACT]);
+  const [files, setFiles] = React.useState<readonly FileItem[]>([PRICES]);
   return <FileUpload accept={[".pdf", ".xlsx", ".jpg"]} files={files} onFilesChange={setFiles} label="Agregar soportes" hint="Hasta 3 archivos de 10 MB." multiple maxFiles={3} />;
 }
 
 function FilesWithError() {
-  const [files, setFiles] = React.useState<readonly FileItem[]>([CONTRACT, CUT_OFF]);
+  const [files, setFiles] = React.useState<readonly FileItem[]>([PRICES, CUT_OFF]);
   const retry = (file: FileItem) => setFiles(files.map((item) => (item.id === file.id ? { ...item, status: "ready", error: undefined } : item)));
   return <FileUpload accept="document" files={files} onFilesChange={setFiles} label="Agregar documentos" multiple onRetry={retry} />;
 }
@@ -230,6 +201,19 @@ function FilesWithError() {
 function ProfilePhoto() {
   const [files, setFiles] = React.useState<readonly FileItem[]>([]);
   return <FileUpload files={files} onFilesChange={setFiles} label="Elegir tu foto de perfil" hint="La encuadras al elegirla." crop="circle" allowCamera maxSizeMB={2} />;
+}
+
+/** La foto ya encuadrada y el botón para elegir otra. */
+function CroppedPhoto({ src, name, label, crop }: { src: string; name: string; label: string; crop: "square" | "circle" }) {
+  const [files, setFiles] = React.useState<readonly FileItem[]>([]);
+  return (
+    <View className="gap-4">
+      <View className="items-center">
+        <Avatar size="xl" name={name} src={files[0]?.uri ?? src} className={crop === "square" ? "rounded-2xl" : undefined} />
+      </View>
+      <FileUpload files={files} onFilesChange={setFiles} label={label} hint="La encuadras al elegirla." crop={crop} allowCamera={crop === "circle"} />
+    </View>
+  );
 }
 
 function RemovableFiles() {
@@ -272,7 +256,7 @@ export const FEEDBACK_SCENES = defineScenes({
     },
     casos: {
       open: { label: "Abre su pantalla", note: "Tócala: salen los temas, cada tema con sus casos. El orden en que se pasan es la prioridad.", render: () => <AttentionCenter label="Por atender" topics={TOPICS} calmTitle="Todo al día" calmDetail="No hay clientes por atender." /> },
-      single: { note: "Con un solo tema, `title` pone la frase de la pantalla y al tocarla vas directo a sus casos.", render: () => <AttentionCenter label="Por cobrar" title="1 cuenta sin cobrar ($ 45.000)" topics={[UNPAID]} calmTitle="Todo cobrado" calmDetail="No quedan cuentas abiertas." /> },
+      single: { note: "Con un solo tema, `title` pone la frase de la pantalla y al tocarla vas directo a sus casos.", render: () => <AttentionCenter label="Por cobrar" title="1 cuenta sin cobrar ($45.000)" topics={[UNPAID]} calmTitle="Todo cobrado" calmDetail="No quedan cuentas abiertas." /> },
     },
     estados: {
       closed: { label: "Con pendientes", render: () => <AttentionCenter label="Por atender" topics={TOPICS} calmTitle="Todo al día" calmDetail="No hay clientes por atender." /> },
@@ -296,7 +280,7 @@ export const FEEDBACK_SCENES = defineScenes({
           <View className="gap-3">
             <AttentionStrip tone="positive" label="Todo al día" icon="success" title="Todo al día" detail="No queda nada por confirmar" />
             <AttentionStrip tone="brand" label="Novedad" icon="info" title="Ya puedes vender paquetes" detail="Ármalos desde Servicios" />
-            <AttentionStrip tone="negative" label="Cierre" icon="warning" title="La caja de ayer sigue abierta" detail="Faltan $ 120.000 por cuadrar" />
+            <AttentionStrip tone="negative" label="Cierre" icon="warning" title="La caja de ayer sigue abierta" detail="Faltan $120.000 por cuadrar" />
             <AttentionStrip tone="neutral" label="Cerrado" icon="clock" title="El 25 no se abre" detail="La reserva en línea está cerrada" />
           </View>
         ),
@@ -335,10 +319,10 @@ export const FEEDBACK_SCENES = defineScenes({
   },
   "empty-state": {
     tipos: {
-      first: { render: () => <EmptyState icon="scissors" title="Aún no hay servicios" description="Crea el primero para que tus clientes puedan reservar." action={<Button>Crear servicio</Button>} /> },
-      "no-results": { render: () => <EmptyState icon="search" iconTone="blue" title="Ningún cliente coincide" description="Prueba con menos filtros." action={<Button variant="outline">Quitar filtros</Button>} /> },
-      done: { render: () => <EmptyState icon="success" iconTone="green" title="No hay cuentas por cobrar" description="Todo lo de hoy quedó pagado." /> },
-      plain: { note: "Sin icono, para espacios cortos como una hoja a media altura.", render: () => <EmptyState title="Sin notas" description="Lo que anotes de este cliente queda aquí." /> },
+      first: { render: () => <EmptyState icon="scissors" title="Aún no hay servicios" description="Crea el primero." action={<Button>Crear servicio</Button>} /> },
+      "no-results": { render: () => <EmptyState icon="search" iconTone="blue" title="Ningún cliente coincide" description="Prueba con otro nombre." action={<Button variant="outline">Quitar filtros</Button>} /> },
+      done: { render: () => <EmptyState icon="success" iconTone="green" title="No hay cuentas por cobrar" /> },
+      plain: { note: "Sin icono, para espacios cortos como una hoja a media altura.", render: () => <EmptyState title="Sin notas" description="Lo que escribas sobre este cliente se guarda aquí." /> },
     },
     casos: {
       filtered: { note: "Hay datos pero ninguno pasa los filtros: sin icono y con la acción de quitarlos.", render: () => <EmptyState title="Nadie cumple estos filtros" action={<Button size="sm" variant="outline" onPress={say("Filtros quitados")}>Quitar filtros</Button>} /> },
@@ -384,11 +368,11 @@ export const FEEDBACK_SCENES = defineScenes({
   },
   "thema-toaster": {
     tipos: {
-      default: { render: () => <ToastInView show={() => toast("Recordatorio enviado", STAY)} /> },
-      success: { note: "Confirma lo que acaba de pasar, y el teléfono vibra.", render: () => <ToastInView show={() => toast.success("Cita agendada", STAY)} /> },
-      info: { render: () => <ToastInView show={() => toast.info("Hay una versión nueva de la reserva", STAY)} /> },
-      warning: { render: () => <ToastInView show={() => toast.warning("La caja cierra en 15 minutos", STAY)} /> },
-      error: { render: () => <ToastInView show={() => toast.error("No se pudo cobrar", { ...STAY, description: "Revisa la conexión e intenta de nuevo." })} /> },
+      default: { render: () => <ToastInView show={() => toast("Enlace copiado", { ...STAY, description: "Compártelo por SMS o en Instagram." })} /> },
+      success: { note: "Confirma lo que acaba de pasar, y el teléfono vibra.", render: () => <ToastInView show={() => toast.success("Cita agendada", { ...STAY, description: "Carlos Rojas · mañana a las 10:30 con Mateo." })} /> },
+      info: { render: () => <ToastInView show={() => toast.info("Recordatorio enviado", { ...STAY, description: "Andrés recibirá un SMS 2 horas antes." })} /> },
+      warning: { render: () => <ToastInView show={() => toast.warning("Cita guardada con choque", { ...STAY, description: "Mateo ya tiene una cita a las 10:30." })} /> },
+      error: { render: () => <ToastInView show={() => toast.error("No se pudo enviar el SMS", { ...STAY, description: "El número de Julián no es válido." })} /> },
     },
     casos: {
       kinds: { note: "Cada tipo trae su icono. Salen arriba, para no tapar las pestañas ni el pulgar.", render: () => <ToastKinds /> },
@@ -422,8 +406,8 @@ export const FEEDBACK_SCENES = defineScenes({
   "feedback-campaign": {
     tipos: {
       tour: { skip: "En la app no hay recorrido guiado: la campaña es una tarjeta arriba de la pantalla." },
-      "no-tour": { label: "Tras unas visitas", note: "Sale arriba de la pantalla cuando ya la usaron unas veces, nunca a la primera.", render: () => <FeedbackCampaign campaign={{ id: "escena-visitas", name: "la nueva agenda" }} context="Agenda" offerAfter={{ visits: 1 }} /> },
-      manual: { label: "Al terminar una tarea", note: "`done` la ofrece justo al acabar, sin contar visitas.", render: () => <FeedbackCampaign campaign={{ id: "escena-tarea", name: "el cobro en una pantalla" }} context="Cobro" done /> },
+      "no-tour": { label: "Tras unas visitas", note: "Sale arriba de la pantalla cuando ya la usaron unas veces, nunca a la primera.", render: () => <FeedbackCampaign campaign={{ id: "escena-visitas", name: "el calendario nuevo" }} context="Calendario" offerAfter={{ visits: 1 }} /> },
+      manual: { label: "Al terminar una tarea", note: "`done` la ofrece justo al acabar, sin contar visitas.", render: () => <FeedbackCampaign campaign={{ id: "escena-tarea", name: "el calendario nuevo" }} context="Calendario" done /> },
       used: { skip: "En la app, quien ya opinó o la cerró no la vuelve a ver." },
     },
     casos: {
@@ -436,20 +420,20 @@ export const FEEDBACK_SCENES = defineScenes({
     tipos: {
       plain: { full: true, note: "Una hoja a pantalla completa: tipo y comentario. Sin secciones no se pregunta.", render: () => <FeedbackDialog onSubmit={sendNothing} /> },
       sections: { full: true, render: () => <FeedbackDialog sections={SECTIONS} defaultSection="agenda" onSubmit={sendNothing} /> },
-      context: { full: true, label: "Con la pantalla", note: "`context` y la captura viajan con el comentario, salvo que las quites.", render: () => <FeedbackDialog context="Agenda" capture={PHOTO} onSubmit={sendNothing} /> },
+      context: { full: true, label: "Con la pantalla", note: "`context` y la captura viajan con el comentario, salvo que las quites.", render: () => <FeedbackDialog context="Calendario" capture={PHOTO} onSubmit={sendNothing} /> },
       labels: { skip: "En la app los textos son fijos: no hay `labels`." },
     },
     casos: {
       menu: { label: "Desde Más", note: "Una fila de «Más» abre la hoja; no hay botón flotante.", render: () => <FeedbackRow /> },
       campaign: { note: "«Contar» abre la hoja con las secciones de lo que se lanzó.", render: () => <CampaignCase /> },
-      failure: { full: true, note: "Escribe algo y toca «Enviar»: sale el motivo y lo escrito se queda.", render: () => <FeedbackDialog context="Agenda" onSubmit={failToSend} /> },
+      failure: { full: true, note: "Escribe algo y toca «Enviar»: sale el motivo y lo escrito se queda.", render: () => <FeedbackDialog context="Calendario" onSubmit={failToSend} /> },
     },
   },
   "file-upload": {
     tipos: {
-      single: { render: () => <FileUpload accept="document" files={[]} onFilesChange={noop} label="Elegir la factura" /> },
-      multiple: { render: () => <FileUpload accept="document" files={[CONTRACT, SHEET]} onFilesChange={noop} label="Agregar soportes" hint="Hasta 3 archivos." multiple maxFiles={3} /> },
-      rules: { render: () => <FileUpload accept={[".pdf"]} maxSizeMB={5} files={[]} onFilesChange={noop} label="Elegir el contrato" hint="Solo PDF, hasta 5 MB." /> },
+      single: { render: () => <FileUpload accept="document" files={[]} onFilesChange={noop} label="Elegir el contrato" /> },
+      multiple: { render: () => <FileUpload accept="document" files={[PHOTO, GALLERY_ZIP]} onFilesChange={noop} label="Añadir fotos del local" multiple maxFiles={3} /> },
+      rules: { render: () => <FileUpload accept={[".pdf"]} maxSizeMB={5} files={[]} onFilesChange={noop} label="Elegir la lista de precios" hint="Solo PDF, hasta 5 MB." /> },
     },
     casos: {
       single: { note: "Abre Archivos ya filtrado por tipo. Si algo no sirve, lo dice al volver.", render: () => <OneFile /> },
@@ -458,19 +442,19 @@ export const FEEDBACK_SCENES = defineScenes({
     },
     estados: {
       empty: { render: () => <FileUpload files={[]} onFilesChange={noop} label="Elegir la foto del corte" hint="Hasta 10 MB." /> },
-      chosen: { render: () => <FileUpload accept="document" files={[CONTRACT]} onFilesChange={noop} /> },
+      chosen: { render: () => <FileUpload accept="document" files={[PRICES]} onFilesChange={noop} /> },
       error: { note: "El error va en el archivo que falló, no en el botón.", render: () => <FileUpload accept="document" files={[CUT_OFF]} onFilesChange={noop} onRetry={noop} /> },
-      disabled: { render: () => <FileUpload accept="document" files={[CONTRACT]} onFilesChange={noop} disabled /> },
+      disabled: { render: () => <FileUpload accept="document" files={[PRICES]} onFilesChange={noop} disabled /> },
     },
   },
   "file-preview": {
     tipos: {
-      card: { hug: true, note: "Para la rejilla de fotos: la imagen llena el cuadro.", render: () => <View className="h-28 w-28"><FilePreview file={PHOTO} variant="card" /></View> },
-      row: { note: "En una lista: nombre, peso y tipo. Tocarla abre el archivo.", render: () => <FilePreview file={CONTRACT} variant="row" onRemove={noop} /> },
-      compact: { hug: true, render: () => <FilePreview file={CONTRACT} variant="compact" /> },
+      card: { hug: true, note: "Un cuadro: una foto lo llena; un documento enseña su icono.", render: () => <View className="h-28 w-28"><FilePreview file={PRICES} variant="card" /></View> },
+      row: { note: "En una lista: nombre, peso y tipo. Tocarla abre el archivo.", render: () => <FilePreview file={SHEET} variant="row" onRemove={noop} /> },
+      compact: { hug: true, render: () => <FilePreview file={PHOTO} variant="compact" /> },
     },
     casos: {
-      kinds: { note: "El icono sale del tipo o de la extensión: foto, PDF, hoja de cálculo, comprimido, audio y video.", render: () => <View className="gap-2">{KINDS.map((file) => <FilePreview key={file.id} file={file} />)}</View> },
+      kinds: { note: "El icono sale del tipo o de la extensión: PDF, foto, hoja de cálculo, documento, comprimido y video.", render: () => <View className="gap-2">{KINDS.map((file) => <FilePreview key={file.id} file={file} />)}</View> },
       removable: { note: "La equis quita el archivo. Mantenerlo pulsado ofrece lo mismo.", render: () => <RemovableFiles /> },
       error: {
         note: "El motivo ocupa el lugar del peso; si se puede repetir, el botón va debajo.",
@@ -483,16 +467,16 @@ export const FEEDBACK_SCENES = defineScenes({
       },
     },
     estados: {
-      rest: { render: () => <FilePreview file={CONTRACT} /> },
-      removable: { render: () => <FilePreview file={CONTRACT} onRemove={noop} /> },
+      rest: { render: () => <FilePreview file={PRICES} /> },
+      removable: { render: () => <FilePreview file={PRICES} onRemove={noop} /> },
       error: { render: () => <FilePreview file={CUT_OFF} onRemove={noop} onRetry={noop} /> },
-      disabled: { note: "No se abre y no sale la equis.", render: () => <FilePreview file={CONTRACT} onRemove={noop} disabled /> },
+      disabled: { note: "No se abre y no sale la equis.", render: () => <FilePreview file={PRICES} onRemove={noop} disabled /> },
     },
   },
   "attachment-list": {
     tipos: {
-      list: { note: "Filas a lo ancho, con el nombre y el peso.", render: () => <AttachmentList files={FILES} /> },
-      grid: { note: "Solo las fotos van en rejilla; los demás archivos salen debajo, en filas.", render: () => <AttachmentList files={[PHOTO, PHOTO_2, CONTRACT]} variant="grid" /> },
+      list: { note: "Filas a lo ancho, con el nombre y el peso.", render: () => <AttachmentList files={[CONTRACT, PRICES]} /> },
+      grid: { note: "Solo las fotos van en rejilla; los demás archivos salen debajo, en filas.", render: () => <AttachmentList files={FILES} variant="grid" /> },
       compact: { note: "Una fila que se desliza, al pie de un mensaje.", render: () => <AttachmentList files={FILES} variant="compact" /> },
     },
     casos: {
@@ -510,27 +494,27 @@ export const FEEDBACK_SCENES = defineScenes({
   },
   "upload-progress": {
     tipos: {
-      uploading: { render: () => <UploadProgress status="uploading" value={42} label="Subiendo clientes…" /> },
-      validating: { note: "Lo que pasa después de subir: sin barra, porque no se sabe cuánto falta.", render: () => <UploadProgress status="validating" value={100} label="Lista de clientes.csv" /> },
-      success: { render: () => <UploadProgress status="success" value={100} label="Clientes importados" description="480 clientes" /> },
+      uploading: { render: () => <UploadProgress status="uploading" value={42} label="Subiendo clientes…" description="312 filas" /> },
+      validating: { note: "Lo que pasa después de subir: sin barra, porque no se sabe cuánto falta.", render: () => <UploadProgress status="validating" value={100} label="Revisando filas…" description="312 filas" /> },
+      success: { render: () => <UploadProgress status="success" value={100} label="Clientes importados" description="310 nuevos · 2 repetidos" /> },
       error: { render: () => <UploadProgress status="error" value={60} label="No se pudo importar" error="La fila 18 no tiene celular." /> },
     },
     casos: {
       simulated: { label: "Paso a paso", note: "La pieza solo pinta: el valor lo pone quien sube el archivo. Toca «Avanzar» hasta el final.", render: () => <StepUpload /> },
-      minimal: { label: "Sin porcentaje", note: "`showValue={false}` deja el nombre y la barra. El nombre siempre va.", render: () => <UploadProgress status="uploading" value={30} label="fachada.jpg" showValue={false} /> },
+      minimal: { label: "Sin porcentaje", note: "`showValue={false}` deja el nombre y la barra. El nombre siempre va.", render: () => <UploadProgress status="uploading" value={30} label="fachada-sede-centro.png" showValue={false} /> },
     },
     estados: {
       idle: { skip: "En la app, mientras no empieza la subida no se pinta nada." },
-      uploading: { render: () => <UploadProgress status="uploading" value={42} label="Subiendo clientes…" description="Lista de clientes.csv" /> },
+      uploading: { render: () => <UploadProgress status="uploading" value={42} label="Subiendo clientes…" description="312 filas" /> },
       validating: { render: () => <UploadProgress status="validating" value={100} label="Revisando filas…" /> },
-      success: { render: () => <UploadProgress status="success" value={100} label="Clientes importados" /> },
+      success: { render: () => <UploadProgress status="success" value={100} label="Clientes importados" description="310 nuevos · 2 repetidos" /> },
       error: { render: () => <UploadProgress status="error" value={60} label="No se pudo importar" error="Se cortó la conexión." onRetry={noop} /> },
     },
   },
   "image-cropper": {
     tipos: {
-      square: { note: "`crop=\"square\"`: eliges la foto y el recorte del teléfono se abre solo.", render: () => <FileUpload files={[]} onFilesChange={noop} label="Elegir la foto del servicio" hint="La encuadras al elegirla." crop="square" /> },
-      round: { note: "`crop=\"circle\"`: la foto de perfil. La guía redonda solo sale en Android.", render: () => <FileUpload files={[]} onFilesChange={noop} label="Elegir tu foto de perfil" hint="La encuadras al elegirla." crop="circle" allowCamera /> },
+      square: { note: "`crop=\"square\"`: eliges la foto y el recorte del teléfono se abre solo.", render: () => <CroppedPhoto src={SHOP_PHOTO} name="El Corte" label="Cambiar el isologo" crop="square" /> },
+      round: { note: "`crop=\"circle\"`: la foto de perfil. La guía redonda solo sale en Android.", render: () => <CroppedPhoto src={MATEO_PHOTO} name="Mateo" label="Cambiar tu foto de perfil" crop="circle" /> },
       wide: { skip: "El recorte del teléfono es cuadrado: la portada se encuadra desde la web." },
       simple: { skip: "Los controles del recorte los pone el teléfono: no hay extras que quitar." },
     },
@@ -546,7 +530,7 @@ export const FEEDBACK_SCENES = defineScenes({
   "image-grid": {
     tipos: {
       cards: { skip: "En la app las miniaturas van sin texto: el título y los datos salen en el visor." },
-      compact: { label: "Miniaturas", note: "La única forma en la app: cuadradas, tres por fila y sin texto encima.", render: () => <ImageGrid items={WORKS} /> },
+      compact: { label: "Miniaturas", note: "La única forma en la app: cuadradas, tres por fila y sin texto encima.", render: () => <ImageGrid items={FIRST_WORKS} /> },
       bento: { skip: "En la app todas las fotos miden lo mismo." },
     },
     casos: {
@@ -555,16 +539,16 @@ export const FEEDBACK_SCENES = defineScenes({
     },
     estados: {
       rest: { render: () => <ImageGrid items={WORKS} /> },
-      selected: { note: "`selectedIds` tiñe la foto y marca su casilla.", render: () => <ImageGrid items={WORKS} selecting selectedIds={["barba", "combo"]} onSelectionChange={noop} /> },
+      selected: { note: "`selectedIds` tiñe la foto y marca su casilla.", render: () => <Live start={["barba", "combo"]}>{(value, setValue) => <ImageGrid items={WORKS} selecting selectedIds={value} onSelectionChange={setValue} />}</Live> },
       "no-photo": { skip: "En la app la rejilla es solo de fotos: no hay celdas sin imagen." },
       disabled: { skip: "La rejilla de la app no se deshabilita." },
     },
   },
   gallery: {
     tipos: {
-      header: { note: "Título, descripción y una acción a la derecha.", render: () => <Gallery title="Trabajos de Mateo" description="Toca una para verla grande" items={WORKS} action={<Button size="sm" variant="outline">Subir</Button>} /> },
-      select: { note: "Con `selecting` y un solo id: elige la portada.", render: () => <Gallery title="Portada del perfil" items={WORKS} selecting selectedIds={["fade"]} onSelectionChange={noop} /> },
-      empty: { note: "Sin fotos sale su estado vacío.", render: () => <Gallery title="Trabajos de Camilo" items={[]} emptyDescription="Sus fotos salen aquí cuando suba la primera." /> },
+      header: { note: "Título, descripción y una acción a la derecha.", render: () => <Gallery title="Trabajos de Mateo" description="6 fotos en su perfil" items={FIRST_WORKS} action={<Button size="sm" variant="outline">Subir fotos</Button>} /> },
+      select: { note: "Con `selecting` y un solo id: elige la portada.", render: () => <Live start={["taper"]}>{(value, setValue) => <Gallery title="Portada del perfil" items={FIRST_WORKS} selecting selectedIds={value} onSelectionChange={(ids) => setValue(ids.slice(-1))} action={<Button size="sm">Usar portada</Button>} />}</Live> },
+      empty: { note: "Sin fotos sale su estado vacío.", render: () => <Gallery title="Trabajos de Camilo" items={[]} emptyTitle="Camilo aún no tiene fotos" emptyDescription="Sus fotos salen aquí cuando suba la primera." action={<Button size="sm" variant="outline">Subir fotos</Button>} /> },
     },
     casos: {
       products: { note: "El precio de cada uno sale en el visor.", render: () => <Gallery title="Productos" items={PRODUCTS} action={<Button size="sm" variant="ghost" onPress={say("Abre la cámara")}>Subir</Button>} /> },
@@ -578,9 +562,9 @@ export const FEEDBACK_SCENES = defineScenes({
   },
   "preview-card": {
     tipos: {
-      photo: { note: "Foto a lo ancho, título y datos.", render: () => <PreviewCard title="Corte y barba" meta="45 min · $ 45.000" src={COMBO} onPress={noop} /> },
-      selectable: { note: "`onSelectedChange` pone la casilla, siempre a la vista.", render: () => <PreviewCard title="Corte clásico" meta="30 min · $ 30.000" src={FADE} selected onSelectedChange={noop} /> },
-      file: { label: "Sin foto", note: "Sin `src`, un icono ocupa el sitio de la foto.", render: () => <PreviewCard title="Corte de niño" meta="Todavía sin foto" src={null} onPress={noop} /> },
+      photo: { note: "Foto a lo ancho, título y datos.", render: () => <PreviewCard title="Fade" meta="45 min · $38.000" src={FADE_PHOTO} onPress={noop} /> },
+      selectable: { note: "`onSelectedChange` pone la casilla, siempre a la vista.", render: () => <Live start={true}>{(value, setValue) => <PreviewCard title="Aceite de barba" meta="$36.000" src={OIL_PHOTO} selected={value} onSelectedChange={setValue} />}</Live> },
+      file: { label: "Sin foto", note: "Sin `src`, un icono ocupa el sitio de la foto.", render: () => <PreviewCard title="Lista de precios 2027" meta="PDF · 320 KB" src={null} onPress={noop} /> },
     },
     casos: {
       actions: {
@@ -588,8 +572,8 @@ export const FEEDBACK_SCENES = defineScenes({
         render: () => (
           <PreviewCard
             title="Corte y barba"
-            meta="45 min · $ 45.000"
-            src={COMBO}
+            meta="60 min · $45.000"
+            src={COMBO_PHOTO}
             onPress={() => openMedia(SERVICES, 2)}
             actions={{ items: [{ id: "edit", label: "Editar" }, { id: "delete", label: "Eliminar", destructive: true }], onSelect: say("Listo") }}
           />
@@ -598,14 +582,14 @@ export const FEEDBACK_SCENES = defineScenes({
       video: { skip: "En la app la tarjeta es para fotos: un video va en FilePreview, con su icono." },
     },
     estados: {
-      rest: { render: () => <PreviewCard title="Arreglo de barba" meta="20 min · $ 20.000" src={BEARD} onPress={noop} /> },
-      selected: { note: "Borde primario y la casilla marcada.", render: () => <PreviewCard title="Arreglo de barba" meta="20 min · $ 20.000" src={BEARD} selected onSelectedChange={noop} /> },
+      rest: { render: () => <PreviewCard title="Barba" meta="30 min · $25.000" src={BEARD_PHOTO} onPress={noop} /> },
+      selected: { note: "Borde primario y la casilla marcada.", render: () => <Live start={true}>{(value, setValue) => <PreviewCard title="Barba" meta="30 min · $25.000" src={BEARD_PHOTO} selected={value} onSelectedChange={setValue} />}</Live> },
       disabled: { note: "No responde al toque y el «⋯» no sale.", render: () => <PreviewCard title="Pomada mate" meta="Agotada" src={PRODUCTS[0].src} onPress={noop} disabled /> },
     },
   },
   "media-preview": {
     tipos: {
-      image: { full: true, note: "Un visor a pantalla completa: la foto entera, con su título al pie.", render: () => <MediaViewer items={WORKS} onClose={noop} /> },
+      image: { full: true, note: "Un visor a pantalla completa: la foto entera, con su título al pie.", render: () => <MediaViewer items={WORKS.slice(0, 1)} onClose={noop} /> },
       file: { skip: "El visor de la app es solo de fotos: un documento lo abre el teléfono." },
       empty: { skip: "En la app el visor se abre desde una foto: nunca está sin nada elegido." },
     },
@@ -622,8 +606,8 @@ export const FEEDBACK_SCENES = defineScenes({
   "empty-gallery-state": {
     tipos: {
       default: { note: "Sin props: icono, título y texto generales.", render: () => <EmptyGalleryState /> },
-      first: { note: "Nunca hubo fotos: la tomas o la eliges de tus fotos.", render: () => <EmptyGalleryState title="Mateo aún no tiene fotos" description="Sube su primer trabajo para mostrarlo en la reserva." onTakePhoto={noop} onPickPhoto={noop} /> },
-      filters: { render: () => <EmptyGalleryState title="Ninguna foto coincide" description="Prueba con otro barbero u otro servicio." action={<Button variant="outline">Quitar filtros</Button>} /> },
+      first: { note: "Nunca hubo fotos: la tomas o la eliges de tus fotos.", render: () => <EmptyGalleryState title="Mateo aún no tiene fotos" description="Sube sus mejores trabajos: los clientes los ven al reservar." onTakePhoto={noop} onPickPhoto={noop} /> },
+      filters: { render: () => <EmptyGalleryState title="Ninguna foto coincide" description="Prueba con otro barbero o quita el filtro de fecha." action={<Button variant="outline">Quitar filtros</Button>} /> },
     },
     casos: {
       services: { note: "En el catálogo, con la acción de elegir una foto.", render: () => <EmptyGalleryState title="Sin fotos de servicios" description="Un servicio con foto se entiende mejor." onPickPhoto={say("Abre tus fotos")} /> },

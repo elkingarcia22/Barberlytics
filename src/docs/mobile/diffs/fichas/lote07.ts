@@ -70,7 +70,7 @@ export const SPECS_LOTE07: PieceSpecs = {
         app: "Los mismos, más teclado abierto y guardado bien con vibración. No hay «Descartar» apagado: no está en el pie.",
       },
       disposicion: {
-        web: "Cajón lateral con pestañas arriba y el pie con el estado y dos botones. Bajo 1024 px, hoja de abajo a altura completa.",
+        web: "Cajón lateral con pestañas arriba y el pie con el estado y dos botones. Bajo 1024 px, hoja completa con «Cancelar» arriba y un solo «Guardar».",
         app: "Modal con su propia pila, en iOS y en Android. Pestañas como segmentado, hasta cinco, y reglas en lista agrupada.",
       },
       lector: {
@@ -221,7 +221,7 @@ export const SPECS_LOTE07: PieceSpecs = {
       },
       tocar: {
         web: "Con `onItemClick`, un botón cubre la fila; cambia el fondo al pasar y abre con clic o Intro.",
-        app: "Con `onItemClick`, la fila lleva una flecha; tocarla oscurece el fondo y abre su detalle en hoja.",
+        app: "Con `onItemClick`, la fila lleva una flecha; tocarla oscurece el fondo y abre su detalle. No vibra: la pantalla ya responde.",
       },
       estados: {
         web: "Con filas, vacío con `emptyLabel`, cortada con `limit`, tono por fila y encima.",
@@ -260,7 +260,7 @@ export const SPECS_LOTE07: PieceSpecs = {
       },
       tocar: {
         web: "El globo sale al pasar el cursor. Abrir el cajón al tocar lo cablea cada pantalla.",
-        app: "Arrastrar sobre el lienzo lee valores. «Ver detalle» abre la hoja; el lienzo nunca abre.",
+        app: "Arrastrar sobre el lienzo lee valores. «Ver detalle» abre su pantalla; el lienzo nunca abre.",
       },
       estados: {
         web: "Datos, cargando con silueta, vacío y error con el mensaje dentro de la tarjeta.",

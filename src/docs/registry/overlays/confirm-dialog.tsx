@@ -94,7 +94,7 @@ function UnsavedDemo() {
         variant="warning"
         title="Tienes cambios sin guardar"
         description="Si sales ahora, perderás lo editado en los últimos minutos."
-        cancelLabel="Seguir editando"
+        cancelLabel="Seguir aquí"
         secondaryLabel="Salir sin guardar"
         secondaryVariant="destructive"
         onSecondary={() => { setStatus("Cambios descartados"); setOpen(false); }}
@@ -193,7 +193,7 @@ const [loading, setLoading] = React.useState(false);
   trigger={<Button variant="outline">Salir del editor</Button>}
   variant="warning"
   title="Tienes cambios sin guardar"
-  cancelLabel="Seguir editando"
+  cancelLabel="Seguir aquí"
   secondaryLabel="Salir sin guardar"
   secondaryVariant="destructive"
   onSecondary={() => { discard(); setOpen(false); }}
@@ -225,7 +225,7 @@ const [loading, setLoading] = React.useState(false);
       { need: "Solo informa", use: "alert" },
       { need: "Hay que llenar algo", use: "modal-shell" },
     ],
-    pitfalls: ["En modo controlado no se cierra solo: pon `open` en false cuando la operación termine."],
+    pitfalls: ["En el teléfono, los dos botones van iguales y en una línea. Se apilan si un texto no cabe: deja el verbo y quita el resto.", "En modo controlado no se cierra solo: pon `open` en false cuando la operación termine."],
   },
   guidelines: {
     do: ["Nombra la acción en el botón («Borrar», «Archivar»), nunca «Aceptar».", "Usa `confirmationText` solo para borrados irreversibles con nombre propio."],

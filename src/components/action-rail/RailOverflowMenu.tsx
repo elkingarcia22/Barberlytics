@@ -87,6 +87,7 @@ export function RailOverflowMenu({
         sideOffset={16}
         collisionPadding={16}
         className="w-[248px] rounded-2xl border-primary/15 bg-surface-nav p-2 text-nav-foreground/60 shadow-rail"
+        sheetClassName="bg-surface-nav text-nav-foreground"
       >
         {items.map((item, index) => {
           const disabled = item.blockedReason != null;
@@ -153,6 +154,7 @@ export function RailOverflowMenu({
                   sideOffset={8}
                   collisionPadding={16}
                   className="w-[220px] rounded-2xl border-primary/15 bg-surface-nav p-2 text-nav-foreground/60 shadow-rail"
+        sheetClassName="bg-surface-nav text-nav-foreground"
                 >
                   {item.subItems.map((subItem) => (
                     <button

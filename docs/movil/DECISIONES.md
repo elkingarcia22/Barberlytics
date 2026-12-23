@@ -407,7 +407,7 @@ Ninguna frena el trabajo de hoy: cada una tiene una opción por defecto en su in
   filtros por barbero o forma de pago siguen en la web. Aquí se filtra por estado.
 - **La llevan dueño, administración y recepción.** Los barberos no tienen la pestaña, y el enlace tampoco se la abre.
 - **Recepción cuenta a ciegas**: no ve el efectivo esperado, y al cerrar un turno la app tampoco le dice la diferencia
-  (la web sí). Sumando las cuentas una por una todavía se puede deducir, en la app y en la web.
+  (la web sí). Sumando las cuentas una por una todavía se puede deducir, en la app y en la web: está bien así (decidido el 23 dic 2026).
 - **El dinero cuenta el día en que se mueve.** La cita de ayer que se cobra hoy entra en la caja de hoy.
 - **Arriba, lo que entró y la acción de cerrar.** Lo que quedó sin cobrar en días anteriores sale encima, con «Cobrar».
 - **Contar por billetes viene puesto**: encuentra el que se sumó mal. También se puede escribir solo el total.

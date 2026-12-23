@@ -48,6 +48,7 @@ import { MetricCard, DeltaPill } from "@/components/charts"
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `loading` | `boolean` | `false` | Mientras llega la cifra: conserva el título y el icono y pone skeleton en el número y el pie. |
+| `half` | `boolean` | `false` | Va en media pantalla: bajo 1024 px pierde el icono y la gráfica del lado, y la variación baja. La pone `MetricRow`. |
 | `className` | `string` |  | Clases para la Card. |
 | `data-testid` | `string` |  | Identificador para pruebas, sobre la tarjeta. |
 

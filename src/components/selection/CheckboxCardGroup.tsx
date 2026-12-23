@@ -85,7 +85,7 @@ export function CheckboxCardGroup({
                 checked={isSelected}
                 onCheckedChange={() => handleToggle(option.value)}
                 disabled={isDisabled}
-                className="absolute top-4 left-4 z-20 pointer-events-none opacity-0"
+                className="absolute top-4 left-4 z-20 pointer-events-none opacity-0 disabled:opacity-0"
               />
               
               <button
@@ -116,7 +116,7 @@ export function CheckboxCardGroup({
                     {option.badge && (
                       <Badge 
                         variant={isSelected ? "default" : "outline"} 
-                        className="font-bold   text-[10px]"
+                        className="mr-3 font-bold text-[10px]"
                       >
                         {option.badge}
                       </Badge>
@@ -143,7 +143,7 @@ export function CheckboxCardGroup({
                   {/* Multiple Selection Indicator (Visual Checkbox) */}
                   <div className={cn(
                     "absolute top-2 right-2 flex items-center justify-center h-5 w-5 rounded border-2 transition-all duration-200",
-                    isSelected ? "bg-primary border-primary text-primary-foreground scale-100" : "bg-muted border-border/60 text-transparent scale-90 opacity-0 group-hover:opacity-100"
+                    isSelected ? "bg-primary border-primary text-primary-foreground scale-100" : "bg-background border-muted-foreground/70 text-transparent scale-90 opacity-0 group-hover:opacity-100 pointer-coarse:opacity-100 max-lg:opacity-100"
                   )}>
                     <svg
                       className="h-3 w-3 stroke-current"

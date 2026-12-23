@@ -7,10 +7,11 @@ import { FileSpreadsheet } from "@/icons/glyphs/FileSpreadsheet";
 import { FileIcon } from "@/icons/glyphs/FileIcon";
 import { X } from "@/icons/glyphs/X";
 import { AlertCircle } from "@/icons/glyphs/AlertCircle";
+import { FileName } from './FileName'
 import { cn } from '@/lib/utils'
 import { useT } from '@/i18n'
 import type { UploadFileItem } from './uploadTypes'
-import { formatFileSize, getFileKind } from './uploadUtils'
+import { formatFileSize, getFileKind, getFileExtension } from './uploadUtils'
 
 export type FilePreviewVariant = 'card' | 'row' | 'compact'
 
@@ -59,6 +60,8 @@ export function FilePreview({
   const name = file.name
   const size = file.size
   const kind = getFileKind(file)
+  // La extensión y no la familia («spreadsheet»), que es un nombre interno y en inglés.
+  const type = getFileExtension(name).toUpperCase()
   const Icon = KIND_ICONS[kind] || FileIcon
 
   const hasError = !!error
@@ -72,7 +75,7 @@ export function FilePreview({
         className
       )}>
         <Icon className={cn('h-3.5 w-3.5 shrink-0', hasError ? 'text-destructive' : 'text-muted-foreground')} />
-        <span className="truncate max-w-[120px]">{name}</span>
+        <FileName name={name} className="max-w-[140px]" />
         {removable && !disabled && (
           <button
             type="button"
@@ -103,9 +106,9 @@ export function FilePreview({
         </div>
         
         <div className="flex-1 min-w-0 flex flex-col">
-          <span className="text-sm font-medium truncate">{name}</span>
+          <FileName name={name} className="text-sm font-medium" />
           <span className="text-[10px] text-muted-foreground  tracking-tight">
-            {formatFileSize(size)} • {kind}
+            {formatFileSize(size)}{type && ` · ${type}`}
           </span>
           {hasError && (
             <span className="text-[10px] text-destructive font-medium mt-0.5 flex items-center gap-1">
@@ -158,14 +161,16 @@ export function FilePreview({
       </div>
 
       <div className="flex flex-col min-w-0">
-        <span className="text-sm font-bold truncate" title={name}>{name}</span>
+        <FileName name={name} className="text-sm font-bold" />
         <div className="flex items-center gap-2 mt-0.5">
           <span className="text-[10px] font-semibold text-muted-foreground  ">
             {formatFileSize(size)}
           </span>
-          <span className="text-[10px] font-bold text-primary/70  px-1.5 py-0.5 rounded-md bg-primary/5 border border-primary/10">
-            {kind}
-          </span>
+          {type && (
+            <span className="text-[10px] font-bold text-primary/70  px-1.5 py-0.5 rounded-md bg-primary/5 border border-primary/10">
+              {type}
+            </span>
+          )}
         </div>
         
         {hasError && (

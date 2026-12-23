@@ -156,7 +156,7 @@ export function ChatQuestionCard({ question, active, onAnswer }: ChatQuestionCar
                   </Text>
                 )}
               </span>
-              {counting ? null : chosen ? <ThemaIcon name="check" size="sm" tone="primary" label={t("chat.questionAnswered")} /> : index < MAX_KEYED ? <Kbd>{index + 1}</Kbd> : null}
+              {counting ? null : chosen ? <ThemaIcon name="check" size="sm" tone="primary" label={t("chat.questionAnswered")} /> : index < MAX_KEYED ? <Kbd className="pointer-coarse:hidden">{index + 1}</Kbd> : null}
             </button>
             {counting && (
               // Fuera del botón de la fila (no se anida un botón en otro), sobre su borde derecho.
@@ -187,7 +187,7 @@ export function ChatQuestionCard({ question, active, onAnswer }: ChatQuestionCar
             <Text as="span" size="sm" weight="medium">
               {question.otherLabel ?? t("chat.questionOther")}
             </Text>
-            {chosenIsOther ? <ThemaIcon name="check" size="sm" tone="primary" label={t("chat.questionAnswered")} /> : otherIndex <= MAX_KEYED ? <Kbd>{otherIndex}</Kbd> : null}
+            {chosenIsOther ? <ThemaIcon name="check" size="sm" tone="primary" label={t("chat.questionAnswered")} /> : otherIndex <= MAX_KEYED ? <Kbd className="pointer-coarse:hidden">{otherIndex}</Kbd> : null}
           </div>
           {chosenIsOther ? (
             <Text as="span" size="sm" tone="secondary">

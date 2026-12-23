@@ -103,7 +103,9 @@ Lo que la app no tiene y se abre en la web: Servicios, Productos, Gastos, Nómin
 
 - Ventanas abiertas una por una a 375 y 320 px después de traer `movil-hojas`: Caja (4), catálogo (5), gastos y proveedor, nómina (4), equipo (8),
   configuración (5), borrar la cuenta y personalización.
-- «Reclamar un pago» y las confirmaciones de borrar no se abrieron: son `FormDrawer` y `ConfirmDialog` sin nada propio.
+- «Algo no cuadra» (reclamar un pago) y las confirmaciones de borrar servicio, producto, gasto e impuesto, y de desactivar a una persona, abiertas a 375 y 320 px.
+- **Pendiente de `movil-hojas`:** en el menú «⋮» de una fila, tocar una opción cancela: el área de «Cancelar» cubre la hoja (`compact-sheets.css`, `::after` sin `position: relative`).
+- En claro a 375 px y en escritorio a 1440 px: siete ventanas abiertas; en escritorio siguen siendo cajón o ventana.
 - En escritorio cambia una cosa: en Configuración › Permisos, quien solo puede mirar ya puede elegir el rol. Antes el bloqueo de los campos
   también apagaba las pestañas.
 - La numeración de «Fila de turnos» fallaba también en escritorio.

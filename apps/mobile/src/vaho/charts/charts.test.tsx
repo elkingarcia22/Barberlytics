@@ -212,3 +212,18 @@ describe("DetailDrawer", () => {
     expect(screen.getByText("Este detalle ya no está abierto")).toBeTruthy();
   });
 });
+
+/** Cuántos iconos hay pintados: son decorativos y no tienen nombre que buscar. */
+const icons = () => (JSON.stringify(screen.toJSON()).match(/"RNSVGSvgView(Android)?"/g) ?? []).length;
+
+test("lo que se abre lleva flecha; lo que solo se lee, no", async () => {
+  const items = [{ id: "corte", label: "Corte clásico", value: 9 }];
+  const readOnly = await renderVaho(<BarList items={items} />);
+  expect(icons()).toBe(0);
+  await readOnly.unmount();
+  const opens = await renderVaho(<BarList items={items} onItemClick={jest.fn()} />);
+  expect(icons()).toBe(1);
+  await opens.unmount();
+  await renderVaho(<MetricCard label="Volvieron este mes" value="38" onOpen={jest.fn()} />);
+  expect(icons()).toBe(1);
+});

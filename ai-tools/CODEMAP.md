@@ -1671,6 +1671,7 @@ Hooks compartidos entre dominios.
 - **useReducedMotion.ts** — `true` cuando el sistema pide menos movimiento. · `useReducedMotion`
 - **useReveal.ts** — Marca el elemento con `data-revealed="true"` la primera vez que entra en pantalla, para que la clase `reveal`… · `useReveal`
 - **useScrollbarGutter.ts** — Width the scrollbar takes from a scrolling element, in px — 0 when it isn't scrolling or the platform uses ov… · `useScrollbarGutter`
+- **useTapTooltip.ts** — Un globo que también se abre con el dedo. · `TapTooltip`, `useTapTooltip`
 - **useTilt.ts** — Inclina el elemento hacia el puntero (rotateX/rotateY con perspectiva). · `useTilt`
 
 ## Config · `src/config`

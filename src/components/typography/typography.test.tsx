@@ -54,7 +54,7 @@ describe("Text", () => {
       </Text>
     );
     const el = screen.getByText("Error");
-    expect(el).toHaveClass("text-xs", "text-destructive");
+    expect(el).toHaveClass("text-xs", "text-destructive-text");
     expect(el).not.toHaveClass("text-text-muted");
   });
 

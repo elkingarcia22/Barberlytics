@@ -57,17 +57,18 @@ export function SkeletonText({ lines = 3, heading = false, className }: Skeleton
 /* ── Tarjeta de cifra ───────────────────────────────────── */
 
 /** El cuerpo de una MetricCard mientras carga: número, píldora y pie. Sin marco: lo pone quien lo usa. */
-export function SkeletonMetricBody() {
+/** `half`: la tarjeta va en media fila y, bajo 1024 px, no lleva gráfica al lado. */
+export function SkeletonMetricBody({ half = false }: { half?: boolean }) {
   return (
     <div className="flex items-end justify-between gap-inline">
-      <div className="flex flex-col gap-2">
-        <div className="flex items-center gap-2">
+      <div className="flex min-w-0 flex-col gap-2">
+        <div className={cn("flex items-center gap-2", half && "max-lg:flex-col max-lg:items-start")}>
           <Skeleton className="h-[26px] w-24" />
           <Skeleton className="h-4 w-12 rounded-full" />
         </div>
-        <Skeleton className="h-3 w-32" />
+        <Skeleton className="h-3 w-32 max-w-full" />
       </div>
-      <Skeleton className="h-9 w-16 rounded-lg" />
+      <Skeleton className={cn("h-9 w-16 rounded-lg", half && "max-lg:hidden")} />
     </div>
   );
 }
@@ -103,11 +104,11 @@ export function SkeletonMetricRow({ count = 3, className }: SkeletonMetricRowPro
 
 /* ── Gráfica ────────────────────────────────────────────── */
 
-export type SkeletonChartShape = "bar" | "line" | "donut";
+export type SkeletonChartShape = "bar" | "line" | "donut" | "grid";
 
 const BAR_HEIGHTS = [46, 72, 58, 88, 64, 80, 52, 94, 70, 60, 84, 66];
 
-/** El área de una gráfica mientras carga, sin marco: barras, una línea o una dona. */
+/** El área de una gráfica mientras carga, sin marco: barras, una línea, una dona o una rejilla. */
 export function SkeletonChartArea({ shape = "bar", height = 240 }: { shape?: SkeletonChartShape; height?: number | string }) {
   if (shape === "donut") {
     return (
@@ -121,6 +122,15 @@ export function SkeletonChartArea({ shape = "bar", height = 240 }: { shape?: Ske
             </div>
           ))}
         </div>
+      </div>
+    );
+  }
+  if (shape === "grid") {
+    return (
+      <div className="grid grid-cols-6 grid-rows-5 gap-1.5" style={{ height }}>
+        {range(30).map((index) => (
+          <Skeleton key={index} className="size-full rounded-md" />
+        ))}
       </div>
     );
   }

@@ -158,7 +158,7 @@ export const headerVisual: DocVisual = {
     { id: "shell", title: "No con AppHeader", detail: "Pertenecen a shells distintos: el AdminShell usa AppHeader.", code: "<AdminShell>…</AdminShell>" },
     { id: "mock", title: "Buscador de muestra", detail: "Lo de la derecha es decorativo: no lo uses como búsqueda real.", code: "<GlobalSearch />" },
   ],
-  history: [MOLD_HISTORY, { date: "20 sep 2026", title: "Nace Header", body: "La cabecera del shell clásico, con migas, título y descripción." }],
+  history: [MOLD_HISTORY, { date: "23 dic 2026", title: "Cabe en el teléfono", body: "El margen es el de la pantalla y el campo de búsqueda solo sale en escritorio." }, { date: "20 sep 2026", title: "Nace Header", body: "La cabecera del shell clásico, con migas, título y descripción." }],
 };
 
 const SECTIONS = [

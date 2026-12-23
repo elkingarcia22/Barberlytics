@@ -13,10 +13,10 @@ const chipVariants = cva(
         default: "border-border bg-background text-foreground hover:bg-accent",
         muted: "border-transparent bg-muted text-muted-foreground hover:bg-muted/60",
         primary: "border-transparent bg-primary/10 text-primary hover:bg-primary/20",
-        positive: "border-transparent bg-status-positive/10 text-status-positive hover:bg-status-positive/20",
-        negative: "border-transparent bg-status-negative/10 text-status-negative hover:bg-status-negative/20",
-        warning: "border-transparent bg-status-warning/10 text-status-warning hover:bg-status-warning/20",
-        info: "border-transparent bg-status-info/10 text-status-info hover:bg-status-info/20",
+        positive: "border-transparent bg-status-positive/10 text-success-text hover:bg-status-positive/20",
+        negative: "border-transparent bg-status-negative/10 text-destructive-text hover:bg-status-negative/20",
+        warning: "border-transparent bg-status-warning/10 text-warning-text hover:bg-status-warning/20",
+        info: "border-transparent bg-status-info/10 text-info-text hover:bg-status-info/20",
         ai: "border-ai-gradient bg-ai-bg hover:bg-ai-bg",
       },
       size: {
@@ -123,7 +123,7 @@ export function Chip({
         disabled={disabled}
         onClick={onClick}
         aria-pressed={selected}
-        className={cn(chipVariants({ tone, size, selected, className }), "cursor-pointer")}
+        className={cn(chipVariants({ tone, size, selected, className }), "tap-target cursor-pointer")}
       >
         {Content}
       </button>

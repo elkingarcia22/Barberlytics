@@ -289,6 +289,7 @@ export const checkboxCardGroupVisual: DocVisual = {
   ],
   history: [
     HISTORY_MOLD,
+    { date: "23 dic 2026", title: "Se ve que se elige", body: "La casilla sin marcar se ve siempre con el dedo o bajo 1024 px. Antes solo salía al pasar el puntero." },
     { date: "20 sep 2026", title: "Nace CheckboxCardGroup", body: "La grilla de tarjetas para selección múltiple." },
   ],
 };
@@ -374,6 +375,7 @@ export const selectableCardVisual: DocVisual = {
   ],
   history: [
     HISTORY_MOLD,
+    { date: "23 dic 2026", title: "Se ve que se elige", body: "La marca vacía se ve siempre con el dedo o bajo 1024 px. Antes solo salía al pasar el puntero." },
     { date: "20 sep 2026", title: "Nace SelectableCard", body: "La tarjeta de elegir como pieza suelta." },
   ],
 };

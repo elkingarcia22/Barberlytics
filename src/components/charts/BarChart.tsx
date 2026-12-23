@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useCompactViewport } from "@/lib/viewport"
 import { ChartCard } from "./ChartCard"
 import type { EChartsOption, EChartsInstance } from "./types"
 
@@ -46,6 +47,11 @@ export interface BarChartProps {
   onChartReady?: (instance: EChartsInstance) => void
 }
 
+/** Desde cuántas letras un nombre ya no cabe bajo su columna en un teléfono. */
+const LONG_LABEL = 9
+/** Lo que se reserva para los nombres de una barra tumbada en pantalla chica; más largo, salta de línea. */
+const COMPACT_LABEL_WIDTH = 110
+
 /**
  * BarChart
  *
@@ -86,6 +92,10 @@ export function BarChart({
   className,
   onChartReady,
 }: BarChartProps) {
+  const isCompact = useCompactViewport()
+  // En el teléfono, unas columnas con nombres largos se quedan sin la mitad de los nombres: se tumban y se leen todos.
+  const isLying = horizontal || (isCompact && (data?.some((d) => d.label.length > LONG_LABEL) ?? false))
+
   // Build ECharts option
   const option: EChartsOption = React.useMemo(() => {
     if (!data || data.length === 0) {
@@ -95,11 +105,17 @@ export function BarChart({
     const labels = data.map((d) => d.label)
     const values = data.map((d) => d.value)
 
-    if (horizontal) {
+    if (isLying) {
       // Horizontal bar: swap axes
       return {
-        xAxis: { type: "value" },
-        yAxis: { type: "category", data: labels },
+        xAxis: { type: "value", ...(isCompact && { splitNumber: 3, axisLabel: { hideOverlap: true } }) },
+        yAxis: {
+          type: "category",
+          data: labels,
+          // Tumbadas por nosotros, en el orden en que venían: de arriba abajo.
+          inverse: !horizontal,
+          ...(isCompact && { axisLabel: { interval: 0, width: COMPACT_LABEL_WIDTH, overflow: "break" as const } }),
+        },
         series: [
           {
             data: values,
@@ -124,7 +140,7 @@ export function BarChart({
         ],
       }
     }
-  }, [data, seriesName, horizontal, stacked])
+  }, [data, seriesName, horizontal, isLying, isCompact, stacked])
 
   return (
     <ChartCard

@@ -76,10 +76,10 @@ export function PageHeader({
           <h1 className="text-2xl font-bold tracking-tight text-foreground">
             {title}
           </h1>
-          {/* Siempre una línea: si no cabe se corta con «…» y el texto completo sale en el tooltip
+          {/* En escritorio, una línea (en el teléfono salta y se lee entera: no hay puntero que la descubra). Si no cabe se corta con «…» y el texto completo sale en el tooltip
               global de texto cortado (`TruncationTooltip`, montado en los providers). */}
           {description && (
-            <p data-slot="page-description" className="truncate text-muted-foreground">
+            <p data-slot="page-description" className="text-muted-foreground lg:truncate">
               {description}
             </p>
           )}

@@ -136,7 +136,7 @@ export const chipVisual: DocVisual = {
     { id: "tone", title: "El tono no es lo único", detail: "Un icono o el texto dicen lo mismo que el color.", code: 'tone="negative" icon="error"' },
     { id: "group", title: "Los segmentos en un grupo", detail: "Envuelve los chips que se eligen en role=\"group\" con nombre.", code: 'role="group" aria-label="Segmentos"' },
   ],
-  history: [MOLD_HISTORY, { date: "20 sep 2026", title: "Nace Chip", body: "Pastilla con tono, contador y quitar, para filtros y sugerencias de IA." }],
+  history: [MOLD_HISTORY, { date: "23 dic 2026", title: "Zona de toque de 44", body: "Con el dedo, el chip entero responde en 44 px. Los tonos tienen más contraste." }, { date: "20 sep 2026", title: "Nace Chip", body: "Pastilla con tono, contador y quitar, para filtros y sugerencias de IA." }],
 };
 
 /* ── AIButton ──────────────────────────────────────────────────────────────────────────── */
@@ -476,7 +476,7 @@ export const aiGeneratedBadgeVisual: DocVisual = {
     { id: "static", title: "No es un botón", detail: "No lleva onClick: si se quiere rehacer, al lado va un AIButton.", code: '<AIButton variant="subtle" />' },
     { id: "rules", title: "Solo para lo que hizo la IA", detail: "Una regla fija (más de 45 días) no es IA: no la marques.", code: "byAi && <AiGeneratedBadge />" },
   ],
-  history: [MOLD_HISTORY, { date: "9 oct 2026", title: "Solo el orbe", body: "Pasa a ser el orbe de Clipper sin pastilla ni texto, con tooltip." }],
+  history: [MOLD_HISTORY, { date: "23 dic 2026", title: "El globo se abre con un toque", body: "Con el dedo, tocar el orbe dice «Generado por Clipper»." }, { date: "9 oct 2026", title: "Solo el orbe", body: "Pasa a ser el orbe de Clipper sin pastilla ni texto, con tooltip." }],
 };
 
 /* ── AiSparkGlyph ──────────────────────────────────────────────────────────────────────── */

@@ -166,7 +166,7 @@ export function HeatmapChart({ xLabels, yLabels, data, seriesName, summary, min,
   const headline = summary ?? (top ? `Lo más alto: ${top.x}, ${top.y}` : "");
   const isEmpty = empty ?? data.length === 0;
   return (
-    <ChartCard {...card} empty={isEmpty}>
+    <ChartCard {...card} loadingShape="grid" empty={isEmpty}>
       {isEmpty ? null : <HeatmapGrid xLabels={xLabels} yLabels={yLabels} data={data} seriesName={seriesName} summary={headline} min={min} max={max} formatValue={formatValue} />}
     </ChartCard>
   );

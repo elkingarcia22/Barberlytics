@@ -14,6 +14,7 @@ import { useLocale } from "@/i18n";
 import { describeError } from "@/lib/api";
 import { downloadCsv, toCsv } from "@/lib/csv";
 import { QueryBoundary } from "@/lib/query";
+import { useCompactViewport } from "@/lib/viewport";
 import { ScreenActions } from "@/components/app-shell";
 import { railFilterAction, type RailActionSpec } from "@/components/action-rail";
 import { DataListBlock, MetricRow, type MetricRowItem, ModuleShell } from "@/components/blocks";
@@ -114,6 +115,8 @@ export function ExpensesPage() {
       breadcrumbs={[t("expenses.title")]}
       title={t("expenses.title")}
       description={t(ownerMemberId ? "expenses.ownDescription" : "expenses.description")}
+      // El barbero de renta sí necesita saber que aquí no están los de la barbería.
+      phoneDescription={ownerMemberId ? undefined : false}
       tabs={[
         { id: "expenses", label: t("expenses.view.list") },
         ...(canSeePayables ? [{ id: "payables", label: t("expenses.view.payables") }, { id: "suppliers", label: t("expenses.view.suppliers") }] : []),
@@ -212,6 +215,7 @@ function ExpensesHome({ expenses: allExpenses, branchId, ownerMemberId, month, t
     setSelected(new Set());
   };
 
+  const compact = useCompactViewport();
   const [selected, setSelected] = React.useState<ReadonlySet<string>>(new Set());
   const [drawer, setDrawer] = React.useState<Drawer | null>(null);
   const [removing, setRemoving] = React.useState<Expense | null>(null);
@@ -422,9 +426,11 @@ function ExpensesHome({ expenses: allExpenses, branchId, ownerMemberId, month, t
               title={row.name}
               description={row.frequency ? `${t(FREQUENCY_KEYS[row.frequency])}${monthly !== null && row.frequency !== "monthly" ? ` · ${t("expenses.perMonth", { amount: formatMoney(monthly) })}` : ""}` : row.description || undefined}
               meta={<span className="font-medium tabular-nums text-text-primary">{formatMoney(row.amount)}</span>}
-              badge={<ExpenseKindBadge kind={row.kind} />}
+              // En el teléfono el icono de la izquierda ya dice si es fijo o variable, y la insignia cortaba cada cuánto se paga.
+              badge={compact ? undefined : <ExpenseKindBadge kind={row.kind} />}
               actions={state.menu}
               selected={state.selected}
+              onClick={compact && canEdit && !state.checkbox ? () => setDrawer({ kind: "edit", expense: row }) : undefined}
             />
           );
         }}

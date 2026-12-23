@@ -46,6 +46,8 @@ export interface ShiftEditorProps {
   overridden: boolean;
   access: HoursAccess;
   onDone: () => void;
+  /** Hay un cambio sin guardar: quien lo abre pregunta antes de cerrar. */
+  onDirtyChange?: (dirty: boolean) => void;
   /** Abrir una cita que quedaría fuera (en el calendario). */
   onOpenAppointment?: (item: ScheduleImpact) => void;
   /** Un festivo o cierre de la sede ese día. */
@@ -55,7 +57,7 @@ export interface ShiftEditorProps {
 const LONG_DATE = "EEEE d 'de' MMMM";
 const PRESET_KEYS = { late: "hours.editor.preset.late", early: "hours.editor.preset.early", lunch: "hours.editor.preset.lunch", off: "hours.editor.preset.off" } as const;
 
-export function ShiftEditor({ memberId, memberName, date, current, fixed, overridden, access, onDone, onOpenAppointment, closure = null }: ShiftEditorProps) {
+export function ShiftEditor({ memberId, memberName, date, current, fixed, overridden, access, onDone, onDirtyChange, onOpenAppointment, closure = null }: ShiftEditorProps) {
   const t = useAppT();
   const { locale, current: lang, formatNumber } = useLocale();
   const dateLocale = calendarLocale(locale);
@@ -71,6 +73,11 @@ export function ShiftEditor({ memberId, memberName, date, current, fixed, overri
   const clock = (value: string) => formatClock(new Date(2000, 0, 1, Math.floor(minutesOf(value) / 60), minutesOf(value) % 60), lang.intl);
   const rangeText = (range: WorkingRange) => rangesOf(range).map((piece) => `${clock(piece.start)} – ${clock(piece.end)}`).join(" · ");
   const problem = shiftProblem(draft);
+  const dirty = !sameShift(draft, current);
+  React.useEffect(() => {
+    onDirtyChange?.(dirty);
+    return () => onDirtyChange?.(false);
+  }, [dirty, onDirtyChange]);
 
   // Las citas que quedarían fuera: se piden de nuevo cuando el turno deja de cambiar.
   const deferred = React.useDeferredValue({ draft, scope });
@@ -137,7 +144,7 @@ export function ShiftEditor({ memberId, memberName, date, current, fixed, overri
         </label>
         {draft ? (
           <>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
               <ClockField label={t("hours.editor.start")} value={draft.start} onChange={(start) => setDraft({ ...draft, start })} testId="shift-start" />
               <ClockField label={t("hours.editor.end")} value={draft.end} onChange={(end) => setDraft({ ...draft, end })} invalid={problem === "endBeforeStart"} testId="shift-end" />
             </div>
@@ -155,7 +162,7 @@ export function ShiftEditor({ memberId, memberName, date, current, fixed, overri
               <Button type="button" variant="ghost" size="sm" className="-ml-2" disabled={breaks.length >= MAX_BREAKS} onClick={() => setDraft({ ...draft, breaks: [...breaks, newBreak(draft)] })} data-testid="shift-add-break">
                 <Plus /> {t("hours.editor.addBreak")}
               </Button>
-              <Text size="sm" tone="secondary" tabular>
+              <Text size="sm" tone="secondary" tabular className="whitespace-nowrap">
                 {t("hours.editor.worked", { hours: formatNumber(shiftHours(draft), { maximumFractionDigits: 2 }) })}
               </Text>
             </div>

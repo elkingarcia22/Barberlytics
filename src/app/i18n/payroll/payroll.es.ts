@@ -302,6 +302,7 @@ export const payrollEs = {
   "payroll.line.client": "Cliente",
   "payroll.line.service": "Servicio",
   "payroll.line.rule": "Regla aplicada",
+  "payroll.line.ofSale": "de una venta de {amount}",
   "payroll.line.sale": "Venta",
   "payroll.line.commission": "Comisión",
   "payroll.mine.commissionDescription": "Lo que llevas ganado en el periodo: tus comisiones de servicios y productos más tus propinas, cita por cita.",

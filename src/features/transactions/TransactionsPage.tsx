@@ -7,19 +7,16 @@ import { Lock } from "@/icons/glyphs/Lock";
 import { RefreshCw } from "@/icons/glyphs/RefreshCw";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
+import { useCompactViewport } from "@/lib/viewport";
 import { QueryBoundary } from "@/lib/query";
 import { cn } from "@/lib/utils";
-import { DataListBlock, type FilterTile, FilterTiles, MetricRow, type MetricRowItem, ModuleShell } from "@/components/blocks";
+import { DataListBlock, type FilterTile, FilterTiles, MetricRow, type MetricRowItem, ModuleShell, PageActions } from "@/components/blocks";
 import { MetricRing } from "@/components/charts";
 import { ListItem } from "@/components/data-display/ListItem";
 import { PeriodNavigator } from "@/components/date";
 import { LoadingRegion, SkeletonTable } from "@/components/feedback";
-import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { paymentMethodSchema } from "@/features/calendar/types";
 import { UnpaidAccountsStrip } from "./UnpaidAccountsStrip";
 import { useMoney } from "@/features/calendar/calendarFormat";
-import { STATUS_KEYS, appointmentStatusSchema } from "@/features/calendar/types";
 import { useAccess } from "@/features/access";
 import { maskPhone } from "@/features/customers/customersUtils";
 import { useBranchId } from "@/features/team/teamUtils";
@@ -35,6 +32,8 @@ import { STATUS_STYLE } from "./transactionsStyle";
 import { ACCOUNT_STATUS_HINT_KEYS, ACCOUNT_STATUS_KEYS, METHOD_KEYS, accountStatusSchema, type Account, type AccountStatus } from "./types";
 import { downloadCsv, toCsv } from "@/lib/csv";
 import type { AppMessageKey } from "@/app/i18n/types";
+import { TransactionsFilterPanel, TransactionsFilterSelects } from "./TransactionsFilters";
+import { ALL, useTransactionsFilters } from "./useTransactionsFilters";
 
 /** Las columnas del CSV: todo lo que el contador necesita para cuadrar. */
 const CSV_COLUMNS: readonly AppMessageKey[] = [
@@ -54,7 +53,6 @@ const CSV_COLUMNS: readonly AppMessageKey[] = [
   "transactions.detail.balance",
   "transactions.column.method",
 ];
-import { ALL, useTransactionsFilters } from "./useTransactionsFilters";
 
 const PAGE_SIZE = 15;
 /* Filas de skeleton de la lista: las que caben a la vista, no la página entera. */
@@ -87,6 +85,7 @@ function TransactionsSkeleton({ showTotals }: { showTotals: boolean }) {
     </div>
   );
 }
+const TIME: Intl.DateTimeFormatOptions = { hour: "numeric", minute: "2-digit" };
 const DATE_TIME: Intl.DateTimeFormatOptions = { day: "2-digit", month: "short", hour: "numeric", minute: "2-digit" };
 
 /**
@@ -108,6 +107,7 @@ export function TransactionsPage() {
   const { current } = useLocale();
   const branchId = useBranchId();
   const filters = useTransactionsFilters();
+  const compact = useCompactViewport();
   const query = useTransactionsQuery({ branchId, from: filters.from, to: filters.to });
   // Los barberos con cuentas en el periodo, para el filtro.
   const barberOptions = React.useMemo(() => {
@@ -130,22 +130,15 @@ export function TransactionsPage() {
       breadcrumbs={[t("transactions.title")]}
       title={t("transactions.title")}
       description={description}
+      phoneDescription={access.scope === "own" ? description : false}
       actions={
-        <>
-          {canSeeLedger && (
-            <Button variant="outline" size="sm" onClick={() => setLedgerOpen(true)} data-testid="transactions-ledger">
-              <BookOpenText /> {t("transactions.ledger.action")}
-            </Button>
-          )}
-          {canCloseRegister && (
-            <Button variant="outline" size="sm" onClick={() => setRegisterOpen(true)} data-testid="transactions-register">
-              <Lock /> {t("transactions.register.action")}
-            </Button>
-          )}
-          <Button variant="outline" size="sm" onClick={() => void query.refetch()} disabled={query.isFetching} data-testid="transactions-refresh">
-            {query.isFetching ? <Loader2 className="animate-spin" /> : <RefreshCw />} {t("transactions.refresh")}
-          </Button>
-        </>
+        <PageActions
+          actions={[
+            ...(canSeeLedger ? [{ id: "ledger", label: t("transactions.ledger.action"), icon: <BookOpenText />, onSelect: () => setLedgerOpen(true), testId: "transactions-ledger" }] : []),
+            ...(canCloseRegister ? [{ id: "register", label: t("transactions.register.action"), icon: <Lock />, onSelect: () => setRegisterOpen(true), testId: "transactions-register" }] : []),
+            { id: "refresh", label: t("transactions.refresh"), icon: query.isFetching ? <Loader2 className="animate-spin" /> : <RefreshCw />, disabled: query.isFetching, onSelect: () => void query.refetch(), testId: "transactions-refresh" },
+          ]}
+        />
       }
     >
       <UnpaidAccountsStrip branchId={branchId} formatMoney={formatMoney} onOpen={filters.showUnpaid} />
@@ -167,54 +160,14 @@ export function TransactionsPage() {
             aria: t("metrics.period.aria"),
           }}
         />
-        <div className="flex flex-wrap items-center gap-2">
-        <Select value={filters.barber} onValueChange={filters.setBarber}>
-          <SelectTrigger className="w-[180px]" aria-label={t("transactions.barberFilter")} data-testid="transactions-barber">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ALL}>{t("transactions.barberAll")}</SelectItem>
-            {barberOptions.map((option) => (
-              <SelectItem key={option.id} value={option.id}>
-                {option.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Select value={filters.method} onValueChange={filters.setMethod}>
-          <SelectTrigger className="w-[170px]" aria-label={t("transactions.methodFilter")} data-testid="transactions-method">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ALL}>{t("transactions.methodAll")}</SelectItem>
-            {paymentMethodSchema.options.map((method) => (
-              <SelectItem key={method} value={method}>
-                {t(METHOD_KEYS[method])}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Select value={filters.appointment} onValueChange={filters.setAppointment}>
-          <SelectTrigger className="w-[220px]" aria-label={t("transactions.appointmentFilter")} data-testid="transactions-appointment">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ALL}>{t("transactions.appointmentAll")}</SelectItem>
-            {appointmentStatusSchema.options.map((status) => (
-              <SelectItem key={status} value={status}>
-                {t("transactions.appointmentIs", { status: t(STATUS_KEYS[status]) })}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        </div>
+        {!compact && <TransactionsFilterSelects filters={filters} barbers={barberOptions} />}
       </div>
 
       <QueryBoundary
         query={query}
         loading={<TransactionsSkeleton showTotals={showsPeriodTotals(access)} />}
       >
-        {(data) => <TransactionsHome accounts={accountsFor(access, data.items)} showTotals={showsPeriodTotals(access)} filters={filters} fetching={query.isFetching} canRefund={access.can("transactions", "edit")} />}
+        {(data) => <TransactionsHome accounts={accountsFor(access, data.items)} showTotals={showsPeriodTotals(access)} filters={filters} fetching={query.isFetching} canRefund={access.can("transactions", "edit")} barbers={barberOptions} />}
       </QueryBoundary>
       {canSeeLedger && <LedgerDrawer open={ledgerOpen} onOpenChange={setLedgerOpen} branchId={branchId} from={filters.from} to={filters.to} formatMoney={formatMoney} />}
       {canCloseRegister && <RegisterCloseDrawer open={registerOpen} onOpenChange={setRegisterOpen} branchId={branchId} date={filters.from} formatMoney={formatMoney} />}
@@ -230,12 +183,15 @@ interface TransactionsHomeProps {
   fetching: boolean;
   /** Quien puede devolver un pago (Transacciones · editar). */
   canRefund: boolean;
+  /** Los barberos con cuentas en el periodo, para el filtro. */
+  barbers: readonly { id: string; name: string }[];
 }
 
-function TransactionsHome({ accounts, showTotals, filters, fetching, canRefund }: TransactionsHomeProps) {
+function TransactionsHome({ accounts, showTotals, filters, fetching, canRefund, barbers }: TransactionsHomeProps) {
   const t = useAppT();
   const { formatNumber, formatDate } = useLocale();
   const formatMoney = useMoney();
+  const compact = useCompactViewport();
   const { status, appointment, barber, method, accountId, openAccount } = filters;
 
   const formatPercent = (value: number) => `${formatNumber(value, { maximumFractionDigits: 1 })}%`;
@@ -285,11 +241,7 @@ function TransactionsHome({ accounts, showTotals, filters, fetching, canRefund }
         title={t("transactions.statusTitle")}
         label={t("transactions.statusAria")}
         hint={statusHint}
-        actions={
-          <Button variant="outline" size="sm" onClick={download} disabled={filtered.length === 0} data-testid="transactions-download">
-            <Download /> {t("transactions.download")}
-          </Button>
-        }
+        actions={<PageActions actions={[{ id: "download", label: t("transactions.download"), icon: <Download />, disabled: filtered.length === 0, onSelect: download, testId: "transactions-download" }]} />}
         items={statusTiles(t, accounts.length, counts)}
         value={status}
         onChange={filters.setStatus}
@@ -308,6 +260,8 @@ function TransactionsHome({ accounts, showTotals, filters, fetching, canRefund }
         getRowLabel={(row) => row.client?.name ?? t("transactions.counterSale")}
         searchBy={(row) => `${row.client?.name ?? ""} · ${row.client?.phone ?? ""} · ${row.invoice ?? ""} · ${row.barber ?? ""} · ${row.lines.map((line) => line.name).join(" · ")}`}
         searchPlaceholder={t("transactions.searchPlaceholder")}
+        // En pantalla chica los tres filtros van en la hoja de «Filtros» de la lista, con su cifra en el botón.
+        filters={compact ? <TransactionsFilterPanel filters={filters} barbers={barbers} /> : undefined}
         pageSize={PAGE_SIZE}
         emptyState={<p className="py-6 text-center text-sm text-text-muted">{t("transactions.emptyPeriod")}</p>}
         noMatch={
@@ -319,14 +273,12 @@ function TransactionsHome({ accounts, showTotals, filters, fetching, canRefund }
         renderListItem={(row, state) => (
           <ListItem
             title={row.client?.name ?? t("transactions.counterSale")}
-            description={[formatDate(new Date(row.date), DATE_TIME), row.client ? maskPhone(row.client.phone) : null, describeLines(row, t)].filter(Boolean).join(" · ")}
+            // En pantalla chica, lo justo para reconocerla: si se mira un día, el día ya está arriba; con insignia, solo la hora, que no se corte.
+            description={(compact ? [formatDate(new Date(row.date), filters.granularity === "day" ? TIME : DATE_TIME), row.status === "paid" ? describeLines(row, t) : null] : [formatDate(new Date(row.date), DATE_TIME), row.client ? maskPhone(row.client.phone) : null, describeLines(row, t)]).filter(Boolean).join(" · ")}
             meta={<span className="font-medium tabular-nums text-text-primary">{formatMoney(row.total)}</span>}
-            actions={
-              <>
-                <AccountStatusBadge status={row.status} />
-                {state.detailToggle}
-              </>
-            }
+            // Casi todas están pagadas: en el teléfono la insignia sale solo en la que pide algo o cambió.
+            badge={compact && row.status === "paid" ? undefined : <AccountStatusBadge status={row.status} />}
+            actions={state.detailToggle}
             onClick={() => openAccount(row.id)}
           />
         )}

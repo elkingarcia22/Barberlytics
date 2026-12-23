@@ -1,3 +1,6 @@
+import { InfoCard, type InfoCardProps } from "@/components/layout";
+import { SectionHeader } from "@/components/utility";
+import { useCompactViewport } from "@/lib/viewport";
 import * as React from "react";
 import { useAppT } from "@/app/i18n";
 import { StatusBadge } from "@/components/data-display/StatusBadge";
@@ -135,3 +138,17 @@ export function InfoRow({ icon, label, children }: { icon?: React.ReactNode; lab
   );
 }
 
+/**
+ * Un bloque de la pantalla que lleva dentro una lista. En escritorio es una `InfoCard`; en el teléfono suelta su
+ * caja, porque la lista ya es un bloque con borde y dos cajas a 16 px del canto se comen el ancho.
+ */
+export function ListSection({ title, description, actions, children }: InfoCardProps) {
+  const compact = useCompactViewport();
+  if (!compact) return <InfoCard title={title} description={description} actions={actions}>{children}</InfoCard>;
+  return (
+    <section className="flex flex-col gap-3">
+      <SectionHeader className="border-b-0 pb-0" title={title} description={description} actions={actions} />
+      {children}
+    </section>
+  );
+}

@@ -14,6 +14,7 @@ import { formatClock } from "@/components/scheduling";
 import { Text } from "@/components/typography";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { ConfirmDialog } from "@/components/overlays";
+import { FormDrawer, PageActions } from "@/components/blocks";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -24,6 +25,7 @@ import { useAddClosure, useClosureImpact, useClosuresQuery, useRemoveClosure, us
 import type { ClosureInput } from "../types";
 import { FIRST_SHIFT_HOUR, STEP_MINUTES, minutesOf } from "./shiftEditing";
 import { InfoCard } from "@/components/layout";
+import { useCompactViewport } from "@/lib/viewport";
 
 /**
  * La pestaña «Festivos y cierres» (docs/WORK_HOURS_RESEARCH.md, P1): los festivos del país de la sede
@@ -42,6 +44,7 @@ export interface ClosuresViewProps {
 
 export function ClosuresView({ branchId, manages, today }: ClosuresViewProps) {
   const t = useAppT();
+  const compact = useCompactViewport();
   const { locale, current } = useLocale();
   const dateLocale = calendarLocale(locale);
   const [year, setYear] = React.useState(today.getFullYear());
@@ -120,19 +123,21 @@ export function ClosuresView({ branchId, manages, today }: ClosuresViewProps) {
         description={t("hours.closures.ownHint")}
         actions={
           manages &&
-          !adding && (
+          (compact ? (
+            <PageActions isBlocked={adding || removing !== null} actions={[{ id: "add-closure", label: t("hours.closures.add"), icon: <Plus />, primary: true, onSelect: () => setAdding(true) }]} />
+          ) : !adding && (
             <Button size="sm" variant="outline" onClick={() => setAdding(true)} data-testid="closure-add">
               <Plus /> {t("hours.closures.add")}
             </Button>
-          )
+          ))
         }
       >
         <div className="flex flex-col gap-4">
-          {adding && <ClosureForm branchId={branchId} today={today} clock={clock} onDone={() => setAdding(false)} />}
+          {adding && !compact && <ClosureForm branchId={branchId} today={today} clock={clock} onDone={() => setAdding(false)} />}
           {closures.isPending ? (
             <DividedRowsSkeleton rows={2} trailing={manages ? "button" : "none"} />
           ) : (data?.closures ?? []).length === 0 ? (
-            !adding && (
+            (compact || !adding) && (
               <Text size="sm" tone="muted">
                 {t("hours.closures.emptyOwn")}
               </Text>
@@ -160,6 +165,8 @@ export function ClosuresView({ branchId, manages, today }: ClosuresViewProps) {
           )}
         </div>
       </InfoCard>
+      {/* En el teléfono lo que se llena es una hoja: en medio de la lista, el teclado la taparía. */}
+      {compact && <ClosureForm sheetOpen={adding} branchId={branchId} today={today} clock={clock} onDone={() => setAdding(false)} />}
       <ConfirmDialog
         open={removing !== null}
         onOpenChange={(open) => !open && setRemoving(null)}
@@ -176,7 +183,7 @@ export function ClosuresView({ branchId, manages, today }: ClosuresViewProps) {
 }
 
 /** Agregar un cierre: el día, el motivo y si cierra todo el día o abre menos horas; antes de guardar, las citas que quedarían fuera. */
-function ClosureForm({ branchId, today, clock, onDone }: { branchId: string; today: Date; clock: (value: string) => string; onDone: () => void }) {
+function ClosureForm({ sheetOpen, branchId, today, clock, onDone }: { /** En el teléfono es una hoja completa: dice si está abierta. */ sheetOpen?: boolean; branchId: string; today: Date; clock: (value: string) => string; onDone: () => void }) {
   const t = useAppT();
   const { locale } = useLocale();
   const add = useAddClosure();
@@ -190,19 +197,28 @@ function ClosureForm({ branchId, today, clock, onDone }: { branchId: string; tod
   const impact = useClosureImpact(deferred);
   const affected = impact.data?.items ?? [];
 
+  // La hoja sigue montada para despedirse con su movimiento: lo escrito se limpia aquí.
+  const finish = () => {
+    setDate(null);
+    setName("");
+    setFullDay(true);
+    setOpen({ start: "09:00", end: "13:00" });
+    onDone();
+  };
+  const saveLabel = affected.length > 0 ? t("hours.editor.saveAnyway") : t("hours.closures.save");
   const save = () => {
     if (!input) return;
     add.mutate(input, {
       onSuccess: () => {
         toast.success(t("hours.closures.saved"));
-        onDone();
+        finish();
       },
       onError: (error) => toast.error(describeError(error).title, { description: describeError(error).description }),
     });
   };
 
-  return (
-    <div className="flex flex-col gap-4 rounded-xl bg-surface-subtle p-4" data-testid="closure-form">
+  const fields = (
+    <>
       <div className="grid gap-4 sm:grid-cols-2">
         <DatePicker label={t("hours.closures.date")} value={date} onChange={(next) => setDate(next ?? null)} minDate={today} locale={locale} />
         <Field label={t("hours.closures.name")}>
@@ -240,12 +256,24 @@ function ClosureForm({ branchId, today, clock, onDone }: { branchId: string; tod
           </AlertDescription>
         </Alert>
       )}
+    </>
+  );
+
+  if (sheetOpen !== undefined)
+    return (
+      <FormDrawer open={sheetOpen} onClose={finish} title={t("hours.closures.add")} submitLabel={saveLabel} disabled={!input} pending={add.isPending} onSubmit={save} testId="closure-form" submitTestId="closure-save">
+        {fields}
+      </FormDrawer>
+    );
+  return (
+    <div className="flex flex-col gap-4 rounded-xl bg-surface-subtle p-4" data-testid="closure-form">
+      {fields}
       <div className="flex justify-end gap-2">
-        <Button variant="ghost" onClick={onDone}>
+        <Button variant="ghost" onClick={finish}>
           {t("common.cancel")}
         </Button>
         <Button disabled={!input || add.isPending} onClick={save} data-testid="closure-save">
-          {affected.length > 0 ? t("hours.editor.saveAnyway") : t("hours.closures.save")}
+          {saveLabel}
         </Button>
       </div>
     </div>

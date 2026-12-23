@@ -14,6 +14,7 @@ import { PageHeader } from "@/components/utility"
 |---|---|---|---|
 | `title` | `React.ReactNode` |  | Título de la página (h1). Acepta nodos para añadir badges o iconos. Por debajo de 1024px, dentro del marco, un título de texto sube a la cabecera. |
 | `description` | `string` |  | Subtítulo en color muted bajo el título. En escritorio va en una línea y lo que no cabe sale en un tooltip; por debajo de 1024px salta de línea y se lee entera. |
+| `phoneDescription` | `string \| false` |  | La descripción por debajo de 1024px: otra más corta o ninguna (`false`). Sin ella, la misma. |
 | `breadcrumbs` | `React.ReactNode` |  | Fila superior de navegación contextual. |
 | `actions` | `React.ReactNode` |  | Acciones alineadas a la derecha; en móvil pasan debajo del título. |
 | `meta` | `React.ReactNode` |  | Fila inferior de metadatos con gap de 16px y texto en 14px muted. |

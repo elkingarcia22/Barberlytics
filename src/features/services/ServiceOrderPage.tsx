@@ -36,7 +36,7 @@ export function ServiceOrderPage() {
   const catalog = useServicesQuery(branchId);
 
   return (
-    <ModuleShell breadcrumbs={[{ label: t("services.title"), onClick: () => navigate("/servicios") }, t("services.order.title")]} title={t("services.order.title")} description={t("services.order.description")}>
+    <ModuleShell breadcrumbs={[{ label: t("services.title"), onClick: () => navigate("/servicios") }, t("services.order.title")]} title={t("services.order.title")} description={t("services.order.description")} phoneDescription={t("services.order.phoneDescription")}>
       <QueryBoundary query={catalog} loading={<OrderSkeleton />}>{(data) => (data.items.length === 0 ? <EmptyState icon="scissors" title={t("services.emptyTitle")} description={t("services.emptyHint")} /> : <OrderEditor catalog={data} branchId={branchId} />)}</QueryBoundary>
     </ModuleShell>
   );
@@ -138,7 +138,7 @@ function OrderEditor({ catalog, branchId }: { catalog: ServicesCatalog; branchId
               <span className="w-6 text-center text-sm font-semibold tabular-nums text-text-secondary">{state.index + 1}</span>
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-sm font-semibold text-text-primary">{item.name}</span>
-                {item.description && <span className="truncate text-xs text-text-muted">{item.description}</span>}
+                {item.description && <span className="truncate text-xs text-text-muted max-lg:hidden">{item.description}</span>}
               </span>
               <Badge variant="neutral">{t("services.category.count", { count: itemList.filter((service) => service.categoryId === item.id).length })}</Badge>
             </>

@@ -65,7 +65,7 @@ export function TipsSettings() {
                   {draft.options.map((option) => (
                     <li key={option.id} className="flex flex-wrap items-center gap-3 rounded-lg border border-border/60 p-2">
                       <ThemaTabs
-                        className="mb-0"
+                        className="mb-0 max-lg:basis-full"
                         fitContent
                         tabs={[
                           { id: "percent", label: t("cfg.percent") },
@@ -74,7 +74,7 @@ export function TipsSettings() {
                         activeTabId={option.type}
                         onTabChange={(id) => update(option.id, { type: id as TipOption["type"] })}
                       />
-                      <div className="w-36">
+                      <div className="w-36 max-lg:w-auto max-lg:flex-1">
                         <NumberField value={Number.isFinite(option.value) ? option.value : null} onValueChange={(value) => update(option.id, { value: value ?? Number.NaN })} min={0} precision={2} size="sm" prefix={option.type === "amount" ? "$" : undefined} suffix={option.type === "percent" ? "%" : undefined} aria-label={t("cfg.tips.value")} />
                       </div>
                       <Button type="button" variant="ghost" size="icon-sm" className="ml-auto" aria-label={t("cfg.tips.remove")} onClick={() => remove(option.id)}>

@@ -9,8 +9,9 @@ import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { QueryBoundary } from "@/lib/query";
+import { useCompactViewport } from "@/lib/viewport";
 import { Field, NumberField } from "@/components/forms";
-import { DrawerShell } from "@/components/overlays";
+import { DrawerShell, PanelFooter } from "@/components/overlays";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -54,11 +55,23 @@ export function RegisterCloseDrawer({ open, onOpenChange, branchId, date, format
   const t = useAppT();
   const { formatDate } = useLocale();
   const query = useRegisterDay(branchId, date, open);
+  const [dirty, setDirty] = React.useState(false);
+  // Cerrada, solo se mira: no hay nada que cancelar.
+  const counting = !query.data?.closure;
 
   return (
-    <DrawerShell open={open} onOpenChange={onOpenChange} size="md" title={t("transactions.register.title")} description={formatDate(new Date(`${date}T12:00:00`), DAY)}>
+    <DrawerShell
+      open={open}
+      onOpenChange={onOpenChange}
+      size="md"
+      compactAs="full"
+      compactCancelLabel={counting ? t("common.cancel") : undefined}
+      confirmDiscard={counting && dirty}
+      title={t("transactions.register.title")}
+      description={formatDate(new Date(`${date}T12:00:00`), DAY)}
+    >
       <QueryBoundary query={query} loading={<RegisterSkeleton />}>
-        {(data) => <RegisterBody key={`${data.date}-${data.closure?.id ?? "open"}-${data.shift}`} data={data} formatMoney={formatMoney} formatTime={(iso) => formatDate(new Date(iso), TIME)} />}
+        {(data) => <RegisterBody key={`${data.date}-${data.closure?.id ?? "open"}-${data.shift}`} data={data} formatMoney={formatMoney} formatTime={(iso) => formatDate(new Date(iso), TIME)} onDirtyChange={setDirty} />}
       </QueryBoundary>
     </DrawerShell>
   );
@@ -89,8 +102,9 @@ function RegisterSkeleton() {
   );
 }
 
-function RegisterBody({ data, formatMoney, formatTime }: { data: RegisterDay; formatMoney: (value: number) => string; formatTime: (iso: string) => string }) {
+function RegisterBody({ data, formatMoney, formatTime, onDirtyChange }: { data: RegisterDay; formatMoney: (value: number) => string; formatTime: (iso: string) => string; onDirtyChange: (dirty: boolean) => void }) {
   const t = useAppT();
+  const compact = useCompactViewport();
   const close = useCloseRegister();
   const currency = useBranchCurrency();
   // El turno siguiente abre con lo que quedó contado en el cajón al cerrar el anterior.
@@ -102,6 +116,12 @@ function RegisterBody({ data, formatMoney, formatTime }: { data: RegisterDay; fo
   const [note, setNote] = React.useState("");
   const [acknowledged, setAcknowledged] = React.useState(false);
   const { expected, closure } = data;
+  // Un conteo a medias cuesta rehacerlo: cerrar con el dedo pregunta antes.
+  const dirty = !closure && (counted !== null || note.trim() !== "");
+  React.useEffect(() => {
+    onDirtyChange(dirty);
+    return () => onDirtyChange(false);
+  }, [dirty, onDirtyChange]);
   // A ciegas (recepción): se cuenta sin ver lo esperado; la diferencia aparece al cerrar y la revisa gerencia.
   const blind = data.blind === true || expected.cash === null;
   // Antes de contar: lo raro del día (dobles cobros, devoluciones, cuentas sin cobrar).
@@ -120,6 +140,12 @@ function RegisterBody({ data, formatMoney, formatTime }: { data: RegisterDay; fo
     );
   };
   const earlier = data.closures.filter((item) => item.id !== closure?.id);
+  // En el teléfono queda fijo abajo: el conteo es largo y el botón se perdía al final.
+  const closeButton = (
+    <Button size={compact ? "lg" : "default"} className="flex-1" onClick={() => submit(true)} disabled={!valid || close.isPending} data-testid="register-submit">
+      <Lock /> {t("transactions.register.close")}
+    </Button>
+  );
 
   return (
     <div className="space-y-5" data-testid="register-close">
@@ -186,11 +212,10 @@ function RegisterBody({ data, formatMoney, formatTime }: { data: RegisterDay; fo
               <Textarea value={note} onChange={(event) => setNote(event.target.value)} rows={2} data-testid="register-note" />
             </Field>
           )}
+          {compact && <PanelFooter>{closeButton}</PanelFooter>}
           <div className="flex flex-col gap-2 sm:flex-row-reverse">
-            <Button className="flex-1" onClick={() => submit(true)} disabled={!valid || close.isPending} data-testid="register-submit">
-              <Lock /> {t("transactions.register.close")}
-            </Button>
-            <Button variant="outline" className="flex-1" onClick={() => submit(false)} disabled={!valid || close.isPending} data-testid="register-close-shift">
+            {!compact && closeButton}
+            <Button variant="outline" className="flex-1 max-lg:h-11 max-lg:flex-none" onClick={() => submit(false)} disabled={!valid || close.isPending} data-testid="register-close-shift">
               <Repeat /> {t("transactions.register.closeShift", { shift: data.shift })}
             </Button>
           </div>

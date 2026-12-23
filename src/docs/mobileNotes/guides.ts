@@ -39,6 +39,7 @@ export const GUIDE_NOTES: Readonly<Record<string, PageMobileNotes>> = {
     items: [
       { id: "principal", title: "El principal", web: "Al final de la fila, con 32 px de alto.", app: "En el pie, a lo ancho y con 44. Con el teclado abierto, sube con él.", piece: "keyboard-footer", webPiece: "action-footer" },
       { id: "cabecera", title: "Acciones de la pantalla", web: "Varias en la cabecera.", app: "Todas en el «⋯», que abre una hoja por grupos: ver, hacer y ajustes. Igual en la web chica.", piece: "page-header", scene: "tipos.actions" },
+      { id: "fila", title: "Editar desde la lista", web: "El lápiz de cada fila.", app: "Tocar la fila abre lo suyo para cambiarlo. A la derecha queda solo lo que no se adivina, como borrar. Igual en la web chica.", piece: "list-item", scene: "tipos.clickable" },
       { id: "crear", title: "Crear", web: "«Nueva cita» arriba a la derecha.", app: "Un botón redondo abajo a la derecha, igual en iPhone, en Android y en la web chica.", piece: "action-fab", scene: "tipos.primary" },
       { id: "cargando", title: "Mientras guarda", web: "El botón gira y no responde.", app: "Igual, con su texto: «Cobrando…». El resultado vibra; el botón, no.", piece: "button", scene: "estados.loading" },
       { id: "ia", title: "El botón de IA", web: "Con destello y degradado.", app: "El mismo, con 44 de alto.", piece: "ai-button", scene: "tipos.primary" },
@@ -72,6 +73,7 @@ export const GUIDE_NOTES: Readonly<Record<string, PageMobileNotes>> = {
     items: [
       { id: "teclado", title: "El teclado de cada campo", web: "`inputMode` y `type`.", app: "También el botón de retorno: «Siguiente» entre campos y el verbo en el último.", piece: "input", scene: "tipos.tel" },
       { id: "pie", title: "Guardar a la mano", web: "En el pie del cajón.", app: "El pie sube con el teclado: el botón nunca queda debajo.", piece: "keyboard-footer", webPiece: "action-footer" },
+      { id: "cambio", title: "Guardar, cuando hay algo", web: "El botón está siempre y se apaga si nada cambió.", app: "En una pantalla que se mira más de lo que se cambia, el pie no sale hasta el primer cambio. Igual en la web chica.", piece: "keyboard-footer", webPiece: "action-footer" },
       { id: "elegir", title: "Elegir de una lista", web: "Se despliega bajo el campo.", app: "Hasta siete opciones, un menú. Desde ocho, una pantalla con buscador.", piece: "select", scene: "tipos.simple" },
       { id: "archivo", title: "Fotos y archivos", web: "Se arrastran a una zona. Bajo 1024 px, la zona dice «Toca para elegir».", app: "Un botón que ofrece cámara, fotos o archivos.", piece: "file-upload", scene: "casos.single", webPiece: "upload-zone" },
       { id: "nombre-archivo", title: "El nombre de un archivo", web: "Se corta por el medio: la extensión siempre se ve.", app: "También por el medio. El nombre entero sale al abrir el archivo.", piece: "file-preview", scene: "tipos.row" },
@@ -88,6 +90,8 @@ export const GUIDE_NOTES: Readonly<Record<string, PageMobileNotes>> = {
       { id: "menu", title: "El menú", web: "Lateral; bajo 1024 px, pestañas abajo.", app: "De cuatro a cinco pestañas según el rol; el resto, en «Más».", piece: "thema-mobile-tab-bar", scene: "casos.basic" },
       { id: "titulo", title: "El título", web: "Arriba, con las migas.", app: "Entero, en la cabecera, con «Atrás» si hay de dónde volver, el avatar y el «⋯». No hay migas ni botón de menú.", piece: "module-shell", scene: "tipos.module" },
       { id: "pestanas", title: "Las pestañas del módulo", web: "Una tira bajo el título.", app: "Un segmentado si caben; si no, una tira que se desliza.", piece: "thema-tabs", scene: "tipos.toned" },
+      { id: "vistas", title: "Más de cuatro opciones", web: "Todas en la tira, a la vista.", app: "Un campo que dice cuál está abierta: roles, públicos, periodos. En una tira, las últimas no se ven. Igual en la web chica.", piece: "select", scene: "tipos.simple", webPiece: "thema-tabs" },
+      { id: "linea", title: "La línea bajo el título", web: "Para qué sirve la pantalla.", app: "Solo si cuenta algo que no se ve, como cuántos faltan. En la web chica la cambia o la quita `phoneDescription`.", piece: "module-shell", scene: "tipos.module" },
       { id: "sin-permiso", title: "Sin permiso", web: "Un candado con el motivo.", app: "La pestaña no sale. Si llegas por un enlace, dice el motivo.", piece: "module-shell", scene: "estados.forbidden" },
     ],
   },
@@ -98,6 +102,7 @@ export const GUIDE_NOTES: Readonly<Record<string, PageMobileNotes>> = {
       { id: "filtros", title: "Los filtros", web: "Un panel que sale del botón.", app: "Una hoja con el resultado en el pie: «Ver 12 clientes».", piece: "filter-panel", scene: "estados.open" },
       { id: "puestos", title: "Lo que está puesto", web: "Chips con una ✕ pequeña.", app: "Tocar el chip entero lo quita.", piece: "filter-bar", scene: "tipos.active" },
       { id: "columnas", title: "Filtrar por columna", web: "Desde la cabecera de la tabla.", app: "No aplica: no hay columnas. Cada criterio está en la hoja.", piece: "data-list-block", scene: "tipos.full" },
+      { id: "ancha", title: "Una tabla ancha", web: "Una columna por dato.", app: "Una fila de lista: quién, la cifra que importa a la derecha y el resto escrito debajo con su nombre. No se arrastra de lado. Igual en la web chica.", piece: "list-item", scene: "tipos.clickable" },
       { id: "todo", title: "Buscar en toda la app", web: "⌘K en cualquier pantalla.", app: "La lupa de la cabecera abre una pantalla con lo último que buscaste.", piece: "global-search", scene: "tipos.trigger" },
     ],
   },
@@ -105,6 +110,8 @@ export const GUIDE_NOTES: Readonly<Record<string, PageMobileNotes>> = {
     lead: "Una columna: dos cifras por fila, una gráfica a lo ancho y el dedo para leerla.",
     items: [
       { id: "cifras", title: "Las cifras", web: "De dos a cuatro por fila; bajo 1024 px, dos.", app: "Dos, si son cortas. Con letra grande, una.", piece: "metric-row", scene: "tipos.four" },
+      { id: "primera", title: "Cuál va primero", web: "En orden de cuenta: vendiste, descuentos, te queda.", app: "La que se viene a ver, sola y arriba: cuánto te queda. Las demás la explican. Igual en la web chica.", piece: "metric-row", scene: "tipos.four" },
+      { id: "semana", title: "La semana del equipo", web: "Una rejilla: personas por días.", app: "Un día a la vez: los siete arriba y debajo quién trabaja y quién está libre. Igual en la web chica.", piece: "day-strip", scene: "casos.marked" },
       { id: "leer", title: "Leer una gráfica", web: "Pasar el puntero abre un globo.", app: "Arrastrar el dedo cambia la línea fija de arriba: el dedo no tapa la cifra.", piece: "area-chart", scene: "tipos.daily" },
       { id: "alto", title: "El tamaño", web: "300 px de alto.", app: "200 puntos y cuatro rótulos. Una por fila.", piece: "chart-card", scene: "tipos.title" },
       { id: "comparar", title: "Comparar partes", web: "Dona con su leyenda al lado.", app: "La leyenda baja y se toca: marca su parte.", piece: "composition-donut", scene: "tipos.card" },

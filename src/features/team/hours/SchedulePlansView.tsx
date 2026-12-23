@@ -16,13 +16,15 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PersonAvatar } from "@/features/calendar/calendarShared";
 import { LoadingRegion } from "@/components/feedback";
-import { DividedRowsSkeleton, ListGroupSkeleton } from "../teamShared";
+import { DividedRowsSkeleton, ListGroupSkeleton, ListSection } from "../teamShared";
 import { useRemovePlan, useRemoveTemplate, usePlansQuery, useScheduleLogQuery, useTemplatesQuery } from "../queries";
 import type { ScheduleTemplate, WeekRow, WeekSchedule } from "../types";
 import { WEEKDAYS } from "../teamUtils";
 import type { HoursAccess } from "./shiftEditing";
 import { PlanDrawer, type PlanMember } from "./PlanDrawer";
 import { InfoCard } from "@/components/layout";
+import { PageActions } from "@/components/blocks";
+import { useCompactViewport } from "@/lib/viewport";
 
 /**
  * La pestaña «Horarios» de Horas de trabajo (docs/WORK_HOURS_RESEARCH.md, P1): qué horario rige a
@@ -56,6 +58,7 @@ function weekOf(row: WeekRow): WeekSchedule {
 
 export function SchedulePlansView({ branchId, rows, access, manages, today, rowsLoading = false }: SchedulePlansViewProps) {
   const t = useAppT();
+  const compact = useCompactViewport();
   const { locale, formatDate } = useLocale();
   const dateLocale = calendarLocale(locale);
   const plans = usePlansQuery(branchId);
@@ -83,14 +86,15 @@ export function SchedulePlansView({ branchId, rows, access, manages, today, rows
 
   return (
     <div className="flex flex-col gap-section" data-testid="schedule-plans">
-      <InfoCard
+      <ListSection
         title={t("hours.plans.title")}
         description={t("hours.plans.hint")}
         actions={
           editable.length > 0 && (
-            <Button size="sm" onClick={() => setDrawer({ memberIds: [], weeks: [], templateName: null })} data-testid="plans-new">
-              <CalendarPlus /> {t("hours.plans.new")}
-            </Button>
+            <PageActions
+              isBlocked={drawer !== null || removing !== null}
+              actions={[{ id: "new-plan", label: t("hours.plans.new"), icon: <CalendarPlus />, primary: true, testId: "plans-new", onSelect: () => setDrawer({ memberIds: [], weeks: [], templateName: null }) }]}
+            />
           )
         }
       >
@@ -116,7 +120,7 @@ export function SchedulePlansView({ branchId, rows, access, manages, today, rows
                       <span key={item.id} className="flex items-center gap-1.5 text-primary">
                         <Repeat className="size-3.5" aria-hidden />
                         {t("hours.plans.upcoming", { date: long(item.from) })}
-                        {access.canEditPattern(row.memberId) && (
+                        {!compact && access.canEditPattern(row.memberId) && (
                           <Button
                             variant="destructive"
                             size="icon-xs"
@@ -131,8 +135,15 @@ export function SchedulePlansView({ branchId, rows, access, manages, today, rows
                     ))}
                   </span>
                 }
+                onClick={compact && access.canEditPattern(row.memberId) ? () => openFor(row) : undefined}
                 actions={
-                  access.canEditPattern(row.memberId) && (
+                  !access.canEditPattern(row.memberId) ? undefined : compact ? (
+                    upcoming.map((item) => (
+                      <Button key={item.id} variant="destructive" size="icon" aria-label={t("hours.plans.remove", { date: long(item.from) })} onClick={() => setRemoving({ kind: "plan", id: item.id, from: item.from })}>
+                        <Trash2 />
+                      </Button>
+                    ))
+                  ) : (
                     <Button variant="outline" size="xs" onClick={() => openFor(row)} aria-label={t("hours.plans.newFor", { name: row.name })}>
                       {t("hours.plans.new")}
                     </Button>
@@ -143,9 +154,9 @@ export function SchedulePlansView({ branchId, rows, access, manages, today, rows
           })}
         </ListItemGroup>
         )}
-      </InfoCard>
+      </ListSection>
 
-      <InfoCard title={t("hours.templates.title")} description={t("hours.templates.hint")}>
+      <ListSection title={t("hours.templates.title")} description={t("hours.templates.hint")}>
         {templates.isPending ? (
           <LoadingRegion className="grid gap-3 sm:grid-cols-2">
             {[0, 1].map((index) => (
@@ -162,6 +173,18 @@ export function SchedulePlansView({ branchId, rows, access, manages, today, rows
           <Text size="sm" tone="muted">
             {t("hours.templates.empty")}
           </Text>
+        ) : compact ? (
+          <ListItemGroup data-testid="schedule-templates">
+            {templateList.map((template) => (
+              <ListItem
+                key={template.id}
+                title={template.name}
+                description={t("hours.templates.weeks", { count: template.cycleWeeks })}
+                onClick={editable.length > 0 ? () => apply(template) : undefined}
+                actions={manages ? <Button variant="destructive" size="icon" aria-label={t("hours.templates.remove", { name: template.name })} onClick={() => setRemoving({ kind: "template", id: template.id, name: template.name })}><Trash2 /></Button> : undefined}
+              />
+            ))}
+          </ListItemGroup>
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2" data-testid="schedule-templates">
             {templateList.map((template) => (
@@ -190,7 +213,7 @@ export function SchedulePlansView({ branchId, rows, access, manages, today, rows
             ))}
           </ul>
         )}
-      </InfoCard>
+      </ListSection>
 
       <InfoCard title={t("hours.log.title")}>
         {log.isPending ? (

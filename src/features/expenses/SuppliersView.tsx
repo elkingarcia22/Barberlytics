@@ -7,18 +7,18 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { describeError, isApiError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
+import { useCompactViewport } from "@/lib/viewport";
 import { RowActionsMenu } from "@/components/data-display";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { EmptyState, LoadingRegion, SkeletonList } from "@/components/feedback";
 import { Field } from "@/components/forms";
 import { ConfirmDialog } from "@/components/overlays";
 import { Text } from "@/components/typography";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { useSupplierActions, useSuppliers, type Supplier, type SupplierInput } from "./suppliers";
-import { FormDrawer } from "@/components/blocks";
+import { FormDrawer, PageActions } from "@/components/blocks";
 
 const DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
 const EMPTY: SupplierInput = { name: "", taxId: "", phone: "", email: "", categoryId: null, notes: "" };
@@ -37,10 +37,8 @@ export function SuppliersView({ branchId, ownerMemberId, canDelete, onSeeExpense
 
   return (
     <div className="space-y-stack" data-testid="expenses-suppliers">
-      <div className="flex justify-end">
-        <Button size="sm" onClick={() => setEditing("new")} data-testid="supplier-new">
-          <Plus /> {t("expenses.suppliers.new")}
-        </Button>
+      <div className="flex justify-end empty:hidden">
+        <PageActions actions={[{ id: "new", label: t("expenses.suppliers.new"), icon: <Plus />, primary: true, onSelect: () => setEditing("new"), testId: "supplier-new" }]} isBlocked={editing !== null || removing !== null} />
       </div>
       <QueryBoundary query={query} loading={<LoadingRegion label={t("expenses.view.suppliers")} data-testid="suppliers-loading"><SkeletonList rows={5} /></LoadingRegion>} empty={{ when: (data) => data.items.length === 0, render: <EmptyState icon="building" title={t("expenses.suppliers.emptyTitle")} description={t("expenses.suppliers.emptyHint")} /> }}>
         {(data) => (
@@ -79,6 +77,7 @@ function SupplierRow({ supplier, onEdit, onRemove, onSeeExpenses }: { supplier: 
   const t = useAppT();
   const { formatDate } = useLocale();
   const formatMoney = useMoney();
+  const compact = useCompactViewport();
   const contact = [supplier.taxId, supplier.phone, supplier.email].filter(Boolean).join(" · ");
   const facts = [
     supplier.expenses > 0 ? t("expenses.suppliers.count", { count: supplier.expenses }) : t("expenses.suppliers.none"),
@@ -88,7 +87,8 @@ function SupplierRow({ supplier, onEdit, onRemove, onSeeExpenses }: { supplier: 
   return (
     <ListItem
       title={supplier.name}
-      description={[contact, facts.join(" · ")].filter(Boolean).join(" — ")}
+      // En pantalla chica el contacto está al abrirlo; aquí queda lo que decide si toca pagarle.
+      description={[compact ? "" : contact, facts.join(" · ")].filter(Boolean).join(" — ")}
       meta={
         supplier.perMonth > 0 ? (
           <span className="text-right">
@@ -102,11 +102,12 @@ function SupplierRow({ supplier, onEdit, onRemove, onSeeExpenses }: { supplier: 
           rowLabel={supplier.name}
           actions={[
             { id: "expenses", label: t("expenses.suppliers.seeExpenses"), onSelect: onSeeExpenses },
-            { id: "edit", label: t("expenses.suppliers.edit"), icon: <Pencil />, onSelect: onEdit },
+            ...(compact ? [] : [{ id: "edit", label: t("expenses.suppliers.edit"), icon: <Pencil />, onSelect: onEdit }]),
             ...(onRemove ? [{ id: "remove", label: t("expenses.suppliers.remove"), icon: <Trash2 />, tone: "danger" as const, onSelect: onRemove }] : []),
           ]}
         />
       }
+      onClick={compact ? onEdit : undefined}
     />
   );
 }

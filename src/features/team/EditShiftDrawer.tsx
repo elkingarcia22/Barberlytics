@@ -1,3 +1,4 @@
+import * as React from "react";
 import { format } from "date-fns";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
@@ -31,12 +32,15 @@ export function EditShiftDrawer({ open, onOpenChange, row, day, onOpenAppointmen
   const t = useAppT();
   const { locale } = useLocale();
   const access = useAccess();
+  const [dirty, setDirty] = React.useState(false);
   const source = row && day ? row.days.find((item) => item.date === format(day.date, "yyyy-MM-dd")) : undefined;
   return (
     <DrawerShell
       open={open}
       onOpenChange={onOpenChange}
+      compactAs="full"
       compactCancelLabel={t("common.cancel")}
+      confirmDiscard={dirty}
       title={row ? t("hours.editor.title", { name: row.name.split(" ")[0] }) : t("teamHours.editTitle")}
       description={day ? capitalize(format(day.date, "EEEE, d 'de' MMMM", { locale: calendarLocale(locale) })) : undefined}
     >
@@ -51,6 +55,7 @@ export function EditShiftDrawer({ open, onOpenChange, row, day, onOpenAppointmen
           overridden={source.overridden}
           access={hoursAccess(access)}
           onDone={() => onOpenChange(false)}
+          onDirtyChange={setDirty}
           onOpenAppointment={onOpenAppointment}
           closure={closure}
         />

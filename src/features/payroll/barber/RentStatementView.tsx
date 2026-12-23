@@ -5,6 +5,8 @@ import { QueryBoundary } from "@/lib/query";
 import { StatusBadge } from "@/components/data-display/StatusBadge";
 import { Text } from "@/components/typography";
 import { LoadingRegion, SkeletonTableRows } from "@/components/feedback";
+import { useCompactViewport } from "@/lib/viewport";
+import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useRentStatement } from "../barberPay";
 import { MetricRow } from "@/components/blocks";
@@ -22,6 +24,7 @@ const STATUS: Readonly<Record<"open" | "approved" | "paid", { key: AppMessageKey
  */
 export function RentStatementView({ branchId, memberId = null, formatMoney }: { branchId: string; memberId?: string | null; formatMoney: (value: number) => string }) {
   const t = useAppT();
+  const compact = useCompactViewport();
   const { formatDate } = useLocale();
   const query = useRentStatement(branchId, memberId);
   const day = (value: string) => formatDate(new Date(`${value}T12:00:00`), DAY);
@@ -52,6 +55,32 @@ export function RentStatementView({ branchId, memberId = null, formatMoney }: { 
               { label: t("payroll.statement.paidTotal"), value: formatMoney(data.rows.reduce((sum, row) => sum + row.paid, 0)), caption: t("payroll.statement.paymentsCount", { count: data.payments.length }), tone: "brand", icon: "check" },
             ]}
           />
+          {compact ? (
+            <ListItemGroup>
+              {[...data.rows].reverse().map((row) => (
+                <ListItem
+                  key={row.from}
+                  title={<span className="tabular-nums">{`${day(row.from)} – ${day(row.to)}`}</span>}
+                  description={
+                    <span className="flex flex-col whitespace-normal tabular-nums">
+                      <span>{`${t("payroll.rent.held")}: ${formatMoney(row.held)}`}</span>
+                      <span>{`${t("payroll.statement.charges")}: −${formatMoney(row.rent + row.deductions)}`}</span>
+                      <span>{`${t("payroll.rent.paid")}: ${formatMoney(row.paid)}`}</span>
+                      {row.paidOut > 0 && <span>{`${t("payroll.statement.paidOut")}: −${formatMoney(row.paidOut)}`}</span>}
+                    </span>
+                  }
+                  // Un ciclo sin cerrar es lo normal: solo se marca el que cambió.
+                  badge={row.status === "open" ? undefined : <StatusBadge status={STATUS[row.status].badge} label={t(STATUS[row.status].key)} />}
+                  meta={
+                    <span className="flex flex-col items-end">
+                      <span className="text-xs">{t("payroll.statement.running")}</span>
+                      <span className={row.running < 0 ? "font-semibold tabular-nums text-status-warning" : "font-semibold tabular-nums text-text-primary"}>{signed(row.running)}</span>
+                    </span>
+                  }
+                />
+              ))}
+            </ListItemGroup>
+          ) : (
           <div className="overflow-x-auto rounded-2xl border border-border/60 bg-surface">
             <Table>
               <TableHeader>
@@ -85,6 +114,7 @@ export function RentStatementView({ branchId, memberId = null, formatMoney }: { 
               </TableBody>
             </Table>
           </div>
+          )}
           <Text size="xs" tone="muted">
             {t("payroll.statement.note")}
           </Text>

@@ -1,5 +1,6 @@
 import * as React from "react";
 import { Armchair } from "@/icons/glyphs/Armchair";
+import { CalendarRange } from "@/icons/glyphs/CalendarRange";
 import { ChevronLeft } from "@/icons/glyphs/ChevronLeft";
 import { ChevronRight } from "@/icons/glyphs/ChevronRight";
 import { Download } from "@/icons/glyphs/Download";
@@ -10,7 +11,7 @@ import { useLocale } from "@/i18n";
 import { QueryBoundary } from "@/lib/query";
 import { downloadCsv } from "@/lib/csv";
 import { cn } from "@/lib/utils";
-import { DataListBlock, MetricRow, ModuleShell } from "@/components/blocks";
+import { DataListBlock, MetricRow, ModuleShell, PageActions } from "@/components/blocks";
 import { ListItem } from "@/components/data-display/ListItem";
 import { PeriodNavigator } from "@/components/date";
 import { Button } from "@/components/ui/button";
@@ -59,7 +60,7 @@ export function PayrollPage() {
   const query = usePayrollQuery({ branchId, from: filters.from, to: filters.to });
 
   return (
-    <ModuleShell breadcrumbs={[t("payroll.title")]} title={t("payroll.title")} description={t("payroll.description")}>
+    <ModuleShell breadcrumbs={[t("payroll.title")]} title={t("payroll.title")} description={t("payroll.description")} phoneDescription={false}>
       <div className="mb-section flex shrink-0 flex-wrap items-center gap-stack" role="group" aria-label={t("payroll.periodAria")}>
         {filters.byCycle ? (
           // Por defecto, el ciclo de pago: la semana, la quincena o el mes que se liquida.
@@ -73,9 +74,7 @@ export function PayrollPage() {
             <Button variant="outline" size="icon-sm" onClick={() => filters.stepCycle(1)} disabled={!filters.nextCycleStarted} aria-label={t("metrics.period.next")}>
               <ChevronRight />
             </Button>
-            <Button variant="ghost" size="sm" onClick={() => filters.setGranularity("month")} data-testid="payroll-other-period">
-              {t("payroll.otherPeriod")}
-            </Button>
+            <PageActions actions={[{ id: "other-period", label: t("payroll.otherPeriod"), icon: <CalendarRange />, quiet: true, textOnly: true, group: "view", onSelect: () => filters.setGranularity("month"), testId: "payroll-other-period" }]} />
           </div>
         ) : (
           <>
@@ -95,9 +94,7 @@ export function PayrollPage() {
                 aria: t("metrics.period.aria"),
               }}
             />
-            <Button variant="ghost" size="sm" onClick={filters.showCycle} data-testid="payroll-cycle-back">
-              {t("payroll.byCycle")}
-            </Button>
+            <PageActions actions={[{ id: "by-cycle", label: t("payroll.byCycle"), icon: <CalendarRange />, quiet: true, textOnly: true, group: "view", onSelect: filters.showCycle, testId: "payroll-cycle-back" }]} />
           </>
         )}
       </div>

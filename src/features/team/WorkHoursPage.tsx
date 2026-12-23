@@ -42,9 +42,13 @@ import {
 } from "./queries";
 import type { WeekRow } from "./types";
 import { useBranchId } from "./teamUtils";
+import { ListGroupSkeleton } from "./teamShared";
 import { ConfirmDialog } from "@/components/overlays";
 import { TimesheetView } from "./operations/TimesheetView";
-import { ModuleShell } from "@/components/blocks";
+import { ModuleShell, PageActions } from "@/components/blocks";
+import { PeriodStepper } from "@/components/date/PeriodStepper";
+import { DayShiftsList } from "./hours/DayShiftsList";
+import { useCompactViewport } from "@/lib/viewport";
 
 /**
  * Horas de trabajo: el turno de cada barbero, semana por semana. Tocar un
@@ -58,6 +62,7 @@ const capitalize = (value: string) =>
 
 export function WorkHoursPage({ now }: { now?: Date } = {}) {
   const t = useAppT();
+  const compact = useCompactViewport();
   const navigate = useNavigate();
   const { locale, formatNumber } = useLocale();
   // Ver la semana del equipo no es cambiarla: los turnos de un día van por «Equipo · Editar».
@@ -126,6 +131,16 @@ export function WorkHoursPage({ now }: { now?: Date } = {}) {
       description: describeError(error).description,
     });
 
+  const isThisWeek = weekKey === format(thisWeek, "yyyy-MM-dd");
+  const copyPrevious = () =>
+    copyWeek.mutate(
+      { branchId, from: format(addWeeks(weekStart, -1), "yyyy-MM-dd"), to: weekKey },
+      {
+        onSuccess: (result) => toast.success(result.changed > 0 ? t("hours.week.copied", { count: result.changed }) : t("hours.week.copiedNone")),
+        onError: fail,
+      },
+    );
+
   const rows: ShiftRow[] = (week.data?.rows ?? []).map((row) => ({
     id: row.memberId,
     name: row.name,
@@ -148,6 +163,20 @@ export function WorkHoursPage({ now }: { now?: Date } = {}) {
       breadcrumbs={[{ label: t("team.title"), onClick: () => navigate("/usuarios") }, t("teamHours.title")]}
       title={t("teamHours.title")}
       description={t("teamHours.description")}
+      phoneDescription={false}
+      back
+      actions={
+        // En escritorio estos dos van en la barra de la semana; en el teléfono, en el «⋯».
+        compact && (view === "turnos" || view === "fichajes") ? (
+          <PageActions
+            isBlocked={editing !== null || clearing !== null}
+            actions={[
+              ...(isThisWeek ? [] : [{ id: "this-week", label: t("teamHours.thisWeek"), icon: <CalendarDays className="size-5" />, onSelect: () => setWeek(thisWeek) }]),
+              ...(canEdit && view === "turnos" ? [{ id: "copy-week", label: t("hours.week.copyPrevious"), icon: <Copy className="size-5" />, disabled: copyWeek.isPending, onSelect: copyPrevious }] : []),
+            ]}
+          />
+        ) : undefined
+      }
       meta={
         week.data ? (
           <>
@@ -165,7 +194,10 @@ export function WorkHoursPage({ now }: { now?: Date } = {}) {
       tab={view}
       onTabChange={setView}
     >
-      {(view === "turnos" || view === "fichajes") && (
+      {compact && (view === "turnos" || view === "fichajes") && (
+        <PeriodStepper variant="spread" testId="hours-week-nav" label={capitalize(rangeLabel)} onStep={(direction) => setWeek(addWeeks(weekStart, direction))} previousLabel={t("teamHours.prevWeek")} nextLabel={t("teamHours.nextWeek")} />
+      )}
+      {!compact && (view === "turnos" || view === "fichajes") && (
         <div
           className="flex flex-wrap items-center gap-2"
           data-testid="hours-toolbar"
@@ -189,7 +221,7 @@ export function WorkHoursPage({ now }: { now?: Date } = {}) {
           >
             <ChevronRight />
           </Button>
-          {weekKey !== format(thisWeek, "yyyy-MM-dd") && (
+          {!isThisWeek && (
             <Button variant="outline" onClick={() => setWeek(thisWeek)}>
               {t("teamHours.thisWeek")}
             </Button>
@@ -200,24 +232,7 @@ export function WorkHoursPage({ now }: { now?: Date } = {}) {
               variant="outline"
               className="ml-auto"
               disabled={copyWeek.isPending}
-              onClick={() =>
-                copyWeek.mutate(
-                  {
-                    branchId,
-                    from: format(addWeeks(weekStart, -1), "yyyy-MM-dd"),
-                    to: weekKey,
-                  },
-                  {
-                    onSuccess: (result) =>
-                      toast.success(
-                        result.changed > 0
-                          ? t("hours.week.copied", { count: result.changed })
-                          : t("hours.week.copiedNone"),
-                      ),
-                    onError: fail,
-                  },
-                )
-              }
+              onClick={copyPrevious}
               data-testid="hours-copy-week"
             >
               <Copy /> {t("hours.week.copyPrevious")}
@@ -247,6 +262,7 @@ export function WorkHoursPage({ now }: { now?: Date } = {}) {
         <QueryBoundary
           query={week}
           loading={
+            compact ? <ListGroupSkeleton rows={8} /> :
             /* El mismo marco de la rejilla de turnos: persona y los siete días. */
             <LoadingRegion className="overflow-hidden rounded-xl border border-border bg-surface">
               <SkeletonTableRows columns={8} rows={8} />
@@ -263,7 +279,19 @@ export function WorkHoursPage({ now }: { now?: Date } = {}) {
             ),
           }}
         >
-          {(data) => (
+          {(data) => compact ? (
+            <DayShiftsList
+              weekStart={weekStart}
+              today={today}
+              rows={data.rows}
+              closures={data.closures ?? []}
+              access={hours}
+              canSeeCalendar={(memberId) => canEdit || memberId === access.member?.id}
+              onEdit={(row, day) => setEditing({ row, day })}
+              onOpenProfile={(memberId) => navigate(`/usuarios/miembros/${memberId}?pestana=calendario`)}
+              onOpenCalendar={(memberId) => navigate(`/calendario?equipo=${memberId}`)}
+            />
+          ) : (
             <ShiftWeekGrid
               days={days}
               rows={rows}

@@ -1,4 +1,5 @@
 import { fireEvent, screen } from "@testing-library/react-native";
+import { router } from "expo-router";
 import { Linking } from "react-native";
 
 import { renderVaho } from "~/test/render";
@@ -15,6 +16,15 @@ jest.mock("~/session/SessionProvider", () => {
 });
 
 beforeEach(() => jest.clearAllMocks());
+
+test("la Caja se abre en la app, dentro de «Más», y no en el navegador", async () => {
+  const open = jest.spyOn(Linking, "openURL").mockResolvedValue();
+  const navigate = jest.spyOn(router, "navigate").mockImplementation(() => undefined);
+  await renderVaho(<MoreScreen webUrl="https://dash.example.com" />);
+  await fireEvent.press(screen.getByRole("button", { name: /^Caja/ }));
+  expect(navigate).toHaveBeenCalledWith("/mas/caja", { withAnchor: true });
+  expect(open).not.toHaveBeenCalled();
+});
 
 test("un módulo sin pantalla en la app se abre en la web", async () => {
   const open = jest.spyOn(Linking, "openURL").mockResolvedValue();

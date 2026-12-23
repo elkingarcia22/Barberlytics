@@ -1,5 +1,9 @@
 # ThemaMobileTabBar en móvil
 
+> **Desde el 22 dic 2026 manda `docs/movil/REGLAS.md`, reglas 3 y 4.** Lo de abajo es la investigación; donde la contradiga, vale esto:
+> Clipper es la pestaña del centro para todos los roles, con su orbe y un punto si hay respuesta sin leer. La lista está en
+> `src/features/access/mobileTabs.ts`. En la web chica la etiqueta mide 11 px y el lector oye el punto.
+
 ## Pieza web actual
 
 `src/components/navigation/ThemaMobileTabBar.tsx`. La barra de abajo de la web por debajo de 1024 px

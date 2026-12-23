@@ -1,5 +1,9 @@
 # DataListActionRail en móvil
 
+> **Desde el 22 dic 2026 manda `docs/movil/REGLAS.md`, reglas 3 y 4.** Lo de abajo es la investigación; donde la contradiga, vale esto:
+> la principal va al botón redondo de abajo y el resto a la hoja del «⋯», por grupos (`group`: ver, hacer, ajustes; lo peligroso al final).
+> Nada de acción con texto en la cabecera ni diferencia entre iOS y Android.
+
 ## Pieza web actual
 
 `src/components/action-rail/DataListActionRail.tsx`. Las acciones de una lista sobre

@@ -5,6 +5,7 @@ import { forbidden, isBarber, isManager, sessionOf, unauthorized } from "../sess
 import { branchNow } from "../settings/branchRules";
 import { expenseDate, type MockExpense } from "./seed";
 import { mockLatency } from "../latency";
+import { idempotent } from "../idempotency";
 
 /**
  * Las cuentas por pagar (docs/API_CONTRACT.md, «Gastos › Por pagar»): los vencimientos de los gastos fijos en un mes,
@@ -66,7 +67,7 @@ export const payableHandlers = [
   }),
 
   // Marcar pagado un vencimiento (con el medio, si se dice).
-  http.post(`${BASE}/expenses/:id/payments`, async ({ request, params }) => {
+  http.post(`${BASE}/expenses/:id/payments`, idempotent(async ({ request, params }) => {
     await delay(LATENCY_MS);
     const session = sessionOf(request);
     if (!session) return unauthorized();
@@ -84,7 +85,7 @@ export const payableHandlers = [
     db.expensePayments = [...db.expensePayments, payment];
     db.persist();
     return HttpResponse.json(payment, { status: 201 });
-  }),
+  })),
 
   // Deshacer un pago marcado por error.
   http.delete(`${BASE}/expenses/:id/payments/:paymentId`, async ({ request, params }) => {

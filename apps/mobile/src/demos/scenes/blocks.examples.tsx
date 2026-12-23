@@ -87,7 +87,7 @@ function ClientRecord() {
     <>
       <Stack.Screen options={HEADER} />
       {client ? (
-        <ModuleScreen title={client.name} description={client.lastVisit} meta={<StatusBadge status="active" label="Al día" />} primaryAction={{ label: "Actualizar", onPress: () => setClient(null) }}>
+        <ModuleScreen title={client.name} description={client.lastVisit} meta={<StatusBadge status="active" label="Al día" />} actions={[{ id: "refresh", label: "Actualizar", icon: "refresh", scope: ["screen"], onSelect: () => setClient(null) }]}>
           <InfoCard title="Su ritmo">
             <Stat label="Visitas" value={String(client.visits)} hint="Suele venir cada 21 días" />
           </InfoCard>
@@ -697,7 +697,7 @@ export const BLOCKS_EXAMPLES = defineScenes({
   "module-shell": {
     ejemplos: {
       module: { full: true, note: "Cambia de pestaña. «Crear cliente» solo está en la lista.", render: () => <ClientsModule /> },
-      loading: { full: true, note: "La cabecera dice «Cliente» y pasa a su nombre al llegar los datos. «Actualizar» lo repite.", render: () => <ClientRecord /> },
+      loading: { full: true, note: "La cabecera dice «Cliente» y pasa a su nombre al llegar los datos. «Actualizar», en el «⋯», lo repite.", render: () => <ClientRecord /> },
     },
   },
   "metric-row": {
@@ -714,7 +714,7 @@ export const BLOCKS_EXAMPLES = defineScenes({
   "filter-tiles": {
     ejemplos: {
       list: { full: true, note: "Toca una categoría: cambian la lista y su total.", render: () => <ServiceCatalog /> },
-      loading: { full: true, label: "Mientras llegan las cuentas", note: "Los filtros y las filas cargan a la vez, en silueta. «Actualizar» lo repite.", render: () => <AccountsLoading /> },
+      loading: { full: true, label: "Mientras llegan las cuentas", note: "Los filtros y las filas cargan a la vez, en silueta. «Actualizar», en el «⋯», lo repite.", render: () => <AccountsLoading /> },
     },
   },
   "detail-drawer": {

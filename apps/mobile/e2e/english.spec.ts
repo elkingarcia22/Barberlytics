@@ -23,7 +23,7 @@ test("la entrada pide el celular en inglés", async ({ page }, info) => {
 
 for (const { path, phone, title } of [
   { path: "/inicio", phone: OWNER, title: "Charged today" },
-  { path: "/caja", phone: OWNER, title: "What came in" },
+  { path: "/mas/caja", phone: OWNER, title: "What came in" },
   { path: "/agenda", phone: OWNER, title: "Today" },
   { path: "/clientes", phone: OWNER, title: "Clients" },
   { path: "/mas", phone: OWNER, title: "More" },

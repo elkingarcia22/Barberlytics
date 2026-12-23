@@ -1,5 +1,7 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
+import { CompactHeaderProvider } from "@/components/navigation/shellHeaderPlacement";
+import { useCompactViewport } from "@/lib/viewport";
 
 /**
  * The header's crumb area, exposed to whichever screen is mounted.
@@ -20,6 +22,7 @@ export const ShellHeaderSlotProvider = ShellHeaderSlotContext.Provider;
  */
 export function ShellHeaderSlot({ children }: { children: React.ReactNode }) {
   const host = React.useContext(ShellHeaderSlotContext);
+  const isCompact = useCompactViewport();
   if (!host) return null;
-  return createPortal(children, host);
+  return createPortal(<CompactHeaderProvider value={isCompact}>{children}</CompactHeaderProvider>, host);
 }

@@ -17,6 +17,7 @@ import { useAccountsBetween, useUnpaidAccounts } from "~/data/register";
 import { t } from "~/i18n";
 import { accountName } from "~/register/accountText";
 import { LoadFailure } from "~/register/LoadFailure";
+import { openRegister } from "~/register/registerRoutes";
 import { useRegisterAccess } from "~/register/useRegisterAccess";
 import { useSession } from "~/session/SessionProvider";
 import type { RailAction } from "~/vaho/actions";
@@ -31,7 +32,7 @@ import { Text } from "~/vaho/typography";
 
 import { GoalCard } from "./GoalCard";
 import { countDay, inStage, teamLoad, weekOfSales, weekStart } from "./homeModel";
-import { openAgenda, openRegister } from "./homeRoutes";
+import { openAgenda } from "./homeRoutes";
 
 const NEXT_SHOWN = 4;
 const EMPTY: readonly never[] = [];
@@ -69,7 +70,7 @@ function Home() {
   return (
     <ModuleScreen title="Inicio" description={dayText(now, now)} actions={actions}>
       <OfflineBanner lastSync={agenda.updatedAt} />
-      <View className="gap-section pb-24">
+      <View className="gap-section">
         {status === "demo" ? null : failed ? (
           <LoadFailure error={failed} onRetry={() => void refetch()} />
         ) : !ctx || !day || !accounts.data ? (
@@ -94,11 +95,12 @@ function Home() {
 
 /** Lo cobrado hoy frente a lo que suman las cuentas del día: las mismas cifras que Caja. */
 function TodayMoney({ accounts }: { accounts: readonly Account[] }) {
+  const { access } = useSession();
   const { formatMoney } = useRegisterAccess();
   const { collected, billed, receivable, tips } = summarize(accounts);
   const percent = share(collected, billed);
   return (
-    <InfoCard testID="inicio-cobrado" title="Cobrado hoy" onPress={openRegister} description={billed > 0 ? `De ${formatMoney(billed)} que suman las cuentas del día` : "Hoy aún no hay cuentas"}>
+    <InfoCard testID="inicio-cobrado" title="Cobrado hoy" onPress={() => openRegister(access.role)} description={billed > 0 ? `De ${formatMoney(billed)} que suman las cuentas del día` : "Hoy aún no hay cuentas"}>
       <View className="gap-3">
         <Text weight="bold" tabular adjustsFontSizeToFit numberOfLines={1} style={{ fontSize: 34, lineHeight: 41 }}>
           {formatMoney(collected)}

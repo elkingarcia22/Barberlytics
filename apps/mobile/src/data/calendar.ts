@@ -98,7 +98,7 @@ export function useCreateAppointment() {
   const refresh = useRefreshCalendar();
   const { branch } = useSession();
   return useMutation({
-    mutationFn: (input: AppointmentInput) => api.post<Appointment>("/appointments", { ...input, branchId: branch?.id }, { schema: appointmentSchema }),
+    mutationFn: (input: AppointmentInput) => api.post<Appointment>("/appointments", { ...input, branchId: branch?.id }, { schema: appointmentSchema, idempotent: true }),
     onSuccess: refresh,
   });
 }
@@ -114,7 +114,7 @@ export function useUpdateAppointment() {
 export function useCheckout() {
   const refresh = useRefreshCalendar();
   return useMutation({
-    mutationFn: ({ id, input }: { id: string; input: CheckoutInput }) => api.post<Appointment>(`/appointments/${encodeURIComponent(id)}/checkout`, input, { schema: appointmentSchema }),
+    mutationFn: ({ id, input }: { id: string; input: CheckoutInput }) => api.post<Appointment>(`/appointments/${encodeURIComponent(id)}/checkout`, input, { schema: appointmentSchema, idempotent: true }),
     onSuccess: refresh,
   });
 }

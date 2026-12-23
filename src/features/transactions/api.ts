@@ -8,5 +8,5 @@ export const transactionsApi = {
   /** Las cuentas de días anteriores que nadie cobró (hasta 30 días atrás). */
   unpaid: (branchId: string, signal?: AbortSignal) => api.get<UnpaidAccounts>("/transactions/unpaid", { query: { branchId }, schema: unpaidAccountsSchema, signal }),
   /** Devolver una cuenta cobrada (de una cita), entera o en parte. */
-  refund: (appointmentId: string, input: RefundInput) => api.post<Appointment>(`/appointments/${appointmentId}/refund`, input, { schema: appointmentSchema }),
+  refund: (appointmentId: string, input: RefundInput) => api.post<Appointment>(`/appointments/${appointmentId}/refund`, input, { schema: appointmentSchema, idempotent: true }),
 };

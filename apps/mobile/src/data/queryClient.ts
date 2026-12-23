@@ -1,6 +1,7 @@
-import { focusManager, onlineManager, QueryClient } from "@tanstack/react-query";
+import { focusManager, MutationCache, onlineManager, QueryClient } from "@tanstack/react-query";
 import { AppState, Platform } from "react-native";
 
+import { isApiError } from "@/lib/api/errors";
 import { CACHE_MS, retryDelayMs, shouldRetry, STALE_MS } from "@/lib/query/queryPolicy";
 import { subscribeOnline } from "~/vaho/device/network";
 
@@ -10,12 +11,19 @@ import { subscribeOnline } from "~/vaho/device/network";
  * diga; por defecto se quedaría en pausa, con el esqueleto puesto para siempre.
  */
 export function createAppQueryClient(): QueryClient {
-  return new QueryClient({
+  const client: QueryClient = new QueryClient({
+    mutationCache: new MutationCache({
+      // «Lo anterior sí quedó guardado»: quien lo lee va a buscarlo, así que las listas se piden de nuevo.
+      onError: (error) => {
+        if (isApiError(error) && error.code === "already_saved") void client.invalidateQueries();
+      },
+    }),
     defaultOptions: {
       queries: { staleTime: STALE_MS, gcTime: CACHE_MS, networkMode: "always", refetchOnReconnect: true, refetchOnWindowFocus: true, retry: shouldRetry, retryDelay: retryDelayMs },
       mutations: { networkMode: "always", retry: false },
     },
   });
+  return client;
 }
 
 export const queryClient = createAppQueryClient();

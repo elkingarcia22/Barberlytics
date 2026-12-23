@@ -12,9 +12,12 @@ const KEEPERS = [
   { name: "recepción", phone: FRONT_DESK, blind: true },
 ] as const;
 
+/** Solo recepción la tiene de pestaña; al dueño y a administración les queda dentro de «Más». */
+const registerPath = (phone: string) => (phone === FRONT_DESK ? "/caja" : "/mas/caja");
+
 async function openRegister(page: Page, phone: string) {
   await signIn(page, phone);
-  await page.goto("/caja");
+  await page.goto(registerPath(phone));
   await expect(page.getByTestId("caja-entradas")).toBeVisible(FIRST);
 }
 
@@ -56,7 +59,7 @@ for (const [name, phone] of [["comisión", COMMISSION_BARBER], ["renta", RENT_BA
   test(`barbero por ${name}: no entra a la caja ni con el enlace`, async ({ page }) => {
     await signIn(page, phone);
     // Su barra no tiene la pestaña: el enlace a la caja o a una cuenta lo deja en su agenda.
-    for (const path of ["/caja", "/caja/x"]) {
+    for (const path of ["/caja", "/caja/x", "/mas/caja", "/mas/caja/x"]) {
       await page.goto(path);
       await expect(page.getByRole("button", { name: "Día siguiente" }).filter({ visible: true }).or(page.getByText(NO_ACCESS)).first(), path).toBeVisible(FIRST);
       await settle(page);
@@ -123,6 +126,35 @@ test("vender un producto y verlo entre las cuentas de hoy", async ({ page }, inf
   await expect(page.getByTestId("venta-productos")).toHaveCount(0);
   await page.goto("/caja");
   await expect(page.getByRole("button", { name: /Transferencia/ }).filter({ hasText: total }).first()).toBeVisible(FIRST);
+});
+
+test("si se corta la red al cobrar, reintentar no duplica la venta", async ({ page }, info) => {
+  await openRegister(page, FRONT_DESK);
+  await page.goto("/cobros/vender");
+  await page.getByTestId("venta-productos").click(FIRST);
+  await settle(page);
+  await page.getByRole("checkbox").first().click();
+  await page.getByRole("button", { name: "Listo, 1 elegidas" }).click();
+  await settle(page);
+  await page.getByRole("radio", { name: "Transferencia" }).click();
+  // El servidor guarda la primera, pero su respuesta no llega.
+  const saved: { id: string }[] = [];
+  await page.route("**/api/sales", async (route) => {
+    if (route.request().method() !== "POST") return route.continue();
+    const response = await route.fetch();
+    saved.push(await response.json());
+    if (saved.length === 1) return route.abort();
+    return route.fulfill({ response });
+  });
+  const pay = page.getByRole("button", { name: /^Cobrar/ }).filter({ visible: true }).last();
+  await pay.click();
+  await expect(page.getByText("Sin conexión").filter({ visible: true }).first()).toBeVisible();
+  await settle(page);
+  await page.screenshot({ path: info.outputPath("sin-respuesta.png") });
+  await pay.click();
+  await expect(page.getByTestId("venta-productos")).toHaveCount(0);
+  expect(saved).toHaveLength(2);
+  expect(saved[1].id).toBe(saved[0].id);
 });
 
 test("devolver una parte deja la cuenta como devuelta", async ({ page }, info) => {

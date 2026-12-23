@@ -5,7 +5,7 @@ export const SPECS_LOTE20: PieceSpecs = {
   "screen-header": {
     aspects: {
       medidas: {
-        web: "No hay pieza: `AppHeader` mide 56 px con botones de 32, y `PageHeader` pone un `h1` de 24 px.",
+        web: "No hay pieza: la cabecera del marco mide 56 px. En pantalla chica lleva el título y botones de 44.",
         app: "La altura la pone el sistema, con título grande en iOS. Cada botón de la barra se toca en 44 pt o 48 dp.",
       },
       tocar: {
@@ -17,8 +17,8 @@ export const SPECS_LOTE20: PieceSpecs = {
         app: "Grande o plegado en iOS, y `large={false}` en las pantallas empujadas. Android siempre usa la barra pequeña.",
       },
       disposicion: {
-        web: "Barra de 56 px arriba con menú, búsqueda y cuenta; el título vive en el contenido.",
-        app: "Atrás a la izquierda, el título y como mucho dos acciones a la derecha. El resto va al menú «⋯».",
+        web: "Barra de 56 px con búsqueda y cuenta, y el título en el contenido. En pantalla chica el título sube a la barra.",
+        app: "Atrás a la izquierda, el título entero, el avatar en las pestañas y el «⋯». La acción principal va abajo.",
       },
       lector: {
         web: "`header` con las migas en un `nav`; el título es el `h1` de `PageHeader`.",
@@ -29,7 +29,7 @@ export const SPECS_LOTE20: PieceSpecs = {
         app: "El pliegue del título grande, el gesto de volver y la búsqueda dentro de la barra.",
       },
       soloWeb: {
-        web: "Las migas y el botón «Menú» que abre la barra lateral.",
+        web: "Las migas y la barra lateral, solo en escritorio.",
         app: "No existen en la app: la pila sustituye a las migas y las pestañas al menú lateral.",
       },
     },

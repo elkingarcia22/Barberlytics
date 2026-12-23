@@ -1,7 +1,9 @@
 import * as React from "react"
+import { createPortal } from "react-dom"
 import { cn } from "@/lib/utils"
 import { usePageHeaderExtras } from "./pageHeaderExtras"
 import { usePageActionsRef } from "./pageActionsSlot"
+import { usePageTitleHost } from "./pageTitleSlot"
 
 interface PageHeaderProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
   title: React.ReactNode
@@ -18,6 +20,9 @@ interface PageHeaderProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "ti
  * 
  * Top-level header for application pages.
  * Organizes titles, navigation context (breadcrumbs), primary actions and metadata in a consistent enterprise layout.
+ *
+ * Por debajo de 1024 px, dentro del marco, el título sube entero a la cabecera y aquí queda solo lo que aporta: la
+ * descripción completa, los datos y las acciones propias. Sin nada de eso no ocupa sitio.
  */
 export function PageHeader({
   title,
@@ -33,6 +38,29 @@ export function PageHeader({
   const resolvedExtras = extras === undefined ? inherited : extras
   // El hueco donde una pantalla lleva sus acciones cuando no van en la barra (`ScreenActions`).
   const actionsRef = usePageActionsRef()
+  const titleHost = usePageTitleHost()
+
+  if (titleHost) {
+    return (
+      <>
+        {createPortal(<h1 className="text-lg font-semibold leading-tight tracking-tight text-foreground [overflow-wrap:anywhere]">{title}</h1>, titleHost)}
+        {(description || meta || actions || resolvedExtras) && (
+          <div className={cn("flex flex-col gap-2 pb-4 empty:hidden", className)} {...props}>
+            {description && (
+              <p data-slot="page-description" className="text-sm text-muted-foreground">
+                {description}
+              </p>
+            )}
+            {meta && <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">{meta}</div>}
+            <div className="flex flex-wrap items-center gap-2 empty:hidden">
+              {actions}
+              {resolvedExtras}
+            </div>
+          </div>
+        )}
+      </>
+    )
+  }
 
   return (
     <div className={cn("flex flex-col gap-4 pb-6", className)} {...props}>

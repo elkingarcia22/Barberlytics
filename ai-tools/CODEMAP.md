@@ -495,8 +495,8 @@ Router, providers, layout, navegación y páginas de error.
 
 ### layouts
 
-- **AgentButton.tsx** — El agente de IA en la cabecera de todas las pantallas: un botón del mismo tamaño que las demás acciones, con… · `AgentButton` · piezas: AiSparkGlyph, Button, useRailVisible · usa: @/app/i18n
-- **AppLayout.tsx** · `AppLayout` · piezas: AdminShell, AiSparkGlyph, BARBERLYTICS_DEFAULT_LOGO, ChatPanel, ChatProvider, ChatScreen, ChatVoiceMode, ClipperIcon, CommentsToggle, PageHeaderExtrasProvider, PersonalizationMenu, RailAgentProvider · usa: @/features/access, @/features/auth, @/features/branches, @/features/branding, @/features/calendar, @/features/clipper, @/features/comments, @/features/feedback, @/features/legal, @/features/personalization, @/features/settings, @/features/team, @/help/HelpGuidesDrawer, @/help/content, @/i18n, @/i18n/localized, @/icons/glyphs, @/icons/iconTypes, @/lib/api, @/lib/chat, @/themes
+- **AgentButton.tsx** — El agente de IA en la cabecera de todas las pantallas: un botón del mismo tamaño que las demás acciones, con… · `AgentButton` · piezas: AiSparkGlyph, Button, useRailVisible · usa: @/app/i18n, @/lib/viewport
+- **AppLayout.tsx** · `AppLayout` · piezas: AccountSheetRow, AdminShell, AiSparkGlyph, BARBERLYTICS_DEFAULT_LOGO, ChatPanel, ChatProvider, ChatScreen, ChatVoiceMode, ClipperIcon, CommentsToggle, PageHeaderExtrasProvider, PersonalizationMenu, RailAgentProvider, useComments · usa: @/features/access, @/features/auth, @/features/branches, @/features/branding, @/features/calendar, @/features/clipper, @/features/comments, @/features/feedback, @/features/legal, @/features/personalization, @/features/settings, @/features/team, @/help/HelpGuidesDrawer, @/help/content, @/i18n, @/i18n/localized, @/icons, @/icons/glyphs, @/icons/iconTypes, @/lib/api, @/lib/chat, @/themes
 
 - **lazyPages.ts** — Cada pantalla se carga en diferido: el primer render solo trae el shell. · `DashboardPage`, `CalendarPage`, `CampaignsPage`, `CampaignPage`, `BookPage`, `FollowUpsPage`, `RetentionPage`, `BarbersPage`, `RetentionRedirect`, `LoyaltySummaryPage`, `LoyaltyMomentsPage`, `SatisfactionPage`, `BookProfilePage`, `ServicesPage`, `ServiceProfilePage`, `ServiceOrderPage`, `ProductsPage`, `ProductProfilePage`, `TransactionsPage`, `ExpensesPage`, `PayrollPage`, `MyPayPage`, `MyPortfolioPage`, `MemberProfilePage`, `MemberWizardPage`, `WorkHoursPage`, `LevelsPage`, `BarberOrderPage`, `LineupPage`, `AbsencesPage`, `MetricsPage`, `TeamHomePage`, `DocsApp`, `BookingPage`, `LegalPage`, `TurnBoardPage`, `KioskPage`, `ConfirmAppointmentPage`, `DepositPayPage`, `HelpApp`, `SettingsPage`, `SettingsSectionPage`, `SectionPlaceholderPage`, `PayslipPage`, `IncomeCertificatePage`
 - **navigation.ts** — El árbol con los rótulos ya traducidos. · `buildAppNavigation`, `APP_NAVIGATION`, `findActiveNavId`, `showsLegalFooter` · usa: @/features/access, @/icons
@@ -517,7 +517,7 @@ Una carpeta por dominio: pantalla, tipos, api, queries.
 
 - **AccessContext.tsx** — Lo monta el layout de la app con el rol efectivo (el propio o el de «Ver como»). · `AccessProvider`, `RequireArea`, `RoleHome`
 - **access.ts** — Todo lo de la sucursal o solo lo suyo (su columna, sus clientes, sus cifras). · `AccessScope`, `AccessMember`, `Access`, `TEAM_ROLES`, `isBarberRole`, `ROLE_HOME`, `teamRoleFromSession`, `canViewAs`, `DEMO_MEMBER`, `buildAccess`, `AccessArea`, `canOpen` · usa: @/features/team
-- **mobileTabs.ts** — Las pestañas de abajo en el teléfono: la app de iOS y Android y la web por debajo de 1024 px calculan las mis… · `MobileTabId`, `MobileTab`, `MOBILE_TABS`, `MAX_MOBILE_TABS`, `mobileTabsFor`, `MoreEntry`, `moreEntriesFor` · usa: @/features/team, @/i18n/localized
+- **mobileTabs.ts** — Las pestañas de abajo en el teléfono: la app de iOS y Android y la web por debajo de 1024 px calculan las mis… · `MobileTabId`, `MobileTab`, `MOBILE_TABS`, `hasOwnTab`, `MAX_MOBILE_TABS`, `mobileTabsFor`, `MoreEntry`, `moreEntriesFor` · usa: @/features/team, @/i18n/localized
 - **useAccess.ts** · `AccessContext`, `useAccess`
 - **viewAs.ts** · `readViewAs`, `writeViewAs` · usa: @/features/team
 
@@ -1366,7 +1366,7 @@ Una carpeta por dominio: pantalla, tipos, api, queries.
 
 ### personalization
 
-- **PersonalizationPanel.tsx** — Personalización en un panel lateral que empuja la página: lo que se cambia se ve al momento en la pantalla de… · `PersonalizationPanelProps`, `PersonalizationPanel` · piezas: Button, DEFAULT_SCREEN_ACTIONS_PLACEMENT, PanelFooter, SegmentedGroup, SidePanelShell, useActionsPlacement · usa: @/i18n, @/themes
+- **PersonalizationPanel.tsx** — Personalización en un panel lateral que empuja la página: lo que se cambia se ve al momento en la pantalla de… · `PersonalizationPanelProps`, `PersonalizationPanel` · piezas: Button, DEFAULT_SCREEN_ACTIONS_PLACEMENT, PanelFooter, SegmentedGroup, SidePanelShell, useActionsPlacementPreference · usa: @/i18n, @/themes
 
 ### products
 
@@ -1508,7 +1508,7 @@ Una carpeta por dominio: pantalla, tipos, api, queries.
 
 ### team/operations
 
-- **ClockInButton.tsx** — Fichar desde la cabecera: «Marcar entrada» y, ya en turno, «Salida» con la hora de entrada. · `ClockInButton` · piezas: Button · usa: @/app/i18n, @/features/access, @/i18n, @/icons/glyphs, @/lib/api
+- **ClockInButton.tsx** — Fichar en pantalla chica: una fila en la hoja de la cuenta. · `ClockInRow`, `ClockInButton` · piezas: AccountSheetRow, Button · usa: @/app/i18n, @/features/access, @/i18n, @/icons/glyphs, @/lib/api
 - **LevelRules.tsx** — Las reglas de un nivel: su factor de precio y lo que hace falta para llegar. · `LevelRulesDialog`, `LevelChecks`, `LevelReadiness` · piezas: Badge, Button, Checkbox, Field, FormDrawer, InfoCard, LoadingRegion, NumberField, SkeletonList, Text · usa: @/app/i18n, @/i18n, @/icons/glyphs, @/lib/api
 - **MyLevelCard.tsx** — Su nivel y lo que le falta para el siguiente, con lo que lleva en 90 días. · `MyLevelCard` · piezas: InfoCard, InfoCardSkeleton, Skeleton, Text · usa: @/app/i18n
 - **PayoutChangeCard.tsx** — Cambiar la forma de pago —comisión, salario o renta— desde una fecha, sin recrear a la persona. · `PayoutChangeCard` · piezas: Button, Field, InfoCard, Input, LoadingRegion, NumberField, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SkeletonForm, StatusBadge, Text · usa: @/app/i18n, @/features/branches, @/i18n, @/icons/glyphs, @/lib/api
@@ -1546,6 +1546,7 @@ Cliente de API, consultas y utilidades sin interfaz.
 
 ### api
 
+- **attempts.ts** — Para lo que no se puede guardar dos veces (una venta, un movimiento de caja): cada envío lleva una clave únic… · `IDEMPOTENCY_HEADER`, `REPLAYED_HEADER`, `AttemptContext`, `newAttemptKey`, `createAttempts`
 - **client.ts** — Cliente HTTP mínimo y tipado sobre `fetch`. · `QueryParams`, `RequestOptions`, `ApiAuthBridge`, `ApiClientOptions`, `buildUrl`, `ApiClient`, `createApiClient`
 - **env.ts** · `env`
 - **errors.ts** — Un único tipo de error para todo lo que sale de la API. · `ApiErrorCode`, `ApiErrorShape`, `ApiError`, `isApiError`, `codeFromStatus`, `describeError`
@@ -1633,7 +1634,7 @@ Cliente de API, consultas y utilidades sin interfaz.
 
 - **ErrorState.tsx** — Estado de error uniforme: título y descripción humanos más reintento. · `ErrorStateProps`, `ErrorState` · piezas: Button · usa: @/icons/glyphs, @/lib/api, @/lib/utils
 - **QueryBoundary.tsx** — El patrón único de carga → error → vacío → datos. · `QueryBoundaryProps`, `QueryBoundary` · piezas: EmptyState, LoadingRegion, SkeletonFor, SkeletonText
-- **queryClient.ts** — Política global de caché y reintentos: `queryPolicy.ts`, la misma que usa la app móvil. · `createQueryClient`, `queryClient`
+- **queryClient.ts** — Política global de caché y reintentos: `queryPolicy.ts`, la misma que usa la app móvil. · `createQueryClient`, `queryClient` · usa: @/lib/api
 - **queryPolicy.ts** — Cuánto vale lo guardado y qué se reintenta, igual en la web y en la app móvil. · `STALE_MS`, `CACHE_MS`, `shouldRetry`, `retryDelayMs` · usa: @/lib/api
 - **toastError.ts** — El aviso de que una acción falló, con el título y la explicación del error: `onError: toastError`. · `toastError` · usa: @/lib/api
 - **useServerList.ts** — Lo que pide cada tramo, con los nombres del contrato de la API. · `ListRequest`, `UseServerListOptions`, `ServerList`, `useServerList` · usa: @/hooks/useDebouncedValue, @/lib/api
@@ -1699,6 +1700,7 @@ MSW: implementa docs/API_CONTRACT.md.
 - **catalogPrices.ts** — El precio de un servicio en una sucursal: el suyo de esa sucursal o el general. · `servicePriceIn`, `productPriceIn`, `barberServicePrice`, `withBranchPrice`
 - **db.ts** — El rol en la barbería y la ficha de equipo de quien entra: con ellos el servidor recorta lo que ve. · `MockUserStatus`, `MockUserRole`, `MockUser`, `MockAuthProvider`, `MockAccount`, `MockTeamRole`, `seededRandom`, `seedUsers`, `ACCOUNTS`, `MockBranding`, `MockCalendarState`, `MockTeamState`, `MockGoal`, `MockExpensePayment`, `MockKnownDevice`, `MockSecurityEvent`, `MockSecurityState`, `MockDb`, `createDb`, `db`, `allAccounts`, `accountById`
 - **handlers.ts** — Código por SMS del backend simulado; en producción cada envío genera uno distinto. · `OTP_CODE`, `MAX_LOGIN_FAILURES`, `handlers` · usa: @/features/legal, @/lib/search
+- **idempotency.ts** — Envuelve un manejador: sin clave en la petición, funciona como siempre. · `idempotent` · usa: @/lib/api
 - **latency.ts** — Cuánto tarda cada respuesta del backend simulado. · `DEV_LATENCY_CAP_MS`, `latencyCap`, `mockLatency`
 - **media.ts** — El retrato de cada persona del equipo. · `TEAM_PHOTOS`, `galleryFor`, `REFERENCE_PHOTO_NOTE`, `referencePhotosFor`, `SERVICE_PHOTOS`, `PRODUCT_PHOTOS`, `clientPhoto`, `userPhoto`, `ACCOUNT_PHOTOS`, `imageOrNull`
 - **metrics.ts** — Lo que el tablero sabe de un servicio o producto. · `CatalogItem`, `ALL_BRANCHES`, `branchesOf`, `barbersOfBranch`, `resolveMetricsBarber`, `daysOf`, `sum`, `round2`, `Appointment`, `DayRecord`, `dayRecord`, `PeriodTotals`, `totalsOf`, `countBy`, `daypartOf`, `MetricsQuery`, `SimulatedPeriod`, `simulatePeriod`, `periodOf`, `previousOf`, `buildBusinessMetrics` · piezas: fromIsoDate, periodRange, previousPeriodRange, toIsoDate · usa: @/features/metrics

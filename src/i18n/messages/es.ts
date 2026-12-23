@@ -170,6 +170,15 @@ export const es = {
 
   // ── El marco de la aplicación ──
   "shell.search": "Buscar o preguntar",
+  "shell.actions.more": "Más acciones",
+  "shell.actions.title": "Acciones",
+  "shell.actions.hint": "Lo que se puede hacer en esta pantalla.",
+  "shell.actions.view": "Ver",
+  "shell.actions.do": "Acciones",
+  "shell.actions.settings": "Ajustes",
+  "shell.selection.clear": "Quitar la selección",
+  "shell.account": "Tu cuenta",
+  "shell.account.hint": "Tu sucursal, tus avisos y la ayuda.",
   "shell.menu": "Menú",
   "shell.expandMenu": "Expandir menú",
   "shell.collapseMenu": "Contraer menú",

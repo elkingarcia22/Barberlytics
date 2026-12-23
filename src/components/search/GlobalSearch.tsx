@@ -1,4 +1,5 @@
 import * as React from "react";
+import { onOpenGlobalSearch } from "./searchOpener";
 import { ClipperIcon } from "@/components/ai-interaction";
 import { Clock } from "@/icons/glyphs/Clock";
 import { FileText } from "@/icons/glyphs/FileText";
@@ -188,6 +189,15 @@ export function GlobalSearch({
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [prepare]);
+
+  React.useEffect(
+    () =>
+      onOpenGlobalSearch(() => {
+        prepare();
+        setOpen(true);
+      }),
+    [prepare]
+  );
 
   const trimmed = query.trim();
   const found = useSearchEngine(engine, open, trimmed);

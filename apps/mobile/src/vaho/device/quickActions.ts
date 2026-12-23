@@ -4,6 +4,7 @@ import * as React from "react";
 import { Platform } from "react-native";
 
 import type { Access } from "@/features/access/access";
+import { hasOwnTab } from "@/features/access/mobileTabs";
 
 import { tolerant } from "./tolerant";
 
@@ -37,7 +38,9 @@ const BARBER: readonly QuickAction[] = [
 ];
 
 export function quickActionsFor(role: Access["role"]): readonly QuickAction[] {
-  return (role === "barbero-comision" || role === "barbero-renta" ? BARBER : FRONT).slice(0, MAX_QUICK_ACTIONS);
+  if (role === "barbero-comision" || role === "barbero-renta") return BARBER;
+  // Quien no tiene la Caja de pestaña la abre dentro de «Más».
+  return FRONT.map((action) => (action.id === "cobrar" && !hasOwnTab(role, "caja") ? { ...action, href: `/mas${action.href}` } : action)).slice(0, MAX_QUICK_ACTIONS);
 }
 
 let initialHandled = false;

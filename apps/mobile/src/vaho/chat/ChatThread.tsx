@@ -24,12 +24,14 @@ export interface ChatThreadProps {
   onEdit?: (message: ChatMessage) => void;
   /** Lo que se va viendo de la respuesta en curso. */
   onShown?: (text: string) => void;
+  /** Lo que hay debajo de la caja (pestañas, zona segura). Lo mide `ChatScreen`. */
+  below?: number;
 }
 
 const FOLLOW_WITHIN = 120;
 const ignore = () => undefined;
 
-export function ChatThread({ conversation, onEdit, onShown = ignore }: ChatThreadProps) {
+export function ChatThread({ conversation, onEdit, onShown = ignore, below }: ChatThreadProps) {
   const { actions, onAction, onNavigate } = useChat();
   const insets = useSafeAreaInsets();
   const reduced = useReducedMotion();
@@ -63,7 +65,7 @@ export function ChatThread({ conversation, onEdit, onShown = ignore }: ChatThrea
       <KeyboardChatScrollView
         ref={scroller}
         // La caja sube con el teclado menos la zona segura: el hilo, lo mismo.
-        offset={Math.max(0, insets.bottom - MIN_BOTTOM)}
+        offset={below ?? Math.max(0, insets.bottom - MIN_BOTTOM)}
         keyboardLiftBehavior="whenAtEnd"
         keyboardDismissMode="interactive"
         keyboardShouldPersistTaps="handled"

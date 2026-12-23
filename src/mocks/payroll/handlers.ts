@@ -9,6 +9,7 @@ import { chairExpensesIn } from "../expenses/chair";
 import { memberAt } from "../team/payoutSchedule";
 import type { MockAdjustmentKind, MockLoan, MockPayrollRun } from "./state";
 import { mockLatency } from "../latency";
+import { idempotent } from "../idempotency";
 
 /**
  * La nómina del backend simulado. Reproduce docs/API_CONTRACT.md (sección «Nómina»).
@@ -145,7 +146,7 @@ export const payrollHandlers = [
     return HttpResponse.json({ from, to, weeks: run?.weeks ?? period.weeks, run: runView(run), history, members });
   }),
 
-  http.post(`${BASE}/payroll/adjustments`, async ({ request }) => {
+  http.post(`${BASE}/payroll/adjustments`, idempotent(async ({ request }) => {
     await delay(LATENCY_MS);
     const account = requireAuth(request);
     if (!account) return error(401, "unauthorized", "Tu sesión expiró.");
@@ -171,7 +172,7 @@ export const payrollHandlers = [
     db.payroll = { ...db.payroll, adjustments: [...db.payroll.adjustments, adjustment] };
     db.persist();
     return HttpResponse.json(adjustment, { status: 201 });
-  }),
+  })),
 
   // Préstamos: se entregan aparte y se descuentan en cuotas, una por ciclo de pago (ver compute.loanInstallmentsIn).
   http.get(`${BASE}/payroll/loans`, async ({ request }) => {
@@ -185,7 +186,7 @@ export const payrollHandlers = [
     return HttpResponse.json({ items });
   }),
 
-  http.post(`${BASE}/payroll/loans`, async ({ request }) => {
+  http.post(`${BASE}/payroll/loans`, idempotent(async ({ request }) => {
     await delay(LATENCY_MS);
     const account = requireAuth(request);
     if (!account) return error(401, "unauthorized", "Tu sesión expiró.");
@@ -211,7 +212,7 @@ export const payrollHandlers = [
     db.payroll = { ...db.payroll, loans: [...(db.payroll.loans ?? []), loan] };
     db.persist();
     return HttpResponse.json(loan, { status: 201 });
-  }),
+  })),
 
   // Cancelar lo que falta (lo pagó de una vez o se perdona): las cuotas ya descontadas quedan.
   http.post(`${BASE}/payroll/loans/:id/cancel`, async ({ request, params }) => {
@@ -239,7 +240,7 @@ export const payrollHandlers = [
   }),
 
   // Un pago de renta: lo que el barbero de renta le entregó a la barbería.
-  http.post(`${BASE}/payroll/rent-payments`, async ({ request }) => {
+  http.post(`${BASE}/payroll/rent-payments`, idempotent(async ({ request }) => {
     await delay(LATENCY_MS);
     const account = requireAuth(request);
     if (!account) return error(401, "unauthorized", "Tu sesión expiró.");
@@ -262,7 +263,7 @@ export const payrollHandlers = [
     db.payroll = { ...db.payroll, rentPayments: [...(db.payroll.rentPayments ?? []), payment] };
     db.persist();
     return HttpResponse.json(payment, { status: 201 });
-  }),
+  })),
 
   http.delete(`${BASE}/payroll/rent-payments/:id`, async ({ request, params }) => {
     await delay(LATENCY_MS);
@@ -275,7 +276,7 @@ export const payrollHandlers = [
   }),
 
   // Aprobar: la nómina del periodo queda como foto fija.
-  http.post(`${BASE}/payroll/runs`, async ({ request }) => {
+  http.post(`${BASE}/payroll/runs`, idempotent(async ({ request }) => {
     await delay(LATENCY_MS);
     const account = requireAuth(request);
     if (!account) return error(401, "unauthorized", "Tu sesión expiró.");
@@ -308,9 +309,9 @@ export const payrollHandlers = [
     db.payroll = { ...db.payroll, runs: [...db.payroll.runs, run], history: [...db.payroll.history, historyEntry(run, account.user.name, "approved")] };
     db.persist();
     return HttpResponse.json(runView(run), { status: 201 });
-  }),
+  })),
 
-  http.post(`${BASE}/payroll/runs/:id/pay`, async ({ request, params }) => {
+  http.post(`${BASE}/payroll/runs/:id/pay`, idempotent(async ({ request, params }) => {
     await delay(LATENCY_MS);
     const account = requireAuth(request);
     if (!account) return error(401, "unauthorized", "Tu sesión expiró.");
@@ -325,7 +326,7 @@ export const payrollHandlers = [
     db.payroll = { ...db.payroll, runs: db.payroll.runs.map((item) => (item.id === run.id ? paid : item)), history: [...db.payroll.history, historyEntry(run, account.user.name, "paid")] };
     db.persist();
     return HttpResponse.json(runView(paid));
-  }),
+  })),
 
   // Reabrir: vuelve a calcularse. Solo un aprobado (lo pagado se corrige en el periodo siguiente) y con motivo.
   http.post(`${BASE}/payroll/runs/:id/reopen`, async ({ request, params }) => {

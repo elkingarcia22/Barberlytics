@@ -5,9 +5,10 @@ import { ScrollView, View } from "react-native";
 import { ROLE_LABEL, useSession, type TeamRole } from "~/session/SessionProvider";
 import { Avatar } from "~/vaho/data-display";
 import { Alert, Skeleton, toast } from "~/vaho/feedback";
+import { useFeedbackEntry } from "~/vaho/feedback-loop";
 import { haptic } from "~/vaho/haptics/haptics";
 import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
-import { ListSection } from "~/vaho/lists";
+import { ListSection, NavRow } from "~/vaho/lists";
 import { confirm } from "~/vaho/overlays";
 import { Button, VahoPressable } from "~/vaho/primitives";
 import { Heading, Text } from "~/vaho/typography";
@@ -39,8 +40,16 @@ function Choice({ label, detail, selected, onPress, separator }: { label: string
   );
 }
 
+/** Una hoja no se abre sobre otra: la cuenta se cierra antes. */
+const leaveTo = (open: () => void) => {
+  router.back();
+  open();
+};
+
 export default function AccountScreen() {
   const { status, user, access, branch, branches, branchesFailed, retryBranches, viewableRoles, setBranch, setRole, signOut: closeSession } = useSession();
+
+  const openFeedback = useFeedbackEntry();
 
   const changeBranch = (id: string) => {
     if (id === branch?.id) return;
@@ -95,6 +104,11 @@ export default function AccountScreen() {
           ))}
         </ListSection>
       ) : null}
+
+      <ListSection title="Pendiente y ayuda">
+        <NavRow leading={<ThemaIcon name="queue" tone="muted" />} title="Procesos" onPress={() => leaveTo(() => router.push("/procesos"))} />
+        <NavRow leading={<ThemaIcon name="feedback" tone="muted" />} title="Contar algo" onPress={() => leaveTo(() => void openFeedback({ context: "Cuenta", capture: false }))} />
+      </ListSection>
 
       <ListSection>
         <VahoPressable role="button" onPress={signOut} className="min-h-12 flex-row items-center px-card" pressedClassName="active:bg-muted">

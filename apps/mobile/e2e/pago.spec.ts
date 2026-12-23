@@ -44,7 +44,8 @@ test("con renta: cómo va con la barbería, lo que le queda y su estado de cuent
 test("algo no cuadra: se cuenta, queda en la lista y no se repite", async ({ page }, info) => {
   await openPay(page, COMMISSION_BARBER);
   const report = async () => {
-    await page.getByRole("button", { name: /Más/ }).last().click();
+    // En el navegador las pestañas van arriba y tapan la cabecera: el toque va directo al botón.
+    await page.getByRole("button", { name: "Más acciones" }).last().dispatchEvent("click");
     await page.getByRole("button", { name: /no cuadra/i }).last().click();
     await page.getByTestId("reclamo-mensaje").fill("Falta la propina del corte de ayer");
     await settle(page);

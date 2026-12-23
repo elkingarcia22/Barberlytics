@@ -8,6 +8,7 @@ import { appointmentsOn } from "../calendar/handlers";
 import { dateKey } from "../calendar/seed";
 import type { MockCashMovement, MockRegisterClosure } from "./state";
 import { mockLatency } from "../latency";
+import { idempotent } from "../idempotency";
 
 /**
  * El cierre de caja de una sucursal y un día, por turnos. Reproduce docs/API_CONTRACT.md (sección «Caja»).
@@ -146,7 +147,7 @@ const openShiftSince = (branchId: string, date: string): string | null => closur
 
 export const registerHandlers = [
   // Cargar el faltante de un cierre a la nómina de quien cerró o de quien responda: un ajuste «faltante de caja» en su ciclo.
-  http.post(`${BASE}/register/:id/shortage`, async ({ request, params }) => {
+  http.post(`${BASE}/register/:id/shortage`, idempotent(async ({ request, params }) => {
     await delay(LATENCY_MS);
     const account = requireAuth(request);
     if (!account) return error(401, "unauthorized", "Tu sesión expiró.");
@@ -167,7 +168,7 @@ export const registerHandlers = [
     db.register = { closures: (db.register?.closures ?? []).map((item) => (item.id === closure.id ? updated : item)), movements: db.register?.movements ?? [] };
     db.persist();
     return HttpResponse.json(updated);
-  }),
+  })),
 
   http.get(`${BASE}/register`, async ({ request }) => {
     await delay(LATENCY_MS);
@@ -189,7 +190,7 @@ export const registerHandlers = [
   }),
 
   // Una entrada o salida de efectivo del cajón que no es un cobro: queda con quién y por qué, y mueve lo esperado.
-  http.post(`${BASE}/register/movements`, async ({ request }) => {
+  http.post(`${BASE}/register/movements`, idempotent(async ({ request }) => {
     await delay(LATENCY_MS);
     const account = requireAuth(request);
     if (!account) return error(401, "unauthorized", "Tu sesión expiró.");
@@ -218,9 +219,9 @@ export const registerHandlers = [
     if (expense) db.expenses = [expense, ...db.expenses];
     db.persist();
     return HttpResponse.json(movement, { status: 201 });
-  }),
+  })),
 
-  http.post(`${BASE}/register/close`, async ({ request }) => {
+  http.post(`${BASE}/register/close`, idempotent(async ({ request }) => {
     await delay(LATENCY_MS);
     const account = requireAuth(request);
     if (!account) return error(401, "unauthorized", "Tu sesión expiró.");
@@ -253,5 +254,5 @@ export const registerHandlers = [
     db.register = { closures: [...(db.register?.closures ?? []), closure], movements: db.register?.movements ?? [] };
     db.persist();
     return HttpResponse.json(closure, { status: 201 });
-  }),
+  })),
 ];

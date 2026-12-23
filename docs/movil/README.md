@@ -138,7 +138,7 @@ Hecho:
   16 px, cajones y modales como hoja inferior con asa, el foco a la hoja (sin teclado de golpe) y
   filas de menú de 44 px con dedo.
 
-- **ModuleScreen** (module-shell y page-header): título en la cabecera, una acción y el «⋯», pestañas
+- **ModuleScreen** (module-shell y page-header): título en la cabecera y el «⋯», la acción principal en el botón redondo de abajo, pestañas
   debajo y el motivo si no hay permiso.
 - **KeyboardFooter**: el pie con «Guardar» sube con el teclado (react-native-keyboard-controller, que viene en Expo Go).
 - **La cuenta** (`/cuenta`, desde «Más»): sucursal, rol y cerrar sesión, en una hoja.

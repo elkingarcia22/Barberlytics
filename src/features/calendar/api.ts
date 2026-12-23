@@ -47,19 +47,19 @@ export const calendarApi = {
   /** Cuántas citas suele tener cada día de la semana (las últimas semanas): día suave o pesado. */
   rhythm: (branchId: string, signal?: AbortSignal) => api.get<DayRhythm>("/calendar/rhythm", { query: { branchId }, schema: dayRhythmSchema, signal }),
   /** `branchId`: la sede donde se crea (la de la cabecera); el servidor la usa si el barbero trabaja en ella. */
-  createAppointment: (input: AppointmentInput, branchId?: string) => api.post<Appointment>("/appointments", { ...input, branchId }, { schema: appointmentSchema }),
+  createAppointment: (input: AppointmentInput, branchId?: string) => api.post<Appointment>("/appointments", { ...input, branchId }, { schema: appointmentSchema, idempotent: true }),
   /** El saldo de una tarjeta de regalo, para pagar con ella en la caja. */
   checkGiftCard: (code: string) => api.post<{ code: string; balance: number }>(`/booking/gift-cards/check`, { code }, { schema: z.object({ code: z.string(), balance: z.number() }) }),
   /** Devolver (todo o en parte) una cuenta cobrada; los productos devueltos vuelven al inventario. */
-  refund: (id: string, input: { amount: number; reason: string; to: "cash" | "card"; items?: RefundItem[]; returnWallet?: boolean }) => api.post<Appointment>(`/appointments/${id}/refund`, input, { schema: appointmentSchema }),
+  refund: (id: string, input: { amount: number; reason: string; to: "cash" | "card"; items?: RefundItem[]; returnWallet?: boolean }) => api.post<Appointment>(`/appointments/${id}/refund`, input, { schema: appointmentSchema, idempotent: true }),
   /** Borrar una venta hecha por error: la cita vuelve a «en silla» sin pago (dueño y administrador). */
-  voidPayment: (id: string, reason: string) => api.post<Appointment>(`/appointments/${id}/void-payment`, { reason }, { schema: appointmentSchema }),
+  voidPayment: (id: string, reason: string) => api.post<Appointment>(`/appointments/${id}/void-payment`, { reason }, { schema: appointmentSchema, idempotent: true }),
   /** Restringir al cliente desde la agenda (bloquearlo o pedirle pago en línea): va a su ficha. */
   restrictClient: (clientId: string, patch: ClientRestriction) => api.patch<unknown>(`/customers/${clientId}`, patch),
   updateAppointment: (id: string, patch: AppointmentPatch) => api.patch<Appointment>(`/appointments/${id}`, patch, { schema: appointmentSchema }),
-  checkout: (id: string, input: CheckoutInput) => api.post<Appointment>(`/appointments/${id}/checkout`, input, { schema: appointmentSchema }),
+  checkout: (id: string, input: CheckoutInput) => api.post<Appointment>(`/appointments/${id}/checkout`, input, { schema: appointmentSchema, idempotent: true }),
   /** Cobrar varias citas de una visita de una vez: o se cobran todas o ninguna. */
-  checkoutVisit: (items: { id: string; input: CheckoutInput }[]) => api.post<{ items: Appointment[] }>("/visits/checkout", { items }, { schema: z.object({ items: z.array(appointmentSchema) }) }),
+  checkoutVisit: (items: { id: string; input: CheckoutInput }[]) => api.post<{ items: Appointment[] }>("/visits/checkout", { items }, { schema: z.object({ items: z.array(appointmentSchema) }), idempotent: true }),
   addClientNote: (clientId: string, input: NoteInput) => api.post<Client>(`/clients/${clientId}/notes`, input, { schema: clientSchema }),
   updateClientNote: (clientId: string, noteId: string, input: Partial<NoteInput>) => api.patch<Client>(`/clients/${clientId}/notes/${noteId}`, input, { schema: clientSchema }),
   removeClientNote: (clientId: string, noteId: string) => api.delete<Client>(`/clients/${clientId}/notes/${noteId}`, { schema: clientSchema }),
@@ -77,5 +77,5 @@ export const calendarApi = {
     api.get<{ items: WaitlistEntry[] }>("/waitlist", { query: { branchId, date }, schema: waitlistSchema, signal }),
   addToWaitlist: (input: WaitlistInput) => api.post<WaitlistEntry>("/waitlist", input, { schema: waitlistEntrySchema }),
   removeFromWaitlist: (id: string) => api.delete<void>(`/waitlist/${id}`),
-  createSale: (input: SaleInput) => api.post<Sale>("/sales", input, { schema: saleSchema }),
+  createSale: (input: SaleInput) => api.post<Sale>("/sales", input, { schema: saleSchema, idempotent: true }),
 };

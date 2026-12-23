@@ -305,7 +305,7 @@ Botones, loaders, badges y paneles con la identidad de IA.
 
 La barra de acciones flotante y sus piezas.
 
-- **ActionFab** [action-fab] — La barra de acciones cuando no hay sitio para una barra: un solo botón en la esquina. `@/components/action-rail`
+- **ActionFab** [action-fab] — La acción principal en pantalla chica: un botón redondo abajo a la derecha, donde llega el pulgar. `@/components/action-rail`
 - **ActionRailShell** [action-rail-shell] — La barra de acciones flotante que comparten todas las pantallas. `@/components/action-rail`
 - **ConfirmActionPopover** [confirm-action-popover] — El sí/no de una acción de la barra, anclado al botón que lo pide en vez de un diálogo centrado con velo. `@/components/action-rail`
 - **DataListActionRail** [data-list-action-rail] — La barra flotante de una pantalla con lista, ya cableada: concentra todo lo que se puede hacer y cambia de contenido según lo marcado. `@/components/action-rail`

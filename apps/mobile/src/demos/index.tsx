@@ -433,8 +433,13 @@ function ModuleScreenDemo() {
     <ModuleScreen
       title="Clientes"
       description="Quién viene, quién falta y a quién llamar."
-      primaryAction={{ label: "Nuevo", onPress: () => toast("Nuevo cliente") }}
-      menu={{ items: [{ id: "exportar", label: "Exportar" }, { id: "importar", label: "Importar" }], onSelect: (id) => toast(id) }}
+      actions={[
+        { id: "new", label: "Nuevo cliente", icon: "userAdd", scope: ["screen"], primary: true, onSelect: () => toast("Nuevo cliente") },
+        { id: "order", label: "Orden", icon: "filter", scope: ["screen"], group: "view", value: "Última visita", onSelect: () => toast("Orden") },
+        { id: "import", label: "Importar", icon: "upload", scope: ["screen"], onSelect: () => toast("Importar") },
+        { id: "export", label: "Exportar", icon: "download", scope: ["screen"], onSelect: () => toast("Exportar") },
+        { id: "rhythm", label: "Reglas de ritmo", icon: "settings", scope: ["screen"], group: "settings", onSelect: () => toast("Reglas de ritmo") },
+      ]}
       tabs={[{ id: "lista", label: "Lista", count: 248 }, { id: "seguimiento", label: "Seguimiento", count: 11 }, { id: "retencion", label: "Retención" }]}
       tab={tab}
       onTabChange={setTab}

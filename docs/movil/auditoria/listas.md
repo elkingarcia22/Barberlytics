@@ -36,7 +36,7 @@ Decisiones tomadas aquí, para no volver a discutirlas:
 | Cuenta | Tocar un ajuste | Margen de 24 | 16 | hecho |
 | Más | Tocar un módulo | Grupos con márgenes distintos | La pantalla nueva ya usa `ListSection`: 16 y la forma de bloque | hecho |
 | Buscar | Escribir | Lista a sangre | Un bloque por tipo | hecho |
-| `ModuleScreen` | El marco de la pantalla | Dos `px-4` (valen 16, pero no son el token) | Avisado al frente de la cabecera | pendiente: es de «Cabecera y barra» |
+| `ModuleScreen` | El marco de la pantalla | Dos `px-4` (valen 16, pero no son el token) | «Cabecera y barra» los pasó a `px-page` | hecho |
 | `ActionSheetPanel` | Elegir una acción | `mx-3`: 12 en vez de 16 | Anotado | pendiente: es de «Hojas y navegación» |
 | `ResourceDayGrid`, `ResourceStrip`, `WhenPicker`, `ShiftWeekCompact` | Tocar un hueco | `mx-4`, `-mx-4`, `px-4` y 8 sueltos | Anotado | pendiente: es de «Agenda» |
 | `SelectableRow` | Tocar la fila entera | `px-4` dentro de la fila | Anotado; dentro de un bloque ya queda en 16 | pendiente: es de «Campos y selección» |

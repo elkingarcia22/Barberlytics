@@ -1,4 +1,5 @@
 import type { ZodType } from "zod";
+import { createAttempts } from "./attempts";
 import { ApiError, codeFromStatus } from "./errors";
 
 /**
@@ -17,6 +18,10 @@ export interface RequestOptions<T> {
   headers?: Record<string, string>;
   /** Milisegundos antes de abortar. Por defecto 15 s. */
   timeoutMs?: number;
+  /** No se puede guardar dos veces (dinero): un reintento sin respuesta previa no crea otro. Ver `attempts.ts`. */
+  idempotent?: boolean;
+  /** Interno: mira la respuesta antes de leerla. */
+  onResponse?: (response: Response) => void;
   /** Interno: ya se pidió confirmar la identidad para esta petición. */
   retriedStepUp?: boolean;
   /** Interno: ya se intentó reconectar el transporte para esta petición. */
@@ -105,6 +110,7 @@ const CODE_ALIASES: Record<string, ApiError["code"]> = {
   validation_error: "validation",
   validation: "validation",
   rate_limited: "rate_limited",
+  already_saved: "already_saved",
 };
 
 export interface ApiClient {
@@ -117,6 +123,7 @@ export interface ApiClient {
 
 export function createApiClient({ baseUrl, auth, fetchImpl, recoverTransport }: ApiClientOptions): ApiClient {
   const doFetch = fetchImpl ?? ((...args: Parameters<typeof fetch>) => fetch(...args));
+  const once = createAttempts();
 
   async function request<T>(method: string, path: string, body: unknown, options: RequestOptions<T> = {}): Promise<T> {
     const controller = new AbortController();
@@ -156,6 +163,7 @@ export function createApiClient({ baseUrl, auth, fetchImpl, recoverTransport }: 
       throw new ApiError({ status: 0, code: "network", message: "No se pudo conectar con el servidor." });
     }
     clearTimeout(timeout);
+    options.onResponse?.(response);
     // La API contesta JSON. Si llega la página de la app o un 404 sin cuerpo, la petición se saltó el backend.
     if (bypassedApi(response)) {
       const retried = await retryAfterRecovery();
@@ -190,7 +198,10 @@ export function createApiClient({ baseUrl, auth, fetchImpl, recoverTransport }: 
 
   return {
     get: (path, options) => request("GET", path, undefined, options),
-    post: (path, body, options) => request("POST", path, body, options),
+    post: (path, body, options) =>
+      options?.idempotent
+        ? once(`POST ${path}`, ({ headers, onResponse }) => request("POST", path, body, { ...options, headers: { ...options.headers, ...headers }, onResponse }))
+        : request("POST", path, body, options),
     put: (path, body, options) => request("PUT", path, body, options),
     patch: (path, body, options) => request("PATCH", path, body, options),
     delete: (path, options) => request("DELETE", path, undefined, options),

@@ -31,6 +31,7 @@ import { RangeSlider } from "@/components/range"
 - Sí: Formatea con unidad o moneda para que el rango se lea sin contexto adicional.
 - Sí: Mantén `value` dentro de `[min, max]` al cambiar los límites desde fuera.
 - No: No lo uses para fechas: existen los pickers de rango.
+- No: No lo uses en el teléfono: dos manijas juntas no se aciertan con el pulgar. Ofrece tramos ya hechos.
 - No: No lo uses cuando el usuario necesita escribir un valor exacto; ofrece inputs numéricos junto al slider.
 
 Relacionados: slider, input, date-range-picker

@@ -123,7 +123,7 @@ export const SPECS_LOTE13: PieceSpecs = {
     aspects: {
       medidas: {
         web: "Seis `input` de 40 × 44 px, letra de 16 y `rounded-md`, separados 8. El separador de grupo mide 8 de ancho.",
-        app: "Celdas de 44 × 56 pt, letra de 22 en negrita y `rounded-xl`, separadas 8. Por defecto, dos grupos de tres.",
+        app: "Celdas de 44 × 56 pt, letra de 22 en negrita y `rounded-xl`, separadas 6. En una pantalla de 320 se encogen a 38 y caben las seis.",
       },
       tocar: {
         web: "Cada celda tiene su foco: flechas, borrar y pegar el código entero, que se reparte desde la primera.",

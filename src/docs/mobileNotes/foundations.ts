@@ -33,6 +33,8 @@ export const FOUNDATION_NOTES: Readonly<Record<string, PageMobileNotes>> = {
       { id: "nombres", title: "Los mismos nombres", web: "`bg-primary`, `text-text-secondary`, `border-border`.", app: "Las mismas clases. Para una gráfica o una barra del sistema, `theme.colors.primary`.", piece: "badge", scene: "tipos.positive" },
       { id: "encima", title: "Sin color al pasar", web: "`hover:` avisa de que algo se puede tocar.", app: "No hay puntero: el color cambia al pulsar. En Android es una onda con el 10 % del color del texto.", piece: "button", scene: "tipos.default" },
       { id: "foco", title: "El foco", web: "Un anillo de color alrededor.", app: "En un campo, el borde pasa de 1 a 2 puntos. El anillo del lector lo pinta el teléfono.", piece: "input", scene: "estados.filled" },
+      { id: "rellenos", title: "Los rellenos suaves", web: "`bg-muted` vive dentro de tarjetas: basta un matiz.", app: "Va directo sobre el fondo de la pantalla. La app lo sube hasta que se note en los diez temas, en claro y en oscuro.", piece: "button", scene: "tipos.secondary" },
+      { id: "estado", title: "El texto de estado", web: "El verde, el naranja y el rojo van casi siempre dentro de una insignia.", app: "Un texto suelto usa `success-text`, `warning-text` o `destructive-text`, nunca el color de relleno: al sol no se lee.", piece: "text", scene: "casos.tones" },
       { id: "sistema", title: "Lo que pinta el sistema", web: "No aplica: en la web todo lo pinta Vaho.", app: "Interruptores, fechas y pestañas toman el primario del tema, no el azul de iPhone.", piece: "switch", scene: "estados.on" },
     ],
   },

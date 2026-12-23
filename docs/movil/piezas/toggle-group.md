@@ -9,7 +9,8 @@ encuesta (`SurveySettingsForm`), seguimiento (`FollowUpGeneralTab`) y momentos (
 este con `type="multiple"`).
 
 Versión nativa: `apps/mobile/src/vaho/selection/ToggleGroup.tsx`. `single` delega en `SegmentedControl`
-(segmentos de 36 pt a lo ancho, toque de 44); `multiple` es una fila de `Chip` de 32 pt con scroll lateral.
+(segmentos de 36 pt a lo ancho, toque de 44); `multiple` son `Chip` de 32 pt que pasan
+a otra línea y, con los días de la semana, siete casillas de 44 de alto en una fila.
 
 **Fallo en la web.** Con dedo, el `::after` de 44 px cubre `role="radio"` (los ítems de `single`) pero no
 `data-slot="toggle-group-item"`. Los ítems de `multiple` quedan en 28 px en `FollowUpMomentDetail`.

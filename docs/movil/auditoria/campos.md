@@ -15,6 +15,14 @@ a propósito son los ejemplos de texto recortado de `heading` y `text`.
 - **La vista «Móvil» enseñaba la web** en las piezas que la app no tiene. Ahora enseña la que la reemplaza o dice por qué
   no va, y una prueba falla si vuelve a pasar (`src/docs/mobile/webInMobile.test.tsx`).
 
+**Dónde se lee en la doc.** Este archivo es el registro de la revisión; los patrones viven en la doc:
+
+- Qué pieza reemplaza a cada una y por qué: la vista «Móvil» de su ficha.
+- Rellenos suaves y texto de estado: Color › En móvil.
+- Marcar varias, poner una cantidad, elegir de una lista, fecha y hora, código: Formularios › En móvil.
+- El rótulo corto del periodo: la nota «El periodo» y la ficha de `period-navigator`.
+- Medidas y acomodo de cada pieza: «Diferencias con la web» en su ficha.
+
 **Sin probar en un teléfono:** los selectores del sistema (fecha, color, menú, alerta), la vibración, el teclado, el
 lector de pantalla y que el código del SMS se rellene solo. La letra al 130 % se simuló en el navegador.
 

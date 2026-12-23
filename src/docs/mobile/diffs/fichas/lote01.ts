@@ -123,7 +123,7 @@ export const SPECS_LOTE01: PieceSpecs = {
   select: {
     aspects: {
       medidas: {
-        web: "Campo de 40 px, letra de 13 y `rounded-md`. Las opciones miden unos 36 px y crecen a 44 con dedo.",
+        web: "Campo de 40 px, letra de 13 y `rounded-md`. Las opciones miden unos 36 px; por debajo de 1024 px, 48.",
         app: "Campo de 44 pt (48 dp en Android), letra de 17 y `rounded-xl`. Las filas son las del menú del sistema o de 56.",
       },
       tocar: {
@@ -135,7 +135,7 @@ export const SPECS_LOTE01: PieceSpecs = {
         app: "Sin elegir, elegido, desactivado y con error. El campo no tiene «abierto»: lo abierto es el menú.",
       },
       disposicion: {
-        web: "Lista flotante pegada al campo, alineada con la opción elegida.",
+        web: "Lista flotante pegada al campo. Por debajo de 1024 px sube desde abajo, a lo ancho.",
         app: "Hasta 7 opciones de texto, menú del sistema en iOS y hoja de acciones en Android. Desde 8, pantalla de selección.",
       },
       lector: {

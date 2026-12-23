@@ -156,7 +156,7 @@ export const rangeSliderEntry = defineEntry({
   ],
   guidelines: {
     do: ["Úsalo para acotar filtros numéricos continuos (salario, edad, porcentaje).", "Formatea con unidad o moneda para que el rango se lea sin contexto adicional.", "Mantén `value` dentro de `[min, max]` al cambiar los límites desde fuera."],
-    dont: ["No lo uses para fechas: existen los pickers de rango.", "No lo uses cuando el usuario necesita escribir un valor exacto; ofrece inputs numéricos junto al slider."],
+    dont: ["No lo uses para fechas: existen los pickers de rango.", "No lo uses en el teléfono: dos manijas juntas no se aciertan con el pulgar. Ofrece tramos ya hechos.", "No lo uses cuando el usuario necesita escribir un valor exacto; ofrece inputs numéricos junto al slider."],
   },
   visual: rangeSliderVisual,
   related: ["slider", "input", "date-range-picker"],

@@ -182,6 +182,7 @@ export const segmentedControlEntry = defineEntry({
   guidelines: {
     do: [
       "Úsalo con 2 a 5 opciones de label corto.",
+      "En el teléfono, usa una palabra por segmento, sobre todo con cuatro opciones o con cifras.",
       "Pasa `ariaLabel` siempre que no haya `label` visible.",
       "Usa underline cuando el control actúa como filtro de una tabla o lista.",
       "En los menús del marco (Personalización, selector de tema) envuélvelo en `SegmentedGroup` de `@/components/ui/segmented-group`: pone la etiqueta en versalitas de 11px encima. En una pantalla, el título de la sección va en la escala normal, sin mayúsculas.",

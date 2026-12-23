@@ -128,6 +128,35 @@ test("vender un producto y verlo entre las cuentas de hoy", async ({ page }, inf
   await expect(page.getByRole("button", { name: /Transferencia/ }).filter({ hasText: total }).first()).toBeVisible(FIRST);
 });
 
+test("si se corta la red al cobrar, reintentar no duplica la venta", async ({ page }, info) => {
+  await openRegister(page, FRONT_DESK);
+  await page.goto("/cobros/vender");
+  await page.getByTestId("venta-productos").click(FIRST);
+  await settle(page);
+  await page.getByRole("checkbox").first().click();
+  await page.getByRole("button", { name: "Listo, 1 elegidas" }).click();
+  await settle(page);
+  await page.getByRole("radio", { name: "Transferencia" }).click();
+  // El servidor guarda la primera, pero su respuesta no llega.
+  const saved: { id: string }[] = [];
+  await page.route("**/api/sales", async (route) => {
+    if (route.request().method() !== "POST") return route.continue();
+    const response = await route.fetch();
+    saved.push(await response.json());
+    if (saved.length === 1) return route.abort();
+    return route.fulfill({ response });
+  });
+  const pay = page.getByRole("button", { name: /^Cobrar/ }).filter({ visible: true }).last();
+  await pay.click();
+  await expect(page.getByText("Sin conexión").filter({ visible: true }).first()).toBeVisible();
+  await settle(page);
+  await page.screenshot({ path: info.outputPath("sin-respuesta.png") });
+  await pay.click();
+  await expect(page.getByTestId("venta-productos")).toHaveCount(0);
+  expect(saved).toHaveLength(2);
+  expect(saved[1].id).toBe(saved[0].id);
+});
+
 test("devolver una parte deja la cuenta como devuelta", async ({ page }, info) => {
   await openRegister(page, ADMIN);
   await openPastDay(page);

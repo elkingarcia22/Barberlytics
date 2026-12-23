@@ -1546,6 +1546,7 @@ Cliente de API, consultas y utilidades sin interfaz.
 
 ### api
 
+- **attempts.ts** — Para lo que no se puede guardar dos veces (una venta, un movimiento de caja): cada envío lleva una clave únic… · `IDEMPOTENCY_HEADER`, `REPLAYED_HEADER`, `AttemptContext`, `newAttemptKey`, `createAttempts`
 - **client.ts** — Cliente HTTP mínimo y tipado sobre `fetch`. · `QueryParams`, `RequestOptions`, `ApiAuthBridge`, `ApiClientOptions`, `buildUrl`, `ApiClient`, `createApiClient`
 - **env.ts** · `env`
 - **errors.ts** — Un único tipo de error para todo lo que sale de la API. · `ApiErrorCode`, `ApiErrorShape`, `ApiError`, `isApiError`, `codeFromStatus`, `describeError`
@@ -1633,7 +1634,7 @@ Cliente de API, consultas y utilidades sin interfaz.
 
 - **ErrorState.tsx** — Estado de error uniforme: título y descripción humanos más reintento. · `ErrorStateProps`, `ErrorState` · piezas: Button · usa: @/icons/glyphs, @/lib/api, @/lib/utils
 - **QueryBoundary.tsx** — El patrón único de carga → error → vacío → datos. · `QueryBoundaryProps`, `QueryBoundary` · piezas: EmptyState, LoadingRegion, SkeletonFor, SkeletonText
-- **queryClient.ts** — Política global de caché y reintentos: `queryPolicy.ts`, la misma que usa la app móvil. · `createQueryClient`, `queryClient`
+- **queryClient.ts** — Política global de caché y reintentos: `queryPolicy.ts`, la misma que usa la app móvil. · `createQueryClient`, `queryClient` · usa: @/lib/api
 - **queryPolicy.ts** — Cuánto vale lo guardado y qué se reintenta, igual en la web y en la app móvil. · `STALE_MS`, `CACHE_MS`, `shouldRetry`, `retryDelayMs` · usa: @/lib/api
 - **toastError.ts** — El aviso de que una acción falló, con el título y la explicación del error: `onError: toastError`. · `toastError` · usa: @/lib/api
 - **useServerList.ts** — Lo que pide cada tramo, con los nombres del contrato de la API. · `ListRequest`, `UseServerListOptions`, `ServerList`, `useServerList` · usa: @/hooks/useDebouncedValue, @/lib/api
@@ -1699,6 +1700,7 @@ MSW: implementa docs/API_CONTRACT.md.
 - **catalogPrices.ts** — El precio de un servicio en una sucursal: el suyo de esa sucursal o el general. · `servicePriceIn`, `productPriceIn`, `barberServicePrice`, `withBranchPrice`
 - **db.ts** — El rol en la barbería y la ficha de equipo de quien entra: con ellos el servidor recorta lo que ve. · `MockUserStatus`, `MockUserRole`, `MockUser`, `MockAuthProvider`, `MockAccount`, `MockTeamRole`, `seededRandom`, `seedUsers`, `ACCOUNTS`, `MockBranding`, `MockCalendarState`, `MockTeamState`, `MockGoal`, `MockExpensePayment`, `MockKnownDevice`, `MockSecurityEvent`, `MockSecurityState`, `MockDb`, `createDb`, `db`, `allAccounts`, `accountById`
 - **handlers.ts** — Código por SMS del backend simulado; en producción cada envío genera uno distinto. · `OTP_CODE`, `MAX_LOGIN_FAILURES`, `handlers` · usa: @/features/legal, @/lib/search
+- **idempotency.ts** — Envuelve un manejador: sin clave en la petición, funciona como siempre. · `idempotent` · usa: @/lib/api
 - **latency.ts** — Cuánto tarda cada respuesta del backend simulado. · `DEV_LATENCY_CAP_MS`, `latencyCap`, `mockLatency`
 - **media.ts** — El retrato de cada persona del equipo. · `TEAM_PHOTOS`, `galleryFor`, `REFERENCE_PHOTO_NOTE`, `referencePhotosFor`, `SERVICE_PHOTOS`, `PRODUCT_PHOTOS`, `clientPhoto`, `userPhoto`, `ACCOUNT_PHOTOS`, `imageOrNull`
 - **metrics.ts** — Lo que el tablero sabe de un servicio o producto. · `CatalogItem`, `ALL_BRANCHES`, `branchesOf`, `barbersOfBranch`, `resolveMetricsBarber`, `daysOf`, `sum`, `round2`, `Appointment`, `DayRecord`, `dayRecord`, `PeriodTotals`, `totalsOf`, `countBy`, `daypartOf`, `MetricsQuery`, `SimulatedPeriod`, `simulatePeriod`, `periodOf`, `previousOf`, `buildBusinessMetrics` · piezas: fromIsoDate, periodRange, previousPeriodRange, toIsoDate · usa: @/features/metrics

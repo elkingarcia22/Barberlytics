@@ -55,7 +55,7 @@ enableDemoQueue();
 const LOCAL_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 const corsFor = (origin) =>
   origin && LOCAL_ORIGIN.test(origin)
-    ? { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Headers": "Authorization, Content-Type, Accept, X-Step-Up, X-View-As", "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE", Vary: "Origin" }
+    ? { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Headers": "Authorization, Content-Type, Accept, X-Step-Up, X-View-As, Idempotency-Key", "Access-Control-Expose-Headers": "Idempotency-Replayed", "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE", Vary: "Origin" }
     : {};
 
 async function readBody(req) {

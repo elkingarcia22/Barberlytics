@@ -27,7 +27,7 @@ export type Payables = z.infer<typeof payablesSchema>;
 
 export const payablesApi = {
   list: (branchId: string, month: string, ownerMemberId: string | null, signal?: AbortSignal) => api.get<Payables>("/expenses/payables", { query: { branchId, month, ownerMemberId }, schema: payablesSchema, signal }),
-  pay: (expenseId: string, dueDate: string) => api.post<z.infer<typeof paymentSchema>>(`/expenses/${expenseId}/payments`, { dueDate }, { schema: paymentSchema }),
+  pay: (expenseId: string, dueDate: string) => api.post<z.infer<typeof paymentSchema>>(`/expenses/${expenseId}/payments`, { dueDate }, { schema: paymentSchema, idempotent: true }),
   undo: (expenseId: string, paymentId: string) => api.delete<void>(`/expenses/${expenseId}/payments/${paymentId}`),
 };
 

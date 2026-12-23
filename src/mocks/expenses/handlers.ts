@@ -5,6 +5,7 @@ import { forbidden, isBarber, isManager, sessionOf } from "../session";
 import { EXPENSE_CATEGORY_IDS, EXPENSE_PAYMENT_METHODS, expenseDate, type MockExpense, type MockExpenseAttachment, type MockExpenseCustomCategory, type MockExpenseFrequency } from "./seed";
 import { branchNow } from "../settings/branchRules";
 import { mockLatency } from "../latency";
+import { idempotent } from "../idempotency";
 
 /**
  * Los endpoints de gastos del backend simulado. Reproducen
@@ -146,7 +147,7 @@ export const expensesHandlers = [
     return HttpResponse.json({ items });
   }),
 
-  http.post(`${BASE}/expenses`, async ({ request }) => {
+  http.post(`${BASE}/expenses`, idempotent(async ({ request }) => {
     await delay(LATENCY_MS);
     const account = requireAuth(request);
     if (!account) return error(401, "unauthorized", "Tu sesión expiró.");
@@ -160,7 +161,7 @@ export const expensesHandlers = [
     db.expenses = [expense, ...db.expenses];
     db.persist();
     return HttpResponse.json(view(expense), { status: 201 });
-  }),
+  })),
 
   http.patch(`${BASE}/expenses/:id`, async ({ request, params }) => {
     await delay(LATENCY_MS);

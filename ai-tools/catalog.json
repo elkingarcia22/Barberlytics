@@ -1,5 +1,5 @@
 {
-  "sourceHash": "42ee1964fbaae5ec",
+  "sourceHash": "3325e48f1432a22c",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -28891,6 +28891,13 @@
       "label": "Cambios",
       "description": "Qué piezas nacieron, cuáles cambiaron y qué obliga a tocar código.",
       "docs": "/docs#/guides/cambios"
+    },
+    {
+      "id": "movil",
+      "section": "patterns",
+      "label": "De la web al teléfono",
+      "description": "Qué piezas van, la cabecera, las listas, Clipper y las hojas.",
+      "docs": "/docs#/guides/movil"
     },
     {
       "id": "botones",

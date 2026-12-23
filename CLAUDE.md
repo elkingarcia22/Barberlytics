@@ -88,7 +88,7 @@ está viejo). Cuando una búsqueda razonable no encuentra algo, suma el sinónim
 vive en `src/lib/search/textSearch.ts`.
 **Lo de móvil** de un fundamento o una guía va en `src/docs/mobileNotes/` y sale solo como sección «En
 móvil»: cada nota enseña la pieza viva en la web y en la app (`piece` + `scene`) o, si habla de una medida o un
-movimiento, una escena propia (`stage`, en `mobileNotes/stages/`); los gestos, en `#/foundations/gestures`. Una sección se enlaza con `#/foundations/<id>/<sección>`.
+movimiento, una escena propia (`stage`, en `mobileNotes/stages/`); los gestos, en `#/foundations/gestures`; los patrones para pasar una pantalla de la web al teléfono, en `#/guides/movil`. Una sección se enlaza con `#/foundations/<id>/<sección>`.
 
 **Un cambio se anota en el `visual.history` de la ficha** (`{ date: "18 dic 2026", title, body }`); si obliga a
 tocar el código que ya usaba la pieza, lleva `breaking: "qué hacer"`. Al retirar una pieza, suma una línea a

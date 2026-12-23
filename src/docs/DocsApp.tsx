@@ -18,6 +18,7 @@ import { LanguagePage } from "./pages/LanguagePage";
 import { VoicePage } from "./pages/VoicePage";
 import { GesturesPage } from "./pages/GesturesPage";
 import { MobileFoundationPage } from "./pages/MobileFoundationPage";
+import { MovilPage } from "./pages/guides/MovilPage";
 import { ParidadPage } from "./pages/guides/ParidadPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { DosHome } from "./pages/dos/DosHome";
@@ -85,6 +86,8 @@ function RouteView() {
           return <CambiosPage />;
         case "paridad":
           return <ParidadPage />;
+        case "movil":
+          return <MovilPage />;
         case "botones":
           return <BotonesPage />;
         case "ventanas":

@@ -10,7 +10,7 @@ export { FOUNDATION_NOTES, GUIDE_NOTES };
 export const MOBILE_SECTION_ID = "en-movil";
 
 /** Las páginas que hablan de móvil enteras: no llevan el grupo «En móvil». */
-export const FULLY_MOBILE_PAGES: readonly string[] = ["mobile", "gestures", "paridad"];
+export const FULLY_MOBILE_PAGES: readonly string[] = ["mobile", "gestures", "paridad", "movil"];
 
 export function mobileNotesFor(route: DocsRoute): PageMobileNotes | undefined {
   if (route.kind === "foundation") return FOUNDATION_NOTES[route.id];

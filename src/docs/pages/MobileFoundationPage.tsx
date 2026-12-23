@@ -1,5 +1,7 @@
 import { ThemaIcon } from "@/icons";
+import type { GlyphIcon } from "@/icons/glyphs";
 import { Hand } from "@/icons/glyphs/Hand";
+import { Smartphone } from "@/icons/glyphs/Smartphone";
 import { CodeCard } from "../components/CodeCard";
 import { Guidelines } from "../components/EntryVisuals";
 import { routeToHash } from "../router";
@@ -59,7 +61,8 @@ import { useCompactViewport, COMPACT_MAX_WIDTH } from "@/lib/viewport";
 
 const SUMMARY = `La app de Vaho en el teléfono (iPhone y Android)
 Uso
-- Una tarea por pantalla. Arriba, lo que toca ahora; la acción principal, abajo y a lo ancho.
+- Una tarea por pantalla. Arriba, lo que toca ahora; la acción principal, abajo: botón redondo en una pantalla, a lo ancho en una hoja.
+- Para pasar una pantalla de la web: guía «De la web al teléfono» (#/guides/movil).
 - Ir a otro sitio: pantalla. Hacer algo y volver: hoja. Varias acciones: menú. Sin vuelta atrás: alerta. Ya pasó: aviso.
 - De cuatro a cinco pestañas según el rol; lo demás, en «Más».
 Usabilidad
@@ -152,6 +155,20 @@ const CHECKS: readonly A11yCheck[] = [
   { id: "bordes", title: "Nada queda bajo la cámara", detail: "Ni bajo la barra de inicio, ni detrás del teclado.", code: "useSafeAreaInsets" },
 ];
 
+/** Lleva a la página que cuenta ese tema entero. */
+const PageLink = ({ href, icon: Icon, label }: { href: string; icon: GlyphIcon; label: string }) => (
+  <a
+    href={href}
+    className="group/link flex items-center justify-between gap-4 rounded-2xl border border-border/60 bg-card/70 p-5 transition-colors hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+  >
+    <span className="flex items-center gap-4">
+      <Icon className="size-6 text-primary" aria-hidden />
+      <span className="font-heading text-lg font-bold text-text-primary">{label}</span>
+    </span>
+    <ThemaIcon name="arrowRight" className="size-5 text-text-muted transition-transform group-hover/link:translate-x-1 motion-reduce:transition-none" />
+  </a>
+);
+
 const GROUPS: DosGroup[] = [
   {
     id: "uso",
@@ -160,6 +177,7 @@ const GROUPS: DosGroup[] = [
       { id: "momentos", aliases: ["principios"], title: "La agenda, por dentro", lead: "Así la ve Andrés, un barbero, entre un cliente y otro. Cada cosa va en su capa.", content: <AgendaPhone /> },
       { id: "partes", title: "Las partes de una pantalla", lead: "Cada cosa tiene su sitio, y siempre es el mismo. Así se usa sin pensar.", content: <ScreenAnatomy /> },
       { id: "que-se-abre", aliases: ["transforma", "clases"], title: "Qué se abre y cuándo", lead: "Empieza por lo que necesita la persona. Cuanto menos tape, antes vuelve a lo suyo.", content: <LayerPicker /> },
+      { id: "de-la-web", title: "Pasar una pantalla de la web", lead: "Qué piezas van, a dónde se mueve cada control y dónde vive Clipper.", content: <PageLink href={routeToHash({ kind: "guide", id: "movil" })} icon={Smartphone} label="Ver De la web al teléfono" /> },
     ],
   },
   {
@@ -173,18 +191,7 @@ const GROUPS: DosGroup[] = [
         id: "gestos",
         title: "Los gestos y el movimiento",
         lead: "Deslizar, arrastrar, vibrar: es lo que más cambia al pasar al teléfono.",
-        content: (
-          <a
-            href={routeToHash({ kind: "foundation", id: "gestures" })}
-            className="group/link flex items-center justify-between gap-4 rounded-2xl border border-border/60 bg-card/70 p-5 transition-colors hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <span className="flex items-center gap-4">
-              <Hand className="size-6 text-primary" aria-hidden />
-              <span className="font-heading text-lg font-bold text-text-primary">Ver Gestos</span>
-            </span>
-            <ThemaIcon name="arrowRight" className="size-5 text-text-muted transition-transform group-hover/link:translate-x-1 motion-reduce:transition-none" />
-          </a>
-        ),
+        content: <PageLink href={routeToHash({ kind: "foundation", id: "gestures" })} icon={Hand} label="Ver Gestos" />,
       },
     ],
   },

@@ -15,6 +15,7 @@ import { Sparkles } from "@/icons/glyphs/Sparkles";
 import { MousePointerClick } from "@/icons/glyphs/MousePointerClick";
 import { Route } from "@/icons/glyphs/Route";
 import { Workflow } from "@/icons/glyphs/Workflow";
+import { Smartphone } from "@/icons/glyphs/Smartphone";
 import { MonitorSmartphone } from "@/icons/glyphs/MonitorSmartphone";
 
 /**
@@ -94,6 +95,13 @@ export const GUIDE_PAGES: readonly GuidePage[] = [
     label: { es: "Cambios", en: "Changelog" },
     description: { es: "Qué piezas nacieron, cuáles cambiaron y qué obliga a tocar código.", en: "Which pieces are new, which changed and what requires code changes." },
     icon: History,
+  },
+  {
+    id: "movil",
+    section: "patterns",
+    label: { es: "De la web al teléfono", en: "From web to phone" },
+    description: { es: "Qué piezas van, la cabecera, las listas, Clipper y las hojas.", en: "Which pieces fit, the header, lists, Clipper and sheets." },
+    icon: Smartphone,
   },
   {
     id: "botones",

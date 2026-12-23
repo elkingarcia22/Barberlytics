@@ -2,6 +2,7 @@
 
 ## 2026-12-22
 
+- Verde también en la app — Encendido usa el verde de éxito en la web y en el teléfono. Antes la app usaba el color principal del tema. [Switch]
 - El punto separa los miles — «25.000» se lee como veinticinco mil. Antes se guardaba 25. La coma sigue siendo el decimal. [NumberField]
 - Cabe en un teléfono de 320 — En la app las casillas se encogen un poco para que entren las seis. [InputOtp]
 - Pegar un número con prefijo — «+57 300 123 4567» entra completo y, si trae otro prefijo, cambia el país. Antes el prefijo ocupaba el lugar de los últimos dígitos. [PhoneInput]

@@ -76,10 +76,10 @@ export function InputOtp({
         <View className="flex-row items-center justify-center gap-1.5" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
           {cells.map((char, i) => (
             <React.Fragment key={i}>
-              {/* Las celdas se encogen para caber en 320 pt; nunca pasan de 44. */}
+              {/* 44 de ancho si caben; en una tarjeta estrecha se reparten el sitio en vez de salirse. */}
               <View
                 className={cn(
-                  "h-14 max-w-11 flex-1 items-center justify-center rounded-xl border bg-surface",
+                  "h-14 w-11 min-w-0 shrink items-center justify-center rounded-xl border bg-surface",
                   focused && i === active ? "border-2 border-ring" : char ? "border-border-strong" : "border-input",
                   disabled && "opacity-50",
                 )}
@@ -88,7 +88,7 @@ export function InputOtp({
                   {char ? (mask ? "•" : char) : ""}
                 </Text>
               </View>
-              {groupEnds.includes(i + 1) && i + 1 < length ? <View className="h-0.5 w-2 rounded-full bg-border-strong" /> : null}
+              {groupEnds.includes(i + 1) && i + 1 < length ? <View className="h-0.5 w-2 shrink-0 rounded-full bg-border-strong" /> : null}
             </React.Fragment>
           ))}
         </View>

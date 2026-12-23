@@ -28,6 +28,7 @@ import { PlatformCompare } from "../mobile/PlatformCompare";
 import { PlatformDiff, PlatformImport, PlatformViewBar, PlatformViewProvider } from "../mobile/PlatformView";
 import { diffSectionFor, usePlatformView } from "../mobile/platformViewState";
 import { nativeDemoId } from "../mobile/nativePreview";
+import { nativeSampleId } from "../mobile/nativeScenes";
 import { nativeExamples, nativeRecipes } from "../mobile/nativeSections";
 import { codeExamples, pendingExamples } from "./entryCases";
 
@@ -147,6 +148,8 @@ function useEntryGroups(entry: DocEntry): DosGroup[] {
   const demo = info && nativeDemoId(entry.id);
   // Lo que se escribió para la web (reglas, props, contraste) no cuenta nada de una pieza que en la app es otra o no está.
   const isWebOnly = isApp && demo !== entry.id;
+  // Las muestras: las de la ficha si las tiene, o las de la pieza que hace su papel.
+  const samples = info && nativeSampleId(entry.id);
   const looked = isApp ? appUso(entry, uso, demo) : uso;
   // «Diferencias con la web / con la app», detrás de «Estados» (o al final de «Uso» si no hay).
   const diff = info
@@ -189,8 +192,8 @@ function useEntryGroups(entry: DocEntry): DosGroup[] {
     });
   }
 
-  const shownRecipes = isApp ? (demo ? nativeRecipes(entry, demo) : []) : recipes;
-  const shownExamples = isApp ? demo && nativeExamples(entry, demo) : inCode.length > 0 && <CasesGrid items={inCode} wide />;
+  const shownRecipes = isApp ? (samples ? nativeRecipes(entry, samples) : []) : recipes;
+  const shownExamples = isApp ? samples && nativeExamples(entry, samples) : inCode.length > 0 && <CasesGrid items={inCode} wide />;
   const codeSections: DosGroup["sections"] = [
     ...(isWebOnly && !replacementId(info) ? [] : [{ id: "importar", title: "Importar", content: <PlatformImport entry={entry} /> }]),
     // Con «Casos» propios, los ejemplos del registro no salen en Uso: van aquí, enteros y con su código.

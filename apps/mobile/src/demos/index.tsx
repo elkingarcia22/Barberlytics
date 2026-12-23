@@ -354,7 +354,7 @@ function SegmentedDemo() {
         value={who}
         onChange={setWho}
       />
-          </View>
+    </View>
   );
 }
 

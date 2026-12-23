@@ -293,8 +293,8 @@ export const SPECS_LOTE08: PieceSpecs = {
         app: "16 pt de relleno y `rounded-2xl`. Título de 15, cifra de 28 y pie de 13. El icono de información se toca en 44.",
       },
       tocar: {
-        web: "Con `onOpen`, clic, Intro o espacio abren su cajón. El icono de información abre un tooltip al pasar.",
-        app: "Con `onOpen`, toda la tarjeta se pulsa y abre la hoja de detalle. El icono de información abre una alerta.",
+        web: "Con `onOpen`, clic, Intro o espacio abren su cajón. El icono de información abre su globo al pasar y, con el dedo, con un toque.",
+        app: "Con `onOpen`, lleva una flecha y toda la tarjeta abre la hoja de detalle. El icono de información abre una alerta.",
       },
       estados: {
         web: "Cargando, con cifra, encima (anillo), foco de teclado y abrible.",

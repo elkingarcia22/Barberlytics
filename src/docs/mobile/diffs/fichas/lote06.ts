@@ -366,8 +366,8 @@ export const SPECS_LOTE06: PieceSpecs = {
         app: "Los mismos, más una por fila con letra grande.",
       },
       disposicion: {
-        web: "Una columna bajo 640 px; dos, tres o cuatro según el ancho y cuántas hay.",
-        app: "Dos por fila; una si llevan gráfica al lado. Con tres, la primera ocupa la fila.",
+        web: "Dos, tres o cuatro según el ancho y cuántas hay. Bajo 1024 px, dos; si son impares, la primera ocupa la fila.",
+        app: "Dos por fila. Si son impares, la primera ocupa la fila: es la única que lleva gráfica al lado.",
       },
       lector: {
         web: "`section` con `aria-label`; cada tarjeta se lee por partes.",

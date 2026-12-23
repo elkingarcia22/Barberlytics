@@ -206,6 +206,7 @@ export const metricCardEntry = defineEntry({
     { name: "chartPlacement", type: '"side" | "bottom"', default: '"side"', description: "`side` lo mete junto al número; `bottom` lo corre a sangre por el borde inferior de la tarjeta." },
     { name: "onOpen", type: "() => void", description: "Toda la tarjeta abre su detalle (un cajón): clic, Enter y espacio. Un clic en un botón de dentro (el icono de información) no la abre. Sustituye a envolverla en `OpenTile`." },
     { name: "openLabel", type: "string", default: '"Ver detalle: {label}"', description: "El nombre accesible de la tarjeta que se abre." },
+    { name: "half", type: "boolean", default: "false", description: "Va en media pantalla: bajo 1024 px pierde el icono y la gráfica del lado, y la variación baja. La pone `MetricRow`." },
     { name: "data-testid", type: "string", description: "Identificador para pruebas, sobre la tarjeta." },
     { name: "className", type: "string", description: "Clases para la Card." },
     { name: "loading", type: "boolean", default: "false", description: "Mientras llega la cifra: conserva el título y el icono y pone skeleton en el número y el pie." },

@@ -200,7 +200,7 @@ export const barChartVisual: DocVisual = {
     { id: "orientation", title: "Horizontal para nombres", detail: "Si las etiquetas son nombres (barberos, servicios), horizontal: no se cortan ni se giran.", code: "horizontal" },
     { id: "zero", title: "El eje empieza en cero", detail: "Las barras comparan longitudes: no recortes el eje para exagerar diferencias.", code: "yAxis: { min: 0 }" },
   ]),
-  history: [MOLD_HISTORY, { date: "20 sep 2026", title: "Nace BarChart", body: "Preset de barras sobre ChartCard, vertical u horizontal." }],
+  history: [MOLD_HISTORY, { date: "23 dic 2026", title: "Barras acostadas en el teléfono", body: "Con nombres largos, las columnas se acuestan bajo 1024 px: cada nombre se lee entero." }, { date: "20 sep 2026", title: "Nace BarChart", body: "Preset de barras sobre ChartCard, vertical u horizontal." }],
 };
 
 /* ── LineChart ─────────────────────────────────────────────────────────────────────────── */
@@ -379,7 +379,7 @@ export const donutChartVisual: DocVisual = {
     { id: "parts", title: "De dos a cinco partes", detail: "Más porciones no se leen: agrupa en «Otros» o cambia a barras.", code: "data.length <= 5" },
     { id: "total", title: "Las partes suman un total", detail: "Si no son partes de lo mismo (citas y clientes), no es una dona.", code: "Σ value = 100 %" },
   ]),
-  history: [MOLD_HISTORY, { date: "25 nov 2026", title: "Anillo más fino", body: "Gráficas más finas en todo el sistema." }, { date: "20 sep 2026", title: "Nace DonutChart", body: "Preset de dona o torta sobre ChartCard." }],
+  history: [MOLD_HISTORY, { date: "23 dic 2026", title: "Leyenda abajo en el teléfono", body: "Los rótulos alrededor no cabían: bajo 1024 px pasan a la leyenda, con su porcentaje." }, { date: "25 nov 2026", title: "Anillo más fino", body: "Gráficas más finas en todo el sistema." }, { date: "20 sep 2026", title: "Nace DonutChart", body: "Preset de dona o torta sobre ChartCard." }],
 };
 
 /* ── HeatmapChart ──────────────────────────────────────────────────────────────────────── */
@@ -443,5 +443,5 @@ export const heatmapChartVisual: DocVisual = {
     { id: "scale", title: "Escala fija para porcentajes", detail: "min={0} max={100}: si no, una semana floja se ve igual de roja que una llena.", code: "min={0} max={100}" },
     { id: "matrix", title: "Si hay que tocar celdas, HeatmapMatrix", detail: "El canvas no toma foco; para celdas con acción o filas que se abren, la matriz en HTML.", code: "<HeatmapMatrix onCellClick={…} />" },
   ]),
-  history: [MOLD_HISTORY, { date: "20 sep 2026", title: "Nace HeatmapChart", body: "Preset de mapa de calor con visualMap sobre ChartCard." }],
+  history: [MOLD_HISTORY, { date: "23 dic 2026", title: "Carga y rótulos en el teléfono", body: "Al cargar se ve la silueta de un mapa. Los nombres largos de columna se inclinan en pantalla chica." }, { date: "20 sep 2026", title: "Nace HeatmapChart", body: "Preset de mapa de calor con visualMap sobre ChartCard." }],
 };

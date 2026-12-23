@@ -1,5 +1,5 @@
 {
-  "sourceHash": "8da498a0d14442d6",
+  "sourceHash": "ca3ab27f34897a6e",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -7465,7 +7465,7 @@
           "id": "with-summary",
           "title": "Con resumen y footer",
           "description": "Un mapa de calor es difícil de verbalizar: el summary debe nombrar los extremos, no todas las celdas.",
-          "code": "<HeatmapChart\n  title=\"Actividad por día y franja horaria\"\n  xLabels={dias}\n  yLabels={franjas}\n  data={actividad}\n  seriesName=\"Sesiones\"\n  height={300}\n  summary=\"El pico es jueves de 15 a 18 con 82 sesiones; el mínimo, domingo de 06 a 09 con 2.\"\n  footer=\"Verde = baja actividad, rojo = alta. Promedio de las últimas 4 semanas.\"\n/>"
+          "code": "<HeatmapChart\n  title=\"Actividad por día y franja horaria\"\n  xLabels={dias}\n  yLabels={franjas}\n  data={actividad}\n  seriesName=\"Sesiones\"\n  height={300}\n  summary=\"El pico es jueves de 15 a 18 con 82 sesiones; el mínimo, domingo de 06 a 09 con 2.\"\n  footer=\"Más intenso, más actividad. Promedio de las últimas 4 semanas.\"\n/>"
         }
       ],
       "recipes": [],
@@ -8143,6 +8143,12 @@
           "type": "string",
           "default": "\"Ver detalle: {label}\"",
           "description": "El nombre accesible de la tarjeta que se abre."
+        },
+        {
+          "name": "half",
+          "type": "boolean",
+          "default": "false",
+          "description": "Va en media pantalla: bajo 1024 px pierde el icono y la gráfica del lado, y la variación baja. La pone `MetricRow`."
         },
         {
           "name": "data-testid",
@@ -28305,8 +28311,14 @@
         {
           "name": "idleText",
           "type": "string",
-          "default": "\"Drag and drop files here…\"",
-          "description": "Texto en reposo. Pásalo en español."
+          "default": "\"Arrastra un archivo o haz clic para elegirlo\"",
+          "description": "Texto en reposo donde se puede arrastrar. Bajo 1024 px no sale."
+        },
+        {
+          "name": "tapText",
+          "type": "string",
+          "default": "\"Toca para elegir un archivo\"",
+          "description": "Lo que dice bajo 1024 px, donde no se arrastra. Pásalo si `idleText` nombra algo concreto: «Toca para elegir la factura»."
         },
         {
           "name": "activeText",
@@ -28355,7 +28367,7 @@
       "guidelines": {
         "do": [
           "Úsala como carga principal de una pantalla, con espacio suficiente para arrastrar.",
-          "Traduce `idleText` y `activeText`: los valores por defecto están en inglés.",
+          "Si pasas `idleText`, pasa también `tapText`: es lo que se lee en el teléfono.",
           "Combina `validate` con reglas de negocio (duplicados, nombres, cuotas)."
         ],
         "dont": [
@@ -29658,6 +29670,281 @@
             {
               "id": "vapor",
               "name": "Vapor"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Texto con más contraste",
+          "body": "positive, negative y warning usan el color de texto de su estado, legible en claro y en oscuro.",
+          "pieces": [
+            {
+              "id": "text",
+              "name": "Text"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "El globo se abre con un toque",
+          "body": "Con hint, tocar la insignia lo enseña. Dentro de una fila manda la fila.",
+          "pieces": [
+            {
+              "id": "status-badge",
+              "name": "StatusBadge"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "A un solo lado en el teléfono",
+          "body": "align=\"alternate\" pasa a la izquierda bajo 1024 px: las fechas se salían de la pantalla.",
+          "pieces": [
+            {
+              "id": "timeline",
+              "name": "Timeline"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "«Toca para elegir» en el teléfono",
+          "body": "Bajo 1024 px no se arrastra: idleText no sale y manda tapText.",
+          "pieces": [
+            {
+              "id": "upload-zone",
+              "name": "UploadZone"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "La extensión siempre se ve",
+          "body": "Un nombre largo se corta por el medio: el final distingue un archivo de otro. Bajo el nombre va la extensión, no la familia.",
+          "pieces": [
+            {
+              "id": "file-preview",
+              "name": "FilePreview"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "El error se lee entero",
+          "body": "El motivo ocupa las líneas que necesite en vez de cortarse.",
+          "pieces": [
+            {
+              "id": "upload-progress",
+              "name": "UploadProgress"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Más sitio en el teléfono",
+          "body": "Relleno de tarjeta y sin icono decorativo en pantalla chica. El error se lee entero.",
+          "pieces": [
+            {
+              "id": "import-csv-panel",
+              "name": "ImportCsvPanel"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Título entero en el teléfono",
+          "body": "El título ya no se corta y las acciones bajan de línea si no caben.",
+          "pieces": [
+            {
+              "id": "chart-card",
+              "name": "ChartCard"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Barras acostadas en el teléfono",
+          "body": "Con nombres largos, las columnas se acuestan bajo 1024 px: cada nombre se lee entero.",
+          "pieces": [
+            {
+              "id": "bar-chart",
+              "name": "BarChart"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Leyenda abajo en el teléfono",
+          "body": "Los rótulos alrededor no cabían: bajo 1024 px pasan a la leyenda, con su porcentaje.",
+          "pieces": [
+            {
+              "id": "donut-chart",
+              "name": "DonutChart"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "La ayuda se abre con un toque",
+          "body": "El rótulo ocupa hasta dos líneas y el «?» responde al dedo. En la app, la tarjeta que se abre lleva una flecha.",
+          "pieces": [
+            {
+              "id": "metric-card",
+              "name": "MetricCard"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Carga y rótulos en el teléfono",
+          "body": "Al cargar se ve la silueta de un mapa. Los nombres largos de columna se inclinan en pantalla chica.",
+          "pieces": [
+            {
+              "id": "heatmap-chart",
+              "name": "HeatmapChart"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Se lee con el dedo",
+          "body": "Tocar una celda abre su globo. En el teléfono, los nombres saltan de línea y las celdas miden 44.",
+          "pieces": [
+            {
+              "id": "heatmap-matrix",
+              "name": "HeatmapMatrix"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Nombres enteros en el teléfono",
+          "body": "Bajo 1024 px el nombre va encima de su barra, sin cortarse. En la app, la fila que se abre lleva una flecha.",
+          "pieces": [
+            {
+              "id": "bar-list",
+              "name": "BarList"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Zona de toque de 44",
+          "body": "Con el dedo, el chip entero responde en 44 px. Los tonos tienen más contraste.",
+          "pieces": [
+            {
+              "id": "chip",
+              "name": "Chip"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "El globo se abre con un toque",
+          "body": "Con el dedo, tocar el orbe dice «Generado por Clipper».",
+          "pieces": [
+            {
+              "id": "ai-generated-badge",
+              "name": "AiGeneratedBadge"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Sin atajos donde no hay teclado",
+          "body": "Los números 1, 2, 3 de cada opción no salen con el dedo.",
+          "pieces": [
+            {
+              "id": "chat-question-card",
+              "name": "ChatQuestionCard"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Cabe en el teléfono",
+          "body": "El margen es el de la pantalla y el campo de búsqueda solo sale en escritorio.",
+          "pieces": [
+            {
+              "id": "header",
+              "name": "Header"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "El error se lee entero",
+          "body": "Lo que falló ocupa las líneas que necesite.",
+          "pieces": [
+            {
+              "id": "process-center",
+              "name": "ProcessCenter"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Tres por fila en el teléfono",
+          "body": "Las miniaturas van de a tres, los nombres ocupan dos líneas y la marca de elegir se ve sin puntero.",
+          "pieces": [
+            {
+              "id": "image-grid",
+              "name": "ImageGrid"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Título entero en una tarjeta estrecha",
+          "body": "El dato baja de línea antes que cortar el título. La marca de elegir se ve sin puntero.",
+          "pieces": [
+            {
+              "id": "preview-card",
+              "name": "PreviewCard"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Texto con más contraste",
+          "body": "Los tonos usan el color de texto de su estado, legible en claro y en oscuro.",
+          "pieces": [
+            {
+              "id": "tag",
+              "name": "Tag"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "La descripción, a lo ancho",
+          "body": "Bajo 1024 px va debajo del título y del botón, no en una columna estrecha.",
+          "pieces": [
+            {
+              "id": "section-header",
+              "name": "SectionHeader"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Descripción entera en el teléfono",
+          "body": "Bajo 1024 px la descripción salta de línea en vez de cortarse.",
+          "pieces": [
+            {
+              "id": "page-header",
+              "name": "PageHeader"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "De dos en dos en el teléfono",
+          "body": "Bajo 1024 px van dos por fila; si son impares, la primera a lo ancho. En media fila no salen el icono ni la gráfica del lado.",
+          "pieces": [
+            {
+              "id": "metric-row",
+              "name": "MetricRow"
             }
           ]
         }

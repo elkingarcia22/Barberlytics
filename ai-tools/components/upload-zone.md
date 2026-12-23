@@ -33,7 +33,8 @@ import { UploadZone } from "@/components/upload"
 |---|---|---|---|
 | `label` | `string` |  | Etiqueta sobre la zona. |
 | `description` | `string` |  | Texto de ayuda; se oculta cuando hay error. |
-| `idleText` | `string` | `"Drag and drop files here…"` | Texto en reposo. Pásalo en español. |
+| `idleText` | `string` | `"Arrastra un archivo o haz clic para elegirlo"` | Texto en reposo donde se puede arrastrar. Bajo 1024 px no sale. |
+| `tapText` | `string` | `"Toca para elegir un archivo"` | Lo que dice bajo 1024 px, donde no se arrastra. Pásalo si `idleText` nombra algo concreto: «Toca para elegir la factura». |
 | `activeText` | `string` | `"Drop files here..."` | Texto mientras se arrastra encima. |
 | `error` | `string` |  | Error externo con prioridad sobre el local. |
 
@@ -48,7 +49,7 @@ import { UploadZone } from "@/components/upload"
 ## Guías
 
 - Sí: Úsala como carga principal de una pantalla, con espacio suficiente para arrastrar.
-- Sí: Traduce `idleText` y `activeText`: los valores por defecto están en inglés.
+- Sí: Si pasas `idleText`, pasa también `tapText`: es lo que se lee en el teléfono.
 - Sí: Combina `validate` con reglas de negocio (duplicados, nombres, cuotas).
 - No: No la pongas dentro de una fila de formulario estrecha; ahí va FileUpload.
 - No: No uses `isAI` solo por estética: reserva el gradiente para funciones asistidas.

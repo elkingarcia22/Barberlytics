@@ -336,7 +336,7 @@ export const chatQuestionCardVisual: DocVisual = {
     { id: "sensitive", title: "Nada sensible dentro", detail: "Datos de pago o códigos van en una hoja aparte.", code: "<Sheet>…</Sheet>" },
     { id: "short", title: "Opciones cortas", detail: "El texto es la respuesta: «Mateo», no «Quiero con Mateo».", code: 'options={["Mateo", "Daniela"]}' },
   ],
-  history: [MOLD_HISTORY, { date: "8 oct 2026", title: "Cantidad por opción", body: "quantity con − cantidad + para los productos de la reserva." }, { date: "29 sep 2026", title: "Nace ChatQuestionCard", body: "Preguntas con opciones numeradas dentro del chat." }],
+  history: [MOLD_HISTORY, { date: "23 dic 2026", title: "Sin atajos donde no hay teclado", body: "Los números 1, 2, 3 de cada opción no salen con el dedo." }, { date: "8 oct 2026", title: "Cantidad por opción", body: "quantity con − cantidad + para los productos de la reserva." }, { date: "29 sep 2026", title: "Nace ChatQuestionCard", body: "Preguntas con opciones numeradas dentro del chat." }],
 };
 
 /* ── ChatActionCard ────────────────────────────────────────────────────────────────────── */

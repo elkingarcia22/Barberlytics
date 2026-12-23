@@ -95,5 +95,5 @@ export const metricRowVisual: DocVisual = {
     { id: "open", title: "Lo que se abre lo dice", detail: "Con su propio nombre, no «ver más».", code: 'openLabel="Ver quiénes se están alejando"' },
     { id: "unique", title: "Títulos distintos", detail: "El título es la llave de cada tarjeta: dos iguales chocan.", code: 'label: "Nuevos"' },
   ],
-  history: [{ date: "18 dic 2026", title: "Nace MetricRow", body: "Doce filas de cifras de Clientes, Fidelización y Campañas, cada una con sus columnas, pasan a una sola." }],
+  history: [{ date: "23 dic 2026", title: "De dos en dos en el teléfono", body: "Bajo 1024 px van dos por fila; si son impares, la primera a lo ancho. En media fila no salen el icono ni la gráfica del lado." }, { date: "18 dic 2026", title: "Nace MetricRow", body: "Doce filas de cifras de Clientes, Fidelización y Campañas, cada una con sus columnas, pasan a una sola." }],
 };

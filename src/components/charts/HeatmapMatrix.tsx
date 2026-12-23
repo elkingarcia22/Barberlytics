@@ -3,6 +3,7 @@ import { useT } from "@/i18n"
 import { ThemaIcon } from "@/icons/ThemaIcon"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
+import { useTapTooltip } from "@/hooks/useTapTooltip"
 import { cn } from "@/lib/utils"
 import { FAVORABILITY_BANDS, NO_DATA_BAND, bandForValue, bandRangeLabel, type HeatBand } from "./heatmapScale"
 
@@ -83,7 +84,7 @@ function collectIds(rows: readonly HeatmapRow[]): string[] {
 }
 
 const defaultFormat = (value: number) => `${Math.round(value)} %`
-const FIXED = "sticky left-0 z-10 w-[152px] min-w-[152px] max-w-[152px] sm:w-[240px] sm:min-w-[240px] sm:max-w-[240px]"
+const FIXED = "sticky left-0 z-10 w-[124px] min-w-[124px] max-w-[124px] sm:w-[240px] sm:min-w-[240px] sm:max-w-[240px]"
 
 /**
  * HeatmapMatrix
@@ -100,6 +101,10 @@ const FIXED = "sticky left-0 z-10 w-[152px] min-w-[152px] max-w-[152px] sm:w-[24
  * columna de total fija, atenuar las bandas que no interesan (`highlightBands`)
  * y resaltar filas (`highlightRows`); el marco con controles, leyenda y pantalla
  * completa es `HeatmapExplorer`.
+ *
+ * En el teléfono la columna de nombres se estrecha y parte el texto en vez de
+ * cortarlo, las celdas bajan a 56 px (caben tres o cuatro columnas) y suben a
+ * 44 de alto; tocar una celda abre lo que con ratón sale al pasar.
  *
  * El borde de la celda va en un `box-shadow` interior, no en `border`, para que
  * no robe 1px al área de color y las celdas sigan alineadas con su columna.
@@ -163,8 +168,8 @@ export function HeatmapMatrix({
                   </TableHead>
                 ) : null}
                 {columns.map((column) => (
-                  <TableHead key={column.id} scope="col" className="min-w-[88px] bg-surface-muted px-1 text-center text-text-secondary" style={column.id === lastColumn ? edge : undefined}>
-                    <span className="mx-auto block max-w-40 truncate" title={column.label}>
+                  <TableHead key={column.id} scope="col" className="min-w-14 bg-surface-muted px-1 text-center text-text-secondary sm:min-w-[88px]" style={column.id === lastColumn ? edge : undefined}>
+                    <span className="mx-auto line-clamp-2 max-w-40 whitespace-normal text-balance text-xs leading-tight sm:block sm:truncate sm:text-sm" title={column.label}>
                       {column.label}
                     </span>
                   </TableHead>
@@ -195,8 +200,8 @@ export function HeatmapMatrix({
                           </button>
                         ) : null}
                         <div className="min-w-0 flex-1">
-                          <p className={cn("truncate", dimmed ? "text-text-muted" : "text-text-primary")}>{row.label}</p>
-                          {row.caption ? <p className="truncate text-xs text-text-muted">{row.caption}</p> : null}
+                          <p className={cn("line-clamp-3 whitespace-normal leading-snug sm:block sm:truncate", dimmed ? "text-text-muted" : "text-text-primary")}>{row.label}</p>
+                          {row.caption ? <p className="line-clamp-2 whitespace-normal text-xs text-text-muted sm:block sm:truncate">{row.caption}</p> : null}
                         </div>
                         {onToggleRowHighlight ? (
                           <button
@@ -206,8 +211,8 @@ export function HeatmapMatrix({
                             title={t(highlighted ? "heatmap.unhighlightRow" : "heatmap.highlightRow", { label: row.label })}
                             onClick={() => onToggleRowHighlight(row)}
                             className={cn(
-                              "flex size-6 shrink-0 items-center justify-center rounded-md transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                              highlighted ? "text-primary" : "text-text-muted opacity-0 group-hover:opacity-100 focus-visible:opacity-100",
+                              "hidden size-6 shrink-0 items-center justify-center rounded-md transition-colors hover:bg-accent sm:flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                              highlighted ? "text-primary" : "text-text-muted opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100",
                             )}
                           >
                             <ThemaIcon name="target" size="sm" decorative />
@@ -293,19 +298,20 @@ function HeatCell({ row, column, bands, formatValue, onCellClick, dimmed, highli
   const hint = row.hints?.[column.id]
   // Una celda sin acción no debe ser foco de tabulación, pero el tooltip necesita
   // un único hijo con ref: se cambia la etiqueta, no se envuelve en otro nodo.
+  const tap = useTapTooltip()
   const Root = (interactive ? "button" : "div") as "button"
 
   return (
     <TableCell className="p-[1.5px] align-middle" style={style}>
-      <Tooltip>
-        <TooltipTrigger asChild>
+      <Tooltip {...tap.rootProps}>
+        <TooltipTrigger asChild {...(interactive ? undefined : tap.triggerProps)}>
           <Root
             type={interactive ? "button" : undefined}
             onClick={interactive ? () => onCellClick?.(row, column, value as number) : undefined}
             aria-label={`${row.label}, ${column.label}: ${readout}. ${band.label}.${hint ? ` ${hint.replace(/\.$/, "")}.` : ""}`}
             data-muted={muted || undefined}
             className={cn(
-              "flex h-9 w-full items-center justify-center rounded-[5px] text-xs font-bold tabular-nums",
+              "flex h-9 w-full items-center justify-center rounded-[5px] pointer-coarse:h-11 text-xs font-bold tabular-nums",
               "transition-[background-color,color,box-shadow] motion-reduce:transition-none",
               muted && "bg-surface-muted font-medium text-text-secondary",
               interactive &&

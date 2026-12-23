@@ -45,14 +45,14 @@ Relacionados: field, input, phone-input
 
 ## Ejemplos
 
-### Verificación en dos pasos del login
+### Código para entrar
 
 `onComplete` se dispara al llenar la última celda: es el momento de verificar, sin botón de por medio.
 
 ```tsx
 const [code, setCode] = React.useState("");
 
-<Field label="Verificación en dos pasos" description="Escribe el código de 6 dígitos que enviamos a tu correo.">
+<Field label="Código de verificación" description="Escribe los 6 dígitos que te mandamos por SMS.">
   <InputOtp value={code} onChange={setCode} onComplete={verificar} groups={[3, 3]} />
 </Field>
 ```
@@ -62,7 +62,7 @@ const [code, setCode] = React.useState("");
 `mask` convierte cada celda en un campo de contraseña. Úsalo solo si el código es reutilizable.
 
 ```tsx
-<InputOtp length={4} value={code} onChange={setCode} mask aria-label="PIN de la sesión" />
+<InputOtp length={4} value={code} onChange={setCode} mask aria-label="PIN de la caja" />
 ```
 
 ### Código de invitación alfanumérico

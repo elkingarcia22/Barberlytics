@@ -45,11 +45,11 @@ El summary se renderiza sr-only: un lector de pantalla obtiene los valores sin d
 <ChartShell
   option={option}
   height={260}
-  ariaLabel="Objetivos cumplidos por equipo"
+  ariaLabel="Citas por barbero"
   summary={
     <ul>
-      {equipos.map((equipo, i) => (
-        <li key={equipo}>{equipo}: {cumplidos[i]} objetivos cumplidos</li>
+      {barberos.map((barbero, i) => (
+        <li key={barbero}>{barbero}: {citas[i]} citas</li>
       ))}
     </ul>
   }
@@ -64,7 +64,7 @@ Si error tiene valor gana sobre loading y empty. Es un bloque inline, no una Car
 <ChartShell
   option={option}
   height={200}
-  error="No se pudo conectar con el servicio de reportes."
+  error="No hay conexión con los informes."
 />
 ```
 
@@ -75,15 +75,15 @@ Con hijos, ChartShell ignora option y solo aporta la estructura, la altura y el 
 ```tsx
 <ChartShell
   height="auto"
-  ariaLabel="Avance de objetivos por equipo"
-  footer="Porcentaje de objetivos cumplidos sobre el total del trimestre"
+  ariaLabel="Ocupación por barbero"
+  footer="Ocupación de la semana, por barbero"
 >
   <ul className="flex flex-col gap-3">
-    {equipos.map((equipo, i) => (
-      <li key={equipo} className="grid grid-cols-[96px_1fr_40px] items-center gap-3 text-sm">
-        <span>{equipo}</span>
-        <Progress value={(cumplidos[i] / totales[i]) * 100} />
-        <span className="text-right text-muted-foreground">{Math.round((cumplidos[i] / totales[i]) * 100)}%</span>
+    {barberos.map((barbero, i) => (
+      <li key={barbero} className="grid grid-cols-[96px_1fr_40px] items-center gap-3 text-sm">
+        <span>{barbero}</span>
+        <Progress value={(horasConCita[i] / horasAbiertas[i]) * 100} />
+        <span className="text-right text-muted-foreground">{Math.round((horasConCita[i] / horasAbiertas[i]) * 100)}%</span>
       </li>
     ))}
   </ul>

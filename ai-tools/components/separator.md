@@ -31,11 +31,11 @@ Relacionados: scroll-area, card
 
 ```tsx
 <div className="space-y-1">
-  <h4 className="text-sm font-semibold">Encuesta de clima</h4>
-  <p className="text-xs text-text-secondary">Cerrada el 12 de marzo · 312 respuestas</p>
+  <h4 className="text-sm font-semibold">Andrés Gómez</h4>
+  <p className="text-xs text-text-secondary">Corte y barba · 10:30</p>
 </div>
 <Separator className="my-4" />
-<p className="text-sm">Los resultados se comparten con líderes de equipo.</p>
+<p className="text-sm">Prefiere tijera arriba y degradado bajo.</p>
 ```
 
 ### En una fila
@@ -44,10 +44,10 @@ La vertical usa `self-stretch`: el contenedor debe ser flex con altura.
 
 ```tsx
 <div className="flex h-5 items-center gap-3 text-sm">
-  <span>Vista previa</span>
+  <span>14 visitas</span>
   <Separator orientation="vertical" />
-  <span>Duplicar</span>
+  <span>2 faltas</span>
   <Separator orientation="vertical" />
-  <span>Archivar</span>
+  <span>Desde 2024</span>
 </div>
 ```

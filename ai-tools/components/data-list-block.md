@@ -20,7 +20,7 @@ import { DataListBlock } from "@/components/blocks"
 | `cells` | `TableColumnCells<T>` |  | Encabezado y celda de cada columna, juntos, para que mover una no desalinee la otra. |
 | `getRowId` | `(row: T) => string` |  | La clave estable de cada fila. Es lo que guarda la selección. |
 | `getRowLabel` | `(row: T) => string` |  | Cómo se nombra una fila en la casilla que la selecciona. Sin ella se usa el id. |
-| `noun` | `string` |  | El sustantivo en plural —«procesos»— para los textos de estado, resumen y etiquetas. |
+| `noun` | `string` |  | El sustantivo en plural —«clientes»— para los textos de estado, resumen y etiquetas. |
 | `gender` | `"f" \| "m"` | `"m"` | Concordancia del recuento: «3 seleccionadas» frente a «3 seleccionados». |
 
 ### Cómo se ven
@@ -32,7 +32,7 @@ import { DataListBlock } from "@/components/blocks"
 | `showCount` | `boolean` | `true` | El total tras filtrar, en una insignia junto al título. |
 | `renderListItem` | `(row, state) => ReactNode` |  | El dibujo de una fila en la vista lista. Sin ella el bloque se queda siempre en tabla. El `state` trae ya construidos `checkbox` y `menu` —uno u otro, según la preferencia—: colócalos, no los construyas. |
 | `DataListRowState` | `{ selected; toggle; checkbox; detailToggle; menu }` |  | Lo que el bloque pasa a `renderListItem`. `checkbox` va en `leading`; `detailToggle` y `menu`, al final. El que no aplique llega como `null`. |
-| `renderDetail` | `(row: T) => ReactNode` |  | El detalle que se abre debajo de la fila: lo que compone una cuenta, los pasos de un proceso. `null` en las filas que no tienen, y ahí no sale el botón. En la vista de lista, coloca `state.detailToggle`. |
+| `renderDetail` | `(row: T) => ReactNode` |  | El detalle que se abre debajo de la fila: lo que compone una cuenta, las visitas de un cliente. `null` en las filas que no tienen, y ahí no sale el botón. En la vista de lista, coloca `state.detailToggle`. |
 | `cells[id].foot` | `ReactNode \| (rows: readonly T[]) => ReactNode` |  | El total de la columna, al pie. Como función recibe todas las filas que se listan; con `server` no se llama mientras falten por llegar, y ahí se pasa el total ya calculado. |
 | `fit` | `boolean` | `false` | La tabla cabe en su marco y nunca pide scroll horizontal. Las columnas con ancho en `headClassName` lo guardan y la que no lo declara se queda con el resto. El texto que no cabe se corta con elipsis (el tooltip global lo enseña entero). Si el marco es más angosto que `fitMinWidth` y hay `renderListItem`, se lee como lista. |
 | `fitMinWidth` | `number` | `720` | Con `fit`: el ancho del marco, en px, por debajo del cual la tabla pasa a lista. Súmale a los anchos fijos lo mínimo que necesita la columna flexible. |
@@ -121,10 +121,10 @@ El caso habitual. El botón de configuración cambia entre tabla y lista, ordena
 
 ```tsx
 <DataListBlock
-  tableId="procesos"
-  title="Lista de procesos"
-  noun="procesos"
-  rows={procesos}
+  tableId="clientes"
+  title="Clientes"
+  noun="clientes"
+  rows={clientes}
   columns={columns}
   cells={cells}
   getRowId={(row) => row.id}
@@ -141,19 +141,19 @@ El caso habitual. El botón de configuración cambia entre tabla y lista, ordena
 ```tsx
 const cells = {
   // …
-  progress: { head: "Avance", cell: (row) => `${row.progress}%`, foot: (rows) => `${averageOf(rows)}%` },
+  visits: { head: "Visitas", cell: (row) => row.visits, foot: (rows) => totalVisits(rows) },
 };
 
 <DataListBlock
-  tableId="procesos"
-  title="Lista de procesos"
-  noun="procesos"
-  rows={procesos}
+  tableId="clientes"
+  title="Clientes"
+  noun="clientes"
+  rows={clientes}
   columns={columns}
   cells={cells}
   getRowId={(row) => row.id}
   searchBy={(row) => row.name}
-  renderDetail={(row) => (row.steps.length > 0 ? <Steps steps={row.steps} /> : null)}
+  renderDetail={(row) => (row.status === "pending" ? null : <p>{row.barber} lo atiende: {row.visits} visitas.</p>)}
 />
 ```
 
@@ -163,15 +163,15 @@ Cuando la colección no cabe en el navegador: `useServerList` pide cada tramo co
 
 ```tsx
 const list = useServerList({
-  queryKey: ["procesos", { sede }],
-  fetchPage: (request, signal) => fetchProcesos({ sede, ...request }, signal),
+  queryKey: ["clientes", { sucursal }],
+  fetchPage: (request, signal) => fetchClientes({ sucursal, ...request }, signal),
   pageSize: 20,
 });
 
 <DataListBlock
-  tableId="procesos"
-  title="Lista de procesos"
-  noun="procesos"
+  tableId="clientes"
+  title="Clientes"
+  noun="clientes"
   rows={list.rows}
   server={list.server}
   loading={list.isPending}
@@ -188,10 +188,10 @@ Sin `selectable`, sin `searchBy` y sin `renderListItem`: queda la tabla configur
 
 ```tsx
 <DataListBlock
-  tableId="procesos-lectura"
-  title="Procesos del periodo"
-  noun="procesos"
-  rows={procesos}
+  tableId="clientes-lectura"
+  title="Clientes del mes"
+  noun="clientes"
+  rows={clientes}
   columns={columns}
   cells={cells}
   getRowId={(row) => row.id}
@@ -204,9 +204,9 @@ El bloque distingue «no hay nada» de «nada coincide con la búsqueda». Con `
 
 ```tsx
 <DataListBlock
-  tableId="procesos-vacio"
-  title="Lista de procesos"
-  noun="procesos"
+  tableId="clientes-vacio"
+  title="Clientes"
+  noun="clientes"
   rows={[]}
   columns={columns}
   cells={cells}

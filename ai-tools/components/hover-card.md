@@ -57,14 +57,14 @@ Pasa el cursor sobre la mención. El trigger es un enlace real, así que tambié
 ```tsx
 <HoverCard>
   <HoverCardTrigger asChild>
-    <a href="#/people/ana" className="font-medium text-primary hover:underline">@ana.torres</a>
+    <a href="#/barberos/mateo" className="font-medium text-primary hover:underline">@mateo.vargas</a>
   </HoverCardTrigger>
   <HoverCardContent>
     <div className="flex gap-3">
-      <Avatar size="lg"><AvatarImage src="…" /><AvatarFallback>AT</AvatarFallback></Avatar>
+      <Avatar size="lg"><AvatarImage src="…" /><AvatarFallback>MV</AvatarFallback></Avatar>
       <div>
-        <p className="text-sm font-semibold">Ana Torres</p>
-        <p className="text-[13px] text-text-secondary">Líder de Talento · Bogotá</p>
+        <p className="text-sm font-semibold">Mateo Vargas</p>
+        <p className="text-[13px] text-text-secondary">Barbero · Sucursal Centro</p>
       </div>
     </div>
   </HoverCardContent>
@@ -78,11 +78,11 @@ Un icono de información junto a una métrica explica cómo se calcula sin ocupa
 ```tsx
 <HoverCard>
   <HoverCardTrigger asChild>
-    <button type="button" aria-label="¿Qué es la tasa de finalización?"><Info className="size-4" /></button>
+    <button type="button" aria-label="¿Qué es la ocupación?"><Info className="size-4" /></button>
   </HoverCardTrigger>
   <HoverCardContent side="right" className="w-64">
-    <p className="text-sm font-medium">Tasa de finalización</p>
-    <p className="text-[13px] text-text-secondary">Porcentaje de inscritos que completaron todos los módulos en los últimos 30 días.</p>
+    <p className="text-sm font-medium">Ocupación</p>
+    <p className="text-[13px] text-text-secondary">Porcentaje de horas de silla con cita en los últimos 30 días.</p>
   </HoverCardContent>
 </HoverCard>
 ```
@@ -95,7 +95,7 @@ Un icono de información junto a una métrica explica cómo se calcula sin ocupa
     <Badge variant="outline" className="cursor-default border-warning/40 text-warning">Pendiente</Badge>
   </HoverCardTrigger>
   <HoverCardContent side="top" className="w-56">
-    <p className="text-[13px] text-text-secondary">Esperando aprobación del manager desde el 12 de septiembre.</p>
+    <p className="text-[13px] text-text-secondary">La ausencia espera tu aprobación desde el 12 de diciembre.</p>
   </HoverCardContent>
 </HoverCard>
 ```

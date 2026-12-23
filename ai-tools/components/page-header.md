@@ -40,24 +40,24 @@ El título acepta nodos: aquí lleva un Badge que cambia al publicar.
 
 ```tsx
 <PageHeader
-  breadcrumbs={<Breadcrumbs items={["Programas", "Onboarding comercial"]} />}
+  breadcrumbs={<Breadcrumbs items={["Servicios", "Corte y barba"]} />}
   title={
     <span className="flex items-center gap-2">
-      Onboarding comercial
+      Corte y barba
       <Badge variant={published ? "default" : "neutral"}>{published ? "Publicado" : "Borrador"}</Badge>
     </span>
   }
-  description="Ruta de 12 lecciones para nuevos ingresos del equipo de ventas."
+  description="45 min · $ 45.000. Lo hacen Daniela y Andrés."
   actions={
     <>
       <Button variant="outline" size="sm">Vista previa</Button>
-      <Button size="sm" onClick={togglePublished}>{published ? "Despublicar" : "Publicar"}</Button>
+      <Button size="sm" onClick={togglePublished}>{published ? "Ocultar" : "Publicar"}</Button>
     </>
   }
   meta={
     <>
-      <span className="inline-flex items-center gap-1.5"><Users className="size-4" /> 48 inscritos</span>
-      <span className="inline-flex items-center gap-1.5"><CalendarDays className="size-4" /> Actualizado hace 2 días</span>
+      <span className="inline-flex items-center gap-1.5"><Users className="size-4" /> 2 barberos</span>
+      <span className="inline-flex items-center gap-1.5"><CalendarDays className="size-4" /> Cambió hace 2 días</span>
     </>
   }
 />
@@ -68,19 +68,19 @@ El título acepta nodos: aquí lleva un Badge que cambia al publicar.
 Para listados y pantallas de índice basta con el título y una acción.
 
 ```tsx
-<PageHeader title="Equipos" actions={<Button size="sm"><Plus /> Crear equipo</Button>} />
+<PageHeader title="Citas" actions={<Button size="sm"><Plus /> Nueva cita</Button>} />
 ```
 
 ### Metadatos con Tags
 
 ```tsx
 <PageHeader
-  title="Reporte trimestral"
-  description="Avance consolidado por área."
+  title="Cierre de mes"
+  description="Ventas y gastos por sucursal."
   meta={
     <>
-      <Tag label="Q3 2026" />
-      <Tag label="Comercial" tone="info" />
+      <Tag label="Diciembre 2026" />
+      <Tag label="Centro" tone="info" />
       <Tag label="Solo lectura" tone="warning" />
     </>
   }

@@ -16,7 +16,7 @@ import { AdminShell, ShellHeaderSlot, ShellRailSlot, ShellAgentPanelSlot } from 
 | `config.contentWidth` | `"narrow" \| "normal" \| "wide" \| "full"` | `"normal"` | Ancho máximo de la columna de contenido, con los tres anchos del sistema: 720px para formularios, 1140px por defecto y 1600px para tableros densos. `full` deja el lienzo entero. Lo pone el marco una vez; ninguna pantalla vuelve a fijar su ancho. |
 | `scrollContent` | `boolean` | `true` | El shell hace scroll del contenido y muestra el pie. Las pantallas tipo app pasan `false` y gestionan su scroll. |
 | `showFooter` | `boolean` | `scrollContent \|\| modo agente` | Fuerza el pie legal aunque `scrollContent` sea false. |
-| `onNavigateHome` | `() => void` |  | Se dispara al pulsar «Objetivos» en el sidebar: la vuelta a la lista. |
+| `onNavigateHome` | `() => void` |  | Se dispara al pulsar el nodo `objetivos` del sidebar (aquí, «Inicio»): la vuelta a la lista. |
 | `ShellHeaderSlot` | `{ children }` |  | Portala junto al toggle del header: identidad viva de la pantalla (nombre, estado, autosave). |
 | `ShellRailSlot` | `{ children }` |  | Portala al ancla inferior centrada del `main`, fuera del scroller; para ActionRailShell. |
 | `ShellAgentPanelSlot` | `{ children }` |  | Portala al ancla lateral, hermana de la columna de contenido; el hijo trae su ancho. |

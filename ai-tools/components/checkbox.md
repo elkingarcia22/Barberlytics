@@ -49,10 +49,10 @@ Asocia el `id` con `htmlFor` para que la etiqueta también active la casilla.
 const [accepted, setAccepted] = React.useState(false);
 
 <div className="flex items-start gap-3">
-  <Checkbox id="terms" checked={accepted} onCheckedChange={(checked) => setAccepted(checked === true)} className="mt-0.5" />
+  <Checkbox id="promos" checked={accepted} onCheckedChange={(checked) => setAccepted(checked === true)} className="mt-0.5" />
   <div className="grid">
-    <Label htmlFor="terms" className="leading-5">Acepto los términos y la política de privacidad</Label>
-    <p className="text-[13px] text-text-muted">Es necesario para crear la cuenta.</p>
+    <Label htmlFor="promos" className="leading-5">Acepta recibir promociones</Label>
+    <p className="text-[13px] text-text-muted">Por SMS y correo. Puede darse de baja.</p>
   </div>
 </div>
 ```
@@ -62,15 +62,15 @@ const [accepted, setAccepted] = React.useState(false);
 La casilla del encabezado refleja el conjunto: vacía, parcial (`indeterminate`) o completa.
 
 ```tsx
-const all = selected.length === MODULES.length;
+const all = selected.length === SERVICES.length;
 const some = selected.length > 0 && !all;
 
 <Checkbox
   checked={all ? true : some ? "indeterminate" : false}
-  onCheckedChange={(checked) => setSelected(checked === true ? [...MODULES] : [])}
+  onCheckedChange={(checked) => setSelected(checked === true ? [...SERVICES] : [])}
   aria-label="Seleccionar todos"
 />
-{MODULES.map((name) => (
+{SERVICES.map((name) => (
   <label key={name} className="flex items-center gap-3">
     <Checkbox checked={selected.includes(name)} onCheckedChange={(checked) => toggle(name, checked)} />
     {name}

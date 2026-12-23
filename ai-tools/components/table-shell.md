@@ -58,14 +58,14 @@ Relacionados: table, empty-state, table-config, table-header-controls, card
 `empty` se calcula desde los datos filtrados; `emptyState` reemplaza el mensaje por defecto con uno que deshace el filtro.
 
 ```tsx
-const rows = PEOPLE.filter((person) => person.name.toLowerCase().includes(query.toLowerCase()));
+const rows = TEAM.filter((person) => person.name.toLowerCase().includes(query.toLowerCase()));
 
 <TableShell
-  title="Colaboradores"
-  description={`${rows.length} de ${PEOPLE.length}`}
+  title="Equipo"
+  description={`${rows.length} de ${TEAM.length}`}
   empty={rows.length === 0}
   emptyState={<EmptyState icon="search" title="Nadie coincide" className="border-none bg-transparent shadow-none" action={<Button variant="outline" size="sm" onClick={() => setQuery("")}>Limpiar</Button>} />}
-  actions={<Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar…" className="h-8 w-44" />}
+  actions={<Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar en el equipo" className="h-8 w-44" />}
 >
   <Table>…</Table>
 </TableShell>
@@ -76,7 +76,7 @@ const rows = PEOPLE.filter((person) => person.name.toLowerCase().includes(query.
 Sin `emptyState`, el shell pinta un `EmptyState` genérico con el icono de base de datos.
 
 ```tsx
-<TableShell title="Objetivos" empty>
+<TableShell title="Citas de mañana" empty>
   <Table>…</Table>
 </TableShell>
 ```

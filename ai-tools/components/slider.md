@@ -37,7 +37,7 @@ Trampas:
 ## Guías
 
 - Sí: Muestra el valor numérico al lado; el pulgar solo no basta para leerlo.
-- Sí: Usa `step` acorde a la precisión que importa (100 en montos, 1 en porcentajes).
+- Sí: Usa `step` acorde a la precisión que importa (1.000 en precios, 1 en porcentajes).
 - Sí: Asocia un Label con `htmlFor` al `id` del slider.
 
 Relacionados: range-slider, progress, radio-group
@@ -63,9 +63,9 @@ const [value, setValue] = React.useState([65]);
 Con dos valores se pintan dos pulgares; `minStepsBetweenThumbs` evita que se crucen.
 
 ```tsx
-const [range, setRange] = React.useState([1200, 3600]);
+const [range, setRange] = React.useState([25000, 60000]);
 
-<Slider value={range} onValueChange={setRange} min={0} max={5000} step={100} minStepsBetweenThumbs={2} />
+<Slider value={range} onValueChange={setRange} min={0} max={100000} step={1000} minStepsBetweenThumbs={2} />
 ```
 
 ### Escala discreta

@@ -38,13 +38,13 @@ Relacionados: page-header, form-section, button
 
 ### Con acciones que cambian la sección
 
-La descripción se recalcula al añadir integrantes.
+La descripción cuenta de nuevo al agregar a alguien.
 
 ```tsx
 <SectionHeader
-  title="Integrantes"
-  description={`${count} persona(s) en este equipo.`}
-  actions={<Button size="sm" onClick={add}><Plus /> Añadir</Button>}
+  title="Equipo"
+  description={`${count} personas en esta sucursal.`}
+  actions={<Button size="sm" onClick={add}><Plus /> Agregar</Button>}
 />
 ```
 
@@ -52,12 +52,12 @@ La descripción se recalcula al añadir integrantes.
 
 ```tsx
 <SectionHeader
-  eyebrow="Reportes"
-  title="Avance por equipo"
+  eyebrow="Hoy"
+  title="Próximas citas"
   actions={
     <>
       <Button size="sm" variant="ghost"><Filter /> Filtrar</Button>
-      <Button size="sm" variant="outline">Exportar</Button>
+      <Button size="sm" variant="outline">Ver todo</Button>
     </>
   }
 />

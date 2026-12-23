@@ -80,9 +80,9 @@ Un menú que agrupa un solo tema se anuncia con el icono de ese tema. `label` al
 ```tsx
 <RailOverflowMenu
   icon={<Users />}
-  label="Participantes"
+  label="Clientes"
   items={[
-    { id: "add", label: "Añadir participantes", icon: <UserPlus />, onClick: add },
+    { id: "add", label: "Agregar clientes", icon: <UserPlus />, onClick: add },
     { id: "export", label: "Exportar lista", icon: <Download />, onClick: exportList },
   ]}
 />

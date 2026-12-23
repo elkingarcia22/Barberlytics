@@ -1,6 +1,6 @@
 # Sortable
 
-Lista que se reordena arrastrando: las lecciones de un plan de formación, las preguntas de una encuesta, los pasos de un proceso. El ratón y el teclado (Espacio levanta, flechas mueve, Espacio suelta, Escape cancela) comparten el mismo motor. Cada cambio se anuncia en una región `aria-live`.
+Lista que se reordena arrastrando: el orden de los servicios en la reserva, el equipo, los pasos de un servicio. El ratón y el teclado (Espacio levanta, flechas mueve, Espacio suelta, Escape cancela) comparten el mismo motor. Cada cambio se anuncia en una región `aria-live`.
 
 Familia: Datos · Doc: `/docs#/components/sortable` · Fuente: `src/components/data-display/Sortable.tsx`
 
@@ -17,7 +17,7 @@ import { Sortable, SortableItem } from "@/components/data-display/Sortable"
 | `items` | `T[]` |  | La lista en su orden actual. `Sortable` es un componente controlado: nunca la muta. |
 | `getId` | `(item: T) => string` |  | Identificador estable de cada elemento. |
 | `onReorder` | `(items: T[]) => void` |  | Recibe la lista completa ya reordenada, como copia nueva. |
-| `getLabel` | `(item: T) => string` |  | Texto para los anuncios («Lección 3 movida a…»). Sin él se usa `label`, `title` o `name` del propio item. |
+| `getLabel` | `(item: T) => string` |  | Texto para los anuncios («Fade movido a…»). Sin él se usa `label`, `title` o `name` del propio item. |
 | `renderItem` | `(item: T, state: SortableItemState) => React.ReactNode` |  | Compone cada fila; alternativa a pasar `SortableItem` como children. |
 | `children` | `React.ReactNode` |  | Composición manual con `SortableItem`, en el mismo orden que `items`. |
 | `handle` | `boolean` | `true` | Agarre dedicado con `GripVertical`. En `false` toda la fila arrastra. |
@@ -34,7 +34,7 @@ import { Sortable, SortableItem } from "@/components/data-display/Sortable"
 
 ## Cuándo usarlo
 
-- El orden importa y lo decide la persona: pasos, servicios destacados, preguntas.
+- El orden importa y lo decide la persona: pasos, servicios destacados.
 
 Es otra pieza si:
 
@@ -57,12 +57,12 @@ Relacionados: kanban, list-item, table-shell
 
 ## Ejemplos
 
-### Lecciones de un plan de formación
+### Orden de los servicios
 
-Tab hasta el agarre, Espacio para levantar la lección, flechas para moverla y Espacio otra vez para soltarla. Escape la devuelve a su posición original.
+Tab hasta el agarre, Espacio para levantar el servicio, flechas para moverlo y Espacio otra vez para soltarlo. Escape lo devuelve a su posición original.
 
 ```tsx
-const [items, setItems] = React.useState(lessons);
+const [items, setItems] = React.useState(services);
 
 <Sortable items={items} getId={(item) => item.id} onReorder={setItems} renderItem={(item) => <span>{item.label}</span>} />
 ```
@@ -82,7 +82,7 @@ Con `handle={false}` la fila entera es el control de arrastre: útil cuando no h
 
 ### Orientación horizontal
 
-`orientation="horizontal"` cambia qué flechas mueven el elemento levantado: ← y → en vez de ↑ y ↓. Sirve para pasos de un proceso mostrados como chips.
+`orientation="horizontal"` cambia qué flechas mueven el elemento levantado: ← y → en vez de ↑ y ↓. Sirve para los pasos de un servicio mostrados como chips.
 
 ```tsx
 <Sortable items={steps} getId={(item) => item.id} onReorder={setSteps} orientation="horizontal" renderItem={(item) => <span>{item.label}</span>} />

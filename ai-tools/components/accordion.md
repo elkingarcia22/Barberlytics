@@ -53,14 +53,14 @@ Relacionados: tabs, card
 `type="single"` con `collapsible` permite cerrar la sección abierta.
 
 ```tsx
-<Accordion type="single" collapsible defaultValue="plans">
-  <AccordionItem value="plans">
-    <AccordionTrigger>¿Puedo cambiar de plan más adelante?</AccordionTrigger>
-    <AccordionContent>Sí. El cambio se aplica al instante y el cobro se prorratea.</AccordionContent>
+<Accordion type="single" collapsible defaultValue="payment">
+  <AccordionItem value="cancel">
+    <AccordionTrigger>¿Puedo cancelar?</AccordionTrigger>
+    <AccordionContent>Hasta 2 horas antes de la cita.</AccordionContent>
   </AccordionItem>
-  <AccordionItem value="seats">
-    <AccordionTrigger>¿Cómo se cuentan los asientos?</AccordionTrigger>
-    <AccordionContent>Cada usuario activo del mes cuenta como un asiento.</AccordionContent>
+  <AccordionItem value="payment">
+    <AccordionTrigger>¿Cómo pago?</AccordionTrigger>
+    <AccordionContent>Efectivo, tarjeta o transferencia.</AccordionContent>
   </AccordionItem>
 </Accordion>
 ```
@@ -70,22 +70,22 @@ Relacionados: tabs, card
 Con `type="multiple"` cada sección se abre y cierra de forma independiente.
 
 ```tsx
-<Accordion type="multiple" defaultValue={["plans", "support"]}>
-  <AccordionItem value="plans">…</AccordionItem>
-  <AccordionItem value="seats">…</AccordionItem>
-  <AccordionItem value="support">…</AccordionItem>
+<Accordion type="multiple" defaultValue={["cancel", "payment"]}>
+  <AccordionItem value="cancel">…</AccordionItem>
+  <AccordionItem value="late">…</AccordionItem>
+  <AccordionItem value="payment">…</AccordionItem>
 </Accordion>
 ```
 
 ### Controlado
 
-El estado vive fuera: útil para botones de «expandir todo» o para sincronizar con la URL.
+El estado vive fuera: útil para botones de «abrir todo» o para sincronizar con la URL.
 
 ```tsx
-const [open, setOpen] = React.useState<string[]>(["plans"]);
+const [open, setOpen] = React.useState<string[]>(["cancel"]);
 
-<Button size="sm" variant="outline" onClick={() => setOpen(["plans", "seats", "support"])}>Expandir todo</Button>
-<Button size="sm" variant="ghost" onClick={() => setOpen([])}>Colapsar todo</Button>
+<Button size="sm" variant="outline" onClick={() => setOpen(["cancel", "late", "payment"])}>Abrir todo</Button>
+<Button size="sm" variant="ghost" onClick={() => setOpen([])}>Cerrar todo</Button>
 
 <Accordion type="multiple" value={open} onValueChange={setOpen}>
   …

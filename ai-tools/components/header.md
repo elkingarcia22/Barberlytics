@@ -34,7 +34,7 @@ Relacionados: page-shell, app-header, breadcrumbs, page-header
 Sin migas, el bloque de título ocupa la altura completa. La descripción es opcional.
 
 ```tsx
-<Header title="Encuestas" description="Gestión de encuestas de clima y satisfacción" />
+<Header title="Servicios" description="Lo que se agenda, con su precio y su duración" />
 ```
 
 ### Con migas

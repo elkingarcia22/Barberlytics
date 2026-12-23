@@ -35,7 +35,7 @@ El segundo paso señala «Filtros»; el tercero espera a que pulses «Crear cita
 
 ```tsx
 const pasos: TourStep[] = [
-  { id: "hola", icon: "rocket", title: "Bienvenido", description: "…" },
+  { id: "hola", icon: "rocket", title: "La agenda cambió", description: "…" },
   { id: "filtros", target: '[data-tour="filtros"]', title: "Filtra lo que ves", description: "…" },
   { id: "crear", target: '[data-tour="crear"]', advanceOnTargetClick: true, title: "Pruébalo tú", description: "…" },
 ]

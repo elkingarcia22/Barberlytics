@@ -1,6 +1,6 @@
 # LineChart
 
-Preset de línea sobre ChartCard para series temporales y tendencias: usuarios activos por mes, NPS por semana, avance de un indicador. Suaviza la curva por defecto y marca cada punto con un círculo pequeño; los ejemplos se remontan al cambiar de tema en esta docs.
+Preset de línea sobre ChartCard para series temporales y tendencias: clientes activos por mes, citas por semana, ocupación de la sucursal. Suaviza la curva por defecto y marca cada punto con un círculo pequeño; los ejemplos se remontan al cambiar de tema en esta docs.
 
 Familia: Gráficos · Doc: `/docs#/components/line-chart` · Fuente: `src/components/charts/LineChart.tsx`
 
@@ -63,26 +63,26 @@ Relacionados: area-chart, bar-chart, sparkline-chart, chart-card, card
 Doce puntos, curva suavizada. El tooltip y los ejes salen del tema sin configuración.
 
 ```tsx
-const usuariosActivos = [
-  { label: "Ene", value: 1180 },
-  { label: "Feb", value: 1240 },
-  { label: "Mar", value: 1310 },
-  { label: "Abr", value: 1290 },
-  { label: "May", value: 1420 },
-  { label: "Jun", value: 1510 },
-  { label: "Jul", value: 1470 },
-  { label: "Ago", value: 1590 },
-  { label: "Sep", value: 1680 },
-  { label: "Oct", value: 1740 },
-  { label: "Nov", value: 1810 },
-  { label: "Dic", value: 1920 },
+const clientesActivos = [
+  { label: "Ene", value: 410 },
+  { label: "Feb", value: 438 },
+  { label: "Mar", value: 452 },
+  { label: "Abr", value: 447 },
+  { label: "May", value: 481 },
+  { label: "Jun", value: 512 },
+  { label: "Jul", value: 498 },
+  { label: "Ago", value: 540 },
+  { label: "Sep", value: 579 },
+  { label: "Oct", value: 601 },
+  { label: "Nov", value: 634 },
+  { label: "Dic", value: 668 },
 ];
 
 <LineChart
-  title="Usuarios activos mensuales"
-  description="Colaboradores con al menos una sesión en el mes"
-  data={usuariosActivos}
-  seriesName="Usuarios activos"
+  title="Clientes activos por mes"
+  description="Clientes con al menos una visita en el mes"
+  data={clientesActivos}
+  seriesName="Clientes activos"
   height={260}
 />
 ```
@@ -92,22 +92,22 @@ const usuariosActivos = [
 Con `smooth={false}` los segmentos son rectos: mejor cuando cada punto es una medición discreta y no una curva continua.
 
 ```tsx
-const npsSemanal = [
-  { label: "Sem 1", value: 42 },
-  { label: "Sem 2", value: 45 },
-  { label: "Sem 3", value: 41 },
-  { label: "Sem 4", value: 48 },
-  { label: "Sem 5", value: 52 },
-  { label: "Sem 6", value: 50 },
-  { label: "Sem 7", value: 55 },
-  { label: "Sem 8", value: 58 },
+const citasSemanales = [
+  { label: "Sem 1", value: 142 },
+  { label: "Sem 2", value: 150 },
+  { label: "Sem 3", value: 138 },
+  { label: "Sem 4", value: 156 },
+  { label: "Sem 5", value: 168 },
+  { label: "Sem 6", value: 161 },
+  { label: "Sem 7", value: 172 },
+  { label: "Sem 8", value: 184 },
 ];
 
 <LineChart
-  title="NPS semanal"
-  description="Encuesta de satisfacción al cierre de cada semana"
-  data={npsSemanal}
-  seriesName="NPS"
+  title="Citas por semana"
+  description="Citas atendidas en las últimas 8 semanas"
+  data={citasSemanales}
+  seriesName="Citas"
   height={240}
   smooth={false}
 />
@@ -119,12 +119,12 @@ El summary describe la tendencia en una frase; el footer indica la fuente y la f
 
 ```tsx
 <LineChart
-  title="Usuarios activos mensuales"
-  data={usuariosActivos}
-  seriesName="Usuarios activos"
+  title="Clientes activos por mes"
+  data={clientesActivos}
+  seriesName="Clientes activos"
   height={240}
-  summary="Los clientes activos crecieron de 1.180 en enero a 1.920 en diciembre, un 63 % más."
-  footer="Fuente: analítica de plataforma · actualizado cada 24 horas"
+  summary="Los clientes activos crecieron de 410 en enero a 668 en diciembre, un 63 % más."
+  footer="Fuente: citas cobradas · actualizado cada 24 horas"
 />
 ```
 
@@ -134,9 +134,9 @@ Si `error` tiene valor gana sobre `loading` y `empty`.
 
 ```tsx
 <LineChart
-  title="Usuarios activos mensuales"
-  data={usuariosActivos}
+  title="Clientes activos por mes"
+  data={clientesActivos}
   height={180}
-  error="El servicio de analítica no respondió a tiempo."
+  error="El informe de clientes no respondió a tiempo."
 />
 ```

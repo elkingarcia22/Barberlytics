@@ -51,10 +51,10 @@ El caso más común: header, campos y un footer con las acciones al fondo (`mt-a
 
 ```tsx
 <Sheet>
-  <SheetTrigger asChild><Button variant="outline">Editar encuesta</Button></SheetTrigger>
+  <SheetTrigger asChild><Button variant="outline">Editar servicio</Button></SheetTrigger>
   <SheetContent side="right">
     <SheetHeader>
-      <SheetTitle>Editar encuesta</SheetTitle>
+      <SheetTitle>Editar servicio</SheetTitle>
       <SheetDescription>Los cambios se aplican al guardar.</SheetDescription>
     </SheetHeader>
     <div className="grid gap-4 px-4">
@@ -97,12 +97,12 @@ Con `h-auto` el panel inferior mide lo que su contenido; sin botón de cerrar, s
 ```tsx
 <SheetContent side="bottom" showCloseButton={false}>
   <SheetHeader>
-    <SheetTitle>Clima Q3</SheetTitle>
-    <SheetDescription>¿Qué quieres hacer con esta encuesta?</SheetDescription>
+    <SheetTitle>Corte clásico</SheetTitle>
+    <SheetDescription>¿Qué quieres hacer con este servicio?</SheetDescription>
   </SheetHeader>
   <div className="grid gap-2 px-4 pb-4 sm:grid-cols-2">
-    <SheetClose asChild><Button variant="outline"><Share2 /> Compartir resultados</Button></SheetClose>
-    <SheetClose asChild><Button variant="outline" className="text-destructive"><Trash2 /> Eliminar</Button></SheetClose>
+    <SheetClose asChild><Button variant="outline"><Share2 /> Compartir</Button></SheetClose>
+    <SheetClose asChild><Button variant="outline" className="text-destructive"><Trash2 /> Borrar</Button></SheetClose>
   </div>
 </SheetContent>
 ```

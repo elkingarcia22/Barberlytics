@@ -64,10 +64,10 @@ Ocho valores, cuatro tonos: positivo, neutro, aviso, negativo e informativo.
 El estado fija el color; `label` pone el texto que el dominio necesita.
 
 ```tsx
-<StatusBadge status="active" label="En curso" />
-<StatusBadge status="pending" label="Programado" />
-<StatusBadge status="error" label="Sin plantilla" />
-<StatusBadge status="completed" label="Cerrado" />
+<StatusBadge status="active" label="En silla" />
+<StatusBadge status="pending" label="Sin confirmar" />
+<StatusBadge status="error" label="No vino" />
+<StatusBadge status="completed" label="Cobrada" />
 ```
 
 ### Los estados de un módulo
@@ -77,7 +77,7 @@ Cada módulo declara los suyos una vez: valor, color y, si hace falta, icono, no
 ```tsx
 const CAMPAIGN_STATUS = {
   draft: { variant: "outline", label: "Borrador" },
-  live: { variant: "info", label: "En marcha", icon: Repeat, hint: "Sigue enviando mensajes hasta el 30 de noviembre." },
+  live: { variant: "info", label: "En marcha", icon: Repeat, hint: "Sigue enviando mensajes hasta el 30 de diciembre." },
   done: { variant: "positive", label: "Terminada", icon: CircleCheck },
 } as const satisfies StatusVocabulary<"draft" | "live" | "done">;
 
@@ -90,7 +90,7 @@ El uso habitual: una columna de estado con la misma altura que el texto de la fi
 
 ```tsx
 <TableRow>
-  <TableCell>{cycle.name}</TableCell>
-  <TableCell><StatusBadge status={cycle.status} label={cycle.label} /></TableCell>
+  <TableCell>{appointment.name}</TableCell>
+  <TableCell><StatusBadge status={appointment.status} label={appointment.label} /></TableCell>
 </TableRow>
 ```

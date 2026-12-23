@@ -41,8 +41,8 @@ Pasa cualquier color CSS; aquí se usan las variables del tema para que siga al 
 ```tsx
 <Card className="relative">
   <CardHeader>
-    <CardTitle>Asistente Barberlytics</CardTitle>
-    <CardDescription>Pregunta sobre tu progreso o pide una recomendación.</CardDescription>
+    <CardTitle>Clipper</CardTitle>
+    <CardDescription>Pregunta por tus citas o pide una idea para llenar el martes.</CardDescription>
   </CardHeader>
   <BorderBeam duration={10} colorFrom="var(--primary)" colorTo="var(--info)" />
 </Card>
@@ -69,7 +69,7 @@ const [active, setActive] = React.useState(false);
 
 <Card className="relative">
   …
-  <Button onClick={() => setActive((value) => !value)}>Destacar plan</Button>
+  <Button onClick={() => setActive((value) => !value)}>Destacar el plan</Button>
   {active && <BorderBeam duration={8} />}
 </Card>
 ```

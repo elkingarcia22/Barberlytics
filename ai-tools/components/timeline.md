@@ -1,6 +1,6 @@
 # Timeline
 
-Línea de tiempo de eventos: un punto o icono de 24px sobre una línea vertical continua, con título, hora y una descripción o cuerpo opcional. Úsala para historiales (de un candidato, de un trámite) y registros de actividad.
+Línea de tiempo de eventos: un punto o icono de 24px sobre una línea vertical continua, con título, hora y una descripción o cuerpo opcional. Úsala para historiales (de una cita, de un cliente) y registros de actividad.
 
 Familia: Datos · Doc: `/docs#/components/timeline` · Fuente: `src/components/data-display/Timeline.tsx`
 
@@ -39,8 +39,8 @@ Es otra pieza si:
 
 ## Guías
 
-- Sí: Ordena del más reciente al más antiguo salvo que el flujo sea cronológico (un proceso de selección).
-- Sí: Escribe títulos en pasado y con sujeto («CV revisado por Renata»).
+- Sí: Ordena del más reciente al más antiguo salvo que el flujo sea cronológico (un historial de una cita).
+- Sí: Escribe títulos en pasado y con sujeto («Recordatorio enviado a Andrés»).
 - Sí: Usa la hora relativa («hace 2 h») en actividad reciente y la fecha absoluta en historiales.
 - No: No mezcles más de dos tonos de color en la misma lista si no son estados reales.
 - No: No pongas formularios dentro del cuerpo; enlaza a la pantalla correspondiente.
@@ -50,32 +50,31 @@ Relacionados: status-badge, stepper, badge, avatar
 
 ## Ejemplos
 
-### Historial de un candidato
+### Historial de una cita
 
-Los tonos señalan el hito (`primary` al entrar, `positive` al superar una fase, `warning` si hay algo pendiente). El cuerpo admite cualquier nodo: aquí una cita de la entrevistadora.
+Los tonos señalan el hito (`primary` al reservar, `positive` si vino, `warning` si hay algo pendiente). El cuerpo admite cualquier nodo: aquí, lo que escribió el cliente.
 
 ```tsx
 <Timeline>
-  <TimelineItem icon={<UserPlus />} tone="primary" title="Postulación recibida" time="12 mar, 09:14" description="Desde LinkedIn…" />
-  <TimelineItem icon={<FileText />} title="CV revisado por Renata Méndez" time="12 mar, 16:40" />
-  <TimelineItem icon={<Mail />} title="Invitación a entrevista enviada" time="13 mar, 10:02" />
-  <TimelineItem icon={<CalendarCheck />} tone="positive" title="Entrevista completada" time="17 mar, 15:30">
-    <blockquote>«Muy buen criterio de sistemas. Pasa a la prueba técnica.»</blockquote>
+  <TimelineItem icon={<UserPlus />} tone="primary" title="Primera reserva" time="12 dic, 9:14 a. m." description="Llegó desde Instagram." />
+  <TimelineItem icon={<MessageSquare />} title="Recordatorio enviado" time="13 dic, 10:02 a. m." />
+  <TimelineItem icon={<CalendarCheck />} tone="positive" title="Vino a su cita" time="14 dic, 3:30 p. m.">
+    <blockquote>«Muy buen corte. Vuelvo en un mes.»</blockquote>
   </TimelineItem>
-  <TimelineItem tone="warning" title="Prueba técnica pendiente" time="Vence el 24 mar" />
+  <TimelineItem icon={<Clock />} tone="warning" title="Falta agendar la próxima" time="Antes del 14 ene" />
 </Timeline>
 ```
 
 ### Tonos
 
-Sin icono, el punto es un círculo sólido del color del tono. Reserva `negative` para rechazos o fallos.
+Sin icono, el punto es un círculo sólido del color del tono. Reserva `negative` para lo que falló o se perdió.
 
 ```tsx
-<TimelineItem tone="default" title="Comentario añadido" />
-<TimelineItem tone="primary" title="Solicitud creada" />
-<TimelineItem tone="positive" title="Aprobada por RR. HH." />
-<TimelineItem tone="warning" title="Falta la firma del líder" />
-<TimelineItem tone="negative" icon={<XCircle />} title="Rechazada" />
+<TimelineItem tone="default" title="Nota agregada" />
+<TimelineItem tone="primary" title="Cita creada" />
+<TimelineItem tone="positive" title="Cita confirmada" />
+<TimelineItem tone="warning" title="Llega 12 min tarde" />
+<TimelineItem tone="negative" icon={<XCircle />} title="No vino" />
 ```
 
 ### Alternada
@@ -93,11 +92,10 @@ Sin icono, el punto es un círculo sólido del color del tono. Reserva `negative
 El `children` va bajo la descripción: badges, adjuntos o un resumen del cambio.
 
 ```tsx
-<TimelineItem icon={<FileText />} title="Plan de formación actualizado" time="hace 2 h" description="Se añadieron 3 cursos al itinerario de liderazgo.">
+<TimelineItem icon={<Pencil />} title="Cambió los servicios" time="Hace 2 h" description="Se agregaron 2 a la cita.">
   <div className="flex flex-wrap gap-1.5">
-    <Badge variant="secondary">Conversaciones claras</Badge>
-    <Badge variant="secondary">Delegación</Badge>
-    <Badge variant="secondary">1:1 que funcionan</Badge>
+    <Badge variant="secondary">Arreglo de barba</Badge>
+    <Badge variant="secondary">Perfilado de cejas</Badge>
   </div>
 </TimelineItem>
 ```

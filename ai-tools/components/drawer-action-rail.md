@@ -16,7 +16,7 @@ import { DrawerActionRail, DrawerRailButton } from "@/components/action-rail"
 |---|---|---|---|
 | `actions` | `React.ReactNode` |  | Lo que cierra el paso: continuar, guardar. `null` cuando depende de una selección vacía; el grupo desaparece entero. |
 | `hint` | `React.ReactNode` |  | Dónde está el paso, en una línea. Se trunca a 34 caracteres. |
-| `tools` | `React.ReactNode` |  | Acciones puntuales del paso: cuadrar pesos, resolver un choque de horario. |
+| `tools` | `React.ReactNode` |  | Acciones puntuales del paso: cuadrar el reparto, resolver un choque de horario. |
 | `keepOpen` | `boolean` | `false` | Mantiene la barra abierta pese a la preferencia de auto-ocultar; para avisos que solo se resuelven desde aquí. |
 | `isBlocked` | `boolean` | `false` | Recoge y bloquea la barra: no hay nada seguro que hacer todavía. |
 | `minimal` | `boolean` | `false` | Deja solo `actions`: sin asa, ajustes, pista ni herramientas. |
@@ -45,14 +45,14 @@ Relacionados: action-rail-shell, confirm-action-popover, rail-settings-menu, dra
 
 ### Un paso con pista, herramientas y acciones
 
-La pista dice dónde está el paso; las herramientas lo arreglan (cuadrar pesos habilita «Continuar»); las acciones lo cierran. Cada grupo lleva su divisoria solo si existe.
+La pista dice dónde está el paso; las herramientas lo arreglan (cuadrar el reparto habilita «Continuar»); las acciones lo cierran. Cada grupo lleva su divisoria solo si existe.
 
 ```tsx
 <DrawerActionRail
-  hint={isBalanced ? "Los pesos suman 100 %" : "Los pesos suman 95 %: cuadra antes de continuar"}
+  hint={isBalanced ? "La propina suma 100 %" : "Suma 95 %: cuadra para continuar"}
   tools={
     <>
-      <DrawerRailButton icon={Scale} label="Cuadrar pesos" iconOnly onClick={balance} />
+      <DrawerRailButton icon={Scale} label="Cuadrar reparto" iconOnly onClick={balance} />
       <DrawerRailButton icon={Wand2} label="Sugerir con IA" iconOnly onClick={suggest} />
     </>
   }
@@ -101,7 +101,7 @@ Cuatro variantes y `iconOnly`, que reduce el botón a un cuadrado y mueve el ró
 ```tsx
 <DrawerRailButton icon={ArrowLeft} label="Atrás" onClick={back} />
 <DrawerRailButton icon={ArrowRight} label="Continuar" variant="primary" onClick={next} />
-<DrawerRailButton icon={Scale} label="Revisar pesos" variant="warning" onClick={review} />
+<DrawerRailButton icon={Scale} label="Revisar reparto" variant="warning" onClick={review} />
 <DrawerRailButton icon={Trash2} label="Eliminar" variant="danger" onClick={remove} />
 <DrawerRailButton icon={Wand2} label="Sugerir con IA" iconOnly onClick={suggest} />
 <DrawerRailButton icon={Check} label="Guardar" variant="primary" disabled onClick={save} />

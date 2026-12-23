@@ -35,11 +35,11 @@ Relacionados: badge, multi-select, page-header
 neutral para categorías; info, success, warning y danger cuando el color aporta significado.
 
 ```tsx
-<Tag label="Categoría" />
-<Tag label="Informativo" tone="info" />
-<Tag label="Completado" tone="success" />
-<Tag label="Por vencer" tone="warning" />
-<Tag label="Bloqueado" tone="danger" />
+<Tag label="Barba" />
+<Tag label="Primera visita" tone="info" />
+<Tag label="Cliente fiel" tone="success" />
+<Tag label="Llega tarde" tone="warning" />
+<Tag label="Alérgico al talco" tone="danger" />
 ```
 
 ### Filtros removibles
@@ -47,7 +47,7 @@ neutral para categorías; info, success, warning y danger cuando el color aporta
 Cada X llama a onRemove; el consumidor actualiza la lista.
 
 ```tsx
-const [tags, setTags] = React.useState(["Liderazgo", "Ventas", "Bogotá", "Q3 2026"]);
+const [tags, setTags] = React.useState(["Corte", "Barba", "Centro", "Diciembre"]);
 const remove = (label: string) => setTags((prev) => prev.filter((t) => t !== label));
 
 {tags.map((label) => (
@@ -59,9 +59,9 @@ const remove = (label: string) => setTags((prev) => prev.filter((t) => t !== lab
 
 ```tsx
 <div className="flex items-center gap-3">
-  <span className="text-sm font-medium">Onboarding comercial</span>
-  <Tag label="Ruta" />
-  <Tag label="12 lecciones" />
-  <Tag label="Obligatorio" tone="warning" />
+  <span className="text-sm font-medium">Corte y barba</span>
+  <Tag label="45 min" />
+  <Tag label="$ 45.000" />
+  <Tag label="Pide abono" tone="warning" />
 </div>
 ```

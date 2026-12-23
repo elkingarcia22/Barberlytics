@@ -12,22 +12,22 @@ import { CompanyMenu, CompanyMark } from "@/components/app-shell/CompanyMenu"
 
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
-| `companies` | `readonly Company[]` |  | Todas las empresas de la persona; alimentan el submenú «Cambiar de empresa». |
+| `companies` | `readonly Company[]` |  | Todas las barberías de la persona; alimentan el submenú «Cambiar de empresa». |
 | `activeCompany` | `Company` |  | El espacio mostrado en el disparador y en la cabecera del menú. `licenses` y `credits` son pares `[usado, total]` opcionales; `meta` es la línea que se lee bajo el nombre. |
-| `onSelectCompany` | `(id: string) => void` |  | Al elegir otra empresa en el submenú. |
+| `onSelectCompany` | `(id: string) => void` |  | Al elegir otra barbería en el submenú. |
 | `links` | `readonly string[]` |  | Etiquetas de los enlaces de administración, entre el consumo y el cambio de empresa. |
 | `linkIcons` | `readonly React.ComponentType<{ className?: string }>[]` |  | Iconos opcionales para `enlaces`, en el mismo orden. |
 | `placement` | `"sidebar" \| "header"` | `"sidebar"` | Dónde vive el disparador: la fila ancha del sidebar o el chip compacto de la cabecera de la aplicación. |
 | `labels` | `ShellWorkspaceLabels` | `Empresa` | Cómo se lee el espacio: `entity`, `change` y `list`. |
 | `showUsage` | `boolean` | `true` | Los anillos de licencias y créditos. Apagado (o sin esos datos en la empresa), el menú es identidad y cambio. |
-| `CompanyMark` | `{ company: Company; size?: "sm" \| "md" }` |  | Export secundario: la marca cuadrada de una empresa, reutilizada por el rail plegado. |
+| `CompanyMark` | `{ company: Company; size?: "sm" \| "md" }` |  | Export secundario: la marca cuadrada de un espacio, reutilizada por el rail plegado. |
 
 ## Guías
 
 - Sí: Deja que AppHeader lo monte con `companies` y `companyMenuLinks` de ShellConfig; los enlaces y los rótulos se personalizan ahí.
 - Sí: Mantén `licenses` y `credits` como pares `[usado, total]`: el anillo calcula el porcentaje por sí solo.
-- Sí: Da a cada empresa un `bg` con contraste suficiente para la inicial en blanco; sin `bg`, la marca usa el color del tema.
-- Sí: Describe cada espacio con `meta` cuando no sean empresas: una sucursal se reconoce por su dirección, no por su plan.
+- Sí: Da a cada barbería un `bg` con contraste suficiente para la inicial en blanco; sin `bg`, la marca usa el color del tema.
+- Sí: Describe cada espacio con `meta` cuando sean sucursales: una sucursal se reconoce por su dirección, no por su plan.
 - No: No conviertas «Cambiar de empresa» en una vista que sustituya al menú: el submenú lateral existe para no perder de vista dónde se estaba.
 - No: No añadas más de cinco o seis enlaces; el menú es un atajo, no la navegación de administración.
 - No: No dejes el rótulo en «Empresa» si el producto trabaja por sucursales: el chip es lo único que dice en qué contexto ocurre todo lo demás.
@@ -79,14 +79,14 @@ El mismo componente para un negocio con locales: `labels` cambia cómo se lee, `
   companies={COMPANIES}
   activeCompany={activeCompany}
   onSelectCompany={setActiveId}
-  links={["Gestión de usuarios", "Personalización", "Organigrama", "Datos de empresa", "Roles y permisos"]}
+  links={["Equipo", "Personalización", "Sucursales", "Datos de la barbería", "Roles y permisos"]}
   linkIcons={[Users, Palette, Network, Building2, ShieldCheck]}
 />
 ```
 
-### Una sola empresa
+### Una sola barbería
 
-Con una empresa el submenú sigue existiendo, pero lista solo la activa. Si el producto no tiene multiempresa, apaga `chrome.company` en ShellConfig en vez de ocultar esto.
+Con una barbería el submenú sigue existiendo, pero lista solo la activa. Si el producto no tiene multiempresa, apaga `chrome.company` en ShellConfig en vez de ocultar esto.
 
 ```tsx
 <CompanyMenu companies={[COMPANIES[1]]} activeCompany={COMPANIES[1]} onSelectCompany={() => undefined} links={COMPANY_MENU_LINKS} />
@@ -94,7 +94,7 @@ Con una empresa el submenú sigue existiendo, pero lista solo la activa. Si el p
 
 ### CompanyMark
 
-La marca cuadrada que usa el menú y el rail plegado: inicial sobre el color de la empresa, o el logo de Google cuando `isGoogle`. Dos tallas: `md` (32px) y `sm` (24px).
+La marca cuadrada que usa el menú y el rail plegado: inicial sobre el color de la barbería, o el logo de Google cuando `isGoogle`. Dos tallas: `md` (32px) y `sm` (24px).
 
 ```tsx
 <CompanyMark company={COMPANIES[0]} />

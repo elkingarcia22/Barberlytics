@@ -55,36 +55,36 @@ Relacionados: single-select, multi-select, select, field, popover
 Abre el popover y escribe: la lista se filtra por el label y la descripción de cada opción.
 
 ```tsx
-const [value, setValue] = React.useState<string>("co");
+const [value, setValue] = React.useState<string>("fade");
 
 <SearchableSelect
   options={[
-    { value: "co", label: "Colombia" },
-    { value: "mx", label: "México" },
-    { value: "pe", label: "Perú" },
+    { value: "cut", label: "Corte clásico", description: "30 min · $35.000" },
+    { value: "fade", label: "Degradado", description: "45 min · $42.000" },
+    { value: "kid", label: "Corte de niño", description: "25 min · $25.000" },
   ]}
   value={value}
   onValueChange={setValue}
-  placeholder="País de operación"
-  searchPlaceholder="Escribe para filtrar…"
+  placeholder="Elige un servicio"
+  searchPlaceholder="Buscar servicio"
 />
 ```
 
 ### Con descripciones, requerido y opción deshabilitada
 
-El error desaparece al elegir un responsable.
+El error desaparece al elegir un barbero.
 
 ```tsx
-<Field label="Responsable del programa" required error={value ? undefined : "Elige un responsable para continuar."}>
+<Field label="Barbero" required error={value ? undefined : "Elige un barbero para continuar."}>
   <SearchableSelect
     options={[
-      { value: "ana", label: "Ana Rodríguez", description: "Gerente comercial · Bogotá" },
-      { value: "carlos", label: "Carlos Peña", description: "Fuera de la organización", disabled: true },
+      { value: "daniela", label: "Daniela Osorio", description: "Libre a las 3:30 p. m." },
+      { value: "santiago", label: "Santiago Ríos", description: "Sin huecos hoy", disabled: true },
     ]}
     value={value}
     onValueChange={setValue}
-    placeholder="Buscar por nombre"
-    emptyMessage="Ninguna persona coincide."
+    placeholder="Elige un barbero"
+    emptyMessage="Ningún barbero coincide"
   />
 </Field>
 ```
@@ -114,5 +114,5 @@ El error desaparece al elegir un responsable.
 ### Deshabilitado
 
 ```tsx
-<SearchableSelect options={countries} value="co" disabled />
+<SearchableSelect options={clients} value="andres" disabled />
 ```

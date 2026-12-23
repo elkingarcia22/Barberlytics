@@ -50,7 +50,7 @@ El tono `danger` es para acciones destructivas. Con `blockedReason` el botón se
 Tumbada, la acción primaria lleva su rótulo; de pie no hay sitio y el rótulo pasa al tooltip, pero sigue siendo el único botón relleno.
 
 ```tsx
-<RailPrimaryAction icon={<Plus />} label="Crear encuesta" />
+<RailPrimaryAction icon={<Plus />} label="Nueva cita" />
 ```
 
 ### Popover de creación con RailCreateOption
@@ -60,11 +60,11 @@ RailPrimaryAction reenvía su ref, así que puede ser el `PopoverTrigger asChild
 ```tsx
 <Popover open={open} onOpenChange={setOpen}>
   <PopoverTrigger asChild>
-    <RailPrimaryAction icon={<Plus />} label="Crear encuesta" />
+    <RailPrimaryAction icon={<Plus />} label="Nueva cita" />
   </PopoverTrigger>
   <PopoverContent side={popoutSide} align="end" className="w-72 bg-surface-nav p-2">
-    <RailCreateOption icon={<FileText />} title="Desde cero" description="Una encuesta en blanco." onClick={createBlank} />
-    <RailCreateOption icon={<Sparkles />} title="Con IA" description="La IA propone las preguntas." onClick={createWithAi} />
+    <RailCreateOption icon={<FileText />} title="Desde cero" description="Una cita en blanco." onClick={createBlank} />
+    <RailCreateOption icon={<Sparkles />} title="Con IA" description="La IA propone la hora." onClick={createWithAi} />
   </PopoverContent>
 </Popover>
 ```

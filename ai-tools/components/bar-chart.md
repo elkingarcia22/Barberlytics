@@ -1,6 +1,6 @@
 # BarChart
 
-Preset de barras sobre ChartCard para comparar magnitudes entre categorías: áreas, equipos, cursos. Acepta orientación vertical u horizontal y hereda encabezado, estados y accesibilidad de la tarjeta; en esta docs se remonta al cambiar de tema para reflejar la paleta activa.
+Preset de barras sobre ChartCard para comparar magnitudes entre categorías: días, barberos, servicios. Acepta orientación vertical u horizontal y hereda encabezado, estados y accesibilidad de la tarjeta; en esta docs se remonta al cambiar de tema para reflejar la paleta activa.
 
 Familia: Gráficos · Doc: `/docs#/components/bar-chart` · Fuente: `src/components/charts/BarChart.tsx`
 
@@ -64,20 +64,20 @@ Relacionados: line-chart, donut-chart, chart-card, echart, card
 La orientación por defecto. Las categorías van en el eje X y el tema pinta la serie con --color-brand.
 
 ```tsx
-const horasPorArea = [
-  { label: "Tecnología", value: 1240 },
-  { label: "Ventas", value: 980 },
-  { label: "Operaciones", value: 1120 },
-  { label: "Talento", value: 640 },
-  { label: "Finanzas", value: 520 },
-  { label: "Marketing", value: 710 },
+const citasPorDia = [
+  { label: "Lun", value: 18 },
+  { label: "Mar", value: 22 },
+  { label: "Mié", value: 24 },
+  { label: "Jue", value: 27 },
+  { label: "Vie", value: 34 },
+  { label: "Sáb", value: 41 },
 ];
 
 <BarChart
-  title="Horas de aprendizaje por área"
-  description="Total acumulado en el trimestre"
-  data={horasPorArea}
-  seriesName="Horas"
+  title="Citas de la semana"
+  description="Del 14 al 19 de diciembre"
+  data={citasPorDia}
+  seriesName="Citas"
   height={260}
 />
 ```
@@ -87,19 +87,19 @@ const horasPorArea = [
 Con `horizontal` los ejes se intercambian. Ordena los datos antes de pasarlos: el preset no los reordena.
 
 ```tsx
-const cursosPorEquipo = [
-  { label: "Backend", value: 51 },
-  { label: "Producto", value: 42 },
-  { label: "Datos", value: 33 },
-  { label: "Diseño", value: 27 },
-  { label: "Soporte", value: 19 },
+const citasPorServicio = [
+  { label: "Corte clásico", value: 64 },
+  { label: "Corte + barba", value: 48 },
+  { label: "Fade", value: 37 },
+  { label: "Barba", value: 29 },
+  { label: "Cejas", value: 12 },
 ];
 
 <BarChart
-  title="Cursos completados por equipo"
-  description="Ordenado de mayor a menor"
-  data={cursosPorEquipo}
-  seriesName="Cursos"
+  title="Servicios de diciembre"
+  description="De más a menos pedido"
+  data={citasPorServicio}
+  seriesName="Citas"
   height={260}
   horizontal
 />
@@ -111,16 +111,16 @@ Los slots del ChartCard viajan tal cual. El summary es sr-only y da los valores 
 
 ```tsx
 <BarChart
-  title="Horas de aprendizaje por área"
-  data={horasPorArea}
-  seriesName="Horas"
+  title="Citas de la semana"
+  data={citasPorDia}
+  seriesName="Citas"
   height={240}
   actions={<Button variant="ghost" size="icon-sm" aria-label="Descargar"><Download /></Button>}
-  footer="Fuente: módulo de aprendizaje · corte al 30 de septiembre"
+  footer="Fuente: citas cobradas hasta el 19 de diciembre"
   summary={
     <ul>
-      {horasPorArea.map((item) => (
-        <li key={item.label}>{item.label}: {item.value} horas</li>
+      {citasPorDia.map((item) => (
+        <li key={item.label}>{item.label}: {item.value} citas</li>
       ))}
     </ul>
   }
@@ -132,6 +132,6 @@ Los slots del ChartCard viajan tal cual. El summary es sr-only y da los valores 
 El encabezado se mantiene en ambos estados para no perder el contexto de qué se está esperando.
 
 ```tsx
-<BarChart title="Horas por área" data={horasPorArea} height={160} loading />
-<BarChart title="Horas por área" data={[]} height={160} empty />
+<BarChart title="Citas por día" data={citasPorDia} height={160} loading />
+<BarChart title="Citas por día" data={[]} height={160} empty />
 ```

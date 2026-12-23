@@ -70,7 +70,7 @@ const [loading, setLoading] = React.useState(false);
 <AIButton
   label="Generar resumen"
   loading={loading}
-  helperText="Usa las respuestas abiertas de la encuesta."
+  helperText="Con las notas de sus últimas 5 visitas"
   onClick={() => setLoading(true)}
 />
 ```

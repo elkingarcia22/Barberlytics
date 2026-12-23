@@ -42,11 +42,11 @@ Dos botones con el mismo peso visual dentro de `EmptyState`.
 
 ```tsx
 <EmptyState
-  title="Aún no hay competencias"
-  description="Crea la primera o importa tu catálogo."
+  title="Aún no hay servicios"
+  description="Crea el primero o importa el catálogo de otra sucursal."
   action={
     <div className="flex flex-wrap justify-center gap-2">
-      <EmptyStateActionButton icon={<Plus className="size-4" />}>Crear competencia</EmptyStateActionButton>
+      <EmptyStateActionButton icon={<Plus className="size-4" />}>Crear servicio</EmptyStateActionButton>
       <EmptyStateActionButton icon={<Upload className="size-4" />}>Importar catálogo</EmptyStateActionButton>
     </div>
   }
@@ -72,5 +72,5 @@ const [isLoading, setIsLoading] = React.useState(false);
 ### Sin icono
 
 ```tsx
-<EmptyStateActionButton>Ver ejemplos</EmptyStateActionButton>
+<EmptyStateActionButton>Ver plantillas</EmptyStateActionButton>
 ```

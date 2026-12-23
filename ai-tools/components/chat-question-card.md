@@ -37,9 +37,9 @@ La pregunta como título, el buscador y cada opción con su bandera o su descrip
   active
   onAnswer={setAnswer}
   question={{
-    title: "¿En qué país quieres buscar prospectos?",
-    options: ["Colombia", "México", "Chile", "Argentina", "Brasil", "Perú", "Uruguay"],
-    details: { Colombia: { emoji: "🇨🇴" }, México: { emoji: "🇲🇽" } },
+    title: "¿De qué país es el celular?",
+    options: ["Colombia", "México", "Chile", "Argentina", "Perú"],
+    details: { Colombia: { emoji: "🇨🇴" }, México: { emoji: "🇲🇽" }, Chile: { emoji: "🇨🇱" }, Argentina: { emoji: "🇦🇷" }, Perú: { emoji: "🇵🇪" } },
     searchPlaceholder: "Buscar país",
   }}
 />

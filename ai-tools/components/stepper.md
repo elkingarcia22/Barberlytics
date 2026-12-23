@@ -45,7 +45,7 @@ Relacionados: tabs-nav, thema-tabs, progress, breadcrumbs
 
 ## Ejemplos
 
-### Alta de vacante en 4 pasos
+### Una cita en 4 pasos
 
 El estado vive fuera: `current` avanza con los botones y `onStepClick` permite volver a un paso ya completado. Los pendientes quedan deshabilitados.
 
@@ -62,10 +62,10 @@ En paneles laterales o resúmenes, la orientación vertical deja sitio a una lí
 
 ```tsx
 <Stepper orientation="vertical" current={2} steps={[
-  { id: "datos", label: "Datos de la vacante", description: "Título, área y ubicación" },
-  { id: "requisitos", label: "Requisitos", description: "Experiencia y competencias" },
-  { id: "evaluacion", label: "Evaluación", description: "Pruebas y entrevistas" },
-  { id: "publicacion", label: "Publicación", description: "Canales y fecha de cierre" },
+  { id: "cliente", label: "Cliente", description: "Nombre y celular" },
+  { id: "servicios", label: "Servicios", description: "Qué se hace y con quién" },
+  { id: "hora", label: "Hora", description: "Día y hueco libre" },
+  { id: "pago", label: "Pago", description: "Efectivo, tarjeta o enlace" },
 ]} />
 ```
 

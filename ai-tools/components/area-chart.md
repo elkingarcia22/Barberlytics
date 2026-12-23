@@ -1,6 +1,6 @@
 # AreaChart
 
-Preset de área sobre ChartCard para tendencias donde importa el volumen acumulado: cursos completados en el año, minutos de aprendizaje por semana. Es un LineChart con relleno al 15 % de opacidad, sin degradados; se remonta al cambiar de tema en esta docs.
+Preset de área sobre ChartCard para tendencias donde importa el volumen acumulado: citas atendidas en el año, ingresos de la semana. Es un LineChart con relleno al 15 % de opacidad, sin degradados; se remonta al cambiar de tema en esta docs.
 
 Familia: Gráficos · Doc: `/docs#/components/area-chart` · Fuente: `src/components/charts/AreaChart.tsx`
 
@@ -48,7 +48,7 @@ import { AreaChart } from "@/components/charts"
 
 ## Guías
 
-- Sí: Úsalo para series acumulativas o de volumen (totales, minutos, ingresos).
+- Sí: Úsalo para series acumulativas o de volumen (totales, citas, ingresos).
 - Sí: Empieza el eje de valores en cero: el área pierde sentido si se recorta.
 - Sí: Mantén una sola serie; con varias, las áreas se tapan entre sí.
 - No: No lo uses para porcentajes o tasas que no se acumulan; ahí una línea es más honesta.
@@ -63,26 +63,26 @@ Relacionados: line-chart, sparkline-chart, chart-card, card
 El caso típico: una serie que solo crece. El área refuerza la idea de volumen alcanzado.
 
 ```tsx
-const completadosAcumulados = [
-  { label: "Ene", value: 180 },
-  { label: "Feb", value: 390 },
-  { label: "Mar", value: 650 },
-  { label: "Abr", value: 900 },
-  { label: "May", value: 1200 },
-  { label: "Jun", value: 1540 },
-  { label: "Jul", value: 1870 },
-  { label: "Ago", value: 2250 },
-  { label: "Sep", value: 2670 },
-  { label: "Oct", value: 3120 },
-  { label: "Nov", value: 3600 },
-  { label: "Dic", value: 4120 },
+const citasDelAnio = [
+  { label: "Ene", value: 280 },
+  { label: "Feb", value: 540 },
+  { label: "Mar", value: 850 },
+  { label: "Abr", value: 1140 },
+  { label: "May", value: 1470 },
+  { label: "Jun", value: 1790 },
+  { label: "Jul", value: 2120 },
+  { label: "Ago", value: 2450 },
+  { label: "Sep", value: 2760 },
+  { label: "Oct", value: 3110 },
+  { label: "Nov", value: 3460 },
+  { label: "Dic", value: 3820 },
 ];
 
 <AreaChart
-  title="Cursos completados acumulados"
-  description="Suma progresiva a lo largo del año"
-  data={completadosAcumulados}
-  seriesName="Completados"
+  title="Citas acumuladas"
+  description="Suma de enero a diciembre"
+  data={citasDelAnio}
+  seriesName="Citas"
   height={260}
 />
 ```
@@ -92,21 +92,21 @@ const completadosAcumulados = [
 Siete mediciones discretas con `smooth={false}`: el área sigue mostrando el volumen, pero los picos quedan donde ocurrieron.
 
 ```tsx
-const minutosSemana = [
-  { label: "Lun", value: 38 },
-  { label: "Mar", value: 44 },
-  { label: "Mié", value: 41 },
-  { label: "Jue", value: 52 },
-  { label: "Vie", value: 36 },
-  { label: "Sáb", value: 12 },
-  { label: "Dom", value: 8 },
+const ingresosPorDia = [
+  { label: "Lun", value: 820 },
+  { label: "Mar", value: 940 },
+  { label: "Mié", value: 1010 },
+  { label: "Jue", value: 1180 },
+  { label: "Vie", value: 1560 },
+  { label: "Sáb", value: 1890 },
+  { label: "Dom", value: 0 },
 ];
 
 <AreaChart
-  title="Minutos de aprendizaje por día"
-  description="Promedio por colaborador, última semana"
-  data={minutosSemana}
-  seriesName="Minutos"
+  title="Ingresos de la semana"
+  description="Del 14 al 20 de diciembre"
+  data={ingresosPorDia}
+  seriesName="Ingresos"
   height={240}
   smooth={false}
 />
@@ -118,7 +118,7 @@ Mismos datos en ambos presets. Elige área cuando quieras subrayar cuánto se ac
 
 ```tsx
 <div className="grid gap-4 md:grid-cols-2">
-  <AreaChart title="Como área" data={completadosAcumulados} seriesName="Completados" height={200} />
-  <LineChart title="Como línea" data={completadosAcumulados} seriesName="Completados" height={200} />
+  <AreaChart title="Como área" data={citasDelAnio} seriesName="Citas" height={200} />
+  <LineChart title="Como línea" data={citasDelAnio} seriesName="Citas" height={200} />
 </div>
 ```

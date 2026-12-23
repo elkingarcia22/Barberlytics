@@ -53,10 +53,10 @@ const [value, setValue] = React.useState<string[]>(["reports", "reminders"]);
   label="Módulos activos"
   description="Puedes activar varios."
   options={[
-    { value: "reports", label: "Reportes", description: "Avance por persona y por equipo.", icon: FileBarChart },
-    { value: "reminders", label: "Recordatorios", description: "Notificaciones automáticas.", icon: Bell, badge: "Incluido" },
-    { value: "integrations", label: "Integraciones", description: "Slack, Teams y calendario.", icon: Link2 },
-    { value: "sso", label: "SSO", description: "Solo en plan Enterprise.", icon: ShieldCheck, disabled: true },
+    { value: "reports", label: "Reportes", description: "Ventas y ocupación por barbero.", icon: FileBarChart },
+    { value: "reminders", label: "Recordatorios", description: "Un mensaje antes de cada cita.", icon: Bell, badge: "Incluido" },
+    { value: "loyalty", label: "Fidelización", description: "Premia a quien vuelve.", icon: Gift },
+    { value: "billing", label: "Facturación electrónica", description: "Actívala primero en Configuración.", icon: ShieldCheck, disabled: true },
   ]}
   value={value}
   onChange={setValue}
@@ -74,7 +74,7 @@ Desmarca todas para ver el error del Field.
   options={modules}
   value={value}
   onChange={setValue}
-  error={value.length === 0 ? "Selecciona al menos uno." : undefined}
+  error={value.length === 0 ? "Elige al menos uno." : undefined}
 />
 ```
 

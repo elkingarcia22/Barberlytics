@@ -78,7 +78,7 @@ Un botón `disabled` no emite eventos de puntero; envuélvelo en un `<span>` que
       <Button disabled>Exportar</Button>
     </span>
   </TooltipTrigger>
-  <TooltipContent>Disponible cuando cierre la encuesta</TooltipContent>
+  <TooltipContent>Disponible cuando cierres la caja</TooltipContent>
 </Tooltip>
 ```
 
@@ -90,8 +90,8 @@ Con `open` y `onOpenChange` se puede abrir desde otra parte de la interfaz.
 const [open, setOpen] = React.useState(false);
 
 <Tooltip open={open} onOpenChange={setOpen}>
-  <TooltipTrigger asChild><Button variant="outline">Publicar</Button></TooltipTrigger>
-  <TooltipContent>Se enviará a 412 personas</TooltipContent>
+  <TooltipTrigger asChild><Button variant="outline">Enviar recordatorios</Button></TooltipTrigger>
+  <TooltipContent>Se enviará a 14 clientes</TooltipContent>
 </Tooltip>
 ```
 

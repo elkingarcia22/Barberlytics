@@ -35,5 +35,5 @@ Relacionados: data-list-action-rail, action-rail-shell, rail-button
 Marca una fila y luego otra: el botón deja su sitio a la barra de selección, con el recuento, la salida y hasta tres acciones. El resto va en su «⋮». El reparto es el mismo de la barra de escritorio.
 
 ```tsx
-<ActionFab actions={acciones} selectedCount={selected.size} onClearSelection={clear} />
+<ActionFab actions={acciones} selectedCount={selected.size} onClearSelection={clear} gender="f" />
 ```

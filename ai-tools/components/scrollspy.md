@@ -62,19 +62,19 @@ const scrollContainer = React.useRef<HTMLDivElement>(null);
 </div>
 ```
 
-### Ficha de candidato con subsecciones
+### Ficha de cliente con subsecciones
 
-`level: 2` indenta una entrada como subsección, útil cuando «Experiencia» y «Formación» cuelgan de un bloque más grande.
+`level: 2` indenta una entrada como subsección, útil cuando «Visitas» y «Servicios» cuelgan de un bloque más grande.
 
 ```tsx
 <Scrollspy
-  title="Ficha del candidato"
+  title="Ficha del cliente"
   sections={[
-    { id: "perfil", label: "Perfil" },
-    { id: "experiencia", label: "Experiencia", level: 2 },
-    { id: "formacion", label: "Formación", level: 2 },
-    { id: "evaluacion", label: "Evaluación" },
-    { id: "referencias", label: "Referencias" },
+    { id: "resumen", label: "Resumen" },
+    { id: "visitas", label: "Visitas", level: 2 },
+    { id: "servicios", label: "Servicios", level: 2 },
+    { id: "pagos", label: "Pagos" },
+    { id: "notas", label: "Notas" },
   ]}
   scrollContainer={scrollContainer}
 />

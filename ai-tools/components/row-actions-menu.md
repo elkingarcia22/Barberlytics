@@ -41,7 +41,7 @@ Relacionados: data-list-block, data-list-action-rail, table-config, list-item
 
 ### Una fila, sus acciones
 
-El botón nombra la fila que opera: «Acciones de Plan trimestral 2026». Un «⋮» anónimo repetido en cada línea no le dice nada a un lector de pantalla.
+El botón nombra la fila que opera: «Acciones de Santiago Pérez · 10:30 a. m.». Un «⋮» anónimo repetido en cada línea no le dice nada a un lector de pantalla.
 
 ```tsx
 <RowActionsMenu rowLabel={row.name} actions={acciones} />
@@ -52,8 +52,8 @@ El botón nombra la fila que opera: «Acciones de Plan trimestral 2026». Un «�
 Con `blockedReason` la acción se queda a la vista y apagada, con el motivo en el título. Esconderla deja preguntándose si existe; explicarla contesta.
 
 ```tsx
-{ id: "delete", label: "Eliminar", tone: "danger",
-  blockedReason: "Un proceso en curso no se puede borrar." }
+{ id: "delete", label: "Cancelar cita", tone: "danger",
+  blockedReason: "Ya está en la silla: no se cancela." }
 ```
 
 ### Una sola acción
@@ -61,5 +61,5 @@ Con `blockedReason` la acción se queda a la vista y apagada, con el motivo en e
 Con una, el menú sobra: la fila enseña el botón directo y se ahorra un clic. No hay que pedirlo.
 
 ```tsx
-<RowActionsMenu rowLabel={row.name} actions={[{ id: "export", label: "Exportar", icon: <Download className="size-4" /> }]} />
+<RowActionsMenu rowLabel={row.name} actions={[{ id: "export", label: "Enviar recordatorio", icon: <MessageSquare className="size-4" /> }]} />
 ```

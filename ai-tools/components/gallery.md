@@ -42,8 +42,8 @@ Título, descripción y botones a la derecha. Sin `title` la cabecera no se rend
 
 ```tsx
 <Gallery
-  title="Biblioteca de recursos"
-  description="Todo lo que tu equipo ha compartido."
+  title="Trabajos de Mateo"
+  description="Salen en su perfil de la reserva"
   actions={<Button size="sm"><Upload /> Subir</Button>}
   items={items}
 />
@@ -74,13 +74,13 @@ Con `items` vacío aparece EmptyGalleryState; pásalo por `emptyState` para pers
 
 ```tsx
 <Gallery
-  title="Material del curso"
+  title="Fotos de la sucursal"
   items={items}
   emptyState={
     <EmptyGalleryState
-      title="Este curso aún no tiene material"
-      description="Sube el primer recurso para que aparezca aquí."
-      action={<Button size="sm"><Upload /> Subir material</Button>}
+      title="Esta sucursal aún no tiene fotos"
+      description="Sube la primera para que salga en la reserva."
+      action={<Button size="sm"><Upload /> Subir fotos</Button>}
     />
   }
 />

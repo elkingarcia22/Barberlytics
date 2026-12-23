@@ -116,5 +116,5 @@ La espera de una ruta que todavía se descarga: título, cifras y tabla. Es lo q
 El esqueleto y el contenido comparten dimensiones, así el cambio no mueve nada.
 
 ```tsx
-{isLoading ? <ProfileSkeleton /> : <ProfileRow user={user} />}
+{isLoading ? <ProfileSkeleton /> : <ClientRow client={client} />}
 ```

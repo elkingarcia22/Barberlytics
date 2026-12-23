@@ -42,7 +42,7 @@ Relacionados: row-actions-menu, data-list-block, resource-day-grid, context-menu
 
 ### Clic derecho en una fila
 
-Haz clic derecho en cualquier fila: sale el nombre de la fila arriba y sus acciones, con «Borrar» separado al final. El botón «⋮» sigue ahí para táctil y teclado.
+Haz clic derecho en cualquier fila: sale el nombre de la fila arriba y sus acciones, con «Cancelar cita» separada al final. El botón «⋮» sigue ahí para táctil y teclado.
 
 ```tsx
 <RowContextMenu rowLabel={row.name} actions={acciones}>
@@ -52,12 +52,12 @@ Haz clic derecho en cualquier fila: sale el nombre de la fila arriba y sus accio
 
 ### Acciones según la fila
 
-La primera ya se cerró: «Editar» sigue a la vista, apagada y con su motivo. Los dos menús reciben la misma lista.
+La primera ya se cobró: «Cobrar» sigue a la vista, apagada y con su motivo. Los dos menús reciben la misma lista.
 
 ```tsx
 const actionsFor = (row) =>
   actions.map((action) =>
-    action.id === "edit" && row.closed ? { ...action, blockedReason: "Ya se cerró: duplícalo para cambiarlo." } : action
+    action.id === "edit" && row.paid ? { ...action, blockedReason: "Ya se cobró: no se cobra dos veces." } : action
   );
 
 <RowContextMenu rowLabel={row.name} actions={actionsFor(row)}>

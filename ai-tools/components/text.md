@@ -51,10 +51,10 @@ Cinco pasos. `sm` es el cuerpo de la interfaz y el valor por defecto; `base` sol
 `normal` para cuerpo, `medium` para etiquetas y botones, `semibold` para énfasis y cifras. `bold` casi nunca fuera de un Heading.
 
 ```tsx
-<Text weight="normal">Normal</Text>
-<Text weight="medium">Medium</Text>
-<Text weight="semibold">Semibold</Text>
-<Text weight="bold">Bold</Text>
+<Text weight="normal">Corte y barba con Mateo</Text>
+<Text weight="medium">Corte y barba con Mateo</Text>
+<Text weight="semibold">Corte y barba con Mateo</Text>
+<Text weight="bold">Corte y barba con Mateo</Text>
 ```
 
 ### Variantes listas
@@ -68,7 +68,7 @@ Cada `variant` fija una combinación habitual. Un eje explícito (`tone`, `size`
 <Text variant="small">Contadores y chips</Text>
 <Text variant="label">Etiqueta de campo</Text>
 <Text variant="caption">Nota al pie</Text>
-<Text variant="code">npm run dev</Text>
+<Text variant="code">TX-20261217-08</Text>
 ```
 
 ### Tonos semánticos
@@ -76,9 +76,9 @@ Cada `variant` fija una combinación habitual. Un eje explícito (`tone`, `size`
 `positive`, `negative` y `warning` mapean a los tokens de estado; `primary` al color de marca. No dependas solo del color para el significado.
 
 ```tsx
-<Text tone="positive">Completado a tiempo</Text>
+<Text tone="positive">Confirmó su cita</Text>
 <Text tone="warning">Vence en 2 días</Text>
-<Text tone="negative">Sin respuesta</Text>
+<Text tone="negative">No respondió</Text>
 <Text tone="primary">Ver detalle</Text>
 ```
 
@@ -104,9 +104,9 @@ Cada `variant` fija una combinación habitual. Un eje explícito (`tone`, `size`
 
 ```tsx
 <Text truncate className="w-64">
-  Ana María Ospina completó la autoevaluación y envió comentarios a tres pares.
+  Andrés Gómez pidió degradado bajo y dejar el largo de arriba.
 </Text>
 <Text className="w-64 line-clamp-2">
-  Ana María Ospina completó la autoevaluación y envió comentarios a tres pares.
+  Andrés Gómez pidió degradado bajo, dejar el largo de arriba y perfilar la barba con navaja.
 </Text>
 ```

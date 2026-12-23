@@ -37,7 +37,7 @@ El patrón base: etiqueta encima, campo debajo, 6px de separación.
 ```tsx
 <div className="space-y-1.5">
   <Label htmlFor="email">Correo</Label>
-  <Input id="email" type="email" placeholder="nombre@empresa.com" />
+  <Input id="email" type="email" placeholder="nombre@correo.com" />
 </div>
 ```
 
@@ -48,7 +48,7 @@ Hacer clic en el texto también marca la casilla.
 ```tsx
 <div className="flex items-center gap-2">
   <Checkbox id="remember" />
-  <Label htmlFor="remember">Recordar este dispositivo</Label>
+  <Label htmlFor="remember">Recordar este teléfono</Label>
 </div>
 ```
 
@@ -59,7 +59,7 @@ const [enabled, setEnabled] = React.useState(true);
 
 <div className="flex items-center gap-3">
   <Switch id="notifications" checked={enabled} onCheckedChange={setEnabled} />
-  <Label htmlFor="notifications">Notificaciones por correo</Label>
+  <Label htmlFor="notifications">Avisarme de cada reserva</Label>
 </div>
 ```
 
@@ -70,6 +70,6 @@ Con la clase `peer` en el control, la etiqueta que le sigue se atenúa sola (`pe
 ```tsx
 <div className="flex items-center gap-2">
   <Checkbox id="locked" disabled className="peer" />
-  <Label htmlFor="locked">Opción bloqueada por el administrador</Label>
+  <Label htmlFor="locked">Opción bloqueada por el dueño</Label>
 </div>
 ```

@@ -47,7 +47,7 @@ const [files, setFiles] = React.useState<File[]>([]);
 <FileUpload
   value={files}
   onChange={setFiles}
-  label="Certificado"
+  label="Lista de precios"
   buttonLabel="Elegir PDF"
   accept=".pdf"
   maxSizeMB={5}
@@ -82,16 +82,16 @@ El padre puede inyectar archivos ya elegidos y un `error` propio (p. ej. del ser
 ```tsx
 // Archivos de ejemplo (en producción vienen del <input type="file">)
 const files = [
-  new File([new Uint8Array(1240 * 1024)], "informe-trimestral.pdf", { type: "application/pdf" }),
-  new File([new Uint8Array(340 * 1024)], "portada-curso.png", { type: "image/png" }),
+  new File([new Uint8Array(1240 * 1024)], "factura-insumos.pdf", { type: "application/pdf" }),
+  new File([new Uint8Array(340 * 1024)], "portada-fade.png", { type: "image/png" }),
   new File([new Uint8Array(96 * 1024)], "nomina-marzo.xlsx", { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }),
 ];
 
 <FileUpload
   value={files}
   onChange={setFiles}
-  label="Documentos del contrato"
+  label="Documentos de Camilo"
   multiple
-  error="El servidor rechazó la carga: sesión expirada."
+  error="Se cortó la conexión. Vuelve a subirlos."
 />
 ```

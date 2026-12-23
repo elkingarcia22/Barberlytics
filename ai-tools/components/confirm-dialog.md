@@ -60,9 +60,9 @@ const [loading, setLoading] = React.useState(false);
 <ConfirmDialog
   open={open}
   onOpenChange={(next) => { if (!loading) setOpen(next); }}
-  trigger={<Button variant="outline"><Archive /> Archivar ciclo</Button>}
-  title="¿Archivar el ciclo 2026-Q1?"
-  description="Dejará de aparecer en el listado activo."
+  trigger={<Button variant="outline"><Archive /> Archivar campaña</Button>}
+  title="¿Archivar la campaña?"
+  description="Deja de salir en la lista activa."
   confirmLabel="Archivar"
   loading={loading}
   onConfirm={async () => {
@@ -82,12 +82,12 @@ Con `confirmationText` el botón queda deshabilitado hasta que se escribe el tex
 <ConfirmDialog
   open={open}
   onOpenChange={setOpen}
-  trigger={<Button variant="destructive"><Trash2 /> Eliminar encuesta</Button>}
+  trigger={<Button variant="destructive"><Trash2 /> Borrar sucursal</Button>}
   variant="destructive"
-  title="Eliminar «Clima laboral 2026»"
-  description="Se borrarán las 312 respuestas recibidas."
-  confirmationText="Clima laboral 2026"
-  confirmLabel="Eliminar definitivamente"
+  title="¿Borrar la Sucursal Norte?"
+  description="Se borran su horario y sus 3 sillas."
+  confirmationText="Sucursal Norte"
+  confirmLabel="Borrar sucursal"
   onConfirm={() => { remove(); setOpen(false); }}
 />
 ```
@@ -129,7 +129,7 @@ const remove = useMutation({
   mutationFn: deleteCoupon,
   onSuccess: () => {
     setOpen(false);
-    toast.success("Cupón eliminado");
+    toast.success("Cupón borrado");
   },
   onError: toastError,
 });

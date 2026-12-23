@@ -49,16 +49,16 @@ Relacionados: card-selection, radio-group, checkbox-card-group, field
 Enfoca una tarjeta y usa las flechas: Radix mueve la selección y salta las deshabilitadas.
 
 ```tsx
-const [value, setValue] = React.useState<string>("chat");
+const [value, setValue] = React.useState<string>("sms");
 
 <RadioCardGroup
   name="channel"
   label="Canal de recordatorios"
   options={[
-    { value: "email", label: "Correo", description: "Un resumen por correo cada semana.", icon: Mail },
-    { value: "chat", label: "Chat interno", description: "Mensaje directo.", icon: MessageSquare, badge: "Nuevo" },
-    { value: "push", label: "Notificación push", description: "Aviso inmediato.", icon: Zap },
-    { value: "digest", label: "Agenda", description: "Se integra con tu calendario.", icon: CalendarClock, disabled: true },
+    { value: "sms", label: "SMS", description: "Llega aunque no tenga internet.", icon: MessageSquare },
+    { value: "email", label: "Correo", description: "Con el recibo y cómo llegar.", icon: Mail },
+    { value: "push", label: "Aviso en la app", description: "Solo si la tiene instalada.", icon: Zap, badge: "Nuevo" },
+    { value: "whatsapp", label: "WhatsApp", description: "Todavía no está disponible.", icon: MessageCircle, disabled: true },
   ]}
   value={value}
   onChange={setValue}
@@ -78,7 +78,7 @@ Envía sin elegir para ver el error del Field.
     options={channels}
     value={value}
     onChange={setValue}
-    error={submitted && !value ? "Selecciona un canal." : undefined}
+    error={submitted && !value ? "Elige un canal." : undefined}
   />
   <Button type="submit" size="sm">Guardar preferencia</Button>
 </form>

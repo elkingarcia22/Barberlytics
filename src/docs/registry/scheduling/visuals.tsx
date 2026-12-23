@@ -296,11 +296,24 @@ const WORKING = [{ start: "09:00", end: "13:00" }, { start: "14:00", end: "19:00
 const TAKEN = [at(25, 10), at(25, 10, 30), at(25, 15)];
 const busy = (date: Date) => !isWorkingAt(WORKING, minutesOfDay(date)) || TAKEN.some((taken) => taken.getTime() === date.getTime());
 
+function SamplePicker(props: Partial<React.ComponentProps<typeof TimeSlotPicker>>) {
+  return <TimeSlotPicker value={null} onChange={noop} startDate={DAY} startHour={9} endHour={14} isSlotDisabled={busy} {...props} />;
+}
+
 function MiniPicker(props: Partial<React.ComponentProps<typeof TimeSlotPicker>>) {
   return (
     <Mini width={480} scale={0.42}>
-      <TimeSlotPicker value={null} onChange={noop} startDate={DAY} startHour={9} endHour={14} isSlotDisabled={busy} {...props} />
+      <SamplePicker {...props} />
     </Mini>
+  );
+}
+
+/** Para «Tamaños»: la caja se encoge con la pieza, así las dos caben en un teléfono sin cortarse. */
+function SizedPicker({ size }: Pick<React.ComponentProps<typeof TimeSlotPicker>, "size">) {
+  return (
+    <Zoomed width={480} scale={0.5}>
+      <SamplePicker size={size} />
+    </Zoomed>
   );
 }
 
@@ -380,8 +393,8 @@ export const timeSlotPickerVisual: DocVisual = {
   },
   sizes: {
     items: [
-      { id: "default", label: "default", note: "Recepción y web", render: () => <MiniPicker /> },
-      { id: "lg", label: "lg", note: "Tablet y kiosco", render: () => <MiniPicker size="lg" /> },
+      { id: "default", label: "default", note: "Recepción y web", render: () => <SizedPicker /> },
+      { id: "lg", label: "lg", note: "Tablet y kiosco", render: () => <SizedPicker size="lg" /> },
     ],
   },
   states: {

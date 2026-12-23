@@ -53,10 +53,11 @@ function Shrink({ width = 420, scale = 0.5, height = 136, className, children }:
   // Dentro de una caja que ya encoge (Tipos, Casos), a tamaño real: la caja la ajusta una sola vez.
   const fitted = useInsideFit();
   const [frame, grownHeight] = useGrownHeight<HTMLDivElement>(height / scale);
-  if (fitted) return <div ref={frame} className={cn("overflow-hidden", className)} style={{ width, height: grownHeight }}>{children}</div>;
+  // Ahí va entera, sin recorte: con el alto fijo salía sin su borde de abajo.
+  if (fitted) return <div className={className} style={{ width }}>{children}</div>;
   return (
-    <div className={cn("overflow-hidden", className)} style={{ width: width * scale, height }}>
-      <div style={{ width, transform: `scale(${scale})`, transformOrigin: "top left" }}>{children}</div>
+    <div className={cn("overflow-hidden", className)} style={{ width: width * scale, height: grownHeight * scale }}>
+      <div ref={frame} style={{ width, transform: `scale(${scale})`, transformOrigin: "top left" }}>{children}</div>
     </div>
   );
 }

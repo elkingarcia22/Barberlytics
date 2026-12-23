@@ -14,6 +14,9 @@ export const WIDE_PIECES: ReadonlySet<string> = new Set([
   "data-list-block",
   // Marcos de página y franjas que ocupan el ancho de la pantalla.
   "admin-shell",
+  "app-sidebar",
+  "action-rail-shell",
+  "drawer-action-rail",
   "app-header",
   "header",
   "page-header",

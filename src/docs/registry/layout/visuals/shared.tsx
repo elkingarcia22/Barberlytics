@@ -21,8 +21,8 @@ export function Miniature({ width, height, scale, children, className }: { width
     );
   }
   return (
-    <div className={cn("relative shrink-0 overflow-hidden", className)} style={{ width: width * scale, height: height * scale }}>
-      <div className="absolute left-0 top-0 origin-top-left" style={{ width, height, transform: `scale(${scale})` }}>
+    <div className={cn("relative shrink-0 overflow-hidden", className)} style={{ width: width * scale, height: grownHeight * scale }}>
+      <div ref={frame} className="absolute left-0 top-0 origin-top-left" style={{ width, height: grownHeight, transform: `scale(${scale})` }}>
         {children}
       </div>
     </div>

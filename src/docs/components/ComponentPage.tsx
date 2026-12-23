@@ -29,7 +29,7 @@ import { PlatformDiff, PlatformImport, PlatformViewBar, PlatformViewProvider } f
 import { diffSectionFor, MOBILE_LOOK_CLASS, usePlatformView } from "../mobile/platformViewState";
 import { NativePlayground } from "../mobile/NativePlayground";
 import { nativeDemoId } from "../mobile/nativePreview";
-import { nativeLead } from "../mobile/nativeScenes";
+import { nativeLead, nativeSampleId } from "../mobile/nativeScenes";
 import { nativeExamples, nativeRecipes, nativeSections, nativeInActionSection } from "../mobile/nativeSections";
 import { codeExamples, pendingExamples } from "./entryCases";
 
@@ -147,20 +147,22 @@ function useEntryGroups(entry: DocEntry): DosGroup[] {
   const info = showcase ? undefined : mobileInfo(entry.id);
   // «Pruébalo» es la pieza de la app, no una copia de la web.
   const demo = info && nativeDemoId(entry.id);
+  // Las muestras: las de la ficha si las tiene, o las de la pieza que hace su papel.
+  const samples = info && nativeSampleId(entry.id);
   // Tipos, Anatomía, Tamaños, Casos y Estados: las muestras de la app, en las mismas tarjetas.
-  const real: Readonly<Record<string, React.ReactNode>> = view === "movil" && demo ? { pruebalo: <NativePlayground id={demo} name={entry.name} />, ...nativeSections(demo) } : {};
+  const real: Readonly<Record<string, React.ReactNode>> = view === "movil" && demo ? { pruebalo: <NativePlayground id={demo} name={entry.name} />, ...(samples && nativeSections(samples)) } : {};
   // Lo que vive del cursor no se enseña con el dedo: en su sitio va lo que hace la app.
   const shown = view === "movil" && info && isPointerOnly(entry.id)
     ? [{ id: "pruebalo", title: "En su lugar", lead: "En el teléfono no hay cursor ni atajos: esto es lo que se ve allí.", content: <StandInCases entry={entry} /> }, ...uso.filter((section) => section.id === "cuando")]
     : uso;
   // «En acción» también es la de la app; si la app no tiene con qué enseñarla, no se pone la de la web.
-  const inAction = view === "movil" && demo ? nativeInActionSection(entry, demo) : undefined;
+  const inAction = view === "movil" && samples ? nativeInActionSection(entry, samples) : undefined;
   const looked = view === "movil" && info
     ? shown.filter((section) => section.id !== "en-accion" || !demo || inAction).map((section) =>
         section.id === "en-accion" && inAction
           ? { ...section, ...inAction } :
         real[section.id]
-          ? { ...section, title: section.id === "pruebalo" ? "Pruébalo" : section.title, lead: (demo && nativeLead(demo, section.id)) ?? section.lead, content: real[section.id] }
+          ? { ...section, title: section.id === "pruebalo" ? "Pruébalo" : section.title, lead: (samples && nativeLead(samples, section.id)) ?? section.lead, content: real[section.id] }
           : { ...section, content: <div className={MOBILE_LOOK_CLASS}>{section.content}</div> }
       )
     : shown;

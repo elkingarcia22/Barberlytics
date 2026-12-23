@@ -300,6 +300,7 @@ export const switchMolde: Molde = {
     { id: "contrast", title: "Apagado se distingue", detail: "La pista gris contra el fondo llega a 3:1 en claro y oscuro.", code: "data-[state=unchecked]:bg-input" },
   ],
   history: [
+    { date: "22 dic 2026", title: "Verde también en la app", body: "Encendido usa el verde de éxito en la web y en el teléfono. Antes la app usaba el color principal del tema." },
     MOLDE_HISTORY,
     { date: "20 sep 2026", title: "Nace Switch", body: "Dos tamaños; verde encendido y el tirador que se desliza." },
   ],

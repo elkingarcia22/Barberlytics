@@ -246,7 +246,7 @@ export const NATIVE_IMPLEMENTATIONS: Readonly<Record<string, NativeImplementatio
     sourcePath: "apps/mobile/src/vaho/selection/Switch.tsx",
     status: "beta",
     demo: true,
-    notes: "El interruptor del sistema (UISwitch, Material) con el primario del tema. Es el de React Native, no el de Expo UI: el mismo control sin un `Host` por fila. `pending` lo bloquea mientras guarda.",
+    notes: "El interruptor del sistema (UISwitch, Material), en el mismo verde de la web cuando está encendido. Es el de React Native, no el de Expo UI: el mismo control sin un `Host` por fila. `pending` lo bloquea mientras guarda.",
   },
   checkbox: {
     importPath: 'import { Checkbox } from "~/vaho/selection"',

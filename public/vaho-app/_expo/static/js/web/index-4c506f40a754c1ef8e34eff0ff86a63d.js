@@ -1,0 +1,1 @@
+__d(function(g,r,i,a,m,e,d){"use strict";Object.defineProperty(e,'__esModule',{value:!0}),Object.defineProperty(e,"default",{enumerable:!0,get:function(){return f}});var n=r(d[0]),t=r(d[1]),u=r(d[2]),c=r(d[3]);function f(){const f=(0,n.c)(2),o=!1===(0,u.useOnline)();let l;return f[0]!==o?(l=(0,c.jsx)(t.ChatScreen,{offline:o}),f[0]=o,f[1]=l):l=f[1],l}},805,[863,936,884,289]);

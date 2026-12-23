@@ -1,9 +1,10 @@
-import { router, Stack, useNavigation, usePreventRemove } from "expo-router";
+import { Stack, useNavigation, usePreventRemove } from "expo-router";
 import * as React from "react";
 import { Platform, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
 import { haptic } from "~/vaho/haptics/haptics";
+import { goBack } from "~/vaho/navigation/goBack";
 import { KeyboardFooter } from "~/vaho/overlays/KeyboardFooter";
 import { useActionSheet } from "~/vaho/overlays/ActionSheetProvider";
 import { Button } from "~/vaho/primitives";
@@ -81,7 +82,7 @@ export function FormSheet({
     }
   };
 
-  const back = onBack ?? (() => router.back());
+  const back = onBack ?? goBack;
   const closeLabel = onBack ? "Atrás" : cancelLabel;
 
   return (

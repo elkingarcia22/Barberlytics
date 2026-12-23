@@ -1,6 +1,6 @@
 import type { AppMessageKey } from "@/app/i18n/types";
 import { BIRTHDAY_DAYS, DEFAULT_FOLLOW_UP_RULES, UNRELIABLE_MISSES, followUpReasonOf, isMomentReason, missesIn, type EngineVisit, type FollowUpReason } from "@/features/customers/engine";
-import { LOYALTY_PATH } from "@/features/loyalty/loyaltyRoutes";
+import { LOYALTY_PATH } from "@/features/loyalty/loyaltyPaths";
 import type { BookRow } from "./types";
 
 /**

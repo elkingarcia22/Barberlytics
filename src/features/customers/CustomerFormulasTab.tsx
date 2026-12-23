@@ -17,7 +17,8 @@ import { Button } from "@/components/ui/button";
 import { LoadingRegion, SkeletonList } from "@/components/feedback";
 import { IconTile } from "@/components/utility/IconTile";
 import { FormulaDrawer } from "./FormulaDrawer";
-import { FORMULA_FIELDS, SERVICE_ICONS, SERVICE_KEYS, fieldLabelKey } from "./formulaFields";
+import { FORMULA_FIELDS, SERVICE_KEYS, fieldLabelKey } from "./formulaFields";
+import { SERVICE_ICONS } from "./formulaIcons";
 import { formulaLine, useCustomerCuts, useCutActions, type CutFormula, type CutRecord } from "./loyalty";
 import { InfoCard } from "@/components/layout";
 

@@ -5,7 +5,10 @@ const FIRST = { timeout: 30_000 };
 
 /** Las cuentas del backend de demo (`src/mocks/db.ts`). Todas entran con el mismo código. */
 export const OWNER = "3001234567";
+export const ADMIN = "3007654321";
+export const FRONT_DESK = "3005550103";
 export const COMMISSION_BARBER = "3005550104";
+export const RENT_BARBER = "3005550130";
 export const DEMO_CODE = "246810";
 
 export async function askForCode(page: Page, phone: string) {

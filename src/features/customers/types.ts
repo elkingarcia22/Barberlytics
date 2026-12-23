@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { customerSourceSchema, cutRecordSchema, referralSummarySchema } from "./loyalty";
+import { customerSourceSchema, cutRecordSchema, referralSummarySchema } from "./loyaltyModel";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { clientNoteSchema, conductReportSchema } from "@/features/calendar/types";
 
@@ -187,4 +187,12 @@ export function splitName(name: string): { firstName: string; lastName: string }
 
 export function inputFromDetail(customer: CustomerDetail): CustomerInput {
   return { ...splitName(customer.name), phone: customer.phone.replace(/[^\d+]/g, ""), email: customer.email, country: customer.country, state: customer.state, city: customer.city, address: customer.address, zipcode: customer.zipcode, birthDate: customer.birthDate ?? "", onlineOnly: customer.onlineOnly, source: customer.source, referralCode: "" };
+}
+
+/** Del error del servidor, el cliente que ya tiene ese celular. */
+export function duplicateFrom(details: unknown): { id: string; name: string } | null {
+  const value = details && typeof details === "object" ? (details as { duplicateOf?: unknown }).duplicateOf : null;
+  if (!value || typeof value !== "object") return null;
+  const { id, name } = value as { id?: unknown; name?: unknown };
+  return typeof id === "string" && typeof name === "string" ? { id, name } : null;
 }

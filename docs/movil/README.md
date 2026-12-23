@@ -16,7 +16,7 @@ enseñan su lista con datos; las demás pestañas todavía dicen «Pantalla en c
 | 2 | **Teléfono de verdad** | Nada se ha probado en iOS ni en Android. Hojas, teclado, menús y lector solo están compilados | La lista de «Lo que necesita un teléfono» de `DECISIONES.md`, recorrida en un iPhone y un Android |
 | 3 | **Cerrar A–D** | Las piezas están todas (22 dic). Faltan retoques: `AvatarGroup`; carga y error en `SelectionScreen`; «Cambios sin guardar» en las hojas | Las piezas de A–D en `stable`. Las absorbidas ya están marcadas (22 dic) |
 | 4 | **Datos y sesión** | **Hecho el 22 dic**: se entra con el código, la sesión se guarda en el teléfono y Clientes sale del mismo contrato que la web. Sigue en español: el inglés llega cuando lo tengan las piezas | Falta mirar en un teléfono el llavero, Face ID y el código que propone el teclado |
-| 5 | **Pantalla piloto** | El plan la pide después de la ola D y no se ha hecho. Clientes es la que menos depende de lo que falta | Clientes con datos, en los cinco roles, revisada en el teléfono |
+| 5 | **Pantalla piloto** | **Hecha en la web de la app el 22 dic**: Clientes y Mi cartera con grupos, filtros y orden; la ficha con resumen, visitas y datos; y crear, editar, anotar, bloquear y borrar según el rol. `e2e/customers.spec.ts` lo recorre en los cinco roles | Falta mirarla en un iPhone y un Android |
 | 6 | **Olas E, F y G** | Las tres están completas (22 dic) | «Mi día» del barbero: agenda, cita y cobro |
 | 7 | **H, I y J** | Las tres están completas (22 dic) | Chat, avisos y atmósfera, probados en un teléfono |
 

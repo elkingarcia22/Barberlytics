@@ -55,7 +55,7 @@ const EMPTY_WEEK: WeekSchedule = Object.fromEntries(WEEKDAYS.map((day) => [day, 
 export function PlanDrawer(props: PlanDrawerProps) {
   const t = useAppT();
   return (
-    <DrawerShell open={props.open} onOpenChange={props.onOpenChange} size="lg" title={t("hours.plans.new")} description={t("hours.planDrawer.hint")}>
+    <DrawerShell open={props.open} onOpenChange={props.onOpenChange} size="lg" compactAs="full" compactCancelLabel={t("common.cancel")} title={t("hours.plans.new")} description={t("hours.planDrawer.hint")}>
       {/* Se monta al abrir: cada vez empieza de lo que se le pasa. */}
       {props.open && <PlanForm {...props} />}
     </DrawerShell>

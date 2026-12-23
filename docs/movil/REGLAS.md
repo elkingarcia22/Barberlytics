@@ -86,7 +86,9 @@ el orbe y «Pregunta a Clipper»; a la derecha, un botón redondo con la acción
 | Ver un detalle | Pantalla con «Atrás», no una hoja |
 
 - Un solo botón principal por hoja, en una línea. Si no cabe el texto, se acorta el texto.
-- Nunca una hoja sobre otra: el segundo paso reemplaza al primero, con «Atrás».
+- Nunca una hoja sobre otra: el segundo paso reemplaza al primero, con «Atrás». La hoja de acciones y la alerta sí salen encima:
+  duran un toque.
+- «Cancelar» va a la izquierda en la app y a la derecha en la web, donde la izquierda es de «Volver».
 - Todo se cierra deslizando, menos con cambios sin guardar: ahí pregunta.
 
 ## 6 · Se da por bueno cuando

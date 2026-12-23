@@ -236,6 +236,7 @@ const submit = async (event: React.FormEvent) => {
     { name: "modal", type: "boolean", default: "true", description: "Bloquea la interacción con el resto de la página." },
     { name: "DialogContent.showCloseButton", type: "boolean", default: "true", description: "Muestra la X en la esquina superior derecha." },
     { name: "DialogContent.className", type: "string", description: "Sobrescribe el ancho (`sm:max-w-*`) u otros estilos del panel." },
+    { name: "DialogContent.compactAs", type: '"sheet" | "page"', description: "Qué es bajo 1024 px: una hoja con asa o la pantalla entera. Sin esto se queda como está, como un visor de fotos." },
     { name: "DialogFooter.showCloseButton", type: "boolean", default: "false", description: "Añade un botón outline «Close» que cierra el diálogo." },
     { name: "DialogClose", type: "Radix Close", description: "Cualquier elemento con `asChild` que cierra el diálogo al hacer clic." },
   ],

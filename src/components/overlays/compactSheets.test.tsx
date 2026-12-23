@@ -1,6 +1,10 @@
 import { fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
+import { FormDrawer } from "@/components/blocks/FormDrawer"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { ConfirmDialog } from "./ConfirmDialog"
 import { DrawerShell } from "./DrawerShell"
 import { ModalShell } from "./ModalShell"
 
@@ -85,5 +89,62 @@ describe("ModalShell below 1024 px", () => {
     mockViewport(true)
     render(<ModalShell open onOpenChange={() => {}} title="Informe" size="full">x</ModalShell>)
     expect(document.querySelector('[data-slot="sheet-grip"]')).toBeNull()
+  })
+})
+
+describe("what a compact window promises", () => {
+  it("puts «Cancelar» at the top of a form and leaves one button at the bottom", () => {
+    mockViewport(true)
+    render(<FormDrawer open onClose={() => {}} title="Nuevo gasto" submitLabel="Guardar" onSubmit={() => {}}><input aria-label="Nombre" /></FormDrawer>)
+    const footer = document.querySelector<HTMLElement>('[data-slot="sheet-footer"]')!
+    expect(footer.querySelectorAll("button")).toHaveLength(1)
+    expect(footer.contains(screen.getByRole("button", { name: "Cancelar" }))).toBe(false)
+  })
+
+  it("asks before throwing away what was typed, and only then", () => {
+    mockViewport(true)
+    const onClose = vi.fn()
+    render(<FormDrawer open onClose={onClose} title="Nuevo gasto" submitLabel="Guardar" onSubmit={() => {}}><input aria-label="Nombre" /></FormDrawer>)
+    fireEvent.input(screen.getByLabelText("Nombre"), { target: { value: "Luz" } })
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }))
+    expect(onClose).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole("button", { name: "Descartar" }))
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it("closes an untouched form without asking", () => {
+    mockViewport(true)
+    const onClose = vi.fn()
+    render(<FormDrawer open onClose={onClose} title="Nuevo gasto" submitLabel="Guardar" onSubmit={() => {}}><input aria-label="Nombre" /></FormDrawer>)
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }))
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it("replaces the sheet below with the second step, which goes back", () => {
+    mockViewport(true)
+    render(<DrawerShell open onOpenChange={() => {}} title="Cliente">x</DrawerShell>)
+    const first = sheet()!
+    render(<DrawerShell open onOpenChange={() => {}} title="Editar nota">y</DrawerShell>)
+    expect(first.hasAttribute("data-covered")).toBe(true)
+    const [, second] = document.querySelectorAll<HTMLElement>("[data-compact-sheet]")
+    expect(second.hasAttribute("data-covered")).toBe(false)
+    expect(second.textContent).toContain("Volver")
+  })
+
+  it("turns a popover and a menu into a sheet named after their button", () => {
+    mockViewport(true)
+    render(<Popover open><PopoverTrigger>Fechas</PopoverTrigger><PopoverContent>Calendario</PopoverContent></Popover>)
+    expect(screen.getByRole("dialog", { name: "Fechas" }).dataset.compactSheet).toBe("step")
+    render(<DropdownMenu open><DropdownMenuTrigger>Más</DropdownMenuTrigger><DropdownMenuContent><DropdownMenuItem>Borrar</DropdownMenuItem></DropdownMenuContent></DropdownMenu>)
+    expect(screen.getByRole("menu").dataset.compactSheet).toBe("menu")
+  })
+
+  it("leaves popovers, menus and forms as they were on a wide screen", () => {
+    mockViewport(false)
+    render(<Popover open><PopoverTrigger>Fechas</PopoverTrigger><PopoverContent>Calendario</PopoverContent></Popover>)
+    render(<FormDrawer open onClose={() => {}} title="Nuevo gasto" submitLabel="Guardar" onSubmit={() => {}}>x</FormDrawer>)
+    render(<ConfirmDialog open onOpenChange={() => {}} title="¿Borrar?" confirmLabel="Borrar" onConfirm={() => {}} />)
+    expect(document.querySelector("[data-compact-sheet]")).toBeNull()
+    expect(document.querySelectorAll('[data-slot="sheet-footer"] button')).toHaveLength(2)
   })
 })

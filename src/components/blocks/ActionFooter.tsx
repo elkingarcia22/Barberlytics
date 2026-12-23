@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { useT } from "@/i18n"
 import { cn } from "@/lib/utils"
+import { useCompactViewport } from "@/lib/viewport"
 
 export interface FooterAction {
   id: string
@@ -102,6 +103,9 @@ export function ActionMenu({ actions, label, single = "button", variant = "outli
   )
 }
 
+/** Lo que cabe en una línea a 320 px, entre los textos de los dos botones. */
+const MAX_TWO_BUTTONS_CHARS = 24
+
 export interface ActionFooterProps {
   /** En orden de importancia: la primera es la recomendada y la única con color. */
   actions: readonly FooterAction[]
@@ -124,8 +128,20 @@ export interface ActionFooterProps {
  * demás va en «⋮». Quien lo usa solo ordena las acciones; el bloque decide cuáles se ven.
  */
 export function ActionFooter({ actions, maxVisible = 3, layout = "end", busy, moreLabel, testId, className }: ActionFooterProps) {
+  const compact = useCompactViewport()
   const [primary] = actions
   if (!primary) return null
+  if (compact) {
+    // En pantalla chica, una línea: la recomendada se lleva el ancho y lo demás va en «⋮».
+    const others = actions.slice(1)
+    const fits = others.length === 1 && !others[0].menuOnly && others[0].label.length + primary.label.length <= MAX_TWO_BUTTONS_CHARS
+    return (
+      <div className={cn("flex w-full items-center gap-2 [&_[data-slot=button]]:min-h-12 [&_[data-slot=button]]:text-base", className)} data-slot="action-footer" data-testid={testId}>
+        <ActionMenu actions={others} label={moreLabel} busy={busy} align="start" single={fits ? "button" : "menu"} className={fits ? undefined : "size-12"} testId={testId && `${testId}-more`} />
+        <ActionButton action={primary} primary busy={busy} className="min-w-0 flex-1" />
+      </div>
+    )
+  }
   const stretch = layout === "stretch"
   const visible = actions.filter((action, index) => index === 0 || (!action.menuOnly && action.tone !== "danger")).slice(0, maxVisible)
   const rest = actions.filter((action) => !visible.includes(action))

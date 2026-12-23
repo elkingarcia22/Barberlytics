@@ -63,6 +63,7 @@ export function RailSettingsMenu() {
         sideOffset={16}
         collisionPadding={16}
         className="w-[240px] rounded-2xl border-primary/15 bg-surface-nav p-2 text-nav-foreground/60 shadow-rail"
+        sheetClassName="bg-surface-nav text-nav-foreground"
       >
         {/* Solo en una barra de pantalla: elegir la principal y las tres a la vista. */}
         {layout && (

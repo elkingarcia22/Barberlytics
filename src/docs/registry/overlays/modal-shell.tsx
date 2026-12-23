@@ -189,6 +189,9 @@ const [draft, setDraft] = React.useState(name);
     { name: "showCloseButton", type: "boolean", default: "true", description: "Muestra la X en la esquina." },
     { name: "className", type: "string", description: "Clases para el contenido del diálogo." },
     { name: "scroll", type: '"body" | "content"', default: '"body"', description: "Solo en `full`: se desplaza todo el cuerpo, o el cuerpo queda fijo y el contenido reparte su propio scroll." },
+    { name: "compactCancelLabel", type: "string", description: "Bajo 1024 px, el cierre es este texto («Cancelar») en vez de la X. Es de los formularios. El «Cancelar» del pie lleva `data-sheet-cancel` para que no salga dos veces." },
+    { name: "closeDisabled", type: "boolean", default: "false", description: "Bajo 1024 px, «Cancelar» no responde: se está guardando." },
+    { name: "confirmDiscard", type: "boolean", default: "false", description: "Hay algo escrito: bajo 1024 px, deslizar, tocar fuera o cancelar pregunta antes de cerrar." },
   ],
   choose: {
     when: ["Una tarea de uno o dos campos que pide atención un momento."],

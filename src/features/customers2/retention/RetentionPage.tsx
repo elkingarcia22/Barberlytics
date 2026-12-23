@@ -8,7 +8,7 @@ import { EmptyState, LoadingRegion, SkeletonCards, SkeletonFilterRow, SkeletonLi
 import { DateRangePicker } from "@/components/date";
 import { SingleSelect } from "@/components/forms/SingleSelect";
 import { Button } from "@/components/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
 import { Card } from "@/components/ui/card";
 import { useCustomerPermissions } from "@/features/customers/customerAccess";
 import { branchName } from "@/features/customers/customersUtils";
@@ -358,7 +358,7 @@ function ScopeInfo({ report }: { report: RetentionReport }) {
           </Button>
         </PopoverTrigger>
         <PopoverContent align="end" className="w-[min(26rem,calc(100vw-2rem))]">
-          <p className="mb-2 text-sm font-semibold text-text-primary">{t("book.ret.rules.title")}</p>
+          <PopoverTitle className="mb-2 text-sm font-semibold text-text-primary">{t("book.ret.rules.title")}</PopoverTitle>
           <ul className="flex list-disc flex-col gap-1.5 pl-4 text-xs text-text-secondary">
             {RULE_KEYS.map((key) => (
               <li key={key}>{t(key)}</li>

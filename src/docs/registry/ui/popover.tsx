@@ -204,6 +204,9 @@ export const popoverEntry = defineEntry({
     { name: "container", type: "HTMLElement", description: "Nodo donde se monta el portal (por defecto, body)." },
     { name: "liquid", type: "boolean", default: "false", description: "Reservado a los paneles del header del shell: sustituye el zoom por un clip-path circular desde `--reveal-x`/`--reveal-y`." },
     { name: "open / onOpenChange", type: "boolean / (open) => void", description: "Estado controlado, en `Popover`." },
+    { name: "Popover.anchored", type: "boolean", default: "false", description: "Bajo 1024 px se queda como globo en vez de abrirse como hoja. Solo para una pista de una línea." },
+    { name: "sheetTitle", type: "string", description: "El título de la hoja bajo 1024 px. Sin él usa el `PopoverTitle` de dentro o el nombre del botón que lo abre." },
+    { name: "sheetClassName", type: "string", description: "Clases de la hoja bajo 1024 px, para un globo con otra superficie, como los de la barra de acciones." },
   ],
   choose: {
     when: ["Una tarea pequeña pegada al botón que la abre: un filtro, un ajuste."],

@@ -17,7 +17,7 @@ export function PrivacyRequestsDrawer({ open, onOpenChange, canClose }: { open: 
   const query = usePrivacyRequests(view === "open" ? { status: "open" } : {}, open);
   const items = query.data?.items ?? [];
   return (
-    <DrawerShell open={open} onOpenChange={onOpenChange} size="lg" title={t("customers.privacy.requestsTitle")} description={t("customers.privacy.requestsHint")}>
+    <DrawerShell open={open} onOpenChange={onOpenChange} size="lg" compactAs="page" title={t("customers.privacy.requestsTitle")} description={t("customers.privacy.requestsHint")}>
       <div className="space-y-4" data-testid="privacy-requests-drawer">
         <ThemaTabs
           className="mb-0"

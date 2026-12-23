@@ -1,7 +1,12 @@
 import * as React from "react"
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui"
 
+import { Button } from "@/components/ui/button"
+import { CompactSheetHeader, CompactSheetMember, dismissTopLayer, labelOfTrigger } from "@/components/ui/compact-sheet"
+import { SheetGrip } from "@/components/ui/sheet-grip"
+import { useT } from "@/i18n"
 import { cn } from "@/lib/utils"
+import { useCompactViewport } from "@/lib/viewport"
 import { FluidHighlight } from "@/components/ui/fluid-highlight"
 import { CheckIcon } from "@/icons/glyphs/CheckIcon";
 import { ChevronRightIcon } from "@/icons/glyphs/ChevronRightIcon";
@@ -31,6 +36,34 @@ function DropdownMenuTrigger({
   )
 }
 
+const MENU_SHEET_CLASS =
+  "relative z-50 flex w-full flex-col overflow-hidden bg-popover px-3 pb-[calc(0.75rem+var(--sheet-safe-bottom))] text-popover-foreground shadow-drawer outline-none data-open:animate-in data-open:slide-in-from-bottom data-open:duration-300 data-open:ease-out-expo data-closed:animate-out data-closed:slide-out-to-bottom data-closed:duration-200"
+
+/** El menú en pantalla chica: la hoja de acciones de la app. Asa, de qué son las acciones, filas de 48 px y «Cancelar». */
+function MenuSheetBody({ children }: { children: React.ReactNode }) {
+  const t = useT()
+  const ref = React.useRef<HTMLDivElement>(null)
+  const [title, setTitle] = React.useState("")
+  React.useLayoutEffect(() => {
+    const menu = ref.current?.closest<HTMLElement>("[data-compact-sheet]")
+    setTitle(menu?.getAttribute("aria-label") ?? labelOfTrigger(document.getElementById(menu?.getAttribute("aria-labelledby") ?? "")))
+  }, [])
+  return (
+    <>
+      <CompactSheetMember />
+      <SheetGrip onDismiss={dismissTopLayer} />
+      {title && <p className="shrink-0 truncate px-3 pb-2 pt-6 text-sm font-medium text-text-secondary">{title}</p>}
+      <div ref={ref} className={cn("relative min-h-0 flex-1 overflow-y-auto overscroll-contain", !title && "pt-6")}>
+        <FluidHighlight />
+        {children}
+      </div>
+      <Button type="button" variant="secondary" className="mt-3 h-12 w-full rounded-2xl bg-muted text-base" onClick={dismissTopLayer}>
+        {t("common.cancel")}
+      </Button>
+    </>
+  )
+}
+
 function DropdownMenuContent({
   className,
   children,
@@ -39,6 +72,16 @@ function DropdownMenuContent({
   collisionPadding = 16,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Content>) {
+  // Por debajo de 1024 px el menú anclado es la hoja de acciones. Pasa solo: quien lo usa no pregunta.
+  if (useCompactViewport()) {
+    return (
+      <DropdownMenuPrimitive.Portal>
+        <DropdownMenuPrimitive.Content data-slot="dropdown-menu-content" data-compact-sheet="menu" className={MENU_SHEET_CLASS} {...props}>
+          <MenuSheetBody>{children}</MenuSheetBody>
+        </DropdownMenuPrimitive.Content>
+      </DropdownMenuPrimitive.Portal>
+    )
+  }
   return (
     <DropdownMenuPrimitive.Portal>
       <DropdownMenuPrimitive.Content
@@ -263,6 +306,31 @@ function DropdownMenuSubContent({
   sideOffset = 12,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.SubContent>) {
+  const contentRef = React.useRef<HTMLDivElement>(null)
+  const [title, setTitle] = React.useState("")
+  const compact = useCompactViewport()
+  if (compact) {
+    // «Volver» cierra solo el submenú: es lo que hace la flecha izquierda.
+    const back = () => contentRef.current?.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true, cancelable: true }))
+    return (
+      <DropdownMenuPrimitive.Portal>
+        <DropdownMenuPrimitive.SubContent
+          ref={(node) => {
+            contentRef.current = node
+            if (node) setTitle(labelOfTrigger(document.getElementById(node.getAttribute("aria-labelledby") ?? "")))
+          }}
+          data-slot="dropdown-menu-sub-content"
+          data-compact-sheet="menu"
+          className={MENU_SHEET_CLASS}
+          {...props}
+        >
+          <CompactSheetMember />
+          <CompactSheetHeader title={title} nested onDismiss={back} />
+          <div className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</div>
+        </DropdownMenuPrimitive.SubContent>
+      </DropdownMenuPrimitive.Portal>
+    )
+  }
   return (
     /*
      * El portal no es opcional: sin él, el submenú se renderiza dentro del

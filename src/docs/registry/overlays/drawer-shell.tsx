@@ -214,6 +214,11 @@ export const drawerShellEntry = defineEntry({
     { name: "onInteractOutside", type: "(e: Event) => void", description: "Intercepta el clic fuera; llama a `e.preventDefault()` para no cerrar." },
     { name: "loading", type: "boolean", default: "false", description: "Mientras llega el contenido: la cabecera se queda y el cuerpo es el skeleton del panel." },
     { name: "onOpenAutoFocus", type: "(e: Event) => void", description: "Dónde cae el foco al abrir. Cancélalo si lo primero es un buscador: en un celular sube el teclado y tapa la lista." },
+    { name: "compactAs", type: '"fit" | "full" | "page"', default: '"fit"', description: "Qué es bajo 1024 px: una hoja al alto de su contenido, la hoja completa de un formulario o una pantalla con «Volver» para un detalle." },
+    { name: "compactCancelLabel", type: "string", description: "Bajo 1024 px, el cierre es este texto («Cancelar») en vez de la X. Es de los formularios. El «Cancelar» del pie lleva `data-sheet-cancel` para que no salga dos veces." },
+    { name: "closeDisabled", type: "boolean", default: "false", description: "Bajo 1024 px, «Cancelar» no responde: se está guardando." },
+    { name: "confirmDiscard", type: "boolean", default: "false", description: "Hay algo escrito: bajo 1024 px, deslizar, tocar fuera o cancelar pregunta antes de cerrar." },
+    { name: "compactBack", type: "() => void", description: "Bajo 1024 px, «Volver» de una página de dentro. Mientras está, reemplaza al cierre." },
   ],
   choose: {
     when: ["Se crea o edita un registro, o se mira su detalle, sin salir de la pantalla."],

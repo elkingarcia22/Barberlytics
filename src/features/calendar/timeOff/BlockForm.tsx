@@ -156,7 +156,7 @@ export function BlockForm({ barbers, initialBarberId, date, day, ownOnly = false
             </Field>
           </div>
           {hours.length > 0 && (
-            <Button type="button" size="sm" variant="outline" onClick={fullDay} className="self-start" data-testid="block-full-day">
+            <Button type="button" size="sm" variant="outline" onClick={fullDay} className="self-start max-lg:h-auto max-lg:min-h-11 max-lg:w-full max-lg:whitespace-normal max-lg:py-2" data-testid="block-full-day">
               {t("calendar.block.fullDay", { range: `${clockLabel(hours[0].start, current.intl)} – ${clockLabel(hours[hours.length - 1].end, current.intl)}` })}
             </Button>
           )}

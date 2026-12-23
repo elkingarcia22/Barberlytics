@@ -1,13 +1,14 @@
 import * as React from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { Route, Routes } from "react-router";
-import { fireEvent, render, within } from "@testing-library/react";
+import { fireEvent, render, waitFor, within } from "@testing-library/react";
 import { renderWithProviders, screen, userEvent } from "@/test/render";
 import { CurrentScreenMenu } from "@/components/action-rail/ScreenMenu";
 import { ShellRailSlotProvider } from "@/components/app-shell/shellRailSlot";
 import { RequireAuth } from "@/features/auth";
 import { AccessProvider, buildAccess } from "@/features/access";
 import type { TeamRole } from "@/features/team/types";
+import { openDayFrom } from "@/mocks/calendar/openDay";
 import { db } from "@/mocks/db";
 import { CalendarPage } from "../CalendarPage";
 import { useDaySwipe } from "./useDaySwipe";
@@ -103,6 +104,64 @@ describe("la agenda en el teléfono", () => {
     expect(applied).toHaveTextContent("1 filtro");
     await user.click(within(applied).getByRole("button", { name: /1 filtro/ }));
     expect(screen.queryByTestId("calendar-applied-filters")).toBeNull();
+  });
+});
+
+describe("las ventanas de la agenda en el teléfono", () => {
+  beforeEach(mockPhone);
+  afterEach(() => vi.restoreAllMocks());
+
+  const wait = { timeout: 5000 };
+  const bar = () => screen.findByRole("dialog", undefined, wait);
+
+  test("cancelar un cobro vuelve a la lista de cobros, y «Atrás» a la agenda", async () => {
+    const user = userEvent.setup();
+    // Un día que aún no llega: los que ya pasaron están cobrados.
+    mount(`/calendario?fecha=${openDayFrom(2)}`);
+    await strip();
+    await user.click(screen.getByTestId("screen-menu"));
+    await user.click(await screen.findByText("Lista de cobros"));
+    const list = await screen.findByTestId("collections-drawer", undefined, wait);
+    await user.click((await within(list).findAllByTestId(/^collections-pay-/, undefined, wait))[0]);
+
+    expect(await screen.findByTestId("checkout-drawer", undefined, wait)).toBeInTheDocument();
+    await user.click(within(await bar()).getByRole("button", { name: "Cancelar" }));
+
+    expect(await screen.findByTestId("collections-drawer", undefined, wait)).toBeInTheDocument();
+    await user.click(within(await bar()).getAllByRole("button", { name: /Volver|Atrás/ })[0]);
+    await waitFor(() => expect(screen.queryByTestId("collections-drawer")).not.toBeInTheDocument());
+  });
+
+  test("una página de la ventana pone su título en la barra y «Atrás» vuelve un nivel", async () => {
+    const user = userEvent.setup();
+    mount();
+    await strip();
+    await user.click(screen.getByTestId("screen-menu"));
+    await user.click(await screen.findByText(/^Ausencias/));
+    await user.click(await screen.findByTestId("time-off-add", undefined, wait));
+
+    expect(within(await bar()).getByRole("heading", { name: "Agregar" })).toBeInTheDocument();
+    await user.click(within(await bar()).getByRole("button", { name: "Volver" }));
+    expect(await screen.findByTestId("time-off", undefined, wait)).toBeInTheDocument();
+  });
+
+  test("con algo elegido, cancelar «Crear bloqueo» pregunta; sin tocar nada, cierra", async () => {
+    const user = userEvent.setup();
+    mount();
+    await strip();
+    const openBlock = async () => {
+      await user.click(screen.getByTestId("screen-menu"));
+      await user.click(await screen.findByText("Crear bloqueo"));
+      await screen.findByTestId("block-submit", undefined, wait);
+    };
+    await openBlock();
+    await user.click(within(await bar()).getByRole("button", { name: "Cancelar" }));
+    await waitFor(() => expect(screen.queryByTestId("block-submit")).not.toBeInTheDocument());
+
+    await openBlock();
+    await user.type(within(await bar()).getByLabelText(/Descripción/), "Dentista");
+    await user.click(within(await bar()).getByRole("button", { name: "Cancelar" }));
+    expect(await screen.findByText("¿Descartar los cambios?", undefined, wait)).toBeInTheDocument();
   });
 });
 

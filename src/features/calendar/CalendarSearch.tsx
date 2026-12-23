@@ -154,7 +154,8 @@ export function CalendarSearch({ open, onOpenChange, branchId, ctx, ownBarberId,
         onOpenChange={(next) => !next && close()}
         side="bottom"
         title={t("calendar.search.label")}
-        className="h-[calc(100dvh-4rem)]"
+        compactAs="full"
+        compactCancelLabel={t("common.cancel")}
         disablePadding
         onOpenAutoFocus={(event) => {
           event.preventDefault();

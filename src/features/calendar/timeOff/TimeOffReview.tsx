@@ -78,10 +78,10 @@ export function AbsenceReview({ absence, absences, ctx, canDecide, onOpenAppoint
   return (
     <div className="flex flex-col gap-6" data-testid="time-off-review">
       <PanelCard>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 max-lg:flex-wrap">
           <PersonAvatar name={absence.memberName} avatarUrl={barber?.avatarUrl} size="lg" />
-          <span className="flex min-w-0 flex-1 flex-col">
-            <Heading level={3} className="truncate">
+          <span className="flex min-w-0 flex-1 flex-col max-lg:basis-40">
+            <Heading level={3} className="truncate max-lg:whitespace-normal">
               {t("calendar.timeOff.whose", { kind: t(ABSENCE_KIND_KEYS[absence.kind]), name: absence.memberName.split(" ")[0] })}
             </Heading>
             <Text size="sm" tone="secondary" className="first-letter:uppercase">
@@ -90,7 +90,7 @@ export function AbsenceReview({ absence, absences, ctx, canDecide, onOpenAppoint
           </span>
           <TimeOffStatusBadge status={absence.status} />
         </div>
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-3 gap-2 max-lg:grid-cols-[repeat(auto-fit,minmax(6.5rem,1fr))]">
           <Stat icon={<Icon />} label={t("calendar.timeOff.days")}>{days.length}</Stat>
           <Stat icon={<CalendarX2 />} label={t("calendar.timeOff.booked")} tone={absence.affected.length > 0 ? "warning" : undefined}>{absence.affected.length}</Stat>
           <Stat icon={<Users />} label={t("calendar.timeOff.workDays")}>{workDays}</Stat>

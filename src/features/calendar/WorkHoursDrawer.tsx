@@ -7,7 +7,7 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { useAccess } from "@/features/access";
 import { calendarLocale } from "@/components/date/calendarLocale";
-import { SidePanelShell } from "@/components/overlays";
+import { AgendaWindow } from "./compact/AgendaWindow";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { EmptyState, LoadingRegion, SkeletonList } from "@/components/feedback";
 import { DayStrip, ShiftWeekCompact, formatClock, type ShiftDay } from "@/components/scheduling";
@@ -61,10 +61,10 @@ const ONLY_TODAY = "rounded-sm bg-primary/15 px-1 text-xs font-semibold text-pri
 export function WorkHoursDrawer(props: WorkHoursDrawerProps) {
   const t = useAppT();
   return (
-    <SidePanelShell open={props.open} onOpenChange={props.onOpenChange} size="lg" title={t("hours.drawer.title")}>
+    <AgendaWindow as="page" open={props.open} onOpenChange={props.onOpenChange} size="lg" title={t("hours.drawer.title")}>
       {/* Se monta de nuevo al abrir: el día y el turno abierto salen de lo que pide la agenda. */}
       {props.open && <WorkHoursBody key={`${format(props.date, "yyyy-MM-dd")}-${props.focusBarberId ?? ""}`} {...props} />}
-    </SidePanelShell>
+    </AgendaWindow>
   );
 }
 

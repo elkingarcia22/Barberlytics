@@ -10,21 +10,47 @@ import { TaskCard, TaskPanel } from "@/components/blocks"
 
 ## Props
 
+### Abrir
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `open` | `boolean` |  | Si el panel está abierto. |
 | `onOpenChange` | `(open: boolean) => void` |  | Al cerrarlo. |
+| `size` | `SidePanelShellProps["size"]` | `"lg"` | El ancho del panel. |
+| `loading` | `boolean` | `false` | La cabecera se queda y el cuerpo es la silueta. |
+
+### La tarjeta
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
 | `title` | `string` |  | El nombre del panel, en su cabecera. |
 | `head` | `{ eyebrow, title, lead?, aside? }` |  | Qué se hace, cómo va quedando y qué falta. |
 | `tone` | `"primary" \| "info" \| "success" \| "warning" \| "danger"` | `"primary"` | El color de la tarjeta, según el momento. |
+| `children` | `ReactNode` |  | Las preguntas, con PanelQuestion. |
+| `subpage` | `ReactNode` |  | Una página que ocupa el panel en lugar de la tarea. Con PanelSubpage. |
+
+### Total y botón
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
 | `summary` | `{ label, value, quiet?, testId? } \| null` |  | El total, encima del botón. `quiet` lo deja pequeño: un impuesto. |
 | `action` | `{ label, icon?, onClick, disabled?, pending?, variant?, testId? } \| null` |  | El único botón principal. Sin él, el panel solo se lee. |
-| `subpage` | `ReactNode` |  | Una página que ocupa el panel en lugar de la tarea. Con PanelSubpage. |
-| `loading` | `boolean` | `false` | La cabecera se queda y el cuerpo es la silueta. |
-| `size` | `SidePanelShellProps["size"]` | `"lg"` | El ancho del panel. |
+
+### En pantalla chica
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `compactAs` | `"fit" \| "full" \| "page"` | `"fit"` | Su forma por debajo de 1024 px: `full` si se llena (una venta), `page` si se mira (los huecos del día). |
+| `compactCancelLabel` | `string` |  | En pantalla chica, el texto que cierra en vez de la X. Va con `full`. |
+| `closeDisabled` | `boolean` |  | «Cancelar» no responde: se está guardando. |
+| `confirmDiscard` | `boolean` |  | Hay algo elegido sin guardar: en pantalla chica pregunta antes de cerrar. |
+
+### Pruebas
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
 | `testId` | `string` |  | `data-testid` del cuerpo. En TaskCard, el de la tarjeta. |
 | `cardTestId` | `string` |  | El de la tarjeta, dentro de TaskPanel. |
-| `children` | `ReactNode` |  | Las preguntas, con PanelQuestion. |
 
 ## Cuándo usarlo
 

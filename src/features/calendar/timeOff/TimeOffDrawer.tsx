@@ -10,7 +10,7 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { calendarLocale } from "@/components/date/calendarLocale";
 import { DateRangePicker } from "@/components/date";
-import { SidePanelShell } from "@/components/overlays";
+import { AgendaWindow } from "../compact/AgendaWindow";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { EmptyState } from "@/components/feedback";
 import { Chip } from "@/components/ai-interaction";
@@ -62,6 +62,8 @@ type ReviewFocus = { type: "absence" | "block"; id: string } | null;
 export interface TimeOffDrawerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Salir sin guardar. Sin esto, cierra. */
+  onBack?: () => void;
   ctx: ModelContext;
   branchId: string;
   /** Abrir directamente la revisión de una (desde la agenda). */
@@ -86,7 +88,7 @@ type Status = "pending" | "approved" | "all";
 const KIND_ICON = { vacation: Palmtree, sick: Stethoscope, personal: UserRound } as const;
 const KINDS: readonly Kind[] = ["all", "vacation", "sick", "personal", "block"];
 
-export function TimeOffDrawer({ open, onOpenChange, ctx, branchId, focus = null, onOpenAppointment, onShowInCalendar, onDecided, date, day, canBlock = true, onPreview }: TimeOffDrawerProps) {
+export function TimeOffDrawer({ open, onOpenChange, onBack, ctx, branchId, focus = null, onOpenAppointment, onShowInCalendar, onDecided, date, day, canBlock = true, onPreview }: TimeOffDrawerProps) {
   const compact = useCompactViewport();
   const t = useAppT();
   const { locale } = useLocale();
@@ -100,10 +102,28 @@ export function TimeOffDrawer({ open, onOpenChange, ctx, branchId, focus = null,
   // «Agregar» es una página del panel: la lista y sus filtros se quedan atrás, con «Volver».
   const [adding, setAdding] = React.useState<TimeOffAdd | null>(focus?.type === "add" ? focus : null);
   const canDecide = ctx.access?.canDecideTimeOff ?? true;
+  // Abierta ya en «Agregar» (bloquear un rato): en pantalla chica es solo el formulario, y al terminar vuelve a la agenda.
+  const formOnly = compact && adding !== null && adding === focus;
+  const [firstPreview, setFirstPreview] = React.useState<string | null>(null);
+  const [changed, setChanged] = React.useState(false);
+  const preview = React.useCallback(
+    (next: TimeOffPreview | null) => {
+      onPreview?.(next);
+      if (!next) return;
+      // Se compara con lo que venía puesto; el tipo solo no cuenta como cambio.
+      const placed = JSON.stringify({ ...next, label: null });
+      setFirstPreview((current) => current ?? placed);
+      if (firstPreview !== null && firstPreview !== placed) setChanged(true);
+    },
+    [onPreview, firstPreview]
+  );
+  const finishAdding = () => (formOnly ? onOpenChange(false) : setAdding(null));
   // Lo que pidieron desde la agenda manda al abrir.
   const [lastFocus, setLastFocus] = React.useState(focus);
   if (focus !== lastFocus) {
     setLastFocus(focus);
+    setFirstPreview(null);
+    setChanged(false);
     setSelected(reviewOf(focus));
     setAdding(focus?.type === "add" ? focus : null);
   }
@@ -128,7 +148,7 @@ export function TimeOffDrawer({ open, onOpenChange, ctx, branchId, focus = null,
     if (adding) {
       return (
         <PanelSubpage title={t(adding.block ? "calendar.block.editTitle" : compact ? "calendar.compact.addTimeOff" : "calendar.timeOff.addTitle")} onBack={() => setAdding(null)}>
-          <AddTimeOff key={adding.block?.id ?? `${adding.kind ?? ""}-${adding.barberId ?? ""}`} preset={adding} ctx={ctx} branchId={branchId} date={date} day={day} canBlock={canBlock} onDone={() => setAdding(null)} onPreview={onPreview} />
+          <AddTimeOff key={adding.block?.id ?? `${adding.kind ?? ""}-${adding.barberId ?? ""}`} preset={adding} ctx={ctx} branchId={branchId} date={date} day={day} canBlock={canBlock} onDone={finishAdding} onPreview={preview} />
         </PanelSubpage>
       );
     }
@@ -201,9 +221,11 @@ export function TimeOffDrawer({ open, onOpenChange, ctx, branchId, focus = null,
   };
 
   return (
-    <SidePanelShell open={open} onOpenChange={onOpenChange} size="lg" title={t("calendar.timeOff.title")} loading={listLoading && !adding}>
-      {body()}
-    </SidePanelShell>
+    <AgendaWindow as={formOnly ? "form" : "page"} confirmDiscard={formOnly && changed} open={open} onOpenChange={(next) => (!next && onBack ? onBack() : onOpenChange(next))} size="lg" title={t("calendar.timeOff.title")} loading={listLoading && !adding}>
+      <div className="contents" onInput={() => setChanged(true)}>
+        {body()}
+      </div>
+    </AgendaWindow>
   );
 }
 

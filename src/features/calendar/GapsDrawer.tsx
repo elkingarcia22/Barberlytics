@@ -70,6 +70,7 @@ export function GapsDrawer({ open, onOpenChange, ctx, date, day, waitlist, onOpe
 
   return (
     <TaskPanel
+      compactAs="page"
       open={open}
       onOpenChange={onOpenChange}
       title={t("calendar.action.gaps")}

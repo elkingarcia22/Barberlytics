@@ -90,7 +90,7 @@ export function CheckoutSheet({ appointment, ctx }: { appointment: Appointment; 
   };
 
   return (
-    <FormSheet title={t("calendar.checkout.title")} description={clientName} submitLabel={t("calendar.checkout.payAmount", { total: formatMoney(total) })} onSubmit={pay} pending={checkout.isPending && !isSaved} disabled={isBlocked} submitOnReturn={false}>
+    <FormSheet title={t("calendar.checkout.title")} description={clientName} submitLabel={t("calendar.checkout.payAmount", { total: formatMoney(total) })} onSubmit={pay} dirty={!isSaved && (tipChoice !== NO_TIP || received !== null || via !== null || reference !== "")} pending={checkout.isPending && !isSaved} disabled={isBlocked} submitOnReturn={false}>
       <InfoCard title="La cuenta">
         <View>
           <BillLines appointment={appointment} ctx={ctx} showTotal={false} />

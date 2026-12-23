@@ -8,6 +8,7 @@
 - Tamaño para el dedo — size="touch": 44 px y el periodo al centro, para la fila de control de una pantalla en el teléfono. [PeriodStepper]
 - De borde a borde en el teléfono — edgeToEdge quita la caja, estrecha la columna de horas y deja el alto del botón redondo. En la app, deslizar pasa de día (onDayStep) y la persona se elige en la tira. Con la letra del sistema más grande, la franja crece con ella. [ResourceDayGrid]
 - Cabe a 320 px — En una celda estrecha quedan el día y cuánto está lleno. Las citas van en el panel del día y en el nombre del botón. [MonthOccupancyGrid]
+- Su forma en el teléfono — compactAs la abre como hoja completa (una venta) o como pantalla (los huecos del día). Con la letra grande, el botón de abajo pasa a dos líneas. [TaskPanel]
 
 ## 2026-12-22
 

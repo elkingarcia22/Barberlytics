@@ -1,5 +1,5 @@
 {
-  "sourceHash": "290fbb39782350d6",
+  "sourceHash": "c3b925490c600ae0",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -5879,6 +5879,30 @@
           "type": "SidePanelShellProps[\"size\"]",
           "default": "\"lg\"",
           "description": "El ancho del panel."
+        },
+        {
+          "name": "compactAs",
+          "type": "\"fit\" | \"full\" | \"page\"",
+          "default": "\"fit\"",
+          "description": "Su forma por debajo de 1024 px: `full` si se llena (una venta), `page` si se mira (los huecos del día)."
+        },
+        {
+          "name": "compactCancelLabel",
+          "type": "string",
+          "default": null,
+          "description": "En pantalla chica, el texto que cierra en vez de la X. Va con `full`."
+        },
+        {
+          "name": "closeDisabled",
+          "type": "boolean",
+          "default": null,
+          "description": "«Cancelar» no responde: se está guardando."
+        },
+        {
+          "name": "confirmDiscard",
+          "type": "boolean",
+          "default": null,
+          "description": "Hay algo elegido sin guardar: en pantalla chica pregunta antes de cerrar."
         },
         {
           "name": "testId",
@@ -29881,6 +29905,17 @@
             {
               "id": "month-occupancy-grid",
               "name": "MonthOccupancyGrid"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Su forma en el teléfono",
+          "body": "compactAs la abre como hoja completa (una venta) o como pantalla (los huecos del día). Con la letra grande, el botón de abajo pasa a dos líneas.",
+          "pieces": [
+            {
+              "id": "task-panel",
+              "name": "TaskPanel"
             }
           ]
         }

@@ -30,8 +30,12 @@ Decisiones tomadas aquí, para no volver a discutirlas:
 | Filtros | Se llenan: hoja | Globo pegado a un botón | Hoja con «Listo» | hecho |
 | Buscar citas | Escribir y abrir una | Globo que tapaba el teclado | Ventana a todo el alto, con el campo fijo arriba | hecho |
 | Ajustes de la vista | Se cambian una vez | Globo de 320 px | Hoja | hecho |
-| Crear cita, cobrar, venta, ausencia nueva y bloqueo | Se llenan: hoja completa | Suben como hoja, con ✕ en vez de «Cancelar» arriba | Nada: esa forma la trae `compactAs` | pendiente: llega con `movil-hojas` |
-| Ficha de la cita, panel del día, cobros, lista de espera y horario | Se miran: pantalla con «Atrás» | Son hojas | Nada: es `compactAs="page"` | pendiente: `movil-hojas` aún no está en `main` |
+| Crear cita, cobrar, ventas, buscar y «Crear bloqueo» | Se llenan: hoja completa | Subían como hoja, con ✕ en vez de «Cancelar» | `AgendaWindow as="form"`: «Cancelar» arriba y, si hay algo elegido, pregunta antes de perderlo | hecho |
+| Ficha de la cita, panel del día, cobros, huecos, fila, lista de espera, ausencias y horario | Se miran: pantalla con «Atrás» | Eran hojas | `AgendaWindow as="page"` | hecho |
+| Página de dentro (reagendar, recibo, revisar, editar un turno) | Un paso más | Dos cabeceras, cada una con su botón de volver | Su nombre sube a la barra y «Atrás» vuelve un nivel | hecho |
+| Volver de una ventana a otra | Seguir donde ibas | Cancelar un cobro llevaba a la agenda y no a la cita | «Atrás» y «Cancelar» vuelven a la ventana de antes (`usePanelTrail`); al terminar, a la agenda | hecho |
+| Cobrar, avance de la cita | Saber cuánto se cobra | El resumen de una línea decía «Cobrada» antes de cobrar | No sale en pantalla chica | hecho |
+| Ventanas a 320 px y al 130 % | Leer y pulsar | Botones de abajo cortados, revisión de una ausencia apretada, nombres partidos en cobros | El botón pasa a dos líneas; la revisión baja de renglón; en cobros se toca la fila | hecho |
 | Panel del día, pie | Abrir el día o agendar | Los dos botones pegados al borde | Margen de 16 | hecho |
 | Huecos del día, controles | Elegir desde cuántos minutos | «Desde 30…» cortado | Uno debajo del otro, a lo ancho | hecho |
 | Filas de cobros, lista de espera, ausencias y panel del día | Una fila, un toque | El estado competía con el nombre | El estado va en `badge` | hecho |
@@ -54,7 +58,7 @@ Decisiones tomadas aquí, para no volver a discutirlas:
 | `WhenPicker` | Elegir día y hora | `-mx-4` | `-mx-page` | hecho |
 | Ficha, «Vienen juntos» | Tocar abre la otra cita | Filas sueltas dentro de una tarjeta | Un solo bloque (`ListSection`) | hecho |
 | Ficha de la cita | Se mira: pantalla | Nada: ya es pantalla con «Atrás» | Se deja | no hacía falta |
-| Crear, editar, cobrar y bloquear | Se llenan: hoja | Nada: ya son hojas con «Cancelar» y un botón | Se deja | no hacía falta |
+| Crear, editar, cobrar y bloquear | Se llenan: hoja completa | Cobrar se cerraba sin avisar aunque hubiera algo escrito | Pregunta antes de descartar, como las demás | hecho |
 | Bloquear, hora de fin | Elegir hasta cuándo | La primera opción era la misma hora de inicio y daba error | Empieza 15 minutos después, con prueba | hecho |
 | Ficha a 320 px, pie | Hacer lo que toca | «Cobrar US$ 72,25» aplastaba «Sentar» | El valor solo va cuando cobrar es el botón principal | hecho |
 | `ResourceDayGrid` con la letra al 130 % | Ver y atender | Las horas y el nombre acababan en «…» | La columna de horas crece con la letra y el horario baja de línea | hecho |

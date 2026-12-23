@@ -1,5 +1,5 @@
 import { useAppT } from "@/app/i18n";
-import { SidePanelShell } from "@/components/overlays";
+import { AgendaWindow } from "./compact/AgendaWindow";
 import { useOpenKey } from "./calendarFormat";
 import type { Appointment, CalendarDay } from "./types";
 import type { ModelContext } from "./calendarModel";
@@ -20,6 +20,8 @@ export type { CreateAppointmentDraft, CreateAppointmentInitial, CreatePreview };
 export interface CreateAppointmentDrawerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Salir sin crear. Sin esto, cierra. */
+  onBack?: () => void;
   ctx: ModelContext;
   /** La sucursal: de ella salen las horas libres de otros días. */
   branchId: string;
@@ -49,13 +51,13 @@ export function CreateAppointmentDrawer(props: CreateAppointmentDrawerProps) {
 
 function CreateAppointmentPanel(props: CreateAppointmentDrawerProps) {
   const t = useAppT();
-  const { open, onOpenChange } = props;
+  const { open, onOpenChange, onBack } = props;
   const draft = useCreateDraft({ ...props, onClose: () => onOpenChange(false) });
   return (
-    <SidePanelShell open={open} onOpenChange={onOpenChange} size="lg" title={t("calendar.create.title")}>
+    <AgendaWindow as="form" confirmDiscard={draft.dirty} pending={draft.pending} open={open} onOpenChange={(next) => (!next && onBack ? onBack() : onOpenChange(next))} size="lg" title={t("calendar.create.title")}>
       <div data-testid="create-appointment">
         <CreateCardsBody draft={draft} branchId={props.branchId} onCreateClient={props.onCreateClient} />
       </div>
-    </SidePanelShell>
+    </AgendaWindow>
   );
 }

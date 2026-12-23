@@ -89,6 +89,8 @@ export interface CreateDraft {
   resourceWarning: string | null;
   enforceRules: boolean;
   pending: boolean;
+  /** Se eligió o escribió algo que no venía puesto: cerrar lo perdería. */
+  dirty: boolean;
   /** Lo que falta para poder agendar, en orden: lo primero es lo que se pregunta. */
   missing: readonly ("client" | "services" | "barber" | "start")[];
   isSlotDisabled: (date: Date) => boolean;
@@ -185,6 +187,15 @@ export function useCreateDraft({ open, ctx, initial, now, viewDate, day, onSugge
 
   const missing = [!clientId && "client", serviceIds.length === 0 && "services", !barberId && "barber", !start && "start"].filter((item): item is "client" | "services" | "barber" | "start" => Boolean(item));
 
+  const dirty =
+    clientId !== (initial?.clientId ?? "") ||
+    serviceIds.join() !== initialServices(initial).join() ||
+    barberId !== (fixedBarberId ?? initial?.barberId ?? "") ||
+    startTime !== (initial?.start?.getTime() ?? null) ||
+    walkIn !== (initial?.walkIn ?? false) ||
+    repeat !== "none" ||
+    notes !== (initial?.notes ?? "");
+
   const setServiceIds = (ids: readonly string[]) => {
     setServiceIdsState([...ids]);
     clearError("serviceIds");
@@ -279,6 +290,7 @@ export function useCreateDraft({ open, ctx, initial, now, viewDate, day, onSugge
     resourceWarning,
     enforceRules,
     pending: create.isPending,
+    dirty,
     missing,
     isSlotDisabled,
     showDay: (value) => onShowDay?.(value),

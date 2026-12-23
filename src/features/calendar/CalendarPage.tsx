@@ -22,6 +22,7 @@ import { stepDate } from "./calendarPeriod";
 import { compactActions } from "./compact/compactActions";
 import { CompactHeader } from "./compact/CompactHeader";
 import { useDaySwipe } from "./compact/useDaySwipe";
+import { usePanelTrail } from "./compact/usePanelTrail";
 import { usePhone } from "./compact/usePhone";
 import { useCompactViewport } from "@/lib/viewport";
 import { cn } from "@/lib/utils";
@@ -228,7 +229,23 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
   const [freed, setFreed] = React.useState<FreedSlot[]>([]);
   /** Lo último que se movió, para la tecla Z. */
   const undoRef = React.useRef<(() => void) | null>(null);
-  const closePanel = () => setPanel(null);
+  /** En el teléfono, lo que estaba abierto antes: «Atrás» y «Cancelar» vuelven ahí. */
+  const trail = usePanelTrail<{ panel: Panel | null; appointmentId: string | null }>(compact);
+  const remember = React.useCallback(() => {
+    const isDialog = panel?.kind === "confirm" || panel?.kind === "removeBlock" || panel?.kind === "blockOptions";
+    if ((panel && !isDialog) || (!panel && state.appointmentId)) trail.push({ panel, appointmentId: state.appointmentId });
+  }, [panel, state.appointmentId, trail]);
+  const closePanel = () => {
+    trail.clear();
+    setPanel(null);
+  };
+  /** Salir de una ventana sin terminar: a la de antes, si la había. */
+  const back = () => {
+    const last = trail.pop();
+    setReceiptFor(null);
+    setPanel(last?.panel ?? null);
+    if (last || !panel) state.openAppointment(last?.appointmentId ?? null);
+  };
   /** La cita recién cobrada: su panel abre en el recibo. */
   const [receiptFor, setReceiptFor] = React.useState<string | null>(null);
   // Tocar un día en la Semana o el Mes no lleva a la rejilla: abre el panel del día al lado.
@@ -245,17 +262,19 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
   // Un solo panel a la vez junto a la agenda: abrir una cita cierra lo que hubiera, y al revés.
   const openAppointment = React.useCallback(
     (appointment: Appointment) => {
+      trail.clear();
       setPanel(null);
       state.openAppointment(appointment.id);
     },
-    [state]
+    [state, trail]
   );
   const openPanel = React.useCallback(
     (next: Panel) => {
+      remember();
       state.openAppointment(null);
       setPanel(next);
     },
-    [state]
+    [state, remember]
   );
   /**
    * Antes de cobrar, un aviso (no un freno): si el mismo barbero tiene otra cita que ya sentó antes que
@@ -1291,9 +1310,7 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
                 appointment={currentAppointment}
                 open={Boolean(currentAppointment) && !sidePanelOpen}
                 onOpenChange={(open) => {
-                  if (open) return;
-                  state.openAppointment(null);
-                  setReceiptFor(null);
+                  if (!open) back();
                 }}
                 ctx={ctx}
                 onStatus={changeStatus}
@@ -1307,10 +1324,7 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
                     if (changes.start && updated.start.slice(0, 10) !== state.dateKey) state.setDate(parseLocal(updated.start));
                   })
                 }
-                onRebook={(initial) => {
-                  state.openAppointment(null);
-                  setPanel({ kind: "create", initial });
-                }}
+                onRebook={(initial) => openPanel({ kind: "create", initial })}
                 // El panel ya lo confirmó en su popover: aquí solo se hace.
                 onCancel={(appointment) => closeAppointmentAs(appointment, "cancel")}
                 onNoShow={(appointment) => closeAppointmentAs(appointment, "noShow")}
@@ -1328,6 +1342,7 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
                 key={createNonce}
                 open={panel?.kind === "create"}
                 onOpenChange={(open) => !open && closePanel()}
+                onBack={back}
                 ctx={ctx}
                 branchId={branchId}
                 initial={panel?.kind === "create" ? panel.initial : null}
@@ -1346,7 +1361,7 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
 
               <CalendarAssistantDrawer
                 open={panel?.kind === "assistant"}
-                onOpenChange={(open) => !open && closePanel()}
+                onOpenChange={(open) => !open && back()}
                 ctx={ctx}
                 branchId={branchId}
                 date={state.date}
@@ -1364,6 +1379,7 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
                 candidates={checkoutCandidates}
                 open={panel?.kind === "checkout"}
                 onOpenChange={(open) => !open && closePanel()}
+                onBack={back}
                 ctx={ctx}
                 // Recién cobrada, el panel se queda en la cita (ya cobrada) con su recibo abierto, para mandárselo.
                 onPaid={(paid) => {
@@ -1384,24 +1400,25 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
 
               <CollectionsDrawer
                 open={panel?.kind === "collections"}
-                onOpenChange={(open) => !open && closePanel()}
+                onOpenChange={(open) => !open && back()}
                 branchId={branchId}
                 ctx={ctx}
                 initialDate={state.date}
                 onPay={startCheckout}
                 onOpenAppointment={(appointment, date) => {
-                  closePanel();
+                  remember();
+                  setPanel(null);
                   state.setDate(date);
                   state.openAppointment(appointment.id);
                 }}
               />
 
               <WalkInQueueDrawer open={panel?.kind === "walkInQueue"} onOpenChange={(open) => !open && closePanel()} branchId={branchId} ctx={ctx} canManage={!access.isBarber} />
-              <WaitlistDrawer open={panel?.kind === "waitlist"} onOpenChange={(open) => !open && closePanel()} branchId={branchId} ctx={ctx} date={state.date} day={day.data} onSchedule={scheduleFromWaitlist} />
+              <WaitlistDrawer open={panel?.kind === "waitlist"} onOpenChange={(open) => !open && back()} branchId={branchId} ctx={ctx} date={state.date} day={day.data} onSchedule={scheduleFromWaitlist} />
 
               <DayPanel
                 open={panel?.kind === "day"}
-                onOpenChange={(open) => !open && closePanel()}
+                onOpenChange={(open) => !open && back()}
                 date={dayPanelDate}
                 branchId={branchId}
                 ctx={ctx}
@@ -1411,7 +1428,8 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
                 }}
                 onOpenAppointment={(date, id) => {
                   // La cita se abre junto a la semana o el mes, sin cambiar de vista.
-                  closePanel();
+                  remember();
+                  setPanel(null);
                   state.openAppointmentKeepingView(date, id);
                 }}
                 onOpenClient={(clientId) => navigate(`/clientes/${clientId}`)}
@@ -1422,6 +1440,7 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
               <TimeOffDrawer
                 open={panel?.kind === "timeOff"}
                 onOpenChange={(open) => !open && closePanel()}
+                onBack={back}
                 ctx={ctx}
                 branchId={branchId}
                 focus={panel?.kind === "timeOff" ? panel.focus : null}
@@ -1433,19 +1452,21 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
                 canBlock={can.canCreateBlock}
                 onPreview={setTimeOffPreview}
                 onOpenAppointment={(date, id) => {
-                  closePanel();
+                  remember();
+                  setPanel(null);
                   state.openAppointmentOn(date, id);
                 }}
               />
 
               <WorkHoursDrawer
                 open={panel?.kind === "workHours"}
-                onOpenChange={(open) => !open && closePanel()}
+                onOpenChange={(open) => !open && back()}
                 date={state.date}
                 ownBarberId={ctx.access?.ownBarberId ?? null}
                 focusBarberId={panel?.kind === "workHours" ? panel.barberId : null}
                 onOpenAppointment={(date, id) => {
-                  closePanel();
+                  remember();
+                  setPanel(null);
                   state.openAppointmentOn(date, id);
                 }}
                 onOpenTimeOff={() => openPanel({ kind: "timeOff", focus: null })}
@@ -1453,7 +1474,7 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
 
               <GapsDrawer
                 open={panel?.kind === "gaps"}
-                onOpenChange={(open) => !open && closePanel()}
+                onOpenChange={(open) => !open && back()}
                 ctx={ctx}
                 date={state.date}
                 day={day.data}

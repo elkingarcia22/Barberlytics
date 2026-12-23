@@ -327,8 +327,16 @@ export function useCheckout({ appointment, companions = NO_APPOINTMENTS, candida
     }
   };
 
+  const dirty =
+    serviceIds.join() !== appointment.serviceIds.join() ||
+    JSON.stringify(products) !== JSON.stringify(appointment.products) ||
+    pricesChanged !== (Boolean(appointment.servicePrices?.some((price) => price !== null)) || Object.keys(appointment.productPrices ?? {}).length > 0) ||
+    discountValue !== null || coupon !== null || giftSale !== null || extraIds.length > 0 || received !== null || lines.length > 0 || gift !== null || linkSent;
+
   return {
     t,
+    /** Hay algo escrito o elegido en la cuenta: cerrar lo perdería. */
+    dirty,
     reservation: appointment.online?.reservation ?? "",
     client,
     barber,

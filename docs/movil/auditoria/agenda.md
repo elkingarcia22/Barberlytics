@@ -48,6 +48,6 @@ Decisiones tomadas aquí, para no volver a discutirlas:
 | Ficha, «Vienen juntos» | Tocar abre la otra cita | Filas sueltas dentro de una tarjeta | Un solo bloque (`ListSection`) | hecho |
 | Ficha de la cita | Se mira: pantalla | Nada: ya es pantalla con «Atrás» | Se deja | no hacía falta |
 | Crear, editar, cobrar y bloquear | Se llenan: hoja | Nada: ya son hojas con «Cancelar» y un botón | Se deja | no hacía falta |
-| «Hora de fin» (`agenda.spec.ts`) | Elegir una hora | La prueba buscaba «1:30 p. m.» sin exigir el texto exacto y tocaba «11:30 p. m.»: después no quedaban horas | La pantalla está bien. `movil-campos` ya lo corrige en la prueba | pendiente: llega con `movil-campos` |
+| «Hora de fin» (`agenda.spec.ts`) | Elegir una hora | La prueba buscaba «1:30 p. m.» sin exigir el texto exacto y tocaba «11:30 p. m.»: después no quedaban horas | La pantalla está bien. `movil-campos` ya lo corrigió en la prueba, en `main` | pendiente: llega al traer `main` a esta rama |
 | Semana, mes, buscar una cita y ajustes | Se usan alguna vez al día | No existen en la app | Nada | pendiente: son pantallas nuevas, no un arreglo de esta |
 | Ausencias, lista de espera y panel del día | Aprobar o avisar | No existen en la app | Nada | pendiente: son pantallas nuevas |

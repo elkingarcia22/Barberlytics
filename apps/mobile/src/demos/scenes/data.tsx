@@ -2,10 +2,12 @@ import { addDays, isSameDay } from "date-fns";
 import * as React from "react";
 import { View } from "react-native";
 
-import { toIsoDate } from "@/components/date/periodRange";
+import { shiftPeriod, toIsoDate } from "@/components/date/periodRange";
 import type { ScheduleEvent, ScheduleResource } from "@/components/scheduling/scheduleTypes";
 import { atMinutes, findConflicts } from "@/components/scheduling/scheduleUtils";
 import { Avatar, Badge, IconTile, JourneyLoop, ProgressRing, StatusBadge, TicketCard, Timeline, TimelineItem, type JourneyLoopStep } from "~/vaho/data-display";
+import { PeriodStepper } from "~/vaho/date";
+import { shortDate } from "~/vaho/date/dateText";
 import { EmptyState, LoadingRegion, SkeletonRow, toast } from "~/vaho/feedback";
 import { FilterChips, FilterSheet } from "~/vaho/filters";
 import { Field } from "~/vaho/forms";
@@ -244,6 +246,23 @@ const WEEK_EVENTS: readonly ScheduleEvent[] = [
 function WeekOfOne() {
   const [day, setDay] = React.useState("2026-12-16");
   return <ResourceDayGrid date={TODAY} now={TODAY} resources={WEEK_RESOURCES} resourceId={day} onResourceChange={setDay} events={WEEK_EVENTS} startHour={8} endHour={20} />;
+}
+
+function DayByDay() {
+  const [day, setDay] = React.useState(TODAY);
+  const step = (direction: -1 | 1) => setDay((current) => shiftPeriod(current, "day", direction));
+  return (
+    <View className="flex-1">
+      <PeriodStepper
+        label={shortDate(day, TODAY)}
+        onStep={step}
+        previousLabel="Día anterior"
+        nextLabel="Día siguiente"
+        picker={{ selected: day, onSelect: setDay, ariaLabel: "Ir a una fecha" }}
+      />
+      <ResourceDayGrid date={day} now={TODAY} resources={BARBERS} events={isSameDay(day, TODAY) ? DAY_EVENTS : []} startHour={8} endHour={20} onDayStep={step} />
+    </View>
+  );
 }
 
 function MovableDay() {
@@ -1027,6 +1046,7 @@ export const DATA_SCENES = defineScenes({
           />
         ),
       },
+      phone: { full: true, label: "Pasar de día", note: "Con `onDayStep`, deslizar la agenda pasa de día. La persona se elige en las caras de arriba.", render: () => <DayByDay /> },
       week: { full: true, note: "Cada página es un día: toca arriba o desliza de lado para cambiar. Abre en hoy.", render: () => <WeekOfOne /> },
       drag: { full: true, label: "Mover con el dedo", note: "Mantén pulsada una cita y muévela: cambia de hora de 15 en 15 minutos. Suéltala sin mover y salen sus acciones.", render: () => <MovableDay /> },
       nobody: { full: true, note: "Quien no trabaja ese día tiene la columna rayada entera y el aviso junto a su nombre.", render: () => <ResourceDayGrid date={TODAY} now={TODAY} resources={[TOMAS]} events={[]} startHour={8} endHour={20} /> },

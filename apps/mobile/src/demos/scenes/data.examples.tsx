@@ -593,6 +593,7 @@ export const DATA_EXAMPLES = defineScenes({
     ejemplos: {
       toolbar: { label: "Arriba de una pantalla", note: "Toca la fecha para abrir el calendario. «Hoy» aparece al mirar otro día.", render: () => <AgendaDay /> },
       spread: { label: "En una hoja", render: () => <RescheduleDay /> },
+      touch: { skip: "En la app siempre mide 44 puntos: no hay otro tamaño que elegir." },
     },
   },
   "shift-week-compact": {

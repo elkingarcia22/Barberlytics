@@ -4169,6 +4169,10 @@
     "id": "spread",
     "label": "En una hoja",
     "code": "function RescheduleDay() {\n  const [day, setDay] = React.useState(new Date(2026, 11, 11));\n\n  return (\n    <View className=\"gap-4\">\n      <PeriodStepper\n        caption=\"Nueva fecha\"\n        label={formatPeriodLabel(day, \"day\", \"es-CO\")}\n        onStep={(direction) => setDay(shiftPeriod(day, \"day\", direction))}\n        previousLabel=\"Día anterior\"\n        nextLabel=\"Día siguiente\"\n      />\n      <Button fullWidth onPress={() => toast.success(`Cita movida al ${longDate(day)}`)}>\n        Reagendar\n      </Button>\n    </View>\n  );\n}"
+   },
+   {
+    "id": "touch",
+    "skip": "En la app siempre mide 44 puntos: no hay otro tamaño que elegir."
    }
   ],
   "anatomia": [
@@ -5365,7 +5369,7 @@
     "lead": "Un barbero por página: arriba el equipo; debajo, sus horas y sus citas.",
     "parts": [
      {
-      "mark": "Las caras del equipo: toca una, o desliza la agenda de lado, para cambiar de persona.",
+      "mark": "Las caras del equipo: toca una para cambiar de persona. En la agenda, deslizar de lado pasa de día.",
       "at": "css:[role=tablist][aria-label='Agenda de']"
      },
      {
@@ -5418,7 +5422,7 @@
    {
     "id": "team",
     "full": true,
-    "note": "Un barbero por página: arriba, las caras del equipo; de lado se pasa al siguiente.",
+    "note": "Un barbero por página, elegido en las caras de arriba. Deslizar pasa al siguiente o, con `onDayStep`, de día.",
     "code": "<ResourceDayGrid date={TODAY} now={TODAY} resources={BARBERS} events={DAY_EVENTS} startHour={8} endHour={20} />"
    },
    {
@@ -5443,6 +5447,13 @@
     "full": true,
     "note": "Fuera de la jornada la columna se raya. El almuerzo va tachado y no se mueve. Tomás no trabaja y su página lo dice.",
     "code": "<ResourceDayGrid\n  date={TODAY}\n  now={TODAY}\n  resources={BARBERS}\n  events={DAY_EVENTS}\n  startHour={8}\n  endHour={20}\n  onSlotPress={() => toast(\"Abre la cita nueva\")}\n  onEventPress={(event) => toast(`Abre la cita de ${event.title}`)}\n/>"
+   },
+   {
+    "id": "phone",
+    "full": true,
+    "label": "Pasar de día",
+    "note": "Con `onDayStep`, deslizar la agenda pasa de día. La persona se elige en las caras de arriba.",
+    "code": "function DayByDay() {\n  const [day, setDay] = React.useState(TODAY);\n  const step = (direction: -1 | 1) => setDay((current) => shiftPeriod(current, \"day\", direction));\n  return (\n    <View className=\"flex-1\">\n      <PeriodStepper\n        label={shortDate(day, TODAY)}\n        onStep={step}\n        previousLabel=\"Día anterior\"\n        nextLabel=\"Día siguiente\"\n        picker={{ selected: day, onSelect: setDay, ariaLabel: \"Ir a una fecha\" }}\n      />\n      <ResourceDayGrid date={day} now={TODAY} resources={BARBERS} events={isSameDay(day, TODAY) ? DAY_EVENTS : []} startHour={8} endHour={20} onDayStep={step} />\n    </View>\n  );\n}"
    },
    {
     "id": "week",

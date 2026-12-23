@@ -80,3 +80,10 @@ Revisada en el código; no se abrió en un teléfono ni en el simulador.
   en la campaña se resolvió poniendo las pestañas dentro.
 - El botón «⋮» de las filas mide 28 px.
 - `DashboardSection` esconde su título dentro de `DashboardParts`: es el único cambio en una pieza que ya existía.
+
+## Lo que no se comprobó
+
+- La app en un teléfono o en el simulador: sus pantallas se revisaron leyendo el código.
+- La letra del sistema al 130 %.
+- El modo claro, solo en seis pantallas del dueño a 375 px.
+- Los menús «⋯» de la lista y de la ficha, abiertos: no se capturaron.

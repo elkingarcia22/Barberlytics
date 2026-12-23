@@ -15,6 +15,7 @@ Este archivo es el índice: sirve para elegir la pieza. Antes de usarla, abre su
 - **Trabajar con la IA** (start) — Qué sabe la IA de este proyecto y de dónde lo saca. → `/docs#/guides/trabajar-con-ia`
 - **Paridad web y móvil** (start) — En qué está cada pieza en la web y en la app. → `/docs#/guides/paridad`
 - **Cambios** (start) — Qué piezas nacieron, cuáles cambiaron y qué obliga a tocar código. → `/docs#/guides/cambios`
+- **De la web al teléfono** (patterns) — Qué piezas van, la cabecera, las listas, Clipper y las hojas. → `/docs#/guides/movil`
 - **Botones** (patterns) — Jerarquía, combinaciones y el botón de IA. → `/docs#/guides/botones`
 - **Modales y drawers** (patterns) — Cuándo una ventana, cuándo un panel, cuándo un aviso. → `/docs#/guides/ventanas`
 - **Estados y avisos** (patterns) — Vacíos, carga, avisos, confirmaciones y errores. → `/docs#/guides/estados`

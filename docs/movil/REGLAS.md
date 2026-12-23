@@ -4,6 +4,10 @@ Decididas el 22 dic 2026 tras mirar 22 pantallas de la web y 12 de la app a 375 
 (`apps/mobile`) y para la web por debajo de 1024 px. Si chocan con una ola o con una ficha de `piezas/`, mandan estas;
 corrige la ficha en el mismo cambio.
 
+**Se leen en la doc de Vaho:** Patrones › «De la web al teléfono» (`#/guides/movil`, datos en
+`src/docs/pages/guides/movil/movilData.ts`). Una regla que cambia se cambia allí y aquí, en el mismo commit; un patrón de una
+pieza va además en su ficha. Lo que solo está en `docs/` no está documentado.
+
 **La idea:** el teléfono no es la web más angosta. Una pantalla responde a una pregunta y ofrece una acción. Lo demás
 está a un toque, en una hoja.
 

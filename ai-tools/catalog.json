@@ -1,5 +1,5 @@
 {
-  "sourceHash": "a6ef9cfed9572bdb",
+  "sourceHash": "78d641873d4724a9",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -119,7 +119,7 @@
       "id": "action-fab",
       "name": "ActionFab",
       "group": "action-rail",
-      "description": "La barra de acciones cuando no hay sitio para una barra: un solo botón en la esquina. Al tocarlo despliega hacia arriba todo lo que se puede hacer, con la acción principal primero y destacada. Cerrado enseña el icono de esa acción principal —o el recuento, si hay algo marcado—, y abierto se convierte en la ✕ que lo cierra. No hace falta montarlo a mano: DataListActionRail lo pone solo por debajo de 1024px.",
+      "description": "La acción principal en pantalla chica: un botón redondo abajo a la derecha, donde llega el pulgar. Tocarlo la hace; no despliega nada. Las demás acciones de la pantalla van al «⋯» de la cabecera, que abre una hoja por grupos. Con filas marcadas el botón se va y sale la barra de selección. Se esconde con el teclado y con una hoja abierta. No hace falta montarlo a mano: DataListActionRail lo pone solo por debajo de 1024px.",
       "import": "import { ActionFab } from \"@/components/action-rail\"",
       "source": "src/components/action-rail/ActionFab.tsx",
       "status": "stable",
@@ -133,25 +133,25 @@
           "name": "actions",
           "type": "RailActionSpec[]",
           "default": null,
-          "description": "Las mismas que recibe la barra, con su `scope`. Si ninguna aplica, el botón no se pinta: un botón que no ofrece nada estorba."
+          "description": "Las mismas que recibe la barra, con su `scope`. El botón enseña la `primary`; sin ella no se pinta. Las demás van solas al «⋯» de la cabecera del marco."
         },
         {
           "name": "selectedCount",
           "type": "number",
           "default": null,
-          "description": "Cuántos registros hay marcados. Decide el reparto y, cerrado, lo que enseña el botón."
+          "description": "Cuántos registros hay marcados. Con uno o más, la barra de selección sustituye al botón."
         },
         {
           "name": "onClearSelection",
           "type": "() => void",
           "default": null,
-          "description": "Soltar la selección, que aparece como primera entrada del abanico cuando hay algo marcado."
+          "description": "La ✕ de la barra de selección: suelta las marcas."
         },
         {
           "name": "gender",
           "type": "\"f\" | \"m\"",
           "default": "\"m\"",
-          "description": "Concordancia del recuento: «soltar 3 seleccionadas» frente a «3 seleccionados»."
+          "description": "Concordancia del recuento: «3 seleccionadas» frente a «3 seleccionados»."
         },
         {
           "name": "className",
@@ -164,12 +164,12 @@
       "guidelines": {
         "do": [
           "Déjalo dentro del ancla del rail del shell: se posiciona solo abajo a la derecha, sobre el contenido.",
-          "Cuida que las etiquetas sean cortas: aquí se leen enteras junto al icono, no en un tooltip.",
-          "Deja la acción principal marcada con `primary`: es la que da cara al botón cerrado."
+          "Elige un icono que diga qué hace: el botón no lleva texto. El nombre lo lee el lector de pantalla.",
+          "Marca la acción principal con `primary`: es la única que sale en el botón. Sin ella no hay botón."
         ],
         "dont": [
           "No lo montes a la vez que la barra: `DataListActionRail` ya elige uno u otro según el ancho.",
-          "No le cuelgues diez acciones: un abanico largo tapa la pantalla y obliga a estirar el pulgar."
+          "No lo uses para abrir un menú: lo demás va en el «⋯» de la cabecera."
         ]
       },
       "related": [
@@ -180,8 +180,8 @@
       "examples": [
         {
           "id": "modes",
-          "title": "Lo mismo que la barra, en otra forma",
-          "description": "Marca una fila y luego otra: reparte las acciones con las mismas reglas que la barra de escritorio. Girar el teléfono no puede cambiar lo que se puede hacer, así que el reparto lo decide el mismo código en los dos sitios.",
+          "title": "Con filas marcadas",
+          "description": "Marca una fila y luego otra: el botón deja su sitio a la barra de selección, con el recuento, la salida y hasta tres acciones. El resto va en su «⋮». El reparto es el mismo de la barra de escritorio.",
           "code": "<ActionFab actions={acciones} selectedCount={selected.size} onClearSelection={clear} />"
         }
       ],
@@ -419,7 +419,7 @@
       "id": "data-list-action-rail",
       "name": "DataListActionRail",
       "group": "action-rail",
-      "description": "La barra flotante de una pantalla con lista, ya cableada: concentra todo lo que se puede hacer y cambia de contenido según lo marcado. Por debajo de 1024px se vuelve un solo botón flotante que despliega las mismas acciones hacia arriba, con la principal destacada —el reparto lo decide el mismo código, así que girar el teléfono no cambia lo que se puede hacer. Sin selección muestra las acciones de la pantalla y su primaria; con un registro esas desaparecen —no se apilan— y entran el recuento y lo que se puede hacer con él; con varios se caen las individuales y el recuento pasa a la etiqueta. Quien la usa declara las acciones y su ámbito; los modos, el escalonado de entrada y el plegado los resuelve la barra.",
+      "description": "La barra flotante de una pantalla con lista, ya cableada: concentra todo lo que se puede hacer y cambia de contenido según lo marcado. Por debajo de 1024px la principal pasa al botón redondo de abajo (`ActionFab`) y el resto, al «⋯» de la cabecera; el reparto lo decide el mismo código, así que girar el teléfono no cambia lo que se puede hacer. Sin selección muestra las acciones de la pantalla y su primaria; con un registro esas desaparecen —no se apilan— y entran el recuento y lo que se puede hacer con él; con varios se caen las individuales y el recuento pasa a la etiqueta. Quien la usa declara las acciones y su ámbito; los modos, el escalonado de entrada y el plegado los resuelve la barra.",
       "import": "import { DataListActionRail } from \"@/components/action-rail\"",
       "source": "src/components/action-rail/DataListActionRail.tsx",
       "status": "stable",
@@ -433,7 +433,7 @@
           "name": "—",
           "type": "responsive",
           "default": null,
-          "description": "No hay nada que configurar. Por debajo de 1024px, el mismo corte que vuelve el sidebar un cajón, la barra se sustituye sola por `ActionFab`, el botón flotante. Se puede montar `ActionFab` a mano donde no haya barra."
+          "description": "No hay nada que configurar. Por debajo de 1024px, el mismo corte que vuelve el sidebar un cajón, la barra deja su sitio al botón redondo (`ActionFab`) con la `primary`, y las demás van a la hoja del «⋯» de la cabecera."
         },
         {
           "name": "actions",
@@ -464,6 +464,12 @@
           "type": "boolean / boolean",
           "default": null,
           "description": "Un filtro rápido de la pantalla («Sin confirmar»), no una acción: no sale en la barra hasta que alguien lo elige en «Editar acciones» (ajustes de la barra), y entonces se enciende y se apaga desde ahí. `active` lo pinta pulsado. Sigue también en el panel de Filtros de la pantalla. Se declara con `railFilterAction({ id, label, icon, active, onToggle })`."
+        },
+        {
+          "name": "RailActionSpec.group / value",
+          "type": "\"view\" | \"do\" | \"settings\" / string",
+          "default": null,
+          "description": "En pantalla chica, en qué grupo de la hoja del «⋯» sale y qué valor enseña a la derecha («Día»). Sin `group`, un filtro va a «Ver» y lo demás a «Hacer»; lo peligroso siempre va al final."
         },
         {
           "name": "RailActionSpec.tone",
@@ -16068,7 +16074,7 @@
       "id": "app-header",
       "name": "AppHeader",
       "group": "layout",
-      "description": "La franja de 56px del AdminShell. A la izquierda, el hueco donde la pantalla portala su identidad (ShellHeaderSlot). A la derecha, la búsqueda general primero, Novedades, ayuda, las notificaciones y, cerrando la fila, `AccountMenu`. Ese chip lleva la foto y el nombre de la persona con «sucursal · rol» debajo. Su único menú cambia de sucursal, cambia de rol y cierra la sesión. Los ajustes, el tema y el idioma no están aquí: viven en `WorkspaceMenu` y en «Personalización», colgados de la marca del sidebar. Los popovers se abren desde el punto exacto de su botón. Por debajo de `md` la fila se queda con lo que responde a la pantalla abierta. Son la búsqueda, las notificaciones y el chip de la cuenta, que solo cede ancho. La ayuda se va y Novedades baja al pie del menú lateral.",
+      "description": "La franja de 56px del AdminShell. A la izquierda, el hueco donde la pantalla portala su identidad (ShellHeaderSlot). A la derecha, la búsqueda general primero, Novedades, ayuda, las notificaciones y, cerrando la fila, `AccountMenu`. Ese chip lleva la foto y el nombre de la persona con «sucursal · rol» debajo. Su único menú cambia de sucursal, cambia de rol y cierra la sesión. Los ajustes, el tema y el idioma no están aquí: viven en `WorkspaceMenu` y en «Personalización», colgados de la marca del sidebar. Los popovers se abren desde el punto exacto de su botón. Por debajo de 1024px el marco pone otra cabecera, `CompactHeader`: «Atrás» si hay de dónde volver, el título entero, el avatar y el «⋯». El avatar abre una hoja con la cuenta, la sucursal, los avisos, los comentarios y la ayuda; el «⋯», otra con las acciones de la pantalla.",
       "import": "import { AppHeader } from \"@/components/app-shell/AppHeader\"",
       "source": "src/components/app-shell/AppHeader.tsx",
       "status": "stable",
@@ -16127,18 +16133,6 @@
           "description": "Al elegir un rol. La app decide qué recarga: navegación, permisos o la pantalla entera."
         },
         {
-          "name": "onToggleSidebar",
-          "type": "() => void",
-          "default": null,
-          "description": "El botón «Menú», visible solo por debajo de `lg`, donde el sidebar es un cajón."
-        },
-        {
-          "name": "onOpenNews",
-          "type": "() => void",
-          "default": null,
-          "description": "Obsoleto: Novedades ya se abre solo. Se mantiene por compatibilidad."
-        },
-        {
           "name": "onSlotRef",
           "type": "(element: HTMLDivElement | null) => void",
           "default": null,
@@ -16157,7 +16151,7 @@
           "No pongas migas en el header: la navegación vive en el sidebar y el hueco es para la pantalla.",
           "No montes AppHeader fuera de AdminShell salvo para probarlo; los popovers asumen el ancho del shell.",
           "No repartas el contexto: quién, dónde y como quién son la misma pregunta y viven en la misma puerta, con el rol y la sucursal visibles en el propio chip.",
-          "No dejes el chip de la cuenta en la cara sola en móvil: es donde más cuesta saber en qué sucursal estás. Si falta ancho, lo que sale de la fila es lo que no depende de la pantalla (Novedades, ayuda).",
+          "No sumes botones a la cabecera en pantalla chica: el título tiene que caber entero a 320 px. Una acción más va en el «⋯» con `RailActionSpec`.",
           "No metas la configuración en el árbol de navegación ni de vuelta en esta cabecera: se ajusta una vez, así que vive en `WorkspaceMenu`, colgado de la marca (ver `admin-shell` y `workspace-menu`)."
         ]
       },
@@ -16180,7 +16174,7 @@
           "id": "menus",
           "title": "Novedades, notificaciones y cuenta",
           "description": "Abre cada popover: las filas entran escalonadas y la máscara se abre desde el centro del botón (`liquid`). El chip de la cuenta abre un solo menú: la persona y su correo, la sucursal, los roles y el cierre de sesión. El tema y el idioma ya no están en esta cabecera. Están en «Personalización», dentro de `WorkspaceMenu` (ver el componente en `layout`), que cuelga de la marca del sidebar.",
-          "code": "<AppHeader\n  onToggleSidebar={toggleSidebar}\n  onOpenNews={noop}\n  onSlotRef={setHeaderSlot}\n/>"
+          "code": "<AppHeader\n  onSlotRef={setHeaderSlot}\n/>"
         }
       ],
       "recipes": [],
@@ -18252,6 +18246,12 @@
           "type": "(string | { label: string; onClick?: () => void })[]",
           "default": null,
           "description": "Cada nivel, de la raíz a la página actual. Un string es solo contexto; con `onClick` el tramo navega. El último elemento nunca es clicable, aunque traiga `onClick`."
+        },
+        {
+          "name": "back",
+          "type": "boolean",
+          "default": "true",
+          "description": "Por debajo de 1024px, dentro del marco, las migas son el título de la pantalla con «Atrás» al tramo anterior que navega. Con `false` queda solo el título, para una pantalla que es raíz de su pestaña."
         },
         {
           "name": "className",
@@ -28600,13 +28600,13 @@
           "name": "title",
           "type": "React.ReactNode",
           "default": null,
-          "description": "Título de la página (h1). Acepta nodos para añadir badges o iconos."
+          "description": "Título de la página (h1). Acepta nodos para añadir badges o iconos. Por debajo de 1024px, dentro del marco, un título de texto sube a la cabecera."
         },
         {
           "name": "description",
           "type": "string",
           "default": null,
-          "description": "Subtítulo en color muted bajo el título. Siempre en una línea: si no cabe se corta con «…» y el texto completo sale en un tooltip."
+          "description": "Subtítulo en color muted bajo el título. En escritorio va en una línea y lo que no cabe sale en un tooltip; por debajo de 1024px salta de línea y se lee entera."
         },
         {
           "name": "breadcrumbs",
@@ -28645,7 +28645,7 @@
           "Un solo PageHeader por pantalla, con una sola acción primaria.",
           "Usa los breadcrumbs cuando la página está a dos o más niveles de profundidad.",
           "Reserva `meta` para datos que cambian (contadores, fechas, estado).",
-          "Escribe una descripción corta: va en una sola línea y lo que no cabe solo se lee en el tooltip."
+          "Escribe una descripción corta: en escritorio va en una sola línea y lo que no cabe solo se lee en el tooltip."
         ],
         "dont": [
           "No lo uses dentro de drawers o tarjetas: para secciones internas está SectionHeader.",
@@ -29622,6 +29622,30 @@
       "iso": "2026-12-22",
       "changes": [
         {
+          "kind": "breaking",
+          "title": "Una sola acción, sin abanico",
+          "body": "El botón hace la acción principal. Las demás pasan al «⋯» de la cabecera y la selección tiene su barra.",
+          "action": "Marca con `primary` la acción principal de cada pantalla: sin ella no hay botón.",
+          "pieces": [
+            {
+              "id": "action-fab",
+              "name": "ActionFab"
+            }
+          ]
+        },
+        {
+          "kind": "breaking",
+          "title": "Otra cabecera en pantalla chica",
+          "body": "Por debajo de 1024 px queda en «Atrás», título, avatar y «⋯». Lo que salió está en la hoja del avatar.",
+          "action": "`onToggleSidebar` y `onOpenNews` ya no existen en AppHeader: quítalas.",
+          "pieces": [
+            {
+              "id": "app-header",
+              "name": "AppHeader"
+            }
+          ]
+        },
+        {
           "kind": "change",
           "title": "Verde también en la app",
           "body": "Encendido usa el verde de éxito en la web y en el teléfono. Antes la app usaba el color principal del tema.",
@@ -29667,6 +29691,17 @@
         },
         {
           "kind": "change",
+          "title": "Clipper, al centro",
+          "body": "Cada rol lleva a Clipper en la pestaña del medio, con un punto si hay una respuesta sin leer. La etiqueta sube a 11 px.",
+          "pieces": [
+            {
+              "id": "thema-mobile-tab-bar",
+              "name": "ThemaMobileTabBar"
+            }
+          ]
+        },
+        {
+          "kind": "change",
           "title": "Año a mano y fecha opcional",
           "body": "pickYear elige mes y año de una lista, clearable quita la fecha y Field ya lo puede envolver. Abre en el mes de la fecha guardada.",
           "pieces": [
@@ -29684,6 +29719,28 @@
             {
               "id": "period-navigator",
               "name": "PeriodNavigator"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "En pantalla chica, un botón y una hoja",
+          "body": "La principal es el botón redondo de abajo y las demás van al «⋯» de la cabecera, por grupos. `group` y `value` dicen dónde sale cada una.",
+          "pieces": [
+            {
+              "id": "data-list-action-rail",
+              "name": "DataListActionRail"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Clipper en el menú de abajo",
+          "body": "En pantalla chica, Clipper es la pestaña del centro y ya no hay botones suyos sueltos. `config.mobileTabs` admite `onSelect` y `dot`.",
+          "pieces": [
+            {
+              "id": "admin-shell",
+              "name": "AdminShell"
             }
           ]
         }

@@ -9850,7 +9850,7 @@
    },
    {
     "id": "count",
-    "skip": "En la app el botón solo crea: con filas marcadas lo sustituye la barra de abajo."
+    "skip": "Con filas marcadas lo sustituye la barra de abajo, que en la app es otra pieza: SelectionToolbar."
    },
    {
     "id": "only",
@@ -9879,7 +9879,7 @@
     "skip": "En la app no cuenta lo marcado: el número va en el título de la pantalla."
    },
    {
-    "id": "only",
+    "id": "blocked",
     "label": "No se puede ahora",
     "note": "Sigue a la vista. Al tocarlo, un aviso dice por qué.",
     "code": "<View className=\"h-24\"><ActionFab label=\"Nueva cita\" blockedReason=\"Sin conexión. Crear una cita necesita internet.\" onPress={noop} /></View>"

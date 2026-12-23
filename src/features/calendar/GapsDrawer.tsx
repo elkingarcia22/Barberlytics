@@ -82,9 +82,9 @@ export function GapsDrawer({ open, onOpenChange, ctx, date, day, waitlist, onOpe
     >
       <PanelQuestion title={t("calendar.gaps.which")}>
         {/* Los dos controles en una línea: desde cuántos minutos cuenta un hueco (un selector, no cuatro chips) y cómo agruparlos. */}
-        <div className="flex items-center justify-between gap-2" data-testid="calendar-gaps-controls">
+        <div className="flex items-center justify-between gap-2 max-lg:flex-col max-lg:items-stretch" data-testid="calendar-gaps-controls">
           <Select value={String(min)} onValueChange={(value) => setMin(Number(value))}>
-            <SelectTrigger size="sm" className="w-auto gap-1.5" aria-label={t("calendar.gaps.min")} data-testid="calendar-gaps-min">
+            <SelectTrigger size="sm" className="w-auto gap-1.5 max-lg:h-11 max-lg:w-full" aria-label={t("calendar.gaps.min")} data-testid="calendar-gaps-min">
               <Text as="span" size="sm" tone="muted">
                 {t("calendar.gaps.min")}
               </Text>
@@ -99,7 +99,7 @@ export function GapsDrawer({ open, onOpenChange, ctx, date, day, waitlist, onOpe
             </SelectContent>
           </Select>
           <SegmentedControl
-            className="w-auto shrink-0"
+            className="w-auto shrink-0 max-lg:w-full"
             size="sm"
             ariaLabel={t("calendar.gaps.byBarber")}
             options={[

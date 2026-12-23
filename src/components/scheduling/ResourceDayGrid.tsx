@@ -110,6 +110,11 @@ export interface ResourceDayGridProps {
    * segunda barra. El contenedor debe ser una columna flex con alto definido.
    */
   fill?: boolean;
+  /**
+   * La agenda del teléfono: sin caja, de borde a borde de su contenedor, con la columna de horas estrecha
+   * («9 a. m.», sin las medias) y un hueco al final para que el botón redondo no tape la última cita.
+   */
+  edgeToEdge?: boolean;
   className?: string;
 }
 
@@ -118,7 +123,9 @@ const DEFAULT_END_HOUR = 24;
 const DEFAULT_SLOT_MINUTES = 30;
 const DEFAULT_HEIGHT = "max(28rem, calc(100dvh - 17rem))";
 /** Ancho de la columna de horas y mínimo de cada columna de recurso. */
-const GUTTER = "4.5rem";
+const GUTTER_DEFAULT = "4.5rem";
+/** Sin marco solo se escriben las horas en punto: caben en menos. */
+const GUTTER_EDGE = "3.25rem";
 /** El rayado de las horas en que el recurso no trabaja: se nota sin gritar, en claro y en oscuro. */
 const OFF_HOURS_PATTERN = "repeating-linear-gradient(135deg, hsl(var(--foreground) / 0.07) 0 1px, transparent 1px 8px)";
 /**
@@ -128,6 +135,19 @@ const OFF_HOURS_PATTERN = "repeating-linear-gradient(135deg, hsl(var(--foregroun
 const SCROLL_BUTTON = "bg-surface shadow-md dark:border-border-strong dark:bg-surface-muted dark:hover:bg-muted";
 /** Mínimo de una columna cuando cada una es un día (la semana de una persona): 7 × 8rem caben en una pantalla de escritorio. */
 const DAY_COLUMN_MIN = "8rem";
+/** Sin caja, lo pegajoso tapa lo que pasa por debajo con el tono del vidrio en opaco (`--glass-solid` en atmosphere.css). */
+const SOLID = "bg-[color:var(--glass-solid,var(--color-bg-app))]";
+/** En la columna estrecha, la hora que queda debajo de la pastilla de «ahora» no se escribe. */
+const HOUR_HIDDEN_NEAR_NOW_MIN = 14;
+/** «9 a. m.» en punto y nada en las medias: la columna estrecha no da para más. */
+const shortHour = (at: Date, intl: string): string => (at.getMinutes() === 0 ? new Intl.DateTimeFormat(intl, { hour: "numeric" }).format(at) : "");
+/** «11:10»: en la pastilla de «ahora», si es mañana o tarde se ve por dónde cae. */
+const shortTime = (at: Date, intl: string): string =>
+  new Intl.DateTimeFormat(intl, { hour: "numeric", minute: "2-digit" })
+    .formatToParts(at)
+    .filter((part) => part.type === "hour" || part.type === "minute")
+    .map((part) => part.value)
+    .join(":");
 /** Margen para decidir que el scroll llegó a un borde. */
 const EDGE_TOLERANCE_PX = 4;
 
@@ -162,8 +182,10 @@ export function ResourceDayGrid({
   onColumnResize,
   height = DEFAULT_HEIGHT,
   fill = false,
+  edgeToEdge = false,
   className,
 }: ResourceDayGridProps) {
+  const GUTTER = edgeToEdge ? GUTTER_EDGE : GUTTER_DEFAULT;
   const t = useT();
   const { current } = useLocale();
   const intl = current.intl;
@@ -281,7 +303,7 @@ export function ResourceDayGrid({
   };
 
   return (
-    <section aria-label={t("schedule.grid")} className={cn("relative isolate overflow-hidden rounded-xl border border-border bg-surface", fill && "flex min-h-[24rem] flex-1 flex-col", className)}>
+    <section aria-label={t("schedule.grid")} className={cn("relative isolate overflow-hidden border-border bg-surface", edgeToEdge ? "border-t" : "rounded-xl border", fill && "flex min-h-[24rem] flex-1 flex-col", className)}>
       {marker !== null && <p className="sr-only">{t("schedule.now", { time: formatClock(nowDate, intl) })}</p>}
       {edges.previous && (
         <Button type="button" variant="outline" size="icon-sm" aria-label={t("schedule.scrollPrevious")} onClick={() => scrollColumns(-1)} className={cn("absolute top-3 z-overlay rounded-full", SCROLL_BUTTON)} style={{ left: `calc(${GUTTER} + 0.375rem)` }} data-testid="schedule-scroll-previous">
@@ -293,7 +315,7 @@ export function ResourceDayGrid({
           <ChevronRight />
         </Button>
       )}
-      <div ref={scrollRef} onScroll={measureEdges} className={cn("relative overflow-auto overscroll-contain", fill && "min-h-0 flex-1 basis-0")} style={fill ? undefined : { maxHeight: height }}>
+      <div ref={scrollRef} onScroll={measureEdges} className={cn("relative overflow-auto overscroll-contain", edgeToEdge && "pb-[var(--rail-clearance)]", fill && "min-h-0 flex-1 basis-0")} style={fill ? undefined : { maxHeight: height }}>
         <div className={cn("grid", resizing && "cursor-col-resize select-none")} style={{ gridTemplateColumns: columns, width: `max(100%, calc(${[GUTTER, ...contentWidth].join(" + ")}))` }}>
           {/* Cabecera pegajosa: un barbero por columna. La esquina va al final
               del DOM para pintarse encima cuando las dos pegajosas se cruzan. */}
@@ -303,6 +325,7 @@ export function ResourceDayGrid({
               resource={resource}
               isToday={resource.date !== undefined && isSameDay(resource.date, nowDate)}
               actions={resourceActions?.(resource)}
+              solid={edgeToEdge}
               resizeHandle={
                 onColumnResize && (
                   <ColumnResizeHandle
@@ -320,15 +343,15 @@ export function ResourceDayGrid({
               }
             />
           ))}
-          <div className="sticky left-0 top-0 z-sticky border-b border-r border-border bg-surface" style={{ gridColumn: 1, gridRow: 1 }} aria-hidden="true" />
+          <div className={cn("sticky left-0 top-0 z-sticky border-b border-r border-border", edgeToEdge ? SOLID : "bg-surface")} style={{ gridColumn: 1, gridRow: 1 }} aria-hidden="true" />
 
           {/* Columna de horas; la pastilla de «ahora» vive aquí para quedarse a la vista al desplazar. */}
-          <div className={cn("sticky left-0 z-raised border-r border-border bg-surface", edges.previous && "shadow-card")} style={{ gridColumn: 1, gridRow: 2 }} aria-hidden="true">
+          <div className={cn("sticky left-0 z-raised border-r border-border", edgeToEdge ? SOLID : "bg-surface", edges.previous && "shadow-card")} style={{ gridColumn: 1, gridRow: 2 }} aria-hidden="true">
             <div className="relative">
               {slots.map((minute) => (
                 <div key={minute} className="relative border-b border-border/60 pr-1.5 text-right" style={{ height: slotHeight }}>
                   {/* En una sola línea: «12:00 p. m.» partido en dos se leía como dos horas. */}
-                  <span className="-translate-y-1/2 inline-block whitespace-nowrap text-xs tabular-nums text-text-muted">{formatClock(atMinutes(date, minute), intl)}</span>
+                  <span className="-translate-y-1/2 inline-block whitespace-nowrap text-xs tabular-nums text-text-muted">{edgeToEdge ? (marker !== null && Math.abs(minute - minutesOfDay(nowDate)) < HOUR_HIDDEN_NEAR_NOW_MIN ? "" : shortHour(atMinutes(date, minute), intl)) : formatClock(atMinutes(date, minute), intl)}</span>
                 </div>
               ))}
               {marker !== null && (
@@ -336,7 +359,7 @@ export function ResourceDayGrid({
                   className="absolute left-1 inline-flex -translate-y-1/2 items-center whitespace-nowrap rounded-full bg-destructive px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-destructive-foreground shadow-card"
                   style={{ top: `${marker}%` }}
                 >
-                  {formatClock(nowDate, intl)}
+                  {edgeToEdge ? shortTime(nowDate, intl) : formatClock(nowDate, intl)}
                 </span>
               )}
             </div>
@@ -402,7 +425,7 @@ function DayIdentity({ resource, isToday }: { resource: ScheduleResource & { dat
   );
 }
 
-function ResourceHeader({ resource, isToday = false, actions, resizeHandle }: { resource: ScheduleResource; isToday?: boolean; actions?: readonly ScheduleResourceAction[]; resizeHandle?: React.ReactNode }) {
+function ResourceHeader({ resource, isToday = false, actions, resizeHandle, solid = false }: { /** Sin caja, las tarjetas pasan por debajo a la vista: el fondo tiene que ser opaco. */ solid?: boolean; resource: ScheduleResource; isToday?: boolean; actions?: readonly ScheduleResourceAction[]; resizeHandle?: React.ReactNode }) {
   const t = useT();
   const identity = resource.date ? (
     <DayIdentity resource={{ ...resource, date: resource.date }} isToday={isToday} />
@@ -423,7 +446,7 @@ function ResourceHeader({ resource, isToday = false, actions, resizeHandle }: { 
   const alert = resource.alert;
 
   return (
-    <div className="sticky top-0 z-sticky flex min-w-0 flex-col items-center justify-center gap-1 border-b border-l border-border bg-surface px-2 py-2">
+    <div className={cn("sticky top-0 z-sticky flex min-w-0 flex-col items-center justify-center gap-1 border-b border-l border-border px-2", solid ? `${SOLID} py-1` : "bg-surface py-2")}>
       {progress !== null && (
         <span className="absolute inset-x-0 bottom-0 h-0.5 bg-border/60" role="progressbar" aria-label={`${t("schedule.occupancy")}: ${resource.name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
           <span className="block h-full origin-left bg-primary transition-transform duration-normal ease-out-expo motion-reduce:transition-none" style={{ transform: `scaleX(${progress})` }} />
@@ -437,6 +460,7 @@ function ResourceHeader({ resource, isToday = false, actions, resizeHandle }: { 
               aria-label={t("schedule.resourceMenu", { name: resource.name })}
               className={cn(
                 "flex min-w-0 max-w-full items-center gap-2 rounded-lg px-2 py-1",
+                solid && "min-h-11",
                 "transition-colors duration-fast ease-out-expo hover:bg-surface-subtle motion-reduce:transition-none",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
               )}

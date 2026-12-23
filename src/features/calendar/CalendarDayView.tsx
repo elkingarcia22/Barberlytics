@@ -9,7 +9,6 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { calendarLocale } from "@/components/date/calendarLocale";
 import { Button } from "@/components/ui/button";
-import { Chip } from "@/components/ai-interaction";
 import { EmptyState } from "@/components/feedback";
 import {
   ResourceDayGrid,
@@ -23,7 +22,8 @@ import { minutesOfDay, parseClock } from "@/components/scheduling";
 import type { RowAction } from "@/components/data-display";
 import { appointmentGroups, visitContinuations, appointmentStart, blockToEvent, isActive, matchesFilters, toEvent, toResource, visibleBarbers, type AgendaFilters, type ModelContext } from "./calendarModel";
 import type { Appointment, Barber, CalendarDay, TeamFilter, TimeBlock } from "./types";
-import { capitalize } from "@/lib/utils";
+import { capitalize, cn } from "@/lib/utils";
+import { EDGE_TO_EDGE } from "./compact/edgeToEdge";
 
 /**
  * La vista Día: la rejilla por barbero con lo que se puede hacer desde ella
@@ -35,8 +35,8 @@ import { capitalize } from "@/lib/utils";
  * arrastran y tocarlos es aceptar. Las citas que un plan movería se apagan
  * (`fadedIds`) para que se vea el antes y el después a la vez.
  *
- * En pantalla estrecha la agenda se recorre barbero a barbero: una tira de
- * chips arriba elige a quién ver, y la rejilla queda con una sola columna.
+ * En el teléfono la agenda se recorre barbero a barbero: la tira de la
+ * cabecera elige a quién ver y la rejilla queda con una sola columna.
  */
 
 export interface CalendarDayViewProps {
@@ -87,8 +87,8 @@ export interface CalendarDayViewProps {
   onBlockBarber?: (barber: Barber) => void;
   /** Pedir un plan para la cola de un barbero que va con retraso. */
   onReflowBarber?: (barber: Barber) => void;
-  /** En pantalla estrecha, la tira de barberos cambia el filtro de equipo. */
-  onTeamChange?: (team: TeamFilter) => void;
+  /** Pantalla chica: la rejilla va de borde a borde y hasta abajo, sin caja. */
+  edgeToEdge?: boolean;
 }
 
 const NO_FILTERS: AgendaFilters = { stages: [], serviceIds: [] };
@@ -127,12 +127,11 @@ export function CalendarDayView({
   onViewBarber,
   onBlockBarber,
   onReflowBarber,
-  onTeamChange,
+  edgeToEdge = false,
 }: CalendarDayViewProps) {
   const t = useAppT();
   const { locale } = useLocale();
   const barbers = React.useMemo(() => visibleBarbers(ctx.catalog.barbers, team, date), [ctx.catalog.barbers, team, date]);
-  const working = React.useMemo(() => visibleBarbers(ctx.catalog.barbers, "working", date), [ctx.catalog.barbers, date]);
   const byId = React.useMemo(() => new Map(day.appointments.map((item) => [item.id, item])), [day.appointments]);
 
   const resources = React.useMemo(
@@ -197,19 +196,10 @@ export function CalendarDayView({
   }
 
   return (
-    <>
-      {/* Pantalla estrecha: un barbero a la vez, elegido en la tira. */}
-      {onTeamChange && working.length > 1 && (
-        <div role="group" aria-label={t("calendar.team")} className="-mx-1 flex shrink-0 gap-1.5 overflow-x-auto px-1 py-1 [scrollbar-width:none] md:hidden [&::-webkit-scrollbar]:hidden" data-testid="calendar-barber-strip">
-          <Chip size="sm" label={t("calendar.team.all")} selected={team === "working" || team === "all"} tone={team === "working" || team === "all" ? "primary" : "default"} onClick={() => onTeamChange("working")} />
-          {working.map((barber) => (
-            <Chip key={barber.id} size="sm" label={barber.name.split(" ")[0]} selected={team === barber.id} tone={team === barber.id ? "primary" : "default"} onClick={() => onTeamChange(barber.id)} />
-          ))}
-        </div>
-      )}
       <ResourceDayGrid
         // El estilo vivo de las tarjetas teñidas es un ajuste de la vista: lo activa una clase en la rejilla.
-        className={ctx.card?.vivid ? "schedule-vivid" : undefined}
+        className={cn(ctx.card?.vivid && "schedule-vivid", edgeToEdge && EDGE_TO_EDGE)}
+        edgeToEdge={edgeToEdge}
         date={date}
         resources={resources}
         events={events}
@@ -258,6 +248,5 @@ export function CalendarDayView({
           ];
         }}
       />
-    </>
   );
 }

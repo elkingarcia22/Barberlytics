@@ -222,7 +222,7 @@ function AbsenceRow({ absence, ctx, range, onOpen }: { absence: Absence; ctx: Mo
           {absence.affected.length > 0 && <span className="text-warning">· {t("calendar.timeOff.bookedShort", { count: absence.affected.length })}</span>}
         </span>
       }
-      meta={<TimeOffStatusBadge status={absence.status} />}
+      badge={<TimeOffStatusBadge status={absence.status} />}
       data-testid="time-off-row"
     />
   );
@@ -238,7 +238,7 @@ function BlockRow({ block, ctx, range, onOpen }: { block: TimeBlock; ctx: ModelC
       leading={<IconTile size="sm" shape="circle" tone="neutral" icon={<CalendarX2 />} />}
       title={`${barber?.name ?? ""} · ${t(BLOCK_CATEGORY_KEYS[block.category])}`}
       description={<span className="first-letter:uppercase">{`${range} · ${block.startTime}–${block.endTime}`}</span>}
-      meta={<TimeOffStatusBadge status={block.status === "pending" ? "pending" : "approved"} />}
+      badge={<TimeOffStatusBadge status={block.status === "pending" ? "pending" : "approved"} />}
       data-testid="time-off-block-row"
     />
   );

@@ -171,7 +171,7 @@ function WaitlistPanel({ open, onOpenChange, branchId, ctx, date, day, onSchedul
                         leading={<ClientAvatar client={client} name={name} />}
                         title={name}
                         description={`${service?.name ?? ""} · ${barber?.name ?? t("calendar.waitlist.anyBarber")} · ${entry.slots.map((slot) => `${formatDate(new Date(`${slot.date}T00:00:00`), { day: "numeric", month: "short" })} ${clockLabel(slot.time, ctx.intl)}`).join(", ")}`}
-                        meta={match ? <Badge variant="secondary">{t("calendar.waitlist.match", { time: formatClock(match.start, ctx.intl), barber: match.barber.name.split(" ")[0] })}</Badge> : undefined}
+                        badge={match ? <Badge variant="secondary">{t("calendar.waitlist.match", { time: formatClock(match.start, ctx.intl), barber: match.barber.name.split(" ")[0] })}</Badge> : undefined}
                         actions={
                           <>
                             {match ? (

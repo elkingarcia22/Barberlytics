@@ -21,6 +21,7 @@ import type { AppMessageKey } from "@/app/i18n/types";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { DrawerShell } from "@/components/overlays";
 import { SegmentedControl } from "@/components/selection";
 import { scheduleColorClass, type ScheduleDensity, type ScheduleTone } from "@/components/scheduling";
 import { DENSITY_OPTIONS } from "./calendarDensity";
@@ -54,6 +55,8 @@ export interface CalendarViewOptionsProps {
   /** Si alguna columna tiene un ancho ajustado a mano. Sin él (fuera de la vista Día), la fila no sale. */
   hasColumnWidths?: boolean;
   onColumnWidthsReset?: () => void;
+  /** En pantalla chica no lleva botón: la hoja se abre desde el «⋯» de la cabecera. */
+  sheet?: { open: boolean; onOpenChange: (open: boolean) => void };
 }
 
 const COLOR_BY_LABEL: Record<CalendarColorBy, AppMessageKey> = {
@@ -103,20 +106,10 @@ const SIGNAL_ROWS: readonly PrefRow[] = [
   { key: "repeat", icon: Repeat, label: "calendar.view.signal.repeat" },
 ];
 
-export function CalendarViewOptions({ colorBy, onColorByChange, services, clientTypes, card, onCardChange, onCardReset, density, onDensityChange, hasColumnWidths, onColumnWidthsReset }: CalendarViewOptionsProps) {
+export function CalendarViewOptions({ colorBy, onColorByChange, services, clientTypes, card, onCardChange, onCardReset, density, onDensityChange, hasColumnWidths, onColumnWidthsReset, sheet }: CalendarViewOptionsProps) {
   const t = useAppT();
-  return (
-    <Popover>
-      <PopoverTrigger asChild>
-        <Button variant="outline" size="icon" aria-label={t("calendar.view.title")} title={t("calendar.view.title")} data-testid="calendar-view-options">
-          <SlidersHorizontal />
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent
-        align="end"
-        className="max-h-[min(80vh,44rem)] w-80 space-y-4 overflow-y-auto overscroll-contain bg-surface-subtle p-3"
-        data-testid="calendar-view-panel"
-      >
+  const content = (
+      <>
         <SettingsBlock variant="card" title={t("calendar.view.group.color")}>
           {/* Segmentado y no un desplegable: la lista de un Select se abre fuera del panel, y elegir
               en ella cerraba el panel antes de aplicar el cambio. */}
@@ -187,6 +180,28 @@ export function CalendarViewOptions({ colorBy, onColorByChange, services, client
           <RotateCcw />
           {t("calendar.view.reset")}
         </Button>
+      </>
+  );
+  if (sheet) {
+    return (
+      <DrawerShell open={sheet.open} onOpenChange={sheet.onOpenChange} side="bottom" title={t("calendar.view.title")}>
+        <div className="space-y-4" data-testid="calendar-view-panel">{content}</div>
+      </DrawerShell>
+    );
+  }
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button variant="outline" size="icon" aria-label={t("calendar.view.title")} title={t("calendar.view.title")} data-testid="calendar-view-options">
+          <SlidersHorizontal />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent
+        align="end"
+        className="max-h-[min(80vh,44rem)] w-80 space-y-4 overflow-y-auto overscroll-contain bg-surface-subtle p-3"
+        data-testid="calendar-view-panel"
+      >
+        {content}
       </PopoverContent>
     </Popover>
   );

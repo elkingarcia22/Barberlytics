@@ -12,6 +12,7 @@ import { PeriodStepper } from "@/components/date"
 
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
+| `size` | `"default" \| "touch"` | `"default"` | `touch` es la fila de control de una pantalla en el teléfono: flechas de 44 px a los extremos y el periodo al centro, que abre el calendario. Va con `variant="spread"` y `picker`. |
 | `label` | `string` |  | El periodo, ya escrito: «mié 25 nov». |
 | `onStep` | `(direction: 1 \| -1) => void` |  | Retrocede o avanza un periodo. |
 | `previousLabel, nextLabel` | `string` |  | El nombre de cada flecha: «Semana anterior». |
@@ -61,4 +62,12 @@ Las flechas a los extremos y el periodo al centro, a todo el ancho.
 
 ```tsx
 <PeriodStepper variant="spread" caption="Fecha" label={label} onStep={step} … />
+```
+
+### En un teléfono
+
+La única fila de control de la pantalla: se maneja con el pulgar y tocar la fecha abre el calendario.
+
+```tsx
+<PeriodStepper variant="spread" size="touch" label="Hoy, 25 nov" onStep={step} picker={{ selected: date, onSelect: setDate, ariaLabel: "Ir a una fecha" }} … />
 ```

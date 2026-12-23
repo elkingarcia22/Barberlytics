@@ -723,4 +723,16 @@ export const calendarEs = {
   "calendar.client.openProfile": "Abrir ficha",
   "calendar.client.lastVisit": "Última visita",
   "calendar.messages.kind.reminder": "Recordatorio",
+  // La agenda en pantalla chica: lo que va en el «⋯» de la cabecera y en la semana por días.
+  "calendar.compact.list": "Lista del día",
+  "calendar.compact.filtersOn": "{count} puesto",
+  "calendar.compact.filtersOn_plural": "{count} puestos",
+  "calendar.compact.filtersChip": "{count} filtro",
+  "calendar.compact.filtersChip_plural": "{count} filtros",
+  "calendar.compact.pending": "{count} por aprobar",
+  "calendar.compact.done": "Listo",
+  "calendar.compact.closed": "Nadie trabaja",
+  "calendar.compact.full": "{percent} % ocupado",
+  "calendar.compact.monthLine": "{count} citas · {percent} % ocupado",
+  "calendar.compact.busiest": "El más lleno, {day}",
 } as const;

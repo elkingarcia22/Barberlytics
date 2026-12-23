@@ -67,7 +67,7 @@ export function DayPanel({ open, onOpenChange, date, branchId, ctx, ...handlers 
       description={t("calendar.dayPanel.hint")}
       footer={
         date && (
-          <div className="flex gap-2">
+          <div className="flex gap-2 max-lg:border-t max-lg:border-border/60 max-lg:p-4">
             {handlers.onBook && (
               <Button variant="outline" className="flex-1" onClick={() => handlers.onBook?.(date)} data-testid="day-panel-book">
                 <CalendarPlus /> {t("calendar.dayPanel.book")}

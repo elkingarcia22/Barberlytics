@@ -2,6 +2,8 @@ import * as React from "react";
 import { UserRound } from "@/icons/glyphs/UserRound";
 import { Ban } from "@/icons/glyphs/Ban";
 import { findConflicts, ResourceDayGrid, SCHEDULE_DENSITIES, type ScheduleEvent, type ScheduleResource } from "@/components/scheduling";
+import { Chip } from "@/components/ai-interaction";
+import { PeriodStepper } from "@/components/date";
 import { defineEntry, definePlayground } from "../types";
 import { resourceDayGridVisual } from "./visuals";
 import { ValueReadout } from "../date/_shared";
@@ -90,6 +92,34 @@ function DragDemo() {
       onEventMove={(event, drop) => setEvents((current) => current.map((item) => (item.id === event.id ? { ...item, resourceId: drop.resourceId, start: drop.start, end: drop.end } : item)))}
       onEventResize={(event, drop) => setEvents((current) => current.map((item) => (item.id === event.id ? { ...item, end: drop.end } : item)))}
     />
+  );
+}
+
+/** La agenda del teléfono entera: el día, de quién y su columna. */
+function PhoneDemo() {
+  const [day, setDay] = React.useState(DAY);
+  const [who, setWho] = React.useState(RESOURCES[0].id);
+  const isToday = day.getTime() === DAY.getTime();
+  const text = new Intl.DateTimeFormat("es-CO", isToday ? { day: "numeric", month: "short" } : { weekday: "short", day: "numeric", month: "short" }).format(day);
+  return (
+    <div className="mx-auto flex h-[36rem] w-full max-w-[375px] flex-col gap-1 overflow-hidden rounded-3xl border border-border bg-background pt-2">
+      <PeriodStepper
+        variant="spread"
+        size="touch"
+        className="px-2"
+        label={isToday ? `Hoy, ${text}` : text}
+        onStep={(direction) => setDay((current) => new Date(current.getFullYear(), current.getMonth(), current.getDate() + direction))}
+        previousLabel="Día anterior"
+        nextLabel="Día siguiente"
+        picker={{ selected: day, onSelect: setDay, ariaLabel: "Ir a una fecha" }}
+      />
+      <div role="group" aria-label="De quién es la agenda" className="flex shrink-0 gap-2 overflow-x-auto px-4 py-1.5">
+        {RESOURCES.map((resource) => (
+          <Chip key={resource.id} className="shrink-0" label={resource.name.split(" ")[0]} selected={resource.id === who} tone={resource.id === who ? "primary" : "default"} onClick={() => setWho(resource.id)} />
+        ))}
+      </div>
+      <ResourceDayGrid date={day} resources={RESOURCES.filter((resource) => resource.id === who)} events={isToday ? EVENTS : []} now={NOW} startHour={8} endHour={20} edgeToEdge fill onEventClick={() => undefined} />
+    </div>
   );
 }
 
@@ -223,6 +253,18 @@ export const resourceDayGridEntry = defineEntry({
       render: () => <WeekDemo />,
     },
     {
+      id: "phone",
+      title: "En un teléfono",
+      description:
+        "Una sola persona y de borde a borde. Arriba, el día; debajo, de quién es la agenda. La vista, los filtros, el buscador y los ajustes van en el «⋯» de la cabecera.",
+      layout: "stretch",
+      frameClassName: FRAME,
+      code: `<PeriodStepper variant="spread" size="touch" label="Hoy, 25 sep" picker={…} … />
+{barberos.map((barbero) => <Chip label={barbero.name} selected={barbero.id === quien} onClick={() => setQuien(barbero.id)} />)}
+<ResourceDayGrid date={dia} resources={[barberoElegido]} events={susCitas} edgeToEdge fill />`,
+      render: () => <PhoneDemo />,
+    },
+    {
       id: "drag",
       title: "Mover y estirar",
       description:
@@ -350,6 +392,7 @@ export const resourceDayGridEntry = defineEntry({
     { name: "onColumnResize", type: "(resourceId, width: number | null) => void", description: "Con él, cada cabecera lleva un asa en su borde derecho, como en una tabla: se arrastra para ensanchar o estrechar la columna, se mueve con las flechas (Mayús, de 64 en 64) y con doble clic avisa `null`: volver al ancho de siempre. Durante el arrastre la rejilla pinta en vivo y solo avisa al soltar; guardar es de quien la monta. En una columna estrecha las tarjetas sueltan primero los iconos y luego la etiqueta, y el texto termina en «…»." },
     { name: "resourceActions", type: "(resource) => ScheduleResourceAction[]", description: "El menú al tocar el nombre de un recurso (ver perfil, bloquear…)." },
     { name: "height", type: "string", default: '"max(28rem, calc(100dvh - 17rem))"', description: "Alto de la región con scroll." },
+    { name: "edgeToEdge", type: "boolean", default: "false", description: "Para una pantalla chica: sin caja, con la columna de horas más estrecha y solo las horas en punto. Abajo deja el alto del botón redondo. El margen de la página lo deshace quien la monta." },
     { name: "fill", type: "boolean", default: "false", description: "Ocupa el alto que le deje su contenedor flex en vez de medir la ventana. La rejilla es lo único que se desplaza y la página no suma una segunda barra." },
   ],
   guidelines: {

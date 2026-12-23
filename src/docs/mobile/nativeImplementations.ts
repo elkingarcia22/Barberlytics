@@ -1058,7 +1058,7 @@ export const NATIVE_IMPLEMENTATIONS: Readonly<Record<string, NativeImplementatio
     sourcePath: "apps/mobile/src/vaho/scheduling/ResourceDayGrid.tsx",
     status: "beta",
     demo: true,
-    notes: "Una persona por página. Mantener abre las acciones; mantener y mover cambia la hora. Ocupa la pantalla y trae su propio desplazamiento.",
+    notes: "Una persona por página, elegida en la tira. Deslizar pasa de día. Mantener abre las acciones; mantener y mover cambia la hora. Ocupa la pantalla y trae su propio desplazamiento.",
   },
   "shift-week-compact": {
     importPath: 'import { ShiftWeekCompact } from "~/vaho/scheduling"',

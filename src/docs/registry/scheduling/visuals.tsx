@@ -653,6 +653,7 @@ export const resourceDayGridVisual: DocVisual = {
   ],
   history: [
     MOLD_HISTORY,
+    { date: "23 dic 2026", title: "De borde a borde en el teléfono", body: "edgeToEdge quita la caja, estrecha la columna de horas y deja el alto del botón redondo. En la app, deslizar pasa de día (onDayStep) y la persona se elige en la tira." },
     { date: "18 dic 2026", title: "El puntero avisa", body: "Tijeras en el espacio libre, mano abierta solo en lo que se mueve, prohibido donde no cabe; una propuesta que abre cita lleva las tijeras con `intent`." },
     { date: "22 oct 2026", title: "Semana de un barbero", body: "resource.date: cada columna un día; se arrastra y estira igual." },
     { date: "20 oct 2026", title: "La última columna se estira", body: "Cuando todas las columnas tienen ancho fijo, la última ocupa lo que sobra." },

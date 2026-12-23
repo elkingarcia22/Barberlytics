@@ -19,6 +19,7 @@ import { FULL_CALENDAR_ACCESS, scopeDay } from "./calendarAccess";
 import { WEEK_DAYS, weekCell, weekStartOf } from "./weekModel";
 import { dayWeightOf } from "./dayWeight";
 import { DayWeightBadge } from "./DayWeightBadge";
+import { CompactWeek } from "./compact/CompactWeek";
 import type { CalendarDay, DayRhythm, TeamFilter } from "./types";
 
 /**
@@ -39,10 +40,12 @@ export interface CalendarWeekViewProps {
   /** El ritmo de la barbería, para marcar los días pesados y suaves. */
   rhythm?: DayRhythm;
   onSelectDay: (date: Date, barberId: string | null) => void;
+  /** En el teléfono, un renglón por día en vez de la tabla. */
+  byDay?: boolean;
 }
 
 
-export function CalendarWeekView({ branchId, date, team, ctx, today, selectedDay = null, rhythm, onSelectDay }: CalendarWeekViewProps) {
+export function CalendarWeekView({ branchId, date, team, ctx, today, selectedDay = null, rhythm, onSelectDay, byDay = false }: CalendarWeekViewProps) {
   const t = useAppT();
   const { formatDate } = useLocale();
   const days = React.useMemo(() => Array.from({ length: WEEK_DAYS }, (_, index) => addDays(weekStartOf(date), index)), [date]);
@@ -66,6 +69,23 @@ export function CalendarWeekView({ branchId, date, team, ctx, today, selectedDay
     if (team === "all") return true;
     return days.some((day, index) => weekCell(barber, day, week[index]).load !== null);
   });
+
+  if (byDay) {
+    const shown = new Set(barbers.map((barber) => barber.id));
+    const compactDays = days.map((day, index) => {
+      const active = week[index].appointments.filter((item) => isActive(item) && shown.has(item.barberId));
+      const loads = barbers.map((barber) => weekCell(barber, day, week[index]).load).filter((load): load is number => load !== null);
+      const expected = active.reduce((sum, item) => sum + (item.payment?.total ?? servicesPrice(servicesOf(ctx.catalog, item))), 0);
+      return {
+        date: day,
+        count: active.length,
+        load: loads.length > 0 ? loads.reduce((sum, load) => sum + load, 0) / loads.length : null,
+        expected: access.showTotals ? ctx.formatMoney(expected) : undefined,
+        weight: dayWeightOf(rhythm, day),
+      };
+    });
+    return <CompactWeek days={compactDays} today={today} onSelectDay={(day) => onSelectDay(day, picked.length === 1 ? picked[0] : null)} />;
+  }
 
   return (
     <div className="space-y-2" data-testid="calendar-week">

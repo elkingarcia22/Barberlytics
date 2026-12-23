@@ -48,6 +48,7 @@ import { ResourceDayGrid } from "@/components/scheduling"
 | `onColumnResize` | `(resourceId, width: number \| null) => void` |  | Con él, cada cabecera lleva un asa en su borde derecho, como en una tabla: se arrastra para ensanchar o estrechar la columna, se mueve con las flechas (Mayús, de 64 en 64) y con doble clic avisa `null`: volver al ancho de siempre. Durante el arrastre la rejilla pinta en vivo y solo avisa al soltar; guardar es de quien la monta. En una columna estrecha las tarjetas sueltan primero los iconos y luego la etiqueta, y el texto termina en «…». |
 | `height` | `string` | `"max(28rem, calc(100dvh - 17rem))"` | Alto de la región con scroll. |
 | `fill` | `boolean` | `false` | Ocupa el alto que le deje su contenedor flex en vez de medir la ventana. La rejilla es lo único que se desplaza y la página no suma una segunda barra. |
+| `edgeToEdge` | `boolean` | `false` | Para una pantalla chica: sin caja, con la columna de horas más estrecha y solo las horas en punto. Abajo deja el alto del botón redondo. El margen de la página lo deshace quien la monta. |
 
 ## Guías
 
@@ -94,6 +95,16 @@ Con `date` en cada recurso, cada columna es un día: la cabecera enseña el día
   events={citas.map((cita) => ({ ...cita, resourceId: clave(cita.start) }))}
   onSlotClick={({ start }) => crearCita({ barberId: andres.id, start })}
 />
+```
+
+### En un teléfono
+
+Una sola persona y de borde a borde. Arriba, el día; debajo, de quién es la agenda. La vista, los filtros, el buscador y los ajustes van en el «⋯» de la cabecera.
+
+```tsx
+<PeriodStepper variant="spread" size="touch" label="Hoy, 25 sep" picker={…} … />
+{barberos.map((barbero) => <Chip label={barbero.name} selected={barbero.id === quien} onClick={() => setQuien(barbero.id)} />)}
+<ResourceDayGrid date={dia} resources={[barberoElegido]} events={susCitas} edgeToEdge fill />
 ```
 
 ### Mover y estirar

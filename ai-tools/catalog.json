@@ -1,5 +1,5 @@
 {
-  "sourceHash": "8da498a0d14442d6",
+  "sourceHash": "3845a25a5c4e099e",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -11828,6 +11828,12 @@
       ],
       "props": [
         {
+          "name": "size",
+          "type": "\"default\" | \"touch\"",
+          "default": "\"default\"",
+          "description": "`touch` es la fila de control de una pantalla en el teléfono: flechas de 44 px a los extremos y el periodo al centro, que abre el calendario. Va con `variant=\"spread\"` y `picker`."
+        },
+        {
           "name": "label",
           "type": "string",
           "default": null,
@@ -11931,6 +11937,12 @@
           "title": "En un cajón",
           "description": "Las flechas a los extremos y el periodo al centro, a todo el ancho.",
           "code": "<PeriodStepper variant=\"spread\" caption=\"Fecha\" label={label} onStep={step} … />"
+        },
+        {
+          "id": "touch",
+          "title": "En un teléfono",
+          "description": "La única fila de control de la pantalla: se maneja con el pulgar y tocar la fecha abre el calendario.",
+          "code": "<PeriodStepper variant=\"spread\" size=\"touch\" label=\"Hoy, 25 nov\" onStep={step} picker={{ selected: date, onSelect: setDate, ariaLabel: \"Ir a una fecha\" }} … />"
         }
       ],
       "recipes": [],
@@ -20729,6 +20741,12 @@
           "description": "Alto de la región con scroll."
         },
         {
+          "name": "edgeToEdge",
+          "type": "boolean",
+          "default": "false",
+          "description": "Para una pantalla chica: sin caja, con la columna de horas más estrecha y solo las horas en punto. Abajo deja el alto del botón redondo. El margen de la página lo deshace quien la monta."
+        },
+        {
           "name": "fill",
           "type": "boolean",
           "default": "false",
@@ -20767,6 +20785,12 @@
           "title": "La semana de una persona",
           "description": "Con `date` en cada recurso, cada columna es un día: la cabecera enseña el día de la semana y el número (hoy resaltado). Las citas, los huecos y la línea de «ahora» son los de ese día. Arrastrar una tarjeta a otra columna la lleva a ese día: `onEventMove` y `validateDrop` reciben la fecha de la columna destino. Es la vista Semana del calendario cuando se mira a un solo barbero. En pantalla angosta los días se recorren a lo ancho y la rejilla abre en hoy.",
           "code": "<ResourceDayGrid\n  date={lunes}\n  resources={diasDeLaSemana.map((dia) => ({ id: clave(dia), name: nombreLargo(dia), subtitle: \"3 citas\", date: dia, workingHours: horario(dia) }))}\n  events={citas.map((cita) => ({ ...cita, resourceId: clave(cita.start) }))}\n  onSlotClick={({ start }) => crearCita({ barberId: andres.id, start })}\n/>"
+        },
+        {
+          "id": "phone",
+          "title": "En un teléfono",
+          "description": "Una sola persona y de borde a borde. Arriba, el día; debajo, de quién es la agenda. La vista, los filtros, el buscador y los ajustes van en el «⋯» de la cabecera.",
+          "code": "<PeriodStepper variant=\"spread\" size=\"touch\" label=\"Hoy, 25 sep\" picker={…} … />\n{barberos.map((barbero) => <Chip label={barbero.name} selected={barbero.id === quien} onClick={() => setQuien(barbero.id)} />)}\n<ResourceDayGrid date={dia} resources={[barberoElegido]} events={susCitas} edgeToEdge fill />"
         },
         {
           "id": "drag",
@@ -29658,6 +29682,28 @@
             {
               "id": "vapor",
               "name": "Vapor"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Tamaño para el dedo",
+          "body": "size=\"touch\": 44 px y el periodo al centro, para la fila de control de una pantalla en el teléfono.",
+          "pieces": [
+            {
+              "id": "period-stepper",
+              "name": "PeriodStepper"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "De borde a borde en el teléfono",
+          "body": "edgeToEdge quita la caja, estrecha la columna de horas y deja el alto del botón redondo. En la app, deslizar pasa de día (onDayStep) y la persona se elige en la tira.",
+          "pieces": [
+            {
+              "id": "resource-day-grid",
+              "name": "ResourceDayGrid"
             }
           ]
         }

@@ -18,6 +18,13 @@ import { atMinutes, formatClock, formatClockRange, minutesOfDay, parseClock } fr
 import { DEFAULT_BRANCH_ID } from "@/features/branches";
 import { useAccess } from "@/features/access";
 import { CalendarToolbar } from "./CalendarToolbar";
+import { stepDate } from "./calendarPeriod";
+import { compactActions } from "./compact/compactActions";
+import { CompactHeader } from "./compact/CompactHeader";
+import { useDaySwipe } from "./compact/useDaySwipe";
+import { usePhone } from "./compact/usePhone";
+import { useCompactViewport } from "@/lib/viewport";
+import { cn } from "@/lib/utils";
 import { CalendarDayView } from "./CalendarDayView";
 import { CalendarAgendaView } from "./CalendarAgendaView";
 import { CalendarMonthView } from "./CalendarMonthView";
@@ -195,7 +202,9 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
   const day = React.useMemo(() => ({ ...dayQuery, data: scopedDayData }) as typeof dayQuery, [dayQuery, scopedDayData]);
   const waitlistItems = React.useMemo(() => (waitlistQuery.data?.items ?? []).filter((entry) => waitlistInScope(entry, ownBarberId)), [waitlistQuery.data, ownBarberId]);
   // El filtro de equipo de la URL no aplica a un barbero: su columna y nada más.
-  const team = ownBarberId ?? state.team;
+  const pickedTeam = ownBarberId ?? state.team;
+  const compact = useCompactViewport();
+  const phone = usePhone();
   const update = useUpdateAppointment();
   const removeBlock = useRemoveBlock();
   const [searchParams] = useSearchParams();
@@ -418,6 +427,12 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
   );
 
   const barbers = React.useMemo(() => dayCatalog?.barbers ?? [], [dayCatalog]);
+  // Quién trabaja ese día: los que se pueden elegir en la tira de la pantalla chica.
+  const workingBarbers = React.useMemo(() => visibleBarbers(barbers, "working", state.date), [barbers, state.date]);
+  // En el teléfono, la vista Día enseña a una sola persona: sin nadie elegido, la primera que trabaja. No se escribe
+  // en la URL: la lista del día y el mes siguen siendo de todo el equipo.
+  const onePerson = phone && state.view === "day" && !ownBarberId;
+  const team: TeamFilter = onePerson && teamIds(pickedTeam).length !== 1 ? (visibleBarbers(barbers, pickedTeam, state.date)[0]?.id ?? pickedTeam) : pickedTeam;
   const pulse = React.useMemo(() => (day.data && dayCatalog ? dayPulse(day.data.appointments, dayCatalog, nowDate) : null), [day.data, dayCatalog, nowDate]);
   const brief = React.useMemo(() => (day.data && dayCatalog ? dayBrief(day.data, dayCatalog, state.date, nowDate) : null), [day.data, dayCatalog, state.date, nowDate]);
 
@@ -457,17 +472,40 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
   const railOwnsActions = actionsPlacement === "rail";
   // El buscador de la fila de arriba, junto a la vista: cerrado es solo la lupa.
   const [searchOpen, setSearchOpen] = React.useState(false);
+  // En pantalla chica, los filtros y los ajustes de la vista se abren en su hoja desde el «⋯».
+  const [filtersOpen, setFiltersOpen] = React.useState(false);
+  const [viewOptionsOpen, setViewOptionsOpen] = React.useState(false);
   // Lo que el layout pone junto a las acciones de toda pantalla (el agente): sin PageHeader, lo pinta la barra.
   const headerExtras = usePageHeaderExtras();
   const isDayView = state.view === "day" || state.view === "agenda";
   // Con un solo barbero a la vista, la semana es su agenda por horas, no la tabla de ocupación del equipo.
   const weekBarberIds = teamIds(team);
-  const weekBarber = weekBarberIds.length === 1 ? (ctx?.catalog.barbers.find((barber) => barber.id === weekBarberIds[0]) ?? null) : null;
+  // En el teléfono la semana va por días, también la de una sola persona.
+  const weekBarber = !phone && weekBarberIds.length === 1 ? (ctx?.catalog.barbers.find((barber) => barber.id === weekBarberIds[0]) ?? null) : null;
 
   // El horario de trabajo lo ven todos (el barbero, el suyo); quién lo cambia lo decide el drawer.
+  const absences = useAbsences(branchId);
+  const pendingBlocks = useBlocksQuery(branchId, can.canDecideTimeOff);
+  const pendingTimeOff = React.useMemo(() => {
+    if (!can.canDecideTimeOff) return 0;
+    const today = format(nowDate, "yyyy-MM-dd");
+    return (absences.data?.items ?? []).filter((item) => item.status === "pending" && item.endDate >= today).length + (pendingBlocks.data?.items ?? []).filter((block) => block.status === "pending" && block.endDate >= today).length;
+  }, [absences.data, pendingBlocks.data, can.canDecideTimeOff, nowDate]);
+  const filterCount = state.focuses.length + state.serviceIds.length + state.clientTypes.length + (state.unconfirmedOnly ? 1 : 0) + (state.view === "day" ? (state.freeOnly ? 1 : 0) + (state.showLinked ? 1 : 0) + state.timeOffOnly.length : 0);
   const railActions = React.useMemo(
-    () =>
-      calendarRailActions(t, {
+    () => [
+      ...(compact
+        ? compactActions({
+            t,
+            view: state.view,
+            onView: state.setView,
+            search: () => setSearchOpen(true),
+            filters: isDayView ? { count: filterCount, open: () => setFiltersOpen(true) } : undefined,
+            viewOptions: isDayView ? () => setViewOptionsOpen(true) : undefined,
+            block: can.canCreateBlock ? () => openPanel({ kind: "timeOff", focus: { type: "add", kind: "block", barberId: teamIds(team).length === 1 ? team : null } }) : undefined,
+          })
+        : []),
+      ...calendarRailActions(t, {
         create: () => openPanel({ kind: "create", initial: null }),
         quickSale: () => openPanel({ kind: "quickSale" }),
         walkInSale: () => openPanel({ kind: "walkInSale" }),
@@ -481,8 +519,9 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
         unconfirmed: { active: state.unconfirmedOnly, toggle: () => state.setUnconfirmedOnly(!state.unconfirmedOnly) },
         freeOnly: { active: state.freeOnly, toggle: () => state.setFreeOnly(!state.freeOnly), blockedReason: state.view === "day" ? null : t("calendar.filters.dayOnly") },
         linked: { active: state.showLinked, toggle: () => state.setShowLinked(!state.showLinked), blockedReason: state.view === "day" ? null : t("calendar.filters.dayOnly") },
-      }),
-    [openPanel, t, state]
+      }, compact ? pendingTimeOff : 0),
+    ],
+    [openPanel, t, state, compact, isDayView, filterCount, can.canCreateBlock, team, pendingTimeOff]
   );
 
   useCalendarShortcuts({
@@ -809,7 +848,6 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
   );
 
   // Las ausencias que esperan aprobación se ven rayadas en la columna del barbero (tocarlas abre su revisión).
-  const absences = useAbsences(branchId);
   const absenceGhosts = React.useMemo<ScheduleEvent[]>(() => {
     if (!ctx || state.view !== "day") return [];
     const day = format(state.date, "yyyy-MM-dd");
@@ -874,12 +912,6 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
     return { selected: timeOffOnly, counts: { absences: blocks.filter(isAbsenceBlock).length + absenceGhosts.length, blocks: blocks.filter((block) => !isAbsenceBlock(block)).length } };
   }, [day.data, absenceGhosts.length, timeOffOnly]);
   // Lo que falta aprobar (ausencias y bloqueos), para el aviso junto al buscador: solo a quien decide.
-  const pendingBlocks = useBlocksQuery(branchId, can.canDecideTimeOff);
-  const pendingTimeOff = React.useMemo(() => {
-    if (!can.canDecideTimeOff) return 0;
-    const today = format(nowDate, "yyyy-MM-dd");
-    return (absences.data?.items ?? []).filter((item) => item.status === "pending" && item.endDate >= today).length + (pendingBlocks.data?.items ?? []).filter((block) => block.status === "pending" && block.endDate >= today).length;
-  }, [absences.data, pendingBlocks.data, can.canDecideTimeOff, nowDate]);
   const shownLabel = React.useMemo(() => {
     if (!shown || !ctx) return null;
     if (shown.type === "absence") {
@@ -1004,10 +1036,73 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
   const revenue = pulse ? { collected: formatMoney(pulse.collected), total: formatMoney(pulse.expected) } : null;
   const showReflow = reflow !== null && ctx !== null && (state.view === "day" || (state.view === "week" && weekBarber !== null)) && isSameDay(reflow.plan.date, state.date);
 
+  const searchControl =
+          ctx && (
+            <CalendarSearch
+              open={searchOpen}
+              onOpenChange={setSearchOpen}
+              branchId={branchId}
+              ctx={ctx}
+              ownBarberId={ownBarberId}
+              onSelect={(appointment) => {
+                // Ir a su día y abrirla: un panel a la vez, así que se cierra el que hubiera.
+                closePanel();
+                state.openAppointmentOn(appointmentStart(appointment), appointment.id);
+              }}
+            />
+          );
+  const filtersControl =
+          pulse && isDayView ? (
+            <CalendarFilters
+              sheet={compact ? { open: filtersOpen, onOpenChange: setFiltersOpen } : undefined}
+              pulse={pulse}
+              focuses={state.focuses}
+              services={serviceOptions}
+              serviceIds={state.serviceIds}
+              resources={resourceOptions}
+              clientTypeOptions={clientTypeOptions}
+              clientTypes={state.clientTypes}
+              onChange={state.setFilters}
+              freeOnly={state.view === "day" ? state.freeOnly : undefined}
+              onFreeOnlyChange={state.view === "day" ? state.setFreeOnly : undefined}
+              showLinked={state.view === "day" ? state.showLinked : undefined}
+              onShowLinkedChange={state.view === "day" ? state.setShowLinked : undefined}
+              timeOff={state.view === "day" ? timeOffFilter : undefined}
+              onTimeOffChange={state.view === "day" ? state.setTimeOffOnly : undefined}
+              unconfirmed={state.unconfirmedOnly}
+              onUnconfirmedChange={state.setUnconfirmedOnly}
+              unconfirmedCount={(day.data?.appointments ?? []).filter(isUnconfirmed).length}
+              onTomorrowUnconfirmed={state.isToday ? state.openUnconfirmedTomorrow : undefined}
+            />
+          ) : undefined;
+  const viewSettingsControl =
+          ctx && isDayView ? (
+            <CalendarViewOptions
+              sheet={compact ? { open: viewOptionsOpen, onOpenChange: setViewOptionsOpen } : undefined}
+              colorBy={state.colorBy}
+              onColorByChange={state.setColorBy}
+              services={serviceOptions}
+              clientTypes={clientTypeOptions}
+              card={cardPrefs}
+              onCardChange={setCardPref}
+              onCardReset={resetCardPrefs}
+              density={state.view === "day" ? density : undefined}
+              onDensityChange={setDensity}
+              hasColumnWidths={state.view === "day" && !phone ? Object.keys(columnWidths).length > 0 : undefined}
+              onColumnWidthsReset={resetColumnWidths}
+            />
+          ) : undefined;
+  // Lo puesto que cambia lo que se ve: en pantalla chica sale delante de la tira y se quita desde ahí.
+  const applied = [
+    ...(shown && shownLabel ? [{ id: "time-off", label: shownLabel, onRemove: () => state.showTimeOff(null) }] : []),
+    ...(isDayView && filterCount > 0 ? [{ id: "filters", label: t("calendar.compact.filtersChip", { count: filterCount }), onRemove: state.clearFilters }] : []),
+  ];
+  const daySwipe = useDaySwipe(compact && isDayView, (direction) => state.setDate(stepDate(state.date, state.view, direction)));
+
   return (
     // Columna flex a todo el alto: en la vista Día la rejilla se queda con lo
     // que sobra y es lo único que se desplaza —la página no suma otra barra—.
-    <div className="flex min-h-0 flex-1 flex-col gap-4">
+    <div className={cn("flex min-h-0 flex-1 flex-col", compact ? "gap-2" : "gap-4")} {...daySwipe}>
       <ShellHeaderSlot>
         <Breadcrumbs items={[t("calendar.title")]} />
       </ShellHeaderSlot>
@@ -1016,6 +1111,26 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
           demás —cobrado, acciones, agente— entra en la fila de la barra. */}
       <h1 className="sr-only">{t("calendar.title")}</h1>
 
+      {compact ? (
+        <>
+          <CompactHeader
+            date={state.date}
+            isToday={state.isToday}
+            view={state.view}
+            onDateChange={state.setDate}
+            dateBadge={isDayView ? <DayWeightBadge weight={dayWeightOf(rhythm.data, state.date)} booked={day.data?.appointments.filter(isActive).length} bare /> : undefined}
+            barbers={ownBarberId ? [] : state.view === "week" || state.view === "month" ? barbers : workingBarbers}
+            team={team}
+            onTeamChange={state.setTeam}
+            withEveryone={!onePerson}
+            applied={applied}
+            earnings={ownBarberId && state.isToday && isDayView ? <BarberTodayEarnings branchId={branchId} memberId={ownBarberId} date={state.dateKey} formatMoney={formatMoney} /> : undefined}
+          />
+          {searchControl}
+          {filtersControl}
+          {viewSettingsControl}
+        </>
+      ) : (
       <CalendarToolbar
         date={state.date}
         isToday={state.isToday}
@@ -1038,22 +1153,7 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
             </Button>
           ) : undefined
         }
-        search={
-          ctx && (
-            <CalendarSearch
-              open={searchOpen}
-              onOpenChange={setSearchOpen}
-              branchId={branchId}
-              ctx={ctx}
-              ownBarberId={ownBarberId}
-              onSelect={(appointment) => {
-                // Ir a su día y abrirla: un panel a la vez, así que se cierra el que hubiera.
-                closePanel();
-                state.openAppointmentOn(appointmentStart(appointment), appointment.id);
-              }}
-            />
-          )
-        }
+        search={searchControl}
         summary={
           // El barbero ve lo que gana hoy (también en el celular); quien gestiona, lo cobrado del día.
           ownBarberId && state.isToday && isDayView ? (
@@ -1078,54 +1178,9 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
             {headerExtras}
           </>
         }
-        status={
-          pulse && isDayView ? (
-            <CalendarFilters
-              pulse={pulse}
-              focuses={state.focuses}
-              services={serviceOptions}
-              serviceIds={state.serviceIds}
-              resources={resourceOptions}
-              clientTypeOptions={clientTypeOptions}
-              clientTypes={state.clientTypes}
-              onChange={state.setFilters}
-              freeOnly={state.view === "day" ? state.freeOnly : undefined}
-              onFreeOnlyChange={state.view === "day" ? state.setFreeOnly : undefined}
-              showLinked={state.view === "day" ? state.showLinked : undefined}
-              onShowLinkedChange={state.view === "day" ? state.setShowLinked : undefined}
-              timeOff={state.view === "day" ? timeOffFilter : undefined}
-              onTimeOffChange={state.view === "day" ? state.setTimeOffOnly : undefined}
-              unconfirmed={state.unconfirmedOnly}
-              onUnconfirmedChange={state.setUnconfirmedOnly}
-              unconfirmedCount={(day.data?.appointments ?? []).filter(isUnconfirmed).length}
-              onTomorrowUnconfirmed={state.isToday ? state.openUnconfirmedTomorrow : undefined}
-            />
-          ) : undefined
-        }
-        viewSettings={
-          ctx && isDayView ? (
-            <CalendarViewOptions
-              colorBy={state.colorBy}
-              onColorByChange={state.setColorBy}
-              services={serviceOptions}
-              clientTypes={clientTypeOptions}
-              card={cardPrefs}
-              onCardChange={setCardPref}
-              onCardReset={resetCardPrefs}
-              density={state.view === "day" ? density : undefined}
-              onDensityChange={setDensity}
-              hasColumnWidths={state.view === "day" ? Object.keys(columnWidths).length > 0 : undefined}
-              onColumnWidthsReset={resetColumnWidths}
-            />
-          ) : undefined
-        }
+        status={filtersControl}
+        viewSettings={viewSettingsControl}
       />
-
-      {/* En el celular la fila de la barra no cabe el cobrado: al barbero se le dice aparte cuánto lleva hoy. */}
-      {revenue && isDayView && can.showTotals && ownBarberId && (
-        <Text variant="muted" className="-mt-2 tabular-nums lg:hidden" data-testid="calendar-pulse-mine">
-          {t("calendar.pulse.todayMine", revenue)}
-        </Text>
       )}
 
       {showReflow && reflow && ctx && <ReflowBanner plan={reflow.plan} ctx={ctx} busy={update.isPending} onApply={() => void applyReflow()} onDiscard={() => setReflow(null)} />}
@@ -1142,6 +1197,7 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
                   barbers={barbers}
                   onTeamChange={state.setTeam}
                   showTeam={!ownBarberId}
+                  compact={compact}
                   today={nowDate}
                   selectedDay={dayPanelDate}
                   rhythm={rhythm.data}
@@ -1157,6 +1213,7 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
                     now={nowDate}
                     filters={filters}
                     slotHeight={slotHeight}
+                    edgeToEdge={compact}
                     hideBlock={hideBlock}
                     onSlotClick={onSlotClick}
                     onOpenAppointment={(appointment) => {
@@ -1174,7 +1231,7 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
                     onResize={onResizeOn}
                   />
                 ) : (
-                  <CalendarWeekView branchId={branchId} date={state.date} team={team} ctx={ctx} today={nowDate} selectedDay={dayPanelDate} rhythm={rhythm.data} onSelectDay={openDayPanel} />
+                  <CalendarWeekView branchId={branchId} date={state.date} team={team} ctx={ctx} today={nowDate} selectedDay={dayPanelDate} rhythm={rhythm.data} onSelectDay={openDayPanel} byDay={phone} />
                 )
               ) : (
                 <QueryBoundary query={day} loading={<GridSkeleton view={state.view} columns={barbers.length} />}>
@@ -1200,8 +1257,8 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
                         now={nowDate}
                         filters={filters}
                         slotHeight={slotHeight}
-                        columnWidths={columnWidths}
-                        onColumnResize={setColumnWidth}
+                        columnWidths={compact ? undefined : columnWidths}
+                        onColumnResize={compact ? undefined : setColumnWidth}
                         extraEvents={extraEvents}
                         hideBlock={hideBlock}
                         fadedIds={fadedIds}
@@ -1223,7 +1280,7 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
                         onViewBarber={can.canViewTeam ? (barber: Barber) => navigate(`/usuarios/miembros/${barber.id}`) : undefined}
                         onBlockBarber={can.canCreateBlock ? (barber: Barber) => openPanel({ kind: "timeOff", focus: { type: "add", kind: "block", barberId: barber.id } }) : undefined}
                         onReflowBarber={planForBarber}
-                        onTeamChange={ownBarberId ? undefined : state.setTeam}
+                        edgeToEdge={compact}
                       />
                     )
                   }
@@ -1282,7 +1339,8 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
                 onShowDay={state.setDate}
                 enforceRules={enforceRules}
                 resources={resources}
-                onCreated={(appointment) => state.setDate(parseLocal(appointment.start))}
+                // En el teléfono se ve a una persona: la agenda pasa a la de la cita nueva.
+                onCreated={(appointment) => (onePerson ? state.openDay(parseLocal(appointment.start), appointment.barberId) : state.setDate(parseLocal(appointment.start)))}
                 onCreateClient={() => navigate("/clientes/lista")}
               />
 

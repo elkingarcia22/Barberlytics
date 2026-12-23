@@ -1,6 +1,4 @@
 import * as React from "react";
-import { cn, capitalize } from "@/lib/utils";
-import { addDays, addMonths, format } from "date-fns";
 import { ChevronDown } from "@/icons/glyphs/ChevronDown";
 import { useLocale } from "@/i18n";
 import { useAppT } from "@/app/i18n";
@@ -16,7 +14,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { TeamPicker } from "./TeamPicker";
-import { WEEK_DAYS, weekStartOf } from "./weekModel";
+import { periodLabel, stepDate, stepLabels } from "./calendarPeriod";
 import type { Barber, CalendarView, TeamFilter } from "./types";
 import { PeriodStepper } from "@/components/date";
 
@@ -25,7 +23,8 @@ import { PeriodStepper } from "@/components/date";
  * migas ya dicen dónde estás— para que la agenda gane alto. De izquierda a
  * derecha: el filtro Equipo, la fecha con sus flechas y el salto a otra
  * fecha, «Hoy» cuando no se está en hoy, los filtros, lo cobrado, la vista y
- * las acciones de la pantalla.
+ * las acciones de la pantalla. Es la de escritorio: por debajo de 1024 px manda
+ * `compact/CompactHeader`.
  */
 
 export interface CalendarToolbarProps {
@@ -67,46 +66,28 @@ export function CalendarToolbar({ date, isToday, view, team, barbers, onDateChan
   const t = useAppT();
   const { locale } = useLocale();
   const dateLocale = calendarLocale(locale);
-  const byMonth = view === "month";
-  const byWeek = view === "week";
-  const step = (direction: 1 | -1) => onDateChange(byMonth ? addMonths(date, direction) : addDays(date, byWeek ? direction * WEEK_DAYS : direction));
-  const weekStart = weekStartOf(date);
-  const label = byMonth
-    ? capitalize(format(date, "LLLL yyyy", { locale: dateLocale }))
-    : byWeek
-      ? `${format(weekStart, "d MMM", { locale: dateLocale })} – ${format(addDays(weekStart, WEEK_DAYS - 1), "d MMM", { locale: dateLocale })}`
-      : capitalize(format(date, "EEEE d MMM", { locale: dateLocale }));
   const viewLabel = t(VIEWS.find((option) => option.value === view)?.label ?? "calendar.view.day");
-  const prevLabel = byMonth ? t("calendar.prevMonth") : byWeek ? t("calendar.prevWeek") : t("calendar.prevDay");
-  const nextLabel = byMonth ? t("calendar.nextMonth") : byWeek ? t("calendar.nextWeek") : t("calendar.nextDay");
+  const labels = stepLabels(view);
 
   return (
     <div className="flex flex-wrap items-center gap-2" data-testid="calendar-toolbar">
-      {/* En el celular, la vista Día elige barbero con la tira de chips de debajo: el selector sobraría. */}
-      {showTeam && (
-        <div className={cn(view === "day" && "max-md:hidden")}>
-          <TeamPicker team={team} barbers={barbers} onTeamChange={onTeamChange} />
-        </div>
-      )}
+      {showTeam && <TeamPicker team={team} barbers={barbers} onTeamChange={onTeamChange} />}
 
       <PeriodStepper
         variant="toolbar"
-        label={label}
+        label={periodLabel(date, view, dateLocale)}
         badge={dateBadge}
-        onStep={step}
-        previousLabel={prevLabel}
-        nextLabel={nextLabel}
+        onStep={(direction) => onDateChange(stepDate(date, view, direction))}
+        previousLabel={t(labels.previous)}
+        nextLabel={t(labels.next)}
         picker={{ selected: date, onSelect: onDateChange, ariaLabel: t("calendar.jumpToDate"), locale: dateLocale, testId: "calendar-date" }}
         today={isToday ? undefined : { label: t("date.today"), onSelect: () => onDateChange(new Date()), testId: "calendar-today" }}
       />
 
-      {/* En el celular «Filtros» y las herramientas son un solo bloque: bajan juntos y a la derecha, sin
-          partirse en dos filas. Desde `sm` el bloque se deshace (`contents`) y cada pieza va en su sitio. */}
-      <div className="ml-auto flex flex-wrap items-center justify-end gap-2 sm:contents">
-        {status}
-        {summary}
+      {status}
+      {summary}
 
-        <div className="flex flex-wrap items-center justify-end gap-2 sm:ml-auto">
+      <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
           {search}
           {beforeView}
           {/* La vista en un menú y no en cuatro segmentos: la fila tiene que caber
@@ -131,7 +112,6 @@ export function CalendarToolbar({ date, isToday, view, team, barbers, onDateChan
           </DropdownMenu>
           {viewSettings}
           {actions}
-        </div>
       </div>
     </div>
   );

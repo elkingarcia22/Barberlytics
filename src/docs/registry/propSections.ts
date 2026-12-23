@@ -102,7 +102,7 @@ export const PROP_SECTIONS: Readonly<Record<string, PropSections>> = {
     "El día": ["date", "resources", "events", "startHour / endHour", "slotMinutes", "now"],
     Tocar: ["onSlotClick", "onEventClick", "eventActions", "resourceActions"],
     Arrastrar: ["onEventMove", "onEventResize", "validateDrop", "onDropRejected"],
-    Medidas: ["slotHeight", "columnWidths", "onColumnResize", "height", "fill"],
+    Medidas: ["slotHeight", "columnWidths", "onColumnResize", "height", "fill", "edgeToEdge"],
   },
   "upload-zone": {
     Archivos: ["value", "onChange", "multiple"],

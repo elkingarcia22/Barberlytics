@@ -35,9 +35,11 @@ export interface CalendarMonthViewProps {
   selectedDay?: Date | null;
   /** El ritmo de la barbería, para marcar los días pesados y suaves. */
   rhythm?: DayRhythm;
+  /** Pantalla chica: las tres cifras van en un renglón y de quién es el mes lo elige la tira de la cabecera. */
+  compact?: boolean;
 }
 
-export function CalendarMonthView({ branchId, date, team, barbers, onTeamChange, onSelectDay, today, selectedDay = null, rhythm, showTeam = true }: CalendarMonthViewProps) {
+export function CalendarMonthView({ branchId, date, team, barbers, onTeamChange, onSelectDay, today, selectedDay = null, rhythm, showTeam = true, compact = false }: CalendarMonthViewProps) {
   const t = useAppT();
   const { formatNumber, formatDate } = useLocale();
   // La ocupación del mes se pide de un barbero o de todo el equipo: con varios marcados, de todos.
@@ -47,7 +49,7 @@ export function CalendarMonthView({ branchId, date, team, barbers, onTeamChange,
 
   return (
     <div className="space-y-4" data-testid="calendar-month">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      {!compact && <div className="flex flex-wrap items-center justify-between gap-3">
         {showTeam && (
           <Select value={barberId ?? "all"} onValueChange={(value) => onTeamChange(value === "all" ? "all" : value)}>
             <SelectTrigger className="w-[240px]" aria-label={t("calendar.month.barber")}>
@@ -68,7 +70,7 @@ export function CalendarMonthView({ branchId, date, team, barbers, onTeamChange,
           </Select>
         )}
         <Text variant="muted">{t("calendar.month.hint")}</Text>
-      </div>
+      </div>}
 
       <QueryBoundary
         query={query}
@@ -86,6 +88,16 @@ export function CalendarMonthView({ branchId, date, team, barbers, onTeamChange,
           const busiest = working.reduce<(typeof working)[number] | null>((best, day) => (best === null || (day.occupancy ?? 0) > (best.occupancy ?? 0) ? day : best), null);
           return (
             <div className="space-y-4">
+              {compact ? (
+                <Text size="sm" tone="muted" className="tabular-nums" data-testid="calendar-month-line">
+                  {[
+                    t("calendar.compact.monthLine", { count: formatNumber(total), percent: formatNumber(Math.round(average * 100)) }),
+                    busiest ? t("calendar.compact.busiest", { day: formatDate(parseISO(busiest.date), { weekday: "short", day: "numeric" }) }) : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </Text>
+              ) : (
               <div className="grid gap-4 md:grid-cols-3">
                 <MetricCard label={t("calendar.month.totalAppointments")} value={formatNumber(total)} />
                 <MetricCard label={t("calendar.month.averageOccupancy")} value={`${formatNumber(Math.round(average * 100))}%`} />
@@ -95,6 +107,7 @@ export function CalendarMonthView({ branchId, date, team, barbers, onTeamChange,
                   caption={busiest ? `${formatNumber(Math.round((busiest.occupancy ?? 0) * 100))}% · ${t("calendar.meta.appointments", { count: busiest.count })}` : undefined}
                 />
               </div>
+              )}
               <MonthOccupancyGrid month={date} days={days} selected={selectedDay} today={today} onSelectDay={onSelectDay} />
             </div>
           );

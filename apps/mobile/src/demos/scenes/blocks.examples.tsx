@@ -73,6 +73,25 @@ function ClientsModule() {
   );
 }
 
+function WorkHoursScreen() {
+  const actions: readonly RailAction[] = [
+    { id: "new", label: "Nuevo horario", icon: "plus", scope: ["screen"], primary: true, create: true, onSelect: () => toast.success("Abre el horario nuevo") },
+    { id: "copy", label: "Copiar semana anterior", icon: "copy", scope: ["screen"], onSelect: () => toast.success("Semana copiada") },
+  ];
+
+  return (
+    <>
+      <Stack.Screen options={HEADER} />
+      <ModuleScreen title="Horas de trabajo" actions={actions}>
+        <ListSection>
+          <ListItem leading={<Avatar name="Mateo Vargas" size="md" />} title="Mateo Vargas" description="9:00 a. m. a 7:00 p. m." />
+          <ListItem leading={<Avatar name="Julián Ríos" size="md" />} title="Julián Ríos" description="10:00 a. m. a 6:00 p. m." />
+        </ListSection>
+      </ModuleScreen>
+    </>
+  );
+}
+
 function ClientRecord() {
   const [client, setClient] = React.useState<{ name: string; lastVisit: string; visits: number } | null>(null);
 
@@ -697,6 +716,7 @@ export const BLOCKS_EXAMPLES = defineScenes({
   "module-shell": {
     ejemplos: {
       module: { full: true, note: "Cambia de pestaña. «Crear cliente» solo está en la lista.", render: () => <ClientsModule /> },
+      "page-actions": { full: true, note: "Lo principal es el botón redondo. «Copiar semana anterior», en el «⋯».", render: () => <WorkHoursScreen /> },
       loading: { full: true, note: "La cabecera dice «Cliente» y pasa a su nombre al llegar los datos. «Actualizar», en el «⋯», lo repite.", render: () => <ClientRecord /> },
     },
   },

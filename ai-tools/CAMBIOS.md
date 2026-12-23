@@ -31,7 +31,9 @@
 - Título entero en una tarjeta estrecha — El dato baja de línea antes que cortar el título. La marca de elegir se ve sin puntero. [PreviewCard]
 - Texto con más contraste — Los tonos usan el color de texto de su estado, legible en claro y en oscuro. [Tag]
 - La descripción, a lo ancho — Bajo 1024 px va debajo del título y del botón, no en una columna estrecha. [SectionHeader]
+- Llega `phoneDescription` — En el teléfono, la descripción puede ser otra o no salir. [PageHeader]
 - Descripción entera en el teléfono — Bajo 1024 px la descripción salta de línea en vez de cortarse. [PageHeader]
+- La pantalla, distinta en el teléfono — Llegan `PageActions`, `phoneDescription` y `back`: por debajo de 1024 px hay un botón redondo, un «⋯» y «Atrás», y la línea bajo el título solo sale si dice algo. El escritorio no cambia. [ModuleShell]
 - De dos en dos en el teléfono — Bajo 1024 px van dos por fila; si son impares, la primera a lo ancho. En media fila no salen el icono ni la gráfica del lado. [MetricRow]
 
 ## 2026-12-22

@@ -183,6 +183,7 @@ export const pageHeaderEntry = defineEntry({
   props: [
     { name: "title", type: "React.ReactNode", description: "Título de la página (h1). Acepta nodos para añadir badges o iconos. Por debajo de 1024px, dentro del marco, un título de texto sube a la cabecera." },
     { name: "description", type: "string", description: "Subtítulo en color muted bajo el título. En escritorio va en una línea y lo que no cabe sale en un tooltip; por debajo de 1024px salta de línea y se lee entera." },
+    { name: "phoneDescription", type: "string | false", description: "La descripción por debajo de 1024px: otra más corta o ninguna (`false`). Sin ella, la misma." },
     { name: "breadcrumbs", type: "React.ReactNode", description: "Fila superior de navegación contextual." },
     { name: "actions", type: "React.ReactNode", description: "Acciones alineadas a la derecha; en móvil pasan debajo del título." },
     { name: "meta", type: "React.ReactNode", description: "Fila inferior de metadatos con gap de 16px y texto en 14px muted." },

@@ -13,6 +13,7 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { describeError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
+import { useCompactViewport } from "@/lib/viewport";
 import { ScreenActions } from "@/components/app-shell";
 import { railFilterAction, type RailActionSpec } from "@/components/action-rail";
 import { DataListBlock, FilterTiles, MetricRow, ModuleShell } from "@/components/blocks";
@@ -83,6 +84,7 @@ export function ProductsPage() {
       breadcrumbs={[t("products.title")]}
       title={t("products.title")}
       description={t("products.description")}
+      phoneDescription={false}
       tabs={[
         { id: "catalog", label: t("products.view.catalog") },
         { id: "inventory", label: t("products.view.inventory") },
@@ -208,6 +210,7 @@ function ProductsHome({ catalog, branchId }: { catalog: ProductsCatalog; branchI
   const activeCategory = categories.find((item) => item.id === category);
   const categoryHint = activeCategory ? activeCategory.description || t("products.category.noDescription") : t("products.category.allHint");
   const hasFilter = category !== ALL || alert !== null;
+  const compact = useCompactViewport();
 
   const drawers = (
     <>
@@ -335,7 +338,8 @@ function ProductsHome({ catalog, branchId }: { catalog: ProductsCatalog; branchI
         selectable
         selected={selected}
         onSelectedChange={setSelected}
-        recordActions={actions}
+        // En pantalla chica la fila abre la ficha: «Abrir ficha» en su «⋮» sería repetirlo.
+        recordActions={compact ? actions.filter((action) => action.id !== "open") : actions}
         noMatch={{
           title: hasFilter ? t("products.emptyFiltered") : t("products.emptySearch"),
           onClear: hasFilter ? () => setFilters({ categoria: null, aviso: null }) : undefined,
@@ -353,8 +357,9 @@ function ProductsHome({ catalog, branchId }: { catalog: ProductsCatalog; branchI
             description={[categoryName(categories, row.categoryId), row.brand].filter(Boolean).join(" · ")}
             meta={<span className="font-medium tabular-nums text-text-primary">{formatMoney(row.branchPrice ?? row.price)}</span>}
             badge={<ProductActiveBadge active={row.active} />}
-              actions={state.menu}
+            actions={state.menu}
             selected={state.selected}
+            onClick={compact && !state.checkbox ? () => navigate(`/productos/${row.id}`) : undefined}
           />
         )}
       />

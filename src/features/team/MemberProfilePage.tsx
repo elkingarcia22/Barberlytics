@@ -90,7 +90,7 @@ export function MemberProfilePage() {
               title={t("teamMember.notFound")}
               description={`${t("teamMember.notFoundHint")} ${describeError(error).description}`}
               action={
-                <div className="flex gap-2">
+                <div className="flex flex-wrap justify-center gap-2">
                   <Button variant="outline" onClick={() => navigate("/usuarios")}>
                     <ArrowLeft /> {t("teamMember.back")}
                   </Button>
@@ -237,6 +237,7 @@ function MemberProfile({ member, levels, services, formatMoney, editing, onEditi
   return (
     <ModuleShell
       breadcrumbs={[{ label: t("team.title"), onClick: () => navigate("/usuarios") }, memberName(member)]}
+      back
       leading={<MemberAvatar member={member} size="lg" />}
       title={
         <span className="flex flex-wrap items-center gap-2">
@@ -248,7 +249,7 @@ function MemberProfile({ member, levels, services, formatMoney, editing, onEditi
       }
       description={subtitle}
       actions={
-        <Button variant="ghost" size="sm" onClick={() => navigate("/usuarios")}>
+        <Button variant="ghost" size="sm" className="max-lg:hidden" onClick={() => navigate("/usuarios")}>
           <ArrowLeft /> {t("teamMember.back")}
         </Button>
       }
@@ -292,7 +293,7 @@ function TabEditor({ tab, selfService, member, levels, services, formatMoney, sa
   return (
     <div className="space-y-4" data-testid="member-editor">
       <MemberTabForm tab={tab} draft={draft} onChange={setDraft} levels={levels} services={services} errors={errors} formatMoney={formatMoney} selfService={selfService} />
-      <div className="sticky bottom-4 z-sticky flex justify-end gap-2 rounded-xl border border-border bg-surface/95 p-3 shadow-card backdrop-blur">
+      <div className="sticky bottom-4 z-sticky flex justify-end gap-2 rounded-xl border border-border bg-surface/95 p-3 shadow-card backdrop-blur max-lg:[&>button]:h-11 max-lg:[&>button]:flex-1">
         <Button variant="outline" onClick={onCancel} disabled={saving}>
           <X /> {t("teamMember.action.cancel")}
         </Button>

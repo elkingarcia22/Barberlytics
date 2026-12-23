@@ -150,7 +150,7 @@ function ProductProfile({ product, categories, branchId }: { product: CatalogPro
       }
       description={[categoryName(categories, product.categoryId), product.brand, formatMoney(product.branchPrice ?? product.price)].filter(Boolean).join(" · ")}
       actions={
-        <Button variant="ghost" size="sm" onClick={() => navigate("/productos")}>
+        <Button variant="ghost" size="sm" className="max-lg:hidden" onClick={() => navigate("/productos")}>
           <ArrowLeft /> {t("products.profile.back")}
         </Button>
       }

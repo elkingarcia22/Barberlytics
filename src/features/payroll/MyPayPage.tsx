@@ -9,13 +9,14 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { QueryBoundary } from "@/lib/query";
 import { cn } from "@/lib/utils";
-import { DataListBlock, MetricRow, type MetricRowItem, ModuleShell } from "@/components/blocks";
+import { DataListBlock, MetricRow, type MetricRowItem, ModuleShell, PageActions } from "@/components/blocks";
 import { ListItem } from "@/components/data-display/ListItem";
 import { PeriodNavigator } from "@/components/date";
 import { EmptyState, LoadingRegion, SkeletonMetricRow, SkeletonTable, SkeletonText } from "@/components/feedback";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { useCompactViewport } from "@/lib/viewport";
 import { useAccess } from "@/features/access";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { useBranchId } from "@/features/team/teamUtils";
@@ -88,16 +89,15 @@ export function MyPayPage() {
       breadcrumbs={[title]}
       title={title}
       description={t(isRent ? "payroll.mine.rentDescription" : "payroll.mine.commissionDescription")}
+      phoneDescription={false}
       actions={
         memberId ? (
-          <>
-            <Button variant="ghost" size="sm" onClick={() => navigate(`/usuarios/miembros/${memberId}`)} data-testid="my-pay-profile">
-              <UserRound /> {t("payroll.mine.profileLink")}
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => navigate(`/mi-pago/certificado?sucursal=${branchId}&miembro=${memberId}`)} data-testid="my-pay-certificate">
-              <FileBadge /> {t("payroll.certificate.open")}
-            </Button>
-          </>
+          <PageActions
+            actions={[
+              { id: "profile", label: t("payroll.mine.profileLink"), icon: <UserRound />, quiet: true, onSelect: () => navigate(`/usuarios/miembros/${memberId}`), testId: "my-pay-profile" },
+              { id: "certificate", label: t("payroll.certificate.open"), icon: <FileBadge />, onSelect: () => navigate(`/mi-pago/certificado?sucursal=${branchId}&miembro=${memberId}`), testId: "my-pay-certificate" },
+            ]}
+          />
         ) : undefined
       }
       tabs={tabs}
@@ -175,6 +175,7 @@ function MyPayLoading() {
 }
 
 function MyPayHome({ data, memberId, filters, fetching }: MyPayHomeProps) {
+  const compact = useCompactViewport();
   const branchId = useBranchId();
   const [dispute, setDispute] = React.useState<DisputeTarget | null>(null);
   const t = useAppT();
@@ -197,8 +198,10 @@ function MyPayHome({ data, memberId, filters, fetching }: MyPayHomeProps) {
     <div className={cn("flex min-h-0 flex-1 flex-col", fetching && "opacity-80 transition-opacity motion-reduce:transition-none")}>
       <div className="mb-section shrink-0 space-y-stack">
         <MyPayStatus run={data.run ?? null} member={member} formatMoney={formatMoney} />
-        <PayNarrative member={member} formatMoney={formatMoney} />
-        <MetricRow label={t("payroll.mine.summaryAria")} items={(isRent ? rentNumbers : commissionNumbers)(t, member, formatMoney)} />
+        {!compact && <PayNarrative member={member} formatMoney={formatMoney} />}
+        <MetricRow label={t("payroll.mine.summaryAria")} items={isRent && compact ? netFirst(rentNumbers(t, member, formatMoney)) : (isRent ? rentNumbers : commissionNumbers)(t, member, formatMoney)} />
+        {/* En el teléfono, primero la cifra y después su explicación. */}
+        {compact && <PayNarrative member={member} formatMoney={formatMoney} />}
         {isRent && (member.balance ?? member.net) < 0 && (
           <Alert variant="warning" data-testid="my-pay-owes">
             <HandCoins />
@@ -274,6 +277,9 @@ function commissionNumbers(t: T, member: PayrollMember, formatMoney: FormatMoney
     { label: t("payroll.column.tips"), value: formatMoney(member.tips), caption: t("payroll.mine.tipsCaption"), tone: "brand", icon: "users" },
   ];
 }
+
+/** En el teléfono las cifras van una debajo de otra: la primera es la que se viene a ver, cuánto queda o cuánto se debe. */
+const netFirst = (items: MetricRowItem[]): MetricRowItem[] => [...items.slice(-1), ...items.slice(0, -1)];
 
 /** Renta: lo que vendió, lo que le paga a la barbería y lo que le queda (o debe). */
 function rentNumbers(t: T, member: PayrollMember, formatMoney: FormatMoney): MetricRowItem[] {

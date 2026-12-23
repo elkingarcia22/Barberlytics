@@ -16,6 +16,7 @@ import { Text } from "@/components/typography";
 import { DividedRowsSkeleton } from "@/features/team/teamShared";
 import { useReputation, type Reputation } from "../barberPay";
 import { InfoCard } from "@/components/layout";
+import { useCompactViewport } from "@/lib/viewport";
 import { MetricRow } from "@/components/blocks";
 
 const DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
@@ -50,26 +51,29 @@ export function MyReputationView({ memberId, branchId }: { memberId: string; bra
  */
 function AskForReviews({ memberId, branchId }: { memberId: string; branchId: string }) {
   const t = useAppT();
+  const compact = useCompactViewport();
   const candidates = useReviewCandidates(branchId, memberId);
   const ask = useRequestReviews(branchId, memberId);
   const items = candidates.data?.items ?? [];
   if (items.length === 0) return null;
   const names = items.slice(0, 3).map((item) => item.name.split(" ")[0]).join(", ");
+  const send = (
+    <Button
+      size="sm"
+      disabled={ask.isPending}
+      onClick={() => ask.mutate(undefined, { onSuccess: (data) => toast.success(t("payroll.reputation.ask.sent", { count: data.sent })), onError: (error) => toast.error(describeError(error).description) })}
+      data-testid="ask-reviews"
+    >
+      <Send /> {t("payroll.reputation.ask.send", { count: items.length })}
+    </Button>
+  );
   return (
     <InfoCard
       title={t("payroll.reputation.ask.title")}
       description={t("payroll.reputation.ask.hint", { count: items.length, names, more: Math.max(0, items.length - 3) })}
-      actions={
-        <Button
-          size="sm"
-          disabled={ask.isPending}
-          onClick={() => ask.mutate(undefined, { onSuccess: (data) => toast.success(t("payroll.reputation.ask.sent", { count: data.sent })), onError: (error) => toast.error(describeError(error).description) })}
-          data-testid="ask-reviews"
-        >
-          <Send /> {t("payroll.reputation.ask.send", { count: items.length })}
-        </Button>
-      }
+      actions={compact ? undefined : send}
     >
+      {compact && <div className="mb-3 [&>button]:h-11 [&>button]:w-full">{send}</div>}
       <Text size="xs" tone="muted">
         {t("payroll.reputation.ask.note")}
       </Text>

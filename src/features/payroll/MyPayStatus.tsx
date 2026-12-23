@@ -43,7 +43,7 @@ export function MyPayStatus({ run, member, formatMoney }: MyPayStatusProps) {
       <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-border/60 bg-surface-subtle px-4 py-3">
         <Icon className="size-4 text-text-muted" aria-hidden />
         <StatusBadge status={status === "paid" ? "active" : status === "approved" ? "pending" : "inactive"} label={t(status === "paid" ? "payroll.run.paid" : status === "approved" ? "payroll.run.approved" : "payroll.mine.provisional")} />
-        <Text variant="muted" className="min-w-0 flex-1">
+        <Text variant="muted" className="min-w-0 flex-1 max-lg:basis-full">
           {hint}
         </Text>
       </div>

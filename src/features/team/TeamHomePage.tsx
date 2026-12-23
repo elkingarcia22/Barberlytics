@@ -24,11 +24,12 @@ import { ActivateTeamDrawer } from "./ActivateTeamDrawer";
 import { ImportMembersDrawer } from "./ImportMembersDrawer";
 import { ConfirmDialog } from "@/components/overlays";
 import { toast } from "sonner";
+import { useCompactViewport } from "@/lib/viewport";
 import { describeError } from "@/lib/api";
 import { ShellRailSlot } from "@/components/app-shell";
 import { DataListBlock, DataListViews, FilterTiles, MetricRow, ModuleShell } from "@/components/blocks";
 import type { TableActionsPlacement } from "@/components/data-display/table-config";
-import { ListItem } from "@/components/data-display/ListItem";
+import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { StatusBadge } from "@/components/data-display/StatusBadge";
 import { TableShell } from "@/components/data-display/TableShell";
 import { useLocale } from "@/i18n";
@@ -137,6 +138,7 @@ const METRIC_ICONS = ["calendar", "chart", "users"] as const;
  * conectarla se sustituye ese módulo por la consulta de la sucursal activa.
  */
 export function TeamHomePage() {
+  const compact = useCompactViewport();
   const t = useAppT();
   const navigate = useNavigate();
   const { current, formatNumber } = useLocale();
@@ -307,6 +309,7 @@ export function TeamHomePage() {
       breadcrumbs={[t("team.title")]}
       title={t("team.title")}
       description={t("team.description")}
+      phoneDescription={false}
       actions={railOwnsActions ? undefined : <ScreenHeaderActions actions={actions} moreLabel={t("action.more")} />}
     >
       {/* Donde el home de procesos ofrece plantillas, aquí va el reparto por
@@ -451,8 +454,9 @@ export function TeamHomePage() {
                 </span>
               }
               title={row.name}
-              description={`${t(ROLE_BY_ID[row.role].labelKey)} · ${branchName(row.branchId)}${
-                row.lastActiveOffset === null ? "" : ` · ${formatRowDate(row.lastActiveOffset, current.intl)}`
+              // En el teléfono, quién es y dónde: la última vez que entró está en su ficha.
+              description={`${t(compact ? ROLE_BY_ID[row.role].shortKey : ROLE_BY_ID[row.role].labelKey)} · ${branchName(row.branchId)}${
+                compact || row.lastActiveOffset === null ? "" : ` · ${formatRowDate(row.lastActiveOffset, current.intl)}`
               }`}
               meta={
                 row.occupancy === null ? null : (
@@ -462,9 +466,10 @@ export function TeamHomePage() {
                   </span>
                 )
               }
-              badge={<StatusBadge status={row.status === "active" ? "active" : row.status === "invited" ? "pending" : "inactive"} label={t(TEAM_STATUS_KEYS[row.status])} />}
+              badge={compact && row.status === "active" ? undefined : <StatusBadge status={row.status === "active" ? "active" : row.status === "invited" ? "pending" : "inactive"} label={t(TEAM_STATUS_KEYS[row.status])} />}
               actions={state.menu}
               selected={state.selected}
+              onClick={compact && !state.checkbox ? () => navigate(`/usuarios/miembros/${row.id}`) : undefined}
             />
           )}
         />
@@ -472,6 +477,22 @@ export function TeamHomePage() {
         <TableShell title={t("team.shifts.title")} description={t("team.shifts.description")} loading={homeLoading} loadingRows={4} loadingAvatar={false}
           actions={<DataListViews views={teamViews} value={tab} onChange={setTab} label={t("team.listTitle")} />}
         >
+          {compact ? (
+            snapshot.openShifts.length === 0 ? (
+              <p className="py-6 text-center text-sm text-text-muted">{t("team.shifts.empty")}</p>
+            ) : (
+              <ListItemGroup>
+                {snapshot.openShifts.map((shift) => (
+                  <ListItem
+                    key={shift.id}
+                    title={<span className="tabular-nums">{`${formatRowDate(shift.dayOffset, current.intl)} · ${shift.slot}`}</span>}
+                    description={`${branchName(shift.branchId)} · ${t("team.chair", { number: shift.chair })} · ${t(shift.reasonKey)}`}
+                    onClick={() => navigate("/usuarios/ausencias?vista=turnos")}
+                  />
+                ))}
+              </ListItemGroup>
+            )
+          ) : (
           <Table>
             <TableHeader>
               <TableRow>
@@ -508,6 +529,7 @@ export function TeamHomePage() {
               ))}
             </TableBody>
           </Table>
+          )}
         </TableShell>
       )}
 

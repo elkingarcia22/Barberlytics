@@ -7,6 +7,8 @@ import { Field } from "@/components/forms";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useCompactViewport } from "@/lib/viewport";
+import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Text } from "@/components/typography";
 import { IconTile } from "@/components/utility";
@@ -27,6 +29,7 @@ const asDate = (day: string) => new Date(`${day}T12:00:00`);
  */
 export function BillingSettings() {
   const t = useAppT();
+  const compact = useCompactViewport();
   const { formatDate } = useLocale();
   const formatMoney = useMoney();
 
@@ -93,6 +96,23 @@ export function BillingSettings() {
             </SettingsCard>
 
             <SettingsCard title={t("cfg.billing.invoices")} description={t("cfg.billing.invoicesCount", { count: draft.invoices.length })}>
+              {compact ? (
+                <ListItemGroup data-testid="billing-invoices">
+                  {draft.invoices.map((invoice) => (
+                    <ListItem
+                      key={invoice.id}
+                      title={invoice.concept}
+                      description={formatDate(asDate(invoice.date), DATE_OPTIONS)}
+                      meta={<span className="tabular-nums">{formatMoney(invoice.total)}</span>}
+                      actions={
+                        <Button type="button" variant="ghost" size="icon" aria-label={t("cfg.billing.downloadAria", { concept: invoice.concept })} onClick={() => toast.info(t("cfg.billing.downloadSoon"))}>
+                          <Download />
+                        </Button>
+                      }
+                    />
+                  ))}
+                </ListItemGroup>
+              ) : (
               <div className="overflow-x-auto rounded-xl border border-border/60">
                 <Table data-testid="billing-invoices">
                   <TableHeader>
@@ -122,6 +142,7 @@ export function BillingSettings() {
                   </TableBody>
                 </Table>
               </div>
+              )}
             </SettingsCard>
           </>
         );

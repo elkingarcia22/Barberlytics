@@ -337,7 +337,7 @@ export const pageHeaderVisual: DocVisual = {
     { id: "actions", title: "Acciones de la pantalla, no de la fila", detail: "Lo que opera registros va en la barra flotante o en la lista.", code: "actions={<Button>Agregar cliente</Button>}" },
     { id: "extras", title: "extras viene del layout", detail: "No lo dupliques; null solo para quitarlo a propósito.", code: "extras={null}" },
   ],
-  history: [{ date: "23 dic 2026", title: "Descripción entera en el teléfono", body: "Bajo 1024 px la descripción salta de línea en vez de cortarse." }, BASE_HISTORY, { date: "20 sep 2026", title: "Nace PageHeader", body: "Título, migas, acciones y meta en la cabecera de cada pantalla." }],
+  history: [{ date: "23 dic 2026", title: "Llega `phoneDescription`", body: "En el teléfono, la descripción puede ser otra o no salir." }, { date: "23 dic 2026", title: "Descripción entera en el teléfono", body: "Bajo 1024 px la descripción salta de línea en vez de cortarse." }, BASE_HISTORY, { date: "20 sep 2026", title: "Nace PageHeader", body: "Título, migas, acciones y meta en la cabecera de cada pantalla." }],
 };
 
 /* ── SectionHeader ─────────────────────────────────────────────────────────────────────── */

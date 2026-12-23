@@ -1105,6 +1105,7 @@
   "module-shell/casos.count": [640,390],
   "module-shell/ejemplos.loading": [640,390],
   "module-shell/ejemplos.module": [640,390],
+  "module-shell/ejemplos.page-actions": [640,390],
   "module-shell/estados.crumbs": [640,390],
   "module-shell/estados.forbidden": [640,390],
   "module-shell/estados.ready": [640,390],

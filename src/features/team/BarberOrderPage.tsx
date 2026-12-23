@@ -5,6 +5,7 @@ import { Save } from "@/icons/glyphs/Save";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";
+import { useCompactViewport } from "@/lib/viewport";
 import { QueryBoundary } from "@/lib/query";
 import { ScreenActions } from "@/components/app-shell";
 import { EmptyState } from "@/components/feedback";
@@ -27,6 +28,7 @@ import { ModuleShell } from "@/components/blocks";
 
 export function BarberOrderPage() {
   const t = useAppT();
+  const compact = useCompactViewport();
   // El orden de las columnas del calendario es del dueño («Ordenar barberos agendas»).
   const canEdit = useAccess().can("barber-order", "edit");
   const navigate = useNavigate();
@@ -61,6 +63,8 @@ export function BarberOrderPage() {
       breadcrumbs={[{ label: t("team.title"), onClick: () => navigate("/usuarios") }, t("teamOrder.title")]}
       title={t("teamOrder.title")}
       description={t("teamOrder.description")}
+      phoneDescription={t("teamOrder.phoneDescription")}
+      back
       tabs={[
         { id: "barber", label: t("teamOrder.tab.barber") },
         { id: "level", label: t("teamOrder.tab.level") },
@@ -120,7 +124,8 @@ export function BarberOrderPage() {
         }
       </QueryBoundary>
 
-      {canEdit && (
+      {/* En el teléfono «Guardar» sale cuando hay algo que guardar. */}
+      {canEdit && (!compact || dirty) && (
       <ScreenActions moreLabel={t("action.more")}
           actions={[
             { id: "reset", label: t("teamOrder.reset"), icon: <RotateCcw className="size-5" strokeWidth={2} />, scope: ["screen"], blockedReason: dirty ? null : t("teamOrder.reset"), onSelect: () => setDraft(null) },

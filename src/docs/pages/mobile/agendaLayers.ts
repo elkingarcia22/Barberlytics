@@ -1,6 +1,6 @@
 /**
  * Las capas del celular de la portada de Móvil: la Agenda real de un barbero (la app, con los datos de demo),
- * capturada por partes. Las seis imágenes miden lo mismo que el celular entero y tienen fondo transparente: una
+ * capturada por partes. Las imágenes miden lo mismo que el celular entero y tienen fondo transparente: una
  * encima de otra, dan la pantalla completa.
  */
 export interface AgendaLayer {
@@ -9,34 +9,42 @@ export interface AgendaLayer {
   src: string;
   /** Cuánto se levanta al desarmarse, en puntos. */
   lift: number;
-  /** A qué altura del celular sale su nombre: 0 arriba, 1 abajo. */
-  at: number;
 }
 
 export const PHONE = { width: 414, height: 868 } as const;
 
 export const PHONE_EDGE_SRC = "/movil/agenda-canto.webp";
 
+/** Todas a la misma distancia: así se leen como láminas paralelas. */
+const GAP = 215;
+
 export const AGENDA_LAYERS: readonly AgendaLayer[] = [
-  { id: "cuerpo", label: "El teléfono", src: "/movil/agenda-cuerpo.webp", lift: 0, at: 0.96 },
-  { id: "horas", label: "Las horas", src: "/movil/agenda-horas.webp", lift: 130, at: 0.84 },
-  { id: "citas", label: "Las citas", src: "/movil/agenda-citas.webp", lift: 260, at: 0.43 },
-  { id: "cabecera", label: "El día y sus filtros", src: "/movil/agenda-cabecera.webp", lift: 400, at: 0.15 },
-  { id: "pestanas", label: "Las pestañas", src: "/movil/agenda-pestanas.webp", lift: 400, at: 0.95 },
+  { id: "cuerpo", label: "El teléfono", src: "/movil/agenda-cuerpo.webp", lift: 0 },
+  { id: "horas", label: "Las horas", src: "/movil/agenda-horas.webp", lift: GAP },
+  { id: "citas", label: "Las citas", src: "/movil/agenda-citas.webp", lift: GAP * 2 },
+  { id: "barras", label: "El día y las pestañas", src: "/movil/agenda-barras.webp", lift: GAP * 3 },
 ];
 
 /** Desde qué ángulo se mira desarmado, en grados. */
-export const VIEW = { tilt: 55, turn: 40 } as const;
+export const VIEW = { tilt: 58, turn: 38 } as const;
 
 const rad = (degrees: number): number => (degrees * Math.PI) / 180;
+const [TURN, TILT] = [rad(VIEW.turn), rad(VIEW.tilt)];
+const TOP_LIFT = GAP * (AGENDA_LAYERS.length - 1);
 
-/** Dónde cae en la pantalla el borde derecho de una capa, medido desde el centro del celular y sin escala. */
-export function anchorOf({ lift, at }: Pick<AgendaLayer, "lift" | "at">): { x: number; y: number } {
-  const x = PHONE.width / 2;
-  const y = (at - 0.5) * PHONE.height;
-  const [turn, tilt] = [rad(VIEW.turn), rad(VIEW.tilt)];
+/** Lo que ocupa desarmado, sin escala. `drop` es lo que hay que bajarlo para que quede centrado: crece hacia arriba. */
+export const OPEN = {
+  width: PHONE.width * Math.cos(TURN) + PHONE.height * Math.sin(TURN),
+  height: (PHONE.width * Math.sin(TURN) + PHONE.height * Math.cos(TURN)) * Math.cos(TILT) + TOP_LIFT * Math.sin(TILT),
+  drop: (TOP_LIFT * Math.sin(TILT)) / 2,
+} as const;
+
+/** Dónde cae en la pantalla la esquina derecha de una lámina, medida desde el centro del celular y sin escala. */
+export function anchorOf({ lift }: Pick<AgendaLayer, "lift">): { x: number; y: number } {
+  // Un poco adentro: la esquina es redonda.
+  const [x, y] = [PHONE.width / 2 - 18, PHONE.height / 2 - 18];
   return {
-    x: x * Math.cos(turn) + y * Math.sin(turn),
-    y: (y * Math.cos(turn) - x * Math.sin(turn)) * Math.cos(tilt) - lift * Math.sin(tilt),
+    x: x * Math.cos(TURN) + y * Math.sin(TURN),
+    y: (y * Math.cos(TURN) - x * Math.sin(TURN)) * Math.cos(TILT) - lift * Math.sin(TILT),
   };
 }

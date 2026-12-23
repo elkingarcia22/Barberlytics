@@ -64,6 +64,7 @@ export const FOUNDATION_NOTES: Readonly<Record<string, PageMobileNotes>> = {
       { id: "linea", title: "Todo empieza en la misma línea", web: "Título, buscador y bloque comparten el borde izquierdo.", app: "El título de una sección se alinea con el texto de sus filas (`px-card`), no con el borde del bloque.", piece: "table-shell", scene: "tipos.footer" },
       { id: "tacto", title: "El blanco del dedo", web: "Con dedo, 44 × 44 px invisibles alrededor de lo pequeño.", app: "44 en iPhone y 48 en Android. Lo que mide menos se completa con `hitSlop`.", piece: "button", stage: "espacio.tacto" },
       { id: "filas", title: "El alto de una fila", web: "Fila de tabla de unos 40 px.", app: "56 puntos con dos líneas; 44 si es compacta.", piece: "list-item", stage: "espacio.filas" },
+      { id: "cede", title: "Quién cede en una fila", web: "El nombre va en una línea; el estado y la cifra, a la derecha.", app: "El nombre ocupa hasta dos líneas y solo comparte la suya con la cifra. El estado baja con el detalle, que es lo único que se corta.", piece: "list-item", scene: "casos.actions" },
       { id: "bordes", title: "Los bordes del teléfono", web: "`env(safe-area-inset-bottom)` en lo que va pegado abajo.", app: "El área segura deja libre la cámara y la barra de inicio. Lo tuyo nunca pasa por debajo.", piece: "keyboard-footer", stage: "espacio.bordes" },
     ],
   },

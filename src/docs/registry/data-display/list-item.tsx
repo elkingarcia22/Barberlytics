@@ -121,14 +121,14 @@ export const listItemEntry = defineEntry({
     {
       id: "actions",
       title: "Con acciones y estado",
-      description: "Los botones de `actions` se renderizan fuera del enlace estirado: la fila navega y los iconos actúan cada uno por su lado. `meta` admite cualquier nodo, aquí un StatusBadge.",
+      description: "Los botones de `actions` se renderizan fuera del enlace estirado: la fila navega y los iconos actúan cada uno por su lado. El estado va en `badge`: en el teléfono baja a la línea del detalle.",
       layout: "stretch",
       code: `<ListItem
   href="#/candidatos/ana-morales"
   leading={<Avatar><AvatarFallback>AM</AvatarFallback></Avatar>}
   title="Ana Morales"
   description="Diseñadora de producto"
-  meta={<StatusBadge status="active" label="En proceso" />}
+  badge={<StatusBadge status="active" label="En proceso" />}
   actions={
     <>
       <Button variant="ghost" size="icon-xs" aria-label="Editar"><Pencil /></Button>
@@ -149,7 +149,7 @@ export const listItemEntry = defineEntry({
               }
               title={candidate.name}
               description={candidate.role}
-              meta={<StatusBadge status={candidate.status} />}
+              badge={<StatusBadge status={candidate.status} />}
               actions={
                 <>
                   <Button variant="ghost" size="icon-xs" aria-label={`Editar a ${candidate.name}`}>
@@ -234,7 +234,7 @@ export const listItemEntry = defineEntry({
     { name: "leading", type: "React.ReactNode", description: "Avatar, icono o IconTile a la izquierda, con 12px hasta el texto." },
     { name: "title", type: "React.ReactNode", description: "Una línea que se corta con «…»; hasta dos por debajo de 1024 px." },
     { name: "description", type: "React.ReactNode", description: "Línea secundaria, 4px bajo el título." },
-    { name: "meta", type: "React.ReactNode", description: "Texto o badge alineado a la derecha, con dígitos tabulares." },
+    { name: "meta", type: "React.ReactNode", description: "Un dato corto a la derecha, como la cifra o la hora, con dígitos tabulares. El estado va en `badge`." },
     { name: "badge", type: "React.ReactNode", description: "El estado de la fila. En escritorio va antes de `meta`; por debajo de 1024 px baja a la línea del detalle, para que el nombre se lea entero." },
     { name: "actions", type: "React.ReactNode", description: "Botones a la derecha. Quedan fuera del área clicable." },
     { name: "href", type: "string", description: "Convierte la fila en un `<a>` estirado." },
@@ -254,8 +254,8 @@ export const listItemEntry = defineEntry({
     ],
   },
   guidelines: {
-    do: ["Elige una convención de `leading` por lista: todos avatares o todos IconTile.", "Usa `meta` para un dato corto y `actions` para como máximo dos iconos.", "Da a los botones de `actions` un `aria-label` que incluya el nombre de la fila."],
-    dont: ["No metas un enlace dentro de `title` si la fila ya es clicable.", "No combines `selected` con `href` salvo para marcar la ruta actual."],
+    do: ["Elige una convención de `leading` por lista: todos avatares o todos IconTile.", "Usa `meta` para un dato corto, `badge` para el estado y `actions` para dos iconos como máximo.", "Da a los botones de `actions` un `aria-label` que incluya el nombre de la fila."],
+    dont: ["No pongas una insignia en `meta` ni en `actions`: en el teléfono no baja y aprieta el nombre.", "No metas un enlace dentro de `title` si la fila ya es clicable.", "No combines `selected` con `href` salvo para marcar la ruta actual."],
   },
   related: ["icon-tile", "avatar", "status-badge", "table-shell"],
   visual: listItemVisual,

@@ -172,7 +172,7 @@ export const SPECS_LOTE01: PieceSpecs = {
       },
       estados: {
         web: "Cargando, vacío, sin resultados, error, seleccionando y paginado con «Página 1 de 4» en escritorio.",
-        app: "Cargando, vacío, sin resultados, error, seleccionando y tirando para actualizar. No hay páginas: carga al llegar al final.",
+        app: "Cargando con la silueta dentro del bloque, vacío, sin resultados, error, seleccionando y tirando para actualizar. No hay páginas: carga al llegar al final.",
       },
       disposicion: {
         web: "Tabla con columnas en escritorio; bajo 1024 px, un bloque de filas y una sola línea de controles: buscador y «Filtros» con su cifra. Vistas, orden y «Seleccionar» van en su hoja.",

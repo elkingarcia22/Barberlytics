@@ -219,7 +219,7 @@ export const SPECS_LOTE09: PieceSpecs = {
       },
       disposicion: {
         web: "En `ListItemGroup`, cada fila es su tarjeta, separadas por 8 px. Bajo 1024 px pasan a un bloque con líneas, como en la app.",
-        app: "Filas seguidas con una línea fina, siempre dentro de un bloque: `ListSection` o `DataList`. La insignia baja a la línea del detalle.",
+        app: "Filas seguidas con una línea fina, siempre dentro de un bloque: `ListSection` o `DataList`. El nombre solo comparte línea con la cifra; la insignia baja con el detalle, que es lo único que se corta.",
       },
       lector: {
         web: "Lee el enlace o el botón de la fila; las acciones son controles aparte.",

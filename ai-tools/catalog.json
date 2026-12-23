@@ -1,5 +1,5 @@
 {
-  "sourceHash": "a0a26c5efb235640",
+  "sourceHash": "8da498a0d14442d6",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -9019,7 +9019,7 @@
           "name": "meta",
           "type": "React.ReactNode",
           "default": null,
-          "description": "Texto o badge alineado a la derecha, con dígitos tabulares."
+          "description": "Un dato corto a la derecha, como la cifra o la hora, con dígitos tabulares. El estado va en `badge`."
         },
         {
           "name": "badge",
@@ -9097,10 +9097,11 @@
       "guidelines": {
         "do": [
           "Elige una convención de `leading` por lista: todos avatares o todos IconTile.",
-          "Usa `meta` para un dato corto y `actions` para como máximo dos iconos.",
+          "Usa `meta` para un dato corto, `badge` para el estado y `actions` para dos iconos como máximo.",
           "Da a los botones de `actions` un `aria-label` que incluya el nombre de la fila."
         ],
         "dont": [
+          "No pongas una insignia en `meta` ni en `actions`: en el teléfono no baja y aprieta el nombre.",
           "No metas un enlace dentro de `title` si la fila ya es clicable.",
           "No combines `selected` con `href` salvo para marcar la ruta actual."
         ]
@@ -9121,8 +9122,8 @@
         {
           "id": "actions",
           "title": "Con acciones y estado",
-          "description": "Los botones de `actions` se renderizan fuera del enlace estirado: la fila navega y los iconos actúan cada uno por su lado. `meta` admite cualquier nodo, aquí un StatusBadge.",
-          "code": "<ListItem\n  href=\"#/candidatos/ana-morales\"\n  leading={<Avatar><AvatarFallback>AM</AvatarFallback></Avatar>}\n  title=\"Ana Morales\"\n  description=\"Diseñadora de producto\"\n  meta={<StatusBadge status=\"active\" label=\"En proceso\" />}\n  actions={\n    <>\n      <Button variant=\"ghost\" size=\"icon-xs\" aria-label=\"Editar\"><Pencil /></Button>\n      <Button variant=\"ghost\" size=\"icon-xs\" aria-label=\"Más opciones\"><EllipsisVertical /></Button>\n    </>\n  }\n/>"
+          "description": "Los botones de `actions` se renderizan fuera del enlace estirado: la fila navega y los iconos actúan cada uno por su lado. El estado va en `badge`: en el teléfono baja a la línea del detalle.",
+          "code": "<ListItem\n  href=\"#/candidatos/ana-morales\"\n  leading={<Avatar><AvatarFallback>AM</AvatarFallback></Avatar>}\n  title=\"Ana Morales\"\n  description=\"Diseñadora de producto\"\n  badge={<StatusBadge status=\"active\" label=\"En proceso\" />}\n  actions={\n    <>\n      <Button variant=\"ghost\" size=\"icon-xs\" aria-label=\"Editar\"><Pencil /></Button>\n      <Button variant=\"ghost\" size=\"icon-xs\" aria-label=\"Más opciones\"><EllipsisVertical /></Button>\n    </>\n  }\n/>"
         },
         {
           "id": "static",

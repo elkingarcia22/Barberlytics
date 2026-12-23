@@ -17,7 +17,7 @@ import { ListItem, ListItemGroup } from "@/components/data-display/ListItem"
 | `leading` | `React.ReactNode` |  | Avatar, icono o IconTile a la izquierda, con 12px hasta el texto. |
 | `title` | `React.ReactNode` |  | Una línea que se corta con «…»; hasta dos por debajo de 1024 px. |
 | `description` | `React.ReactNode` |  | Línea secundaria, 4px bajo el título. |
-| `meta` | `React.ReactNode` |  | Texto o badge alineado a la derecha, con dígitos tabulares. |
+| `meta` | `React.ReactNode` |  | Un dato corto a la derecha, como la cifra o la hora, con dígitos tabulares. El estado va en `badge`. |
 | `badge` | `React.ReactNode` |  | El estado de la fila. En escritorio va antes de `meta`; por debajo de 1024 px baja a la línea del detalle, para que el nombre se lea entero. |
 | `actions` | `React.ReactNode` |  | Botones a la derecha. Quedan fuera del área clicable. |
 | `href` | `string` |  | Convierte la fila en un `<a>` estirado. |
@@ -46,8 +46,9 @@ Es otra pieza si:
 ## Guías
 
 - Sí: Elige una convención de `leading` por lista: todos avatares o todos IconTile.
-- Sí: Usa `meta` para un dato corto y `actions` para como máximo dos iconos.
+- Sí: Usa `meta` para un dato corto, `badge` para el estado y `actions` para dos iconos como máximo.
 - Sí: Da a los botones de `actions` un `aria-label` que incluya el nombre de la fila.
+- No: No pongas una insignia en `meta` ni en `actions`: en el teléfono no baja y aprieta el nombre.
 - No: No metas un enlace dentro de `title` si la fila ya es clicable.
 - No: No combines `selected` con `href` salvo para marcar la ruta actual.
 
@@ -77,7 +78,7 @@ Filas clicables con `onClick` y `selected`: la fila activa recibe un tinte prima
 
 ### Con acciones y estado
 
-Los botones de `actions` se renderizan fuera del enlace estirado: la fila navega y los iconos actúan cada uno por su lado. `meta` admite cualquier nodo, aquí un StatusBadge.
+Los botones de `actions` se renderizan fuera del enlace estirado: la fila navega y los iconos actúan cada uno por su lado. El estado va en `badge`: en el teléfono baja a la línea del detalle.
 
 ```tsx
 <ListItem
@@ -85,7 +86,7 @@ Los botones de `actions` se renderizan fuera del enlace estirado: la fila navega
   leading={<Avatar><AvatarFallback>AM</AvatarFallback></Avatar>}
   title="Ana Morales"
   description="Diseñadora de producto"
-  meta={<StatusBadge status="active" label="En proceso" />}
+  badge={<StatusBadge status="active" label="En proceso" />}
   actions={
     <>
       <Button variant="ghost" size="icon-xs" aria-label="Editar"><Pencil /></Button>

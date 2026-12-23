@@ -207,7 +207,7 @@ export const SPECS_LOTE09: PieceSpecs = {
     aspects: {
       medidas: {
         web: "Unos 56 px con `py-3` (`py-2` en `sm`), título de 14 y descripción de 12. En grupo, tarjetas `rounded-xl`; bajo 1024 px, un bloque `rounded-2xl` con 16 px dentro.",
-        app: "56 pt como mínimo (44 en `sm`), título de 17 en una o dos líneas, descripción de 15 y 16 pt de relleno a cada lado.",
+        app: "56 pt como mínimo (44 en `sm`) y 16 pt de relleno a cada lado. Título de 17 en una o dos líneas; descripción de 15.",
       },
       tocar: {
         web: "`href` la vuelve enlace y `onClick`, botón; encima se aclara el fondo.",

@@ -34,9 +34,9 @@ export const TEXT_TONE: Record<TextTone, string> = {
   muted: "text-text-muted",
   inverse: "text-text-inverse",
   primary: "text-primary",
-  positive: "text-success",
-  negative: "text-destructive",
-  warning: "text-warning",
+  positive: "text-success-text",
+  negative: "text-destructive-text",
+  warning: "text-warning-text",
 };
 const PRESETS: Record<TextVariant, { size?: TextSize; weight?: TextWeight; tone?: TextTone; className?: string }> = {
   body: {},

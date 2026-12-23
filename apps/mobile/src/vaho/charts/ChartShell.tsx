@@ -6,7 +6,7 @@ import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
 import { Button } from "~/vaho/primitives";
 import { Text } from "~/vaho/typography";
 
-export type ChartLoadingShape = "bar" | "line" | "donut";
+export type ChartLoadingShape = "bar" | "line" | "donut" | "grid";
 
 export interface ChartShellProps {
   /** El alto del lienzo. */
@@ -28,6 +28,9 @@ export interface ChartShellProps {
 }
 
 export const CHART_HEIGHT = 200;
+const GRID_ROWS = [0, 1, 2, 3, 4];
+const GRID_COLUMNS = [0, 1, 2, 3, 4, 5];
+const GRID_GAP = 6;
 const SKELETON_BARS = [0.45, 0.7, 0.55, 0.9, 0.65, 1, 0.4];
 
 /** Lo que aparece solo se dice en voz alta: en iOS no hay regiones vivas. */
@@ -42,6 +45,21 @@ function LoadingShape({ shape, height }: { shape: ChartLoadingShape; height: num
     return (
       <View className="items-center justify-center" style={{ height }}>
         <Skeleton circle height={Math.min(height, 160)} />
+      </View>
+    );
+  }
+  if (shape === "grid") {
+    return (
+      <View className="gap-1.5" style={{ height }}>
+        {GRID_ROWS.map((row) => (
+          <View key={row} className="flex-1 flex-row gap-1.5">
+            {GRID_COLUMNS.map((column) => (
+              <View key={column} className="flex-1">
+                <Skeleton height={(height - GRID_GAP * (GRID_ROWS.length - 1)) / GRID_ROWS.length} />
+              </View>
+            ))}
+          </View>
+        ))}
       </View>
     );
   }

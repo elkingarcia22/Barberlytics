@@ -21,7 +21,9 @@ export interface ChatProviderProps extends Pick<ChatActionsOptions, "onAction" |
   userName?: string;
   lang?: string;
   ideas?: readonly ChatIdea[];
-  /** Abre otra parte de la app: el chat se cierra y navega. */
+  /** La pantalla de la que se viene («Agenda»): de ella son las ideas. */
+  from?: string;
+  /** Abre otra parte de la app. */
   onNavigate?: (href: string) => void;
   /** Quien oye y habla. Por defecto, el teléfono. */
   voice?: VoiceEngine;
@@ -39,15 +41,15 @@ const ChatContext = React.createContext<ChatContextValue | null>(null);
 const DraftContext = React.createContext<{ draft: string; setDraft: (text: string) => void } | null>(null);
 const NO_IDEAS: readonly ChatIdea[] = [];
 
-/** Va en la raíz: el hilo, el historial, la voz y el botón de la cabecera miran el mismo chat. */
-export function ChatProvider({ store, backend, userName, lang = "es-CO", ideas = NO_IDEAS, onNavigate, onAction, onFeedback, voice = deviceVoice, children }: ChatProviderProps) {
+/** Va en la raíz: el hilo, el historial, la voz y la pestaña miran el mismo chat. */
+export function ChatProvider({ store, backend, userName, lang = "es-CO", ideas = NO_IDEAS, from, onNavigate, onAction, onFeedback, voice = deviceVoice, children }: ChatProviderProps) {
   const [draft, setDraft] = React.useState("");
   // Otro almacén es otra persona: lo que se quedó escribiendo la anterior no es suyo.
   React.useEffect(() => setDraft(""), [store]);
   const actions = React.useMemo(() => createChatActions({ store, backend, onAction, onFeedback }), [store, backend, onAction, onFeedback]);
   const value = React.useMemo(
-    () => ({ store, backend, userName, lang, ideas, onNavigate, onAction, onFeedback, voice, actions }),
-    [store, backend, userName, lang, ideas, onNavigate, onAction, onFeedback, voice, actions],
+    () => ({ store, backend, userName, lang, ideas, from, onNavigate, onAction, onFeedback, voice, actions }),
+    [store, backend, userName, lang, ideas, from, onNavigate, onAction, onFeedback, voice, actions],
   );
   const draftValue = React.useMemo(() => ({ draft, setDraft }), [draft]);
   return (
@@ -79,6 +81,9 @@ export function useActiveConversation(): Conversation | null {
   const { conversations, activeId } = useChatState();
   return conversations.find((conversation) => conversation.id === activeId) ?? null;
 }
+
+/** Hay una respuesta sin leer: el punto de la pestaña. */
+export const useChatUnread = (): boolean => useChatState().conversations.some((conversation) => conversation.unread);
 
 /**
  * Pregunta y espera la respuesta, dejándola en la conversación: lo hablado queda escrito en el hilo.

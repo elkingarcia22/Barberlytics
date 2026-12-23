@@ -62,7 +62,7 @@ export const ThemaMobileTabBar: React.FC<NavigationComponentProps<NavigationItem
                 </span>
               )}
             </div>
-            <span className="text-[10px] font-medium leading-none">{item.label}</span>
+            <span className="text-[11px] font-medium leading-none">{item.label}</span>
           </button>
         );
       })}

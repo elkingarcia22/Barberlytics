@@ -15,24 +15,24 @@ export const SPECS_LOTE04: PieceSpecs = {
         app: "Ocupa la pantalla entera menos el área segura. Cabecera de 44 pt con botones de 44 y márgenes de 16; en iPad, columna de 720.",
       },
       tocar: {
-        web: "Se abre desde el botón del agente y se cierra con el botón del shell. Al abrir, el cursor va a la caja.",
-        app: "Se abre como ruta modal `/agente`. Deslizar abajo la cierra; con texto escrito pregunta «¿Descartar lo escrito?».",
+        web: "En escritorio se abre desde el menú lateral y el cursor va a la caja. En pantalla chica es la pestaña Clipper y el teclado espera a tu toque.",
+        app: "Es la pestaña del centro. Al volver a otra pestaña sigues donde estabas, y lo escrito se conserva.",
       },
       estados: {
         web: "Portada con orbe, saludo, caja e ideas; con hilo; contestando; y el historial abierto o plegado.",
-        app: "Portada, con hilo, contestando, error con «Intentar de nuevo» y sin conexión. `AgentButton` suma un punto si hay una respuesta sin leer.",
+        app: "Portada, con hilo, contestando, error con «Intentar de nuevo» y sin conexión. La pestaña lleva un punto si hay una respuesta sin leer.",
       },
       disposicion: {
-        web: "Historial en una columna a la izquierda que se pliega; el chat ocupa el resto, con la caja al pie.",
-        app: "Una columna: hilo arriba y caja pegada al teclado. El historial es otra pantalla de la pila, desde la cabecera.",
+        web: "Historial en una columna a la izquierda que se pliega; en pantalla chica, desde el «⋯». La caja va al pie.",
+        app: "Una columna: hilo arriba y caja pegada al teclado. El historial es otra pantalla de la pila, desde el «⋯».",
       },
       lector: {
         web: "La caja tiene el foco al abrir y el hilo es un `role=\"log\"`. El historial es una lista de enlaces.",
         app: "El título de la cabecera es encabezado y el teclado no se abre solo, así no tapa el saludo.",
       },
       soloApp: {
-        web: "No existen en la web: se cierra con el botón del shell y el teclado no tapa nada.",
-        app: "Cerrar deslizando, cerrar el teclado arrastrando el hilo y el aviso de descartar lo escrito.",
+        web: "No existen en la web: el navegador lleva el teclado.",
+        app: "Cerrar el teclado arrastrando el hilo.",
       },
       soloWeb: {
         web: "`history` como columna plegable al lado del hilo y los conectores del menú «+».",
@@ -102,7 +102,7 @@ export const SPECS_LOTE04: PieceSpecs = {
       },
       disposicion: {
         web: "Capa con `role=\"dialog\"` sobre la página, con un `backdrop` opcional detrás.",
-        app: "Ruta `/agente/voz` a pantalla completa. El orbe al centro y los controles abajo, al alcance del pulgar.",
+        app: "Ruta `/voz` a pantalla completa, por encima de las pestañas. El orbe al centro y los controles abajo, al alcance del pulgar.",
       },
       lector: {
         web: "El titular se lee con `aria-live` y la escucha retoma sola tras cada respuesta.",
@@ -181,7 +181,7 @@ export const SPECS_LOTE04: PieceSpecs = {
       },
       disposicion: {
         web: "En línea junto a un texto, o al centro de la portada del chat y de la reserva.",
-        app: "Al centro de la portada del chat y de la voz; chico, en la cabecera del chat y en el botón del agente.",
+        app: "Al centro de la portada del chat y de la voz; chico, en la pestaña Clipper.",
       },
       lector: {
         web: "Lleva `aria-hidden`; el nombre lo pone la pieza que lo rodea.",

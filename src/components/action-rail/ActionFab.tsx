@@ -1,14 +1,16 @@
-import * as React from "react"
-import { EllipsisVertical } from "@/icons/glyphs/EllipsisVertical";
-import { X } from "@/icons/glyphs/X";
+import { X } from "@/icons/glyphs/X"
 import { cn } from "@/lib/utils"
+import { useT } from "@/i18n"
+import { TooltipProvider } from "@/components/ui/tooltip"
+import { RailOverflowMenu } from "./RailOverflowMenu"
 import {
   railActionLabel,
-  railActionsFor,
-  railModeFor,
+  railScreenTiers,
+  railSelectionTiers,
   selectionLabel,
   type RailActionSpec,
 } from "./railActions"
+import { usePublishScreenMenu } from "./screenMenuStore"
 
 export interface ActionFabProps {
   actions: readonly RailActionSpec[]
@@ -18,172 +20,92 @@ export interface ActionFabProps {
   className?: string
 }
 
+/** Con el recuento y la salida, a 320 px caben tres iconos de 44 y el resto se pliega. */
+const SELECTION_INLINE_LIMIT = 3
+
 /**
  * ActionFab
  *
- * La barra de acciones cuando no hay sitio para una barra: un solo botón en la
- * esquina que, al tocarlo, despliega hacia arriba todo lo que se puede hacer,
- * con la acción principal la primera y destacada.
+ * La barra de acciones en pantalla chica: un botón redondo abajo a la derecha, donde llega el pulgar, con la acción
+ * principal de la pantalla y nada más. Tocarlo la hace; no despliega un abanico. Lo demás va al «⋯» de la cabecera
+ * (`ScreenMenu`), que esta pieza llena sola cuando está en el marco. Sin acción principal no hay botón.
  *
- * Cerrado enseña el icono de esa acción principal —o el recuento, si hay algo
- * marcado—, así que de un vistazo se sabe qué ofrece sin abrirlo. Abierto se
- * convierte en la ✕ que lo cierra, para no gastar un segundo objetivo táctil
- * en algo que el pulgar ya tiene debajo.
- *
- * Reparte las acciones con las mismas reglas que la barra de escritorio: girar
- * el teléfono no puede cambiar lo que se puede hacer.
+ * Con filas marcadas el botón se va y manda la barra de selección: cuántas hay, cómo soltarlas y qué se puede hacer
+ * con ellas. El reparto es el mismo de la barra de escritorio (`railTiers`).
  *
  * @example
  * <ActionFab actions={acciones} selectedCount={selected.size} onClearSelection={limpiar} />
  */
-export function ActionFab({
-  actions,
-  selectedCount,
-  onClearSelection,
-  gender = "m",
-  className,
-}: ActionFabProps) {
-  const [open, setOpen] = React.useState(false)
-  const mode = railModeFor(selectedCount)
-  const available = railActionsFor(actions, selectedCount)
-  const primary = available.find((action) => action.primary)
-  const rest = available.filter((action) => !action.primary)
-
-  // Al cambiar de contexto lo de dentro ya no es lo que se abrió: se cierra en
-  // vez de quedarse abierto ofreciendo otra cosa bajo el mismo dedo.
-  React.useEffect(() => {
-    setOpen(false)
-  }, [mode])
-
-  React.useEffect(() => {
-    if (!open) return
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false)
-    }
-    window.addEventListener("keydown", onKey)
-    return () => window.removeEventListener("keydown", onKey)
-  }, [open])
-
-  if (available.length === 0) return null
-
-  const run = (action: RailActionSpec) => {
-    setOpen(false)
-    action.onSelect?.()
+export function ActionFab({ actions, selectedCount, onClearSelection, gender = "m", className }: ActionFabProps) {
+  usePublishScreenMenu(actions, selectedCount === 0)
+  if (selectedCount > 0) {
+    return <SelectionBar actions={actions} count={selectedCount} onClear={onClearSelection} gender={gender} className={className} />
   }
-  // Sin selección y con una sola acción no hay menú que abrir: el botón la hace directo.
-  const only = selectedCount === 0 && available.length === 1 ? available[0] : undefined
+  const { primary } = railScreenTiers(actions)
+  if (!primary) return null
 
   return (
-    <>
-      {/* El velo cierra al tocar fuera y aísla lo de debajo mientras está
-          abierto; no lleva foco porque la ✕ y Escape ya son la salida. */}
-      {open && (
-        <div
-          aria-hidden
-          onClick={() => setOpen(false)}
-          className="pointer-events-auto fixed inset-0 z-rail bg-black/60 backdrop-blur-sm animate-in fade-in motion-reduce:animate-none"
-        />
-      )}
-
-      <div className={cn("pointer-events-none relative z-rail flex w-full justify-end p-page", className)}>
-        <div className="pointer-events-auto flex flex-col items-end gap-stack">
-          {open && (
-            <>
-              {/* Con muchas acciones la lista no cabe en el celular: se desplaza dentro del alto de la
-                  pantalla en vez de salirse por arriba. Va invertida (lo primero, abajo, junto al pulgar)
-                  para que al abrir el scroll empiece en las acciones más cercanas al botón. */}
-              <div className="-mr-1 flex max-h-[calc(100dvh-12rem)] flex-col-reverse items-end gap-stack overflow-y-auto overscroll-contain py-1 pr-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                {rest.map((action, index) => (
-                  <FabRow
-                    key={action.id}
-                    label={railActionLabel(action, selectedCount)}
-                    tone={action.tone}
-                    blockedReason={action.blockedReason}
-                    onClick={() => run(action)}
-                    index={index}
-                  >
-                    {action.icon}
-                  </FabRow>
-                ))}
-                {selectedCount > 0 && (
-                  <FabRow onClick={onClearSelection} label={`Soltar ${selectionLabel(selectedCount, gender)}`} index={rest.length}>
-                    <X className="size-5" />
-                  </FabRow>
-                )}
-              </div>
-              {primary && (
-                <button
-                  type="button"
-                  onClick={() => run(primary)}
-                  className="flex h-12 items-center gap-inline rounded-2xl bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-rail transition-transform duration-fast hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none motion-reduce:hover:scale-100"
-                >
-                  {primary.icon}
-                  {primary.label}
-                </button>
-              )}
-            </>
-          )}
-
-          <button
-            type="button"
-            onClick={() => (only ? run(only) : setOpen((value) => !value))}
-            aria-expanded={only ? undefined : open}
-            aria-label={only ? only.label : open ? "Cerrar las acciones" : "Abrir las acciones"}
-            className="flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-rail transition-transform duration-fast hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100"
-          >
-            {open ? (
-              <X className="size-6" />
-            ) : selectedCount > 0 ? (
-              <span className="text-base font-bold tabular-nums">{selectedCount}</span>
-            ) : (
-              ((only ?? primary)?.icon ?? <EllipsisVertical className="size-6" />)
-            )}
-          </button>
-        </div>
-      </div>
-    </>
+    <div data-action-fab className={cn("pointer-events-none relative z-rail flex w-full justify-end p-4", className)}>
+      <button
+        type="button"
+        onClick={() => primary.onSelect?.()}
+        disabled={Boolean(primary.blockedReason)}
+        title={primary.blockedReason ?? undefined}
+        aria-label={primary.label}
+        className="pointer-events-auto flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-rail transition-transform duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:scale-95 disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none [&_svg]:size-6"
+      >
+        {primary.icon}
+      </button>
+    </div>
   )
 }
 
-/** Una acción del abanico: su etiqueta a la izquierda y el icono en su pastilla. */
-function FabRow({
-  label,
-  tone = "default",
-  blockedReason,
-  onClick,
-  index,
-  children,
-}: {
-  label: string
-  tone?: "default" | "danger"
-  blockedReason?: string | null
-  onClick: () => void
-  index: number
-  children: React.ReactNode
-}) {
-  const disabled = Boolean(blockedReason)
+/** Lo que se puede hacer con lo marcado, a lo ancho y sobre las pestañas. */
+function SelectionBar({ actions, count, onClear, gender, className }: { actions: readonly RailActionSpec[]; count: number; onClear: () => void; gender: "f" | "m"; className?: string }) {
+  const t = useT()
+  const { inline, folded } = railSelectionTiers(actions, count, SELECTION_INLINE_LIMIT)
+  // `railSelectionTiers` deja a la vista un único sobrante; aquí no cabe un cuarto icono.
+  const shown = inline.slice(0, SELECTION_INLINE_LIMIT)
+  const rest = [...inline.slice(SELECTION_INLINE_LIMIT), ...folded]
+  const iconButton = "flex size-11 shrink-0 items-center justify-center rounded-xl transition-colors hover:bg-nav-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nav-foreground/30 disabled:opacity-40 [&_svg]:size-5"
+
   return (
-    <button
-      type="button"
-      onClick={disabled ? undefined : onClick}
-      disabled={disabled}
-      title={blockedReason ?? undefined}
-      // Escalonadas al entrar, de abajo arriba: se leen como una lista que se
-      // despliega y no como un bloque que aparece de golpe.
-      style={{ animationDelay: `${index * 40}ms` }}
-      className="flex items-center gap-inline animate-in fade-in slide-in-from-bottom-2 fill-mode-both disabled:pointer-events-none disabled:opacity-40 motion-reduce:animate-none"
-    >
-      <span className="rounded-lg bg-nav px-2.5 py-1 text-xs font-medium text-nav-foreground shadow-card">
-        {label}
-      </span>
-      <span
-        className={cn(
-          "flex size-11 items-center justify-center rounded-full bg-surface shadow-rail ring-1 ring-border transition-colors duration-fast motion-reduce:transition-none",
-          tone === "danger" ? "text-status-negative" : "text-text-primary"
-        )}
-      >
-        {children}
-      </span>
-    </button>
+    <TooltipProvider>
+      <div className={cn("pointer-events-none relative z-rail w-full p-4", className)}>
+        <div role="toolbar" aria-label={selectionLabel(count, gender)} className="pointer-events-auto flex items-center rounded-2xl bg-nav p-1.5 text-nav-foreground shadow-rail animate-in fade-in slide-in-from-bottom-2 motion-reduce:animate-none">
+          <button type="button" onClick={onClear} aria-label={t("shell.selection.clear")} className={iconButton}>
+            <X />
+          </button>
+          <span className="min-w-0 flex-1 px-1 text-sm font-semibold leading-tight tabular-nums" aria-live="polite">
+            {selectionLabel(count, gender)}
+          </span>
+          {shown.map((action) => (
+            <button
+              key={action.id}
+              type="button"
+              aria-label={railActionLabel(action, count)}
+              title={action.blockedReason ?? undefined}
+              disabled={Boolean(action.blockedReason)}
+              onClick={() => action.onSelect?.()}
+              className={cn(iconButton, action.tone === "danger" && "text-status-negative")}
+            >
+              {action.icon}
+            </button>
+          ))}
+          {rest.length > 0 && (
+            <RailOverflowMenu
+              items={rest.map((action) => ({
+                id: action.id,
+                label: railActionLabel(action, count),
+                icon: action.icon,
+                tone: action.tone,
+                blockedReason: action.blockedReason,
+                onClick: () => action.onSelect?.(),
+              }))}
+            />
+          )}
+        </div>
+      </div>
+    </TooltipProvider>
   )
 }

@@ -31,10 +31,12 @@ jest.mock("expo-router", () => {
   );
   const navigation = { dispatch: jest.fn(), setOptions: jest.fn(), addListener: jest.fn(() => jest.fn()), getParent: jest.fn() };
   return {
-    router: { push: jest.fn(), back: jest.fn(), canGoBack: () => true, replace: jest.fn() },
+    router: { navigate: jest.fn(), push: jest.fn(), back: jest.fn(), canGoBack: () => true, replace: jest.fn() },
     Stack: { Screen },
     useNavigation: () => navigation,
     useIsFocused: () => true,
+    useRoute: jest.fn(() => ({ name: "index" })),
+    usePathname: jest.fn(() => "/"),
     useLocalSearchParams: jest.fn(() => ({})),
     usePreventRemove: jest.fn(),
   };

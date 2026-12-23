@@ -3,7 +3,7 @@ import * as React from "react";
 import { ScrollView, View } from "react-native";
 
 import AccountScreen from "~/app/cuenta";
-import { ActionFab, DataListActionRail, HeaderActions, RailButton, SelectionToolbar, useFabScroll, type RailAction } from "~/vaho/actions";
+import { ActionFab, ActionsSheetPanel, DataListActionRail, FAB_CLEARANCE, HeaderActions, RailButton, SelectionToolbar, type RailAction } from "~/vaho/actions";
 import { ProcessCenter, ProcessList, publishProcess, updateProcess } from "~/vaho/app-shell";
 import { MetricCard } from "~/vaho/charts";
 import { Avatar, Badge, IconTile, SectionHeader } from "~/vaho/data-display";
@@ -200,6 +200,14 @@ const CANCEL: RailAction = { id: "cancel", label: "Cancelar", icon: "close", sco
 const COPY: RailAction = { id: "copy", label: "Duplicar", icon: "copy", scope: ["single", "bulk"], onSelect: noop };
 const PAID_MOVE: RailAction = { ...MOVE, scope: ["single", "bulk"], blockedReason: "Una de las citas ya se cobró" };
 
+const SHEET_ACTIONS: readonly RailAction[] = [
+  NEW,
+  { id: "week", label: "Vista", icon: "calendar", scope: ["screen"], group: "view", value: "Semana", onSelect: noop },
+  { id: "unconfirmed", label: "Solo sin confirmar", icon: "filter", scope: ["screen"], filter: true, active: true, onSelect: noop },
+  EXPORT,
+  { ...RULES, group: "settings" },
+  { id: "clear", label: "Cancelar las citas del día", icon: "close", scope: ["screen"], tone: "danger", onSelect: noop },
+];
 const SCREEN_ACTIONS: readonly RailAction[] = [NEW, EXPORT, RULES];
 const ACTIONS: readonly RailAction[] = [...SCREEN_ACTIONS, CONFIRM, MESSAGE, MOVE, CANCEL];
 const BLOCKED: readonly RailAction[] = [CONFIRM, MESSAGE, PAID_MOVE];
@@ -278,20 +286,23 @@ function SelectionTitle() {
   );
 }
 
-function FabOnScroll() {
-  const { extended, onScroll } = useFabScroll();
+function FabOverList() {
   return (
     <View className="flex-1 bg-background">
-      <ScrollView onScroll={onScroll} scrollEventThrottle={32} contentContainerClassName="p-page pb-24">
+      <ScrollView contentContainerClassName="p-page" contentContainerStyle={{ paddingBottom: FAB_CLEARANCE }}>
         <ListSection title="Clientes">
           {ALL_CLIENTS.slice(0, PAGE).map((client) => (
             <ListItem key={client.id} leading={<Avatar name={client.name} />} title={client.name} description={client.phone} />
           ))}
         </ListSection>
       </ScrollView>
-      <ActionFab label="Nueva cita" extended={extended} onPress={noop} />
+      <ActionFab label="Nueva cita" onPress={noop} />
     </View>
   );
+}
+
+function ActionsPanel({ actions = SHEET_ACTIONS }: { actions?: readonly RailAction[] }) {
+  return <ActionsSheetPanel title="Citas" actions={actions} />;
 }
 
 /* Procesos */
@@ -523,7 +534,7 @@ export const LAYOUT_SCENES = defineScenes({
   },
   "action-rail-shell": {
     tipos: {
-      screen: { hug: true, note: "Sin nada marcado no hay barra: las acciones van en la cabecera.", render: () => <HeaderActions actions={SCREEN_ACTIONS} /> },
+      screen: { hug: true, note: "Sin nada marcado no hay barra: las acciones esperan en el «⋯» de la cabecera.", render: () => <HeaderActions actions={SCREEN_ACTIONS} /> },
       selection: { note: "Sale abajo al marcar la primera fila, en el lugar de las pestañas.", render: () => <SelectionToolbar actions={ACTIONS} selectedCount={3} gender="f" /> },
       vertical: { skip: "En la app la barra va siempre abajo: no se gira ni se arrastra." },
       collapsed: { skip: "En la app no se recoge: sale al marcar y se va con «Listo»." },
@@ -535,7 +546,7 @@ export const LAYOUT_SCENES = defineScenes({
       divider: { skip: "En la app los botones van a partes iguales, sin divisoria." },
     },
     estados: {
-      open: { hug: true, label: "Sin selección", note: "Las acciones de la pantalla, en la cabecera.", render: () => <HeaderActions actions={SCREEN_ACTIONS} /> },
+      open: { hug: true, label: "Sin selección", note: "Las acciones de la pantalla, en la hoja del «⋯».", render: () => <ActionsPanel /> },
       selection: { note: "Las de la selección ocupan el lugar de las pestañas.", render: () => <SelectionToolbar actions={ACTIONS} selectedCount={2} gender="f" /> },
       "blocked-action": { note: "Se ve apagada; al tocarla, un aviso dice por qué.", render: () => <SelectionToolbar actions={BLOCKED} selectedCount={2} gender="f" /> },
       collapsed: { skip: "En la app no se recoge: si estorba, se quita del todo." },
@@ -543,14 +554,14 @@ export const LAYOUT_SCENES = defineScenes({
   },
   "data-list-action-rail": {
     tipos: {
-      screen: { hug: true, note: "En la cabecera: la principal a la vista y las demás en el «⋯».", render: () => <HeaderActions actions={SCREEN_ACTIONS} /> },
+      screen: { note: "La hoja del «⋯»: lo que cambia la vista, lo que se hace, los ajustes y, al final, lo que no se deshace.", render: () => <ActionsPanel /> },
       single: { note: "Las de la pantalla se van y entran las que valen para uno.", render: () => <DataListActionRail title="Citas" gender="f" actions={ACTIONS} selectedCount={1} onClearSelection={noop} /> },
       bulk: { note: "Se caen las individuales. El recuento va en el título de la cabecera.", render: () => <DataListActionRail title="Citas" gender="f" actions={ACTIONS} selectedCount={3} onClearSelection={noop} /> },
-      fab: { label: "Crear, en Android", note: "La acción principal con create es el botón flotante. En iPhone va en la cabecera.", render: () => <View className="h-24"><ActionFab label="Nueva cita" onPress={noop} /></View> },
+      fab: { label: "La principal", note: "La acción con primary es el botón redondo de abajo, igual en iPhone y Android.", render: () => <View className="h-24"><ActionFab label="Nueva cita" onPress={noop} /></View> },
     },
     casos: {
       modes: { full: true, note: "Marca una cita y luego otra: «Reagendar» solo vale para una.", render: () => <RailModes /> },
-      tiers: { hug: true, label: "Los pesos de una pantalla", note: "La principal se lee entera. Lo de a diario y lo que se configura una vez esperan en el «⋯».", render: () => <HeaderActions actions={SCREEN_ACTIONS} /> },
+      tiers: { full: true, label: "Los pesos de una pantalla", note: "La principal, abajo a la derecha. Lo demás espera en el «⋯» de la cabecera.", render: () => <RailModes /> },
       overflow: { note: "Caben tres en iPhone y cuatro en Android. Lo demás se pliega en «Más»; si sobra una sola, se queda.", render: () => <SelectionToolbar actions={MANY} selectedCount={2} gender="f" /> },
     },
     estados: {
@@ -562,17 +573,17 @@ export const LAYOUT_SCENES = defineScenes({
   },
   "action-fab": {
     tipos: {
-      primary: { note: "Solo en Android: crea algo. En iPhone, la misma acción va en la cabecera.", render: () => <View className="h-24"><ActionFab label="Nueva cita" onPress={noop} /></View> },
+      primary: { note: "La acción principal de la pantalla: un botón redondo, igual en iPhone y Android.", render: () => <View className="h-24"><ActionFab label="Nueva cita" onPress={noop} /></View> },
       count: { skip: "En la app el botón solo crea: con filas marcadas lo sustituye la barra de abajo." },
-      only: { label: "Otra acción de crear", note: "Con su icono y su nombre. Al tocarlo la hace: no hay abanico.", render: () => <View className="h-24"><ActionFab label="Nuevo cliente" icon="userAdd" onPress={noop} /></View> },
+      only: { label: "Con otro icono", note: "El icono dice qué crea y el lector de pantalla lee su nombre. Al tocarlo lo hace: no hay abanico.", render: () => <View className="h-24"><ActionFab label="Nuevo cliente" icon="userAdd" onPress={noop} /></View> },
     },
     casos: {
-      modes: { full: true, label: "Al bajar por la lista", note: "Al bajar se encoge al icono para no tapar; al subir recupera su nombre.", render: () => <FabOnScroll /> },
+      modes: { full: true, label: "Sobre una lista", note: "No se mueve. La lista deja su alto libre abajo y la última fila siempre se puede leer.", render: () => <FabOverList /> },
     },
     estados: {
-      idle: { label: "Extendido", note: "Arriba de la pantalla, con su nombre.", render: () => <View className="h-24"><ActionFab label="Nueva cita" onPress={noop} /></View> },
+      idle: { note: "Con sombra: es lo único que flota en la pantalla.", render: () => <View className="h-24"><ActionFab label="Nueva cita" onPress={noop} /></View> },
       count: { skip: "En la app no cuenta lo marcado: el número va en el título de la pantalla." },
-      only: { label: "Encogido", note: "Al bajar queda el icono; el lector sigue diciendo su nombre.", render: () => <View className="h-24"><ActionFab label="Nueva cita" extended={false} onPress={noop} /></View> },
+      only: { label: "No se puede ahora", note: "Sigue a la vista. Al tocarlo, un aviso dice por qué.", render: () => <View className="h-24"><ActionFab label="Nueva cita" blockedReason="Sin conexión. Crear una cita necesita internet." onPress={noop} /></View> },
     },
   },
   "rail-button": {
@@ -580,7 +591,7 @@ export const LAYOUT_SCENES = defineScenes({
       icon: { hug: true, label: "Icono y nombre", note: "El nombre va debajo: con el dedo no hay tooltip que lo diga.", render: () => <View className="w-20 flex-row"><RailButton icon="check" label="Confirmar" onPress={noop} /></View> },
       danger: { hug: true, render: () => <View className="w-20 flex-row"><RailButton icon="close" label="Cancelar" tone="danger" onPress={noop} /></View> },
       pressed: { skip: "En la app la barra solo lleva acciones: los filtros van encima de la lista." },
-      primary: { hug: true, note: "No va en la barra: es el botón de la cabecera y, en Android, el flotante.", render: () => <HeaderActions actions={[NEW]} /> },
+      primary: { note: "No va en la barra: es el botón redondo de abajo.", render: () => <View className="h-24"><ActionFab label="Nueva cita" onPress={noop} /></View> },
       create: { note: "En la app es un ActionTile, dentro de una hoja.", render: () => <ActionTile leading={<IconTile icon="calendarAdd" />} title="Arma la cita" description="Elige cliente, servicio y hora" onPress={noop} /> },
     },
     casos: {
@@ -595,11 +606,10 @@ export const LAYOUT_SCENES = defineScenes({
         ),
       },
       primary: {
-        label: "La principal en cada teléfono",
-        note: "En iPhone, arriba en la cabecera. En Android, el botón flotante.",
+        label: "La principal",
+        note: "Un botón redondo abajo a la derecha, igual en los dos teléfonos. No comparte sitio con la barra.",
         render: () => (
-          <View className="h-36 items-end">
-            <HeaderActions actions={[NEW]} />
+          <View className="h-24">
             <ActionFab label="Nueva cita" onPress={noop} />
           </View>
         ),

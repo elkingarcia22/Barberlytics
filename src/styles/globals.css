@@ -1314,6 +1314,15 @@ main:has(> [data-shell-rail]:not(:empty)) > [data-shell-scroll] {
   padding-bottom: var(--rail-clearance);
 }
 
+/* En pantalla chica, el botón redondo de la acción principal se va mientras se escribe (el teclado lo subiría encima
+   del campo) y mientras hay una hoja o un modal abierto. */
+@media (max-width: 1023px) {
+  body:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"]), textarea, [contenteditable="true"]):focus) [data-action-fab],
+  body:has([role="dialog"][data-state="open"]) [data-action-fab] {
+    visibility: hidden;
+  }
+}
+
 /* ── Skeleton ──────────────────────────────────────────────
  *
  * El marcador de carga del sistema. Tres decisiones:

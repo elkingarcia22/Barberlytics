@@ -1,5 +1,7 @@
 # Ola A · Esqueleto — investigación
 
+> **22 dic 2026:** en cabeceras, Clipper y acción principal manda `docs/movil/REGLAS.md` (reglas 3 y 4), no esta ola.
+
 21 dic 2026. Cubre las 25 piezas de la ola A de `docs/movil/MATRIZ.md`: las 21 del catálogo y las 4 nuevas,
 que solo existen en móvil (`bottom-sheet`, `action-sheet`, `screen-header`, `keyboard-footer`). Son el
 esqueleto: pestañas, pila de pantallas, cabeceras, hojas, alertas, menús y teclado. Todo lo demás vive

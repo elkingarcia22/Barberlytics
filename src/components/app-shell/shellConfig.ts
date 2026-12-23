@@ -144,8 +144,12 @@ export interface ShellMobileTab {
   id: string;
   label: string;
   icon: IconName;
-  /** Sin ruta, la pestaña abre el menú completo («Más»). */
+  /** Sin ruta ni `onSelect`, la pestaña abre el menú completo («Más»). */
   path?: string;
+  /** Lo que hace en vez de navegar: abrir el chat, o volver de él a donde se estaba. */
+  onSelect?: () => void;
+  /** Un punto: hay algo sin ver (una respuesta de Clipper). */
+  dot?: boolean;
 }
 
 export interface ShellConfig {
@@ -213,6 +217,8 @@ export interface ShellConfig {
    * mismas pestañas que la app del teléfono (`mobileTabsFor`). Sin ella, el marco se queda como antes.
    */
   mobileTabs?: readonly ShellMobileTab[];
+  /** En pantalla chica, las filas propias de la app en la hoja de la cuenta (`AccountSheetRow`): lo que en ancho es `headerActions`. */
+  accountRows?: React.ReactNode;
   /** La pestaña activa; la calcula quien monta el marco desde la ruta. */
   activeMobileTabId?: string;
   /**

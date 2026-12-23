@@ -41,7 +41,8 @@ export function ModuleShell({ breadcrumbs, title, description, leading, meta, ac
   return (
     <div className={cn("flex min-h-0 flex-1 flex-col", className)} data-slot="module-shell">
       <ShellHeaderSlot>
-        <Breadcrumbs items={breadcrumbs} />
+        {/* Una pestaña del módulo no tiene de dónde volver: en pantalla chica no lleva «Atrás». */}
+        <Breadcrumbs items={breadcrumbs} back={tabs.length < 2} />
       </ShellHeaderSlot>
       {title !== undefined && (
         <PageHeader

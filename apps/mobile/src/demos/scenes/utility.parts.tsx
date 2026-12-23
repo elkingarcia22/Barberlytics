@@ -93,10 +93,11 @@ export const UTILITY_PARTS = defineScenes({
     anatomia: {
       pieza: {
         full: true,
-        lead: "El título y las acciones van en la cabecera del sistema; lo demás, debajo. No hay migas: de dónde vienes lo dice «Atrás».",
+        lead: "En la cabecera del sistema, el título y un solo botón; lo demás, debajo. No hay migas: de dónde vienes lo dice «Atrás».",
         parts: [
           { mark: "title: solo texto, en la cabecera del sistema. En iOS va grande y se encoge al bajar.", at: "Corte y barba" },
-          { mark: "La acción principal a la vista y el resto en el «⋯».", at: ["Publicar", "Más acciones"] },
+          { mark: "El «⋯»: abre una hoja con todo lo que se hace aquí, por grupos.", at: "Más acciones" },
+          { mark: "La acción principal: un botón redondo abajo, donde llega el pulgar.", at: "css:[aria-label=Publicar]" },
           { mark: "description: una frase bajo la cabecera. Si no cabe, sigue en otra línea.", at: "45 min · US$ 25. Lo hacen Daniela y Andrés." },
           { mark: "meta: datos cortos y el estado, que no cabe en el título.", at: "Borrador ^2" },
         ],
@@ -112,8 +113,11 @@ export const UTILITY_PARTS = defineScenes({
                   <Text variant="caption">Cambió hace 2 días</Text>
                 </View>
               }
-              primaryAction={{ label: "Publicar", onPress: noop }}
-              menu={{ items: [{ id: "preview", label: "Vista previa" }, { id: "duplicate", label: "Duplicar" }], onSelect: noop }}
+              actions={[
+                { id: "publish", label: "Publicar", icon: "upload", scope: ["screen"], primary: true, onSelect: noop },
+                { id: "preview", label: "Vista previa", icon: "eyeOn", scope: ["screen"], group: "view", onSelect: noop },
+                { id: "duplicate", label: "Duplicar", icon: "copy", scope: ["screen"], onSelect: noop },
+              ]}
             >
               <ListItem title="Daniela Osorio" description="12 citas esta semana" />
               <ListItem title="Andrés Gómez" description="9 citas esta semana" separator={false} />

@@ -1,4 +1,4 @@
-import { Link } from "expo-router";
+import { Link, router, type Href } from "expo-router";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
 import { moreEntriesFor } from "@/features/access/mobileTabs";
@@ -30,6 +30,9 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
+/** Los módulos que la app ya tiene como pantalla, por su ruta en la web. Los demás llegan con la suya. */
+const BUILT: Readonly<Record<string, Href>> = { "/transacciones": "/mas/caja" };
+
 /** «Más»: lo que el rol puede abrir y no tiene pestaña, en una lista propia (no la «More» del sistema). */
 export default function MoreScreen() {
   const { access, tabs, user, branch } = useSession();
@@ -51,9 +54,10 @@ export default function MoreScreen() {
         </Pressable>
       </Link>
       <Section title="Módulos">
-        {entries.map((entry) => (
-          <Row key={entry.href} icon={entry.icon as IconName} label={tr(entry.label)} />
-        ))}
+        {entries.map((entry) => {
+          const href = BUILT[entry.href];
+          return <Row key={entry.href} icon={entry.icon as IconName} label={tr(entry.label)} onPress={href ? () => router.push(href) : undefined} />;
+        })}
       </Section>
       <Section title="Ayúdanos a mejorar">
         <Row icon="feedback" label="Contar algo" onPress={() => void openFeedback({ context: "Más", capture: false })} />

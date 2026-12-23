@@ -6,7 +6,7 @@ import { Platform, RefreshControl, View } from "react-native";
 
 import { selectionLabel } from "@/components/action-rail/railTiers";
 import { Button } from "~/vaho/primitives";
-import { ActionFab, fabActionOf, HeaderActions, runAction, SelectionToolbar, useFabScroll, type RailAction } from "~/vaho/actions";
+import { FAB_CLEARANCE, HeaderActions, primaryActionOf, ScreenPrimaryAction, SelectionToolbar, type RailAction } from "~/vaho/actions";
 import { EmptyState, SkeletonRow, toast } from "~/vaho/feedback";
 import { haptic } from "~/vaho/haptics/haptics";
 import { ContextMenu } from "~/vaho/overlays/ContextMenu";
@@ -21,7 +21,7 @@ import { SwipeRow, type SwipeAction } from "./SwipeRow";
  * DataList: el `DataListBlock` de la web en el teléfono (ola D). FlashList v2 por debajo. Cada
  * pantalla dice una vez cómo se lee un registro en una fila (`item`); no hay columnas. Trae la
  * búsqueda de la cabecera del sistema, deslizar para actualizar, carga al llegar al final, modo
- * selección («Seleccionar» / «Listo») con la barra de abajo, vacío, sin resultados y error.
+ * selección («Seleccionar», en el «⋯», y «Listo») con la barra de abajo, vacío, sin resultados y error.
  */
 
 /** El mismo contrato que `useServerList` en la web (`src/components/blocks/dataListServer.ts`). */
@@ -165,8 +165,10 @@ export function DataList<T>({
     scope: action.bulk ? ["single", "bulk"] : ["single"],
     onSelect: () => action.onPress(pickedRows),
   }));
-  const { extended, onScroll } = useFabScroll();
-  const fab = selecting ? undefined : fabActionOf(screenActions);
+  const hasPrimary = !selecting && primaryActionOf(screenActions) !== undefined;
+  const headerActions: readonly RailAction[] = selectable
+    ? [...screenActions, { id: "select", label: "Seleccionar", icon: "check", scope: ["screen"], onSelect: () => enterSelection() }]
+    : screenActions;
   const swipeFor = (row: T, side: "leading" | "trailing"): SwipeAction[] =>
     actions.filter((a) => a.swipe === side).map((a) => ({ ...a, onPress: () => a.onPress([row]) }));
 
@@ -197,19 +199,7 @@ export function DataList<T>({
           // Cada clave va explícita: la navegación funde las opciones y una que falta se queda como estaba.
           title,
           headerLeft: undefined,
-          headerRight:
-            selectable || screenActions.length > 0
-              ? () => (
-                  <View className="flex-row items-center gap-1">
-                    {selectable ? (
-                      <Button variant="ghost" size="sm" onPress={() => enterSelection()}>
-                        Seleccionar
-                      </Button>
-                    ) : null}
-                    <HeaderActions actions={screenActions} />
-                  </View>
-                )
-              : undefined,
+          headerRight: () => <HeaderActions title={title} actions={headerActions} />,
         }),
   };
 
@@ -274,7 +264,7 @@ export function DataList<T>({
         ListHeaderComponent={listHeader}
         ListFooterComponent={footer}
         ListEmptyComponent={empty}
-        onScroll={fab ? onScroll : undefined}
+        contentContainerStyle={hasPrimary ? { paddingBottom: FAB_CLEARANCE } : undefined}
         onEndReachedThreshold={0.5}
         onEndReached={() => {
           if (server?.hasMore && !server.loadingMore && !server.loadError) server.onLoadMore();
@@ -326,7 +316,7 @@ export function DataList<T>({
         }}
       />
       {selecting ? <SelectionToolbar actions={barActions} selectedCount={selected.size} gender={gender} onDone={exitSelection} /> : null}
-      {fab ? <ActionFab label={fab.label} icon={fab.icon} blockedReason={fab.blockedReason} extended={extended} onPress={() => void runAction(fab)} /> : null}
+      {selecting ? null : <ScreenPrimaryAction actions={screenActions} />}
     </View>
   );
 }

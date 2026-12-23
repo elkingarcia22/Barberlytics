@@ -144,13 +144,14 @@ export function DataListActionRail({
 
   if (locked) return null;
 
-  // Estrecho: la misma pieza en su otra forma. No es una barra encogida, es un
-  // botón que despliega lo mismo —el reparto de acciones lo decide el mismo
-  // código, así que girar el teléfono no cambia lo que se puede hacer.
+  // Estrecho: la principal en un botón redondo y lo demás en el «⋯» de la
+  // cabecera. El reparto lo decide el mismo código, así que girar el teléfono
+  // no cambia lo que se puede hacer. El agente no va aquí: tiene su pestaña.
   if (isCompact) {
+    if (isBlocked) return null;
     return (
       <ActionFab
-        actions={agent ? [agent, ...actions] : actions}
+        actions={actions}
         selectedCount={selectedCount}
         onClearSelection={onClearSelection}
         gender={gender}

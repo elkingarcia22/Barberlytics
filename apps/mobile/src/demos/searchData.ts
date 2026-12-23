@@ -34,6 +34,7 @@ const TAB_ROUTES = {
   caja: "/caja",
   cartera: "/cartera",
   pago: "/pago",
+  clipper: "/clipper",
   mas: "/mas",
 } as const;
 

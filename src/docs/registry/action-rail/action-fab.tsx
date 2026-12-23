@@ -29,7 +29,7 @@ function FabDemo({ actions = ACTIONS }: { actions?: readonly RailActionSpec[] })
       <p className="mt-stack text-xs text-text-muted">
         {selected.length === 0
           ? "Marca una fila para ver cómo cambia lo que ofrece."
-          : "El botón lleva el recuento; ábrelo para ver sus acciones."}
+          : "El botón se fue: manda la barra de selección."}
       </p>
       <div className="absolute inset-x-0 bottom-0">
         <ActionFab actions={actions} selectedCount={selected.length} onClearSelection={clear} />
@@ -43,7 +43,7 @@ export const actionFabEntry = defineEntry({
   name: "ActionFab",
   group: "action-rail",
   description:
-    "La barra de acciones cuando no hay sitio para una barra: un solo botón en la esquina. Al tocarlo despliega hacia arriba todo lo que se puede hacer, con la acción principal primero y destacada. Cerrado enseña el icono de esa acción principal —o el recuento, si hay algo marcado—, y abierto se convierte en la ✕ que lo cierra. No hace falta montarlo a mano: DataListActionRail lo pone solo por debajo de 1024px.",
+    "La acción principal en pantalla chica: un botón redondo abajo a la derecha, donde llega el pulgar. Tocarlo la hace; no despliega nada. Las demás acciones de la pantalla van al «⋯» de la cabecera, que abre una hoja por grupos. Con filas marcadas el botón se va y sale la barra de selección. Se esconde con el teclado y con una hoja abierta. No hace falta montarlo a mano: DataListActionRail lo pone solo por debajo de 1024px.",
   importPath: 'import { ActionFab } from "@/components/action-rail"',
   sourcePath: "src/components/action-rail/ActionFab.tsx",
   status: "stable",
@@ -75,9 +75,9 @@ export const actionFabEntry = defineEntry({
   examples: [
     {
       id: "modes",
-      title: "Lo mismo que la barra, en otra forma",
+      title: "Con filas marcadas",
       description:
-        "Marca una fila y luego otra: reparte las acciones con las mismas reglas que la barra de escritorio. Girar el teléfono no puede cambiar lo que se puede hacer, así que el reparto lo decide el mismo código en los dos sitios.",
+        "Marca una fila y luego otra: el botón deja su sitio a la barra de selección, con el recuento, la salida y hasta tres acciones. El resto va en su «⋮». El reparto es el mismo de la barra de escritorio.",
       layout: "stretch",
       frameClassName: "min-h-[460px]",
       code: `<ActionFab actions={acciones} selectedCount={selected.size} onClearSelection={clear} />`,
@@ -85,21 +85,21 @@ export const actionFabEntry = defineEntry({
     },
   ],
   props: [
-    { name: "actions", type: "RailActionSpec[]", description: "Las mismas que recibe la barra, con su `scope`. Si ninguna aplica, el botón no se pinta: un botón que no ofrece nada estorba." },
-    { name: "selectedCount", type: "number", description: "Cuántos registros hay marcados. Decide el reparto y, cerrado, lo que enseña el botón." },
-    { name: "onClearSelection", type: "() => void", description: "Soltar la selección, que aparece como primera entrada del abanico cuando hay algo marcado." },
-    { name: "gender", type: '"f" | "m"', default: '"m"', description: "Concordancia del recuento: «soltar 3 seleccionadas» frente a «3 seleccionados»." },
+    { name: "actions", type: "RailActionSpec[]", description: "Las mismas que recibe la barra, con su `scope`. El botón enseña la `primary`; sin ella no se pinta. Las demás van solas al «⋯» de la cabecera del marco." },
+    { name: "selectedCount", type: "number", description: "Cuántos registros hay marcados. Con uno o más, la barra de selección sustituye al botón." },
+    { name: "onClearSelection", type: "() => void", description: "La ✕ de la barra de selección: suelta las marcas." },
+    { name: "gender", type: '"f" | "m"', default: '"m"', description: "Concordancia del recuento: «3 seleccionadas» frente a «3 seleccionados»." },
     { name: "className", type: "string", description: "Clases del contenedor anclado." },
   ],
   guidelines: {
     do: [
       "Déjalo dentro del ancla del rail del shell: se posiciona solo abajo a la derecha, sobre el contenido.",
-      "Cuida que las etiquetas sean cortas: aquí se leen enteras junto al icono, no en un tooltip.",
-      "Deja la acción principal marcada con `primary`: es la que da cara al botón cerrado.",
+      "Elige un icono que diga qué hace: el botón no lleva texto. El nombre lo lee el lector de pantalla.",
+      "Marca la acción principal con `primary`: es la única que sale en el botón. Sin ella no hay botón.",
     ],
     dont: [
       "No lo montes a la vez que la barra: `DataListActionRail` ya elige uno u otro según el ancho.",
-      "No le cuelgues diez acciones: un abanico largo tapa la pantalla y obliga a estirar el pulgar.",
+      "No lo uses para abrir un menú: lo demás va en el «⋯» de la cabecera.",
     ],
   },
   visual: actionFabVisual,

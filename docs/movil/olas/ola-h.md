@@ -1,5 +1,7 @@
 # Ola H · IA y conversación — investigación
 
+> **22 dic 2026:** en cabeceras, Clipper y acción principal manda `docs/movil/REGLAS.md` (reglas 3 y 4), no esta ola.
+
 21 dic 2026. Cubre las 17 piezas de la ola H de `docs/movil/MATRIZ.md`: el chat con Clipper (panel,
 pantalla, hilo, caja de escribir, preguntas y cambios propuestos), el modo voz, el orbe y las piezas
 de IA que viven fuera del chat (tarjetas, esperas y la marca «hecho con IA»). Cada decisión vale para

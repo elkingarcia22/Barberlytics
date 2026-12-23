@@ -1,5 +1,8 @@
 # AIButton en móvil
 
+> **Desde el 22 dic 2026 manda `docs/movil/REGLAS.md`, reglas 3 y 4.** Lo de abajo es la investigación; donde la contradiga, vale esto:
+> no abre a Clipper desde la cabecera: para eso está su pestaña.
+
 ## Pieza web actual
 
 `src/components/ai-interaction/AIButton.tsx`. Píldora sobre `Button` con el degradado de IA: `xs` 28, `sm` 32, `md` 40 y `lg` 48 px. El principal lleva franjas que suben; el de contorno, un filo que gira. Ojo: su `overflow-hidden` recorta el `::after` que da 44 px de toque con dedo, así que `xs` y `sm` se tocan en 28 y 32.

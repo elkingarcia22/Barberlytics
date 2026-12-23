@@ -343,7 +343,7 @@ export const AI_PARTS = defineScenes({
         full: true,
         lead: "Cabecera, hilo y caja en una pantalla. El historial es otra.",
         parts: [
-          { mark: "La cabecera: «Nuevo chat» y el menú que abre las conversaciones anteriores, en otra pantalla.", at: ["Nuevo chat", "Más acciones"] },
+          { mark: "La cabecera: el «⋯» abre «Nuevo chat» y las conversaciones anteriores, que son otra pantalla.", at: "Más acciones" },
           { mark: "El hilo de la conversación activa.", at: ["¿Quién no vino esta semana?", "Esta semana ^1", "Responder de nuevo"] },
           { mark: "Las sugerencias para seguir, justo sobre la caja.", at: ["Ver quiénes fueron", "Recordar un día antes"] },
           { mark: "La caja de escribir, siempre abajo: sube con el teclado.", at: ["css:textarea ^1", "Hablar con Clipper"] },
@@ -351,7 +351,7 @@ export const AI_PARTS = defineScenes({
         render: () => (
           <SampleChat conversation={TODAY}>
             <Stack.Screen options={{ headerShown: true }} />
-            <ChatScreen now={new Date(NOW)} onClose={nothing} onHistory={nothing} onVoice={nothing} />
+            <ChatScreen now={new Date(NOW)} onHistory={nothing} onVoice={nothing} />
           </SampleChat>
         ),
       },

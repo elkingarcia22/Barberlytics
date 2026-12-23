@@ -23,7 +23,7 @@ import { ThemaIcon, iconComponent } from "@/icons";
 import type { DocVisual } from "../../types";
 import { RailBar, RailFrame } from "../railDemo";
 import { ClientRows, CollapsedShell, HISTORY_MOLD, Mark, NOOP, STILL_GRIP, primaryIcon, railIcon, useClientSelection } from "./shared";
-import { FabOpenStill } from "./stillMenus";
+import { FabFloatingMenuStill, FabPlaceStill } from "./stillMenus";
 
 /**
  * Las fichas de las barras completas: ActionRailShell, DataListActionRail, ActionFab y
@@ -251,7 +251,7 @@ export const dataListActionRailVisual: DocVisual = {
       { id: "screen", label: "Sin selección", note: "Las de la pantalla en sus tres pesos: ⋮, las de a diario y la principal.", code: 'scope: ["screen"]', render: () => SCREEN_MODE },
       { id: "single", label: "Un registro", note: "Las de la pantalla se van y entran el recuento y lo que vale para uno.", code: 'scope: ["single"]', render: () => SINGLE_MODE },
       { id: "bulk", label: "Varios", note: "Se caen las individuales; countInLabel suma el recuento a la etiqueta.", code: 'scope: ["single", "bulk"], countInLabel: true', render: () => BULK_MODE },
-      { id: "fab", label: "Pantalla estrecha", note: "Por debajo de 1024 px la barra se vuelve ActionFab con las mismas acciones.", code: "useCompactViewport() → <ActionFab />", render: () => <div className="w-[200px]"><ActionFab actions={clientActions(NOOP)} selectedCount={0} onClearSelection={NOOP} /></div> },
+      { id: "fab", label: "Pantalla estrecha", note: "Por debajo de 1024 px queda el botón redondo con la principal; el resto va al «⋯» de la cabecera.", code: "useCompactViewport() → <ActionFab />", render: () => <div className="w-[200px]"><ActionFab actions={clientActions(NOOP)} selectedCount={0} onClearSelection={NOOP} /></div> },
     ],
   },
   anatomy: {
@@ -300,10 +300,11 @@ export const dataListActionRailVisual: DocVisual = {
     { id: "primary", title: "Una sola primary", detail: "Y solo en el modo pantalla.", code: 'primary: true, scope: ["screen"]' },
     { id: "blocked", title: "Explicar, no esconder", detail: "Lo que no se puede ahora lleva blockedReason con el porqué.", code: 'blockedReason: "Ya tiene una cita hoy"' },
     { id: "header", title: "Sin botones duplicados en la cabecera", detail: "Si la barra manda, la cabecera de la pantalla no repite acciones.", code: "<ScreenHeaderActions />" },
-    { id: "narrow", title: "Probada a 375 px", detail: "Ahí las etiquetas se leen enteras en el botón flotante.", code: "resize_window({ preset: \"mobile\" })" },
+    { id: "narrow", title: "Probada a 375 px", detail: "La principal queda abajo y el resto en el «⋯» de la cabecera.", code: "resize_window({ preset: \"mobile\" })" },
   ],
   history: [
     HISTORY_MOLD,
+    { date: "22 dic 2026", title: "En pantalla chica, un botón y una hoja", body: "La principal es el botón redondo de abajo y las demás van al «⋯» de la cabecera, por grupos. `group` y `value` dicen dónde sale cada una." },
     { date: "22 sep 2026", title: "Nace DataListActionRail", body: "La barra de lista ya cableada: modos por selección, plegado y botón flotante en móvil." },
   ],
 };
@@ -318,6 +319,7 @@ function FabTile({ selectedCount, actions = clientActions(NOOP) }: { selectedCou
   );
 }
 
+const BLOCKED_ONE: readonly RailActionSpec[] = [{ id: "create", label: "Nueva cita", icon: primaryIcon("calendarAdd"), scope: ["screen"], primary: true, blockedReason: "La caja está cerrada" }];
 const ONLY_ONE: readonly RailActionSpec[] = [{ id: "create", label: "Nueva cita", icon: primaryIcon("calendarAdd"), scope: ["screen"], primary: true }];
 
 function FabScene() {
@@ -332,42 +334,41 @@ function FabScene() {
           <ActionFab actions={actions} selectedCount={selected.length} onClearSelection={clear} />
         </div>
       </RailFrame>
-      <p key={last ?? "none"} className="dos-rise text-xs text-text-muted">{last ?? "Abre el botón; marca un cliente y vuelve a abrirlo."}</p>
+      <p key={last ?? "none"} className="dos-rise text-xs text-text-muted">{last ?? "Toca el botón; luego marca un cliente."}</p>
     </div>
   );
 }
 
 export const actionFabVisual: DocVisual = {
   variants: {
-    lead: "Cerrado, el botón enseña lo más útil de ese momento. Toca uno.",
+    lead: "Una acción o una selección. Toca uno.",
     items: [
-      { id: "primary", label: "Con la principal", note: "Sin marcas: la cara del botón es el icono de la acción primary.", code: "<ActionFab actions={acciones} selectedCount={0} … />", render: () => <FabTile selectedCount={0} /> },
-      { id: "count", label: "Con recuento", note: "Con algo marcado enseña cuántos; al abrir, primero «Soltar».", code: "selectedCount={2}", render: () => <FabTile selectedCount={2} /> },
-      { id: "only", label: "Una sola acción", note: "Sin selección y con una acción, el botón la hace directo: no hay abanico.", code: "actions={[nuevaCita]}", render: () => <FabTile selectedCount={0} actions={ONLY_ONE} /> },
+      { id: "primary", label: "Con la principal", note: "Sin marcas: el botón hace la acción primary.", code: "<ActionFab actions={acciones} selectedCount={0} … />", render: () => <FabTile selectedCount={0} /> },
+      { id: "count", label: "Con filas marcadas", note: "El botón se va y manda la barra: cuántas, soltar y qué hacer con ellas.", code: "selectedCount={2}", render: () => <FabTile selectedCount={2} /> },
+      { id: "only", label: "Una sola acción", note: "Es igual: el botón la hace y la cabecera no lleva «⋯».", code: "actions={[nuevaCita]}", render: () => <FabTile selectedCount={0} actions={ONLY_ONE} /> },
     ],
   },
   anatomy: {
-    lead: "Abierto se despliega hacia arriba, cerca del pulgar.",
-    render: () => <FabOpenStill />,
+    lead: "La principal, abajo; lo demás, en la cabecera.",
+    render: () => <FabPlaceStill />,
     marks: [
-      "El botón redondo: cerrado enseña la principal o el recuento; abierto es la ✕.",
-      "El abanico: cada acción con su etiqueta escrita a la izquierda y su icono.",
-      "La principal, rellena y la primera junto al botón.",
-      "El velo: cierra al tocar fuera.",
+      "El botón redondo de 56 px, con el icono de la acción principal.",
+      "El «⋯» de la cabecera: abre la hoja con las demás acciones.",
+      "El menú de abajo: el botón queda encima, sin taparlo.",
     ],
   },
   states: {
     items: [
-      { id: "idle", label: "Cerrado", render: () => <FabTile selectedCount={0} /> },
-      { id: "count", label: "Con selección", note: "El número es lo que se lee de un vistazo.", render: () => <FabTile selectedCount={3} /> },
-      { id: "only", label: "Acción directa", note: "aria-label con el nombre de la acción.", render: () => <FabTile selectedCount={0} actions={ONLY_ONE} /> },
+      { id: "idle", label: "A la vista", render: () => <FabTile selectedCount={0} /> },
+      { id: "count", label: "Con selección", note: "La barra sustituye al botón.", render: () => <FabTile selectedCount={3} /> },
+      { id: "blocked", label: "No se puede ahora", note: "Se queda a la vista, apagado.", render: () => <FabTile selectedCount={0} actions={BLOCKED_ONE} /> },
     ],
   },
   rules: [
     {
-      title: "Una principal marcada",
-      bad: { note: "Sin primary el botón cerrado es un ⋮: no dice qué hace.", render: () => <FabTile selectedCount={0} actions={NO_PRIMARY} /> },
-      good: { note: "Con primary, su icono da cara al botón.", render: () => <FabTile selectedCount={0} /> },
+      title: "Un botón, una acción",
+      bad: { note: "Un «⋮» flotante no dice qué hace y pide otro toque.", render: () => <FabFloatingMenuStill /> },
+      good: { note: "El icono dice qué pasa al tocarlo.", render: () => <FabTile selectedCount={0} /> },
     },
     {
       title: "No a la vez que la barra",
@@ -375,21 +376,21 @@ export const actionFabVisual: DocVisual = {
       good: { note: "En lo estrecho, solo el botón con las mismas acciones.", render: () => <FabTile selectedCount={0} /> },
     },
   ],
-  inAction: { lead: "La lista de clientes en el celular: el botón reparte las mismas acciones que la barra de escritorio.", hint: "Abre el botón y marca un cliente", render: () => <FabScene /> },
+  inAction: { lead: "La lista de clientes en el celular: crear está a un toque y, al marcar, manda la selección.", hint: "Toca el botón y luego marca un cliente", render: () => <FabScene /> },
   keyboard: [
-    { key: "Tab", does: "llega al botón y, abierto, recorre las acciones del abanico" },
-    { key: "Enter / Espacio", does: "abre o cierra el abanico, o ejecuta la acción enfocada" },
-    { key: "Escape", does: "cierra el abanico" },
+    { key: "Tab", does: "llega al botón o recorre la barra de selección" },
+    { key: "Enter / Espacio", does: "hace la acción enfocada" },
   ],
   checks: [
-    { id: "short", title: "Etiquetas cortas", detail: "Aquí se leen enteras junto al icono, no en un tooltip.", code: 'label: "Agendar"' },
-    { id: "primary", title: "Una principal marcada", detail: "Es la que da cara al botón cerrado.", code: "primary: true" },
+    { id: "name", title: "El icono dice qué hace", detail: "Sin texto a la vista, el nombre lo lee el lector de pantalla.", code: 'label: "Nueva cita"' },
+    { id: "primary", title: "Una principal marcada", detail: "Sin ella no hay botón.", code: "primary: true" },
     { id: "not-both", title: "No a la vez que la barra", detail: "DataListActionRail ya elige uno u otro por ancho.", code: "<DataListActionRail … />" },
-    { id: "few", title: "Pocas acciones", detail: "Un abanico largo tapa la pantalla y estira el pulgar.", code: "actions.length <= 6" },
-    { id: "gender", title: "El recuento concuerda", detail: "«Soltar 2 seleccionados» para clientes.", code: 'gender="m"' },
+    { id: "room", title: "La lista deja su alto", detail: "La última fila tiene que poder verse entera por encima del botón.", code: "resize_window 375" },
+    { id: "gender", title: "El recuento concuerda", detail: "«2 seleccionados» para clientes.", code: 'gender="m"' },
   ],
   history: [
     HISTORY_MOLD,
+    { date: "22 dic 2026", title: "Una sola acción, sin abanico", body: "El botón hace la acción principal. Las demás pasan al «⋯» de la cabecera y la selección tiene su barra.", breaking: "Marca con `primary` la acción principal de cada pantalla: sin ella no hay botón." },
     { date: "22 sep 2026", title: "Nace ActionFab", body: "El botón flotante que sustituye a la barra por debajo de 1024 px." },
   ],
 };
@@ -546,7 +547,6 @@ export const drawerActionRailVisual: DocVisual = {
 /* ── Haz y evita: piezas de los casos ──────────────────────────────────────────────────── */
 
 /** Las mismas acciones de clientes, sin ninguna marcada como principal. */
-const NO_PRIMARY: readonly RailActionSpec[] = clientActions(NOOP).map((action) => ({ ...action, primary: false }));
 
 /** El título de la pantalla con la barra debajo; con `duplicated`, el alta también arriba. */
 function HeaderWithRail({ duplicated }: { duplicated: boolean }) {

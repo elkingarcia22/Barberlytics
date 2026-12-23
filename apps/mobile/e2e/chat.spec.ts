@@ -12,7 +12,7 @@ const shot = async (page: Page, path: string) => {
 
 test("preguntar, seguir con una sugerencia y volver a la conversación", async ({ page }, info) => {
   await signIn(page);
-  await page.goto("/agente");
+  await page.goto("/clipper");
   await expect(page.getByRole("button", { name: "Hablar con Clipper" })).toBeVisible(FIRST);
   await field(page).fill("¿Quién no vino esta semana?");
   await page.getByRole("button", { name: "Enviar", exact: true }).click();

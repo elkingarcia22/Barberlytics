@@ -73,6 +73,8 @@ export const GUIDE_NOTES: Readonly<Record<string, PageMobileNotes>> = {
       { id: "teclado", title: "El teclado de cada campo", web: "`inputMode` y `type`.", app: "También el botón de retorno: «Siguiente» entre campos y el verbo en el último.", piece: "input", scene: "tipos.tel" },
       { id: "pie", title: "Guardar a la mano", web: "En el pie del cajón.", app: "El pie sube con el teclado: el botón nunca queda debajo.", piece: "keyboard-footer", webPiece: "action-footer" },
       { id: "elegir", title: "Elegir de una lista", web: "Se despliega bajo el campo.", app: "Hasta siete opciones, un menú. Desde ocho, una pantalla con buscador.", piece: "select", scene: "tipos.simple" },
+      { id: "varias", title: "Marcar varias", web: "Botones pegados en una fila.", app: "Se ven todas: los chips pasan a otra línea y los siete días se reparten el ancho. Nada se esconde al deslizar.", piece: "toggle-group", scene: "casos.working-days" },
+      { id: "cantidad", title: "Poner una cantidad", web: "Un deslizador, si basta con un valor aproximado.", app: "Una cifra con − y +. El dedo tapa el deslizador y no acierta el número.", piece: "number-field", scene: "tipos.percent", webPiece: "slider" },
       { id: "fecha", title: "Fecha y hora", web: "El calendario de Vaho; bajo 1024 px, el del navegador.", app: "La fecha es del sistema. La hora es la lista de Vaho: sabe cuáles están ocupadas.", piece: "time-picker", scene: "tipos.taken" },
       { id: "error", title: "Al fallar", web: "El error bajo su campo.", app: "Igual, y el foco va al primero. El lector dice cuántos faltan.", piece: "field", scene: "estados.error" },
       { id: "codigo", title: "Código de acceso", web: "Se pega o se escribe.", app: "El teclado ofrece el que llegó por mensaje.", piece: "input-otp", scene: "tipos.six" },
@@ -104,7 +106,7 @@ export const GUIDE_NOTES: Readonly<Record<string, PageMobileNotes>> = {
       { id: "leer", title: "Leer una gráfica", web: "Pasar el puntero abre un globo.", app: "Arrastrar el dedo cambia la línea fija de arriba: el dedo no tapa la cifra.", piece: "area-chart", scene: "tipos.daily" },
       { id: "alto", title: "El tamaño", web: "300 px de alto.", app: "200 puntos y cuatro rótulos. Una por fila.", piece: "chart-card", scene: "tipos.title" },
       { id: "comparar", title: "Comparar partes", web: "Dona con su leyenda al lado.", app: "La leyenda baja y se toca: marca su parte.", piece: "composition-donut", scene: "tipos.card" },
-      { id: "periodo", title: "El periodo", web: "En la cabecera del tablero.", app: "Arriba. También cambia deslizando el contenido de lado.", piece: "period-navigator", scene: "tipos.week" },
+      { id: "periodo", title: "El periodo", web: "En la cabecera del tablero.", app: "Arriba. También cambia deslizando el contenido de lado. El rótulo va corto, «Mié 18 nov», y el lector dice la fecha entera.", piece: "period-navigator", scene: "tipos.week" },
     ],
   },
   detalle: {

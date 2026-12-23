@@ -465,7 +465,7 @@ export const es = {
   "overlays.discard.title": "¿Descartar los cambios?",
   "overlays.discard.body": "Lo que escribiste no se guarda.",
   "overlays.discard.confirm": "Descartar",
-  "overlays.discard.keep": "Seguir editando",
+  "overlays.discard.keep": "Seguir aquí",
   "blocks.moreActions": "Más acciones",
   "blocks.clearFilters": "Limpiar filtros",
   "blocks.cancelSearch": "Cancelar",

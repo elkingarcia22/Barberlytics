@@ -39,6 +39,7 @@ Es otra pieza si:
 ## Guías
 
 - Sí: Úsalo con 2 a 5 opciones de label corto.
+- Sí: En el teléfono, usa una palabra por segmento, sobre todo con cuatro opciones o con cifras.
 - Sí: Pasa `ariaLabel` siempre que no haya `label` visible.
 - Sí: Usa underline cuando el control actúa como filtro de una tabla o lista.
 - Sí: En los menús del marco (Personalización, selector de tema) envuélvelo en `SegmentedGroup` de `@/components/ui/segmented-group`: pone la etiqueta en versalitas de 11px encima. En una pantalla, el título de la sección va en la escala normal, sin mayúsculas.

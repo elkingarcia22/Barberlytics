@@ -24,7 +24,7 @@ export const SPECS_LOTE19: PieceSpecs = {
       },
       disposicion: {
         web: "Apilado en el panel o en la hoja, con su `InlineList` abierta en su sitio.",
-        app: "En una columna a lo ancho. La flecha apunta a la derecha porque entra, no despliega.",
+        app: "En una columna a lo ancho. Un nombre largo pasa a dos líneas aunque haya una acción al lado. La flecha apunta a la derecha porque entra, no despliega.",
       },
       lector: {
         web: "`button` con `aria-expanded`. Bloqueado es un `div` sin rol: no dice que no se puede cambiar.",
@@ -102,7 +102,7 @@ export const SPECS_LOTE19: PieceSpecs = {
       },
       disposicion: {
         web: "En línea o a lo ancho; si no cabe, se desplaza por dentro.",
-        app: "Una fila a lo ancho bajo la cabecera. Más de cinco opciones pasan a pestañas.",
+        app: "Una fila a lo ancho bajo la cabecera. Con cifras o con cuatro opciones, usa una palabra por segmento: lo largo no cabe. Más de cinco pasan a pestañas.",
       },
       lector: {
         web: "`radiogroup` con cada segmento `radio` y `aria-checked`.",
@@ -257,7 +257,7 @@ export const SPECS_LOTE19: PieceSpecs = {
       },
       disposicion: {
         web: "Estante de `compact` en Inicio y rejilla de `card` o lista de `row` en el catálogo.",
-        app: "Estante de `compact` que se desliza; buscando, `row` en una columna. `card` es la recomendada, a lo ancho.",
+        app: "Estante de `compact` que se desliza; buscando, `row` en una columna. `card` es la recomendada, a lo ancho, con el nombre en dos líneas como mucho.",
       },
       lector: {
         web: "`button` con su texto; el `title` con nombre y medida no lo lee el lector en móvil.",

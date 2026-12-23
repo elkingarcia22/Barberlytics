@@ -103,7 +103,7 @@ El tercer botón va entre cancelar y confirmar; aquí una salida destructiva jun
   trigger={<Button variant="outline">Salir del editor</Button>}
   variant="warning"
   title="Tienes cambios sin guardar"
-  cancelLabel="Seguir editando"
+  cancelLabel="Seguir aquí"
   secondaryLabel="Salir sin guardar"
   secondaryVariant="destructive"
   onSecondary={() => { discard(); setOpen(false); }}

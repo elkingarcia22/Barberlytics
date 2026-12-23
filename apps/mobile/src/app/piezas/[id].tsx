@@ -10,6 +10,7 @@ import { cn } from "~/vaho/utils";
 import { Text } from "~/vaho/typography";
 
 /** Dentro de la ficha de la doc sobra la cabecera, y el fondo es el de la ficha. */
+const HEADER_IS_THE_PIECE: ReadonlySet<string> = new Set(["screen-header", "page-header"]);
 const EMBED_OPTIONS = { headerShown: false, contentStyle: { backgroundColor: "transparent" } };
 
 export default function PieceDemo() {
@@ -32,7 +33,8 @@ export default function PieceDemo() {
   if (demo?.fullScreen) {
     return (
       <>
-        <Stack.Screen options={{ title: demo.title, headerShown: !isEmbedded }} />
+        {/* La cabecera es la pieza en las fichas de `screen-header` y `page-header`; en las demás sobra. */}
+        <Stack.Screen options={{ title: demo.title, headerShown: !isEmbedded || HEADER_IS_THE_PIECE.has(id ?? "") }} />
         <demo.Demo />
       </>
     );

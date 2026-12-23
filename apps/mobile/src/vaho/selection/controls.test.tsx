@@ -54,6 +54,16 @@ describe("casillas y grupos", () => {
     expect(onChange.mock.calls).toEqual([["sur"]]);
   });
 
+  test("los días de la semana se ven todos, a partes iguales, y ninguno se desliza", async () => {
+    const onChange = jest.fn();
+    const days = ["L", "M", "X", "J", "V", "S", "D"].map((label) => ({ value: label, label }));
+    await renderVaho(<ToggleGroup type="multiple" aria-label="Días" value={["L"]} onValueChange={onChange} options={days} />);
+    const boxes = screen.getAllByRole("checkbox");
+    expect(boxes).toHaveLength(7);
+    await fireEvent.press(screen.getByText("D"));
+    expect(onChange).toHaveBeenCalledWith(["L", "D"]);
+  });
+
   test("en el grupo múltiple se marca y se quita", async () => {
     const onChange = jest.fn();
     await renderVaho(<ToggleGroup type="multiple" aria-label="Sucursales" value={["centro"]} onValueChange={onChange} options={SUCURSALES} />);

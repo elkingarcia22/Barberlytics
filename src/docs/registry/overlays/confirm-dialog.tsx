@@ -94,7 +94,7 @@ function UnsavedDemo() {
         variant="warning"
         title="Tienes cambios sin guardar"
         description="Si sales ahora, perderás lo editado en los últimos minutos."
-        cancelLabel="Seguir editando"
+        cancelLabel="Seguir aquí"
         secondaryLabel="Salir sin guardar"
         secondaryVariant="destructive"
         onSecondary={() => { setStatus("Cambios descartados"); setOpen(false); }}
@@ -193,7 +193,7 @@ const [loading, setLoading] = React.useState(false);
   trigger={<Button variant="outline">Salir del editor</Button>}
   variant="warning"
   title="Tienes cambios sin guardar"
-  cancelLabel="Seguir editando"
+  cancelLabel="Seguir aquí"
   secondaryLabel="Salir sin guardar"
   secondaryVariant="destructive"
   onSecondary={() => { discard(); setOpen(false); }}

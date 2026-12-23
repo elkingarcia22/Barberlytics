@@ -6,7 +6,7 @@ import { confirm, KeyboardFooter } from "~/vaho/overlays";
 
 /** Lo que se pregunta al salir con algo a medias. Lo comparten la subpágina y los modales de ajustes y de tarea. */
 export function askDiscard(): Promise<boolean> {
-  return confirm({ title: "¿Descartar los cambios?", message: "Lo que cambiaste no se guarda.", confirmLabel: "Descartar", cancelLabel: "Seguir editando", destructive: true });
+  return confirm({ title: "¿Descartar los cambios?", message: "Lo que cambiaste no se guarda.", confirmLabel: "Descartar", cancelLabel: "Seguir aquí", destructive: true });
 }
 
 /**

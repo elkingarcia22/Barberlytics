@@ -209,7 +209,7 @@ function ThreeWaysOut() {
   const leave = () =>
     show({
       title: "Tienes cambios sin guardar",
-      cancelLabel: "Seguir editando",
+      cancelLabel: "Seguir aquí",
       options: [
         { label: "Guardar y salir", onPress: say("Cambios guardados") },
         { label: "Salir sin guardar", destructive: true, onPress: NOOP },

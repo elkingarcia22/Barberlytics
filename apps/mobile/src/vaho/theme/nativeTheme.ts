@@ -2,12 +2,13 @@ import type { DensityScale, RadiusScale, ResolvedMode } from "@/themes/buildToke
 import { hexToRgb } from "@/themes/color";
 import type { ThemePreset } from "@/themes/presets";
 
+import { fillsFor } from "./fills";
 import { bezierOf, colorOf, cssVarsFor, dimensionOf, durationOf, type CssVars } from "./resolveTokens";
 import { SCREEN_MARGIN } from "./spacing";
 
 /**
  * El tema de Vaho para React Native. Sale de los mismos datos que la web (tokens.json +
- * buildThemeTokens): no hay un solo color escrito aquí. Los nombres son los de las clases de la web
+ * buildThemeTokens): no hay un solo color escrito aquí. Lo único que cambia son los rellenos suaves (`fills.ts`). Los nombres son los de las clases de la web
  * (`bg-primary`, `text-text-secondary`…), para que una pantalla se lea igual en las dos.
  */
 
@@ -125,9 +126,10 @@ const channels = (hex: string) => hexToRgb(hex).join(" ");
 
 export function buildNativeTheme(options: NativeThemeOptions): NativeTheme {
   const vars: CssVars = cssVarsFor(options);
-  const colors = Object.fromEntries(
+  const webColors = Object.fromEntries(
     Object.entries(COLOR_VARS).map(([name, cssVar]) => [name, colorOf(vars, cssVar)]),
   ) as Record<ColorName, string>;
+  const colors = { ...webColors, ...fillsFor(webColors, options.mode) };
 
   const radius = {
     ...(Object.fromEntries(RADII.map((r) => [r, dimensionOf(vars, `--radius-${r}`)])) as Record<(typeof RADII)[number], number>),

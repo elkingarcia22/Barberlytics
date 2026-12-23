@@ -447,7 +447,7 @@ export const en: MessageCatalog = {
   "overlays.discard.title": "Discard your changes?",
   "overlays.discard.body": "What you typed won't be saved.",
   "overlays.discard.confirm": "Discard",
-  "overlays.discard.keep": "Keep editing",
+  "overlays.discard.keep": "Keep going",
   "blocks.moreActions": "More actions",
   "blocks.clearFilters": "Clear filters",
   "blocks.cancelSearch": "Cancel",

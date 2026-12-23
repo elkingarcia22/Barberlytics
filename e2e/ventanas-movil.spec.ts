@@ -37,7 +37,7 @@ test("un formulario: «Cancelar» arriba, un botón abajo y pregunta antes de pe
 
   await form.getByRole("textbox").first().fill("VERANO");
   await form.getByRole("button", { name: "Cancelar" }).click();
-  await page.getByRole("button", { name: "Seguir editando" }).click();
+  await page.getByRole("button", { name: "Seguir aquí" }).click();
   await expect(form.getByRole("textbox").first()).toHaveValue("VERANO");
   await form.getByRole("button", { name: "Cancelar" }).click();
   await page.getByRole("button", { name: "Descartar" }).click();

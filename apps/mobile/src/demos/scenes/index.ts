@@ -8,6 +8,7 @@ import { FORMS_SCENES } from "./forms";
 import { LAYOUT_SCENES } from "./layout";
 import { RECIPE_SCENES } from "./recipes";
 import { SELECTION_SCENES } from "./selection";
+import { SHEETS_SCENES } from "./sheets";
 import { BLOCKS_EXAMPLES } from "./blocks.examples";
 import { DATA_EXAMPLES } from "./data.examples";
 import { LAYOUT_EXAMPLES } from "./layout.examples";
@@ -61,6 +62,7 @@ export const SCENES = merge([
   LAYOUT_EXAMPLES,
   BLOCKS_EXAMPLES,
   RECIPE_SCENES,
+  SHEETS_SCENES,
 ]);
 
 /** «tipos.cifra» de una pieza; `undefined` si no hay o en la app no existe. */

@@ -11,10 +11,13 @@ import sizes from "./nativeSizes.json";
 export const nativePreviewUrl = (id: string, scene?: string): string =>
   `/vaho-app/index.html?pieza=${encodeURIComponent(id)}${scene ? `&escena=${encodeURIComponent(scene)}` : ""}`;
 
+/** Fichas que en la app son props de otra pieza y aun así traen su propia demo: el campo solo no las enseña. */
+const OWN_DEMOS: ReadonlySet<string> = new Set(["input-group"]);
+
 /** La demo que enseña una ficha: la suya o la de la pieza que hace su papel. `undefined` si no va a la app. */
 export function nativeDemoId(id: string): string | undefined {
   const info = mobileInfo(id);
-  if (info?.native) return id;
+  if (info?.native || OWN_DEMOS.has(id)) return id;
   return info?.absorbedBy && mobileInfo(info.absorbedBy)?.native ? info.absorbedBy : undefined;
 }
 

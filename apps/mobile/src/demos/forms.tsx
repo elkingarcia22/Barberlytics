@@ -35,14 +35,11 @@ function FieldDemo() {
 function InputDemo() {
   return (
     <View className="gap-section">
-      <Field label="Buscar cliente">
-        <Input inputMode="search" clearable placeholder="Nombre o celular" leading={<ThemaIcon name="search" size="sm" tone="muted" />} />
+      <Field label="Nombre">
+        <Input autoComplete="name" autoCapitalize="words" placeholder="Andrés Gómez" />
       </Field>
       <Field label="Celular">
         <Input inputMode="tel" placeholder="300 123 4567" />
-      </Field>
-      <Field label="Contraseña">
-        <Input secure autoComplete="current-password" defaultValue="barberia2026" />
       </Field>
       <Field label="Sucursal">
         <Input readOnly defaultValue="Centro" />
@@ -51,16 +48,28 @@ function InputDemo() {
   );
 }
 
-function TextareaDemo() {
+/** `input-group` de la web: en la app no es otra pieza, son `leading`, `prefix`, `suffix` y `secure` del Input. */
+function InputGroupDemo() {
   return (
     <View className="gap-section">
-      <Field label="Nota de la cita" description="La ve el barbero antes de empezar.">
-        <Textarea placeholder="Degradado bajo, deja el largo arriba." />
+      <Field label="Buscar cliente">
+        <Input inputMode="search" clearable placeholder="Nombre o celular" leading={<ThemaIcon name="search" size="sm" tone="muted" />} />
       </Field>
-      <Field label="Motivo de la queja">
-        <Textarea maxLength={120} defaultValue="Esperó 25 minutos aunque llegó a su hora. Pidió que le avisemos por mensaje si hay retraso la próxima" />
+      <Field label="Precio">
+        <Input inputMode="decimal" prefix="$" suffix="COP" defaultValue="45.000" />
+      </Field>
+      <Field label="Contraseña">
+        <Input secure autoComplete="current-password" defaultValue="clave-de-ejemplo" />
       </Field>
     </View>
+  );
+}
+
+function TextareaDemo() {
+  return (
+    <Field label="Nota de la cita" description="La ve el barbero antes de empezar.">
+      <Textarea placeholder="Degradado bajo, deja el largo arriba." />
+    </Field>
   );
 }
 
@@ -452,6 +461,7 @@ function FormSheetDemo() {
 export const FORM_DEMOS: Readonly<Record<string, DemoEntry>> = {
   field: { title: "Field", Demo: FieldDemo },
   input: { title: "Input", Demo: InputDemo },
+  "input-group": { title: "Input con complementos", Demo: InputGroupDemo },
   textarea: { title: "Textarea", Demo: TextareaDemo },
   label: { title: "Label", Demo: LabelDemo },
   switch: { title: "Switch", Demo: SwitchDemo },

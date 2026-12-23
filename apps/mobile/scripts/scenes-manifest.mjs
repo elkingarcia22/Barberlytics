@@ -21,8 +21,31 @@ const WHOLE_CODE = new Set(["ejemplos", "datos"]);
 /** Las fotos de muestra son dibujos largos: el código las nombra y avisa de que van las de quien copia. */
 const SAMPLE_PHOTO = /_PHOTO$/;
 
+/** La hoja es una ruta: con botón, su cuerpo es `FormSheet`; sin él, mide lo que mide su contenido. */
+function sheetCode(code) {
+  const open = code.slice(0, code.indexOf(">") + 1);
+  const detent = /\stall\b/.test(open) ? "full" : "fit";
+  const route = `// En el _layout de la pila\n<Stack.Screen name="hoja" options={sheetScreenOptions({ detents: ["${detent}"] })} />\n\n// app/hoja.tsx`;
+  const body = code.replace(/\s+tall\b/, "");
+  if (!open.includes("submitLabel")) {
+    const text = (name) => open.match(new RegExp(` ${name}="([^"]*)"`))?.[1];
+    const head = [`<Text size="lg" weight="semibold">${text("title")}</Text>`, ...(text("description") ? [`<Text size="sm" tone="secondary">${text("description")}</Text>`] : [])];
+    return `${route}\n<ScrollView contentContainerClassName="gap-4 p-4">\n  ${head.join("\n  ")}${open.endsWith("/>") ? "\n</ScrollView>" : `\n  ${body.slice(body.indexOf(">") + 1).replace("</PhoneSheet>", "\n</ScrollView>")}`}`;
+  }
+  return `${route}\n${body.replaceAll("PhoneSheet", "FormSheet").replace("<FormSheet", "<FormSheet onSubmit={save}")}`;
+}
+
+/** Un detalle es una pantalla con «Atrás», no una hoja. */
+function screenCode(code) {
+  const action = code.match(/ action="([^"]*)"/)?.[1];
+  const body = code.replaceAll("PhoneScreen", "ModuleScreen").replace(/ action="[^"]*"/, "").replace(/ menu=\{([A-Z_]+)\}/, " menu={{ items: $1, onSelect }}");
+  return action ? `${body}\n<ActionFooter actions={[{ id: "next", label: "${action}", onSelect: next }]} />` : body;
+}
+
 /** La hoja ya abierta (`SheetPhone`) es solo para verla en la ficha: lo que se copia es la pieza que la abre. */
 function openedBy(piece, code) {
+  if (code.startsWith("<PhoneSheet")) return sheetCode(code);
+  if (code.startsWith("<PhoneScreen")) return screenCode(code);
   if (!code.startsWith("<SheetPhone")) return code;
   const props = code.replace(/^<SheetPhone/, "").replace(/\s*\/>$/, "");
   const onSelect = props.includes("\n") ? "\n  onSelect={onSelect}" : " onSelect={onSelect}";

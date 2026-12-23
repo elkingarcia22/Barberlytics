@@ -1,8 +1,8 @@
 import * as React from "react";
-import { BookOpen } from "@/icons/glyphs/BookOpen";
 import { ChevronRight } from "@/icons/glyphs/ChevronRight";
 import { EllipsisVertical } from "@/icons/glyphs/EllipsisVertical";
 import { Pencil } from "@/icons/glyphs/Pencil";
+import { Scissors } from "@/icons/glyphs/Scissors";
 import { Users } from "@/icons/glyphs/Users";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { IconTile } from "@/components/utility/IconTile";
@@ -15,35 +15,35 @@ import { listItemVisual } from "./visuals/listVisuals";
 const SIZES = ["default", "sm"] as const;
 type Size = (typeof SIZES)[number];
 
-const PLANS = [
-  { id: "liderazgo", title: "Liderazgo para nuevos managers", description: "8 cursos · 12 h", people: 24, tone: "primary" },
-  { id: "datos", title: "Analítica de datos para RR. HH.", description: "5 cursos · 7 h", people: 11, tone: "positive" },
-  { id: "onboarding", title: "Onboarding corporativo", description: "3 cursos · 2 h", people: 96, tone: "info" },
+const SERVICES = [
+  { id: "corte", title: "Corte clásico", description: "30 min", price: "$35.000", tone: "primary" },
+  { id: "barba", title: "Arreglo de barba", description: "30 min", price: "$25.000", tone: "positive" },
+  { id: "combo", title: "Corte y barba", description: "60 min", price: "$45.000", tone: "info" },
 ] as const;
 
-function PlansList() {
-  const [selected, setSelected] = React.useState("liderazgo");
+function ServicesList() {
+  const [selected, setSelected] = React.useState("corte");
   return (
     <ListItemGroup className="w-full max-w-md">
-      {PLANS.map((plan) => (
+      {SERVICES.map((service) => (
         <ListItem
-          key={plan.id}
-          leading={<IconTile icon={<BookOpen />} tone={plan.tone} />}
-          title={plan.title}
-          description={plan.description}
-          meta={`${plan.people} personas`}
-          selected={selected === plan.id}
-          onClick={() => setSelected(plan.id)}
+          key={service.id}
+          leading={<IconTile icon={<Scissors />} tone={service.tone} />}
+          title={service.title}
+          description={service.description}
+          meta={service.price}
+          selected={selected === service.id}
+          onClick={() => setSelected(service.id)}
         />
       ))}
     </ListItemGroup>
   );
 }
 
-const CANDIDATES = [
-  { id: "am", name: "Ana Morales", role: "Diseñadora de producto", status: "active" },
-  { id: "jr", name: "Julián Restrepo", role: "Ingeniero frontend", status: "pending" },
-  { id: "cp", name: "Camila Paz", role: "People analyst", status: "completed" },
+const APPOINTMENTS = [
+  { id: "ag", name: "Andrés Gómez", time: "10:30 a. m.", status: "active", label: "Confirmada" },
+  { id: "sp", name: "Santiago Pérez", time: "11:15 a. m.", status: "pending", label: "Sin confirmar" },
+  { id: "mr", name: "Mateo Rojas", time: "12:00 p. m.", status: "completed", label: "Cobrada" },
 ] as const;
 
 export const listItemEntry = defineEntry({
@@ -59,9 +59,9 @@ export const listItemEntry = defineEntry({
   playground: definePlayground({
     controls: {
       size: { type: "select", options: SIZES, default: "default" },
-      title: { type: "text", default: "Liderazgo para nuevos managers" },
-      description: { type: "text", default: "8 cursos · 12 h" },
-      meta: { type: "text", default: "24 personas" },
+      title: { type: "text", default: "Corte clásico" },
+      description: { type: "text", default: "30 min" },
+      meta: { type: "text", default: "$35.000" },
       withLeading: { type: "boolean", label: "Con leading", default: true },
       clickable: { type: "boolean", label: "Clicable", default: true },
       selected: { type: "boolean", label: "Seleccionado", default: false },
@@ -71,7 +71,7 @@ export const listItemEntry = defineEntry({
       <ListItemGroup className="max-w-md">
         <ListItem
           size={size as Size}
-          leading={withLeading ? <IconTile icon={<BookOpen />} size={size === "sm" ? "sm" : "md"} /> : undefined}
+          leading={withLeading ? <IconTile icon={<Scissors />} size={size === "sm" ? "sm" : "md"} /> : undefined}
           title={title}
           description={description || undefined}
           meta={meta || undefined}
@@ -83,11 +83,11 @@ export const listItemEntry = defineEntry({
     code: ({ size, title, description, meta, withLeading, clickable, selected }) => {
       const attrs = [
         size !== "default" ? `size="${size}"` : "",
-        withLeading ? "leading={<IconTile icon={<BookOpen />} />}" : "",
+        withLeading ? "leading={<IconTile icon={<Scissors />} />}" : "",
         `title="${title}"`,
         description ? `description="${description}"` : "",
         meta ? `meta="${meta}"` : "",
-        clickable ? "onClick={() => select(plan)}" : "",
+        clickable ? "onClick={() => select(service)}" : "",
         selected ? "selected" : "",
       ].filter(Boolean);
       return `<ListItemGroup>
@@ -100,23 +100,23 @@ export const listItemEntry = defineEntry({
   examples: [
     {
       id: "plans",
-      title: "Lista de planes de formación",
+      title: "Elegir de una lista",
       description: "Filas clicables con `onClick` y `selected`: la fila activa recibe un tinte primario y una barra a la izquierda.",
       layout: "stretch",
       code: `<ListItemGroup>
-  {plans.map((plan) => (
+  {services.map((service) => (
     <ListItem
-      key={plan.id}
-      leading={<IconTile icon={<BookOpen />} tone={plan.tone} />}
-      title={plan.title}
-      description={plan.description}
-      meta={\`\${plan.people} personas\`}
-      selected={selected === plan.id}
-      onClick={() => setSelected(plan.id)}
+      key={service.id}
+      leading={<IconTile icon={<Scissors />} tone={service.tone} />}
+      title={service.title}
+      description={service.description}
+      meta={service.price}
+      selected={selected === service.id}
+      onClick={() => setSelected(service.id)}
     />
   ))}
 </ListItemGroup>`,
-      render: () => <PlansList />,
+      render: () => <ServicesList />,
     },
     {
       id: "actions",
@@ -124,11 +124,11 @@ export const listItemEntry = defineEntry({
       description: "Los botones de `actions` se renderizan fuera del enlace estirado: la fila navega y los iconos actúan cada uno por su lado. El estado va en `badge`: en el teléfono baja a la línea del detalle.",
       layout: "stretch",
       code: `<ListItem
-  href="#/candidatos/ana-morales"
-  leading={<Avatar><AvatarFallback>AM</AvatarFallback></Avatar>}
-  title="Ana Morales"
-  description="Diseñadora de producto"
-  badge={<StatusBadge status="active" label="En proceso" />}
+  href="#/clientes/andres-gomez"
+  leading={<Avatar><AvatarFallback>AG</AvatarFallback></Avatar>}
+  title="Andrés Gómez"
+  description="10:30 a. m."
+  badge={<StatusBadge status="active" label="Confirmada" />}
   actions={
     <>
       <Button variant="ghost" size="icon-xs" aria-label="Editar"><Pencil /></Button>
@@ -138,24 +138,24 @@ export const listItemEntry = defineEntry({
 />`,
       render: () => (
         <ListItemGroup className="w-full max-w-md">
-          {CANDIDATES.map((candidate) => (
+          {APPOINTMENTS.map((appointment) => (
             <ListItem
-              key={candidate.id}
+              key={appointment.id}
               href="#/components/list-item"
               leading={
                 <Avatar>
-                  <AvatarFallback>{candidate.id.toUpperCase()}</AvatarFallback>
+                  <AvatarFallback>{appointment.id.toUpperCase()}</AvatarFallback>
                 </Avatar>
               }
-              title={candidate.name}
-              description={candidate.role}
-              badge={<StatusBadge status={candidate.status} />}
+              title={appointment.name}
+              description={appointment.time}
+              badge={<StatusBadge status={appointment.status} label={appointment.label} />}
               actions={
                 <>
-                  <Button variant="ghost" size="icon-xs" aria-label={`Editar a ${candidate.name}`}>
+                  <Button variant="ghost" size="icon-xs" aria-label={`Editar a ${appointment.name}`}>
                     <Pencil />
                   </Button>
-                  <Button variant="ghost" size="icon-xs" aria-label={`Más opciones de ${candidate.name}`}>
+                  <Button variant="ghost" size="icon-xs" aria-label={`Más opciones de ${appointment.name}`}>
                     <EllipsisVertical />
                   </Button>
                 </>
@@ -172,13 +172,13 @@ export const listItemEntry = defineEntry({
       layout: "stretch",
       code: `<ListItem
   leading={<IconTile icon={<Users />} tone="neutral" />}
-  title="Equipo de Producto"
-  description="14 personas · Bogotá"
-  meta="Actualizado hoy"
+  title="Equipo del Centro"
+  description="8 barberos"
+  meta="Hoy"
 />`,
       render: () => (
         <div className="w-full max-w-md rounded-xl border border-border/60 bg-surface shadow-card">
-          <ListItem leading={<IconTile icon={<Users />} tone="neutral" />} title="Equipo de Producto" description="14 personas · Bogotá" meta="Actualizado hoy" />
+          <ListItem leading={<IconTile icon={<Users />} tone="neutral" />} title="Equipo del Centro" description="8 barberos" meta="Hoy" />
         </div>
       ),
     },
@@ -187,13 +187,13 @@ export const listItemEntry = defineEntry({
       title: "Tamaño sm con chevron",
       description: "Filas de 40px para menús y paneles laterales; un ChevronRight en `actions` indica navegación.",
       layout: "stretch",
-      code: `<ListItem size="sm" href="…" title="Vacantes abiertas" meta="12" actions={<ChevronRight className="size-4 text-text-muted" />} />`,
+      code: `<ListItem size="sm" href="…" title="Sus citas" meta="12" actions={<ChevronRight className="size-4 text-text-muted" />} />`,
       render: () => (
         <ListItemGroup className="w-72">
           {[
-            ["Vacantes abiertas", "12"],
-            ["Candidatos nuevos", "48"],
-            ["Entrevistas esta semana", "7"],
+            ["Sus citas", "12"],
+            ["Sus notas", "3"],
+            ["Sus paquetes", "2"],
           ].map(([label, count]) => (
             <ListItem key={label} size="sm" href="#/components/list-item" title={label} meta={count} actions={<ChevronRight className="size-4 text-text-muted" />} />
           ))}
@@ -206,22 +206,22 @@ export const listItemEntry = defineEntry({
       description:
         "En la vista de lista de una tabla las filas ocupan todo el ancho. El marco se descarga: sin fondo ni borde bajo la cabecera. Cada fila conserva su borde, que la separa de la siguiente. El grupo no pone padding lateral, así las tarjetas llegan de lado a lado.",
       layout: "stretch",
-      code: `<TableShell title="Lista de procesos" surface="header">
+      code: `<TableShell title="Metas" surface="header">
   <ListItemGroup className="py-2">
-    <ListItem title="Plan trimestral 2026" description="Trimestre · 3 elementos" meta="7%" onClick={…} />
-    <ListItem title="Seguimiento mensual 2026" description="Año · 10 elementos" meta="30%" onClick={…} />
+    <ListItem title="Meta de diciembre" description="Ventas · 3 barberos" meta="68 %" onClick={…} />
+    <ListItem title="Clientes nuevos" description="Mes · 10 por semana" meta="30 %" onClick={…} />
   </ListItemGroup>
 </TableShell>`,
       render: () => (
         <div className="w-full">
           <div className="border-b border-border/60 bg-surface p-card">
-            <p className="text-base font-semibold text-text-primary">Lista de procesos</p>
+            <p className="text-base font-semibold text-text-primary">Metas</p>
           </div>
           <ListItemGroup className="py-2">
             {[
-              ["Plan trimestral 2026", "Trimestre · 3 elementos", "7%"],
-              ["Seguimiento mensual 2026", "Año · 10 elementos", "30%"],
-              ["Revisión semestral 2026", "Mes · 4 elementos", "53%"],
+              ["Meta de diciembre", "Ventas · 3 barberos", "68 %"],
+              ["Clientes nuevos", "Mes · 10 por semana", "30 %"],
+              ["Citas del mes", "Mes · Sucursal Centro", "53 %"],
             ].map(([title, description, meta]) => (
               <ListItem key={title} title={title} description={description} meta={meta} onClick={() => undefined} />
             ))}

@@ -26,16 +26,12 @@ function PlaygroundDemo({ stepper, size, suffix, disabled }: { stepper: Stepper;
   );
 }
 
-function SeatsDemo() {
-  const [seats, setSeats] = React.useState<number | null>(24);
-  const taken = 19;
+function ChairsDemo() {
+  const [chairs, setChairs] = React.useState<number | null>(6);
+  const barbers = 5;
   return (
-    <Field
-      label="Cupos del plan de formación"
-      description={`Ya hay ${taken} personas inscritas: no puedes bajar de ahí.`}
-      error={seats !== null && seats < taken ? `Hay ${taken} personas inscritas.` : undefined}
-    >
-      <NumberField value={seats} onValueChange={setSeats} min={1} max={200} />
+    <Field label="Sillas de la sucursal" error={chairs !== null && chairs < barbers ? `Hay ${barbers} barberos asignados.` : undefined}>
+      <NumberField value={chairs} onValueChange={setChairs} min={1} max={20} />
     </Field>
   );
 }
@@ -44,8 +40,8 @@ function HoursDemo() {
   const [hours, setHours] = React.useState<number | null>(7.5);
   return (
     <div className="w-full space-y-3">
-      <Field label="Duración del curso" description="En horas de dedicación; se acepta media hora.">
-        <NumberField value={hours} onValueChange={setHours} min={0.5} max={40} step={0.5} precision={1} suffix="horas" stepper="sides" />
+      <Field label="Horas del turno" description="Se acepta media hora.">
+        <NumberField value={hours} onValueChange={setHours} min={0.5} max={12} step={0.5} precision={1} suffix="horas" stepper="sides" />
       </Field>
       <p className="text-xs text-text-muted">Valor emitido: {hours === null ? "null" : hours}</p>
     </div>
@@ -53,14 +49,14 @@ function HoursDemo() {
 }
 
 function ProgressDemo() {
-  const [progress, setProgress] = React.useState<number | null>(65);
+  const [progress, setProgress] = React.useState<number | null>(40);
   return (
     <div className="flex w-full flex-col gap-3">
-      <Field label="Porcentaje de avance" description="Shift + flecha mueve de 10 en 10.">
+      <Field label="Comisión del barbero" description="Shift + flecha mueve de 10 en 10.">
         <NumberField value={progress} onValueChange={setProgress} min={0} max={100} step={5} suffix="%" />
       </Field>
-      <Field label="Presupuesto por persona">
-        <NumberField defaultValue={180000} min={0} step={10000} prefix="$" stepper="none" />
+      <Field label="Precio">
+        <NumberField defaultValue={35000} min={0} step={1000} prefix="$" stepper="none" />
       </Field>
     </div>
   );
@@ -110,17 +106,17 @@ export const numberFieldEntry = defineEntry({
   examples: [
     {
       id: "seats",
-      title: "Cupos de un plan de formación",
+      title: "Sillas de la sucursal",
       description: "Con min y max: los botones se apagan solos al tocar el límite y escribir 500 se recorta al salir del campo.",
       layout: "start",
-      code: `const [seats, setSeats] = React.useState<number | null>(24);
+      code: `const [chairs, setChairs] = React.useState<number | null>(6);
 
-<Field label="Cupos del plan de formación" error={seats < 19 ? "Hay 19 personas inscritas." : undefined}>
-  <NumberField value={seats} onValueChange={setSeats} min={1} max={200} />
+<Field label="Sillas de la sucursal" error={chairs < 5 ? "Hay 5 barberos asignados." : undefined}>
+  <NumberField value={chairs} onValueChange={setChairs} min={1} max={20} />
 </Field>`,
       render: () => (
         <div className="w-full max-w-sm">
-          <SeatsDemo />
+          <ChairsDemo />
         </div>
       ),
     },
@@ -133,7 +129,7 @@ export const numberFieldEntry = defineEntry({
   value={hours}
   onValueChange={setHours}
   min={0.5}
-  max={40}
+  max={12}
   step={0.5}
   precision={1}
   suffix="horas"
@@ -152,7 +148,7 @@ export const numberFieldEntry = defineEntry({
       layout: "start",
       code: `<NumberField value={progress} onValueChange={setProgress} min={0} max={100} step={5} suffix="%" />
 
-<NumberField defaultValue={180000} min={0} step={10000} prefix="$" stepper="none" />`,
+<NumberField defaultValue={35000} min={0} step={1000} prefix="$" stepper="none" />`,
       render: () => (
         <div className="w-full max-w-sm">
           <ProgressDemo />
@@ -168,7 +164,7 @@ export const numberFieldEntry = defineEntry({
 <NumberField value={12} disabled />`,
       render: () => (
         <div className="flex w-full max-w-sm flex-col gap-3">
-          <NumberField defaultValue={3} size="sm" aria-label="Intentos" />
+          <NumberField defaultValue={3} size="sm" aria-label="Sillas abiertas" />
           <NumberField value={12} readOnly aria-label="Solo lectura" />
           <NumberField value={12} disabled aria-label="Deshabilitado" />
         </div>

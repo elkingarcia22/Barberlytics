@@ -9,7 +9,7 @@ const ORIENTATIONS = ["horizontal", "vertical"] as const;
 const PER_VIEW = ["1", "2", "3"] as const;
 const BASIS: Record<(typeof PER_VIEW)[number], string> = { "1": "basis-full", "2": "basis-1/2", "3": "basis-1/3" };
 
-const COURSES = ["Liderazgo", "Conversaciones", "Negociación", "Datos", "Bienestar"];
+const WORKS = ["Fade", "Corte clásico", "Barba", "Afeitado", "Cejas"];
 
 function Slide({ label, className }: { label: string; className?: string }) {
   return (
@@ -41,9 +41,9 @@ function CarouselWithApi() {
     <div className="w-full max-w-sm px-12">
       <Carousel setApi={setApi}>
         <CarouselContent>
-          {COURSES.map((course) => (
-            <CarouselItem key={course}>
-              <Slide label={course} className="aspect-video" />
+          {WORKS.map((work) => (
+            <CarouselItem key={work}>
+              <Slide label={work} className="aspect-video" />
             </CarouselItem>
           ))}
         </CarouselContent>
@@ -93,9 +93,9 @@ export const carouselEntry = defineEntry({
         <div className={cn("w-full max-w-sm", isVertical ? "py-12" : "px-12")}>
           <Carousel key={`${orientation}-${loop}`} orientation={orientation as (typeof ORIENTATIONS)[number]} opts={{ loop }}>
             <CarouselContent className={isVertical ? "h-[220px]" : undefined}>
-              {COURSES.map((course) => (
-                <CarouselItem key={course} className={basis}>
-                  <Slide label={course} className={isVertical ? "h-[100px]" : "aspect-square"} />
+              {WORKS.map((work) => (
+                <CarouselItem key={work} className={basis}>
+                  <Slide label={work} className={isVertical ? "h-[100px]" : "aspect-square"} />
                 </CarouselItem>
               ))}
             </CarouselContent>
@@ -111,9 +111,9 @@ export const carouselEntry = defineEntry({
       const basis = perView === "1" ? "" : ` className="${BASIS[perView as (typeof PER_VIEW)[number]]}"`;
       return `<Carousel${attrs ? ` ${attrs}` : ""}>
   <CarouselContent${isVertical ? ' className="h-[220px]"' : ""}>
-    {courses.map((course) => (
-      <CarouselItem key={course}${basis}>
-        <Card><CardContent>{course}</CardContent></Card>
+    {works.map((work) => (
+      <CarouselItem key={work}${basis}>
+        <Card><CardContent>{work}</CardContent></Card>
       </CarouselItem>
     ))}
   </CarouselContent>
@@ -131,9 +131,9 @@ export const carouselEntry = defineEntry({
       code: `<div className="w-full max-w-sm px-12">
   <Carousel>
     <CarouselContent>
-      {courses.map((course) => (
-        <CarouselItem key={course}>
-          <Card><CardContent className="flex aspect-video items-center justify-center">{course}</CardContent></Card>
+      {works.map((work) => (
+        <CarouselItem key={work}>
+          <Card><CardContent className="flex aspect-video items-center justify-center">{work}</CardContent></Card>
         </CarouselItem>
       ))}
     </CarouselContent>
@@ -145,9 +145,9 @@ export const carouselEntry = defineEntry({
         <div className="w-full max-w-sm px-12">
           <Carousel>
             <CarouselContent>
-              {COURSES.map((course) => (
-                <CarouselItem key={course}>
-                  <Slide label={course} className="aspect-video" />
+              {WORKS.map((work) => (
+                <CarouselItem key={work}>
+                  <Slide label={work} className="aspect-video" />
                 </CarouselItem>
               ))}
             </CarouselContent>
@@ -165,9 +165,9 @@ export const carouselEntry = defineEntry({
       frameClassName: "min-h-[260px]",
       code: `<Carousel opts={{ align: "start" }} className="px-12">
   <CarouselContent>
-    {courses.map((course) => (
-      <CarouselItem key={course} className="md:basis-1/2 lg:basis-1/3">
-        <Card><CardContent className="flex aspect-square items-center justify-center">{course}</CardContent></Card>
+    {works.map((work) => (
+      <CarouselItem key={work} className="md:basis-1/2 lg:basis-1/3">
+        <Card><CardContent className="flex aspect-square items-center justify-center">{work}</CardContent></Card>
       </CarouselItem>
     ))}
   </CarouselContent>
@@ -177,9 +177,9 @@ export const carouselEntry = defineEntry({
       render: () => (
         <Carousel opts={{ align: "start" }} className="w-full px-12">
           <CarouselContent>
-            {COURSES.map((course) => (
-              <CarouselItem key={course} className="md:basis-1/2 lg:basis-1/3">
-                <Slide label={course} className="aspect-square" />
+            {WORKS.map((work) => (
+              <CarouselItem key={work} className="md:basis-1/2 lg:basis-1/3">
+                <Slide label={work} className="aspect-square" />
               </CarouselItem>
             ))}
           </CarouselContent>
@@ -219,9 +219,9 @@ React.useEffect(() => {
       frameClassName: "min-h-[360px]",
       code: `<Carousel orientation="vertical" className="w-full max-w-xs">
   <CarouselContent className="h-[220px]">
-    {courses.map((course) => (
-      <CarouselItem key={course} className="basis-1/2">
-        <Card><CardContent className="flex h-[100px] items-center justify-center">{course}</CardContent></Card>
+    {works.map((work) => (
+      <CarouselItem key={work} className="basis-1/2">
+        <Card><CardContent className="flex h-[100px] items-center justify-center">{work}</CardContent></Card>
       </CarouselItem>
     ))}
   </CarouselContent>
@@ -232,9 +232,9 @@ React.useEffect(() => {
         <div className="w-full max-w-xs py-12">
           <Carousel orientation="vertical">
             <CarouselContent className="h-[220px]">
-              {COURSES.map((course) => (
-                <CarouselItem key={course} className="basis-1/2">
-                  <Slide label={course} className="h-[100px]" />
+              {WORKS.map((work) => (
+                <CarouselItem key={work} className="basis-1/2">
+                  <Slide label={work} className="h-[100px]" />
                 </CarouselItem>
               ))}
             </CarouselContent>

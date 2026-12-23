@@ -9,19 +9,19 @@ import { defineEntry, definePlayground } from "../types";
 import { formSectionVisual } from "./visuals/inputVisuals";
 
 function SaveDemo() {
-  const [name, setName] = React.useState("Onboarding comercial");
+  const [name, setName] = React.useState("Barbería Centro");
   const [saved, setSaved] = React.useState(true);
   return (
     <FormSection
-      title="Información general"
-      description="Estos datos se muestran a los colaboradores invitados."
+      title="Datos de la sucursal"
+      description="Los clientes los ven al reservar."
       actions={
         <Button size="sm" disabled={saved} onClick={() => setSaved(true)}>
           {saved ? "Guardado" : "Guardar"}
         </Button>
       }
     >
-      <Field label="Nombre del programa" required>
+      <Field label="Nombre" required>
         <Input
           value={name}
           onChange={(event) => {
@@ -30,8 +30,8 @@ function SaveDemo() {
           }}
         />
       </Field>
-      <Field label="Descripción" description="Máximo 280 caracteres.">
-        <Textarea placeholder="¿De qué trata este programa?" onChange={() => setSaved(false)} />
+      <Field label="Cómo llegar">
+        <Textarea placeholder="Al lado del parque, segundo piso." onChange={() => setSaved(false)} />
       </Field>
     </FormSection>
   );
@@ -39,13 +39,13 @@ function SaveDemo() {
 
 function SettingsDemo() {
   const [remind, setRemind] = React.useState(true);
-  const [certificate, setCertificate] = React.useState(false);
+  const [receipt, setReceipt] = React.useState(false);
   const rows = [
-    { id: "remind", label: "Recordatorios automáticos", checked: remind, onChange: setRemind },
-    { id: "certificate", label: "Certificado al finalizar", checked: certificate, onChange: setCertificate },
+    { id: "remind", label: "Recordatorio de la cita", checked: remind, onChange: setRemind },
+    { id: "receipt", label: "Recibo por correo", checked: receipt, onChange: setReceipt },
   ];
   return (
-    <FormSection title="Preferencias">
+    <FormSection title="Avisos">
       {rows.map((row) => (
         <label key={row.id} htmlFor={row.id} className="flex items-center justify-between text-sm text-text-primary">
           {row.label}
@@ -69,8 +69,8 @@ export const formSectionEntry = defineEntry({
   playground: definePlayground({
     layout: "stretch",
     controls: {
-      title: { type: "text", label: "Título", default: "Información general" },
-      description: { type: "text", label: "Descripción", default: "Visible para los colaboradores invitados." },
+      title: { type: "text", label: "Título", default: "Horario de la sucursal" },
+      description: { type: "text", label: "Descripción", default: "Lo que ve el cliente al reservar." },
       withActions: { type: "boolean", label: "Con acciones", default: true },
     },
     render: ({ title, description, withActions }) => (
@@ -80,29 +80,29 @@ export const formSectionEntry = defineEntry({
         actions={
           withActions ? (
             <Button size="sm" variant="outline">
-              <Plus /> Añadir
+              <Plus /> Copiar de Norte
             </Button>
           ) : undefined
         }
       >
-        <Field label="Nombre">
-          <Input placeholder="Ej. Onboarding comercial" />
+        <Field label="Abre">
+          <Input defaultValue="9:00" />
         </Field>
-        <Field label="Responsable">
-          <Input placeholder="Buscar persona…" />
+        <Field label="Cierra">
+          <Input defaultValue="19:00" />
         </Field>
       </FormSection>
     ),
     code: ({ title, description, withActions }) => {
       const attrs = [title ? `title="${title}"` : "", description ? `description="${description}"` : ""].filter(Boolean);
-      const actions = withActions ? `  actions={<Button size="sm" variant="outline"><Plus /> Añadir</Button>}\n` : "";
+      const actions = withActions ? `  actions={<Button size="sm" variant="outline"><Plus /> Copiar de Norte</Button>}\n` : "";
       const open = attrs.length || actions ? `<FormSection\n${attrs.map((a) => `  ${a}\n`).join("")}${actions}>` : "<FormSection>";
       return `${open}
-  <Field label="Nombre">
-    <Input placeholder="Ej. Onboarding comercial" />
+  <Field label="Abre">
+    <Input defaultValue="9:00" />
   </Field>
-  <Field label="Responsable">
-    <Input placeholder="Buscar persona…" />
+  <Field label="Cierra">
+    <Input defaultValue="19:00" />
   </Field>
 </FormSection>`;
     },
@@ -114,15 +114,15 @@ export const formSectionEntry = defineEntry({
       description: "El slot de acciones queda alineado con el título. Edita un campo para habilitar el botón.",
       layout: "stretch",
       code: `<FormSection
-  title="Información general"
-  description="Estos datos se muestran a los colaboradores invitados."
+  title="Datos de la sucursal"
+  description="Los clientes los ven al reservar."
   actions={<Button size="sm" disabled={saved} onClick={save}>{saved ? "Guardado" : "Guardar"}</Button>}
 >
-  <Field label="Nombre del programa" required>
+  <Field label="Nombre" required>
     <Input value={name} onChange={(e) => { setName(e.target.value); setSaved(false); }} />
   </Field>
-  <Field label="Descripción" description="Máximo 280 caracteres.">
-    <Textarea placeholder="¿De qué trata este programa?" />
+  <Field label="Cómo llegar">
+    <Textarea placeholder="Al lado del parque, segundo piso." />
   </Field>
 </FormSection>`,
       render: () => <SaveDemo />,
@@ -132,14 +132,14 @@ export const formSectionEntry = defineEntry({
       title: "Filas de configuración",
       description: "El contenido no tiene por qué ser inputs: cualquier fila con space-y-6 encaja.",
       layout: "stretch",
-      code: `<FormSection title="Preferencias">
+      code: `<FormSection title="Avisos">
   <label className="flex items-center justify-between text-sm">
-    Recordatorios automáticos
+    Recordatorio de la cita
     <Switch checked={remind} onCheckedChange={setRemind} />
   </label>
   <label className="flex items-center justify-between text-sm">
-    Certificado al finalizar
-    <Switch checked={certificate} onCheckedChange={setCertificate} />
+    Recibo por correo
+    <Switch checked={receipt} onCheckedChange={setReceipt} />
   </label>
 </FormSection>`,
       render: () => <SettingsDemo />,
@@ -150,14 +150,14 @@ export const formSectionEntry = defineEntry({
       description: "Sin título ni acciones, la tarjeta añade el padding superior por sí sola.",
       layout: "stretch",
       code: `<FormSection>
-  <Field label="Código de acceso">
-    <Input placeholder="UB-2024-…" />
+  <Field label="Código de invitación">
+    <Input placeholder="BRB-2026" />
   </Field>
 </FormSection>`,
       render: () => (
         <FormSection>
-          <Field label="Código de acceso">
-            <Input placeholder="UB-2024-…" />
+          <Field label="Código de invitación">
+            <Input placeholder="BRB-2026" />
           </Field>
         </FormSection>
       ),

@@ -35,7 +35,7 @@ function SimulatedUpload() {
   return (
     <div className="flex w-full max-w-sm flex-col gap-3">
       <div className="flex items-center justify-between text-xs">
-        <span className="font-medium text-text-primary">Subiendo respuestas.csv</span>
+        <span className="font-medium text-text-primary">Subiendo clientes.csv</span>
         <span className="tabular-nums text-text-secondary">{value}%</span>
       </div>
       <Progress value={value} color={value === 100 ? "success" : "primary"} />
@@ -96,7 +96,7 @@ export const progressEntry = defineEntry({
 // …un setInterval que suma hasta 100
 
 <div className="flex items-center justify-between text-xs">
-  <span>Subiendo respuestas.csv</span>
+  <span>Subiendo clientes.csv</span>
   <span className="tabular-nums">{value}%</span>
 </div>
 <Progress value={value} color={value === 100 ? "success" : "primary"} />`,
@@ -108,19 +108,19 @@ export const progressEntry = defineEntry({
       description: "Combínala con un texto de contexto y altura mayor si necesita más presencia.",
       code: `<div className="space-y-2">
   <div className="flex justify-between text-sm">
-    <span className="font-medium">Licencias usadas</span>
-    <span className="text-text-secondary">184 / 250</span>
+    <span className="font-medium">SMS del mes</span>
+    <span className="text-text-secondary">184 de 250</span>
   </div>
-  <Progress value={74} className="h-3" aria-label="Licencias usadas" />
+  <Progress value={74} className="h-3" aria-label="SMS del mes" />
 </div>`,
       layout: "stretch",
       render: () => (
         <div className="mx-auto w-full max-w-sm space-y-2 self-center">
           <div className="flex justify-between text-sm">
-            <span className="font-medium text-text-primary">Licencias usadas</span>
-            <span className="text-text-secondary">184 / 250</span>
+            <span className="font-medium text-text-primary">SMS del mes</span>
+            <span className="text-text-secondary">184 de 250</span>
           </div>
-          <Progress value={74} className="h-3" aria-label="Licencias usadas" />
+          <Progress value={74} className="h-3" aria-label="SMS del mes" />
         </div>
       ),
     },

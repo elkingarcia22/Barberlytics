@@ -7,9 +7,9 @@ import { defineEntry, definePlayground } from "../types";
 import { selectableRowVisual } from "./visuals/listVisuals";
 
 const BRANCHES = [
-  { id: "ma", name: "Massachusetts", address: "88 Newbury St, Boston", hours: "Hoy 8:00 a. m. – 10:00 p. m." },
-  { id: "nc", name: "North Carolina", address: "210 W Trade St, Charlotte", hours: "Hoy 9:00 a. m. – 8:00 p. m." },
-  { id: "ri", name: "Rhode Island", address: "134 Thayer St, Providence", hours: "Hoy 9:00 a. m. – 7:00 p. m." },
+  { id: "centro", name: "Centro", address: "Calle 12 # 5-40", hours: "Hoy 8:00 a. m. – 8:00 p. m." },
+  { id: "norte", name: "Norte", address: "Carrera 15 # 93-20", hours: "Hoy 9:00 a. m. – 8:00 p. m." },
+  { id: "chapinero", name: "Chapinero", address: "Calle 63 # 9-15", hours: "Hoy 9:00 a. m. – 7:00 p. m." },
 ];
 
 function BranchRow({ branch, checked, onClick, withAction }: { branch: (typeof BRANCHES)[number]; checked: boolean; onClick: () => void; withAction?: boolean }) {
@@ -42,17 +42,17 @@ function PlaygroundDemo({ withAction, disabled }: { withAction: boolean; disable
       <SelectableRow
         role="radio"
         checked={checked}
-        label="Massachusetts, 88 Newbury St, Boston"
+        label="Centro, Calle 12 # 5-40"
         leading={<IconTile size="md" icon={<ThemaIcon name="building" />} />}
         onClick={() => setChecked((value) => !value)}
         disabled={disabled}
-        action={withAction ? { label: "Ver detalle", ariaLabel: "Ver detalle: Massachusetts", onClick: () => undefined } : undefined}
+        action={withAction ? { label: "Ver detalle", ariaLabel: "Ver detalle: Centro", onClick: () => undefined } : undefined}
       >
         <Text as="span" weight="medium" className="truncate">
-          Massachusetts
+          Centro
         </Text>
         <Text as="span" size="xs" tone="secondary" className="truncate">
-          88 Newbury St, Boston
+          Calle 12 # 5-40
         </Text>
       </SelectableRow>
     </div>
@@ -60,9 +60,9 @@ function PlaygroundDemo({ withAction, disabled }: { withAction: boolean; disable
 }
 
 function RadioListDemo() {
-  const [value, setValue] = React.useState("ma");
+  const [value, setValue] = React.useState("centro");
   return (
-    <div role="radiogroup" aria-label="Sede" className="flex w-full max-w-sm flex-col gap-0.5">
+    <div role="radiogroup" aria-label="Sucursal" className="flex w-full max-w-sm flex-col gap-0.5">
       {BRANCHES.map((branch) => (
         <BranchRow key={branch.id} branch={branch} checked={value === branch.id} onClick={() => setValue(branch.id)} withAction />
       ))}
@@ -70,20 +70,25 @@ function RadioListDemo() {
   );
 }
 
-const SERVICES = ["Corte clásico", "Fade", "Arreglo de barba"];
+const SERVICES = [
+  { name: "Corte clásico", detail: "30 min · $ 35.000" },
+  { name: "Arreglo de barba", detail: "20 min · $ 20.000" },
+  { name: "Perfilado de cejas", detail: "10 min · $ 12.000" },
+];
+const SERVICE_NAMES = SERVICES.map((service) => service.name);
 
 function CheckboxListDemo() {
-  const [picked, setPicked] = React.useState<string[]>(["Fade"]);
+  const [picked, setPicked] = React.useState<string[]>(["Corte clásico"]);
   const toggle = (name: string) => setPicked((current) => (current.includes(name) ? current.filter((item) => item !== name) : [...current, name]));
   return (
     <div role="group" aria-label="Servicios" className="flex w-full max-w-sm flex-col gap-0.5">
-      {SERVICES.map((name) => (
+      {SERVICES.map(({ name, detail }) => (
         <SelectableRow key={name} role="checkbox" checked={picked.includes(name)} label={name} leading={<IconTile size="md" icon={<ThemaIcon name="scissors" />} />} onClick={() => toggle(name)}>
           <Text as="span" weight="medium" className="truncate">
             {name}
           </Text>
           <Text as="span" size="xs" tone="muted">
-            30 min · desde $26.000
+            {detail}
           </Text>
         </SelectableRow>
       ))}
@@ -92,20 +97,20 @@ function CheckboxListDemo() {
 }
 
 function SelectAllDemo() {
-  const [picked, setPicked] = React.useState<string[]>(["Fade"]);
-  const isAll = picked.length === SERVICES.length;
+  const [picked, setPicked] = React.useState<string[]>(["Corte clásico", "Arreglo de barba"]);
+  const isAll = picked.length === SERVICE_NAMES.length;
   const toggle = (name: string) => setPicked((current) => (current.includes(name) ? current.filter((item) => item !== name) : [...current, name]));
   return (
     <div role="group" aria-label="Servicios del cupón" className="flex w-full max-w-sm flex-col gap-0.5">
-      <SelectableRow role="checkbox" markPosition="start" checked={isAll} label="Elegir todos" onClick={() => setPicked(isAll ? [] : SERVICES)}>
+      <SelectableRow role="checkbox" markPosition="start" checked={isAll} label="Elegir todos" onClick={() => setPicked(isAll ? [] : SERVICE_NAMES)}>
         <Text as="span" weight="medium">
           Elegir todos
         </Text>
         <Text as="span" size="xs" tone="muted">
-          {picked.length} de {SERVICES.length}
+          {picked.length} de {SERVICE_NAMES.length}
         </Text>
       </SelectableRow>
-      {SERVICES.map((name) => (
+      {SERVICE_NAMES.map((name) => (
         <SelectableRow key={name} role="checkbox" markPosition="start" checked={picked.includes(name)} label={name} onClick={() => toggle(name)}>
           <Text as="span" className="truncate">
             {name}
@@ -135,12 +140,12 @@ export const selectableRowEntry = defineEntry({
     code: ({ withAction, disabled }) => `<SelectableRow
   role="radio"
   checked={checked}
-  label="Massachusetts, 88 Newbury St, Boston"
+  label="Centro, Calle 12 # 5-40"
   leading={<IconTile size="md" icon={<ThemaIcon name="building" />} />}
-  onClick={() => setChecked(true)}${disabled ? "\n  disabled" : ""}${withAction ? '\n  action={{ label: "Ver detalle", ariaLabel: "Ver detalle: Massachusetts", onClick: openDetail }}' : ""}
+  onClick={() => setChecked(true)}${disabled ? "\n  disabled" : ""}${withAction ? '\n  action={{ label: "Ver detalle", ariaLabel: "Ver detalle: Centro", onClick: openDetail }}' : ""}
 >
-  <Text as="span" weight="medium">Massachusetts</Text>
-  <Text as="span" size="xs" tone="secondary">88 Newbury St, Boston</Text>
+  <Text as="span" weight="medium">Centro</Text>
+  <Text as="span" size="xs" tone="secondary">Calle 12 # 5-40</Text>
 </SelectableRow>`,
   }),
   examples: [
@@ -149,7 +154,7 @@ export const selectableRowEntry = defineEntry({
       title: "Elegir una: sucursales",
       description: "Con role=\"radio\" la marca es un círculo; el contenedor pone role=\"radiogroup\". «Ver detalle» es otro botón al lado de la fila, no dentro.",
       layout: "start",
-      code: `<div role="radiogroup" aria-label="Sede" className="flex flex-col gap-0.5">
+      code: `<div role="radiogroup" aria-label="Sucursal" className="flex flex-col gap-0.5">
   {branches.map((branch) => (
     <SelectableRow key={branch.id} role="radio" checked={value === branch.id} label={\`\${branch.name}, \${branch.address}\`} leading={<IconTile … />} onClick={() => setValue(branch.id)} action={{ label: "Ver detalle", ariaLabel: …, onClick: … }}>
       …

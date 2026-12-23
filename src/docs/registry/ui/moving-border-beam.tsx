@@ -26,14 +26,14 @@ export const movingBorderBeamEntry = defineEntry({
       <div className="relative border border-border/60 bg-surface px-6 py-4 shadow-card" style={{ borderRadius: radius }}>
         <MovingBorderBeam mode={mode as (typeof MODES)[number]} duration={duration} borderWidth={borderWidth} rx={radius} ry={radius} />
         <p className="relative flex items-center gap-2 text-sm font-medium">
-          <Sparkles className="size-4 text-ai-gradient-start" /> Asistente IA
+          <Sparkles className="size-4 text-ai-gradient-start" /> Resumir con IA
         </p>
       </div>
     ),
     code: ({ mode, duration, borderWidth, radius }) => `<div className="relative rounded-[${radius}px] border border-border/60 bg-surface px-6 py-4 shadow-card">
   <MovingBorderBeam mode="${mode}" duration={${duration}} borderWidth={${borderWidth}} rx={${radius}} ry={${radius}} />
   <p className="relative flex items-center gap-2 text-sm font-medium">
-    <Sparkles className="size-4" /> Asistente IA
+    <Sparkles className="size-4" /> Resumir con IA
   </p>
 </div>`,
   }),
@@ -42,12 +42,12 @@ export const movingBorderBeamEntry = defineEntry({
       id: "icon-button",
       title: "Botón de icono (glow)",
       description: "El modo `glow` es un cometa suave; funciona en formas casi cuadradas como los botones de 40px del action rail.",
-      code: `<button type="button" className="relative flex size-10 items-center justify-center rounded-[12px] bg-surface shadow-card" aria-label="Abrir asistente">
+      code: `<button type="button" className="relative flex size-10 items-center justify-center rounded-[12px] bg-surface shadow-card" aria-label="Abrir Clipper">
   <MovingBorderBeam mode="glow" rx={12} ry={12} beamSize={90} duration={4000} />
   <Sparkles className="relative size-4" />
 </button>`,
       render: () => (
-        <button type="button" className="relative flex size-10 items-center justify-center rounded-[12px] bg-surface text-text-primary shadow-card" aria-label="Abrir asistente">
+        <button type="button" className="relative flex size-10 items-center justify-center rounded-[12px] bg-surface text-text-primary shadow-card" aria-label="Abrir Clipper">
           <MovingBorderBeam mode="glow" rx={12} ry={12} beamSize={90} duration={4000} />
           <Sparkles className="relative size-4" />
         </button>
@@ -59,12 +59,12 @@ export const movingBorderBeamEntry = defineEntry({
       description: "En una forma ancha y baja el blob se partiría en dos; el modo `line` es un trazo que solo puede estar en un sitio.",
       code: `<div className="relative inline-flex h-10 items-center gap-2 rounded-full bg-surface px-5 text-sm font-medium shadow-card">
   <MovingBorderBeam mode="line" rx={20} ry={20} borderWidth={2} duration={5000} />
-  <Sparkles className="size-4" /> Resumir con IA
+  <Sparkles className="size-4" /> Resumir el día
 </div>`,
       render: () => (
         <div className="relative inline-flex h-10 items-center gap-2 rounded-full bg-surface px-5 text-sm font-medium text-text-primary shadow-card">
           <MovingBorderBeam mode="line" rx={20} ry={20} borderWidth={2} duration={5000} />
-          <Sparkles className="size-4" /> Resumir con IA
+          <Sparkles className="size-4" /> Resumir el día
         </div>
       ),
     },
@@ -74,14 +74,14 @@ export const movingBorderBeamEntry = defineEntry({
       description: "Colores propios y un recorrido más lento para una superficie grande.",
       code: `<div className="relative w-80 rounded-2xl border border-border/60 bg-surface p-5 shadow-card">
   <MovingBorderBeam mode="line" rx={16} ry={16} duration={9000} colorFrom="hsl(var(--primary))" colorTo="hsl(var(--ai-gradient-end))" />
-  <h3 className="text-sm font-semibold">Plan sugerido</h3>
-  <p className="mt-1 text-xs text-text-secondary">Generado a partir de las respuestas del último trimestre.</p>
+  <h3 className="text-sm font-semibold">Clipper prepara tu resumen</h3>
+  <p className="mt-1 text-xs text-text-secondary">Citas, caja y quién no ha vuelto.</p>
 </div>`,
       render: () => (
         <div className="relative w-80 rounded-2xl border border-border/60 bg-surface p-5 shadow-card">
           <MovingBorderBeam mode="line" rx={16} ry={16} duration={9000} colorFrom="hsl(var(--primary))" colorTo="hsl(var(--ai-gradient-end))" />
-          <h3 className="text-sm font-semibold text-text-primary">Plan sugerido</h3>
-          <p className="mt-1 text-xs text-text-secondary">Generado a partir de las respuestas del último trimestre.</p>
+          <h3 className="text-sm font-semibold text-text-primary">Clipper prepara tu resumen</h3>
+          <p className="mt-1 text-xs text-text-secondary">Citas, caja y quién no ha vuelto.</p>
         </div>
       ),
     },

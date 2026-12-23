@@ -1,7 +1,7 @@
 import { CalendarCheck } from "@/icons/glyphs/CalendarCheck";
-import { FileText } from "@/icons/glyphs/FileText";
-import { Mail } from "@/icons/glyphs/Mail";
+import { Clock } from "@/icons/glyphs/Clock";
 import { MessageSquare } from "@/icons/glyphs/MessageSquare";
+import { Pencil } from "@/icons/glyphs/Pencil";
 import { UserPlus } from "@/icons/glyphs/UserPlus";
 import { XCircle } from "@/icons/glyphs/XCircle";
 import { Timeline, TimelineItem, type TimelineAlign } from "@/components/data-display/Timeline";
@@ -13,18 +13,17 @@ const TONES = ["default", "primary", "positive", "negative", "warning"] as const
 type Tone = (typeof TONES)[number];
 type Align = TimelineAlign;
 
-function CandidateHistory({ align = "left" }: { align?: Align }) {
+function AppointmentHistory({ align = "left" }: { align?: Align }) {
   return (
     <Timeline align={align} className="w-full max-w-md">
-      <TimelineItem icon={<UserPlus />} tone="primary" title="Postulación recibida" time="12 mar, 09:14" description="Desde LinkedIn, para el puesto de diseño de producto senior." />
-      <TimelineItem icon={<FileText />} title="CV revisado por Renata Méndez" time="12 mar, 16:40" />
-      <TimelineItem icon={<Mail />} title="Invitación a entrevista enviada" time="13 mar, 10:02" description="Primera entrevista con la líder de diseño." />
-      <TimelineItem icon={<CalendarCheck />} tone="positive" title="Entrevista completada" time="17 mar, 15:30">
+      <TimelineItem icon={<UserPlus />} tone="primary" title="Primera reserva" time="12 dic, 9:14 a. m." description="Llegó desde Instagram." />
+      <TimelineItem icon={<MessageSquare />} title="Recordatorio enviado" time="13 dic, 10:02 a. m." />
+      <TimelineItem icon={<CalendarCheck />} tone="positive" title="Vino a su cita" time="14 dic, 3:30 p. m.">
         <blockquote className="rounded-lg border border-border/60 bg-surface-subtle px-3 py-2 text-xs text-text-secondary">
-          «Muy buen criterio de sistemas. Pasa a la prueba técnica.»
+          «Muy buen corte. Vuelvo en un mes.»
         </blockquote>
       </TimelineItem>
-      <TimelineItem tone="warning" title="Prueba técnica pendiente" time="Vence el 24 mar" />
+      <TimelineItem icon={<Clock />} tone="warning" title="Falta agendar la próxima" time="Antes del 14 ene" />
     </Timeline>
   );
 }
@@ -34,7 +33,7 @@ export const timelineEntry = defineEntry({
   name: "Timeline",
   group: "data-display",
   description:
-    "Línea de tiempo de eventos: un punto o icono de 24px sobre una línea vertical continua, con título, hora y una descripción o cuerpo opcional. Úsala para historiales (de un candidato, de un trámite) y registros de actividad.",
+    "Línea de tiempo de eventos: un punto o icono de 24px sobre una línea vertical continua, con título, hora y una descripción o cuerpo opcional. Úsala para historiales (de una cita, de un cliente) y registros de actividad.",
   importPath: 'import { Timeline, TimelineItem } from "@/components/data-display/Timeline"',
   sourcePath: "src/components/data-display/Timeline.tsx",
   status: "stable",
@@ -44,73 +43,72 @@ export const timelineEntry = defineEntry({
       tone: { type: "select", options: TONES, default: "primary" },
       withIcon: { type: "boolean", label: "Con icono", default: true },
       withTime: { type: "boolean", label: "Con hora", default: true },
-      description: { type: "text", default: "Primera entrevista con la líder de diseño." },
+      description: { type: "text", default: "Llega un día antes de la cita." },
     },
     layout: "stretch",
     render: ({ tone, withIcon, withTime, description }) => (
       <Timeline className="max-w-md">
         <TimelineItem
-          icon={withIcon ? <Mail /> : undefined}
+          icon={withIcon ? <MessageSquare /> : undefined}
           tone={tone as Tone}
-          title="Invitación a entrevista enviada"
-          time={withTime ? "13 mar, 10:02" : undefined}
+          title="Recordatorio por SMS"
+          time={withTime ? "13 dic, 10:02 a. m." : undefined}
           description={description || undefined}
         />
-        <TimelineItem title="CV revisado" time={withTime ? "12 mar, 16:40" : undefined} />
-        <TimelineItem icon={withIcon ? <UserPlus /> : undefined} title="Postulación recibida" time={withTime ? "12 mar, 09:14" : undefined} />
+        <TimelineItem title="Cita confirmada" time={withTime ? "12 dic, 4:40 p. m." : undefined} />
+        <TimelineItem icon={withIcon ? <UserPlus /> : undefined} title="Reservó en línea" time={withTime ? "12 dic, 9:14 a. m." : undefined} />
       </Timeline>
     ),
     code: ({ tone, withIcon, withTime, description }) => {
       const attrs = [
-        withIcon ? "icon={<Mail />}" : "",
+        withIcon ? "icon={<MessageSquare />}" : "",
         tone !== "default" ? `tone="${tone}"` : "",
-        'title="Invitación a entrevista enviada"',
-        withTime ? 'time="13 mar, 10:02"' : "",
+        'title="Recordatorio por SMS"',
+        withTime ? 'time="13 dic, 10:02 a. m."' : "",
         description ? `description="${description}"` : "",
       ].filter(Boolean);
       return `<Timeline>
   <TimelineItem
     ${attrs.join("\n    ")}
   />
-  <TimelineItem title="CV revisado" ${withTime ? 'time="12 mar, 16:40" ' : ""}/>
-  <TimelineItem ${withIcon ? "icon={<UserPlus />} " : ""}title="Postulación recibida" ${withTime ? 'time="12 mar, 09:14" ' : ""}/>
+  <TimelineItem title="Cita confirmada" ${withTime ? 'time="12 dic, 4:40 p. m." ' : ""}/>
+  <TimelineItem ${withIcon ? "icon={<UserPlus />} " : ""}title="Reservó en línea" ${withTime ? 'time="12 dic, 9:14 a. m." ' : ""}/>
 </Timeline>`;
     },
   }),
   examples: [
     {
       id: "candidate",
-      title: "Historial de un candidato",
-      description: "Los tonos señalan el hito (`primary` al entrar, `positive` al superar una fase, `warning` si hay algo pendiente). El cuerpo admite cualquier nodo: aquí una cita de la entrevistadora.",
+      title: "Historial de una cita",
+      description: "Los tonos señalan el hito (`primary` al reservar, `positive` si vino, `warning` si hay algo pendiente). El cuerpo admite cualquier nodo: aquí, lo que escribió el cliente.",
       layout: "start",
       code: `<Timeline>
-  <TimelineItem icon={<UserPlus />} tone="primary" title="Postulación recibida" time="12 mar, 09:14" description="Desde LinkedIn…" />
-  <TimelineItem icon={<FileText />} title="CV revisado por Renata Méndez" time="12 mar, 16:40" />
-  <TimelineItem icon={<Mail />} title="Invitación a entrevista enviada" time="13 mar, 10:02" />
-  <TimelineItem icon={<CalendarCheck />} tone="positive" title="Entrevista completada" time="17 mar, 15:30">
-    <blockquote>«Muy buen criterio de sistemas. Pasa a la prueba técnica.»</blockquote>
+  <TimelineItem icon={<UserPlus />} tone="primary" title="Primera reserva" time="12 dic, 9:14 a. m." description="Llegó desde Instagram." />
+  <TimelineItem icon={<MessageSquare />} title="Recordatorio enviado" time="13 dic, 10:02 a. m." />
+  <TimelineItem icon={<CalendarCheck />} tone="positive" title="Vino a su cita" time="14 dic, 3:30 p. m.">
+    <blockquote>«Muy buen corte. Vuelvo en un mes.»</blockquote>
   </TimelineItem>
-  <TimelineItem tone="warning" title="Prueba técnica pendiente" time="Vence el 24 mar" />
+  <TimelineItem icon={<Clock />} tone="warning" title="Falta agendar la próxima" time="Antes del 14 ene" />
 </Timeline>`,
-      render: () => <CandidateHistory />,
+      render: () => <AppointmentHistory />,
     },
     {
       id: "tones",
       title: "Tonos",
-      description: "Sin icono, el punto es un círculo sólido del color del tono. Reserva `negative` para rechazos o fallos.",
+      description: "Sin icono, el punto es un círculo sólido del color del tono. Reserva `negative` para lo que falló o se perdió.",
       layout: "start",
-      code: `<TimelineItem tone="default" title="Comentario añadido" />
-<TimelineItem tone="primary" title="Solicitud creada" />
-<TimelineItem tone="positive" title="Aprobada por RR. HH." />
-<TimelineItem tone="warning" title="Falta la firma del líder" />
-<TimelineItem tone="negative" icon={<XCircle />} title="Rechazada" />`,
+      code: `<TimelineItem tone="default" title="Nota agregada" />
+<TimelineItem tone="primary" title="Cita creada" />
+<TimelineItem tone="positive" title="Cita confirmada" />
+<TimelineItem tone="warning" title="Llega 12 min tarde" />
+<TimelineItem tone="negative" icon={<XCircle />} title="No vino" />`,
       render: () => (
         <Timeline className="w-72">
-          <TimelineItem tone="default" icon={<MessageSquare />} title="Comentario añadido" time="Hoy" />
-          <TimelineItem tone="primary" title="Solicitud creada" time="Ayer" />
-          <TimelineItem tone="positive" title="Aprobada por RR. HH." time="Lun" />
-          <TimelineItem tone="warning" title="Falta la firma del líder" time="Vie" />
-          <TimelineItem tone="negative" icon={<XCircle />} title="Rechazada" time="Jue" />
+          <TimelineItem tone="default" icon={<MessageSquare />} title="Nota agregada" time="Hoy" />
+          <TimelineItem tone="primary" title="Cita creada" time="Ayer" />
+          <TimelineItem tone="positive" title="Cita confirmada" time="Lun" />
+          <TimelineItem tone="warning" title="Llega 12 min tarde" time="Vie" />
+          <TimelineItem tone="negative" icon={<XCircle />} title="No vino" time="Jue" />
         </Timeline>
       ),
     },
@@ -122,30 +120,28 @@ export const timelineEntry = defineEntry({
       code: `<Timeline align="alternate">
   <TimelineItem … />
 </Timeline>`,
-      render: () => <CandidateHistory align="alternate" />,
+      render: () => <AppointmentHistory align="alternate" />,
     },
     {
       id: "with-body",
       title: "Con cuerpo enriquecido",
       description: "El `children` va bajo la descripción: badges, adjuntos o un resumen del cambio.",
       layout: "start",
-      code: `<TimelineItem icon={<FileText />} title="Plan de formación actualizado" time="hace 2 h" description="Se añadieron 3 cursos al itinerario de liderazgo.">
+      code: `<TimelineItem icon={<Pencil />} title="Cambió los servicios" time="Hace 2 h" description="Se agregaron 2 a la cita.">
   <div className="flex flex-wrap gap-1.5">
-    <Badge variant="secondary">Conversaciones claras</Badge>
-    <Badge variant="secondary">Delegación</Badge>
-    <Badge variant="secondary">1:1 que funcionan</Badge>
+    <Badge variant="secondary">Arreglo de barba</Badge>
+    <Badge variant="secondary">Perfilado de cejas</Badge>
   </div>
 </TimelineItem>`,
       render: () => (
         <Timeline className="w-full max-w-md">
-          <TimelineItem icon={<FileText />} tone="primary" title="Plan de formación actualizado" time="hace 2 h" description="Se añadieron 3 cursos al itinerario de liderazgo.">
+          <TimelineItem icon={<Pencil />} tone="primary" title="Cambió los servicios" time="Hace 2 h" description="Se agregaron 2 a la cita.">
             <div className="flex flex-wrap gap-1.5">
-              <Badge variant="secondary">Conversaciones claras</Badge>
-              <Badge variant="secondary">Delegación</Badge>
-              <Badge variant="secondary">1:1 que funcionan</Badge>
+              <Badge variant="secondary">Arreglo de barba</Badge>
+              <Badge variant="secondary">Perfilado de cejas</Badge>
             </div>
           </TimelineItem>
-          <TimelineItem title="Plan asignado a 12 personas" time="ayer" />
+          <TimelineItem title="Cita creada" time="Ayer" />
         </Timeline>
       ),
     },
@@ -168,7 +164,7 @@ export const timelineEntry = defineEntry({
     ],
   },
   guidelines: {
-    do: ["Ordena del más reciente al más antiguo salvo que el flujo sea cronológico (un proceso de selección).", "Escribe títulos en pasado y con sujeto («CV revisado por Renata»).", "Usa la hora relativa («hace 2 h») en actividad reciente y la fecha absoluta en historiales."],
+    do: ["Ordena del más reciente al más antiguo salvo que el flujo sea cronológico (un historial de una cita).", "Escribe títulos en pasado y con sujeto («Recordatorio enviado a Andrés»).", "Usa la hora relativa («hace 2 h») en actividad reciente y la fecha absoluta en historiales."],
     dont: ["No mezcles más de dos tonos de color en la misma lista si no son estados reales.", "No pongas formularios dentro del cuerpo; enlaza a la pantalla correspondiente.", "No uses `alternate` en columnas de menos de 480px."],
   },
   related: ["status-badge", "stepper", "badge", "avatar"],

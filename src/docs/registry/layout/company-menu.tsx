@@ -5,9 +5,10 @@ import { Palette } from "@/icons/glyphs/Palette";
 import { ShieldCheck } from "@/icons/glyphs/ShieldCheck";
 import { Users } from "@/icons/glyphs/Users";
 import { CompanyMark, CompanyMenu } from "@/components/app-shell/CompanyMenu";
-import { COMPANIES, COMPANY_MENU_LINKS, type Company } from "@/components/app-shell/appShellData";
+import type { Company } from "@/components/app-shell/appShellData";
 import type { ShellWorkspaceLabels } from "@/components/app-shell";
 import { defineEntry, definePlayground } from "../types";
+import { COMPANIES, COMPANY_MENU_LINKS } from "./shopShell";
 import { companyMenuVisual } from "./visuals/menuVisuals";
 
 const COMPANY_IDS = COMPANIES.map((company) => company.id);
@@ -96,7 +97,7 @@ export const companyMenuEntry = defineEntry({
   tags: ["dropdown-menu", "submenu", "shell"],
   playground: definePlayground({
     controls: {
-      company: { type: "select", label: "Empresa activa", options: COMPANY_IDS, default: COMPANY_IDS[0] },
+      company: { type: "select", label: "Barbería activa", options: COMPANY_IDS, default: COMPANY_IDS[0] },
       placement: { type: "select", label: "Dónde vive", options: ["sidebar", "header"], default: "header" },
       withIcons: { type: "boolean", label: "Iconos en los enlaces", default: false },
       showUsage: { type: "boolean", label: "Con consumo", default: true },
@@ -174,22 +175,22 @@ const activeBranch = BRANCHES.find((b) => b.id === activeId) ?? BRANCHES[0];
   companies={COMPANIES}
   activeCompany={activeCompany}
   onSelectCompany={setActiveId}
-  links={["Gestión de usuarios", "Personalización", "Organigrama", "Datos de empresa", "Roles y permisos"]}
+  links={["Equipo", "Personalización", "Sucursales", "Datos de la barbería", "Roles y permisos"]}
   linkIcons={[Users, Palette, Network, Building2, ShieldCheck]}
 />`,
       render: () => <CompanyMenuDemo withIcons />,
     },
     {
       id: "single-company",
-      title: "Una sola empresa",
-      description: "Con una empresa el submenú sigue existiendo, pero lista solo la activa. Si el producto no tiene multiempresa, apaga `chrome.company` en ShellConfig en vez de ocultar esto.",
+      title: "Una sola barbería",
+      description: "Con una barbería el submenú sigue existiendo, pero lista solo la activa. Si el producto no tiene multiempresa, apaga `chrome.company` en ShellConfig en vez de ocultar esto.",
       code: `<CompanyMenu companies={[COMPANIES[1]]} activeCompany={COMPANIES[1]} onSelectCompany={() => undefined} links={COMPANY_MENU_LINKS} />`,
       render: () => <CompanyMenuDemo companies={[COMPANIES[1]]} initialCompanyId={COMPANIES[1].id} />,
     },
     {
       id: "company-mark",
       title: "CompanyMark",
-      description: "La marca cuadrada que usa el menú y el rail plegado: inicial sobre el color de la empresa, o el logo de Google cuando `isGoogle`. Dos tallas: `md` (32px) y `sm` (24px).",
+      description: "La marca cuadrada que usa el menú y el rail plegado: inicial sobre el color de la barbería, o el logo de Google cuando `isGoogle`. Dos tallas: `md` (32px) y `sm` (24px).",
       code: `<CompanyMark company={COMPANIES[0]} />
 <CompanyMark company={COMPANIES[1]} />
 <CompanyMark company={COMPANIES[2]} size="sm" />`,
@@ -207,22 +208,22 @@ const activeBranch = BRANCHES.find((b) => b.id === activeId) ?? BRANCHES[0];
     },
   ],
   props: [
-    { name: "companies", type: "readonly Company[]", description: "Todas las empresas de la persona; alimentan el submenú «Cambiar de empresa»." },
+    { name: "companies", type: "readonly Company[]", description: "Todas las barberías de la persona; alimentan el submenú «Cambiar de empresa»." },
     { name: "activeCompany", type: "Company", description: "El espacio mostrado en el disparador y en la cabecera del menú. `licenses` y `credits` son pares `[usado, total]` opcionales; `meta` es la línea que se lee bajo el nombre." },
-    { name: "onSelectCompany", type: "(id: string) => void", description: "Al elegir otra empresa en el submenú." },
+    { name: "onSelectCompany", type: "(id: string) => void", description: "Al elegir otra barbería en el submenú." },
     { name: "links", type: "readonly string[]", description: "Etiquetas de los enlaces de administración, entre el consumo y el cambio de empresa." },
     { name: "linkIcons", type: "readonly React.ComponentType<{ className?: string }>[]", description: "Iconos opcionales para `enlaces`, en el mismo orden." },
     { name: "placement", type: '"sidebar" | "header"', default: '"sidebar"', description: "Dónde vive el disparador: la fila ancha del sidebar o el chip compacto de la cabecera de la aplicación." },
     { name: "labels", type: "ShellWorkspaceLabels", default: "Empresa", description: "Cómo se lee el espacio: `entity`, `change` y `list`." },
     { name: "showUsage", type: "boolean", default: "true", description: "Los anillos de licencias y créditos. Apagado (o sin esos datos en la empresa), el menú es identidad y cambio." },
-    { name: "CompanyMark", type: "{ company: Company; size?: \"sm\" | \"md\" }", description: "Export secundario: la marca cuadrada de una empresa, reutilizada por el rail plegado." },
+    { name: "CompanyMark", type: "{ company: Company; size?: \"sm\" | \"md\" }", description: "Export secundario: la marca cuadrada de un espacio, reutilizada por el rail plegado." },
   ],
   guidelines: {
     do: [
       "Deja que AppHeader lo monte con `companies` y `companyMenuLinks` de ShellConfig; los enlaces y los rótulos se personalizan ahí.",
       "Mantén `licenses` y `credits` como pares `[usado, total]`: el anillo calcula el porcentaje por sí solo.",
-      "Da a cada empresa un `bg` con contraste suficiente para la inicial en blanco; sin `bg`, la marca usa el color del tema.",
-      "Describe cada espacio con `meta` cuando no sean empresas: una sucursal se reconoce por su dirección, no por su plan.",
+      "Da a cada barbería un `bg` con contraste suficiente para la inicial en blanco; sin `bg`, la marca usa el color del tema.",
+      "Describe cada espacio con `meta` cuando sean sucursales: una sucursal se reconoce por su dirección, no por su plan.",
     ],
     dont: [
       "No conviertas «Cambiar de empresa» en una vista que sustituya al menú: el submenú lateral existe para no perder de vista dónde se estaba.",

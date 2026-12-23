@@ -2,7 +2,7 @@ import * as React from "react";
 import { ImageGrid, type ImageGridColumns, type ImageGridVariant } from "@/components/media";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
-import { BENTO_ITEMS, COURSE_ITEMS, ICON_ITEMS, PLACEHOLDER_SNIPPET } from "./fixtures";
+import { BENTO_ITEMS, CUT_ITEMS, ICON_ITEMS, PLACEHOLDER_SNIPPET } from "./fixtures";
 import { imageGridVisual } from "./visuals";
 
 const VARIANTS = ["cards", "compact", "bento"] as const;
@@ -10,7 +10,7 @@ const COLUMNS = ["2", "3", "4"] as const;
 
 /** Selección múltiple controlada por el padre. */
 function SelectableGrid() {
-  const [selectedIds, setSelectedIds] = React.useState<string[]>([COURSE_ITEMS[0].id]);
+  const [selectedIds, setSelectedIds] = React.useState<string[]>([CUT_ITEMS[0].id]);
   const toggle = (id: string) =>
     setSelectedIds((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
   return (
@@ -21,7 +21,7 @@ function SelectableGrid() {
           Limpiar
         </Button>
       </div>
-      <ImageGrid items={COURSE_ITEMS.slice(0, 4)} columns={4} variant="compact" selectable selectedIds={selectedIds} onSelect={toggle} />
+      <ImageGrid items={CUT_ITEMS.slice(0, 4)} columns={4} variant="compact" selectable selectedIds={selectedIds} onSelect={toggle} />
     </div>
   );
 }
@@ -48,11 +48,11 @@ export const imageGridEntry = defineEntry({
       const isBento = variant === "bento";
       return (
         <ImageGrid
-          items={isBento ? BENTO_ITEMS : COURSE_ITEMS}
+          items={isBento ? BENTO_ITEMS : CUT_ITEMS}
           variant={variant as ImageGridVariant}
           columns={Number(columns) as ImageGridColumns}
           selectable={selectable}
-          selectedIds={selectable ? [COURSE_ITEMS[1].id] : []}
+          selectedIds={selectable ? [CUT_ITEMS[1].id] : []}
           disabled={disabled}
           className="w-full"
         />
@@ -81,12 +81,12 @@ export const imageGridEntry = defineEntry({
       code: `${PLACEHOLDER_SNIPPET}
 
 const items: MediaItem[] = [
-  { id: "liderazgo", title: "Liderazgo situacional", src: placeholder("Liderazgo"), kind: "video", badge: "Nuevo", metadata: "12 lecciones" },
+  { id: "fade", title: "Corte degradado bajo", src: placeholder("Fade"), kind: "image", badge: "Nuevo", metadata: "12 dic · Mateo Vargas" },
   // …
 ];
 
 <ImageGrid items={items} columns={3} />`,
-      render: () => <ImageGrid items={COURSE_ITEMS} columns={3} className="w-full" />,
+      render: () => <ImageGrid items={CUT_ITEMS} columns={3} className="w-full" />,
     },
     {
       id: "compact",
@@ -94,7 +94,7 @@ const items: MediaItem[] = [
       description: "Cuadradas y con solo el título: para selectores de recursos o bibliotecas densas.",
       layout: "stretch",
       code: `<ImageGrid items={items} variant="compact" columns={4} />`,
-      render: () => <ImageGrid items={COURSE_ITEMS.slice(0, 4)} variant="compact" columns={4} className="w-full" />,
+      render: () => <ImageGrid items={CUT_ITEMS.slice(0, 4)} variant="compact" columns={4} className="w-full" />,
     },
     {
       id: "bento",
@@ -131,10 +131,10 @@ const toggle = (id: string) =>
       description: "Cuando un ítem no trae `src`, se muestra el icono según `kind`.",
       layout: "stretch",
       code: `const items: MediaItem[] = [
-  { id: "img", title: "Imagen sin miniatura", kind: "image", metadata: "PNG" },
-  { id: "vid", title: "Video sin miniatura", kind: "video", metadata: "MP4" },
-  { id: "doc", title: "Documento", kind: "document", metadata: "PDF" },
-  { id: "oth", title: "Otro recurso", kind: "other", metadata: "ZIP" },
+  { id: "img", title: "Fachada de la sucursal", kind: "image", metadata: "PNG" },
+  { id: "vid", title: "Recorrido del local", kind: "video", metadata: "MP4" },
+  { id: "doc", title: "Contrato del local", kind: "document", metadata: "PDF" },
+  { id: "oth", title: "Fotos de cortes", kind: "other", metadata: "ZIP" },
 ];
 
 <ImageGrid items={items} columns={4} />`,

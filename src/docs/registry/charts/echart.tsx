@@ -5,8 +5,8 @@ import { ThemedChart } from "./themed";
 import { echartVisual } from "./visuals/foundationVisuals";
 
 const MESES = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
-const INSCRIPCIONES = [420, 465, 510, 480, 560, 610, 590, 640, 700, 730, 760, 810];
-const COMPLETADOS = [180, 210, 260, 250, 300, 340, 330, 380, 420, 450, 480, 520];
+const AGENDADAS = [420, 465, 510, 480, 560, 610, 590, 640, 700, 730, 760, 810];
+const ATENDIDAS = [372, 410, 455, 428, 500, 545, 525, 574, 630, 655, 686, 734];
 
 const mixedOption: EChartsOption = {
   tooltip: { trigger: "axis" },
@@ -14,13 +14,13 @@ const mixedOption: EChartsOption = {
   xAxis: { type: "category", data: MESES },
   yAxis: { type: "value" },
   series: [
-    { name: "Inscripciones", type: "bar", data: INSCRIPCIONES },
-    { name: "Completados", type: "line", smooth: true, symbol: "circle", symbolSize: 4, data: COMPLETADOS },
+    { name: "Agendadas", type: "bar", data: AGENDADAS },
+    { name: "Atendidas", type: "line", smooth: true, symbol: "circle", symbolSize: 4, data: ATENDIDAS },
   ],
 };
 
-const AREAS = ["Tecnología", "Ventas", "Operaciones", "Talento", "Finanzas", "Marketing", "Legal"];
-const HORAS = [1240, 980, 1120, 640, 520, 710, 310];
+const SERVICIOS = ["Corte clásico", "Corte + barba", "Fade", "Barba", "Corte niño", "Afeitado", "Cejas"];
+const CITAS_POR_SERVICIO = [1240, 1120, 980, 710, 520, 330, 310];
 
 const customPaletteOption: EChartsOption = {
   color: ["#0c5bef", "#3b82f6", "#60a5fa", "#93c5fd", "#bfdbfe", "#dbeafe", "#eff6ff"],
@@ -29,7 +29,7 @@ const customPaletteOption: EChartsOption = {
     {
       type: "pie",
       radius: ["45%", "72%"],
-      data: AREAS.map((name, index) => ({ name, value: HORAS[index] })),
+      data: SERVICIOS.map((name, index) => ({ name, value: CITAS_POR_SERVICIO[index] })),
       label: { formatter: "{b}", fontSize: 12 },
     },
   ],
@@ -110,8 +110,8 @@ export const echartEntry = defineEntry({
   xAxis: { type: "category", data: meses },
   yAxis: { type: "value" },
   series: [
-    { name: "Inscripciones", type: "bar", data: inscripciones },
-    { name: "Completados", type: "line", smooth: true, data: completados },
+    { name: "Agendadas", type: "bar", data: agendadas },
+    { name: "Atendidas", type: "line", smooth: true, data: atendidas },
   ],
 };
 
@@ -159,8 +159,8 @@ echarts.init(el, theme);`,
     xAxis: { type: "category", data: meses },
     yAxis: { type: "value" },
     series: [
-      { name: "Inscripciones", type: "bar", data: inscripciones },
-      { name: "Completados", type: "line", smooth: true, data: completados },
+      { name: "Agendadas", type: "bar", data: agendadas },
+      { name: "Atendidas", type: "line", smooth: true, data: atendidas },
     ],
   }}
   height={280}
@@ -181,7 +181,7 @@ echarts.init(el, theme);`,
   option={{
     color: ["#0c5bef", "#3b82f6", "#60a5fa", "#93c5fd", "#bfdbfe", "#dbeafe", "#eff6ff"],
     tooltip: { trigger: "item" },
-    series: [{ type: "pie", radius: ["45%", "72%"], data: areas }],
+    series: [{ type: "pie", radius: ["45%", "72%"], data: servicios }],
   }}
   height={280}
 />`,

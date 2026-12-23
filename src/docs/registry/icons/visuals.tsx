@@ -125,7 +125,7 @@ export const themaIconVisual: DocVisual = {
     { id: "decorative", title: "Decorativo si el texto ya lo dice", detail: "Por defecto aria-hidden: no lo dupliques con un label.", code: '<ThemaIcon name="clock" />' },
     { id: "meaning", title: "Si dice algo solo, que tenga nombre", detail: "decorative={false} con label en español.", code: 'decorative={false} label="Sin confirmar"' },
     { id: "button", title: "Botón de solo icono con aria-label", detail: "El nombre va en el botón, no en el icono.", code: '<Button size="icon" aria-label="Fijar la cita">' },
-    { id: "color", title: "El color no es el único aviso", detail: "Verde, ámbar y rojo llevan su palabra.", code: '<ThemaIcon tone="negative" /> No asistió' },
+    { id: "color", title: "El color no es el único aviso", detail: "Verde, ámbar y rojo llevan su palabra.", code: '<ThemaIcon tone="negative" /> No vino' },
     { id: "registry", title: "Solo del registro", detail: "Nada de importar del proveedor: si falta un concepto, se añade a iconRegistry.ts.", code: 'import { ThemaIcon } from "@/icons"' },
   ],
   history: [

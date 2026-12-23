@@ -1,19 +1,19 @@
-import { Copy } from "@/icons/glyphs/Copy";
-import { Download } from "@/icons/glyphs/Download";
-import { Pencil } from "@/icons/glyphs/Pencil";
-import { Trash2 } from "@/icons/glyphs/Trash2";
+import { CalendarCheck } from "@/icons/glyphs/CalendarCheck";
+import { CircleDollarSign } from "@/icons/glyphs/CircleDollarSign";
+import { MessageSquare } from "@/icons/glyphs/MessageSquare";
+import { XCircle } from "@/icons/glyphs/XCircle";
 import { RowActionsMenu, type RowAction } from "@/components/data-display/RowActionsMenu";
 import { defineEntry, definePlayground } from "../types";
 import { rowActionsMenuVisual } from "./visuals/tableVisuals";
 
 const ACTIONS: readonly RowAction[] = [
-  { id: "edit", label: "Editar", icon: <Pencil className="size-4" /> },
-  { id: "duplicate", label: "Duplicar", icon: <Copy className="size-4" /> },
-  { id: "export", label: "Exportar", icon: <Download className="size-4" /> },
-  { id: "delete", label: "Eliminar", icon: <Trash2 className="size-4" />, tone: "danger" },
+  { id: "edit", label: "Cobrar", icon: <CircleDollarSign className="size-4" /> },
+  { id: "duplicate", label: "Reagendar", icon: <CalendarCheck className="size-4" /> },
+  { id: "export", label: "Enviar recordatorio", icon: <MessageSquare className="size-4" /> },
+  { id: "delete", label: "Cancelar cita", icon: <XCircle className="size-4" />, tone: "danger" },
 ];
 
-const ROWS = ["Plan trimestral 2026", "Seguimiento mensual 2026", "Revisión semestral 2026"];
+const ROWS = ["Santiago Pérez · 10:30 a. m.", "Mateo Rojas · 11:15 a. m.", "Andrés Gómez · 12:00 p. m."];
 
 /** Tres filas con su menú, para ver el botón donde de verdad vive. */
 function RowsDemo({ actions = ACTIONS }: { actions?: readonly RowAction[] }) {
@@ -50,7 +50,7 @@ export const rowActionsMenuEntry = defineEntry({
           bloqueada
             ? ACTIONS.map((action) =>
                 action.id === "delete"
-                  ? { ...action, blockedReason: "Un proceso en curso no se puede borrar." }
+                  ? { ...action, blockedReason: "Ya está en la silla: no se cancela." }
                   : action
               )
             : ACTIONS
@@ -60,11 +60,11 @@ export const rowActionsMenuEntry = defineEntry({
     code: ({ bloqueada }) => `<RowActionsMenu
   rowLabel={row.name}
   actions={[
-    { id: "edit", label: "Editar", icon: <Pencil /> },
-    { id: "duplicate", label: "Duplicar", icon: <Copy /> },${
+    { id: "edit", label: "Cobrar", icon: <CircleDollarSign /> },
+    { id: "duplicate", label: "Reagendar", icon: <CalendarCheck /> },${
       bloqueada
-        ? '\n    { id: "delete", label: "Eliminar", icon: <Trash2 />, tone: "danger",\n      blockedReason: "Un proceso en curso no se puede borrar." },'
-        : '\n    { id: "delete", label: "Eliminar", icon: <Trash2 />, tone: "danger" },'
+        ? '\n    { id: "delete", label: "Cancelar cita", icon: <XCircle />, tone: "danger",\n      blockedReason: "Ya está en la silla: no se cancela." },'
+        : '\n    { id: "delete", label: "Cancelar cita", icon: <XCircle />, tone: "danger" },'
     }
   ]}
 />`,
@@ -74,7 +74,7 @@ export const rowActionsMenuEntry = defineEntry({
       id: "basic",
       title: "Una fila, sus acciones",
       description:
-        "El botón nombra la fila que opera: «Acciones de Plan trimestral 2026». Un «⋮» anónimo repetido en cada línea no le dice nada a un lector de pantalla.",
+        "El botón nombra la fila que opera: «Acciones de Santiago Pérez · 10:30 a. m.». Un «⋮» anónimo repetido en cada línea no le dice nada a un lector de pantalla.",
       layout: "stretch",
       code: `<RowActionsMenu rowLabel={row.name} actions={acciones} />`,
       render: () => <RowsDemo />,
@@ -85,13 +85,13 @@ export const rowActionsMenuEntry = defineEntry({
       description:
         "Con `blockedReason` la acción se queda a la vista y apagada, con el motivo en el título. Esconderla deja preguntándose si existe; explicarla contesta.",
       layout: "stretch",
-      code: `{ id: "delete", label: "Eliminar", tone: "danger",
-  blockedReason: "Un proceso en curso no se puede borrar." }`,
+      code: `{ id: "delete", label: "Cancelar cita", tone: "danger",
+  blockedReason: "Ya está en la silla: no se cancela." }`,
       render: () => (
         <RowsDemo
           actions={ACTIONS.map((action) =>
             action.id === "delete"
-              ? { ...action, blockedReason: "Un proceso en curso no se puede borrar." }
+              ? { ...action, blockedReason: "Ya está en la silla: no se cancela." }
               : action
           )}
         />
@@ -102,7 +102,7 @@ export const rowActionsMenuEntry = defineEntry({
       title: "Una sola acción",
       description: "Con una, el menú sobra: la fila enseña el botón directo y se ahorra un clic. No hay que pedirlo.",
       layout: "stretch",
-      code: `<RowActionsMenu rowLabel={row.name} actions={[{ id: "export", label: "Exportar", icon: <Download className="size-4" /> }]} />`,
+      code: `<RowActionsMenu rowLabel={row.name} actions={[{ id: "export", label: "Enviar recordatorio", icon: <MessageSquare className="size-4" /> }]} />`,
       render: () => <RowsDemo actions={ACTIONS.filter(({ id }) => id === "export")} />,
     },
   ],

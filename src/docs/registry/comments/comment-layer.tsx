@@ -18,7 +18,7 @@ const SEED_THREADS: CommentThread[] = [
     resolved: false,
     unread: false,
     messages: [
-      { id: "m-1", author: { id: "u-2", name: "Elena" }, body: "Un pin en el centro", createdAt: new Date().toISOString() },
+      { id: "m-1", author: { id: "u-2", name: "Daniela" }, body: "Un pin en el centro", createdAt: new Date().toISOString() },
     ],
   },
 ];

@@ -7,21 +7,21 @@ import { radioGroupVisual } from "./visuals/selectionVisuals";
 
 const LAYOUTS = ["vertical", "horizontal"] as const;
 
-const FREQUENCIES = [
-  { value: "weekly", label: "Semanal" },
-  { value: "biweekly", label: "Quincenal" },
-  { value: "monthly", label: "Mensual" },
+const REMINDERS = [
+  { value: "sms", label: "SMS" },
+  { value: "email", label: "Correo" },
+  { value: "none", label: "No avisar" },
 ];
 
-function FrequencyPicker() {
-  const [value, setValue] = React.useState("biweekly");
+function ReminderPicker() {
+  const [value, setValue] = React.useState("sms");
   return (
     <div className="flex flex-col gap-3">
       <RadioGroup value={value} onValueChange={setValue}>
-        {FREQUENCIES.map((option) => (
+        {REMINDERS.map((option) => (
           <div key={option.value} className="flex items-center gap-2">
-            <RadioGroupItem id={`freq-${option.value}`} value={option.value} />
-            <Label htmlFor={`freq-${option.value}`}>{option.label}</Label>
+            <RadioGroupItem id={`reminder-${option.value}`} value={option.value} />
+            <Label htmlFor={`reminder-${option.value}`}>{option.label}</Label>
           </div>
         ))}
       </RadioGroup>
@@ -30,26 +30,26 @@ function FrequencyPicker() {
   );
 }
 
-const AUDIENCES = [
-  { value: "all", title: "Toda la empresa", hint: "1.240 personas" },
-  { value: "team", title: "Mi equipo", hint: "18 personas" },
-  { value: "custom", title: "Segmento", hint: "Filtra por área o sucursal" },
+const PAYMENTS = [
+  { value: "cash", title: "Efectivo", hint: "Se cobra en la caja" },
+  { value: "card", title: "Tarjeta", hint: "Con el datáfono" },
+  { value: "transfer", title: "Transferencia", hint: "Revisa el comprobante" },
 ];
 
-function AudienceCards() {
-  const [value, setValue] = React.useState("team");
+function PaymentCards() {
+  const [value, setValue] = React.useState("card");
   return (
     <RadioGroup value={value} onValueChange={setValue} className="max-w-sm">
-      {AUDIENCES.map((option) => (
+      {PAYMENTS.map((option) => (
         <Label
           key={option.value}
-          htmlFor={`aud-${option.value}`}
+          htmlFor={`pay-${option.value}`}
           className={cn(
             "flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition-colors",
             value === option.value ? "border-primary bg-primary/5" : "border-border hover:border-primary/40"
           )}
         >
-          <RadioGroupItem id={`aud-${option.value}`} value={option.value} className="mt-0.5" />
+          <RadioGroupItem id={`pay-${option.value}`} value={option.value} className="mt-0.5" />
           <span className="flex flex-col gap-0.5">
             <span className="text-sm font-medium">{option.title}</span>
             <span className="text-xs font-normal text-text-secondary">{option.hint}</span>
@@ -76,8 +76,8 @@ export const radioGroupEntry = defineEntry({
       disabled: { type: "boolean", default: false },
     },
     render: ({ layout, disabled }) => (
-      <RadioGroup defaultValue="weekly" disabled={disabled} className={layout === "horizontal" ? "flex w-auto gap-4" : undefined}>
-        {FREQUENCIES.map((option) => (
+      <RadioGroup defaultValue="sms" disabled={disabled} className={layout === "horizontal" ? "flex w-auto gap-4" : undefined}>
+        {REMINDERS.map((option) => (
           <div key={option.value} className="flex items-center gap-2">
             <RadioGroupItem id={`pg-${option.value}`} value={option.value} />
             <Label htmlFor={`pg-${option.value}`}>{option.label}</Label>
@@ -87,18 +87,18 @@ export const radioGroupEntry = defineEntry({
     ),
     code: ({ layout, disabled }) => {
       const attrs = [disabled ? " disabled" : "", layout === "horizontal" ? ' className="flex w-auto gap-4"' : ""].join("");
-      return `<RadioGroup defaultValue="weekly"${attrs}>
+      return `<RadioGroup defaultValue="sms"${attrs}>
   <div className="flex items-center gap-2">
-    <RadioGroupItem id="weekly" value="weekly" />
-    <Label htmlFor="weekly">Semanal</Label>
+    <RadioGroupItem id="sms" value="sms" />
+    <Label htmlFor="sms">SMS</Label>
   </div>
   <div className="flex items-center gap-2">
-    <RadioGroupItem id="biweekly" value="biweekly" />
-    <Label htmlFor="biweekly">Quincenal</Label>
+    <RadioGroupItem id="email" value="email" />
+    <Label htmlFor="email">Correo</Label>
   </div>
   <div className="flex items-center gap-2">
-    <RadioGroupItem id="monthly" value="monthly" />
-    <Label htmlFor="monthly">Mensual</Label>
+    <RadioGroupItem id="none" value="none" />
+    <Label htmlFor="none">No avisar</Label>
   </div>
 </RadioGroup>`;
     },
@@ -108,7 +108,7 @@ export const radioGroupEntry = defineEntry({
       id: "controlled",
       title: "Controlado",
       description: "`value` + `onValueChange`; cada ítem se asocia a su Label por id.",
-      code: `const [value, setValue] = React.useState("biweekly");
+      code: `const [value, setValue] = React.useState("sms");
 
 <RadioGroup value={value} onValueChange={setValue}>
   {options.map((option) => (
@@ -118,7 +118,7 @@ export const radioGroupEntry = defineEntry({
     </div>
   ))}
 </RadioGroup>`,
-      render: () => <FrequencyPicker />,
+      render: () => <ReminderPicker />,
     },
     {
       id: "cards",
@@ -137,30 +137,30 @@ export const radioGroupEntry = defineEntry({
     </Label>
   ))}
 </RadioGroup>`,
-      render: () => <AudienceCards />,
+      render: () => <PaymentCards />,
     },
     {
       id: "disabled-item",
       title: "Opción deshabilitada",
-      code: `<RadioGroup defaultValue="es">
+      code: `<RadioGroup defaultValue="cash">
   <div className="flex items-center gap-2">
-    <RadioGroupItem id="es" value="es" />
-    <Label htmlFor="es">Español</Label>
+    <RadioGroupItem id="cash" value="cash" />
+    <Label htmlFor="cash">Efectivo</Label>
   </div>
   <div className="flex items-center gap-2">
-    <RadioGroupItem id="pt" value="pt" disabled />
-    <Label htmlFor="pt">Portugués (próximamente)</Label>
+    <RadioGroupItem id="online" value="online" disabled />
+    <Label htmlFor="online">En línea (conecta tu cuenta)</Label>
   </div>
 </RadioGroup>`,
       render: () => (
-        <RadioGroup defaultValue="es" className="w-auto">
+        <RadioGroup defaultValue="cash" className="w-auto">
           <div className="flex items-center gap-2">
-            <RadioGroupItem id="lang-es" value="es" />
-            <Label htmlFor="lang-es">Español</Label>
+            <RadioGroupItem id="method-cash" value="cash" />
+            <Label htmlFor="method-cash">Efectivo</Label>
           </div>
           <div className="flex items-center gap-2">
-            <RadioGroupItem id="lang-pt" value="pt" disabled />
-            <Label htmlFor="lang-pt">Portugués (próximamente)</Label>
+            <RadioGroupItem id="method-online" value="online" disabled />
+            <Label htmlFor="method-online">En línea (conecta tu cuenta)</Label>
           </div>
         </RadioGroup>
       ),

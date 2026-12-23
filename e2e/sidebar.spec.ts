@@ -158,27 +158,27 @@ test.describe("Navegación anidada", () => {
     // cierra solo si el puntero sale, así que reintentamos el gesto entero
     // en vez de dar por hecho que el primer hover cae en el sitio.
     await expect(async () => {
-      await rail.getByLabel("Aprendizaje").hover();
-      await expect(page.getByRole("menuitem", { name: "LMS Creator" })).toBeVisible({ timeout: 1500 });
+      await rail.getByLabel("Dinero").hover();
+      await expect(page.getByRole("menuitem", { name: "Transacciones" })).toBeVisible({ timeout: 1500 });
     }).toPass({ timeout: 15000 });
 
     // …y desde ahí, el tercero.
     await expect(async () => {
-      await page.getByRole("menuitem", { name: "LMS Creator" }).hover();
-      await expect(page.getByRole("menuitem", { name: "Universidad corporativa" })).toBeVisible({ timeout: 1500 });
+      await page.getByRole("menuitem", { name: "Transacciones" }).hover();
+      await expect(page.getByRole("menuitem", { name: "Cobros de hoy" })).toBeVisible({ timeout: 1500 });
     }).toPass({ timeout: 15000 });
   });
 
   test("dentro de una sección se salta de hermano sin volver atrás", async ({ page }) => {
-    const panel = page.locator("aside").filter({ hasText: "Aprendizaje" }).first();
-    await panel.getByRole("button", { name: "Aprendizaje" }).first().click();
-    await panel.getByRole("button", { name: "LMS Creator" }).first().click();
+    const panel = page.locator("aside").filter({ hasText: "Dinero" }).first();
+    await panel.getByRole("button", { name: "Dinero" }).first().click();
+    await panel.getByRole("button", { name: "Transacciones" }).first().click();
 
     const switcher = page.getByTestId("drill-switcher").first();
-    await expect(switcher).toContainText("LMS Creator");
+    await expect(switcher).toContainText("Transacciones");
     await switcher.click();
-    await page.getByRole("menuitem", { name: "Planes de Formación" }).click();
-    await expect(switcher).toContainText("Planes de Formación");
+    await page.getByRole("menuitem", { name: "Gastos" }).click();
+    await expect(switcher).toContainText("Gastos");
   });
 });
 

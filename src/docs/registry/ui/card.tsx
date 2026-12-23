@@ -12,13 +12,13 @@ import { defineEntry, definePlayground } from "../types";
 import { cardVisual } from "./visuals/structureVisuals";
 
 const PLANS = [
-  { id: "starter", name: "Starter", price: "$0", detail: "Hasta 25 colaboradores" },
-  { id: "growth", name: "Growth", price: "$4", detail: "Por colaborador / mes" },
-  { id: "enterprise", name: "Enterprise", price: "A medida", detail: "SSO, SLA y soporte dedicado" },
+  { id: "silla", name: "Silla", price: "$ 0", detail: "Un barbero" },
+  { id: "cabina", name: "Cabina", price: "$ 40.000", detail: "Hasta cinco barberos" },
+  { id: "cadena", name: "Cadena", price: "A medida", detail: "Varias sucursales y soporte" },
 ] as const;
 
 function SelectablePlans() {
-  const [selected, setSelected] = React.useState<string>("growth");
+  const [selected, setSelected] = React.useState<string>("cabina");
   return (
     <div className="grid w-full gap-3 sm:grid-cols-3">
       {PLANS.map((plan) => {
@@ -68,7 +68,7 @@ export const cardEntry = defineEntry({
   tags: ["surface"],
   playground: definePlayground({
     controls: {
-      title: { type: "text", label: "Título", default: "Onboarding comercial" },
+      title: { type: "text", label: "Título", default: "Corte + barba" },
       withDescription: { type: "boolean", label: "Con descripción", default: true },
       withFooter: { type: "boolean", label: "Con pie", default: true },
     },
@@ -76,15 +76,15 @@ export const cardEntry = defineEntry({
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle>{title}</CardTitle>
-          {withDescription && <CardDescription>Ruta de 4 semanas para nuevos ejecutivos de cuenta.</CardDescription>}
+          {withDescription && <CardDescription>60 minutos, con toalla caliente.</CardDescription>}
         </CardHeader>
-        <CardContent className="text-sm text-text-secondary">12 módulos · 6 h estimadas · 48 inscritos</CardContent>
+        <CardContent className="text-sm text-text-secondary">$ 60.000 · 18 veces este mes</CardContent>
         {withFooter && (
           <CardFooter className="justify-end gap-2">
             <Button variant="ghost" size="sm">
               Ver detalle
             </Button>
-            <Button size="sm">Asignar</Button>
+            <Button size="sm">Agendar</Button>
           </CardFooter>
         )}
       </Card>
@@ -94,10 +94,10 @@ export const cardEntry = defineEntry({
         "<Card>",
         "  <CardHeader>",
         `    <CardTitle>${title}</CardTitle>`,
-        withDescription ? "    <CardDescription>Ruta de 4 semanas para nuevos ejecutivos de cuenta.</CardDescription>" : "",
+        withDescription ? "    <CardDescription>60 minutos, con toalla caliente.</CardDescription>" : "",
         "  </CardHeader>",
-        "  <CardContent>12 módulos · 6 h estimadas · 48 inscritos</CardContent>",
-        withFooter ? '  <CardFooter className="justify-end gap-2">\n    <Button variant="ghost" size="sm">Ver detalle</Button>\n    <Button size="sm">Asignar</Button>\n  </CardFooter>' : "",
+        "  <CardContent>$ 60.000 · 18 veces este mes</CardContent>",
+        withFooter ? '  <CardFooter className="justify-end gap-2">\n    <Button variant="ghost" size="sm">Ver detalle</Button>\n    <Button size="sm">Agendar</Button>\n  </CardFooter>' : "",
         "</Card>",
       ]
         .filter(Boolean)
@@ -110,24 +110,24 @@ export const cardEntry = defineEntry({
       description: "Cabecera compacta con icono y un valor grande en el cuerpo.",
       code: `<Card className="w-64">
   <CardHeader className="flex-row items-center justify-between space-y-0 pb-2">
-    <CardDescription>Usuarios activos</CardDescription>
+    <CardDescription>Clientes activos</CardDescription>
     <Users className="size-4 text-text-muted" />
   </CardHeader>
   <CardContent>
     <p className="text-3xl font-bold">1.284</p>
-    <p className="mt-1 flex items-center gap-1 text-xs text-success"><TrendingUp className="size-3" /> +12% vs. mes anterior</p>
+    <p className="mt-1 flex items-center gap-1 text-xs text-success"><TrendingUp className="size-3" /> +12 % frente al mes anterior</p>
   </CardContent>
 </Card>`,
       render: () => (
         <Card className="w-64">
           <CardHeader className="flex-row items-center justify-between space-y-0 pb-2">
-            <CardDescription>Usuarios activos</CardDescription>
+            <CardDescription>Clientes activos</CardDescription>
             <Users className="size-4 text-text-muted" />
           </CardHeader>
           <CardContent>
             <p className="text-3xl font-bold text-text-primary">1.284</p>
             <p className="mt-1 flex items-center gap-1 text-xs text-success">
-              <TrendingUp className="size-3" /> +12% vs. mes anterior
+              <TrendingUp className="size-3" /> +12 % frente al mes anterior
             </p>
           </CardContent>
         </Card>
@@ -139,13 +139,13 @@ export const cardEntry = defineEntry({
       description: "Label + Input dentro del cuerpo y las acciones en el pie.",
       code: `<Card className="w-full max-w-sm">
   <CardHeader>
-    <CardTitle>Crear equipo</CardTitle>
-    <CardDescription>Podrás invitar miembros después.</CardDescription>
+    <CardTitle>Crear sucursal</CardTitle>
+    <CardDescription>Podrás invitar personas después.</CardDescription>
   </CardHeader>
   <CardContent className="space-y-3">
     <div className="space-y-1.5">
-      <Label htmlFor="team-name">Nombre</Label>
-      <Input id="team-name" placeholder="Ventas LATAM" />
+      <Label htmlFor="branch-name">Nombre</Label>
+      <Input id="branch-name" placeholder="Sucursal Norte" />
     </div>
   </CardContent>
   <CardFooter className="justify-end gap-2">
@@ -156,13 +156,13 @@ export const cardEntry = defineEntry({
       render: () => (
         <Card className="w-full max-w-sm">
           <CardHeader>
-            <CardTitle>Crear equipo</CardTitle>
-            <CardDescription>Podrás invitar miembros después.</CardDescription>
+            <CardTitle>Crear sucursal</CardTitle>
+            <CardDescription>Podrás invitar personas después.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             <div className="space-y-1.5">
-              <Label htmlFor="card-team-name">Nombre</Label>
-              <Input id="card-team-name" placeholder="Ventas LATAM" />
+              <Label htmlFor="card-branch-name">Nombre</Label>
+              <Input id="card-branch-name" placeholder="Sucursal Norte" />
             </div>
           </CardContent>
           <CardFooter className="justify-end gap-2">
@@ -177,7 +177,7 @@ export const cardEntry = defineEntry({
       title: "Tarjetas seleccionables",
       description: "La tarjeta actúa como control: `role=\"button\"`, foco visible y anillo cuando está elegida.",
       layout: "stretch",
-      code: `const [selected, setSelected] = React.useState("growth");
+      code: `const [selected, setSelected] = React.useState("cabina");
 
 {PLANS.map((plan) => (
   <Card

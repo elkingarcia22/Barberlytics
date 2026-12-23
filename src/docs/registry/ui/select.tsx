@@ -6,26 +6,30 @@ import { selectVisual } from "./visuals/formVisuals";
 
 const SIZES = ["sm", "default"] as const;
 
-const AREAS = ["Producto", "Ingeniería", "Personas", "Ventas", "Finanzas"];
+const BARBERS = [
+  { value: "daniela", label: "Daniela Osorio" },
+  { value: "mateo", label: "Mateo Ruiz" },
+  { value: "camilo", label: "Camilo Vargas" },
+];
 
 function ControlledSelect() {
-  const [area, setArea] = React.useState("Personas");
+  const [barber, setBarber] = React.useState("daniela");
   return (
     <div className="flex w-64 flex-col gap-2">
-      <Label htmlFor="area">Área</Label>
-      <Select value={area} onValueChange={setArea}>
-        <SelectTrigger id="area">
-          <SelectValue placeholder="Elige un área" />
+      <Label htmlFor="barber">Barbero</Label>
+      <Select value={barber} onValueChange={setBarber}>
+        <SelectTrigger id="barber">
+          <SelectValue placeholder="Elige un barbero" />
         </SelectTrigger>
         <SelectContent>
-          {AREAS.map((item) => (
-            <SelectItem key={item} value={item}>
-              {item}
+          {BARBERS.map((item) => (
+            <SelectItem key={item.value} value={item.value}>
+              {item.label}
             </SelectItem>
           ))}
         </SelectContent>
       </Select>
-      <p className="text-xs text-text-secondary">Filtrando por: {area}</p>
+      <p className="text-xs text-text-secondary">Filtrando por: {BARBERS.find((item) => item.value === barber)?.label}</p>
     </div>
   );
 }
@@ -43,7 +47,7 @@ export const selectEntry = defineEntry({
   playground: definePlayground({
     controls: {
       size: { type: "select", options: SIZES, default: "default" },
-      placeholder: { type: "text", default: "Elige una frecuencia" },
+      placeholder: { type: "text", default: "Elige un servicio" },
       disabled: { type: "boolean", default: false },
     },
     render: ({ size, placeholder, disabled }) => (
@@ -52,9 +56,9 @@ export const selectEntry = defineEntry({
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="weekly">Semanal</SelectItem>
-          <SelectItem value="biweekly">Quincenal</SelectItem>
-          <SelectItem value="monthly">Mensual</SelectItem>
+          <SelectItem value="cut">Corte clásico</SelectItem>
+          <SelectItem value="beard">Arreglo de barba</SelectItem>
+          <SelectItem value="combo">Corte + barba</SelectItem>
         </SelectContent>
       </Select>
     ),
@@ -63,9 +67,9 @@ export const selectEntry = defineEntry({
     <SelectValue placeholder="${placeholder}" />
   </SelectTrigger>
   <SelectContent>
-    <SelectItem value="weekly">Semanal</SelectItem>
-    <SelectItem value="biweekly">Quincenal</SelectItem>
-    <SelectItem value="monthly">Mensual</SelectItem>
+    <SelectItem value="cut">Corte clásico</SelectItem>
+    <SelectItem value="beard">Arreglo de barba</SelectItem>
+    <SelectItem value="combo">Corte + barba</SelectItem>
   </SelectContent>
 </Select>`,
   }),
@@ -73,13 +77,13 @@ export const selectEntry = defineEntry({
     {
       id: "controlled",
       title: "Controlado con Label",
-      code: `const [area, setArea] = React.useState("Personas");
+      code: `const [barber, setBarber] = React.useState("daniela");
 
-<Label htmlFor="area">Área</Label>
-<Select value={area} onValueChange={setArea}>
-  <SelectTrigger id="area"><SelectValue placeholder="Elige un área" /></SelectTrigger>
+<Label htmlFor="barber">Barbero</Label>
+<Select value={barber} onValueChange={setBarber}>
+  <SelectTrigger id="barber"><SelectValue placeholder="Elige un barbero" /></SelectTrigger>
   <SelectContent>
-    {areas.map((item) => <SelectItem key={item} value={item}>{item}</SelectItem>)}
+    {barbers.map((item) => <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}
   </SelectContent>
 </Select>`,
       render: () => <ControlledSelect />,
@@ -88,38 +92,36 @@ export const selectEntry = defineEntry({
       id: "groups",
       title: "Grupos y separador",
       description: "SelectLabel titula cada grupo; SelectSeparator dibuja la línea entre ellos.",
-      code: `<Select defaultValue="bogota">
+      code: `<Select defaultValue="camilo">
   <SelectTrigger className="w-64"><SelectValue /></SelectTrigger>
   <SelectContent>
     <SelectGroup>
-      <SelectLabel>Colombia</SelectLabel>
-      <SelectItem value="bogota">Bogotá</SelectItem>
-      <SelectItem value="medellin">Medellín</SelectItem>
+      <SelectLabel>Sucursal Norte</SelectLabel>
+      <SelectItem value="daniela">Daniela Osorio</SelectItem>
+      <SelectItem value="camilo">Camilo Vargas</SelectItem>
     </SelectGroup>
     <SelectSeparator />
     <SelectGroup>
-      <SelectLabel>México</SelectLabel>
-      <SelectItem value="cdmx">Ciudad de México</SelectItem>
-      <SelectItem value="gdl">Guadalajara</SelectItem>
+      <SelectLabel>Sucursal Centro</SelectLabel>
+      <SelectItem value="mateo">Mateo Ruiz</SelectItem>
     </SelectGroup>
   </SelectContent>
 </Select>`,
       render: () => (
-        <Select defaultValue="bogota">
+        <Select defaultValue="camilo">
           <SelectTrigger className="w-64">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             <SelectGroup>
-              <SelectLabel>Colombia</SelectLabel>
-              <SelectItem value="bogota">Bogotá</SelectItem>
-              <SelectItem value="medellin">Medellín</SelectItem>
+              <SelectLabel>Sucursal Norte</SelectLabel>
+              <SelectItem value="daniela">Daniela Osorio</SelectItem>
+              <SelectItem value="camilo">Camilo Vargas</SelectItem>
             </SelectGroup>
             <SelectSeparator />
             <SelectGroup>
-              <SelectLabel>México</SelectLabel>
-              <SelectItem value="cdmx">Ciudad de México</SelectItem>
-              <SelectItem value="gdl">Guadalajara</SelectItem>
+              <SelectLabel>Sucursal Centro</SelectLabel>
+              <SelectItem value="mateo">Mateo Ruiz</SelectItem>
             </SelectGroup>
           </SelectContent>
         </Select>
@@ -130,23 +132,23 @@ export const selectEntry = defineEntry({
       title: "Posición popper y opción deshabilitada",
       description: "`position=\"popper\"` cuelga el panel bajo el disparador con su mismo ancho, en vez de alinear el ítem activo.",
       code: `<Select>
-  <SelectTrigger className="w-64"><SelectValue placeholder="Plantilla" /></SelectTrigger>
+  <SelectTrigger className="w-64"><SelectValue placeholder="Elige un mensaje" /></SelectTrigger>
   <SelectContent position="popper">
-    <SelectItem value="pulse">Pulso semanal</SelectItem>
-    <SelectItem value="climate">Clima organizacional</SelectItem>
-    <SelectItem value="exit" disabled>Salida (próximamente)</SelectItem>
+    <SelectItem value="reminder">Recordatorio</SelectItem>
+    <SelectItem value="comeback">Te extrañamos</SelectItem>
+    <SelectItem value="birthday" disabled>Cumpleaños</SelectItem>
   </SelectContent>
 </Select>`,
       render: () => (
         <Select>
           <SelectTrigger className="w-64">
-            <SelectValue placeholder="Plantilla" />
+            <SelectValue placeholder="Elige un mensaje" />
           </SelectTrigger>
           <SelectContent position="popper">
-            <SelectItem value="pulse">Pulso semanal</SelectItem>
-            <SelectItem value="climate">Clima organizacional</SelectItem>
-            <SelectItem value="exit" disabled>
-              Salida (próximamente)
+            <SelectItem value="reminder">Recordatorio</SelectItem>
+            <SelectItem value="comeback">Te extrañamos</SelectItem>
+            <SelectItem value="birthday" disabled>
+              Cumpleaños
             </SelectItem>
           </SelectContent>
         </Select>

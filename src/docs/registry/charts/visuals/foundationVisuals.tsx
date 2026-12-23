@@ -224,7 +224,7 @@ export const chartShellVisual: DocVisual = {
         <div className="relative w-full max-w-md">
           <Pin n={1} className="-left-2 -top-2" />
           <Pin n={2} className="-left-2 top-1/3" />
-          <ChartShell ariaLabel="Citas por día" summary={seriesSummary(CITAS_POR_DIA)} option={barsOption} height={180} footer={<span className="flex items-center gap-2"><InlinePin n={3} />Corte: hoy 6:00 p. m. · sede Centro</span>} />
+          <ChartShell ariaLabel="Citas por día" summary={seriesSummary(CITAS_POR_DIA)} option={barsOption} height={180} footer={<span className="flex items-center gap-2"><InlinePin n={3} />Corte: hoy 6:00 p. m. · sucursal Centro</span>} />
         </div>
       </ThemedChart>
     ),
@@ -290,7 +290,7 @@ function CardWithPeriod() {
     <ThemedChart>
       <div className="w-full max-w-lg">
         <ChartCard
-          meta="Sede Centro"
+          meta="Sucursal Centro"
           title={byDay ? "Citas por día" : "Citas por barbero"}
           description="Semana del 14 al 19 de dic"
           actions={<Button variant="ghost" size="icon-sm" aria-label="Descargar el reporte"><ThemaIcon name="download" /></Button>}
@@ -331,7 +331,7 @@ export const chartCardVisual: DocVisual = {
           <Pin n={1} className="-left-2 top-5" />
           <Pin n={4} className="-left-2 top-[62%]" />
           <ChartCard
-            meta="Sede Centro"
+            meta="Sucursal Centro"
             title="Citas por día"
             description="Semana del 14 al 19 de dic"
             actions={<span className="flex items-center gap-1"><InlinePin n={2} />{DOWNLOAD}</span>}

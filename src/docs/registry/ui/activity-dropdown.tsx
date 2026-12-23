@@ -1,26 +1,26 @@
 import * as React from "react";
-import { Award } from "@/icons/glyphs/Award";
+import { Banknote } from "@/icons/glyphs/Banknote";
 import { CalendarClock } from "@/icons/glyphs/CalendarClock";
-import { ClipboardCheck } from "@/icons/glyphs/ClipboardCheck";
-import { MessageCircle } from "@/icons/glyphs/MessageCircle";
+import { CalendarPlus } from "@/icons/glyphs/CalendarPlus";
 import { TriangleAlert } from "@/icons/glyphs/TriangleAlert";
+import { UserX } from "@/icons/glyphs/UserX";
 import { ActivityDropdown, type ActivityItem } from "@/components/ui/activity-dropdown";
 import { defineEntry, definePlayground } from "../types";
 import { activityDropdownVisual } from "./visuals/feedbackVisuals";
 
-/** Actividad de ejemplo de una plataforma de formación. */
+/** Actividad de ejemplo de un día en la barbería. */
 const ACTIVIDAD: ActivityItem[] = [
-  { id: "mensaje", icon: <MessageCircle />, tone: "primary", title: "Mensaje nuevo", description: "Sara Restrepo te escribió sobre el plan de onboarding.", time: "Justo ahora" },
-  { id: "insignia", icon: <Award />, tone: "positive", title: "Insignia conseguida", description: "Completaste «Seguridad en planta» con 92 %.", time: "Hace 2 min" },
-  { id: "sesion", icon: <CalendarClock />, tone: "warning", title: "Sesión en 30 minutos", description: "Inducción operativa · Sala Bogotá 3.", time: "Hace 3 h" },
-  { id: "tarea", icon: <ClipboardCheck />, title: "Tarea asignada", description: "Revisar las 12 postulaciones de Analista de datos.", time: "Ayer" },
+  { id: "reserva", icon: <CalendarPlus />, tone: "primary", title: "Reserva nueva", description: "Carlos Rojas · mañana 10:30 con Mateo.", time: "Justo ahora" },
+  { id: "cobro", icon: <Banknote />, tone: "positive", title: "Cobro registrado", description: "Corte y barba · $45.000 en efectivo.", time: "Hace 8 min" },
+  { id: "tarde", icon: <CalendarClock />, tone: "warning", title: "Llega tarde", description: "Andrés Gómez avisó 15 minutos de retraso.", time: "Hace 20 min" },
+  { id: "ausencia", icon: <UserX />, title: "No vino", description: "Julián Mora · 9:00 con Daniela.", time: "Hace 2 h" },
 ];
 
 const CODE_ITEMS = `const actividad: ActivityItem[] = [
-  { id: "mensaje", icon: <MessageCircle />, tone: "primary", title: "Mensaje nuevo", description: "Sara Restrepo te escribió sobre el plan de onboarding.", time: "Justo ahora" },
-  { id: "insignia", icon: <Award />, tone: "positive", title: "Insignia conseguida", description: "Completaste «Seguridad en planta» con 92 %.", time: "Hace 2 min" },
-  { id: "sesion", icon: <CalendarClock />, tone: "warning", title: "Sesión en 30 minutos", description: "Inducción operativa · Sala Bogotá 3.", time: "Hace 3 h" },
-  { id: "tarea", icon: <ClipboardCheck />, title: "Tarea asignada", description: "Revisar las 12 postulaciones de Analista de datos.", time: "Ayer" },
+  { id: "reserva", icon: <CalendarPlus />, tone: "primary", title: "Reserva nueva", description: "Carlos Rojas · mañana 10:30 con Mateo.", time: "Justo ahora" },
+  { id: "cobro", icon: <Banknote />, tone: "positive", title: "Cobro registrado", description: "Corte y barba · $45.000 en efectivo.", time: "Hace 8 min" },
+  { id: "tarde", icon: <CalendarClock />, tone: "warning", title: "Llega tarde", description: "Andrés Gómez avisó 15 minutos de retraso.", time: "Hace 20 min" },
+  { id: "ausencia", icon: <UserX />, title: "No vino", description: "Julián Mora · 9:00 con Daniela.", time: "Hace 2 h" },
 ];`;
 
 /** Las filas que llevan a algún sitio se renderizan como botones. */
@@ -51,7 +51,7 @@ export const activityDropdownEntry = defineEntry({
   playground: definePlayground({
     controls: {
       title: { type: "text", default: "Actividad reciente" },
-      description: { type: "text", label: "Frase de apoyo", default: "Lo que pasó en tu equipo" },
+      description: { type: "text", label: "Frase de apoyo", default: "Lo que pasó en la barbería" },
       defaultOpen: { type: "boolean", label: "Abierta al montar", default: false },
       empty: { type: "boolean", label: "Sin actividad", default: false },
     },
@@ -92,10 +92,10 @@ export const activityDropdownEntry = defineEntry({
       id: "empty",
       title: "Sin actividad",
       description: "Con la lista vacía la tarjeta se queda en su cabecera y explica que no hay nada que mirar.",
-      code: `<ActivityDropdown items={[]} emptyLabel="Cuando pase algo en tu equipo, aparecerá aquí." />`,
+      code: `<ActivityDropdown items={[]} emptyLabel="Cuando pase algo en la barbería, aparecerá aquí." />`,
       render: () => (
         <div className="w-full max-w-md">
-          <ActivityDropdown items={[]} emptyLabel="Cuando pase algo en tu equipo, aparecerá aquí." defaultOpen />
+          <ActivityDropdown items={[]} emptyLabel="Cuando pase algo en la barbería, aparecerá aquí." defaultOpen />
         </div>
       ),
       frameClassName: "min-h-[200px] items-start",
@@ -104,12 +104,12 @@ export const activityDropdownEntry = defineEntry({
       id: "tones",
       title: "Tonos",
       description: "El tono colorea el chip del icono y dice de qué va el aviso: `primary` informa, `positive` celebra, `warning` recuerda y `negative` alerta.",
-      code: `{ id: "vencido", icon: <TriangleAlert />, tone: "negative", title: "Plan vencido", description: "«Inducción comercial» cerró con 8 personas sin terminar.", time: "Hace 1 h" }`,
+      code: `{ id: "envio", icon: <TriangleAlert />, tone: "negative", title: "Recordatorio sin enviar", description: "El SMS de Felipe Cano no salió.", time: "Hace 1 h" }`,
       render: () => (
         <div className="w-full max-w-md">
           <ActivityDropdown
             items={[
-              { id: "vencido", icon: <TriangleAlert />, tone: "negative", title: "Plan vencido", description: "«Inducción comercial» cerró con 8 personas sin terminar.", time: "Hace 1 h" },
+              { id: "envio", icon: <TriangleAlert />, tone: "negative", title: "Recordatorio sin enviar", description: "El SMS de Felipe Cano no salió.", time: "Hace 1 h" },
               ...ACTIVIDAD.slice(0, 2),
             ]}
             defaultOpen

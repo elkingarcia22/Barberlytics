@@ -7,51 +7,51 @@ import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, Tabl
 import { defineEntry, definePlayground } from "../types";
 import { tableVisual } from "./visuals/structureVisuals";
 
-interface Person {
+interface Barber {
   id: string;
   name: string;
-  area: string;
-  status: "Activo" | "Pendiente" | "Inactivo";
-  seats: number;
+  branch: string;
+  status: "Activo" | "Descanso" | "Inactivo";
+  appointments: number;
 }
 
-const PEOPLE: Person[] = [
-  { id: "p1", name: "Ana Suárez", area: "People", status: "Activo", seats: 12 },
-  { id: "p2", name: "Carlos Mena", area: "Ventas", status: "Pendiente", seats: 8 },
-  { id: "p3", name: "Lucía Torres", area: "Producto", status: "Activo", seats: 21 },
-  { id: "p4", name: "Diego Ríos", area: "Finanzas", status: "Inactivo", seats: 4 },
-  { id: "p5", name: "Marta Vega", area: "Operaciones", status: "Activo", seats: 16 },
-  { id: "p6", name: "Jorge Lima", area: "Tecnología", status: "Pendiente", seats: 30 },
+const BARBERS: Barber[] = [
+  { id: "b1", name: "Mateo Vargas", branch: "Centro", status: "Activo", appointments: 32 },
+  { id: "b2", name: "Daniela Osorio", branch: "Norte", status: "Activo", appointments: 28 },
+  { id: "b3", name: "Camilo Restrepo", branch: "Centro", status: "Descanso", appointments: 12 },
+  { id: "b4", name: "Emilio Rojas", branch: "Norte", status: "Activo", appointments: 24 },
+  { id: "b5", name: "Julián Mejía", branch: "Centro", status: "Inactivo", appointments: 0 },
+  { id: "b6", name: "Santiago Ríos", branch: "Norte", status: "Descanso", appointments: 9 },
 ];
 
-const STATUS_VARIANT: Record<Person["status"], "default" | "secondary" | "neutral"> = {
+const STATUS_VARIANT: Record<Barber["status"], "default" | "secondary" | "neutral"> = {
   Activo: "default",
-  Pendiente: "secondary",
+  Descanso: "secondary",
   Inactivo: "neutral",
 };
 
-function PeopleTable({ rows, withCaption, withFooter }: { rows: Person[]; withCaption?: boolean; withFooter?: boolean }) {
-  const total = rows.reduce((sum, person) => sum + person.seats, 0);
+function BarberTable({ rows, withCaption, withFooter }: { rows: Barber[]; withCaption?: boolean; withFooter?: boolean }) {
+  const total = rows.reduce((sum, barber) => sum + barber.appointments, 0);
   return (
     <Table>
-      {withCaption && <TableCaption>Equipos con asientos asignados en el ciclo 2026.</TableCaption>}
+      {withCaption && <TableCaption>Citas por barbero esta semana.</TableCaption>}
       <TableHeader>
         <TableRow>
           <TableHead>Nombre</TableHead>
-          <TableHead>Área</TableHead>
+          <TableHead>Sucursal</TableHead>
           <TableHead>Estado</TableHead>
-          <TableHead className="text-right">Asientos</TableHead>
+          <TableHead className="text-right">Citas</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
-        {rows.map((person) => (
-          <TableRow key={person.id}>
-            <TableCell className="font-medium">{person.name}</TableCell>
-            <TableCell className="text-text-secondary">{person.area}</TableCell>
+        {rows.map((barber) => (
+          <TableRow key={barber.id}>
+            <TableCell className="font-medium">{barber.name}</TableCell>
+            <TableCell className="text-text-secondary">{barber.branch}</TableCell>
             <TableCell>
-              <Badge variant={STATUS_VARIANT[person.status]}>{person.status}</Badge>
+              <Badge variant={STATUS_VARIANT[barber.status]}>{barber.status}</Badge>
             </TableCell>
-            <TableCell className="text-right tabular-nums">{person.seats}</TableCell>
+            <TableCell className="text-right tabular-nums">{barber.appointments}</TableCell>
           </TableRow>
         ))}
       </TableBody>
@@ -68,13 +68,13 @@ function PeopleTable({ rows, withCaption, withFooter }: { rows: Person[]; withCa
 }
 
 function SelectableTable() {
-  const [selected, setSelected] = React.useState<string[]>(["p1"]);
-  const allSelected = selected.length === PEOPLE.length;
-  const toggleAll = (value: boolean) => setSelected(value ? PEOPLE.map((person) => person.id) : []);
+  const [selected, setSelected] = React.useState<string[]>(["b1"]);
+  const allSelected = selected.length === BARBERS.length;
+  const toggleAll = (value: boolean) => setSelected(value ? BARBERS.map((barber) => barber.id) : []);
   const toggle = (id: string) => (value: boolean) => setSelected((prev) => (value ? [...prev, id] : prev.filter((item) => item !== id)));
   return (
     <div className="flex w-full flex-col gap-2">
-      <span className="text-xs text-text-secondary">{selected.length} de {PEOPLE.length} seleccionadas</span>
+      <span className="text-xs text-text-secondary">{selected.length} de {BARBERS.length} seleccionados</span>
       <Table>
         <TableHeader>
           <TableRow>
@@ -82,19 +82,19 @@ function SelectableTable() {
               <Checkbox checked={allSelected ? true : selected.length > 0 ? "indeterminate" : false} onCheckedChange={(value) => toggleAll(value === true)} aria-label="Seleccionar todo" />
             </TableHead>
             <TableHead>Nombre</TableHead>
-            <TableHead>Área</TableHead>
+            <TableHead>Sucursal</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {PEOPLE.slice(0, 4).map((person) => {
-            const isSelected = selected.includes(person.id);
+          {BARBERS.slice(0, 4).map((barber) => {
+            const isSelected = selected.includes(barber.id);
             return (
-              <TableRow key={person.id} data-state={isSelected ? "selected" : undefined}>
+              <TableRow key={barber.id} data-state={isSelected ? "selected" : undefined}>
                 <TableCell>
-                  <Checkbox checked={isSelected} onCheckedChange={(value) => toggle(person.id)(value === true)} aria-label={`Seleccionar ${person.name}`} />
+                  <Checkbox checked={isSelected} onCheckedChange={(value) => toggle(barber.id)(value === true)} aria-label={`Seleccionar ${barber.name}`} />
                 </TableCell>
-                <TableCell className="font-medium">{person.name}</TableCell>
-                <TableCell className="text-text-secondary">{person.area}</TableCell>
+                <TableCell className="font-medium">{barber.name}</TableCell>
+                <TableCell className="text-text-secondary">{barber.branch}</TableCell>
               </TableRow>
             );
           })}
@@ -111,7 +111,7 @@ function CascadeReplay() {
       <Button size="sm" variant="outline" className="self-start" onClick={() => setKey((value) => value + 1)}>
         <RefreshCw /> Volver a montar
       </Button>
-      <PeopleTable key={key} rows={PEOPLE} />
+      <BarberTable key={key} rows={BARBERS} />
     </div>
   );
 }
@@ -133,23 +133,23 @@ export const tableEntry = defineEntry({
       withFooter: { type: "boolean", label: "Pie con total", default: true },
     },
     layout: "stretch",
-    render: ({ rows, withCaption, withFooter }) => <PeopleTable key={`${rows}-${withCaption}-${withFooter}`} rows={PEOPLE.slice(0, rows)} withCaption={withCaption} withFooter={withFooter} />,
-    code: ({ rows, withCaption, withFooter }) => `<Table>${withCaption ? "\n  <TableCaption>Equipos con asientos asignados en el ciclo 2026.</TableCaption>" : ""}
+    render: ({ rows, withCaption, withFooter }) => <BarberTable key={`${rows}-${withCaption}-${withFooter}`} rows={BARBERS.slice(0, rows)} withCaption={withCaption} withFooter={withFooter} />,
+    code: ({ rows, withCaption, withFooter }) => `<Table>${withCaption ? "\n  <TableCaption>Citas por barbero esta semana.</TableCaption>" : ""}
   <TableHeader>
     <TableRow>
       <TableHead>Nombre</TableHead>
-      <TableHead>Área</TableHead>
+      <TableHead>Sucursal</TableHead>
       <TableHead>Estado</TableHead>
-      <TableHead className="text-right">Asientos</TableHead>
+      <TableHead className="text-right">Citas</TableHead>
     </TableRow>
   </TableHeader>
   <TableBody>
-    {people.slice(0, ${rows}).map((p) => (
-      <TableRow key={p.id}>
-        <TableCell className="font-medium">{p.name}</TableCell>
-        <TableCell className="text-text-secondary">{p.area}</TableCell>
-        <TableCell><Badge variant={variantFor(p.status)}>{p.status}</Badge></TableCell>
-        <TableCell className="text-right tabular-nums">{p.seats}</TableCell>
+    {barbers.slice(0, ${rows}).map((b) => (
+      <TableRow key={b.id}>
+        <TableCell className="font-medium">{b.name}</TableCell>
+        <TableCell className="text-text-secondary">{b.branch}</TableCell>
+        <TableCell><Badge variant={variantFor(b.status)}>{b.status}</Badge></TableCell>
+        <TableCell className="text-right tabular-nums">{b.appointments}</TableCell>
       </TableRow>
     ))}
   </TableBody>${withFooter ? `
@@ -168,18 +168,18 @@ export const tableEntry = defineEntry({
       description: "El caption va al final (`caption-bottom`) y explica qué muestra la tabla.",
       layout: "stretch",
       code: `<Table>
-  <TableCaption>Equipos con asientos asignados en el ciclo 2026.</TableCaption>
+  <TableCaption>Citas por barbero esta semana.</TableCaption>
   <TableHeader>
     <TableRow>
       <TableHead>Nombre</TableHead>
-      <TableHead>Área</TableHead>
+      <TableHead>Sucursal</TableHead>
       <TableHead>Estado</TableHead>
-      <TableHead className="text-right">Asientos</TableHead>
+      <TableHead className="text-right">Citas</TableHead>
     </TableRow>
   </TableHeader>
   <TableBody>…</TableBody>
 </Table>`,
-      render: () => <PeopleTable rows={PEOPLE.slice(0, 4)} withCaption />,
+      render: () => <BarberTable rows={BARBERS.slice(0, 4)} withCaption />,
     },
     {
       id: "selectable",
@@ -188,10 +188,10 @@ export const tableEntry = defineEntry({
       layout: "stretch",
       code: `<TableRow data-state={isSelected ? "selected" : undefined}>
   <TableCell>
-    <Checkbox checked={isSelected} onCheckedChange={(v) => toggle(person.id, v === true)} aria-label={\`Seleccionar \${person.name}\`} />
+    <Checkbox checked={isSelected} onCheckedChange={(v) => toggle(barber.id, v === true)} aria-label={\`Seleccionar \${barber.name}\`} />
   </TableCell>
-  <TableCell className="font-medium">{person.name}</TableCell>
-  <TableCell>{person.area}</TableCell>
+  <TableCell className="font-medium">{barber.name}</TableCell>
+  <TableCell>{barber.branch}</TableCell>
 </TableRow>`,
       render: () => <SelectableTable />,
     },
@@ -205,7 +205,7 @@ export const tableEntry = defineEntry({
 [data-slot="table-body"] > tr:nth-child(2) { animation-delay: 55ms; }
 /* … hasta nth-child(20) */
 
-<PeopleTable key={reloadCount} rows={people} />`,
+<BarberTable key={reloadCount} rows={barbers} />`,
       render: () => <CascadeReplay />,
     },
   ],

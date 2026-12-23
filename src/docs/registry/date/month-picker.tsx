@@ -32,7 +32,7 @@ function BoundedDemo() {
   const [value, setValue] = React.useState<MonthValue>({ year: now.getFullYear(), month: now.getMonth() });
   return (
     <div className="w-64 space-y-3">
-      <MonthPicker value={value} onChange={setValue} label="Periodo contable" description="Solo los últimos tres ejercicios." minYear={now.getFullYear() - 2} maxYear={now.getFullYear()} />
+      <MonthPicker value={value} onChange={setValue} label="Mes de nómina" description="Solo los últimos tres años." minYear={now.getFullYear() - 2} maxYear={now.getFullYear()} />
       <ValueReadout value={readable(value)} />
     </div>
   );
@@ -110,7 +110,7 @@ const [value, setValue] = React.useState({ year: now.getFullYear(), month: now.g
 <MonthPicker
   value={value}
   onChange={setValue}
-  label="Periodo contable"
+  label="Mes de nómina"
   minYear={now.getFullYear() - 2}
   maxYear={now.getFullYear()}
 />`,

@@ -1,19 +1,19 @@
-import { Copy } from "@/icons/glyphs/Copy";
-import { Download } from "@/icons/glyphs/Download";
-import { Pencil } from "@/icons/glyphs/Pencil";
-import { Trash2 } from "@/icons/glyphs/Trash2";
+import { CalendarCheck } from "@/icons/glyphs/CalendarCheck";
+import { CircleDollarSign } from "@/icons/glyphs/CircleDollarSign";
+import { MessageSquare } from "@/icons/glyphs/MessageSquare";
+import { XCircle } from "@/icons/glyphs/XCircle";
 import { RowActionsMenu, RowContextMenu, type RowAction } from "@/components/data-display";
 import { defineEntry, definePlayground } from "../types";
 import { rowContextMenuVisual } from "./visuals/tableVisuals";
 
 const ACTIONS: readonly RowAction[] = [
-  { id: "edit", label: "Editar", icon: <Pencil className="size-4" /> },
-  { id: "duplicate", label: "Duplicar", icon: <Copy className="size-4" /> },
-  { id: "export", label: "Exportar", icon: <Download className="size-4" /> },
-  { id: "delete", label: "Eliminar", icon: <Trash2 className="size-4" />, tone: "danger" },
+  { id: "edit", label: "Cobrar", icon: <CircleDollarSign className="size-4" /> },
+  { id: "duplicate", label: "Reagendar", icon: <CalendarCheck className="size-4" /> },
+  { id: "export", label: "Enviar recordatorio", icon: <MessageSquare className="size-4" /> },
+  { id: "delete", label: "Cancelar cita", icon: <XCircle className="size-4" />, tone: "danger" },
 ];
 
-const ROWS = ["Plan trimestral 2026", "Seguimiento mensual 2026", "Revisión semestral 2026"];
+const ROWS = ["Santiago Pérez · 10:30 a. m.", "Mateo Rojas · 11:15 a. m.", "Andrés Gómez · 12:00 p. m."];
 
 /** Tres filas con clic derecho y, a la vista, el mismo menú en el botón «⋮». */
 function RowsDemo({ actionsFor = () => ACTIONS }: { actionsFor?: (name: string) => readonly RowAction[] }) {
@@ -31,14 +31,14 @@ function RowsDemo({ actionsFor = () => ACTIONS }: { actionsFor?: (name: string) 
   );
 }
 
-/** La primera fila ya se cerró: no se edita y lo explica. */
+/** La primera cita ya se cobró: «Cobrar» se apaga y lo explica. */
 const closedRowActions = (name: string): readonly RowAction[] =>
-  ACTIONS.map((action) => (action.id === "edit" && name === ROWS[0] ? { ...action, blockedReason: "Ya se cerró: duplícalo para cambiarlo." } : action));
+  ACTIONS.map((action) => (action.id === "edit" && name === ROWS[0] ? { ...action, blockedReason: "Ya se cobró: no se cobra dos veces." } : action));
 
-/** Las acciones del playground según los controles: con o sin la destructiva y con «Editar» bloqueada o no. */
+/** Las acciones del playground según los controles: con o sin la destructiva y con «Cobrar» bloqueada o no. */
 function playgroundActions(withDelete: boolean, blocked: boolean): readonly RowAction[] {
   return ACTIONS.filter((action) => withDelete || action.id !== "delete").map((action) =>
-    action.id === "edit" && blocked ? { ...action, blockedReason: "Ya se cobró: no se edita." } : action
+    action.id === "edit" && blocked ? { ...action, blockedReason: "Se cobra al terminar el servicio." } : action
   );
 }
 
@@ -56,7 +56,7 @@ export const rowContextMenuEntry = defineEntry({
     controls: {
       rowLabel: { type: "text", label: "rowLabel", default: "Corte + barba · Andrés Rojas" },
       withDelete: { type: "boolean", label: "Con acción destructiva", default: true },
-      blocked: { type: "boolean", label: "«Editar» bloqueada", default: false },
+      blocked: { type: "boolean", label: "«Cobrar» bloqueada", default: false },
     },
     layout: "stretch",
     render: ({ rowLabel, withDelete, blocked }) => {
@@ -75,10 +75,10 @@ export const rowContextMenuEntry = defineEntry({
     },
     code: ({ rowLabel, withDelete, blocked }) => {
       const lines = [
-        `  { id: "edit", label: "Editar", icon: <Pencil />${blocked ? ', blockedReason: "Ya se cobró: no se edita."' : ""} },`,
-        `  { id: "duplicate", label: "Duplicar", icon: <Copy /> },`,
-        `  { id: "export", label: "Exportar", icon: <Download /> },`,
-        ...(withDelete ? [`  { id: "delete", label: "Eliminar", icon: <Trash2 />, tone: "danger" },`] : []),
+        `  { id: "edit", label: "Cobrar", icon: <CircleDollarSign />${blocked ? ', blockedReason: "Se cobra al terminar el servicio."' : ""} },`,
+        `  { id: "duplicate", label: "Reagendar", icon: <CalendarCheck /> },`,
+        `  { id: "export", label: "Enviar recordatorio", icon: <MessageSquare /> },`,
+        ...(withDelete ? [`  { id: "delete", label: "Cancelar cita", icon: <XCircle />, tone: "danger" },`] : []),
       ];
       return `const actions: RowAction[] = [
 ${lines.join("\n")}
@@ -96,7 +96,7 @@ ${lines.join("\n")}
     {
       id: "basic",
       title: "Clic derecho en una fila",
-      description: "Haz clic derecho en cualquier fila: sale el nombre de la fila arriba y sus acciones, con «Borrar» separado al final. El botón «⋮» sigue ahí para táctil y teclado.",
+      description: "Haz clic derecho en cualquier fila: sale el nombre de la fila arriba y sus acciones, con «Cancelar cita» separada al final. El botón «⋮» sigue ahí para táctil y teclado.",
       layout: "stretch",
       code: `<RowContextMenu rowLabel={row.name} actions={acciones}>
   <TableRow>…</TableRow>
@@ -106,11 +106,11 @@ ${lines.join("\n")}
     {
       id: "by-row",
       title: "Acciones según la fila",
-      description: "La primera ya se cerró: «Editar» sigue a la vista, apagada y con su motivo. Los dos menús reciben la misma lista.",
+      description: "La primera ya se cobró: «Cobrar» sigue a la vista, apagada y con su motivo. Los dos menús reciben la misma lista.",
       layout: "stretch",
       code: `const actionsFor = (row) =>
   actions.map((action) =>
-    action.id === "edit" && row.closed ? { ...action, blockedReason: "Ya se cerró: duplícalo para cambiarlo." } : action
+    action.id === "edit" && row.paid ? { ...action, blockedReason: "Ya se cobró: no se cobra dos veces." } : action
   );
 
 <RowContextMenu rowLabel={row.name} actions={actionsFor(row)}>

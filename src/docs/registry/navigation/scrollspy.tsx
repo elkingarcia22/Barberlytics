@@ -47,27 +47,27 @@ function ConfigScrollspyDemo({ orientation }: { orientation: (typeof ORIENTATION
   );
 }
 
-const CANDIDATE_SECTIONS: ScrollspySection[] = [
-  { id: "sc-perfil", label: "Perfil" },
-  { id: "sc-experiencia", label: "Experiencia", level: 2 },
-  { id: "sc-formacion", label: "Formación", level: 2 },
-  { id: "sc-evaluacion", label: "Evaluación" },
-  { id: "sc-referencias", label: "Referencias" },
+const CLIENT_SECTIONS: ScrollspySection[] = [
+  { id: "sc-resumen", label: "Resumen" },
+  { id: "sc-visitas", label: "Visitas", level: 2 },
+  { id: "sc-servicios", label: "Servicios", level: 2 },
+  { id: "sc-pagos", label: "Pagos" },
+  { id: "sc-notas", label: "Notas" },
 ];
 
-function CandidateProfileScrollspy() {
+function ClientFileScrollspy() {
   const scrollContainer = React.useRef<HTMLDivElement>(null);
   return (
     <div className="flex h-full gap-4">
       <Scrollspy
-        sections={CANDIDATE_SECTIONS}
+        sections={CLIENT_SECTIONS}
         scrollContainer={scrollContainer}
-        title="Ficha del candidato"
+        title="Ficha del cliente"
         updateHash={false}
         className="w-48 shrink-0"
       />
       <div ref={scrollContainer} className="min-h-0 flex-1 space-y-4 overflow-auto rounded-xl border border-border p-4">
-        {CANDIDATE_SECTIONS.map((section) => (
+        {CLIENT_SECTIONS.map((section) => (
           <ConfigSectionBlock key={section.id} id={section.id} title={section.label} />
         ))}
       </div>
@@ -158,23 +158,23 @@ export const scrollspyEntry = defineEntry({
     },
     {
       id: "candidate-profile",
-      title: "Ficha de candidato con subsecciones",
+      title: "Ficha de cliente con subsecciones",
       description:
-        "`level: 2` indenta una entrada como subsección, útil cuando «Experiencia» y «Formación» cuelgan de un bloque más grande.",
+        "`level: 2` indenta una entrada como subsección, útil cuando «Visitas» y «Servicios» cuelgan de un bloque más grande.",
       layout: "stretch",
       frameClassName: "min-h-[320px]",
       code: `<Scrollspy
-  title="Ficha del candidato"
+  title="Ficha del cliente"
   sections={[
-    { id: "perfil", label: "Perfil" },
-    { id: "experiencia", label: "Experiencia", level: 2 },
-    { id: "formacion", label: "Formación", level: 2 },
-    { id: "evaluacion", label: "Evaluación" },
-    { id: "referencias", label: "Referencias" },
+    { id: "resumen", label: "Resumen" },
+    { id: "visitas", label: "Visitas", level: 2 },
+    { id: "servicios", label: "Servicios", level: 2 },
+    { id: "pagos", label: "Pagos" },
+    { id: "notas", label: "Notas" },
   ]}
   scrollContainer={scrollContainer}
 />`,
-      render: () => <CandidateProfileScrollspy />,
+      render: () => <ClientFileScrollspy />,
     },
     {
       id: "use-scrollspy",

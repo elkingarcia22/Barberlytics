@@ -9,10 +9,10 @@ import { defineEntry, definePlayground } from "../types";
 import { collapsibleVisual } from "./visuals/structureVisuals";
 
 const DETAILS = [
-  ["Documento", "CC 1.032.456.789"],
-  ["Fecha de ingreso", "14 mar 2022"],
-  ["Contrato", "Indefinido · Tiempo completo"],
-  ["Centro de costo", "CC-0412 Operaciones"],
+  ["Barbero", "Mateo Vargas"],
+  ["Duración", "45 minutos"],
+  ["Incluye", "Lavado y toalla caliente"],
+  ["Sucursal", "Sucursal Centro"],
 ] as const;
 
 function MoreDetails() {
@@ -21,12 +21,12 @@ function MoreDetails() {
     <Collapsible open={open} onOpenChange={setOpen} className="w-full max-w-sm rounded-xl border border-border/60 bg-surface">
       <div className="flex items-center justify-between px-4 py-3">
         <div className="flex flex-col">
-          <span className="text-sm font-medium text-text-primary">Ana Lucía Torres</span>
-          <span className="text-xs text-text-secondary">Analista de nómina · Bogotá</span>
+          <span className="text-sm font-medium text-text-primary">Corte y barba</span>
+          <span className="text-xs text-text-secondary">$ 45.000 · Andrés Gómez</span>
         </div>
         <CollapsibleTrigger asChild>
           <Button variant="ghost" size="sm">
-            {open ? "Ver menos" : "Ver más detalles"}
+            {open ? "Ver menos detalles" : "Ver más detalles"}
             <ChevronDown data-icon="inline-end" className={`transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
           </Button>
         </CollapsibleTrigger>
@@ -45,17 +45,17 @@ function MoreDetails() {
   );
 }
 
-const PENDING = ["Carlos Mejía · Contrato", "Diana Ruiz · Certificado EPS", "Jorge Salas · Foto de perfil", "Renata Pinto · Referencias"];
+const SERVICES = ["Corte clásico", "Barba", "Afeitado con toalla"];
 
-function PendingList() {
+function ServiceList() {
   const [open, setOpen] = React.useState(false);
-  const [first, ...rest] = PENDING;
+  const [first, ...rest] = SERVICES;
   return (
     <Collapsible open={open} onOpenChange={setOpen} className="w-full max-w-sm">
       <div className="flex items-center justify-between rounded-lg border border-border/60 bg-surface px-3 py-2">
         <span className="text-sm text-text-primary">{first}</span>
         <CollapsibleTrigger asChild>
-          <Button variant="ghost" size="icon-sm" aria-label={open ? "Ocultar pendientes" : `Mostrar ${rest.length} pendientes más`}>
+          <Button variant="ghost" size="icon-sm" aria-label={open ? "Ocultar servicios" : `Ver ${rest.length} servicios más`}>
             <ChevronsUpDown />
           </Button>
         </CollapsibleTrigger>
@@ -90,7 +90,7 @@ function AdvancedFilters() {
       </CollapsibleTrigger>
       <CollapsibleContent>
         <div className="grid grid-cols-2 gap-2 px-2 pt-2">
-          {["Área: Operaciones", "Estado: Activo", "Ciudad", "Antigüedad"].map((filter, index) => (
+          {["Barbero: Mateo", "Solo con correo", "Vino este mes", "Sucursal"].map((filter, index) => (
             <span
               key={filter}
               className={`rounded-lg border px-2.5 py-1.5 text-xs ${index < 2 ? "border-primary/30 bg-primary/10 text-primary" : "border-border/60 bg-surface text-text-secondary"}`}
@@ -130,7 +130,7 @@ export const collapsibleEntry = defineEntry({
         </CollapsibleTrigger>
         <CollapsibleContent>
           <p className="pt-3 text-sm text-text-secondary">
-            Contrato indefinido a tiempo completo desde marzo de 2022, adscrito al centro de costo CC-0412 Operaciones.
+            Dura 45 minutos. Incluye lavado y toalla caliente.
           </p>
         </CollapsibleContent>
       </Collapsible>
@@ -156,10 +156,10 @@ export const collapsibleEntry = defineEntry({
 
 <Collapsible open={open} onOpenChange={setOpen} className="rounded-xl border bg-surface">
   <div className="flex items-center justify-between px-4 py-3">
-    <span>Ana Lucía Torres</span>
+    <span>Corte y barba</span>
     <CollapsibleTrigger asChild>
       <Button variant="ghost" size="sm">
-        {open ? "Ver menos" : "Ver más detalles"}
+        {open ? "Ver menos detalles" : "Ver más detalles"}
         <ChevronDown data-icon="inline-end" className={open ? "rotate-180" : ""} />
       </Button>
     </CollapsibleTrigger>
@@ -178,14 +178,14 @@ export const collapsibleEntry = defineEntry({
   <div className="flex items-center justify-between rounded-lg border px-3 py-2">
     <span>{first}</span>
     <CollapsibleTrigger asChild>
-      <Button variant="ghost" size="icon-sm" aria-label="Mostrar pendientes"><ChevronsUpDown /></Button>
+      <Button variant="ghost" size="icon-sm" aria-label="Ver 2 servicios más"><ChevronsUpDown /></Button>
     </CollapsibleTrigger>
   </div>
   <CollapsibleContent className="flex flex-col gap-2 pt-2">
     {rest.map((item) => <div key={item} className="rounded-lg border px-3 py-2">{item}</div>)}
   </CollapsibleContent>
 </Collapsible>`,
-      render: () => <PendingList />,
+      render: () => <ServiceList />,
     },
     {
       id: "advanced-filters",
@@ -221,7 +221,7 @@ export const collapsibleEntry = defineEntry({
   },
   guidelines: {
     do: [
-      "Di en el trigger qué se va a mostrar («Ver más detalles», «3 pendientes más»), no solo «Más».",
+      "Di en el trigger qué se va a mostrar («Ver más detalles», «2 servicios más»), no solo «Más».",
       "Gira la flecha con el estado para que se entienda que se puede volver a plegar.",
       "Deja fuera del contenido lo imprescindible: el título, el primer ítem, el contador.",
     ],

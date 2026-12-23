@@ -1,92 +1,62 @@
-import { CalendarPlus } from "@/icons/glyphs/CalendarPlus";
-import { ClipboardCheck } from "@/icons/glyphs/ClipboardCheck";
-import { GraduationCap } from "@/icons/glyphs/GraduationCap";
-import { Hourglass } from "@/icons/glyphs/Hourglass";
-import { Send } from "@/icons/glyphs/Send";
-import { UserX } from "@/icons/glyphs/UserX";
+import { Banknote } from "@/icons/glyphs/Banknote";
+import { Wallet } from "@/icons/glyphs/Wallet";
 import { AttentionCenter, type AttentionTopic } from "@/components/feedback";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { defineEntry, definePlayground } from "../types";
-import { attentionCenterVisual } from "./visuals";
+import { ATTENTION_TOPICS, attentionCenterVisual } from "./visuals";
 
 const noop = () => undefined;
-const initials = (name: string) =>
-  name
-    .split(" ")
-    .map((part) => part[0])
-    .join("")
-    .slice(0, 2);
-const person = (name: string) => (
-  <Avatar className="size-8">
-    <AvatarFallback>{initials(name)}</AvatarFallback>
-  </Avatar>
-);
 
-const TOPICS: readonly AttentionTopic[] = [
-  {
-    id: "overdue",
-    icon: Hourglass,
-    label: "Evaluaciones vencidas",
-    hint: "Pasó la fecha de cierre y no la entregaron.",
-    count: 3,
-    tone: "negative",
-    action: { label: "Recordar a todos", icon: <Send />, onSelect: noop },
-    cases: [
-      { id: "e1", title: "Andrés Gil", leading: person("Andrés Gil"), description: "Evaluación 360 · venció hace 4 días", action: { label: "Recordar", icon: <Send />, onSelect: noop }, onView: noop },
-      { id: "e2", title: "Bruno Díaz", leading: person("Bruno Díaz"), description: "Evaluación 360 · venció hace 2 días", action: { label: "Recordar", icon: <Send />, onSelect: noop }, onView: noop },
-      {
-        id: "e3",
-        title: "Camilo Ruiz",
-        leading: person("Camilo Ruiz"),
-        description: "Autoevaluación · venció ayer",
-        onView: noop,
-        detail: <p className="text-sm text-text-secondary">Lleva 3 de 5 preguntas. Su líder ya entregó la suya.</p>,
-      },
-    ],
-  },
-  {
-    id: "unassigned",
-    icon: UserX,
-    label: "Sin líder asignado",
-    hint: "Nadie aprueba sus objetivos ni sus ausencias.",
-    count: 2,
-    tone: "warning",
-    cases: [
-      { id: "u1", title: "Diego Mora", leading: person("Diego Mora"), description: "Operaciones · ingresó hace 10 días", action: { label: "Asignar líder", onSelect: noop }, onView: noop },
-      { id: "u2", title: "Esteban Rojas", leading: person("Esteban Rojas"), description: "Ventas · cambió de área", action: { label: "Asignar líder", onSelect: noop }, onView: noop },
-    ],
-  },
-  { id: "courses", icon: GraduationCap, label: "Cursos obligatorios sin empezar", hint: "Vencen este mes.", count: 7, tone: "warning", onOpen: noop },
-  { id: "surveys", icon: ClipboardCheck, label: "Encuestas por cerrar", hint: "Tienen menos del 50 % de respuestas.", count: 1, tone: "neutral", onOpen: noop },
-  { id: "one-on-one", icon: CalendarPlus, label: "1:1 sin agendar", hint: "Más de un mes sin conversación con su líder.", count: 4, tone: "brand", onOpen: noop },
-];
+const UNPAID: AttentionTopic = {
+  id: "unpaid",
+  icon: Banknote,
+  label: "Cuentas sin cobrar",
+  hint: "Quedaron abiertas de días anteriores.",
+  count: 1,
+  tone: "negative",
+  cases: [
+    {
+      id: "felipe",
+      title: "Felipe Cano",
+      leading: (
+        <Avatar className="size-8">
+          <AvatarFallback>FC</AvatarFallback>
+        </Avatar>
+      ),
+      description: "Corte y barba · 20 dic",
+      meta: "$45.000",
+      action: { label: "Cobrar", icon: <Wallet />, onSelect: noop },
+      onView: noop,
+    },
+  ],
+};
 
 const CODE = `<AttentionCenter
-  label="Lo que hay por atender en el equipo"
+  label="Lo que hay por atender en Clientes"
   calmTitle="Todo al día"
-  calmDetail="Nadie tiene nada pendiente."
+  calmDetail="No hay clientes por atender."
   topics={[
     {
-      id: "overdue",
-      icon: Hourglass,
-      label: "Evaluaciones vencidas",
-      hint: "Pasó la fecha de cierre y no la entregaron.",
-      count: overdue.length,
+      id: "drifting",
+      icon: TrendDown,
+      label: "Se están alejando",
+      hint: "Pasó su ritmo de visita y no tienen cita.",
+      count: drifting.length,
       tone: "negative",
       // Una acción para todo el tema, en el pie del panel.
-      action: { label: "Recordar a todos", icon: <Send />, onSelect: remindAll },
+      action: { label: "Escribir a todos", icon: <Send />, onSelect: writeAll },
       // Sus casos: cada uno con su acción principal, o «Ver el caso».
-      cases: overdue.map((row) => ({
-        id: row.id,
-        title: row.name,
+      cases: drifting.map((client) => ({
+        id: client.id,
+        title: client.name,
         leading: <Avatar …/>,
-        description: \`\${row.form} · venció \${ago(row.dueAt)}\`,
-        action: { label: "Recordar", icon: <Send />, onSelect: () => remind(row.id) },
-        onView: () => navigate(\`/personas/\${row.id}\`),
+        description: \`Venía cada \${client.rhythm} semanas · hace \${client.weeks}\`,
+        action: { label: "Agendar", icon: <CalendarPlus />, onSelect: () => book(client.id) },
+        onView: () => navigate(\`/clientes/\${client.id}\`),
       })),
     },
     // Un tema sin casos en el panel lleva a donde se atiende.
-    { id: "courses", icon: GraduationCap, label: "Cursos sin empezar", hint: "Vencen este mes.", count: 7, onOpen: () => navigate("/cursos?estado=sin-empezar") },
+    { id: "birthdays", icon: Star, label: "Cumplen años esta semana", hint: "Un mensaje con un detalle los trae de vuelta.", count: 4, tone: "brand", onOpen: () => navigate("/clientes?cumple=semana") },
   ]}
 />`;
 
@@ -107,7 +77,7 @@ export const attentionCenterEntry = defineEntry({
     },
     render: ({ visible, calm }) => (
       <div className="w-full max-w-3xl">
-        <AttentionCenter label="Lo que hay por atender en el equipo" topics={calm ? [] : TOPICS} visible={Number(visible)} calmTitle="Todo al día" calmDetail="Nadie tiene nada pendiente." />
+        <AttentionCenter label="Lo que hay por atender en Clientes" topics={calm ? [] : ATTENTION_TOPICS} visible={Number(visible)} calmTitle="Todo al día" calmDetail="No hay clientes por atender." />
       </div>
     ),
     code: () => CODE,
@@ -120,7 +90,7 @@ export const attentionCenterEntry = defineEntry({
       code: `<AttentionCenter defaultOpen label="…" topics={topics} calmTitle="Todo al día" calmDetail="…" />`,
       render: () => (
         <div className="w-full max-w-3xl">
-          <AttentionCenter defaultOpen label="Lo que hay por atender en el equipo" topics={TOPICS} calmTitle="Todo al día" calmDetail="Nadie tiene nada pendiente." />
+          <AttentionCenter defaultOpen label="Lo que hay por atender en Clientes" topics={ATTENTION_TOPICS} calmTitle="Todo al día" calmDetail="No hay clientes por atender." />
         </div>
       ),
     },
@@ -128,10 +98,10 @@ export const attentionCenterEntry = defineEntry({
       id: "single",
       title: "Un solo tema con su propia cifra",
       description: "Con un solo tema, la frase «1 tema por atender» dice poco. `title` pone la de la pantalla, como hace Transacciones con las cuentas sin cobrar.",
-      code: `<AttentionCenter title="4 cuentas de días anteriores sin cobrar ($ 182.000)" topics={[unpaid]} … />`,
+      code: `<AttentionCenter label="Por cobrar" title="1 cuenta sin cobrar ($45.000)" topics={[unpaid]} calmTitle="Todo cobrado" calmDetail="No quedan cuentas abiertas." />`,
       render: () => (
         <div className="w-full max-w-3xl">
-          <AttentionCenter title="2 evaluaciones vencidas esta semana" label="Evaluaciones vencidas" topics={[TOPICS[0]]} calmTitle="" calmDetail="" />
+          <AttentionCenter label="Por cobrar" title="1 cuenta sin cobrar ($45.000)" topics={[UNPAID]} calmTitle="Todo cobrado" calmDetail="No quedan cuentas abiertas." />
         </div>
       ),
     },
@@ -161,7 +131,7 @@ export const attentionCenterEntry = defineEntry({
     do: [
       "Úsalo arriba de una pantalla para todo lo que hay por atender en ella: un solo elemento, no una franja por motivo.",
       "Ordena los temas por urgencia: lo que cuesta dinero o clientes hoy, primero.",
-      "Dale a cada caso su acción principal (recordar, asignar, cobrar, agendar); si no la tiene, basta con `onView`.",
+      "Dale a cada caso su acción principal (llamar, escribir, cobrar, agendar); si no la tiene, basta con `onView`.",
       "Pon en `action` del tema lo que se hace con todos a la vez (ir a la cola, recordar a todos).",
     ],
     dont: [

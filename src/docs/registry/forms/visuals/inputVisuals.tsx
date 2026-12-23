@@ -611,7 +611,7 @@ export const ratingVisual: DocVisual = {
     items: [
       { id: "sm", label: "sm", note: "En tablas y fichas", render: () => <Rating value={4} readOnly size="sm" label="Calificación" /> },
       { id: "default", label: "default", note: "Formularios", render: () => <Rating value={4} readOnly label="Calificación" /> },
-      { id: "lg", label: "lg", note: "Encuesta tras la visita", render: () => <Rating value={4} readOnly size="lg" label="Calificación" /> },
+      { id: "lg", label: "lg", note: "Calificación tras la visita", render: () => <Rating value={4} readOnly size="lg" label="Calificación" /> },
     ],
   },
   states: {
@@ -622,7 +622,7 @@ export const ratingVisual: DocVisual = {
       { id: "disabled", label: "Deshabilitado", render: () => <Rating defaultValue={3} disabled label="Calificación" /> },
     ],
   },
-  inAction: { lead: "La encuesta después de la visita: la respuesta cambia con la calificación.", hint: "Toca una estrella", render: () => <VisitScene /> },
+  inAction: { lead: "La calificación después de la visita: la respuesta cambia con las estrellas.", hint: "Toca una estrella", render: () => <VisitScene /> },
   keyboard: [
     { key: "→ / ↑", does: "sube un paso (media estrella con allowHalf)" },
     { key: "← / ↓", does: "baja un paso" },
@@ -644,7 +644,7 @@ export const ratingVisual: DocVisual = {
     {
       title: "El tamaño, según el lugar",
       bad: { note: "Estrellas grandes en una lista: pesan más que el nombre.", render: () => <RatedList size="lg" /> },
-      good: { note: "sm en filas y tablas; lg solo en la encuesta tras la visita.", render: () => <RatedList size="sm" /> },
+      good: { note: "sm en filas y tablas; lg solo al calificar la visita.", render: () => <RatedList size="sm" /> },
     },
   ],
   history: [HISTORY_MOLD],

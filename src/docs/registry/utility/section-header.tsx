@@ -7,23 +7,25 @@ import { Card } from "@/components/ui/card";
 import { defineEntry, definePlayground } from "../types";
 import { sectionHeaderVisual } from "./visuals";
 
+const TEAM = ["Daniela Osorio", "Andrés Gómez", "Camilo Rojas"];
+
 function CounterDemo() {
   const [count, setCount] = React.useState(3);
   return (
     <div className="w-full space-y-4">
       <SectionHeader
-        title="Integrantes"
-        description={`${count} persona(s) en este equipo.`}
+        title="Equipo"
+        description={`${count} personas en esta sucursal.`}
         actions={
           <Button size="sm" onClick={() => setCount((value) => value + 1)}>
-            <Plus /> Añadir
+            <Plus /> Agregar
           </Button>
         }
       />
       <div className="grid gap-2 sm:grid-cols-3">
         {Array.from({ length: count }, (_, index) => (
           <Card key={index} className="flex h-12 items-center justify-center text-xs text-text-muted">
-            Integrante {index + 1}
+            {TEAM[index] ?? `Barbero ${index + 1}`}
           </Card>
         ))}
       </div>
@@ -45,8 +47,8 @@ export const sectionHeaderEntry = defineEntry({
     layout: "stretch",
     controls: {
       eyebrow: { type: "text", default: "Paso 2 de 4" },
-      title: { type: "text", label: "Título", default: "Contenido del programa" },
-      description: { type: "text", label: "Descripción", default: "Añade lecciones y evaluaciones." },
+      title: { type: "text", label: "Título", default: "Servicios que hace" },
+      description: { type: "text", label: "Descripción", default: "Lo que Camilo puede atender en la reserva." },
       withActions: { type: "boolean", label: "Con acciones", default: true },
     },
     render: ({ eyebrow, title, description, withActions }) => (
@@ -57,7 +59,7 @@ export const sectionHeaderEntry = defineEntry({
         actions={
           withActions ? (
             <Button size="sm" variant="outline">
-              <Plus /> Añadir lección
+              <Plus /> Agregar servicio
             </Button>
           ) : undefined
         }
@@ -68,7 +70,7 @@ export const sectionHeaderEntry = defineEntry({
         eyebrow ? `  eyebrow="${eyebrow}"` : "",
         `  title="${title}"`,
         description ? `  description="${description}"` : "",
-        withActions ? `  actions={<Button size="sm" variant="outline"><Plus /> Añadir lección</Button>}` : "",
+        withActions ? `  actions={<Button size="sm" variant="outline"><Plus /> Agregar servicio</Button>}` : "",
       ].filter(Boolean);
       return `<SectionHeader\n${lines.join("\n")}\n/>`;
     },
@@ -84,12 +86,12 @@ export const sectionHeaderEntry = defineEntry({
     {
       id: "actions",
       title: "Con acciones que cambian la sección",
-      description: "La descripción se recalcula al añadir integrantes.",
+      description: "La descripción cuenta de nuevo al agregar a alguien.",
       layout: "stretch",
       code: `<SectionHeader
-  title="Integrantes"
-  description={\`\${count} persona(s) en este equipo.\`}
-  actions={<Button size="sm" onClick={add}><Plus /> Añadir</Button>}
+  title="Equipo"
+  description={\`\${count} personas en esta sucursal.\`}
+  actions={<Button size="sm" onClick={add}><Plus /> Agregar</Button>}
 />`,
       render: () => <CounterDemo />,
     },
@@ -98,26 +100,26 @@ export const sectionHeaderEntry = defineEntry({
       title: "Eyebrow y varias acciones",
       layout: "stretch",
       code: `<SectionHeader
-  eyebrow="Reportes"
-  title="Avance por equipo"
+  eyebrow="Hoy"
+  title="Próximas citas"
   actions={
     <>
       <Button size="sm" variant="ghost"><Filter /> Filtrar</Button>
-      <Button size="sm" variant="outline">Exportar</Button>
+      <Button size="sm" variant="outline">Ver todo</Button>
     </>
   }
 />`,
       render: () => (
         <SectionHeader
-          eyebrow="Reportes"
-          title="Avance por equipo"
+          eyebrow="Hoy"
+          title="Próximas citas"
           actions={
             <>
               <Button size="sm" variant="ghost">
                 <Filter /> Filtrar
               </Button>
               <Button size="sm" variant="outline">
-                Exportar
+                Ver todo
               </Button>
             </>
           }

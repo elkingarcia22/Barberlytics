@@ -6,15 +6,15 @@ import { defineEntry, definePlayground } from "../types";
 import { textareaVisual } from "./visuals/formVisuals";
 
 const MAX_CHARS = 280;
-const MIN_CHARS = 20;
+const MIN_CHARS = 10;
 
 function CounterTextarea() {
-  const [value, setValue] = React.useState("Reconocer el esfuerzo del equipo en la migración.");
+  const [value, setValue] = React.useState("Hola, Andrés: te esperamos mañana a las 10:30.");
   const remaining = MAX_CHARS - value.length;
   return (
     <div className="grid w-full max-w-md gap-2">
-      <Label htmlFor="ta-goal">Objetivo del reconocimiento</Label>
-      <Textarea id="ta-goal" value={value} onChange={(event) => setValue(event.target.value.slice(0, MAX_CHARS))} />
+      <Label htmlFor="ta-message">Mensaje</Label>
+      <Textarea id="ta-message" value={value} onChange={(event) => setValue(event.target.value.slice(0, MAX_CHARS))} />
       <span className={cn("text-right text-xs tabular-nums", remaining < 30 ? "text-status-warning" : "text-text-muted")}>
         {remaining} caracteres restantes
       </span>
@@ -28,19 +28,19 @@ function ValidatedTextarea() {
   const isInvalid = touched && value.trim().length < MIN_CHARS;
   return (
     <div className="grid w-full max-w-md gap-2">
-      <Label htmlFor="ta-feedback">Comentario</Label>
+      <Label htmlFor="ta-reason">Motivo</Label>
       <Textarea
-        id="ta-feedback"
-        placeholder="Cuéntanos qué salió bien y qué mejorarías…"
+        id="ta-reason"
+        placeholder="Cuenta por qué vas a faltar"
         value={value}
         onChange={(event) => setValue(event.target.value)}
         onBlur={() => setTouched(true)}
         aria-invalid={isInvalid}
-        aria-describedby="ta-feedback-hint"
+        aria-describedby="ta-reason-hint"
         className={cn(isInvalid && "border-destructive focus-visible:ring-destructive/30 focus-visible:border-destructive")}
       />
-      <span id="ta-feedback-hint" className={cn("text-xs", isInvalid ? "text-destructive" : "text-text-muted")}>
-        {isInvalid ? `Escribe al menos ${MIN_CHARS} caracteres.` : "Mínimo 20 caracteres. Se comparte de forma anónima."}
+      <span id="ta-reason-hint" className={cn("text-xs", isInvalid ? "text-destructive" : "text-text-muted")}>
+        {isInvalid ? `Cuenta un poco más: al menos ${MIN_CHARS} letras.` : "Lo lee quien aprueba la ausencia."}
       </span>
     </div>
   );
@@ -86,14 +86,14 @@ export const textareaEntry = defineEntry({
       title: "Con etiqueta y ayuda",
       code: `<div className="grid gap-2">
   <Label htmlFor="notes">Notas internas</Label>
-  <Textarea id="notes" placeholder="Solo las verá el equipo de People." />
-  <span className="text-xs text-text-muted">Opcional.</span>
+  <Textarea id="notes" placeholder="Lo que conviene recordar" />
+  <span className="text-xs text-text-muted">Solo las ve tu equipo.</span>
 </div>`,
       render: () => (
         <div className="grid w-full max-w-md gap-2">
           <Label htmlFor="ta-notes">Notas internas</Label>
-          <Textarea id="ta-notes" placeholder="Solo las verá el equipo de People." />
-          <span className="text-xs text-text-muted">Opcional.</span>
+          <Textarea id="ta-notes" placeholder="Lo que conviene recordar" />
+          <span className="text-xs text-text-muted">Solo las ve tu equipo.</span>
         </div>
       ),
     },
@@ -128,9 +128,9 @@ const [value, setValue] = React.useState("");
     {
       id: "disabled",
       title: "Deshabilitado",
-      code: `<Textarea disabled defaultValue="La encuesta está cerrada; no se pueden editar las instrucciones." />`,
+      code: `<Textarea disabled defaultValue="La cita ya se cobró: la nota no se puede cambiar." />`,
       render: () => (
-        <Textarea className="w-full max-w-md" disabled defaultValue="La encuesta está cerrada; no se pueden editar las instrucciones." aria-label="Instrucciones" />
+        <Textarea className="w-full max-w-md" disabled defaultValue="La cita ya se cobró: la nota no se puede cambiar." aria-label="Nota de la cita" />
       ),
     },
   ],

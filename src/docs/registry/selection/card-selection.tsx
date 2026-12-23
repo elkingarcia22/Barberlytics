@@ -1,36 +1,36 @@
 import * as React from "react";
-import { BookOpen } from "@/icons/glyphs/BookOpen";
-import { Compass } from "@/icons/glyphs/Compass";
+import { Bell } from "@/icons/glyphs/Bell";
+import { Mail } from "@/icons/glyphs/Mail";
+import { MessageSquare } from "@/icons/glyphs/MessageSquare";
 import { Sparkles } from "@/icons/glyphs/Sparkles";
-import { Users } from "@/icons/glyphs/Users";
 import { CardSelection, type SelectionOption } from "@/components/selection";
 import { defineEntry, definePlayground } from "../types";
 import { cardSelectionVisual } from "./visuals/cardVisuals";
 
 const COLUMNS = ["1", "2", "3", "4"] as const;
 
-const FORMATS: SelectionOption[] = [
-  { value: "course", label: "Curso", description: "Lecciones en video con evaluación final.", icon: BookOpen },
-  { value: "path", label: "Ruta", description: "Varios cursos encadenados con un objetivo.", icon: Compass, badge: "Popular" },
-  { value: "cohort", label: "Cohorte", description: "Sesiones en vivo con un facilitador.", icon: Users },
+const CHANNELS: SelectionOption[] = [
+  { value: "sms", label: "SMS", description: "Llega aunque no tenga internet.", icon: MessageSquare },
+  { value: "email", label: "Correo", description: "Con el recibo y cómo llegar.", icon: Mail, badge: "Popular" },
+  { value: "push", label: "Aviso en la app", description: "Solo si la tiene instalada.", icon: Bell },
 ];
 
-const PLANS: SelectionOption[] = [
-  { value: "starter", eyebrow: "Equipos pequeños", label: "Starter", description: "Hasta 50 colaboradores, reportes básicos.", badge: "Gratis" },
-  { value: "growth", eyebrow: "Empresas", label: "Growth", description: "Hasta 500 colaboradores, rutas e integraciones.", badge: "Recomendado", icon: Sparkles },
-  { value: "enterprise", eyebrow: "Corporativo", label: "Enterprise", description: "Ilimitado, SSO y gerente de éxito.", disabled: true },
+const PAYMENTS: SelectionOption[] = [
+  { value: "arrive", eyebrow: "Lo de siempre", label: "Al llegar", description: "El cliente paga en la sucursal." },
+  { value: "deposit", eyebrow: "Contra inasistencias", label: "Anticipo", description: "Un 30 % al reservar; el resto al llegar.", badge: "Recomendado", icon: Sparkles },
+  { value: "online", eyebrow: "Pago completo", label: "Todo en línea", description: "Conecta primero la pasarela de pagos.", disabled: true },
 ];
 
 function PlaygroundDemo({ columns, disabled, label }: { columns: 1 | 2 | 3 | 4; disabled: boolean; label: string }) {
-  const [value, setValue] = React.useState<string | undefined>("path");
-  return <CardSelection options={FORMATS} value={value} onChange={setValue} columns={columns} disabled={disabled} label={label || undefined} />;
+  const [value, setValue] = React.useState<string | undefined>("email");
+  return <CardSelection options={CHANNELS} value={value} onChange={setValue} columns={columns} disabled={disabled} label={label || undefined} />;
 }
 
 function BasicDemo() {
   const [value, setValue] = React.useState<string | undefined>(undefined);
   return (
     <div className="w-full space-y-3">
-      <CardSelection options={FORMATS} value={value} onChange={setValue} label="Formato del contenido" description="Podrás cambiarlo antes de publicar." />
+      <CardSelection options={CHANNELS} value={value} onChange={setValue} label="Por dónde avisar" description="Podrás cambiarlo después." />
       <p className="text-xs text-text-muted">Seleccionado: {value ?? "ninguno"}</p>
     </div>
   );
@@ -38,7 +38,7 @@ function BasicDemo() {
 
 function ValidationDemo() {
   const [value, setValue] = React.useState<string | undefined>(undefined);
-  return <CardSelection options={PLANS} value={value} onChange={setValue} columns={3} label="Plan" error={value ? undefined : "Elige un plan para continuar."} />;
+  return <CardSelection options={PAYMENTS} value={value} onChange={setValue} columns={3} label="Cómo se cobra la reserva" error={value ? undefined : "Elige cómo se cobra para continuar."} />;
 }
 
 export const cardSelectionEntry = defineEntry({
@@ -55,15 +55,15 @@ export const cardSelectionEntry = defineEntry({
     layout: "stretch",
     controls: {
       columns: { type: "select", label: "Columnas", options: COLUMNS, default: "3" },
-      label: { type: "text", label: "Etiqueta", default: "Formato del contenido" },
+      label: { type: "text", label: "Etiqueta", default: "Por dónde avisar" },
       disabled: { type: "boolean", label: "Deshabilitado", default: false },
     },
     render: ({ columns, label, disabled }) => <PlaygroundDemo columns={Number(columns) as 1 | 2 | 3 | 4} disabled={disabled} label={label} />,
     code: ({ columns, label, disabled }) => {
       const attrs = [columns !== "3" ? `columns={${columns}}` : "", label ? `label="${label}"` : "", disabled ? "disabled" : ""].filter(Boolean).join(" ");
-      return `const [value, setValue] = React.useState<string>("path");
+      return `const [value, setValue] = React.useState<string>("email");
 
-<CardSelection options={formats} value={value} onChange={setValue}${attrs ? ` ${attrs}` : ""} />`;
+<CardSelection options={channels} value={value} onChange={setValue}${attrs ? ` ${attrs}` : ""} />`;
     },
   }),
   examples: [
@@ -75,12 +75,12 @@ export const cardSelectionEntry = defineEntry({
       code: `const [value, setValue] = React.useState<string>();
 
 <CardSelection
-  label="Formato del contenido"
-  description="Podrás cambiarlo antes de publicar."
+  label="Por dónde avisar"
+  description="Podrás cambiarlo después."
   options={[
-    { value: "course", label: "Curso", description: "Lecciones en video con evaluación final.", icon: BookOpen },
-    { value: "path", label: "Ruta", description: "Varios cursos encadenados con un objetivo.", icon: Compass, badge: "Popular" },
-    { value: "cohort", label: "Cohorte", description: "Sesiones en vivo con un facilitador.", icon: Users },
+    { value: "sms", label: "SMS", description: "Llega aunque no tenga internet.", icon: MessageSquare },
+    { value: "email", label: "Correo", description: "Con el recibo y cómo llegar.", icon: Mail, badge: "Popular" },
+    { value: "push", label: "Aviso en la app", description: "Solo si la tiene instalada.", icon: Bell },
   ]}
   value={value}
   onChange={setValue}
@@ -93,13 +93,13 @@ export const cardSelectionEntry = defineEntry({
       description: "El error viene del Field interno y desaparece al elegir.",
       layout: "stretch",
       code: `<CardSelection
-  label="Plan"
+  label="Cómo se cobra la reserva"
   columns={3}
-  error={value ? undefined : "Elige un plan para continuar."}
+  error={value ? undefined : "Elige cómo se cobra para continuar."}
   options={[
-    { value: "starter", eyebrow: "Equipos pequeños", label: "Starter", description: "Hasta 50 colaboradores.", badge: "Gratis" },
-    { value: "growth", eyebrow: "Empresas", label: "Growth", description: "Hasta 500 colaboradores.", badge: "Recomendado", icon: Sparkles },
-    { value: "enterprise", eyebrow: "Corporativo", label: "Enterprise", description: "Ilimitado, SSO.", disabled: true },
+    { value: "arrive", eyebrow: "Lo de siempre", label: "Al llegar", description: "El cliente paga en la sucursal." },
+    { value: "deposit", eyebrow: "Contra inasistencias", label: "Anticipo", description: "Un 30 % al reservar.", badge: "Recomendado", icon: Sparkles },
+    { value: "online", eyebrow: "Pago completo", label: "Todo en línea", description: "Conecta primero la pasarela.", disabled: true },
   ]}
   value={value}
   onChange={setValue}
@@ -111,10 +111,10 @@ export const cardSelectionEntry = defineEntry({
       title: "Una columna",
       description: "En una columna las tarjetas se apilan; útil en drawers estrechos.",
       layout: "stretch",
-      code: `<CardSelection columns={1} options={formats.slice(0, 2)} value="course" />`,
+      code: `<CardSelection columns={1} options={payments.slice(0, 2)} value="arrive" />`,
       render: () => (
         <div className="mx-auto w-full max-w-sm">
-          <CardSelection columns={1} options={FORMATS.slice(0, 2)} value="course" />
+          <CardSelection columns={1} options={PAYMENTS.slice(0, 2)} value="arrive" />
         </div>
       ),
     },

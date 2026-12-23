@@ -19,7 +19,7 @@ function ComposerDemo(props: { news?: boolean; chips?: boolean; voice?: boolean;
         onChange={setValue}
         onSend={(text) => setSent(text)}
         compact={props.compact}
-        news={props.news ? { text: "Ya ejecuta acciones en **Selección**.", onOpen: () => {} } : undefined}
+        news={props.news ? { text: "Ya ejecuta acciones en **Agenda**.", onOpen: () => {} } : undefined}
         contextChip={props.context ? "Agenda · esta semana" : undefined}
         onRemoveContext={props.context ? () => {} : undefined}
         chips={props.chips ? ["Clientes nuevos esta semana", "¿Quiénes no vinieron?", "Huecos libres el sábado"] : undefined}
@@ -69,7 +69,7 @@ function PanelDemo() {
 
 function ScreenDemo({ seeded }: { seeded: boolean }) {
   return (
-    <DocsChat seed={seeded ? [SEED_CONVERSATION] : undefined} value={{ news: { text: "Ya ejecuta acciones en **Selección**.", onOpen: () => {} }, onOpenVoice: () => {} }}>
+    <DocsChat seed={seeded ? [SEED_CONVERSATION] : undefined} value={{ news: { text: "Ya ejecuta acciones en **Agenda**.", onOpen: () => {} }, onOpenVoice: () => {} }}>
       <div className="h-[640px] w-full overflow-hidden rounded-2xl border border-border/60 bg-background ai-mesh-agent">
         <ChatScreen />
       </div>
@@ -122,7 +122,7 @@ export const chatComposerEntry = defineEntry({
     code: (values) => `<ChatComposer
   value={value}
   onChange={setValue}
-  onSend={(text, files) => send(text, files)}${values.news ? '\n  news={{ text: "Ya ejecuta acciones en **Selección**.", onOpen: openChangelog }}' : ""}${values.chips ? '\n  chips={["Clientes nuevos esta semana", "¿Quiénes no vinieron?"]}\n  onChip={setValue}' : ""}${values.voice ? "\n  onVoice={openVoiceMode}" : ""}${values.context ? '\n  contextChip="Agenda · esta semana"\n  onRemoveContext={clearContext}' : ""}${values.compact ? "\n  compact" : ""}
+  onSend={(text, files) => send(text, files)}${values.news ? '\n  news={{ text: "Ya ejecuta acciones en **Agenda**.", onOpen: openChangelog }}' : ""}${values.chips ? '\n  chips={["Clientes nuevos esta semana", "¿Quiénes no vinieron?"]}\n  onChip={setValue}' : ""}${values.voice ? "\n  onVoice={openVoiceMode}" : ""}${values.context ? '\n  contextChip="Agenda · esta semana"\n  onRemoveContext={clearContext}' : ""}${values.compact ? "\n  compact" : ""}
   connectors={connectors}
   onAddConnectors={openConnectors}
 />`,
@@ -440,18 +440,18 @@ export const chatQuestionCardEntry = defineEntry({
   active
   onAnswer={setAnswer}
   question={{
-    title: "¿En qué país quieres buscar prospectos?",
-    options: ["Colombia", "México", "Chile", "Argentina", "Brasil", "Perú", "Uruguay"],
-    details: { Colombia: { emoji: "🇨🇴" }, México: { emoji: "🇲🇽" } },
+    title: "¿De qué país es el celular?",
+    options: ["Colombia", "México", "Chile", "Argentina", "Perú"],
+    details: { Colombia: { emoji: "🇨🇴" }, México: { emoji: "🇲🇽" }, Chile: { emoji: "🇨🇱" }, Argentina: { emoji: "🇦🇷" }, Perú: { emoji: "🇵🇪" } },
     searchPlaceholder: "Buscar país",
   }}
 />`,
       render: () => (
         <QuestionDemo
           question={{
-            title: "¿En qué país quieres buscar prospectos?",
-            options: ["Colombia", "México", "Chile", "Argentina", "Brasil", "Perú", "Uruguay"],
-            details: { Colombia: { emoji: "🇨🇴" }, México: { emoji: "🇲🇽" }, Chile: { emoji: "🇨🇱" }, Argentina: { emoji: "🇦🇷" }, Brasil: { emoji: "🇧🇷" }, Perú: { emoji: "🇵🇪" }, Uruguay: { emoji: "🇺🇾" } },
+            title: "¿De qué país es el celular?",
+            options: ["Colombia", "México", "Chile", "Argentina", "Perú"],
+            details: { Colombia: { emoji: "🇨🇴" }, México: { emoji: "🇲🇽" }, Chile: { emoji: "🇨🇱" }, Argentina: { emoji: "🇦🇷" }, Perú: { emoji: "🇵🇪" } },
             searchPlaceholder: "Buscar país",
           }}
         />
@@ -521,12 +521,12 @@ const MOVE_ACTION: ChatAction = {
   kind: "moveAppointment",
   title: "Mover la cita",
   rows: [
-    { label: "Cliente", after: "Santiago Jiménez" },
+    { label: "Cliente", after: "Andrés Gómez" },
     { label: "Servicio", after: "Fade" },
-    { label: "Cuándo", before: "mar, 20 de oct, 10:15 a. m.", after: "mar, 20 de oct, 4:30 p. m." },
-    { label: "Barbero", before: "Andrés Beltrán", after: "Lorena Lemos" },
+    { label: "Cuándo", before: "vie, 19 de dic, 10:15 a. m.", after: "vie, 19 de dic, 4:30 p. m." },
+    { label: "Barbero", before: "Mateo", after: "Camilo" },
   ],
-  warnings: ["Choca con: 16:30 · Camila Rodríguez. Al aplicar, la agenda no dejará pisar esa cita."],
+  warnings: ["Choca con: 4:30 p. m. · Julián Torres. Al aplicar, la agenda no dejará pisar esa cita."],
   payload: {},
   status: "proposed",
 };

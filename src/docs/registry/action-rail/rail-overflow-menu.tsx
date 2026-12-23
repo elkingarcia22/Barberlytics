@@ -64,16 +64,16 @@ function OverflowDemo({ orientation = "horizontal", withDanger = true, withBlock
   );
 }
 
-function ParticipantsMenuDemo() {
+function ClientsMenuDemo() {
   const [last, setLast] = React.useState<string | null>(null);
   const items: RailOverflowItem[] = [
-    { id: "add", label: "Añadir participantes", icon: <UserPlus className="size-4" strokeWidth={2} />, onClick: () => setLast("Añadir participantes") },
+    { id: "add", label: "Agregar clientes", icon: <UserPlus className="size-4" strokeWidth={2} />, onClick: () => setLast("Agregar clientes") },
     { id: "export", label: "Exportar lista", icon: <Download className="size-4" strokeWidth={2} />, onClick: () => setLast("Exportar lista") },
   ];
   return (
     <div className="flex flex-col items-center gap-3">
       <RailBar>
-        <RailOverflowMenu items={items} icon={<Users className={RAIL_ICON} strokeWidth={2} />} label="Participantes" />
+        <RailOverflowMenu items={items} icon={<Users className={RAIL_ICON} strokeWidth={2} />} label="Clientes" />
       </RailBar>
       <p className="text-xs text-text-muted">{last ?? "El icono del tema dice más que los tres puntos"}</p>
     </div>
@@ -160,13 +160,13 @@ ${archive}${danger}
       description: "Un menú que agrupa un solo tema se anuncia con el icono de ese tema. `label` alimenta el tooltip y el `aria-label`.",
       code: `<RailOverflowMenu
   icon={<Users />}
-  label="Participantes"
+  label="Clientes"
   items={[
-    { id: "add", label: "Añadir participantes", icon: <UserPlus />, onClick: add },
+    { id: "add", label: "Agregar clientes", icon: <UserPlus />, onClick: add },
     { id: "export", label: "Exportar lista", icon: <Download />, onClick: exportList },
   ]}
 />`,
-      render: () => <ParticipantsMenuDemo />,
+      render: () => <ClientsMenuDemo />,
     },
     {
       id: "vertical",

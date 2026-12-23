@@ -5,7 +5,7 @@ import { guidedTourVisual } from "./visuals";
 import { defineEntry, definePlayground } from "../types";
 
 const STEPS: TourStep[] = [
-  { id: "hola", icon: "rocket", title: "Te presentamos el nuevo módulo", description: "Tres pasos para conocerlo. Puedes salir cuando quieras con Escape." },
+  { id: "hola", icon: "rocket", title: "La agenda cambió", description: "Tres cosas nuevas en un minuto. Sal cuando quieras con Escape." },
   { id: "filtros", icon: "filter", target: '[data-tour="demo-filtros"]', title: "Filtra lo que ves", description: "Los filtros recuerdan tu última elección." },
   {
     id: "crear",
@@ -122,7 +122,7 @@ ${steps}
       description: "El segundo paso señala «Filtros»; el tercero espera a que pulses «Crear cita».",
       layout: "start",
       code: `const pasos: TourStep[] = [
-  { id: "hola", icon: "rocket", title: "Bienvenido", description: "…" },
+  { id: "hola", icon: "rocket", title: "La agenda cambió", description: "…" },
   { id: "filtros", target: '[data-tour="filtros"]', title: "Filtra lo que ves", description: "…" },
   { id: "crear", target: '[data-tour="crear"]', advanceOnTargetClick: true, title: "Pruébalo tú", description: "…" },
 ]

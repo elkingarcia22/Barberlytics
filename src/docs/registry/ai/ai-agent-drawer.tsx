@@ -43,7 +43,7 @@ function DrawerHost({ context, customPanel }: { context: AiAgentContext; customP
 function CustomPanel() {
   return (
     <div className="flex h-full flex-col gap-3 rounded-2xl border border-border/60 bg-surface p-5 shadow-card">
-      <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-text-muted">Compositor de objetivos</p>
+      <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-text-muted">Mensaje de seguimiento</p>
       <h2 className="text-lg font-bold text-text-primary">Tu panel a medida</h2>
       <p className="text-sm text-text-secondary">
         Con <code>context="custom"</code> el drawer solo abre y cierra el hueco; el producto entrega aquí su propia UI.
@@ -116,7 +116,7 @@ const [host, setHost] = React.useState<HTMLDivElement | null>(null);
   open={open}
   onOpenChange={setOpen}
   context="custom"
-  customPanel={<ObjectiveComposer />}
+  customPanel={<MessageComposer />}
 />`,
       render: () => <DrawerHost context="custom" customPanel={<CustomPanel />} />,
     },

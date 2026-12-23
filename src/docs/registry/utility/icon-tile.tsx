@@ -1,12 +1,12 @@
 import type * as React from "react";
 import { AlertTriangle } from "@/icons/glyphs/AlertTriangle";
 import { BarChart3 } from "@/icons/glyphs/BarChart3";
-import { BookOpen } from "@/icons/glyphs/BookOpen";
 import { CalendarPlus } from "@/icons/glyphs/CalendarPlus";
 import { CheckCircle2 } from "@/icons/glyphs/CheckCircle2";
 import { ClipboardList } from "@/icons/glyphs/ClipboardList";
 import { Info } from "@/icons/glyphs/Info";
 import { Package } from "@/icons/glyphs/Package";
+import { Scissors } from "@/icons/glyphs/Scissors";
 import { Sparkles } from "@/icons/glyphs/Sparkles";
 import { UserPlus } from "@/icons/glyphs/UserPlus";
 import { XCircle } from "@/icons/glyphs/XCircle";
@@ -23,7 +23,7 @@ const SAMPLE_PHOTO = "https://images.unsplash.com/photo-1655394009794-df4f7cd858
 type Shape = (typeof SHAPES)[number];
 
 const TONE_ICON: Record<Tone, React.ReactNode> = {
-  primary: <BookOpen />,
+  primary: <Scissors />,
   neutral: <ClipboardList />,
   positive: <CheckCircle2 />,
   negative: <XCircle />,
@@ -33,10 +33,10 @@ const TONE_ICON: Record<Tone, React.ReactNode> = {
 };
 
 const SHORTCUTS = [
-  { icon: <UserPlus />, tone: "primary", label: "Nueva vacante", hint: "Publica en 4 pasos" },
-  { icon: <BookOpen />, tone: "positive", label: "Asignar curso", hint: "A una persona o equipo" },
-  { icon: <CalendarPlus />, tone: "warning", label: "Agendar 1:1", hint: "Con tu equipo directo" },
-  { icon: <Sparkles />, tone: "ai", label: "Resumen con IA", hint: "De la última encuesta" },
+  { icon: <UserPlus />, tone: "primary", label: "Agregar cliente", hint: "Con su celular" },
+  { icon: <Scissors />, tone: "positive", label: "Agregar servicio", hint: "Con precio y duración" },
+  { icon: <CalendarPlus />, tone: "warning", label: "Agendar cita", hint: "Con cualquier barbero" },
+  { icon: <Sparkles />, tone: "ai", label: "Resumen con IA", hint: "De las últimas reseñas" },
 ] as const;
 
 export const iconTileEntry = defineEntry({
@@ -66,7 +66,7 @@ export const iconTileEntry = defineEntry({
       id: "tones",
       title: "Tonos",
       description: "Seis tonos semánticos más `ai`, que usa el gradiente de IA del sistema con el glifo en blanco.",
-      code: `<IconTile icon={<BookOpen />} tone="primary" />
+      code: `<IconTile icon={<Scissors />} tone="primary" />
 <IconTile icon={<ClipboardList />} tone="neutral" />
 <IconTile icon={<CheckCircle2 />} tone="positive" />
 <IconTile icon={<XCircle />} tone="negative" />
@@ -126,8 +126,8 @@ export const iconTileEntry = defineEntry({
       code: `<a className="flex items-center gap-3 rounded-xl border border-border/60 bg-surface p-3 hover:bg-surface-subtle">
   <IconTile icon={<UserPlus />} tone="primary" size="lg" />
   <span className="flex flex-col">
-    <span className="text-sm font-medium text-text-primary">Nueva vacante</span>
-    <span className="text-xs text-text-secondary">Publica en 4 pasos</span>
+    <span className="text-sm font-medium text-text-primary">Agregar cliente</span>
+    <span className="text-xs text-text-secondary">Con su celular</span>
   </span>
 </a>`,
       render: () => (
@@ -159,7 +159,7 @@ export const iconTileEntry = defineEntry({
     { name: "...props", type: 'React.HTMLAttributes<"span">', description: "Atributos del span. Lleva `aria-hidden`: el significado va en el texto contiguo." },
   ],
   guidelines: {
-    do: ["Asocia un tono a un dominio y mantenlo: formación en `positive`, selección en `primary`, IA en `ai`.", "Acompaña siempre la baldosa de un texto; es decorativa (`aria-hidden`).", "Usa `lg` en atajos y cabeceras de tarjeta, `md` en filas de lista y `sm` en tablas densas.", "Con `src`, deja el icono del tipo de cosa: es lo que se ve si la foto no está."],
+    do: ["Asocia un tono a un dominio y mantenlo: cobros en `positive`, servicios en `primary`, IA en `ai`.", "Acompaña siempre la baldosa de un texto; es decorativa (`aria-hidden`).", "Usa `lg` en atajos y cabeceras de tarjeta, `md` en filas de lista y `sm` en tablas densas.", "Con `src`, deja el icono del tipo de cosa: es lo que se ve si la foto no está."],
     dont: ["No mezcles baldosas y avatares en la misma lista: elige una convención por lista.", "No uses `negative` o `warning` de forma decorativa; son estados.", "No cambies el tamaño del icono con clases: lo controla la baldosa."],
   },
   related: ["list-item", "avatar", "badge", "tag"],

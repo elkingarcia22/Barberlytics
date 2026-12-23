@@ -34,7 +34,7 @@ function LoginDemo() {
 
   return (
     <div className="w-full space-y-3">
-      <Field label="Verificación en dos pasos" description="Escribe el código de 6 dígitos que enviamos a tu correo. Prueba con 482915.">
+      <Field label="Código de verificación" description="Escribe los 6 dígitos que te mandamos por SMS. Prueba con 482915.">
         <InputOtp value={code} onChange={setCode} onComplete={handleComplete} groups={[3, 3]} />
       </Field>
       <p className="text-xs text-text-muted">
@@ -46,7 +46,7 @@ function LoginDemo() {
 
 function MaskedDemo() {
   const [code, setCode] = React.useState("");
-  return <InputOtp length={4} value={code} onChange={setCode} mask aria-label="PIN de la sesión" />;
+  return <InputOtp length={4} value={code} onChange={setCode} mask aria-label="PIN de la caja" />;
 }
 
 function AlphanumericDemo() {
@@ -103,12 +103,12 @@ export const inputOtpEntry = defineEntry({
   examples: [
     {
       id: "login",
-      title: "Verificación en dos pasos del login",
+      title: "Código para entrar",
       description: "`onComplete` se dispara al llenar la última celda: es el momento de verificar, sin botón de por medio.",
       layout: "start",
       code: `const [code, setCode] = React.useState("");
 
-<Field label="Verificación en dos pasos" description="Escribe el código de 6 dígitos que enviamos a tu correo.">
+<Field label="Código de verificación" description="Escribe los 6 dígitos que te mandamos por SMS.">
   <InputOtp value={code} onChange={setCode} onComplete={verificar} groups={[3, 3]} />
 </Field>`,
       render: () => (
@@ -122,7 +122,7 @@ export const inputOtpEntry = defineEntry({
       title: "PIN oculto de 4 celdas",
       description: "`mask` convierte cada celda en un campo de contraseña. Úsalo solo si el código es reutilizable.",
       layout: "start",
-      code: `<InputOtp length={4} value={code} onChange={setCode} mask aria-label="PIN de la sesión" />`,
+      code: `<InputOtp length={4} value={code} onChange={setCode} mask aria-label="PIN de la caja" />`,
       render: () => <MaskedDemo />,
     },
     {

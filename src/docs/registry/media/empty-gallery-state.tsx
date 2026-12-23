@@ -67,17 +67,17 @@ export const emptyGalleryStateEntry = defineEntry({
       description: "La acción que llena la colección; normalmente la misma que en la cabecera de la Gallery.",
       layout: "stretch",
       code: `<EmptyGalleryState
-  title="Aún no hay evidencias"
-  description="Sube fotos o documentos para respaldar el cierre de esta actividad."
-  action={<Button size="sm"><Upload /> Subir evidencias</Button>}
+  title="Aún no hay fotos del corte"
+  description="Guarda cómo quedó para repetirlo en la próxima cita."
+  action={<Button size="sm"><Upload /> Subir fotos</Button>}
 />`,
       render: () => (
         <EmptyGalleryState
-          title="Aún no hay evidencias"
-          description="Sube fotos o documentos para respaldar el cierre de esta actividad."
+          title="Aún no hay fotos del corte"
+          description="Guarda cómo quedó para repetirlo en la próxima cita."
           action={
             <Button size="sm">
-              <Upload /> Subir evidencias
+              <Upload /> Subir fotos
             </Button>
           }
           className="w-full"
@@ -90,28 +90,28 @@ export const emptyGalleryStateEntry = defineEntry({
       description: "Cuando el vacío viene de un filtro, la acción correcta es limpiarlo, no subir.",
       layout: "stretch",
       code: `<Gallery
-  title="Recursos de Ventas"
+  title="Trabajos de Mateo"
   items={filtered}
   emptyState={
     <EmptyGalleryState
-      title="Ningún recurso coincide"
-      description="Prueba con otro tipo o quita los filtros activos."
-      action={<Button size="sm" variant="outline"><FolderOpen /> Quitar filtros</Button>}
+      title="Ninguna foto coincide"
+      description="Prueba con otro barbero o quita el filtro."
+      action={<Button size="sm" variant="outline"><FolderOpen /> Quitar filtro</Button>}
     />
   }
 />`,
       render: () => (
         <Gallery
-          title="Recursos de Ventas"
-          description="Filtrado por: Video · Último mes"
+          title="Trabajos de Mateo"
+          description="Filtrado por: Daniela · Diciembre"
           items={[]}
           emptyState={
             <EmptyGalleryState
-              title="Ningún recurso coincide"
-              description="Prueba con otro tipo o quita los filtros activos."
+              title="Ninguna foto coincide"
+              description="Prueba con otro barbero o quita el filtro."
               action={
                 <Button size="sm" variant="outline">
-                  <FolderOpen /> Quitar filtros
+                  <FolderOpen /> Quitar filtro
                 </Button>
               }
             />
@@ -129,7 +129,7 @@ export const emptyGalleryStateEntry = defineEntry({
   ],
   guidelines: {
     do: [
-      "Adapta título y descripción al contexto (curso, actividad, filtros) en lugar de dejar el genérico.",
+      "Adapta título y descripción al contexto (barbero, sucursal, filtros) en lugar de dejar el genérico.",
       "Ofrece siempre una acción cuando la persona puede resolver el vacío.",
     ],
     dont: [

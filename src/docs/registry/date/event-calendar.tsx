@@ -20,40 +20,40 @@ const BASE = at(15, 9);
 const MONTH_FRAME = "min-h-[640px] items-start";
 const TIME_FRAME = "min-h-[560px] items-start";
 
-/** Agenda de formación del mes: sesiones, entrevistas y un cierre de encuesta. */
+/** Agenda del mes: citas, turnos especiales y un cierre del local. */
 const MONTH_EVENTS: readonly CalendarEvent[] = [
-  { id: "induccion", title: "Inducción operativa", start: at(15, 9), end: at(15, 10, 30), tone: "primary", location: "Sala Bogotá" },
-  { id: "liderazgo-1", title: "Liderazgo cercano · módulo 1", start: at(2, 8), end: at(2, 10), tone: "primary" },
-  { id: "liderazgo-2", title: "Liderazgo cercano · módulo 2", start: at(9, 8), end: at(9, 10), tone: "primary" },
-  { id: "datos", title: "Analítica para no analistas", start: at(9, 14), end: at(9, 16), tone: "info" },
-  { id: "seguridad", title: "Seguridad en planta", start: at(9, 16, 30), end: at(9, 18), tone: "warning" },
-  { id: "refuerzo", title: "Refuerzo de servicio", start: at(9, 11), end: at(9, 12), tone: "positive" },
-  { id: "clima", title: "Cierra encuesta de clima", start: at(18), allDay: true, tone: "warning" },
-  { id: "evaluacion", title: "Cierra evaluación 360°", start: at(30), allDay: true, tone: "negative" },
-  { id: "comite", title: "Comité de talento", start: at(23, 15), end: at(23, 16), tone: "neutral", meta: "Mensual" },
-  { id: "onboarding", title: "Onboarding comercial", start: at(24, 9), end: at(24, 12, 30), tone: "primary" },
+  { id: "apertura", title: "Corte + barba · Andrés Gómez", start: at(15, 9), end: at(15, 10, 30), tone: "primary", location: "Sucursal Centro" },
+  { id: "fade-1", title: "Fade · Julián Ríos", start: at(2, 8), end: at(2, 10), tone: "primary" },
+  { id: "fade-2", title: "Fade · Felipe Cano", start: at(9, 8), end: at(9, 10), tone: "primary" },
+  { id: "nino", title: "Corte niño · Samuel Ruiz", start: at(9, 14), end: at(9, 16), tone: "info" },
+  { id: "afeitado", title: "Afeitado · Carlos Pérez", start: at(9, 16, 30), end: at(9, 18), tone: "warning" },
+  { id: "barba", title: "Arreglo de barba · Hernán Moreno", start: at(9, 11), end: at(9, 12), tone: "positive" },
+  { id: "inventario", title: "Pedido de productos", start: at(18), allDay: true, tone: "warning" },
+  { id: "festivo", title: "Cerrado por festivo", start: at(30), allDay: true, tone: "negative" },
+  { id: "equipo", title: "Reunión del equipo", start: at(23, 15), end: at(23, 16), tone: "neutral", meta: "Mensual" },
+  { id: "turno", title: "Turno de Emilio", start: at(24, 9), end: at(24, 12, 30), tone: "primary" },
 ];
 
-/** Semana de entrevistas de una vacante, con dos franjas que se solapan. */
+/** Semana de citas de Mateo, con dos franjas que se solapan. */
 const WEEK_EVENTS: readonly CalendarEvent[] = [
-  { id: "e1", title: "Entrevista · Renata Peña", start: at(14, 9), end: at(14, 10), tone: "primary", meta: "Analista de datos" },
-  { id: "e2", title: "Entrevista · Juan Ortiz", start: at(14, 11), end: at(14, 12), tone: "primary", meta: "Analista de datos" },
-  { id: "e3", title: "Prueba técnica", start: at(15, 9), end: at(15, 11), tone: "info" },
-  { id: "e4", title: "Entrevista · Sara Muñoz", start: at(15, 10), end: at(15, 11, 30), tone: "primary" },
-  { id: "e5", title: "Panel con el equipo", start: at(16, 14), end: at(16, 16), tone: "positive" },
-  { id: "e6", title: "Cierre de terna", start: at(17, 16), end: at(17, 17), tone: "warning" },
-  { id: "e7", title: "Oferta y negociación", start: at(18, 10), end: at(18, 11), tone: "positive" },
+  { id: "e1", title: "Fade · Andrés Gómez", start: at(14, 9), end: at(14, 10), tone: "primary", meta: "Con Mateo" },
+  { id: "e2", title: "Corte · Santiago Pérez", start: at(14, 11), end: at(14, 12), tone: "primary", meta: "Con Mateo" },
+  { id: "e3", title: "Turno de mañana", start: at(15, 9), end: at(15, 11), tone: "info" },
+  { id: "e4", title: "Corte + barba · Julián Ríos", start: at(15, 10), end: at(15, 11, 30), tone: "primary" },
+  { id: "e5", title: "Capacitación de fade", start: at(16, 14), end: at(16, 16), tone: "positive" },
+  { id: "e6", title: "Cierre de caja", start: at(17, 16), end: at(17, 17), tone: "warning" },
+  { id: "e7", title: "Afeitado · Felipe Cano", start: at(18, 10), end: at(18, 11), tone: "positive" },
 ];
 
 /** Un día apretado: la vista de día es la que respira peor y la que hay que mirar. */
 const DAY_EVENTS: readonly CalendarEvent[] = [
-  { id: "d0", title: "Cierra la convocatoria interna", start: at(15), allDay: true, tone: "warning" },
-  { id: "d1", title: "Inducción operativa", start: at(15, 8), end: at(15, 9, 30), tone: "primary", location: "Sala Bogotá", meta: "12 asistentes" },
-  { id: "d2", title: "Sincronización con RR. HH.", start: at(15, 9, 30), end: at(15, 10), tone: "neutral", location: "Meet" },
-  { id: "d3", title: "Taller de conversaciones", start: at(15, 10, 30), end: at(15, 12, 30), tone: "info", location: "Auditorio" },
-  { id: "d4", title: "Entrevista · Sara Muñoz", start: at(15, 13), end: at(15, 14), tone: "primary", location: "Sala Medellín" },
-  { id: "d5", title: "Calibración de evaluadores", start: at(15, 14), end: at(15, 15, 30), tone: "positive", location: "Sala Cali" },
-  { id: "d6", title: "Cierre de encuesta de clima", start: at(15, 17), end: at(15, 18), tone: "negative", location: "Automático" },
+  { id: "d0", title: "Daniela de vacaciones", start: at(15), allDay: true, tone: "warning" },
+  { id: "d1", title: "Corte + barba · Andrés Gómez", start: at(15, 8), end: at(15, 9, 30), tone: "primary", location: "Silla 1", meta: "Con Mateo" },
+  { id: "d2", title: "Apertura de caja", start: at(15, 9, 30), end: at(15, 10), tone: "neutral", location: "Recepción" },
+  { id: "d3", title: "Capacitación de fade", start: at(15, 10, 30), end: at(15, 12, 30), tone: "info", location: "Silla 3" },
+  { id: "d4", title: "Fade · Julián Ríos", start: at(15, 13), end: at(15, 14), tone: "primary", location: "Silla 2" },
+  { id: "d5", title: "Afeitado · Carlos Pérez", start: at(15, 14), end: at(15, 15, 30), tone: "positive", location: "Silla 1" },
+  { id: "d6", title: "Cierre de caja", start: at(15, 17), end: at(15, 18), tone: "negative", location: "Recepción" },
 ];
 
 function PlaygroundDemo({
@@ -100,7 +100,7 @@ function MonthAgendaDemo() {
   );
 }
 
-function WeekInterviewsDemo() {
+function WeekAppointmentsDemo() {
   return (
     <EventCalendar
       events={WEEK_EVENTS}
@@ -135,7 +135,7 @@ export const eventCalendarEntry = defineEntry({
   name: "EventCalendar",
   group: "date",
   description:
-    "La agenda del producto en una rejilla: sesiones de formación, entrevistas de una vacante y fechas de cierre de encuestas, en vista de mes, semana o día. Los pickers eligen una fecha; este componente muestra qué pasa en ella.",
+    "La agenda del producto en una rejilla: citas, turnos y cierres del local, en vista de mes, semana o día. Los pickers eligen una fecha; este componente muestra qué pasa en ella.",
   importPath: 'import { EventCalendar } from "@/components/date"',
   sourcePath: "src/components/date/EventCalendar.tsx",
   status: "beta",
@@ -159,13 +159,13 @@ export const eventCalendarEntry = defineEntry({
   dayStart={${dayStart}}
   dayEnd={${dayEnd}}
   onEventClick={(evento) => abrirDetalle(evento)}
-  onSlotClick={(fecha) => crearSesion(fecha)}
+  onSlotClick={(fecha) => crearCita(fecha)}
 />`,
   }),
   examples: [
     {
       id: "month-agenda",
-      title: "Agenda de formación del mes",
+      title: "Agenda del mes",
       description:
         "La vista por defecto. Hasta tres eventos por día; el cuarto y los siguientes se recogen en «+N más», que abre la lista completa del día en un popover.",
       layout: "stretch",
@@ -174,7 +174,7 @@ export const eventCalendarEntry = defineEntry({
 const [date, setDate] = React.useState(new Date(2026, 8, 15));
 
 <EventCalendar
-  events={sesiones}
+  events={citas}
   view={view}
   onViewChange={setView}
   date={date}
@@ -184,19 +184,19 @@ const [date, setDate] = React.useState(new Date(2026, 8, 15));
     },
     {
       id: "week-interviews",
-      title: "Semana de entrevistas de una vacante",
+      title: "Semana de citas de un barbero",
       description:
-        "Con `dayStart` y `dayEnd` la franja se recorta a la jornada real. Dos entrevistas a la misma hora se reparten el ancho de la columna. La línea roja marca «ahora» si hoy cae dentro de la semana.",
+        "Con `dayStart` y `dayEnd` la franja se recorta a la jornada real. Dos bloques a la misma hora se reparten el ancho de la columna. La línea roja marca «ahora» si hoy cae dentro de la semana.",
       layout: "stretch",
       frameClassName: TIME_FRAME,
       code: `<EventCalendar
-  events={entrevistas}
+  events={citasDeLaSemana}
   defaultView="week"
   defaultDate={new Date(2026, 8, 15)}
   dayStart={8}
   dayEnd={18}
 />`,
-      render: () => <WeekInterviewsDemo />,
+      render: () => <WeekAppointmentsDemo />,
     },
     {
       id: "busy-day",
@@ -243,7 +243,7 @@ const [date, setDate] = React.useState(new Date(2026, 8, 15));
   ],
   guidelines: {
     do: [
-      "Usa el tono para decir qué es cada cosa. `primary` para sesiones, `positive` para lo confirmado, `warning` y `negative` para cierres que se acercan o vencen.",
+      "Usa el tono para decir qué es cada cosa. `primary` para citas, `positive` para lo confirmado, `warning` y `negative` para cierres que se acercan o vencen.",
       "Pasa `onSlotClick` cuando se pueda crear algo: el hueco vacío es el sitio natural para empezar.",
       "Recorta la franja con `dayStart` y `dayEnd` a la jornada real; catorce horas vacías no informan de nada.",
       "Fija `now` y las fechas de ejemplo en pruebas y documentación para que el resultado no dependa del día.",

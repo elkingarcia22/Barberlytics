@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
 import { panelFieldVisual } from "./visuals/listVisuals";
 
-const BARBERS = ["Martín Quiroga", "Valeria Marín", "Emilio Arango"];
+const BARBERS = ["Mateo Vargas", "Daniela Osorio", "Emilio Rojas"];
 
 function FieldDemo({ withValue, locked }: { withValue: boolean; locked: boolean }) {
   const [open, setOpen] = React.useState(false);

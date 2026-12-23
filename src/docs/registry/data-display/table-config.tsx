@@ -23,42 +23,42 @@ import { tableConfigVisual } from "./visuals/tableVisuals";
 interface Person {
   id: number;
   name: string;
-  area: string;
-  objective: string;
-  progress: number;
+  barber: string;
+  service: string;
+  attendance: number;
   status: "active" | "pending" | "completed";
 }
 
-const FIRST = ["Renata", "Carlos", "Ana", "Diego", "Valentina", "Mateo", "Antonia", "Julián", "Camila", "Andrés", "Isabela", "Santiago"];
-const LAST = ["Méndez", "Rojas", "Torres", "Salazar", "Ruiz", "Herrera", "Castro", "Peña"];
-const AREAS = ["Producto", "Ventas", "Tecnología", "Finanzas", "Marketing", "Personas"];
-const OBJECTIVES = ["Lanzar onboarding v2", "Cerrar Q3 con +12%", "Migrar el data warehouse", "Reducir churn al 4%", "Certificar 40 líderes", "Automatizar la nómina"];
+const FIRST = ["Andrés", "Carlos", "Santiago", "Julián", "Felipe", "Samuel", "Hernán", "Nicolás", "Esteban", "Tomás", "Valentina", "David"];
+const LAST = ["Gómez", "Pérez", "Ríos", "Cano", "Ruiz", "Moreno", "Duarte", "Torres"];
+const BARBERS = ["Mateo", "Daniela", "Camilo", "Emilio"];
+const FAVORITES = ["Corte clásico", "Fade", "Arreglo de barba", "Corte + barba", "Afeitado clásico", "Corte niño"];
 const STATUSES: Person["status"][] = ["active", "pending", "completed"];
 
 /** 48 filas deterministas, sin depender de mocks. */
 const PEOPLE: Person[] = Array.from({ length: 48 }, (_, index) => ({
   id: index + 1,
   name: `${FIRST[index % FIRST.length]} ${LAST[(index * 5) % LAST.length]}`,
-  area: AREAS[(index * 7) % AREAS.length],
-  objective: OBJECTIVES[(index * 11) % OBJECTIVES.length],
-  progress: (index * 37) % 101,
+  barber: BARBERS[(index * 7) % BARBERS.length],
+  service: FAVORITES[(index * 11) % FAVORITES.length],
+  attendance: (index * 37) % 101,
   status: STATUSES[(index * 3) % STATUSES.length],
 }));
 
 const COLUMNS: TableColumnSpec[] = [
   { id: "select", label: "Selección", fixed: true },
-  { id: "name", label: "Colaborador" },
-  { id: "area", label: "Área" },
-  { id: "objective", label: "Objetivo" },
-  { id: "progress", label: "Avance" },
+  { id: "name", label: "Cliente" },
+  { id: "barber", label: "Barbero" },
+  { id: "service", label: "Servicio" },
+  { id: "attendance", label: "Asistencia" },
   { id: "status", label: "Estado", hiddenByDefault: true },
 ];
 
 const CELLS: TableColumnCells<Person> = {
-  name: { head: "Colaborador", cell: (row) => row.name, cellClassName: "font-medium" },
-  area: { head: "Área", cell: (row) => row.area },
-  objective: { head: "Objetivo", cell: (row) => row.objective, cellClassName: "text-text-secondary" },
-  progress: { head: "Avance", headClassName: "text-right", cell: (row) => `${row.progress}%`, cellClassName: "text-right tabular-nums" },
+  name: { head: "Cliente", cell: (row) => row.name, cellClassName: "font-medium" },
+  barber: { head: "Barbero", cell: (row) => row.barber },
+  service: { head: "Servicio", cell: (row) => row.service, cellClassName: "text-text-secondary" },
+  attendance: { head: "Asistencia", headClassName: "text-right", cell: (row) => `${row.attendance} %`, cellClassName: "text-right tabular-nums" },
   status: { head: "Estado", cell: (row) => <StatusBadge status={row.status} /> },
 };
 
@@ -81,13 +81,13 @@ function ConfigurableTableDemo() {
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-3">
         {config.isLazy ? (
-          <LazyRowsSummary lazy={lazy} total={PEOPLE.length} noun="colaboradores" />
+          <LazyRowsSummary lazy={lazy} total={PEOPLE.length} noun="clientes" />
         ) : (
           <p className="text-[12px] text-muted-foreground">
-            Página {page + 1} de {pageCount} · {PEOPLE.length} colaboradores
+            Página {page + 1} de {pageCount} · {PEOPLE.length} clientes
           </p>
         )}
-        <TableConfigButton config={config} noun="colaboradores" />
+        <TableConfigButton config={config} noun="clientes" />
       </div>
 
       <div className="max-h-[300px] overflow-y-auto rounded-lg border border-border/60">
@@ -109,7 +109,7 @@ function ConfigurableTableDemo() {
                 <ConfigurableRowCells config={config} cells={CELLS} row={person} />
               </TableRow>
             ))}
-            {config.isLazy && <LazyRowsSentinel lazy={lazy} colSpan={colSpan} noun="colaboradores" />}
+            {config.isLazy && <LazyRowsSentinel lazy={lazy} colSpan={colSpan} noun="clientes" />}
           </TableBody>
         </Table>
       </div>
@@ -132,22 +132,22 @@ function BleedDemo() {
   return (
     <Card className="w-full max-w-md">
       <CardHeader>
-        <CardTitle className="text-sm">Participantes del ciclo</CardTitle>
+        <CardTitle className="text-sm">Asistencia por cliente</CardTitle>
       </CardHeader>
       <CardContent>
         <TableBleedBox>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="pl-6">Colaborador</TableHead>
-                <TableHead className="pr-6 text-right">Avance</TableHead>
+                <TableHead className="pl-6">Cliente</TableHead>
+                <TableHead className="pr-6 text-right">Asistencia</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {PEOPLE.slice(0, 4).map((person) => (
                 <TableRow key={person.id}>
                   <TableCell className="pl-6 font-medium">{person.name}</TableCell>
-                  <TableCell className="pr-6 text-right tabular-nums">{person.progress}%</TableCell>
+                  <TableCell className="pr-6 text-right tabular-nums">{person.attendance} %</TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -301,24 +301,24 @@ const drag = useColumnDrag({ axis: "x", onReorder: config.moveColumn });
       frameClassName: "min-h-[360px]",
       code: `const COLUMNS: TableColumnSpec[] = [
   { id: "select", label: "Selección", fixed: true },
-  { id: "name", label: "Colaborador" },
-  { id: "area", label: "Área" },
-  { id: "progress", label: "Avance" },
+  { id: "name", label: "Cliente" },
+  { id: "barber", label: "Barbero" },
+  { id: "attendance", label: "Asistencia" },
   { id: "status", label: "Estado", hiddenByDefault: true },
 ];
 
 const CELLS: TableColumnCells<Person> = {
-  name: { head: "Colaborador", cell: (row) => row.name },
-  area: { head: "Área", cell: (row) => row.area },
-  progress: { head: "Avance", headClassName: "text-right", cell: (row) => \`\${row.progress}%\`, cellClassName: "text-right" },
+  name: { head: "Cliente", cell: (row) => row.name },
+  barber: { head: "Barbero", cell: (row) => row.barber },
+  attendance: { head: "Asistencia", headClassName: "text-right", cell: (row) => \`\${row.attendance} %\`, cellClassName: "text-right" },
   status: { head: "Estado", cell: (row) => <StatusBadge status={row.status} /> },
 };
 
-const config = useTableConfig("colaboradores", COLUMNS);
+const config = useTableConfig("clientes", COLUMNS);
 const drag = useColumnDrag({ axis: "x", onReorder: config.moveColumn });
 const lazy = useLazyRows({ total: rows.length, enabled: config.isLazy, step: 25, resetKey: query });
 
-<TableConfigButton config={config} noun="colaboradores" />
+<TableConfigButton config={config} noun="clientes" />
 
 <div className="max-h-[300px] overflow-y-auto">
   <Table>
@@ -335,11 +335,11 @@ const lazy = useLazyRows({ total: rows.length, enabled: config.isLazy, step: 25,
           <ConfigurableRowCells config={config} cells={CELLS} row={row} />
         </TableRow>
       ))}
-      <LazyRowsSentinel lazy={lazy} colSpan={1 + config.columns.length} noun="colaboradores" />
+      <LazyRowsSentinel lazy={lazy} colSpan={1 + config.columns.length} noun="clientes" />
     </TableBody>
   </Table>
 </div>
-<LazyRowsSummary lazy={lazy} total={rows.length} noun="colaboradores" />`,
+<LazyRowsSummary lazy={lazy} total={rows.length} noun="clientes" />`,
       render: () => <ConfigurableTableDemo />,
     },
     {
@@ -349,7 +349,7 @@ const lazy = useLazyRows({ total: rows.length, enabled: config.isLazy, step: 25,
         "`TableBleedBox` anula el padding del contenedor (por defecto `-mx-6`) para que las filas lleguen al borde y no queden dos marcos concéntricos. Las celdas recuperan el margen con `pl-6` / `pr-6`.",
       layout: "center",
       code: `<Card>
-  <CardHeader><CardTitle>Participantes del ciclo</CardTitle></CardHeader>
+  <CardHeader><CardTitle>Asistencia por cliente</CardTitle></CardHeader>
   <CardContent>
     <TableBleedBox>            {/* bleed="-mx-6" por defecto */}
       <Table>…</Table>
@@ -374,13 +374,13 @@ const lazy = useLazyRows({ total: rows.length, enabled: config.isLazy, step: 25,
     { name: "config.setActions", type: "(placement) => void", description: "Cambia dónde van las acciones. Lo llama el panel («Dónde van las acciones»)." },
     { name: "config.rowControl", type: '"checkbox" | "menu"', default: '"checkbox"', description: "Cómo se actúa sobre un registro. `checkbox` es el modelo de lote: se marcan filas, con su casilla o picando en la fila. Las acciones operan sobre lo marcado. `menu` quita las casillas y le da a cada fila su botón de acciones. Se actúa sobre una sola, sin pasar por seleccionar, y no hay acciones en lote." },
     { name: "config.setRowControl", type: "(control) => void", description: "Cambia el modelo de fila. Lo llama el panel («Cómo se actúa sobre una fila»)." },
-    { name: "TableConfigButton", type: "{ config; noun?; showRowsMode?; showActionsPlacement?; showRowControl?; className? }", description: "El botón «Configurar» con el popover. `noun` nombra lo listado («colaboradores»); `showRowsMode={false}` esconde el selector de modo, `showActionsPlacement={false}` el de dónde van las acciones y `showRowControl={false}` el del modelo de fila (los dos últimos sobran donde no se opera sobre registros)." },
+    { name: "TableConfigButton", type: "{ config; noun?; showRowsMode?; showActionsPlacement?; showRowControl?; className? }", description: "El botón «Configurar» con el popover. `noun` nombra lo listado («clientes»); `showRowsMode={false}` esconde el selector de modo, `showActionsPlacement={false}` el de dónde van las acciones y `showRowControl={false}` el del modelo de fila (los dos últimos sobran donde no se opera sobre registros)." },
     { name: "DraggableHeaderCell", type: "{ column; drag; pinned?; …th }", description: "Un `TableHead` con tirador de arrastre y guía de destino. Lo usa `ConfigurableHeaderCells`; úsalo directo solo en encabezados a mano." },
     { name: "useColumnDrag({ axis, onReorder })", type: "ColumnDrag", description: "Arrastre nativo, sin librería. `axis: \"x\"` en el encabezado, `\"y\"` en la lista del panel. Devuelve `dragHandleProps`, `dropTargetProps` y `dropSideFor`." },
     { name: "useLazyRows({ total, enabled, step?, resetKey?, remote? })", type: "LazyRows", description: "Cuántas filas mostrar (`count`), si faltan (`hasMore`) y el `attachSentinel`. Con `enabled: false` devuelve el total. `resetKey` reinicia al cambiar filtros. Con `remote`, las filas que faltan están en el servidor y bajar las pide." },
     { name: "LazyRowsSentinel", type: "{ lazy; colSpan; noun }", description: "Las últimas filas del `<tbody>`: hasta cuatro esqueletos y un botón «Cargar más» solo para teclado." },
     { name: "LazyListSentinel", type: "{ lazy; noun }", description: "Lo mismo que `LazyRowsSentinel` para una vista de lista, que no tiene `<tbody>`." },
-    { name: "LazyRowsSummary", type: "{ lazy; total; noun; className? }", description: "El contador «12 de 48 colaboradores» que sustituye al paginador." },
+    { name: "LazyRowsSummary", type: "{ lazy; total; noun; className? }", description: "El contador «12 de 48 clientes» que sustituye al paginador." },
     { name: "TableBleedBox", type: "{ bleed?: string; …div }", default: '"-mx-6"', description: "La caja que saca la tabla al borde de su tarjeta, con regla arriba y abajo y scroll horizontal." },
   ],
   choose: {

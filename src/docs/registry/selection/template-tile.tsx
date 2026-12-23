@@ -1,5 +1,5 @@
 import * as React from "react";
-import { GraduationCap } from "@/icons/glyphs/GraduationCap";
+import { Gift } from "@/icons/glyphs/Gift";
 import { Grid2x2Plus } from "@/icons/glyphs/Grid2x2Plus";
 import { HeartHandshake } from "@/icons/glyphs/HeartHandshake";
 import { Megaphone } from "@/icons/glyphs/Megaphone";
@@ -10,62 +10,63 @@ import { defineEntry, definePlayground, type DocVisual } from "../types";
 const VARIANTS = ["compact", "card", "row"] as const;
 const TONES = ["brand", "positive", "warning", "negative", "neutral", "ai"] as const;
 
-const CATALOG: readonly TemplateDefinition[] = [
+/** Plantillas de campaña de la barbería. Los iconos son glifos de @/icons/glyphs porque `TemplateDefinition.icon` es un GlyphIcon. */
+const SHOP_TEMPLATES: readonly TemplateDefinition[] = [
   {
-    id: "onboarding",
-    label: "Onboarding",
-    name: "Plan de onboarding",
-    description: "Los primeros treinta días de quien entra: formación, acompañamiento y cierre.",
-    meta: "4 elementos · Mes",
-    icon: GraduationCap,
+    id: "vuelve",
+    label: "Que vuelva",
+    name: "Clientes que no vuelven",
+    description: "Un mensaje a quien pasó su ritmo de visitas, con un hueco sugerido.",
+    meta: "3 pasos · 45 días",
+    icon: Users,
     tone: "brand",
     items: [
-      { label: "Completar la ruta de inducción", weight: 40 },
-      { label: "Cerrar la primera conversación con el jefe", weight: 30 },
-      { label: "Entregar el equipo y los accesos", weight: 20 },
-      { label: "Firmar la documentación de ingreso", weight: 10 },
+      { label: "Mensaje con su barbero de siempre", weight: 50 },
+      { label: "Recordatorio a los 7 días", weight: 30 },
+      { label: "Descuento si no reserva", weight: 20 },
     ],
   },
   {
-    id: "clima",
-    label: "Clima",
-    name: "Encuesta de clima",
-    description: "Favorabilidad, liderazgo y plan de acción por área.",
-    meta: "3 elementos · Semestre",
-    icon: Users,
+    id: "resena",
+    label: "Reseñas",
+    name: "Pedir reseña",
+    description: "Al día siguiente de cobrar, solo a quien salió contento.",
+    meta: "2 pasos · Cada cita",
+    icon: HeartHandshake,
     tone: "positive",
     items: [
-      { label: "Subir la favorabilidad general", weight: 50 },
-      { label: "Cerrar los planes de acción de cada área", weight: 30 },
-      { label: "Llegar al 85 % de participación", weight: 20 },
+      { label: "Pregunta de satisfacción", weight: 60 },
+      { label: "Enlace a Google", weight: 40 },
     ],
   },
   {
-    id: "servicio",
-    label: "Servicio",
-    name: "Servicio al cliente",
-    description: "Satisfacción, tiempos de respuesta y resolución en primer contacto.",
-    meta: "3 elementos · Trimestre",
-    icon: HeartHandshake,
+    id: "lanzamiento",
+    label: "Lanzamiento",
+    name: "Nuevo servicio",
+    description: "Anuncia la limpieza facial a los clientes de barba.",
+    meta: "2 pasos · Una vez",
+    icon: Megaphone,
     tone: "warning",
     items: [
-      { label: "Subir la satisfacción del cliente", weight: 40 },
-      { label: "Reducir el tiempo de primera respuesta", weight: 35 },
-      { label: "Resolver en el primer contacto", weight: 25 },
+      { label: "Anuncio con la foto del servicio", weight: 70 },
+      { label: "Recordatorio a la semana", weight: 30 },
     ],
   },
+];
+
+const CATALOG: readonly TemplateDefinition[] = [
+  ...SHOP_TEMPLATES,
   {
-    id: "marketing",
-    label: "Marketing",
-    name: "Objetivos de marketing",
-    description: "Demanda, costo de adquisición y presencia de marca.",
-    meta: "3 elementos · Trimestre",
-    icon: Megaphone,
+    id: "cumple",
+    label: "Cumpleaños",
+    name: "Cumpleaños del mes",
+    description: "Un detalle la semana de su cumpleaños.",
+    meta: "2 pasos · Cada mes",
+    icon: Gift,
     tone: "neutral",
     items: [
-      { label: "Generar oportunidades calificadas", weight: 45 },
-      { label: "Reducir el costo por oportunidad", weight: 35 },
-      { label: "Lanzar la nueva marca de producto", weight: 20 },
+      { label: "Saludo de su barbero", weight: 60 },
+      { label: "Cortesía en la próxima cita", weight: 40 },
     ],
   },
 ];
@@ -179,50 +180,6 @@ function WeightsDemo() {
 }
 
 /* ── Ficha con el molde de Botón ───────────────────────────────────────────────────────── */
-
-/** Plantillas de campaña de la barbería. Los iconos son glifos de @/icons/glyphs porque `TemplateDefinition.icon` es un GlyphIcon. */
-const SHOP_TEMPLATES: readonly TemplateDefinition[] = [
-  {
-    id: "vuelve",
-    label: "Que vuelva",
-    name: "Clientes que no vuelven",
-    description: "Un mensaje a quien pasó su ritmo de visitas, con un hueco sugerido.",
-    meta: "3 pasos · 45 días",
-    icon: Users,
-    tone: "brand",
-    items: [
-      { label: "Mensaje con su barbero de siempre", weight: 50 },
-      { label: "Recordatorio a los 7 días", weight: 30 },
-      { label: "Descuento si no reserva", weight: 20 },
-    ],
-  },
-  {
-    id: "resena",
-    label: "Reseñas",
-    name: "Pedir reseña",
-    description: "Al día siguiente de cobrar, solo a quien salió contento.",
-    meta: "2 pasos · Cada cita",
-    icon: HeartHandshake,
-    tone: "positive",
-    items: [
-      { label: "Pregunta de satisfacción", weight: 60 },
-      { label: "Enlace a Google", weight: 40 },
-    ],
-  },
-  {
-    id: "lanzamiento",
-    label: "Lanzamiento",
-    name: "Nuevo servicio",
-    description: "Anuncia la limpieza facial a los clientes de barba.",
-    meta: "2 pasos · Una vez",
-    icon: Megaphone,
-    tone: "warning",
-    items: [
-      { label: "Anuncio con la foto del servicio", weight: 70 },
-      { label: "Recordatorio a la semana", weight: 30 },
-    ],
-  },
-];
 
 function TemplateShelf() {
   const [picked, setPicked] = React.useState<string | null>(null);
@@ -363,18 +320,17 @@ export const templateTileEntry = defineEntry({
         .filter(Boolean)
         .join(" ");
       return `const plantilla = {
-  id: "onboarding",
-  label: "Onboarding",
-  name: "Plan de onboarding",
-  description: "Los primeros treinta días de quien entra.",
-  meta: "4 elementos · Mes",
-  icon: GraduationCap,
+  id: "vuelve",
+  label: "Que vuelva",
+  name: "Clientes que no vuelven",
+  description: "Un mensaje a quien pasó su ritmo de visitas, con un hueco sugerido.",
+  meta: "3 pasos · 45 días",
+  icon: Users,
   tone: "${tone}",
   items: [
-    { label: "Completar la ruta de inducción", weight: 40 },
-    { label: "Cerrar la primera conversación con el jefe", weight: 30 },
-    { label: "Entregar el equipo y los accesos", weight: 20 },
-    { label: "Firmar la documentación de ingreso", weight: 10 },
+    { label: "Mensaje con su barbero de siempre", weight: 50 },
+    { label: "Recordatorio a los 7 días", weight: 30 },
+    { label: "Descuento si no reserva", weight: 20 },
   ],
 };
 
@@ -472,7 +428,7 @@ export const templateTileEntry = defineEntry({
   guidelines: {
     do: [
       "Da a cada plantilla el tono que le corresponda: la estantería se lee por color antes que por nombre.",
-      "Escribe meta con la medida real de la plantilla («3 elementos · Trimestre»): el sistema no sabe contar lo que no es suyo.",
+      "Escribe meta con la medida real de la plantilla («3 pasos · 45 días»): el sistema no sabe contar lo que no es suyo.",
       "Dale un nombre corto: en el teléfono, `compact` y `row` tienen una sola línea.",
       "Usa compact en una página, card en una galería que se abre y row para recorrer muchas de un vistazo.",
       "Reserva dashed para la ficha que abre el catálogo completo.",

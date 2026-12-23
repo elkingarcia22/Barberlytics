@@ -23,22 +23,22 @@ function LabelledSlider() {
   );
 }
 
-const MIN_BUDGET = 0;
-const MAX_BUDGET = 5000;
-const BUDGET_STEP = 100;
-const currency = new Intl.NumberFormat("es-CO", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+const MIN_PRICE = 0;
+const MAX_PRICE = 100000;
+const PRICE_STEP = 1000;
+const currency = new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
 
 function RangeSlider() {
-  const [range, setRange] = React.useState([1200, 3600]);
+  const [range, setRange] = React.useState([25000, 60000]);
   return (
     <div className="flex w-full max-w-sm flex-col gap-3">
       <div className="flex items-center justify-between text-xs">
-        <span className="font-medium text-text-primary">Presupuesto por persona</span>
+        <span className="font-medium text-text-primary">Precio del servicio</span>
         <span className="tabular-nums text-text-secondary">
           {currency.format(range[0])} – {currency.format(range[1])}
         </span>
       </div>
-      <Slider value={range} onValueChange={setRange} min={MIN_BUDGET} max={MAX_BUDGET} step={BUDGET_STEP} minStepsBetweenThumbs={2} />
+      <Slider value={range} onValueChange={setRange} min={MIN_PRICE} max={MAX_PRICE} step={PRICE_STEP} minStepsBetweenThumbs={2} />
     </div>
   );
 }
@@ -49,7 +49,7 @@ function SteppedSlider() {
   const [value, setValue] = React.useState([2]);
   return (
     <div className="flex w-full max-w-sm flex-col gap-3">
-      <span className="text-sm font-medium text-text-primary">¿Cada cuánto quieres recibir comentarios?</span>
+      <span className="text-sm font-medium text-text-primary">¿Cada cuánto te arreglas la barba?</span>
       <Slider value={value} onValueChange={setValue} min={0} max={STEP_LABELS.length - 1} step={1} />
       <div className="flex justify-between text-[11px] text-text-muted">
         {STEP_LABELS.map((label, index) => (
@@ -67,7 +67,7 @@ function VerticalSliders() {
   const update = (index: number) => (next: number[]) => setValues((prev) => prev.map((item, i) => (i === index ? next[0] : item)));
   return (
     <div className="flex h-48 items-stretch gap-8">
-      {["Q1", "Q2", "Q3"].map((label, index) => (
+      {["Mateo", "Daniela", "Camilo"].map((label, index) => (
         <div key={label} className="flex flex-col items-center gap-2">
           <Slider orientation="vertical" value={[values[index]]} onValueChange={update(index)} max={100} step={5} />
           <span className="text-xs text-text-secondary">{label}</span>
@@ -137,9 +137,9 @@ export const sliderEntry = defineEntry({
       id: "range",
       title: "Rango (dos pulgares)",
       description: "Con dos valores se pintan dos pulgares; `minStepsBetweenThumbs` evita que se crucen.",
-      code: `const [range, setRange] = React.useState([1200, 3600]);
+      code: `const [range, setRange] = React.useState([25000, 60000]);
 
-<Slider value={range} onValueChange={setRange} min={0} max={5000} step={100} minStepsBetweenThumbs={2} />`,
+<Slider value={range} onValueChange={setRange} min={0} max={100000} step={1000} minStepsBetweenThumbs={2} />`,
       render: () => <RangeSlider />,
     },
     {
@@ -184,7 +184,7 @@ const [value, setValue] = React.useState([2]);
     pitfalls: ["`onValueChange` se dispara en cada movimiento: para pedir datos, `onValueCommit`."],
   },
   guidelines: {
-    do: ["Muestra el valor numérico al lado; el pulgar solo no basta para leerlo.", "Usa `step` acorde a la precisión que importa (100 en montos, 1 en porcentajes).", "Asocia un Label con `htmlFor` al `id` del slider."],
+    do: ["Muestra el valor numérico al lado; el pulgar solo no basta para leerlo.", "Usa `step` acorde a la precisión que importa (1.000 en precios, 1 en porcentajes).", "Asocia un Label con `htmlFor` al `id` del slider."],
   },
   related: ["range-slider", "progress", "radio-group"],
   visual: sliderVisual,

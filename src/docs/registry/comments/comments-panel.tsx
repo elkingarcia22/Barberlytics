@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { commentsPanelVisual } from "./visuals";
 import { defineEntry, definePlayground } from "../types";
 
-const DEMO_USER = { id: "user-1", name: "Carlos Mendoza" };
+const DEMO_USER = { id: "user-1", name: "Mateo Vargas" };
 
 const SEED_THREADS: CommentThread[] = [
   {
@@ -23,7 +23,7 @@ const SEED_THREADS: CommentThread[] = [
     messages: [
       {
         id: "m-1",
-        author: { id: "user-2", name: "Ana Torres" },
+        author: { id: "user-2", name: "Daniela Osorio" },
         body: "¿Podemos destacar más el botón de confirmar en este paso?",
         createdAt: new Date(Date.now() - 1000 * 60 * 30).toISOString(),
       },
@@ -44,7 +44,7 @@ const SEED_THREADS: CommentThread[] = [
     messages: [
       {
         id: "m-3",
-        author: { id: "user-3", name: "Martín Rivas" },
+        author: { id: "user-3", name: "Camilo Restrepo" },
         body: "Revisar el espaciado inferior en pantallas pequeñas.",
         createdAt: new Date(Date.now() - 1000 * 60 * 180).toISOString(),
       },

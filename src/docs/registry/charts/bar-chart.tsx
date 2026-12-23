@@ -3,22 +3,22 @@ import { BarChart } from "@/components/charts";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
 import { PRESET_HEADER_PROPS, PRESET_STATE_PROPS } from "./preset-props";
-import { AREAS, EQUIPOS, PRESET_STATES, dataSnippet, presetStateAttrs, presetStateProps, toSeries } from "./_shared";
+import { DIAS, PRESET_STATES, SERVICIOS, dataSnippet, presetStateAttrs, presetStateProps, toSeries } from "./_shared";
 import { ThemedChart } from "./themed";
 import { barChartVisual } from "./visuals/presetVisuals";
 
-const HORAS_POR_AREA = toSeries(AREAS, [1240, 980, 1120, 640, 520, 710]);
-const CURSOS_POR_EQUIPO = toSeries(EQUIPOS, [42, 27, 51, 33, 19]).sort((a, b) => b.value - a.value);
-const ERROR_MESSAGE = "No se pudo cargar el reporte de horas.";
+const CITAS_POR_DIA = toSeries(DIAS.slice(0, 6), [18, 22, 24, 27, 34, 41]);
+const CITAS_POR_SERVICIO = toSeries(SERVICIOS, [64, 48, 37, 29, 12]);
+const ERROR_MESSAGE = "No se pudo cargar el informe de citas.";
 
-const HORAS_SNIPPET = dataSnippet("horasPorArea", HORAS_POR_AREA);
+const CITAS_SNIPPET = dataSnippet("citasPorDia", CITAS_POR_DIA);
 
 export const barChartEntry = defineEntry({
   id: "bar-chart",
   name: "BarChart",
   group: "charts",
   description:
-    "Preset de barras sobre ChartCard para comparar magnitudes entre categorías: áreas, equipos, cursos. Acepta orientación vertical u horizontal y hereda encabezado, estados y accesibilidad de la tarjeta; en esta docs se remonta al cambiar de tema para reflejar la paleta activa.",
+    "Preset de barras sobre ChartCard para comparar magnitudes entre categorías: días, barberos, servicios. Acepta orientación vertical u horizontal y hereda encabezado, estados y accesibilidad de la tarjeta; en esta docs se remonta al cambiar de tema para reflejar la paleta activa.",
   importPath: 'import { BarChart } from "@/components/charts"',
   sourcePath: "src/components/charts/BarChart.tsx",
   status: "stable",
@@ -26,7 +26,7 @@ export const barChartEntry = defineEntry({
   playground: definePlayground({
     controls: {
       horizontal: { type: "boolean", default: false },
-      seriesName: { type: "text", default: "Horas" },
+      seriesName: { type: "text", default: "Citas" },
       height: { type: "number", label: "height (px)", default: 260, min: 160, max: 420, step: 20 },
       state: { type: "select", label: "Estado", options: PRESET_STATES, default: "datos" },
     },
@@ -34,9 +34,9 @@ export const barChartEntry = defineEntry({
     render: ({ horizontal, seriesName, height, state }) => (
       <ThemedChart>
         <BarChart
-          title="Horas de aprendizaje por área"
-          description="Total acumulado en el trimestre"
-          data={HORAS_POR_AREA}
+          title="Citas de la semana"
+          description="Del 14 al 19 de diciembre"
+          data={CITAS_POR_DIA}
           seriesName={seriesName}
           height={height}
           horizontal={horizontal}
@@ -44,12 +44,12 @@ export const barChartEntry = defineEntry({
         />
       </ThemedChart>
     ),
-    code: ({ horizontal, seriesName, height, state }) => `${HORAS_SNIPPET}
+    code: ({ horizontal, seriesName, height, state }) => `${CITAS_SNIPPET}
 
 <BarChart
-  title="Horas de aprendizaje por área"
-  description="Total acumulado en el trimestre"
-  data={horasPorArea}
+  title="Citas de la semana"
+  description="Del 14 al 19 de diciembre"
+  data={citasPorDia}
   seriesName="${seriesName}"
   height={${height}}${horizontal ? "\n  horizontal" : ""}${presetStateAttrs(state, ERROR_MESSAGE)}
 />`,
@@ -61,18 +61,18 @@ export const barChartEntry = defineEntry({
       description: "La orientación por defecto. Las categorías van en el eje X y el tema pinta la serie con --color-brand.",
       layout: "stretch",
       frameClassName: "min-h-[320px]",
-      code: `${HORAS_SNIPPET}
+      code: `${CITAS_SNIPPET}
 
 <BarChart
-  title="Horas de aprendizaje por área"
-  description="Total acumulado en el trimestre"
-  data={horasPorArea}
-  seriesName="Horas"
+  title="Citas de la semana"
+  description="Del 14 al 19 de diciembre"
+  data={citasPorDia}
+  seriesName="Citas"
   height={260}
 />`,
       render: () => (
         <ThemedChart>
-          <BarChart title="Horas de aprendizaje por área" description="Total acumulado en el trimestre" data={HORAS_POR_AREA} seriesName="Horas" height={260} />
+          <BarChart title="Citas de la semana" description="Del 14 al 19 de diciembre" data={CITAS_POR_DIA} seriesName="Citas" height={260} />
         </ThemedChart>
       ),
     },
@@ -82,19 +82,19 @@ export const barChartEntry = defineEntry({
       description: "Con `horizontal` los ejes se intercambian. Ordena los datos antes de pasarlos: el preset no los reordena.",
       layout: "stretch",
       frameClassName: "min-h-[320px]",
-      code: `${dataSnippet("cursosPorEquipo", CURSOS_POR_EQUIPO)}
+      code: `${dataSnippet("citasPorServicio", CITAS_POR_SERVICIO)}
 
 <BarChart
-  title="Cursos completados por equipo"
-  description="Ordenado de mayor a menor"
-  data={cursosPorEquipo}
-  seriesName="Cursos"
+  title="Servicios de diciembre"
+  description="De más a menos pedido"
+  data={citasPorServicio}
+  seriesName="Citas"
   height={260}
   horizontal
 />`,
       render: () => (
         <ThemedChart>
-          <BarChart title="Cursos completados por equipo" description="Ordenado de mayor a menor" data={CURSOS_POR_EQUIPO} seriesName="Cursos" height={260} horizontal />
+          <BarChart title="Servicios de diciembre" description="De más a menos pedido" data={CITAS_POR_SERVICIO} seriesName="Citas" height={260} horizontal />
         </ThemedChart>
       ),
     },
@@ -105,16 +105,16 @@ export const barChartEntry = defineEntry({
       layout: "stretch",
       frameClassName: "min-h-[320px]",
       code: `<BarChart
-  title="Horas de aprendizaje por área"
-  data={horasPorArea}
-  seriesName="Horas"
+  title="Citas de la semana"
+  data={citasPorDia}
+  seriesName="Citas"
   height={240}
   actions={<Button variant="ghost" size="icon-sm" aria-label="Descargar"><Download /></Button>}
-  footer="Fuente: módulo de aprendizaje · corte al 30 de septiembre"
+  footer="Fuente: citas cobradas hasta el 19 de diciembre"
   summary={
     <ul>
-      {horasPorArea.map((item) => (
-        <li key={item.label}>{item.label}: {item.value} horas</li>
+      {citasPorDia.map((item) => (
+        <li key={item.label}>{item.label}: {item.value} citas</li>
       ))}
     </ul>
   }
@@ -122,21 +122,21 @@ export const barChartEntry = defineEntry({
       render: () => (
         <ThemedChart>
           <BarChart
-            title="Horas de aprendizaje por área"
-            data={HORAS_POR_AREA}
-            seriesName="Horas"
+            title="Citas de la semana"
+            data={CITAS_POR_DIA}
+            seriesName="Citas"
             height={240}
             actions={
               <Button variant="ghost" size="icon-sm" aria-label="Descargar">
                 <Download />
               </Button>
             }
-            footer="Fuente: módulo de aprendizaje · corte al 30 de septiembre"
+            footer="Fuente: citas cobradas hasta el 19 de diciembre"
             summary={
               <ul>
-                {HORAS_POR_AREA.map((item) => (
+                {CITAS_POR_DIA.map((item) => (
                   <li key={item.label}>
-                    {item.label}: {item.value} horas
+                    {item.label}: {item.value} citas
                   </li>
                 ))}
               </ul>
@@ -150,12 +150,12 @@ export const barChartEntry = defineEntry({
       title: "Cargando y vacío",
       description: "El encabezado se mantiene en ambos estados para no perder el contexto de qué se está esperando.",
       layout: "stretch",
-      code: `<BarChart title="Horas por área" data={horasPorArea} height={160} loading />
-<BarChart title="Horas por área" data={[]} height={160} empty />`,
+      code: `<BarChart title="Citas por día" data={citasPorDia} height={160} loading />
+<BarChart title="Citas por día" data={[]} height={160} empty />`,
       render: () => (
         <div className="grid gap-4 md:grid-cols-2">
-          <BarChart title="Horas por área" data={HORAS_POR_AREA} height={160} loading />
-          <BarChart title="Horas por área" data={[]} height={160} empty />
+          <BarChart title="Citas por día" data={CITAS_POR_DIA} height={160} loading />
+          <BarChart title="Citas por día" data={[]} height={160} empty />
         </div>
       ),
     },

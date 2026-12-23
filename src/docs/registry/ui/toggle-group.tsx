@@ -1,13 +1,12 @@
 import * as React from "react";
-import { AlignCenter } from "@/icons/glyphs/AlignCenter";
-import { AlignLeft } from "@/icons/glyphs/AlignLeft";
-import { AlignRight } from "@/icons/glyphs/AlignRight";
-import { Bold } from "@/icons/glyphs/Bold";
-import { Italic } from "@/icons/glyphs/Italic";
+import { Bell } from "@/icons/glyphs/Bell";
+import { CalendarDays } from "@/icons/glyphs/CalendarDays";
+import { Clock } from "@/icons/glyphs/Clock";
 import { KanbanSquare } from "@/icons/glyphs/KanbanSquare";
 import { List } from "@/icons/glyphs/List";
 import { Table2 } from "@/icons/glyphs/Table2";
-import { Underline } from "@/icons/glyphs/Underline";
+import { Pin } from "@/icons/glyphs/Pin";
+import { Star } from "@/icons/glyphs/Star";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { defineEntry, definePlayground } from "../types";
 import { toggleGroupVisual } from "./visuals/selectionVisuals";
@@ -18,13 +17,19 @@ const SIZES = ["sm", "default", "lg"] as const;
 type Size = (typeof SIZES)[number];
 
 const VIEWS = [
-  { value: "table", label: "Tabla", icon: Table2 },
-  { value: "board", label: "Tablero", icon: KanbanSquare },
-  { value: "list", label: "Lista", icon: List },
+  { value: "day", label: "Día", icon: Clock },
+  { value: "week", label: "Semana", icon: KanbanSquare },
+  { value: "month", label: "Mes", icon: CalendarDays },
+] as const;
+
+const EXTRAS = [
+  { value: "lavado", label: "Lavado" },
+  { value: "toalla", label: "Toalla" },
+  { value: "cejas", label: "Cejas" },
 ] as const;
 
 function ViewSwitcher() {
-  const [view, setView] = React.useState("table");
+  const [view, setView] = React.useState("day");
   const current = VIEWS.find((item) => item.value === view);
   return (
     <div className="flex items-center gap-3">
@@ -35,7 +40,7 @@ function ViewSwitcher() {
         onValueChange={(value) => {
           if (value) setView(value);
         }}
-        aria-label="Vista de colaboradores"
+        aria-label="Vista de la agenda"
       >
         {VIEWS.map(({ value, label, icon: Icon }) => (
           <ToggleGroupItem key={value} value={value} aria-label={label}>
@@ -49,32 +54,28 @@ function ViewSwitcher() {
   );
 }
 
-function FormatBar() {
-  const [format, setFormat] = React.useState<string[]>(["bold"]);
+function ExtrasPicker() {
+  const [extras, setExtras] = React.useState<string[]>(["lavado"]);
   return (
     <div className="flex items-center gap-3">
-      <ToggleGroup type="multiple" value={format} onValueChange={setFormat} aria-label="Formato del texto">
-        <ToggleGroupItem value="bold" aria-label="Negrita">
-          <Bold />
-        </ToggleGroupItem>
-        <ToggleGroupItem value="italic" aria-label="Cursiva">
-          <Italic />
-        </ToggleGroupItem>
-        <ToggleGroupItem value="underline" aria-label="Subrayado">
-          <Underline />
-        </ToggleGroupItem>
+      <ToggleGroup type="multiple" value={extras} onValueChange={setExtras} aria-label="Extras del corte">
+        {EXTRAS.map(({ value, label }) => (
+          <ToggleGroupItem key={value} value={value}>
+            {label}
+          </ToggleGroupItem>
+        ))}
       </ToggleGroup>
-      <span className="text-xs text-text-muted">{format.length ? format.join(" + ") : "sin formato"}</span>
+      <span className="text-xs text-text-muted">{extras.length ? extras.join(" + ") : "sin extras"}</span>
     </div>
   );
 }
 
 const DAYS = ["L", "M", "X", "J", "V", "S", "D"] as const;
 
-const MILESTONES = ["3 meses", "6 meses", "un año", "2 años", "3 años", "5 años"] as const;
+const MILESTONES = ["3 meses", "6 meses", "Un año", "Dos años"] as const;
 
 function Milestones() {
-  const [chosen, setChosen] = React.useState<string[]>(["6 meses", "un año", "2 años"]);
+  const [chosen, setChosen] = React.useState<string[]>(["3 meses", "Un año"]);
   return (
     <ToggleGroup type="multiple" variant="segmented" size="sm" value={chosen} onValueChange={setChosen} aria-label="Hitos que se celebran" className="flex-wrap">
       {MILESTONES.map((milestone) => (
@@ -107,7 +108,7 @@ export const toggleGroupEntry = defineEntry({
   name: "ToggleGroup",
   group: "ui",
   description:
-    "Conjunto de Toggle pegados que comparten variante y tamaño por contexto. En modo `single` funciona como selector exclusivo (vista tabla o tablero); en `multiple`, como barra de opciones combinables (negrita + cursiva).",
+    "Conjunto de Toggle pegados que comparten variante y tamaño por contexto. En modo `single` funciona como selector exclusivo (vista tabla o tablero); en `multiple`, como barra de opciones combinables (lavado + cejas).",
   importPath: 'import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"',
   sourcePath: "src/components/ui/toggle-group.tsx",
   status: "stable",
@@ -122,40 +123,40 @@ export const toggleGroupEntry = defineEntry({
     },
     render: ({ type, variant, size, withLabels, disabled }) =>
       type === "single" ? (
-        <ToggleGroup type="single" defaultValue="left" variant={variant as Variant} size={size as Size} disabled={disabled} aria-label="Alineación">
-          <ToggleGroupItem value="left" aria-label="Izquierda">
-            <AlignLeft />
-            {withLabels && "Izquierda"}
+        <ToggleGroup type="single" defaultValue="list" variant={variant as Variant} size={size as Size} disabled={disabled} aria-label="Vista de las citas">
+          <ToggleGroupItem value="list" aria-label="Lista">
+            <List />
+            {withLabels && "Lista"}
           </ToggleGroupItem>
-          <ToggleGroupItem value="center" aria-label="Centro">
-            <AlignCenter />
-            {withLabels && "Centro"}
+          <ToggleGroupItem value="board" aria-label="Tablero">
+            <KanbanSquare />
+            {withLabels && "Tablero"}
           </ToggleGroupItem>
-          <ToggleGroupItem value="right" aria-label="Derecha">
-            <AlignRight />
-            {withLabels && "Derecha"}
+          <ToggleGroupItem value="table" aria-label="Tabla">
+            <Table2 />
+            {withLabels && "Tabla"}
           </ToggleGroupItem>
         </ToggleGroup>
       ) : (
-        <ToggleGroup type="multiple" defaultValue={["bold"]} variant={variant as Variant} size={size as Size} disabled={disabled} aria-label="Formato">
-          <ToggleGroupItem value="bold" aria-label="Negrita">
-            <Bold />
-            {withLabels && "Negrita"}
+        <ToggleGroup type="multiple" defaultValue={["pin"]} variant={variant as Variant} size={size as Size} disabled={disabled} aria-label="Marcas de la cita">
+          <ToggleGroupItem value="pin" aria-label="Fijar">
+            <Pin />
+            {withLabels && "Fijar"}
           </ToggleGroupItem>
-          <ToggleGroupItem value="italic" aria-label="Cursiva">
-            <Italic />
-            {withLabels && "Cursiva"}
+          <ToggleGroupItem value="notify" aria-label="Avisar">
+            <Bell />
+            {withLabels && "Avisar"}
           </ToggleGroupItem>
-          <ToggleGroupItem value="underline" aria-label="Subrayado">
-            <Underline />
-            {withLabels && "Subrayado"}
+          <ToggleGroupItem value="frequent" aria-label="Frecuente">
+            <Star />
+            {withLabels && "Frecuente"}
           </ToggleGroupItem>
         </ToggleGroup>
       ),
     code: ({ type, variant, size, withLabels, disabled }) => {
       const attrs = [
         `type="${type}"`,
-        type === "single" ? 'defaultValue="left"' : 'defaultValue={["bold"]}',
+        type === "single" ? 'defaultValue="list"' : 'defaultValue={["pin"]}',
         variant !== "default" ? `variant="${variant}"` : "",
         size !== "default" ? `size="${size}"` : "",
         disabled ? "disabled" : "",
@@ -165,14 +166,14 @@ export const toggleGroupEntry = defineEntry({
       const items =
         type === "single"
           ? [
-              ["left", "AlignLeft", "Izquierda"],
-              ["center", "AlignCenter", "Centro"],
-              ["right", "AlignRight", "Derecha"],
+              ["list", "List", "Lista"],
+              ["board", "KanbanSquare", "Tablero"],
+              ["table", "Table2", "Tabla"],
             ]
           : [
-              ["bold", "Bold", "Negrita"],
-              ["italic", "Italic", "Cursiva"],
-              ["underline", "Underline", "Subrayado"],
+              ["pin", "Pin", "Fijar"],
+              ["notify", "Bell", "Avisar"],
+              ["frequent", "Star", "Frecuente"],
             ];
       const body = items
         .map(([value, icon, label]) => `  <ToggleGroupItem value="${value}" aria-label="${label}"><${icon} />${withLabels ? ` ${label}` : ""}</ToggleGroupItem>`)
@@ -185,31 +186,31 @@ export const toggleGroupEntry = defineEntry({
       id: "single-view",
       title: "Selector de vista (single)",
       description: "Una sola opción activa. Radix permite deseleccionar al volver a pulsar y emite `\"\"`; el ejemplo lo ignora para que siempre haya una vista.",
-      code: `const [view, setView] = React.useState("table");
+      code: `const [view, setView] = React.useState("day");
 
-<ToggleGroup type="single" variant="outline" value={view} onValueChange={(v) => { if (v) setView(v); }} aria-label="Vista de colaboradores">
-  <ToggleGroupItem value="table" aria-label="Tabla"><Table2 /> Tabla</ToggleGroupItem>
-  <ToggleGroupItem value="board" aria-label="Tablero"><KanbanSquare /> Tablero</ToggleGroupItem>
-  <ToggleGroupItem value="list" aria-label="Lista"><List /> Lista</ToggleGroupItem>
+<ToggleGroup type="single" variant="outline" value={view} onValueChange={(v) => { if (v) setView(v); }} aria-label="Vista de la agenda">
+  <ToggleGroupItem value="day" aria-label="Día"><Clock /> Día</ToggleGroupItem>
+  <ToggleGroupItem value="week" aria-label="Semana"><KanbanSquare /> Semana</ToggleGroupItem>
+  <ToggleGroupItem value="month" aria-label="Mes"><CalendarDays /> Mes</ToggleGroupItem>
 </ToggleGroup>`,
       render: () => <ViewSwitcher />,
     },
     {
       id: "multiple-format",
-      title: "Barra de formato (multiple)",
+      title: "Varias a la vez (multiple)",
       description: "Varias opciones activas a la vez; el valor es un array de strings.",
-      code: `const [format, setFormat] = React.useState<string[]>(["bold"]);
+      code: `const [extras, setExtras] = React.useState<string[]>(["lavado"]);
 
-<ToggleGroup type="multiple" value={format} onValueChange={setFormat} aria-label="Formato del texto">
-  <ToggleGroupItem value="bold" aria-label="Negrita"><Bold /></ToggleGroupItem>
-  <ToggleGroupItem value="italic" aria-label="Cursiva"><Italic /></ToggleGroupItem>
-  <ToggleGroupItem value="underline" aria-label="Subrayado"><Underline /></ToggleGroupItem>
+<ToggleGroup type="multiple" value={extras} onValueChange={setExtras} aria-label="Extras del corte">
+  <ToggleGroupItem value="lavado">Lavado</ToggleGroupItem>
+  <ToggleGroupItem value="toalla">Toalla</ToggleGroupItem>
+  <ToggleGroupItem value="cejas">Cejas</ToggleGroupItem>
 </ToggleGroup>`,
-      render: () => <FormatBar />,
+      render: () => <ExtrasPicker />,
     },
     {
       id: "working-days",
-      title: "Días laborables (sm, outline)",
+      title: "Días que trabaja (sm, outline)",
       description: "Siete ítems de ancho fijo con `className=\"w-8 px-0\"`; el tamaño `sm` lo fija el grupo una sola vez.",
       code: `<ToggleGroup type="multiple" variant="outline" size="sm" value={days} onValueChange={setDays} aria-label="Días laborables">
   {["L", "M", "X", "J", "V", "S", "D"].map((day) => (
@@ -234,37 +235,37 @@ export const toggleGroupEntry = defineEntry({
       id: "disabled",
       title: "Deshabilitado",
       description: "`disabled` en el grupo bloquea todos los ítems; también se puede poner en un ítem suelto.",
-      code: `<ToggleGroup type="single" defaultValue="left" variant="outline" disabled>
+      code: `<ToggleGroup type="single" defaultValue="day" variant="outline" disabled>
   …
 </ToggleGroup>
 
-<ToggleGroup type="single" defaultValue="left" variant="outline">
-  <ToggleGroupItem value="left" aria-label="Izquierda"><AlignLeft /></ToggleGroupItem>
-  <ToggleGroupItem value="center" aria-label="Centro" disabled><AlignCenter /></ToggleGroupItem>
-  <ToggleGroupItem value="right" aria-label="Derecha"><AlignRight /></ToggleGroupItem>
+<ToggleGroup type="single" defaultValue="day" variant="outline">
+  <ToggleGroupItem value="day">Día</ToggleGroupItem>
+  <ToggleGroupItem value="week" disabled>Semana</ToggleGroupItem>
+  <ToggleGroupItem value="month">Mes</ToggleGroupItem>
 </ToggleGroup>`,
       render: () => (
         <div className="flex flex-wrap items-center gap-6">
-          <ToggleGroup type="single" defaultValue="left" variant="outline" disabled aria-label="Alineación deshabilitada">
-            <ToggleGroupItem value="left" aria-label="Izquierda">
-              <AlignLeft />
+          <ToggleGroup type="single" defaultValue="day" variant="outline" disabled aria-label="Vista de la agenda deshabilitada">
+            <ToggleGroupItem value="day">
+              Día
             </ToggleGroupItem>
-            <ToggleGroupItem value="center" aria-label="Centro">
-              <AlignCenter />
+            <ToggleGroupItem value="week">
+              Semana
             </ToggleGroupItem>
-            <ToggleGroupItem value="right" aria-label="Derecha">
-              <AlignRight />
+            <ToggleGroupItem value="month">
+              Mes
             </ToggleGroupItem>
           </ToggleGroup>
-          <ToggleGroup type="single" defaultValue="left" variant="outline" aria-label="Alineación con un ítem deshabilitado">
-            <ToggleGroupItem value="left" aria-label="Izquierda">
-              <AlignLeft />
+          <ToggleGroup type="single" defaultValue="day" variant="outline" aria-label="Vista de la agenda con una opción deshabilitada">
+            <ToggleGroupItem value="day">
+              Día
             </ToggleGroupItem>
-            <ToggleGroupItem value="center" aria-label="Centro" disabled>
-              <AlignCenter />
+            <ToggleGroupItem value="week" disabled>
+              Semana
             </ToggleGroupItem>
-            <ToggleGroupItem value="right" aria-label="Derecha">
-              <AlignRight />
+            <ToggleGroupItem value="month">
+              Mes
             </ToggleGroupItem>
           </ToggleGroup>
         </div>

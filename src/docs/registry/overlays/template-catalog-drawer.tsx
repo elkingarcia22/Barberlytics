@@ -1,10 +1,11 @@
 import * as React from "react";
-import { Briefcase } from "@/icons/glyphs/Briefcase";
-import { GraduationCap } from "@/icons/glyphs/GraduationCap";
-import { HeartHandshake } from "@/icons/glyphs/HeartHandshake";
-import { Megaphone } from "@/icons/glyphs/Megaphone";
-import { ShieldCheck } from "@/icons/glyphs/ShieldCheck";
-import { UsersRound } from "@/icons/glyphs/UsersRound";
+import { Cake } from "@/icons/glyphs/Cake";
+import { CalendarCheck } from "@/icons/glyphs/CalendarCheck";
+import { ClipboardList } from "@/icons/glyphs/ClipboardList";
+import { MessageCircle } from "@/icons/glyphs/MessageCircle";
+import { Scissors } from "@/icons/glyphs/Scissors";
+import { Star } from "@/icons/glyphs/Star";
+import { Store } from "@/icons/glyphs/Store";
 import { Wallet } from "@/icons/glyphs/Wallet";
 import {
   TemplateCatalogDrawer,
@@ -15,129 +16,163 @@ import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
 import { templateCatalogDrawerVisual } from "./visuals";
 
-const PERSONAS: readonly TemplateDefinition[] = [
-  {
-    id: "onboarding",
-    label: "Onboarding",
-    name: "Plan de onboarding",
-    description: "Los primeros treinta días de quien entra: formación, acompañamiento y cierre.",
-    meta: "4 elementos · Mes",
-    icon: GraduationCap,
-    tone: "brand",
-    featured: true,
-    pitch:
-      "Corta y concreta: cuatro líneas que casi cualquier compañía reconoce como suyas. Es la forma más rápida de ver cómo funciona una plantilla de punta a punta.",
-    items: [
-      { label: "Completar la ruta de inducción", weight: 40, hint: "Cursos obligatorios del cargo." },
-      { label: "Cerrar la primera conversación con el jefe", weight: 30, hint: "Hito: se cumple cuando queda registrada." },
-      { label: "Entregar el equipo y los accesos", weight: 20 },
-      { label: "Firmar la documentación de ingreso", weight: 10 },
-    ],
-  },
-  {
-    id: "clima",
-    label: "Clima",
-    name: "Encuesta de clima",
-    description: "Favorabilidad, liderazgo y plan de acción por área.",
-    meta: "3 elementos · Semestre",
-    icon: UsersRound,
-    tone: "positive",
-    items: [
-      { label: "Subir la favorabilidad general", weight: 50, hint: "Resultado de la medición del periodo." },
-      { label: "Cerrar los planes de acción de cada área", weight: 30 },
-      { label: "Llegar al 85 % de participación", weight: 20 },
-    ],
-  },
-];
+const FREQUENT: TemplateDefinition = {
+  id: "frecuente",
+  label: "Cliente frecuente",
+  name: "Cliente frecuente",
+  description: "Cada cinco visitas, la sexta va por la casa.",
+  meta: "3 reglas · 1 mes",
+  icon: Star,
+  tone: "brand",
+  featured: true,
+  pitch: "Es la que más usan las barberías como la tuya.",
+  items: [
+    { label: "Cuenta las visitas", weight: 5, hint: "Suma una con cada cita cobrada." },
+    { label: "Avisa en la cuarta", weight: 3, hint: "Un mensaje al salir." },
+    { label: "Regala la sexta", weight: 2 },
+  ],
+};
 
-const NEGOCIO: readonly TemplateDefinition[] = [
-  {
-    id: "marketing",
-    label: "Marketing",
-    name: "Objetivos de marketing",
-    description: "Demanda, costo de adquisición y presencia de marca.",
-    meta: "3 elementos · Trimestre",
-    icon: Megaphone,
-    tone: "neutral",
-    items: [
-      { label: "Generar oportunidades calificadas", weight: 45 },
-      { label: "Reducir el costo por oportunidad", weight: 35 },
-      { label: "Lanzar la nueva marca de producto", weight: 20 },
-    ],
-  },
-  {
-    id: "finanzas",
-    label: "Finanzas",
-    name: "Objetivos financieros",
-    description: "Margen, cartera y control del gasto de la compañía.",
-    meta: "3 elementos · Semestre",
-    icon: Wallet,
-    tone: "positive",
-    items: [
-      { label: "Subir el margen bruto", weight: 40 },
-      { label: "Reducir la cartera vencida", weight: 35 },
-      { label: "Cumplir el presupuesto de gasto", weight: 25 },
-    ],
-  },
-];
+const PACKAGE: TemplateDefinition = {
+  id: "paquete",
+  label: "Paquete de cortes",
+  name: "Paquete de cuatro cortes",
+  description: "Paga tres y lleva cuatro.",
+  meta: "4 cortes · 3 meses",
+  icon: Scissors,
+  tone: "positive",
+  items: [
+    { label: "Corte clásico", weight: 4 },
+    { label: "Lavado", weight: 1 },
+  ],
+};
 
-const OPERACION: readonly TemplateDefinition[] = [
-  {
-    id: "servicio",
-    label: "Servicio",
-    name: "Servicio al cliente",
-    description: "Satisfacción, tiempos de respuesta y resolución en primer contacto.",
-    meta: "3 elementos · Trimestre",
-    icon: HeartHandshake,
-    tone: "warning",
-    items: [
-      { label: "Subir la satisfacción del cliente", weight: 40 },
-      { label: "Reducir el tiempo de primera respuesta", weight: 35 },
-      { label: "Resolver en el primer contacto", weight: 25 },
-    ],
-  },
-  {
-    id: "calidad",
-    label: "Calidad",
-    name: "Calidad y seguridad",
-    description: "No conformidades, accidentalidad y cumplimiento normativo.",
-    meta: "3 elementos · Semestre",
-    icon: ShieldCheck,
-    tone: "negative",
-    items: [
-      { label: "Bajar las no conformidades de calidad", weight: 35 },
-      { label: "Bajar la accidentalidad laboral", weight: 35 },
-      { label: "Cerrar las auditorías normativas", weight: 30 },
-    ],
-  },
-];
+const COME_BACK: TemplateDefinition = {
+  id: "volver",
+  label: "Te extrañamos",
+  name: "Mensaje a quien dejó de venir",
+  description: "Invita a volver después de 45 días.",
+  meta: "1 mensaje",
+  icon: MessageCircle,
+  tone: "neutral",
+  items: [
+    { label: "Saludo", weight: 2 },
+    { label: "Enlace para reservar", weight: 3 },
+  ],
+};
+
+const BIRTHDAY: TemplateDefinition = {
+  id: "cumple",
+  label: "Cumpleaños",
+  name: "Saludo de cumpleaños",
+  description: "Un mensaje el día de su cumpleaños.",
+  meta: "1 mensaje",
+  icon: Cake,
+  tone: "warning",
+  items: [
+    { label: "Saludo", weight: 3 },
+    { label: "Regalo", weight: 2 },
+  ],
+};
+
+const OPENING: TemplateDefinition = {
+  id: "apertura",
+  label: "Apertura",
+  name: "Apertura de la sucursal",
+  description: "Lo que se revisa antes del primer cliente.",
+  meta: "3 tareas · Diario",
+  icon: CalendarCheck,
+  tone: "positive",
+  items: [
+    { label: "Revisar la agenda del día", weight: 5 },
+    { label: "Desinfectar máquinas y navajas", weight: 3 },
+    { label: "Contar la base de la caja", weight: 2 },
+  ],
+};
+
+const CLOSING: TemplateDefinition = {
+  id: "cierre",
+  label: "Cierre de caja",
+  name: "Cierre de caja",
+  description: "Lo cobrado, las propinas y lo que falta.",
+  meta: "3 tareas · Diario",
+  icon: Wallet,
+  tone: "negative",
+  items: [
+    { label: "Cuadrar efectivo y tarjeta", weight: 5 },
+    { label: "Anotar las propinas", weight: 3 },
+    { label: "Cobrar las citas pendientes", weight: 2 },
+  ],
+};
+
+const SHORTCUTS = [FREQUENT, COME_BACK, BIRTHDAY];
 
 const GROUPS: readonly TemplateGroup[] = [
   {
-    id: "personas",
-    label: "Personas",
-    description: "Rotación, clima y desarrollo: la gente que hace todo lo demás.",
-    icon: UsersRound,
-    templates: PERSONAS,
+    id: "loyalty",
+    label: "Para que vuelvan",
+    description: "Paquetes y membresías.",
+    icon: Star,
+    templates: [FREQUENT, PACKAGE],
   },
   {
-    id: "negocio",
-    label: "Negocio",
-    description: "Ventas, demanda y rentabilidad: lo que la compañía vende y gana.",
-    icon: Briefcase,
-    templates: NEGOCIO,
+    id: "messages",
+    label: "Mensajes",
+    description: "Lo que se le escribe a cada cliente.",
+    icon: MessageCircle,
+    templates: [COME_BACK, BIRTHDAY],
   },
   {
-    id: "operacion",
-    label: "Operación",
-    description: "Producción, calidad y servicio: cómo se entrega y cómo se atiende.",
-    icon: ShieldCheck,
-    templates: OPERACION,
+    id: "daily",
+    label: "Cada día",
+    description: "Las tareas para abrir y cerrar.",
+    icon: Store,
+    templates: [OPENING, CLOSING],
   },
 ];
 
 const SINGLE_GROUP: readonly TemplateGroup[] = [
-  { id: "todas", label: "Todas las plantillas", templates: [...PERSONAS, ...NEGOCIO] },
+  { id: "todas", label: "Todas las plantillas", templates: [FREQUENT, PACKAGE, COME_BACK, BIRTHDAY] },
+];
+
+const SURVEYS: readonly TemplateGroup[] = [
+  {
+    id: "visit",
+    label: "Después de la cita",
+    icon: ClipboardList,
+    templates: [
+      {
+        id: "corte",
+        label: "Cómo quedó el corte",
+        name: "Cómo quedó el corte",
+        description: "Tres preguntas al salir de la silla.",
+        meta: "3 preguntas · 1 min",
+        icon: ClipboardList,
+        tone: "brand",
+        featured: true,
+        pitch: "Es corta: casi todos la terminan.",
+        items: [
+          { label: "¿Quedó como lo pediste?", weight: 5 },
+          { label: "¿Te atendieron a tiempo?", weight: 3 },
+          { label: "¿Volverías con tu barbero?", weight: 2 },
+        ],
+      },
+      {
+        id: "sucursal",
+        label: "La sucursal",
+        name: "Cómo viste la sucursal",
+        description: "Limpieza, música y espera.",
+        meta: "3 preguntas · 1 min",
+        icon: Store,
+        tone: "neutral",
+        items: [
+          { label: "Limpieza", weight: 4 },
+          { label: "Espera", weight: 4 },
+          { label: "Música", weight: 2 },
+        ],
+      },
+    ],
+  },
 ];
 
 function PlaygroundDemo({ deepLink }: { deepLink: boolean }) {
@@ -150,7 +185,7 @@ function PlaygroundDemo({ deepLink }: { deepLink: boolean }) {
         open={open}
         onOpenChange={setOpen}
         groups={GROUPS}
-        initialTemplateId={deepLink ? "servicio" : null}
+        initialTemplateId={deepLink ? "cumple" : null}
         onUseTemplate={(template) => {
           setUsed(template.name);
           setOpen(false);
@@ -183,7 +218,7 @@ function DeepLinkDemo() {
   return (
     <div className="flex flex-col items-center gap-3">
       <div className="flex flex-wrap justify-center gap-2">
-        {PERSONAS.map((template) => (
+        {SHORTCUTS.map((template) => (
           <Button key={template.id} variant="outline" onClick={() => setOpenId(template.id)}>
             {template.label}
           </Button>
@@ -205,14 +240,14 @@ function CustomTextsDemo() {
   return (
     <div className="flex flex-col items-center gap-3">
       <Button variant="secondary" onClick={() => setOpen(true)}>
-        Elegir una encuesta base
+        Elegir una encuesta
       </Button>
       <TemplateCatalogDrawer
         open={open}
         onOpenChange={setOpen}
-        groups={GROUPS}
-        title="Encuestas listas para lanzar"
-        description="Cada una trae sus preguntas escritas y el peso con el que entran al resultado."
+        groups={SURVEYS}
+        title="Encuestas listas"
+        description="Cada una trae sus preguntas escritas y lo que pesa cada una en el resultado."
         onUseTemplate={() => setOpen(false)}
       />
     </div>
@@ -239,7 +274,7 @@ export const templateCatalogDrawerEntry = defineEntry({
 <TemplateCatalogDrawer
   open={open}
   onOpenChange={setOpen}
-  groups={estantes}${deepLink ? '\n  initialTemplateId="servicio"' : ""}
+  groups={estantes}${deepLink ? '\n  initialTemplateId="cumple"' : ""}
   onUseTemplate={(plantilla) => {
     crearDesde(plantilla);
     setOpen(false);
@@ -280,13 +315,13 @@ export const templateCatalogDrawerEntry = defineEntry({
       id: "custom-texts",
       title: "Otro dominio, mismo panel",
       description:
-        "El panel no sabe de qué son las líneas de una plantilla. Cambiando title y description sirve igual para encuestas, cursos o procesos.",
+        "El panel no sabe de qué son las líneas de una plantilla. Cambiando title y description sirve para encuestas.",
       code: `<TemplateCatalogDrawer
   open={open}
   onOpenChange={setOpen}
-  groups={estantes}
-  title="Encuestas listas para lanzar"
-  description="Cada una trae sus preguntas escritas y el peso con el que entran al resultado."
+  groups={encuestas}
+  title="Encuestas listas"
+  description="Cada una trae sus preguntas escritas y lo que pesa cada una en el resultado."
   onUseTemplate={usar}
 />`,
       render: () => <CustomTextsDemo />,

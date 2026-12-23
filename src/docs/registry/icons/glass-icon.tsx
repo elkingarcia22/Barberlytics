@@ -7,9 +7,9 @@ const TONES = ["violet", "blue", "green", "orange", "rose", "amber", "teal", "br
 const SIZES = ["48", "64", "96"] as const;
 
 const SHORTCUTS: readonly { name: IconName; tone: GlassTone; title: string; description: string }[] = [
-  { name: "survey", tone: "violet", title: "Encuestas", description: "Mide el clima de tu equipo." },
-  { name: "graduation", tone: "blue", title: "Aprendizaje", description: "Rutas y cursos asignados." },
-  { name: "users", tone: "teal", title: "Colaboradores", description: "Altas, bajas y organigrama." },
+  { name: "survey", tone: "violet", title: "Encuestas", description: "Pregunta cómo les fue en su última visita." },
+  { name: "calendar", tone: "blue", title: "Agenda", description: "Las citas de hoy, por barbero." },
+  { name: "users", tone: "teal", title: "Clientes", description: "Visitas, notas y preferencias." },
 ];
 
 export const glassIconEntry = defineEntry({
@@ -99,7 +99,7 @@ export const glassIconEntry = defineEntry({
   <GlassIcon name="survey" tone="violet" />
   <span>
     <strong className="block text-sm font-semibold text-text-primary">Encuestas</strong>
-    <span className="text-[13px] text-text-secondary">Mide el clima de tu equipo.</span>
+    <span className="text-[13px] text-text-secondary">Pregunta cómo les fue en su última visita.</span>
   </span>
 </a>`,
       render: () => (
@@ -127,14 +127,14 @@ export const glassIconEntry = defineEntry({
       layout: "stretch",
       code: `<div className="flex flex-col items-center gap-3 py-8 text-center">
   <GlassIcon name="users" tone="brand" size={96} />
-  <p className="text-base font-semibold text-text-primary">Aún no hay colaboradores</p>
-  <p className="text-sm text-text-secondary">Importa tu plantilla o invita al primero.</p>
+  <p className="text-base font-semibold text-text-primary">Aún no hay clientes</p>
+  <p className="text-sm text-text-secondary">Importa tu lista o agrega al primero.</p>
 </div>`,
       render: () => (
         <div className="flex flex-col items-center gap-3 py-8 text-center">
           <GlassIcon name="users" tone="brand" size={96} />
-          <p className="text-base font-semibold text-text-primary">Aún no hay colaboradores</p>
-          <p className="text-sm text-text-secondary">Importa tu plantilla o invita al primero.</p>
+          <p className="text-base font-semibold text-text-primary">Aún no hay clientes</p>
+          <p className="text-sm text-text-secondary">Importa tu lista o agrega al primero.</p>
         </div>
       ),
     },
@@ -168,7 +168,7 @@ export const glassIconEntry = defineEntry({
     do: [
       "Acompáñala siempre de texto: es una ilustración, no un icono de acción.",
       "Elige un tono por significado y mantenlo en toda la app: la misma función, el mismo color.",
-      "Usa `brand` cuando la ilustración represente al producto o a la empresa, no a un módulo.",
+      "Usa `brand` cuando la ilustración represente al producto o a la barbería, no a un módulo.",
     ],
     dont: [
       "No la uses en botones, celdas de tabla ni a menos de 48px; ahí va ThemaIcon.",

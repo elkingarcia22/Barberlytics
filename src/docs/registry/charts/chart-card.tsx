@@ -7,18 +7,23 @@ import { defineEntry, definePlayground } from "../types";
 import { ThemedChart } from "./themed";
 import { chartCardVisual } from "./visuals/foundationVisuals";
 
-const AREAS = ["Tecnología", "Ventas", "Operaciones", "Talento", "Finanzas", "Marketing"];
-const ACTIVOS = [312, 248, 401, 96, 74, 133];
+const DIAS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+const CITAS = [18, 22, 24, 27, 34, 41];
+const BARBEROS_DE_HOY = [
+  { barbero: "Andrés", citas: 9 },
+  { barbero: "Mateo", citas: 8 },
+  { barbero: "Daniela", citas: 5 },
+];
 
-const activosOption: EChartsOption = {
+const citasOption: EChartsOption = {
   tooltip: { trigger: "axis" },
-  xAxis: { type: "category", data: AREAS },
+  xAxis: { type: "category", data: DIAS },
   yAxis: { type: "value" },
-  series: [{ name: "Colaboradores activos", type: "bar", data: ACTIVOS, barMaxWidth: 40 }],
+  series: [{ name: "Citas", type: "bar", data: CITAS, barMaxWidth: 40 }],
 };
 
 const STATES = ["datos", "cargando", "vacío", "error"] as const;
-const ERROR_MESSAGE = "El reporte tardó demasiado en responder.";
+const ERROR_MESSAGE = "El informe tardó demasiado en responder.";
 
 function PeriodSelect() {
   return (
@@ -65,9 +70,9 @@ export const chartCardEntry = defineEntry({
   tags: ["echarts", "card"],
   playground: definePlayground({
     controls: {
-      title: { type: "text", default: "Colaboradores activos por área" },
-      description: { type: "text", default: "Clientes con al menos una visita en el periodo" },
-      meta: { type: "text", label: "meta (eyebrow)", default: "Adopción" },
+      title: { type: "text", default: "Citas por día" },
+      description: { type: "text", default: "Semana del 14 al 19 de dic" },
+      meta: { type: "text", label: "meta (eyebrow)", default: "Sucursal Centro" },
       withActions: { type: "boolean", label: "Con acciones", default: true },
       withFilters: { type: "boolean", label: "Con filtros", default: false },
       state: { type: "select", label: "Estado", options: STATES, default: "datos" },
@@ -79,7 +84,7 @@ export const chartCardEntry = defineEntry({
           title={title}
           description={description || undefined}
           meta={meta || undefined}
-          option={activosOption}
+          option={citasOption}
           height={240}
           loading={state === "cargando"}
           empty={state === "vacío"}
@@ -109,9 +114,9 @@ export const chartCardEntry = defineEntry({
       layout: "stretch",
       frameClassName: "min-h-[320px]",
       code: `<ChartCard
-  meta="Adopción"
-  title="Colaboradores activos por área"
-  description="Clientes con al menos una visita en el periodo"
+  meta="Sucursal Centro"
+  title="Citas por día"
+  description="Semana del 14 al 19 de dic"
   option={option}
   height={240}
   actions={
@@ -123,15 +128,15 @@ export const chartCardEntry = defineEntry({
   filters={
     ${PERIOD_SELECT_CODE}
   }
-  footer="Fuente: analítica de plataforma · actualizado hace 2 horas"
+  footer="Solo citas atendidas."
 />`,
       render: () => (
         <ThemedChart>
           <ChartCard
-            meta="Adopción"
-            title="Colaboradores activos por área"
-            description="Clientes con al menos una visita en el periodo"
-            option={activosOption}
+            meta="Sucursal Centro"
+            title="Citas por día"
+            description="Semana del 14 al 19 de dic"
+            option={citasOption}
             height={240}
             actions={
               <>
@@ -144,7 +149,7 @@ export const chartCardEntry = defineEntry({
               </>
             }
             filters={<PeriodSelect />}
-            footer="Fuente: analítica de plataforma · actualizado hace 2 horas"
+            footer="Solo citas atendidas."
           />
         </ThemedChart>
       ),
@@ -156,12 +161,12 @@ export const chartCardEntry = defineEntry({
       layout: "stretch",
       code: `<ChartCard title="Cargando" option={option} height={160} loading />
 <ChartCard title="Sin datos" option={option} height={160} empty />
-<ChartCard title="Con error" option={option} height={160} error="El reporte tardó demasiado en responder." />`,
+<ChartCard title="Con error" option={option} height={160} error="El informe tardó demasiado en responder." />`,
       render: () => (
         <div className="grid gap-4 lg:grid-cols-3">
-          <ChartCard title="Cargando" option={activosOption} height={160} loading />
-          <ChartCard title="Sin datos" option={activosOption} height={160} empty />
-          <ChartCard title="Con error" option={activosOption} height={160} error={ERROR_MESSAGE} />
+          <ChartCard title="Cargando" option={citasOption} height={160} loading />
+          <ChartCard title="Sin datos" option={citasOption} height={160} empty />
+          <ChartCard title="Con error" option={citasOption} height={160} error={ERROR_MESSAGE} />
         </div>
       ),
     },
@@ -170,34 +175,31 @@ export const chartCardEntry = defineEntry({
       title: "Contenido propio",
       description: "Los hijos reemplazan al EChart, así puedes reutilizar el encabezado para una tabla o una lista de ranking.",
       layout: "stretch",
-      code: `<ChartCard title="Ranking por área" description="Colaboradores activos" height="auto">
+      code: `<ChartCard title="Los que más atienden" description="Citas de hoy" height="auto">
   <ol className="flex flex-col gap-2 text-sm">
-    {ranking.map((item, i) => (
-      <li key={item.area} className="flex items-center justify-between rounded-lg bg-muted/50 px-3 py-2">
-        <span><span className="mr-2 text-muted-foreground">{i + 1}.</span>{item.area}</span>
-        <span className="font-medium tabular-nums">{item.activos}</span>
+    {barberosDeHoy.map((item, i) => (
+      <li key={item.barbero} className="flex items-center justify-between rounded-lg bg-muted/50 px-3 py-2">
+        <span><span className="mr-2 text-muted-foreground">{i + 1}.</span>{item.barbero}</span>
+        <span className="font-medium tabular-nums">{item.citas}</span>
       </li>
     ))}
   </ol>
 </ChartCard>`,
-      render: () => {
-        const ranking = AREAS.map((area, index) => ({ area, activos: ACTIVOS[index] })).sort((a, b) => b.activos - a.activos);
-        return (
-          <ChartCard title="Ranking por área" description="Colaboradores activos" height="auto">
-            <ol className="flex flex-col gap-2 text-sm">
-              {ranking.map((item, index) => (
-                <li key={item.area} className="flex items-center justify-between rounded-lg bg-muted/50 px-3 py-2">
-                  <span>
-                    <span className="mr-2 text-muted-foreground">{index + 1}.</span>
-                    {item.area}
-                  </span>
-                  <span className="font-medium tabular-nums">{item.activos}</span>
-                </li>
-              ))}
-            </ol>
-          </ChartCard>
-        );
-      },
+      render: () => (
+        <ChartCard title="Los que más atienden" description="Citas de hoy" height="auto">
+          <ol className="flex flex-col gap-2 text-sm">
+            {BARBEROS_DE_HOY.map((item, index) => (
+              <li key={item.barbero} className="flex items-center justify-between rounded-lg bg-muted/50 px-3 py-2">
+                <span>
+                  <span className="mr-2 text-muted-foreground">{index + 1}.</span>
+                  {item.barbero}
+                </span>
+                <span className="font-medium tabular-nums">{item.citas}</span>
+              </li>
+            ))}
+          </ol>
+        </ChartCard>
+      ),
     },
   ],
   props: [
@@ -221,7 +223,7 @@ export const chartCardEntry = defineEntry({
   ],
   guidelines: {
     do: [
-      "Escribe títulos que digan qué se mide y en qué unidad: «Horas de aprendizaje por área».",
+      "Escribe títulos que digan qué se mide y en qué unidad: «Ingresos por barbero en pesos».",
       "Reserva actions para exportar o abrir el detalle; los filtros van en el slot filters.",
       "Mantén el mismo height entre tarjetas de una misma fila del dashboard.",
     ],

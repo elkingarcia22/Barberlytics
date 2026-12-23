@@ -9,11 +9,11 @@ import { stepperVisual } from "./visuals";
 const ORIENTATIONS = ["horizontal", "vertical"] as const;
 const SIZES = ["default", "sm"] as const;
 
-const VACANCY_STEPS: StepperStep[] = [
-  { id: "datos", label: "Datos de la vacante", description: "Título, área y ubicación" },
-  { id: "requisitos", label: "Requisitos", description: "Experiencia y competencias" },
-  { id: "evaluacion", label: "Evaluación", description: "Pruebas y entrevistas" },
-  { id: "publicacion", label: "Publicación", description: "Canales y fecha de cierre" },
+const APPOINTMENT_STEPS: StepperStep[] = [
+  { id: "cliente", label: "Cliente", description: "Nombre y celular" },
+  { id: "servicios", label: "Servicios", description: "Qué se hace y con quién" },
+  { id: "hora", label: "Hora", description: "Día y hueco libre" },
+  { id: "pago", label: "Pago", description: "Efectivo, tarjeta o enlace" },
 ];
 
 const IMPORT_STEPS: StepperStep[] = [
@@ -23,14 +23,14 @@ const IMPORT_STEPS: StepperStep[] = [
   { id: "importar", label: "Importar" },
 ];
 
-function VacancyWizard() {
+function AppointmentWizard() {
   const [current, setCurrent] = React.useState(1);
-  const isLast = current === VACANCY_STEPS.length - 1;
+  const isLast = current === APPOINTMENT_STEPS.length - 1;
   return (
     <div className="flex w-full flex-col gap-6">
-      <Stepper steps={VACANCY_STEPS} current={current} onStepClick={setCurrent} />
+      <Stepper steps={APPOINTMENT_STEPS} current={current} onStepClick={setCurrent} />
       <div className="rounded-xl border border-border/60 bg-surface-subtle p-4 text-sm text-text-secondary">
-        Paso {current + 1} de {VACANCY_STEPS.length}: <span className="font-medium text-text-primary">{VACANCY_STEPS[current].label}</span>
+        Paso {current + 1} de {APPOINTMENT_STEPS.length}: <span className="font-medium text-text-primary">{APPOINTMENT_STEPS[current].label}</span>
       </div>
       <div className="flex items-center justify-between">
         <Button variant="outline" size="sm" disabled={current === 0} onClick={() => setCurrent((step) => step - 1)}>
@@ -65,7 +65,7 @@ export const stepperEntry = defineEntry({
     layout: "stretch",
     render: ({ orientation, size, current, withDescription, clickable }) => (
       <Stepper
-        steps={withDescription ? VACANCY_STEPS : VACANCY_STEPS.map(({ id, label }) => ({ id, label }))}
+        steps={withDescription ? APPOINTMENT_STEPS : APPOINTMENT_STEPS.map(({ id, label }) => ({ id, label }))}
         current={current}
         orientation={orientation as (typeof ORIENTATIONS)[number]}
         size={size as (typeof SIZES)[number]}
@@ -86,14 +86,14 @@ export const stepperEntry = defineEntry({
   examples: [
     {
       id: "wizard",
-      title: "Alta de vacante en 4 pasos",
+      title: "Una cita en 4 pasos",
       description: "El estado vive fuera: `current` avanza con los botones y `onStepClick` permite volver a un paso ya completado. Los pendientes quedan deshabilitados.",
       layout: "stretch",
       code: `const [current, setCurrent] = React.useState(1);
 
 <Stepper steps={steps} current={current} onStepClick={setCurrent} />
 <Button onClick={() => setCurrent((s) => s + 1)}>Siguiente</Button>`,
-      render: () => <VacancyWizard />,
+      render: () => <AppointmentWizard />,
     },
     {
       id: "vertical",
@@ -101,12 +101,12 @@ export const stepperEntry = defineEntry({
       description: "En paneles laterales o resúmenes, la orientación vertical deja sitio a una línea de ayuda bajo cada etiqueta.",
       layout: "start",
       code: `<Stepper orientation="vertical" current={2} steps={[
-  { id: "datos", label: "Datos de la vacante", description: "Título, área y ubicación" },
-  { id: "requisitos", label: "Requisitos", description: "Experiencia y competencias" },
-  { id: "evaluacion", label: "Evaluación", description: "Pruebas y entrevistas" },
-  { id: "publicacion", label: "Publicación", description: "Canales y fecha de cierre" },
+  { id: "cliente", label: "Cliente", description: "Nombre y celular" },
+  { id: "servicios", label: "Servicios", description: "Qué se hace y con quién" },
+  { id: "hora", label: "Hora", description: "Día y hueco libre" },
+  { id: "pago", label: "Pago", description: "Efectivo, tarjeta o enlace" },
 ]} />`,
-      render: () => <Stepper orientation="vertical" current={2} steps={VACANCY_STEPS} className="w-72" />,
+      render: () => <Stepper orientation="vertical" current={2} steps={APPOINTMENT_STEPS} className="w-72" />,
     },
     {
       id: "error",

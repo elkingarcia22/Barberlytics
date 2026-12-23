@@ -35,7 +35,7 @@ describe("ShellFrame", () => {
       </ShellConfigContext.Provider>
     );
     // Los datos de ejemplo del shell…
-    expect(screen.getByText("Aprendizaje")).toBeTruthy();
+    expect(screen.getByText("Clientes")).toBeTruthy();
     // …y nada de la configuración de fuera.
     expect(screen.queryByText("Documentación")).toBeNull();
   });
@@ -44,6 +44,6 @@ describe("ShellFrame", () => {
     renderWithProviders(
       <ShellFrame config={{ brand: { productName: "Demo" } }}>{sidebar}</ShellFrame>
     );
-    expect(screen.getByText("Aprendizaje")).toBeTruthy();
+    expect(screen.getByText("Clientes")).toBeTruthy();
   });
 });

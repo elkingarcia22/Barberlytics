@@ -46,7 +46,7 @@ interface AdminShellProps {
    * legal footer; app-like screens that manage their own scroll pass false.
    */
   scrollContent?: boolean;
-  /** Fired when the user navigates back to Encuestas from the sidebar. */
+  /** Fired when the user lands on the `objetivos` node ("Inicio") in the sidebar. */
   onNavigateHome?: () => void;
   /** Force the footer to show even if scrollContent is false. */
   showFooter?: boolean;

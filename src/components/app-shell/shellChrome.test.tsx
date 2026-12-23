@@ -72,19 +72,31 @@ describe("AdminShell", () => {
   });
 });
 
+describe("datos de demostración", () => {
+  test("sin `config`, el menú es el de una barbería y «Inicio» sigue siendo la vuelta al inicio", async () => {
+    const onNavigateHome = vi.fn();
+    renderWithProviders(<AdminShell onNavigateHome={onNavigateHome}>contenido</AdminShell>);
+    for (const label of ["Calendario", "Clientes", "Catálogo", "Dinero", "Equipo"]) {
+      expect(screen.getAllByRole("button", { name: label }).length).toBeGreaterThan(0);
+    }
+    await userEvent.click(screen.getAllByRole("button", { name: "Inicio" })[0]);
+    expect(onNavigateHome).toHaveBeenCalled();
+  });
+});
+
 describe("búsqueda general del shell", () => {
   test("monta la búsqueda con los destinos de su árbol de navegación", async () => {
     renderWithProviders(<AdminShell>contenido</AdminShell>);
     await userEvent.click(screen.getByRole("button", { name: /Buscar o preguntar/i }));
     // Un registro de demostración y un destino derivado del árbol.
-    expect(screen.getByRole("option", { name: /Analista de datos, vacante/ })).toBeTruthy();
-    expect(screen.getByRole("option", { name: /Selección, Vacantes/ })).toBeTruthy();
+    expect(screen.getByRole("option", { name: /Santiago Pérez, cliente/ })).toBeTruthy();
+    expect(screen.getByRole("option", { name: /Clientes, Seguimiento/ })).toBeTruthy();
   });
 
   test("sin conmutador de agente no ofrece preguntar: no hay panel donde responder", async () => {
     renderWithProviders(<AdminShell config={{ chrome: { modeSwitch: false } }}>contenido</AdminShell>);
     await userEvent.click(screen.getByRole("button", { name: /Buscar o preguntar/i }));
-    await userEvent.type(screen.getByPlaceholderText("Buscar o preguntar"), "analista");
+    await userEvent.type(screen.getByPlaceholderText("Buscar o preguntar"), "santiago");
     expect(screen.queryByText(/Preguntar al agente/i)).toBeNull();
     expect(screen.queryByRole("tab", { name: "Preguntar" })).toBeNull();
   });
@@ -108,25 +120,25 @@ describe("la cuenta y su contexto en la cabecera", () => {
     renderWithProviders(<AdminShell config={{ onSelectRole }}>contenido</AdminShell>);
 
     const chip = screen.getByTestId("shell-avatar");
-    expect(chip.textContent).not.toContain("Carolina Vargas");
-    expect(chip.textContent).toContain("Google");
-    expect(chip.textContent).toContain("Administrador");
+    expect(chip.textContent).not.toContain("Camilo Restrepo");
+    expect(chip.textContent).toContain("Barbería El Poste");
+    expect(chip.textContent).toContain("Dueño");
     // Lo que no se escribe sigue estando para quien no ve el chip.
-    expect(chip.getAttribute("aria-label")).toContain("Carolina Vargas");
+    expect(chip.getAttribute("aria-label")).toContain("Camilo Restrepo");
 
     await userEvent.click(chip);
     // El nombre y el correo se leen dentro.
-    expect(screen.getByText("Carolina Vargas")).toBeTruthy();
-    expect(screen.getByText("carolina.vargas@ejemplo.com")).toBeTruthy();
+    expect(screen.getByText("Camilo Restrepo")).toBeTruthy();
+    expect(screen.getByText("camilo.restrepo@ejemplo.com")).toBeTruthy();
 
-    await userEvent.click(screen.getByRole("menuitemradio", { name: /Colaborador/ }));
-    expect(onSelectRole).toHaveBeenCalledWith("colaborador");
-    expect(screen.getByTestId("shell-avatar").textContent).toContain("Colaborador");
+    await userEvent.click(screen.getByRole("menuitemradio", { name: /Recepción/ }));
+    expect(onSelectRole).toHaveBeenCalledWith("recepcion");
+    expect(screen.getByTestId("shell-avatar").textContent).toContain("Recepción");
   });
 
   test("con un solo rol el chip se queda en el espacio activo", async () => {
     renderWithProviders(
-      <AdminShell config={{ roles: [{ id: "admin", label: "Administrador", description: "Toda la empresa." }] }}>
+      <AdminShell config={{ roles: [{ id: "admin", label: "Administrador", description: "Toda la barbería." }] }}>
         contenido
       </AdminShell>
     );
@@ -139,7 +151,7 @@ describe("la cuenta y su contexto en la cabecera", () => {
   test("sin rol en el cromo, el menú no ofrece asumir otro", async () => {
     renderWithProviders(<AdminShell config={{ chrome: { role: false } }}>contenido</AdminShell>);
     const chip = screen.getByTestId("shell-avatar");
-    expect(chip.textContent).not.toContain("Administrador");
+    expect(chip.textContent).not.toContain("Dueño");
     await userEvent.click(chip);
     expect(screen.queryByTestId("role-switch")).toBeNull();
     expect(screen.getByTestId("company-switch")).toBeTruthy();
@@ -148,8 +160,8 @@ describe("la cuenta y su contexto en la cabecera", () => {
   test("sin espacio activo en el cromo, el nombre vuelve al chip", async () => {
     renderWithProviders(<AdminShell config={{ chrome: { company: false } }}>contenido</AdminShell>);
     const chip = screen.getByTestId("shell-avatar");
-    expect(chip.textContent).toContain("Carolina Vargas");
-    expect(chip.textContent).toContain("Administrador");
+    expect(chip.textContent).toContain("Camilo Restrepo");
+    expect(chip.textContent).toContain("Dueño");
     await userEvent.click(chip);
     expect(screen.queryByTestId("company-switch")).toBeNull();
     expect(screen.getByTestId("role-switch")).toBeTruthy();

@@ -43,8 +43,8 @@ function normalize(value: string): string {
 /**
  * Coincidencia sobre el nombre, para qué sirve y los nombres de sus líneas.
  *
- * Las tildes importan: quien escribe «rotacion» está buscando «Reducir la
- * rotación voluntaria», y una búsqueda que exija el acento le devuelve un
+ * Las tildes importan: quien escribe «retencion» está buscando «Subir la
+ * retención de clientes», y una búsqueda que exija el acento le devuelve un
  * vacío que el catálogo no tiene.
  */
 export function matchesTemplateQuery(template: TemplateLike, query: string): boolean {

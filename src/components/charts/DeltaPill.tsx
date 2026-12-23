@@ -10,7 +10,7 @@ export interface DeltaPillProps {
   value: number
   /** Texto de la píldora. Si falta, se formatea `value` en es-ES con su signo. */
   label?: string
-  /** Fuerza el tono cuando el signo no basta: una rotación que sube es negativa. */
+  /** Fuerza el tono cuando el signo no basta: un gasto que sube es negativo. */
   tone?: DeltaTone
   /** Fuerza la dirección de la flecha; por defecto la deduce de `value`. */
   direction?: DeltaDirection

@@ -20,7 +20,7 @@ import { COLUMN_MAX_PX, COLUMN_MIN_PX, type TableColumnCells } from "./tableConf
  *
  * La columna fija —la casilla de selección— no pasa por aquí: se pinta antes,
  * a mano, porque no se mueve ni se oculta. Y se va por debajo de las fijadas
- * como cualquier otra: quien fija "Colaborador" quiere ver el nombre, no la
+ * como cualquier otra: quien fija "Cliente" quiere ver el nombre, no la
  * casilla.
  */
 

@@ -1,11 +1,10 @@
 import * as React from "react";
 import { SidebarIconRail } from "@/components/app-shell/SidebarIconRail";
 import { BrandMark } from "@/components/app-shell";
-import type { NavRoot } from "@/components/app-shell/appShellData";
+import { NAV_TREE, type NavRoot } from "@/components/app-shell/appShellData";
 import type { ShellMode } from "@/components/app-shell";
 import { defineEntry, definePlayground } from "../types";
 import { DemoButton, DemoCanvas, ShellFrame } from "./layoutDemo";
-import { NAV_TREE } from "./shopShell";
 import { sidebarIconRailVisual } from "./visuals/shellVisuals";
 
 const MODES = ["workspace", "agent"] as const;

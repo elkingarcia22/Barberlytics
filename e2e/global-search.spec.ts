@@ -56,7 +56,7 @@ test.describe("búsqueda general en la aplicación", () => {
   });
 
   test("preguntar abre el panel del agente con la pregunta", async ({ page }) => {
-    await page.getByPlaceholder("Buscar o preguntar").fill("¿cuántas vacantes están abiertas?");
+    await page.getByPlaceholder("Buscar o preguntar").fill("¿cuántas citas quedan hoy?");
     const ask = page.getByRole("option", { name: /Preguntar al agente/ });
     await expect(ask).toBeVisible();
     await ask.click();

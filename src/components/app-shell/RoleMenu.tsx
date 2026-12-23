@@ -32,7 +32,7 @@ export interface RoleMenuProps {
  * Cambiar de rol desde el menú de perfil. Igual que cambiar de empresa en el
  * sidebar, la lista se abre **al lado** y no sustituye al menú: quien
  * administra está mirando su propia cuenta y no debería perder de vista dónde
- * estaba para asomarse a la vista de un líder o de un colaborador. En pantalla
+ * estaba para asomarse a la vista de un barbero o de recepción. En pantalla
  * estrecha, donde no cabe al lado, cuelga del propio ítem.
  */
 export function RoleMenu({ roles, activeRole, onSelectRole, onDone, trigger = "row", className, style }: RoleMenuProps) {

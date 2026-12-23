@@ -195,7 +195,7 @@ export function SelectionHeaderMenu({
   );
 }
 
-/** Cómo se ve el título que ordena: en versalitas (las tablas de encuestas) o con el estilo del resto de encabezados. */
+/** Cómo se ve el título que ordena: en versalitas (las tablas de clientes) o con el estilo del resto de encabezados. */
 export type HeaderLabelStyle = "caps" | "inherit";
 
 const SORT_BUTTON = {
@@ -233,8 +233,8 @@ export function FilterSortHeader({
   label: string;
   /**
    * Cómo se nombra el embudo cuando la columna se filtra por algo que no es
-   * su propio título — "Colaborador" listando áreas—, para que el lector de
-   * pantalla no anuncie "Filtrar por Colaborador" sobre una lista de áreas.
+   * su propio título — "Barbero" listando sucursales—, para que el lector de
+   * pantalla no anuncie "Filtrar por Barbero" sobre una lista de sucursales.
    */
   filterLabel?: string;
   options: readonly string[];

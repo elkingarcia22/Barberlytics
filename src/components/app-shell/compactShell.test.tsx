@@ -54,9 +54,11 @@ describe("AdminShell en pantalla chica", () => {
         <Breadcrumbs back items={[{ label: "Clientes", onClick: vi.fn() }, { label: "Mateo Vargas" }]} />
       </ShellHeaderSlot>
     );
-    expect(await screen.findByRole("button", { name: "Volver: Clientes" })).toBeInTheDocument();
-    expect(screen.getByText("Mateo Vargas")).toBeInTheDocument();
-    expect(screen.queryByText("Clientes")).toBeNull();
+    const back = await screen.findByRole("button", { name: "Volver: Clientes" });
+    // Solo la cabecera: el menú de demostración también tiene un «Clientes».
+    const header = within(back.closest("header")!);
+    expect(header.getByText("Mateo Vargas")).toBeInTheDocument();
+    expect(header.queryByText("Clientes")).toBeNull();
   });
 
   test("la pantalla publica sus acciones: una redonda abajo y el resto en el «⋯»", async () => {

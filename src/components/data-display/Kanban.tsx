@@ -8,7 +8,7 @@ import { useDragReorder } from "@/hooks/useDragReorder";
  * Kanban
  *
  * Tablero de columnas con tarjetas que cambian de etapa arrastrando: las fases
- * de una vacante (Nuevos → En revisión → Entrevista → Oferta) o el seguimiento
+ * de una cita (Por confirmar → Confirmada → En la silla → Cobrada) o el seguimiento
  * de tareas. Comparte el motor de arrastre con `Sortable` (`useDragReorder`) y
  * añade el movimiento lateral: con la tarjeta levantada, ← y → la pasan de
  * columna. El tablero es controlado: `onItemMove` decide el nuevo orden.

@@ -12,7 +12,7 @@ export interface ChatGreetingProps {
   className?: string;
 }
 
-/** El arranque de una conversación nueva: el orbe de Clipper y «¡Buenos días, Carolina!». */
+/** El arranque de una conversación nueva: el orbe de Clipper y «¡Buenos días, Camilo!». */
 export function ChatGreeting({ name, variant = "screen", className }: ChatGreetingProps) {
   const t = useT();
   const firstName = name.split(" ")[0] ?? name;

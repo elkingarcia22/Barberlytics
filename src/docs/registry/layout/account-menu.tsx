@@ -1,9 +1,8 @@
 import * as React from "react";
 import { AccountMenu } from "@/components/app-shell";
-import type { Company } from "@/components/app-shell/appShellData";
+import { COMPANIES, COMPANY_MENU_LINKS, CURRENT_USER, USER_ROLES, type Company } from "@/components/app-shell/appShellData";
 import type { ShellWorkspaceLabels } from "@/components/app-shell";
 import { defineEntry, definePlayground } from "../types";
-import { COMPANIES, COMPANY_MENU_LINKS, CURRENT_USER, USER_ROLES } from "./shopShell";
 import { accountMenuVisual } from "./visuals/menuVisuals";
 
 /** Sucursales: ni logo propio, ni licencias que enseñar. La dirección y las sillas dicen cuál es cuál. */

@@ -1,6 +1,5 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { SHOP_SHELL } from "./shopShell";
 import { ShellConfigContext, resolveShellConfig, type ShellConfigOverrides } from "@/components/app-shell";
 
 /**
@@ -27,10 +26,10 @@ export function ShellFrame({
   children: React.ReactNode;
   className?: string;
   height?: number;
-  /** Lo que la demo quiera cambiar; el resto son los datos de barbería de `SHOP_SHELL`. */
+  /** Lo que la demo quiera cambiar; el resto son los datos de demostración de `appShellData.ts`. */
   config?: ShellConfigOverrides;
 }) {
-  const value = React.useMemo(() => resolveShellConfig({ ...SHOP_SHELL, ...config }), [config]);
+  const value = React.useMemo(() => resolveShellConfig(config), [config]);
   return (
     <ShellConfigContext.Provider value={value}>
       <div

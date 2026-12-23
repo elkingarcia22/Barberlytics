@@ -19,7 +19,7 @@ export type ConfirmTone = "destructive" | "warning" | "primary";
  * app: clic afuera, Escape, o su propio botón.
  *
  * Vive aquí y no dentro de una barra concreta porque las tres que lo usan
- * —resultados, la ficha del colaborador y las que vengan— tienen que
+ * —resultados, la ficha del cliente y las que vengan— tienen que
  * preguntar igual: dos confirmaciones con distinta forma sobre la misma
  * acción se leen como dos acciones distintas.
  */

@@ -54,8 +54,8 @@ export interface ChartCardProps {
  *
  * @example
  * <ChartCard
- *   title="Distribución por Área"
- *   description="Colaboradores activos por unidad de negocio"
+ *   title="Citas por servicio"
+ *   description="Lo que más se agendó este mes"
  *   option={barOption}
  *   height={260}
  *   loading={isFetching}

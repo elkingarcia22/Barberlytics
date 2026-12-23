@@ -58,7 +58,7 @@ export function CouponsSettings() {
       renderRow={(item) => ({
         leading: <IconTile icon={<Ticket />} tone="primary" />,
         description: [ruleOf(item), item.description].filter(Boolean).join(" — "),
-        meta: <StatusBadge status={item.active ? "active" : "inactive"} label={t(item.active ? "cfg.active" : "cfg.inactive")} />,
+        badge: <StatusBadge status={item.active ? "active" : "inactive"} label={t(item.active ? "cfg.active" : "cfg.inactive")} />,
       })}
       emptyDraft={EMPTY}
       toDraft={({ code, type, value, description, firstVisitOnly, minAppointments, validFrom, validTo, serviceIds, maxUses, perClient, active }) => ({ code, type, value, description, firstVisitOnly, minAppointments, validFrom, validTo, serviceIds, maxUses, perClient, active })}

@@ -4,6 +4,7 @@ import { SectionList, View } from "react-native";
 import { matchesSearchText } from "@/lib/search/personSearch";
 import { EmptyState } from "~/vaho/feedback";
 import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
+import { ListBlockRow } from "~/vaho/lists/ListBlockRow";
 import { ListItem } from "~/vaho/lists/ListItem";
 import { SwipeRow } from "~/vaho/lists/SwipeRow";
 import { Button } from "~/vaho/primitives";
@@ -97,7 +98,7 @@ export function GlobalSearch({ objects = [], navigate = [], onAsk, askSuggestion
       stickySectionHeadersEnabled={false}
       sections={sections}
       keyExtractor={(row, index) => `${row.type}-${"item" in row ? row.item.id : row.question}-${index}`}
-      ListHeaderComponent={isNative ? undefined : <SearchField className="px-4 pt-3" value={query} onChangeText={setQuery} placeholder={placeholder} autoFocus />}
+      ListHeaderComponent={isNative ? undefined : <SearchField className="px-page pt-3" value={query} onChangeText={setQuery} placeholder={placeholder} autoFocus />}
       ListEmptyComponent={
         q ? (
           <EmptyState icon="search" title="Nada coincide" description={`Nada con «${q}». Prueba con el celular o con otra palabra.`} />
@@ -106,25 +107,32 @@ export function GlobalSearch({ objects = [], navigate = [], onAsk, askSuggestion
         )
       }
       renderSectionHeader={({ section }) => (
-        <View className="flex-row items-center justify-between px-4 pb-1 pt-5">
-          <Text variant="eyebrow" accessibilityRole="header">
-            {section.title}
-          </Text>
-          {section.action}
+        <View className="px-page pb-1.5 pt-5">
+          <View className="flex-row items-center justify-between pl-card">
+            <Text variant="eyebrow" accessibilityRole="header">
+              {section.title}
+            </Text>
+            {section.action}
+          </View>
         </View>
       )}
       renderItem={({ item: row, index, section }) => {
         const separator = index < section.data.length - 1;
         const cell = <SearchRow row={row} separator={separator} onPress={() => open(row)} />;
-        if (row.type !== "recent") return cell;
         return (
-          <SwipeRow
-            rowLabel={rowLabel(row)}
-            trailing={[{ id: "forget", label: "Quitar", icon: "close", tone: "danger", onPress: () => remove(row.recent) }]}
-            onPress={() => open(row)}
-          >
-            {cell}
-          </SwipeRow>
+          <ListBlockRow first={index === 0} last={!separator}>
+            {row.type === "recent" ? (
+              <SwipeRow
+                rowLabel={rowLabel(row)}
+                trailing={[{ id: "forget", label: "Quitar", icon: "close", tone: "danger", onPress: () => remove(row.recent) }]}
+                onPress={() => open(row)}
+              >
+                {cell}
+              </SwipeRow>
+            ) : (
+              cell
+            )}
+          </ListBlockRow>
         );
       }}
     />

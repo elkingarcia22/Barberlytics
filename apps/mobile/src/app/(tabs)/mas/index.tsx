@@ -1,34 +1,14 @@
-import { Link } from "expo-router";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { router } from "expo-router";
+import { ScrollView } from "react-native";
 
+import type { IconName } from "@/icons/iconTypes";
 import { moreEntriesFor } from "@/features/access/mobileTabs";
 import { tr } from "~/i18n";
 import { ROLE_LABEL, useSession } from "~/session/SessionProvider";
 import { Avatar } from "~/vaho/data-display";
 import { useFeedbackEntry } from "~/vaho/feedback-loop";
 import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
-import type { IconName } from "@/icons/iconTypes";
-
-/** Una fila que lleva a otra pantalla. Provisional hasta `list-item` (ola D). */
-function Row({ icon, label, detail, onPress }: { icon: IconName; label: string; detail?: string; onPress?: () => void }) {
-  return (
-    <Pressable accessibilityRole="button" onPress={onPress} className="min-h-14 flex-row items-center gap-3 px-card active:bg-muted">
-      <ThemaIcon name={icon} size="md" tone="muted" />
-      <Text className="flex-1 font-body text-[17px] text-text-primary">{label}</Text>
-      {detail ? <Text className="font-body text-[15px] text-text-muted">{detail}</Text> : null}
-      <ThemaIcon name="chevronRight" size="sm" tone="muted" />
-    </Pressable>
-  );
-}
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <View className="gap-2">
-      <Text className="px-card font-body-semibold text-[13px] uppercase text-text-muted">{title}</Text>
-      <View className="overflow-hidden rounded-2xl bg-card">{children}</View>
-    </View>
-  );
-}
+import { ListSection, NavRow } from "~/vaho/lists";
 
 /** «Más»: lo que el rol puede abrir y no tiene pestaña, en una lista propia (no la «More» del sistema). */
 export default function MoreScreen() {
@@ -38,34 +18,27 @@ export default function MoreScreen() {
 
   return (
     <ScrollView className="flex-1 bg-background" contentContainerClassName="gap-section p-page" contentInsetAdjustmentBehavior="automatic">
-      <Link href="/cuenta" asChild>
-        <Pressable accessibilityRole="button" accessibilityLabel={`Tu cuenta: ${user.name}, ${[ROLE_LABEL[access.role], branch?.name].filter(Boolean).join(", ")}`} className="flex-row items-center gap-3 rounded-2xl bg-card p-card active:bg-muted">
-          <Avatar name={user.name} src={user.avatarUrl} />
-          <View className="flex-1 gap-0.5">
-            <Text className="font-body-semibold text-[17px] text-text-primary">{user.name}</Text>
-            <Text className="font-body text-[15px] text-text-muted">
-              {[ROLE_LABEL[access.role], branch?.name].filter(Boolean).join(" · ")}
-            </Text>
-          </View>
-          <ThemaIcon name="chevronRight" size="sm" tone="muted" />
-        </Pressable>
-      </Link>
-      <Section title="Módulos">
+      <ListSection>
+        <NavRow
+          leading={<Avatar name={user.name} src={user.avatarUrl} />}
+          title={user.name}
+          description={[ROLE_LABEL[access.role], branch?.name].filter(Boolean).join(" · ")}
+          accessibilityLabel={`Tu cuenta: ${user.name}, ${[ROLE_LABEL[access.role], branch?.name].filter(Boolean).join(", ")}`}
+          onPress={() => router.push("/cuenta")}
+        />
+      </ListSection>
+      <ListSection title="Módulos">
         {entries.map((entry) => (
-          <Row key={entry.href} icon={entry.icon as IconName} label={tr(entry.label)} />
+          <NavRow key={entry.href} leading={<ThemaIcon name={entry.icon as IconName} tone="muted" />} title={tr(entry.label)} />
         ))}
-      </Section>
-      <Section title="Ayúdanos a mejorar">
-        <Row icon="feedback" label="Contar algo" onPress={() => void openFeedback({ context: "Más", capture: false })} />
-      </Section>
-      <Section title="Demo">
-        <Link href="/piezas" asChild>
-          <Row icon="layers" label="Piezas de Vaho" />
-        </Link>
-        <Link href="/hoja-prueba" asChild>
-          <Row icon="templates" label="Prueba de la hoja" />
-        </Link>
-      </Section>
+      </ListSection>
+      <ListSection title="Ayúdanos a mejorar">
+        <NavRow leading={<ThemaIcon name="feedback" tone="muted" />} title="Contar algo" onPress={() => void openFeedback({ context: "Más", capture: false })} />
+      </ListSection>
+      <ListSection title="Demo">
+        <NavRow leading={<ThemaIcon name="layers" tone="muted" />} title="Piezas de Vaho" onPress={() => router.push("/piezas")} />
+        <NavRow leading={<ThemaIcon name="templates" tone="muted" />} title="Prueba de la hoja" onPress={() => router.push("/hoja-prueba")} />
+      </ListSection>
     </ScrollView>
   );
 }

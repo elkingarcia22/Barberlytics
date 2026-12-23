@@ -206,8 +206,8 @@ export const SPECS_LOTE09: PieceSpecs = {
   "list-item": {
     aspects: {
       medidas: {
-        web: "Unos 56 px con `py-3` (`py-2` en `sm`), título de 14 y descripción de 12. En grupo, tarjetas `rounded-xl`.",
-        app: "56 pt como mínimo (44 en `sm`), título de 17, descripción de 15 y 16 pt de margen izquierdo.",
+        web: "Unos 56 px con `py-3` (`py-2` en `sm`), título de 14 y descripción de 12. En grupo, tarjetas `rounded-xl`; bajo 1024 px, un bloque `rounded-2xl` con 16 px dentro.",
+        app: "56 pt como mínimo (44 en `sm`), título de 17 en una o dos líneas, descripción de 15 y 16 pt de relleno a cada lado.",
       },
       tocar: {
         web: "`href` la vuelve enlace y `onClick`, botón; encima se aclara el fondo.",
@@ -218,19 +218,19 @@ export const SPECS_LOTE09: PieceSpecs = {
         app: "Reposo, pulsada, elegida y desactivada. No hay encima ni foco visible.",
       },
       disposicion: {
-        web: "En `ListItemGroup`, cada fila es su tarjeta, separadas por 8 px.",
-        app: "Filas seguidas con una línea fina; `ListSection` las agrupa en un bloque redondeado.",
+        web: "En `ListItemGroup`, cada fila es su tarjeta, separadas por 8 px. Bajo 1024 px pasan a un bloque con líneas, como en la app.",
+        app: "Filas seguidas con una línea fina, siempre dentro de un bloque: `ListSection` o `DataList`. La insignia baja a la línea del detalle.",
       },
       lector: {
         web: "Lee el enlace o el botón de la fila; las acciones son controles aparte.",
         app: "Un solo botón con título, descripción y cifra. Con `actions`, los botones van al lado.",
       },
       soloApp: {
-        web: "No existen en la web: el estado y la flecha los pinta quien usa la fila.",
-        app: "`badge`, `accessory` con flecha o visto, `onLongPress`, `disabled` y `separator`.",
+        web: "No existen en la web: la flecha la pinta quien usa la fila.",
+        app: "`accessory` con flecha o visto, `onLongPress`, `disabled` y `separator`.",
       },
       soloWeb: {
-        web: "`href`, la fila como tarjeta y el hover.",
+        web: "`href`, la fila como tarjeta en escritorio y el hover.",
         app: "No existen en la app: se navega con `onPress` y la pantalla ya es la superficie.",
       },
     },

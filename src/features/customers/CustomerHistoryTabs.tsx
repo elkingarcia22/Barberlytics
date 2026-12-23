@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { describeError } from "@/lib/api";
-import { ListItem } from "@/components/data-display/ListItem";
+import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { StatusBadge } from "@/components/data-display/StatusBadge";
 import { TableShell } from "@/components/data-display/TableShell";
 import { EmptyState } from "@/components/feedback";
@@ -122,7 +122,7 @@ export function CustomerProductsTab({ customer, formatMoney, showMoney = true }:
   const { formatDate } = useLocale();
   if (customer.products.length === 0) return <EmptyState icon="templates" title={t("customers.products.emptyTitle")} description={t("customers.products.emptyHint")} />;
   return (
-    <div className="space-y-2" data-testid="customer-products">
+    <ListItemGroup plain data-testid="customer-products">
       {customer.products.map((item) => (
         <ListItem
           key={item.id}
@@ -132,7 +132,7 @@ export function CustomerProductsTab({ customer, formatMoney, showMoney = true }:
           meta={showMoney ? <span className="font-medium tabular-nums text-text-primary">{formatMoney(item.total)}</span> : undefined}
         />
       ))}
-    </div>
+    </ListItemGroup>
   );
 }
 
@@ -183,7 +183,7 @@ export function CustomerGuestsTab({ customer }: { customer: CustomerDetail }) {
             <p className="max-w-prose text-sm text-text-secondary">{t("customers.guests.hint")}</p>
             {addButton}
           </div>
-          <div className="space-y-2" data-testid="customer-guests">
+          <ListItemGroup plain data-testid="customer-guests">
             {customer.guests.map((guest) => (
               <ListItem
                 key={guest.id}
@@ -197,7 +197,7 @@ export function CustomerGuestsTab({ customer }: { customer: CustomerDetail }) {
                 }
               />
             ))}
-          </div>
+          </ListItemGroup>
         </>
       )}
 

@@ -36,8 +36,8 @@ export interface FilterTilesProps {
 
 const UNKNOWN_TILES = Array.from({ length: 6 }, (_, index) => index)
 const FIVE_PER_ROW = 5
-/** En celular, una fila que se desliza; desde `sm`, una rejilla con todas a la vista. */
-const ROW = "-mx-1 flex gap-stack px-1 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:p-0"
+/** En celular, una fila que se desliza: empieza en el margen de la pantalla y pasa por debajo de él hasta el borde. Desde `sm`, una rejilla con todas a la vista. */
+const ROW = "bleed-page flex gap-stack pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:p-0"
 const TILE = "w-44 shrink-0 sm:w-auto"
 
 const columnsFor = (count: number): string => (count <= FIVE_PER_ROW ? "xl:grid-cols-5" : "xl:grid-cols-6")

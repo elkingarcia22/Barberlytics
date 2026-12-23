@@ -24,7 +24,7 @@ export interface SettingsBlockProps {
 export function SettingsBlock({ title, hint, action, footer, children }: SettingsBlockProps) {
   return (
     <View className="gap-1.5">
-      <View className="flex-row items-end justify-between gap-3 px-4">
+      <View className="flex-row items-end justify-between gap-3 px-card">
         <View className="flex-1">
           <Text variant="eyebrow" accessibilityRole="header">
             {title}
@@ -39,13 +39,14 @@ export function SettingsBlock({ title, hint, action, footer, children }: Setting
       </View>
       <View className="overflow-hidden rounded-2xl border border-border/60 bg-card">
         {React.Children.toArray(children).map((row, index) => (
-          <View key={React.isValidElement(row) && row.key ? row.key : index} className={cn(index > 0 && "border-t border-border/60")}>
+          <View key={React.isValidElement(row) && row.key ? row.key : index}>
+            {index > 0 ? <View className="ml-card h-px bg-border/60" /> : null}
             {row}
           </View>
         ))}
       </View>
       {footer ? (
-        <Text size="sm" tone="muted" className="px-4">
+        <Text size="sm" tone="muted" className="px-card">
           {footer}
         </Text>
       ) : null}
@@ -53,7 +54,7 @@ export function SettingsBlock({ title, hint, action, footer, children }: Setting
   );
 }
 
-const ROW = "min-h-12 gap-3 px-4 py-2.5";
+const ROW = "min-h-12 gap-3 px-card py-2.5";
 
 function RowName({ label, hint, icon }: { label: string; hint?: string; icon?: IconName }) {
   return (

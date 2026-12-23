@@ -471,13 +471,13 @@ function BookHome({ data }: { data: BookResponse }) {
               </button>
             }
             description={[row.state.lastVisitAt ? formatAgo(row.state.lastVisitAt, formatRelativeTime) : t("book.neverVisited"), branchName(row.branchId)].join(" · ")}
-            actions={
+            badge={
               <>
                 <StageBadge stage={row.state.stage} />
                 {row.state.condition && <ConditionBadge kind={row.state.condition.kind} />}
-                {state.menu}
               </>
             }
+            actions={state.menu}
             selected={state.selected}
           />
         )}

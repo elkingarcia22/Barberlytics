@@ -8,6 +8,7 @@ import { goBack } from "~/vaho/navigation/goBack";
 import { KeyboardFooter } from "~/vaho/overlays/KeyboardFooter";
 import { useActionSheet } from "~/vaho/overlays/ActionSheetProvider";
 import { Button } from "~/vaho/primitives";
+import { SCREEN_MARGIN } from "~/vaho/theme/spacing";
 import { Text } from "~/vaho/typography";
 import { FormFocusScope } from "./FormFocusScope";
 
@@ -103,7 +104,8 @@ export function FormSheet({
           ),
         }}
       />
-      <KeyboardAwareScrollView bottomOffset={96} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 20, padding: 16 }}>
+      {/* Viene de una librería y no entiende clases: el margen va en el estilo. */}
+      <KeyboardAwareScrollView bottomOffset={96} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 20, padding: SCREEN_MARGIN }}>
         {description ? <Text tone="secondary">{description}</Text> : null}
         {header}
         <FormFocusScope onSubmit={submitOnReturn ? submit : undefined} submitKeyHint="done">

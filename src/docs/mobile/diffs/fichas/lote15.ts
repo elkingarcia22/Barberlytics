@@ -127,7 +127,7 @@ export const SPECS_LOTE15: PieceSpecs = {
   "panel-card": {
     aspects: {
       medidas: {
-        web: "Radio de 16, relleno de 12 (16 desde 640 px). Rótulo de 12, título de 30 y línea de 14.",
+        web: "Radio de 16, relleno de 16. Rótulo de 12, título de 30 y línea de 14.",
         app: "Radio de 16 y relleno de 16. Rótulo de 13, título de 28 con `Heading` 2 y línea de 15.",
       },
       tocar: {
@@ -139,7 +139,7 @@ export const SPECS_LOTE15: PieceSpecs = {
         app: "Los cinco tonos y letra grande, donde el `aside` baja bajo el título.",
       },
       disposicion: {
-        web: "Arriba del panel. Bajo 640 px sangra 4 px a cada lado con `-mx-1`.",
+        web: "Arriba del panel. A lo ancho del panel, sin salirse de su margen.",
         app: "Arriba de la pantalla, a lo ancho con el margen de página y sin sangrar.",
       },
       lector: {
@@ -151,7 +151,7 @@ export const SPECS_LOTE15: PieceSpecs = {
         app: "El fondo plano del tono al 10 %, sin degradado.",
       },
       soloWeb: {
-        web: "El degradado del tono y el sangrado de 4 px, hechos con CSS.",
+        web: "El degradado del tono, hecho con CSS.",
         app: "No existen en la app: el degradado pediría `expo-linear-gradient` y no aporta en pantalla chica.",
       },
     },

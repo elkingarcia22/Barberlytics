@@ -12,6 +12,7 @@ import { ChatAgentMessage } from "./ChatAgentMessage";
 import { ChatUserMessage } from "./ChatUserMessage";
 import { useChat } from "./chatContext";
 import { MIN_BOTTOM } from "./ChatComposer";
+import { SCREEN_MARGIN } from "~/vaho/theme/spacing";
 
 /**
  * ChatThread: el hilo (ola H). No se invierte, porque la respuesta crece hacia abajo mientras se
@@ -71,7 +72,7 @@ export function ChatThread({ conversation, onEdit, onShown = ignore }: ChatThrea
         onContentSizeChange={keepEnd}
         onLayout={keepEnd}
         accessibilityLabel="Conversación con Clipper"
-        contentContainerStyle={{ width: "100%", maxWidth: 720, alignSelf: "center", gap: 16, padding: 16 }}
+        contentContainerStyle={{ width: "100%", maxWidth: 720, alignSelf: "center", gap: 16, padding: SCREEN_MARGIN }}
         style={{ flex: 1 }}
       >
         {messages.map((message, index) => {

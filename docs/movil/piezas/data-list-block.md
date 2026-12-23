@@ -38,8 +38,9 @@ FlashList.
   selección en Android. La web usa clic, el «más» de la fila y el clic derecho.
 - **Estados.** Los dos: cargando, vacío, sin resultados, error y seleccionando. La app suma «tirando
   para actualizar». La web suma paginado con «Página 1 de 4» en escritorio.
-- **Disposición.** Siempre una columna de filas en la app; la búsqueda va en la cabecera del sistema y
-  los filtros en una hoja. La web elige entre tabla y lista según el ancho.
+- **Disposición.** Siempre un bloque de filas a 16 del borde, igual con 3 que con 300. En la app la búsqueda
+  va en la cabecera del sistema y los filtros en una hoja. La web elige entre tabla y lista según el ancho;
+  bajo 1024 px deja una línea: buscador y «Filtros» con su cifra. Vistas, orden y «Seleccionar» van en la hoja.
 - **Lector.** La fila se lee de una vez, juntando título, detalle y cifra. La selección y el total se
   anuncian. Las acciones de deslizar llegan como acciones del lector.
 - **Solo en la app.** `onRefresh`, `onRowPress`, filas deslizables y la pulsación larga.
@@ -53,5 +54,6 @@ Ninguna en clase y ola. Coincide con Polaris: la acción en lote se conserva en 
 
 ## Dudas abiertas
 
+- Las columnas solo se eligen cuando se ve la tabla: en lista no cambian nada y su botón no sale.
 - ¿El detalle desplegable de la web (`renderDetail`) es en la app una hoja o la ficha? Hoy la ficha.
 - Con tableta horizontal, ¿lista y ficha lado a lado? Depende de la vista dividida de la ola A.

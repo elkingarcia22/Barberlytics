@@ -14,6 +14,7 @@ import { SearchField, useAnnounceCount, useScreenSearch } from "~/vaho/search";
 import { SelectMark } from "~/vaho/selection/SelectMark";
 import { useVahoTheme } from "~/vaho/theme";
 import { Text } from "~/vaho/typography";
+import { ListBlockRow } from "./ListBlockRow";
 import { ListItem, type ListItemProps } from "./ListItem";
 import { SwipeRow, type SwipeAction } from "./SwipeRow";
 
@@ -22,6 +23,8 @@ import { SwipeRow, type SwipeAction } from "./SwipeRow";
  * pantalla dice una vez cómo se lee un registro en una fila (`item`); no hay columnas. Trae la
  * búsqueda de la cabecera del sistema, deslizar para actualizar, carga al llegar al final, modo
  * selección («Seleccionar» / «Listo») con la barra de abajo, vacío, sin resultados y error.
+ *
+ * Las filas forman un bloque con margen de 16, borde y una línea entre ellas, igual que `ListSection`.
  */
 
 /** El mismo contrato que `useServerList` en la web (`src/components/blocks/dataListServer.ts`). */
@@ -79,7 +82,7 @@ export interface DataListProps<T> {
   selectable?: boolean;
   /** Lo que en la web era el total al pie: «128 clientes». */
   summary?: string;
-  /** Lo fijo encima de las filas (segmentado de vistas, chips de filtros). */
+  /** Lo fijo encima de las filas (segmentado de vistas, chips de filtros). Va a todo el ancho: su margen es `px-page`. */
   header?: React.ReactNode;
 }
 
@@ -215,40 +218,48 @@ export function DataList<T>({
 
   const listHeader = (
     <View className="gap-3 pb-2">
-      {!nativeSearch && searchable ? <SearchField className="px-4 pt-3" value={query} onChangeText={setQuery} placeholder={searchPlaceholder} /> : null}
+      {!nativeSearch && searchable ? <SearchField className="px-page pt-3" value={query} onChangeText={setQuery} placeholder={searchPlaceholder} /> : null}
       {header}
       {summary ? (
-        <Text size="sm" tone="muted" className="px-4">
-          {summary}
-        </Text>
+        // Alineado con el texto de las filas, como el título de una `ListSection`.
+        <View className="px-page">
+          <Text size="sm" tone="muted" className="px-card">
+            {summary}
+          </Text>
+        </View>
       ) : null}
     </View>
   );
 
-  const footer = server ? (
-    server.loadError ? (
-      <View className="flex-row items-center justify-center gap-2 py-4">
-        <Text size="sm" tone="muted">
-          No se pudo cargar más.
-        </Text>
-        <Button variant="link" size="sm" onPress={server.onLoadMore}>
-          Intentar de nuevo
-        </Button>
-      </View>
-    ) : server.loadingMore ? (
-      <View className="px-4">
-        <SkeletonRow />
-        <SkeletonRow />
-      </View>
-    ) : null
-  ) : null;
+  // Si faltan filas por llegar, el bloque no se cierra en la última: lo cierra el pie.
+  const continues = Boolean(server?.hasMore) && !loading && visible.length > 0;
+  const footer =
+    continues && server ? (
+      <ListBlockRow first={false} last className="px-card">
+        {server.loadError ? (
+          <View className="flex-row flex-wrap items-center justify-center gap-x-2 py-2">
+            <Text size="sm" tone="muted">
+              No se pudo cargar más.
+            </Text>
+            <Button variant="link" size="sm" onPress={server.onLoadMore}>
+              Intentar de nuevo
+            </Button>
+          </View>
+        ) : (
+          <>
+            <SkeletonRow />
+            <SkeletonRow />
+          </>
+        )}
+      </ListBlockRow>
+    ) : null;
 
   const empty = loading ? (
-    <View className="px-4">
+    <ListBlockRow first last className="px-card">
       {Array.from({ length: SKELETON_ROWS }, (_, i) => (
         <SkeletonRow key={i} />
       ))}
-    </View>
+    </ListBlockRow>
   ) : error ? (
     <EmptyState icon="warning" title={error} action={onRetry ? <Button variant="outline" onPress={onRetry}>Intentar de nuevo</Button> : undefined} />
   ) : query.trim() || noMatch?.onClear ? (
@@ -282,17 +293,23 @@ export function DataList<T>({
         refreshControl={
           refresh ? <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={theme.colors.primary} colors={[theme.colors.primary]} /> : undefined
         }
-        extraData={[selecting, selected]}
+        extraData={[selecting, selected, visible.length, continues]}
         renderItem={({ item: row, index }) => {
           const id = getRowId(row);
           const isSelected = selected.has(id);
           const spec = item(row, { selected: isSelected, selecting });
+          const isLast = index === visible.length - 1;
+          const inBlock = (content: React.ReactElement) => (
+            <ListBlockRow first={index === 0} last={isLast && !continues}>
+              {content}
+            </ListBlockRow>
+          );
           const listItem = (
             <ListItem
               {...spec}
               leading={selecting ? <SelectMark kind="checkbox" checked={isSelected} /> : spec.leading}
               selected={isSelected}
-              separator={index < visible.length - 1}
+              separator={!isLast || continues}
               accessory={selecting || !onRowPress ? "none" : "chevron"}
               accessibilityHint={selecting ? (isSelected ? "Toca para quitarlo" : "Toca para marcarlo") : undefined}
               onPress={selecting ? () => toggle(id) : onRowPress ? () => onRowPress(row) : undefined}
@@ -300,7 +317,7 @@ export function DataList<T>({
               onLongPress={selectable && !selecting && Platform.OS === "android" ? () => enterSelection(id) : undefined}
             />
           );
-          if (selecting) return listItem;
+          if (selecting) return inBlock(listItem);
           // Mantener pulsado: todas las acciones de la fila. En Android, si la lista selecciona, la
           // pulsación larga ya es «seleccionar» (Material) y las acciones quedan al deslizar y en la barra.
           const withMenu =
@@ -317,11 +334,11 @@ export function DataList<T>({
             );
           const leading = swipeFor(row, "leading");
           const trailing = swipeFor(row, "trailing");
-          if (leading.length === 0 && trailing.length === 0) return withMenu;
-          return (
+          if (leading.length === 0 && trailing.length === 0) return inBlock(withMenu);
+          return inBlock(
             <SwipeRow rowLabel={spec.accessibilityLabel ?? [spec.title, spec.description].filter(Boolean).join(", ")} leading={leading} trailing={trailing} onPress={onRowPress ? () => onRowPress(row) : undefined}>
               {withMenu}
-            </SwipeRow>
+            </SwipeRow>,
           );
         }}
       />

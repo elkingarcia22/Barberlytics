@@ -52,6 +52,18 @@
  * Van en la capa `components`, por debajo de las utilidades, así que un
  * `p-0` o un `px-4` puntual sigue ganando. Añadir una variante es una línea.
  */
+/*
+ * El margen en pantalla chica (docs/movil/REGLAS.md, regla 2): 16 px a cada lado de la pantalla y dentro
+ * de una tarjeta, sin seguir a la densidad. Va en `body` y no en `:root` porque el tema escribe los suyos
+ * como estilo en línea del `<html>` y ganarían; desde aquí los hereda todo, también lo que sale en portal.
+ */
+@media (max-width: 1023px) {
+  body {
+    --space-page: 16px;
+    --space-card: 16px;
+  }
+}
+
 @layer components {
   /* Entre elementos de una fila: icono y texto, chips, botones de una barra. */
   .gap-inline { gap: var(--space-inline, 8px); }
@@ -79,6 +91,8 @@
   /* Margen lateral del contenido de página. Es el que usa el shell. */
   .p-page { padding: var(--space-page, 24px); }
   .px-page { padding-left: var(--space-page, 24px); padding-right: var(--space-page, 24px); }
+  /* La franja que se desliza de lado: empieza en el margen de la pantalla y sangra hasta el borde. */
+  .bleed-page { margin-inline: calc(var(--space-page, 24px) * -1); padding-inline: var(--space-page, 24px); }
   .py-page { padding-top: var(--space-page, 24px); padding-bottom: var(--space-page, 24px); }
 
   /* Aire entre secciones de una pantalla. `p-section` es el margen interior

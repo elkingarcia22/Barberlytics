@@ -9,7 +9,7 @@ import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { describeError, isApiError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
-import { ListItem } from "@/components/data-display/ListItem";
+import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { EmptyState, SkeletonFor } from "@/components/feedback";
 import { Field, MultiSelect, NumberField } from "@/components/forms";
 import { ConfirmDialog, DrawerShell } from "@/components/overlays";
@@ -145,7 +145,7 @@ export function ResourcesDrawer({ open, onOpenChange, items, canEdit = true }: R
             empty={{ when: (data) => data.items.length === 0, render: <EmptyState icon="settings" title={t("services.resource.empty")} description={t("services.resource.emptyHint")} /> }}
           >
             {(data) => (
-              <div className="space-y-2" data-testid="resources-list">
+              <ListItemGroup plain data-testid="resources-list">
                 {data.items.map((resource) => {
                   const services = resource.serviceIds.map(nameOf).filter(Boolean).join(", ");
                   return (
@@ -171,7 +171,7 @@ export function ResourcesDrawer({ open, onOpenChange, items, canEdit = true }: R
                     />
                   );
                 })}
-              </div>
+              </ListItemGroup>
             )}
           </QueryBoundary>
         )}

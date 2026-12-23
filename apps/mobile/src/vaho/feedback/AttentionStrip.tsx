@@ -30,7 +30,7 @@ export function AttentionStrip({ label, icon, tone = "warning", title, detail, c
   return (
     <View role="group" accessibilityLabel={label} className="overflow-hidden rounded-2xl border border-border/60 bg-card py-3">
       <View className={cn("absolute bottom-3 left-2 top-3 w-[3px] rounded-full", rail)} />
-      <View accessible accessibilityLabel={[word, title, detail].filter(Boolean).join(". ")} className="min-h-10 flex-row items-center gap-3 pl-5 pr-4">
+      <View accessible accessibilityLabel={[word, title, detail].filter(Boolean).join(". ")} className="min-h-10 flex-row items-center gap-3 px-card">
         <IconTile icon={icon} tone={tile} shape="circle" />
         <View className="flex-1">
           <Text size="sm" weight="semibold">
@@ -42,7 +42,7 @@ export function AttentionStrip({ label, icon, tone = "warning", title, detail, c
         </View>
       </View>
       {children ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="items-center gap-2 pl-5 pr-4 pt-3 pb-1">
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="items-center gap-2 px-card pt-3 pb-1">
           {children}
         </ScrollView>
       ) : null}

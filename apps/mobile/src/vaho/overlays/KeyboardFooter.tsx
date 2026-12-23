@@ -32,7 +32,7 @@ export function KeyboardFooter({ children, safeArea = true, offset = 0, classNam
   // menos el aire que separa el botón del teclado.
   return (
     <KeyboardStickyView offset={{ closed: 0, opened: Math.max(0, bottomInset - MIN_BOTTOM) + offset }}>
-      <View style={{ paddingBottom: bottomInset }} className={cn("gap-2 border-t border-border/60 bg-background px-4 pt-3", className)}>
+      <View style={{ paddingBottom: bottomInset }} className={cn("gap-2 border-t border-border/60 bg-background px-page pt-3", className)}>
         {children}
       </View>
     </KeyboardStickyView>

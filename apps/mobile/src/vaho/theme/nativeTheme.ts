@@ -3,6 +3,7 @@ import { hexToRgb } from "@/themes/color";
 import type { ThemePreset } from "@/themes/presets";
 
 import { bezierOf, colorOf, cssVarsFor, dimensionOf, durationOf, type CssVars } from "./resolveTokens";
+import { SCREEN_MARGIN } from "./spacing";
 
 /**
  * El tema de Vaho para React Native. Sale de los mismos datos que la web (tokens.json +
@@ -86,6 +87,12 @@ export type RadiusName = (typeof RADII)[number] | "full";
 const SPACES = ["1", "2", "3", "4", "5", "6", "8", "10", "12", "16", "inline", "stack", "card", "page", "section"] as const;
 export type SpaceName = (typeof SPACES)[number];
 
+/**
+ * En el teléfono hay un solo margen: 16, en la pantalla (`page`) y dentro de un bloque (`card`). No sigue
+ * a la densidad ni al 24 de la web (`docs/movil/REGLAS.md`, regla 2).
+ */
+const PHONE_SPACE: Partial<Record<SpaceName, number>> = { page: SCREEN_MARGIN, card: SCREEN_MARGIN };
+
 const DURATIONS = ["instant", "fast", "normal", "slow"] as const;
 export type DurationName = (typeof DURATIONS)[number];
 
@@ -126,7 +133,7 @@ export function buildNativeTheme(options: NativeThemeOptions): NativeTheme {
     ...(Object.fromEntries(RADII.map((r) => [r, dimensionOf(vars, `--radius-${r}`)])) as Record<(typeof RADII)[number], number>),
     full: 9999,
   };
-  const space = Object.fromEntries(SPACES.map((s) => [s, dimensionOf(vars, `--space-${s}`)])) as Record<SpaceName, number>;
+  const space = Object.fromEntries(SPACES.map((s) => [s, PHONE_SPACE[s] ?? dimensionOf(vars, `--space-${s}`)])) as Record<SpaceName, number>;
   const duration = Object.fromEntries(DURATIONS.map((d) => [d, durationOf(vars, `--duration-${d}`)])) as Record<DurationName, number>;
 
   const nativewindVars: Record<string, string> = {};

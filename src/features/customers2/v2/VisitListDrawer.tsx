@@ -178,7 +178,7 @@ function VisitRows({ visits, total, onClear, barbers, nameOf, metaOf, onOpen }: 
                 title={`${formatDate(date, WHEN)} · ${formatDate(date, TIME)}`}
                 description={[visit.service, barber, t(SOURCE_KEYS[visit.source])].filter(Boolean).join(" · ")}
                 meta={metaOf(visit) ?? undefined}
-                actions={<Badge variant={STATUS_STYLE[visit.status].variant}>{t(STATUS_STYLE[visit.status].key)}</Badge>}
+                badge={<Badge variant={STATUS_STYLE[visit.status].variant}>{t(STATUS_STYLE[visit.status].key)}</Badge>}
                 onClick={() => onOpen(visit)}
               />
             );

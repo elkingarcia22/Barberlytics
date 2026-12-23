@@ -70,7 +70,7 @@ export function CampaignPersonItem({ person }: { person: CampaignRecipient }) {
       leading={<CustomerAvatar name={person.name} avatarUrl={person.avatarUrl} />}
       title={person.name}
       description={detailOf(person) ?? t(STAGE_KEYS[person.stage])}
-      meta={<StatusBadge vocabulary={PERSON_VARIANT} status={result} label={t(PERSON_KEYS[result])} />}
+      badge={<StatusBadge vocabulary={PERSON_VARIANT} status={result} label={t(PERSON_KEYS[result])} />}
       onClick={() => openProfile(person)}
     />
   );

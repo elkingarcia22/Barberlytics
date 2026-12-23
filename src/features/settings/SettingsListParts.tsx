@@ -8,12 +8,13 @@ import type { ZodType } from "zod";
 import { useAppT } from "@/app/i18n";
 import { describeError, isApiError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
-import { ListItem } from "@/components/data-display/ListItem";
+import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { EmptyState, LoadingRegion } from "@/components/feedback";
 import { ConfirmDialog } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/typography";
+import { useCompactViewport } from "@/lib/viewport";
 import type { FieldErrors } from "./SettingsFormParts";
 import { useSettingsList, useSettingsListMutations } from "./settingsQueries";
 import type { SettingsListId } from "./settingsTypes";
@@ -59,7 +60,7 @@ export interface SettingsListProps<T extends { id: string }, D> {
   icon: IconName;
   messages: SettingsListMessages;
   labelOf: (item: T) => string;
-  renderRow: (item: T) => { description?: React.ReactNode; meta?: React.ReactNode; leading?: React.ReactNode };
+  renderRow: (item: T) => { description?: React.ReactNode; meta?: React.ReactNode; badge?: React.ReactNode; leading?: React.ReactNode };
   emptyDraft: D;
   toDraft: (item: T) => D;
   validate: (draft: D) => FieldErrors;
@@ -106,6 +107,7 @@ export function SettingsList<T extends { id: string }, D extends object>(props: 
 }
 
 function ListBody<T extends { id: string }, D extends object>({ list, schema, icon, messages, labelOf, renderRow, emptyDraft, toDraft, validate, toBody, renderForm, drawerSize = "md", items }: SettingsListProps<T, D> & { items: readonly T[] }) {
+  const compact = useCompactViewport();
   const t = useAppT();
   const { save, remove } = useSettingsListMutations(list, schema);
   /* `null` = cerrado; `"new"` = alta; una fila = edición. */
@@ -167,7 +169,7 @@ function ListBody<T extends { id: string }, D extends object>({ list, schema, ic
             <Text variant="muted">{messages.count(items.length)}</Text>
             {addButton}
           </div>
-          <div className="space-y-2" data-testid={`${list}-list`}>
+          <ListItemGroup plain data-testid={`${list}-list`}>
             {items.map((item) => {
               const row = renderRow(item);
               const label = labelOf(item);
@@ -177,7 +179,18 @@ function ListBody<T extends { id: string }, D extends object>({ list, schema, ic
                   leading={row.leading}
                   title={label}
                   description={row.description}
-                  meta={row.meta}
+                  // Con dos botones al lado, en un teléfono la cifra le quita sitio al nombre: baja con el estado.
+                  meta={compact ? undefined : row.meta}
+                  badge={
+                    compact && row.meta ? (
+                      <>
+                        {row.badge}
+                        <span className="text-xs tabular-nums text-text-muted">{row.meta}</span>
+                      </>
+                    ) : (
+                      row.badge
+                    )
+                  }
                   actions={
                     <>
                       <Button variant="ghost" size="icon-sm" aria-label={messages.editAria(label)} onClick={() => open(item)}>
@@ -191,7 +204,7 @@ function ListBody<T extends { id: string }, D extends object>({ list, schema, ic
                 />
               );
             })}
-          </div>
+          </ListItemGroup>
         </div>
       )}
 

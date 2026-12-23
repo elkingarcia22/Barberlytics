@@ -22,7 +22,7 @@ import { describeError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
 import { ScreenActions } from "@/components/app-shell";
 import { type RailActionSpec } from "@/components/action-rail";
-import { ListItem } from "@/components/data-display/ListItem";
+import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { EmptyState, LoadingRegion, SkeletonDetail } from "@/components/feedback";
 import { ConfirmDialog } from "@/components/overlays";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -251,11 +251,11 @@ function ServiceOverview({ service, categories, items, formatMoney, showMoney }:
 
           {service.kind === "combo" && (
             <InfoCard title={t("services.overview.includes")} description={t("services.overview.includesHint")}>
-              <div className="space-y-2" data-testid="service-includes">
+              <ListItemGroup plain data-testid="service-includes">
                 {included.map((item) => (
                   <ListItem key={item.id} size="sm" leading={<ServiceGlyph kind="service" size="sm" imageUrl={item.imageUrl} />} title={item.name} description={formatDuration(item.durationMin)} meta={<span className="tabular-nums">{formatMoney(item.price)}</span>} />
                 ))}
-              </div>
+              </ListItemGroup>
               <dl className="mt-4 grid gap-3 sm:grid-cols-3">
                 <ComboFigure label={t("services.overview.separately")} value={formatMoney(totals.price)} />
                 <ComboFigure label={t("services.overview.comboPrice")} value={formatMoney(service.price)} />
@@ -360,7 +360,7 @@ function ServiceTeam({ service, branchId, formatMoney, canEdit }: TeamProps) {
         </div>
       </div>
 
-      <div className="space-y-2">
+      <ListItemGroup plain>
         {service.team.map((row) => {
           const offered = offering.has(row.memberId);
           return (
@@ -377,7 +377,7 @@ function ServiceTeam({ service, branchId, formatMoney, canEdit }: TeamProps) {
               }
               title={row.name}
               description={offered ? `${formatMoney(row.price)} · ${formatDuration(row.durationMin)}` : t("services.team.notOffered")}
-              meta={offered ? <Badge variant={row.custom ? "default" : "neutral"}>{t(row.custom ? "services.team.custom" : "services.team.usesCatalog")}</Badge> : null}
+              badge={offered ? <Badge variant={row.custom ? "default" : "neutral"}>{t(row.custom ? "services.team.custom" : "services.team.usesCatalog")}</Badge> : null}
               actions={
                 canEdit ? (
                   <Button variant="ghost" size="icon-sm" aria-label={t("services.team.adjustAria", { name: row.name })} disabled={!offered} onClick={() => navigate(`/usuarios/miembros/${row.memberId}?pestana=servicios&editar=1`)}>
@@ -388,7 +388,7 @@ function ServiceTeam({ service, branchId, formatMoney, canEdit }: TeamProps) {
             />
           );
         })}
-      </div>
+      </ListItemGroup>
 
       {dirty && (
         <div className="sticky bottom-4 z-sticky flex justify-end gap-2 rounded-xl border border-border bg-surface/95 p-3 shadow-card backdrop-blur">

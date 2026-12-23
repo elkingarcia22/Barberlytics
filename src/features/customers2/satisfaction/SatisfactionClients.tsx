@@ -144,7 +144,7 @@ export function SatisfactionClients({ rows, views, view, onViewChange, sort, onS
             leading={<CustomerAvatar name={row.clientName} avatarUrl={row.avatarUrl} />}
             title={name(row)}
             description={t("book.sat.clients.rowSummary", { count: row.count, value: stars(row.weighted) })}
-            meta={trendBadge(row)}
+            badge={trendBadge(row)}
           />
         )}
       />

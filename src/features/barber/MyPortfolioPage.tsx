@@ -296,7 +296,7 @@ function PeopleDrawer({ list, data, onClose }: { list: PeopleList | null; data: 
                 </button>
               }
               description={t(STAGE_KEYS[person.stage])}
-              actions={person.condition ? <ConditionBadge kind={person.condition} /> : undefined}
+              badge={person.condition ? <ConditionBadge kind={person.condition} /> : undefined}
             />
           ))}
         </ListItemGroup>

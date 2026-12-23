@@ -11,6 +11,7 @@ import { useT } from "@/i18n";
 import { useCompactViewport } from "@/lib/viewport";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
+import { useReportFilterCount } from "./filterHost";
 import { FILTER_ANY } from "./filterValues";
 
 export interface FilterPanelProps {
@@ -44,6 +45,7 @@ const FilterPanelSurface = React.createContext<"popover" | "sheet">("popover");
 export function FilterPanel({ count, onClear, label = "Filtros", ariaLabel, clearLabel = "Limpiar", testId, triggerTestId, contentTestId, triggerClassName, align = "end", children }: FilterPanelProps) {
   const compact = useCompactViewport();
   const t = useT();
+  const host = useReportFilterCount(count);
   const trigger = (
     <Button variant="outline" className={triggerClassName} aria-label={ariaLabel} data-testid={triggerTestId ?? (testId && `${testId}-button`)}>
       <ListFilter className="text-text-muted" />
@@ -60,6 +62,19 @@ export function FilterPanel({ count, onClear, label = "Filtros", ariaLabel, clea
       {clearLabel}
     </Button>
   );
+
+  // Dentro de la hoja de una lista: los campos ahí mismo, sin una hoja encima de otra.
+  if (host?.mode === "count") return null;
+  if (host) {
+    return (
+      <FilterPanelSurface.Provider value="sheet">
+        <div className="space-y-4" data-testid={contentTestId ?? testId}>
+          {children}
+          {clear}
+        </div>
+      </FilterPanelSurface.Provider>
+    );
+  }
 
   // En pantalla chica, una hoja desde abajo como en el teléfono (ola D): el popover no cabe al lado.
   if (compact) {

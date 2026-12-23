@@ -19,7 +19,7 @@ const FLASH_RADIUS = "rounded-[min(var(--radius-md),12px)]";
 const smallIcon = (icon: React.ReactNode): React.ReactNode =>
   React.isValidElement<{ className?: string }>(icon) ? React.cloneElement(icon, { className: "size-4" }) : icon;
 
-export function DataListSearch({ value, label, onChange }: { value: string; label: string; onChange: (text: string) => void }) {
+export function DataListSearch({ value, label, onChange, onFocusChange }: { value: string; label: string; onChange: (text: string) => void; onFocusChange?: (focused: boolean) => void }) {
   const compact = useCompactViewport();
   const t = useT();
   const inputRef = React.useRef<HTMLInputElement>(null);
@@ -27,8 +27,12 @@ export function DataListSearch({ value, label, onChange }: { value: string; labe
   // En pantalla chica, como en el teléfono: más alto para el dedo, «Buscar» en el teclado y «Cancelar»
   // al lado mientras tiene el foco (vacía y cierra el teclado).
   const showsCancel = compact && focused;
+  const changeFocus = (next: boolean) => {
+    setFocused(next);
+    onFocusChange?.(next);
+  };
   return (
-    <span className="flex w-full items-center gap-2 sm:w-56">
+    <span className="flex w-full min-w-0 items-center gap-2 max-lg:flex-1 sm:w-56">
       <span className="relative min-w-0 flex-1">
         <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-text-muted" />
         <Input
@@ -37,11 +41,11 @@ export function DataListSearch({ value, label, onChange }: { value: string; labe
           enterKeyHint="search"
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
+          onFocus={() => changeFocus(true)}
+          onBlur={() => changeFocus(false)}
           placeholder={label}
           aria-label={label}
-          className={`${compact ? "h-10" : "h-8"} w-full pl-8 pr-8 [&::-webkit-search-cancel-button]:hidden`}
+          className={`${compact ? "h-11" : "h-8"} w-full text-ellipsis pl-8 ${value ? "pr-8" : "pr-2.5"} [&::-webkit-search-cancel-button]:hidden`}
         />
         {value && (
           <button type="button" aria-label="Borrar la búsqueda" onClick={() => onChange("")} className="absolute right-2 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-primary">

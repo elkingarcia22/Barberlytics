@@ -57,7 +57,6 @@ Esto manda sobre la decisión de arriba.
 
 ## Dudas abiertas
 
-- ¿Relleno de 16 o de 12 en la app? Con letra de 17, el 12 de la web se ve apretado. Lo decido a ojo,
-  no lo vi en una página.
+- Resuelto el 22 dic 2026: 16 de relleno y `rounded-2xl` en la app y en la web bajo 1024 px, como toda lista.
 - La regla de siempre: si una `PanelBox` va dentro de una `PanelCard`, la de dentro pone el borde y la
   de fuera se descarga.

@@ -1,24 +1,36 @@
 import * as React from "react";
+import { useCompactViewport } from "@/lib/viewport";
 import { cn } from "@/lib/utils";
 
-const ListItemGroupContext = React.createContext(false);
+/** El bloque en pantalla chica: recorta la línea de la primera fila, que cae justo fuera. */
+const COMPACT_BLOCK = "overflow-hidden rounded-2xl border border-border/60 bg-surface";
+/**
+ * La línea entre filas, en pantalla chica: cuelga del texto y sin `left`, así empieza donde empieza él
+ * aunque la fila lleve avatar, casilla o nada. Va un píxel por encima de su fila.
+ */
+const COMPACT_LINE = "before:absolute before:-top-px before:h-px before:w-screen before:bg-border/60 before:content-['']";
 
-export type ListItemGroupProps = React.HTMLAttributes<HTMLDivElement>;
+const ListItemGroupContext = React.createContext<"cards" | "plain" | null>(null);
+
+export interface ListItemGroupProps extends React.HTMLAttributes<HTMLDivElement> {
+  /** En escritorio, filas sin borde: para listas dentro de una tarjeta o un panel. En pantalla chica no cambia nada. */
+  plain?: boolean;
+}
 
 /**
  * ListItemGroup
  *
- * Contenedor de filas: cada fila es su propia tarjeta (borde + radio),
- * separadas por espacio en vez de un divisor pegado — se leen como filas
- * independientes incluso en listas largas.
+ * Contenedor de filas. En escritorio cada fila es su propia tarjeta (borde + radio), separadas por
+ * espacio. Por debajo de 1024 px, como en la app: un solo bloque con borde y líneas entre filas, y la
+ * línea empieza donde empieza el texto (docs/movil/REGLAS.md, regla 2).
  *
- * El grupo no pone padding lateral: las tarjetas llegan hasta donde llegue su
- * contenedor. Quien quiera margen lo pone por fuera.
+ * El grupo no pone margen lateral: llega hasta donde llegue su contenedor. El margen es de la pantalla.
  */
-export function ListItemGroup({ className, children, ...props }: ListItemGroupProps) {
+export function ListItemGroup({ plain = false, className, children, ...props }: ListItemGroupProps) {
+  const compact = useCompactViewport();
   return (
-    <ListItemGroupContext.Provider value={true}>
-      <div role="list" className={cn("flex flex-col gap-2", className)} {...props}>
+    <ListItemGroupContext.Provider value={plain ? "plain" : "cards"}>
+      <div role="list" data-slot="list-item-group" className={cn("flex flex-col", compact ? COMPACT_BLOCK : "gap-2", className)} {...props}>
         {children}
       </div>
     </ListItemGroupContext.Provider>
@@ -32,6 +44,11 @@ export interface ListItemProps extends Omit<React.HTMLAttributes<HTMLDivElement>
   description?: React.ReactNode;
   /** Texto corto alineado a la derecha: una fecha, un contador. */
   meta?: React.ReactNode;
+  /**
+   * El estado de la fila, en una insignia. En escritorio va a la derecha, antes de los botones; en
+   * pantalla chica baja al renglón de la descripción para que el nombre se lea entero.
+   */
+  badge?: React.ReactNode;
   /** Botones a la derecha. Quedan fuera del área clicable de la fila. */
   actions?: React.ReactNode;
   /** Convierte la fila en un enlace. */
@@ -59,6 +76,7 @@ export function ListItem({
   title,
   description,
   meta,
+  badge,
   actions,
   href,
   onClick,
@@ -67,14 +85,24 @@ export function ListItem({
   className,
   ...props
 }: ListItemProps) {
-  const isInGroup = React.useContext(ListItemGroupContext);
+  const group = React.useContext(ListItemGroupContext);
+  const isInGroup = group !== null;
   const isInteractive = Boolean(href || onClick);
   const sizing = SIZE_CLASSES[size];
+  // Qué cede cuando no cabe todo: el nombre tiene dos renglones y se corta la descripción.
+  const compact = useCompactViewport();
+  const badgeBelow = compact && Boolean(badge);
 
   const text = (
-    <span className="flex min-w-0 flex-1 flex-col gap-1">
-      <span className={cn("truncate font-medium leading-tight text-text-primary", sizing.title)}>{title}</span>
-      {description && <span className={cn("truncate text-text-secondary", sizing.description)}>{description}</span>}
+    <span className={cn("flex min-w-0 flex-1 flex-col gap-1", compact && isInGroup && COMPACT_LINE)}>
+      <span className={cn("font-medium leading-tight text-text-primary", compact ? "line-clamp-2 break-words" : "truncate", sizing.title)}>{title}</span>
+      {(description || badgeBelow) && (
+        // La descripción guarda 80 px como mínimo: si con la insignia no los tiene, la insignia baja un renglón.
+        <span className={cn("flex min-w-0 items-center gap-x-2 gap-y-1", badgeBelow && "flex-wrap")}>
+          {description && <span className={cn("min-w-0 truncate text-text-secondary", badgeBelow && "max-w-max flex-1 basis-20", sizing.description)}>{description}</span>}
+          {badgeBelow && <span className="flex shrink-0 items-center gap-1">{badge}</span>}
+        </span>
+      )}
     </span>
   );
 
@@ -88,10 +116,12 @@ export function ListItem({
       data-selected={selected || undefined}
       data-interactive={isInteractive || undefined}
       className={cn(
-        "group/list-item relative flex items-center bg-surface transition-colors",
+        "group/list-item relative flex items-center transition-colors",
         sizing.row,
         sizing.padX,
-        isInGroup && "rounded-xl border border-border/60",
+        // En el bloque de pantalla chica la superficie y el borde son del grupo; la fila solo se tiñe al tocarla.
+        !(compact && isInGroup) && "bg-surface",
+        !compact && group === "cards" && "rounded-xl border border-border/60",
         isInteractive && "hover:bg-surface-subtle hover:border-border has-[[data-slot=list-item-trigger]:focus-visible]:ring-2 has-[[data-slot=list-item-trigger]:focus-visible]:ring-inset has-[[data-slot=list-item-trigger]:focus-visible]:ring-ring/50",
         selected && "bg-primary/5 before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-primary",
         className
@@ -116,6 +146,7 @@ export function ListItem({
       )}
       {/* El dato de la derecha no es un control: queda bajo el área clicable para que tocarlo también abra la fila. */}
       {meta && <span className="shrink-0 text-xs tabular-nums text-text-muted">{meta}</span>}
+      {badge && !badgeBelow && <span className="flex shrink-0 items-center gap-1">{badge}</span>}
       {actions && <span className="relative z-10 flex shrink-0 items-center gap-1">{actions}</span>}
     </div>
   );

@@ -8,6 +8,7 @@ import { VahoPressable } from "~/vaho/primitives";
 import { Heading, Text } from "~/vaho/typography";
 
 import type { ChatIdea } from "./chatContext";
+import { SCREEN_MARGIN } from "~/vaho/theme/spacing";
 
 const GREETING = {
   "chat.greeting.morning": "Buenos días",
@@ -23,7 +24,7 @@ export function ChatWelcome({ userName, ideas, onIdea, now }: { userName?: strin
   const short = height < SHORT_SCREEN;
   const hello = GREETING[greetingKey((now ?? new Date()).getHours())];
   return (
-    <KeyboardAwareScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, justifyContent: "center", width: "100%", maxWidth: 720, alignSelf: "center", padding: 16, gap: 28 }}>
+    <KeyboardAwareScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, justifyContent: "center", width: "100%", maxWidth: 720, alignSelf: "center", padding: SCREEN_MARGIN, gap: 28 }}>
       <View className="items-center gap-5 pt-6">
         <ClipperOrb size={short ? 72 : 104} live />
         <View className="gap-1.5">

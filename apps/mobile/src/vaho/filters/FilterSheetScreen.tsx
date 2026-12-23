@@ -31,10 +31,10 @@ export function FilterSheetScreen() {
             ) : null,
         }}
       />
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 20 }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerClassName="gap-5 p-page" keyboardShouldPersistTaps="handled">
         {render()}
       </ScrollView>
-      <View className="border-t border-border/60 px-4 pb-8 pt-3">
+      <View className="border-t border-border/60 px-page pb-8 pt-3">
         <Button fullWidth onPress={() => router.back()}>
           {footer}
         </Button>

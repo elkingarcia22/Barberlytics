@@ -130,7 +130,7 @@ function CampaignsTable({ items, view, onView, onOpen }: CampaignsTableProps) {
               </button>
             }
             description={t("campaigns.row.mobile", { sent: formatNumber(item.results.sent), booked: formatNumber(item.results.bookedClients) })}
-            actions={<StatusBadge vocabulary={PHASE_VARIANT} status={item.phase} label={t(PHASE_KEYS[item.phase])} />}
+            badge={<StatusBadge vocabulary={PHASE_VARIANT} status={item.phase} label={t(PHASE_KEYS[item.phase])} />}
           />
         )}
       />

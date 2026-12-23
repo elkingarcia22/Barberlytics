@@ -4,7 +4,8 @@
 
 `src/components/data-display/ListItem.tsx`. Fila con `leading`, título de 14 (13 en `sm`),
 descripción de 12, `meta` y `actions`. Relleno `py-3` (`py-2` en `sm`) y `px-4`; el alto sale del texto,
-unos 56 px. En `ListItemGroup` cada fila es su tarjeta `rounded-xl` con 8 px de separación. Con `href` u
+unos 56 px. En `ListItemGroup` cada fila es su tarjeta `rounded-xl` con 8 px de separación; bajo 1024 px,
+un solo bloque `rounded-2xl` con una línea entre filas. Con `href` u
 `onClick` la fila entera es enlace o botón, con las acciones por encima.
 
 Nativa: `apps/mobile/src/vaho/lists/ListItem.tsx` (ola D), con `NavRow` y `ListSection`.
@@ -30,21 +31,24 @@ Nativa: `apps/mobile/src/vaho/lists/ListItem.tsx` (ola D), con `NavRow` y `ListS
 
 ## Decisión para Vaho
 
-La nativa ya hace lo correcto. Lista continua con separador, no tarjetas: la pantalla ya es la superficie.
+Filas dentro de un bloque con borde y margen de 16 (`docs/movil/REGLAS.md`, regla 2), en la app y en la web
+bajo 1024 px. Ni filas pegadas al borde ni una tarjeta por fila.
 
-- **Medidas.** 56 pt como mínimo (44 en `sm`), título de 17, descripción de 15 y 16 pt a la izquierda.
+- **Medidas.** 56 pt como mínimo (44 en `sm`), título de 17, descripción de 15 y 16 pt a cada lado.
+- **Quién cede.** El título ocupa hasta dos líneas y solo comparte la suya con `meta`. La insignia baja a la
+  línea del detalle y, si no cabe, a la siguiente. El detalle es lo único que se corta.
 - **Al tocar.** `onPress` abre y se oscurece al pulsar; `onLongPress` queda para el menú o la selección.
 - **Estados.** Reposo, pulsada, elegida (`bg-primary/10`) y desactivada. No hay «encima» ni foco visible.
-- **Disposición.** Filas seguidas con una línea fina; `ListSection` las agrupa en un bloque redondeado.
+- **Disposición.** Filas seguidas con una línea fina que empieza donde empieza el texto. El bloque lo ponen
+  `ListSection` o `DataList`; la fila no trae margen ni borde.
 - **Lector.** Un solo botón con título, descripción y cifra. Con `actions`, los botones van al lado.
-- **Solo en la app.** `badge`, `accessory` (flecha o visto), `onLongPress`, `disabled` y `separator`.
-- **Solo en la web.** `href`, la fila como tarjeta en `ListItemGroup` y el hover.
+- **Solo en la app.** `accessory` (flecha o visto), `onLongPress`, `disabled` y `separator`.
+- **Solo en la web.** `href`, la fila como tarjeta en escritorio y el hover.
 
 ## Diferencias con la matriz
 
-Ninguna. La matriz dice «Igual», y es cierto en la API. La forma cambia: tarjetas en la web, lista
-continua en la app.
+Ninguna. La matriz dice «Igual», y desde el 22 dic 2026 también lo es la forma en pantalla chica.
 
 ## Dudas abiertas
 
-- Bajo 1024 px la web sigue con tarjetas separadas. ¿Debería pasar a lista continua como la app?
+Ninguna.

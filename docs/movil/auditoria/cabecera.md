@@ -19,7 +19,7 @@
 | Barra de acciones de escritorio y su lugar (barra o pantalla) | No va | El ajuste no tiene efecto en el teléfono | En pantalla chica siempre manda el botón redondo. El control sigue a la vista en Personalización | pendiente: esconderlo ahí |
 | Botón redondo bloqueado (web chica) | Se usa igual | El motivo va en el `title`, que no abre con el dedo | La app ya lo dice con un aviso | pendiente: el mismo aviso en la web |
 | Transacciones (web chica) | Se transforma | «Libro de pagos», «Cierre de caja» y «Actualizar» siguen en la página | Nada: la pantalla es de otro chat | pendiente: pasarlas al «⋯» |
-| Caja del dueño (app) | Se transforma | Era pestaña y deja su sitio a Clipper | Está en «Más» (`/mas/caja`) | pendiente: el enlace desde Inicio, que es de otro chat |
+| Caja del dueño (app) | Se transforma | Era pestaña y deja su sitio a Clipper | Está en «Más» (`/mas/caja`), se llega también desde Inicio («Cobrado hoy») y con el atajo «Cobrar» | hecho |
 
 ## Lo que cambió al construir
 

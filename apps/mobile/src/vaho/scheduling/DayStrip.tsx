@@ -29,15 +29,17 @@ export interface DayStripProps {
   /** Días que no se pueden elegir (cerrado). */
   isDayDisabled?: (day: Date) => boolean;
   ariaLabel?: string;
+  /** El margen de la pantalla, cuando la tira va de borde a borde: el primer día cae alineado con lo demás. */
+  inset?: number;
 }
 
-export function DayStrip({ first, count, value, onChange, marked, markedLabel = "con citas", isDayDisabled, ariaLabel = "Elige el día" }: DayStripProps) {
+export function DayStrip({ first, count, value, onChange, marked, markedLabel = "con citas", isDayDisabled, ariaLabel = "Elige el día", inset = 0 }: DayStripProps) {
   const list = React.useRef<FlatList<Date>>(null);
   const { width } = useWindowDimensions();
   const firstKey = toIsoDate(first);
   const days = React.useMemo(() => Array.from({ length: count }, (_, index) => addDays(startOfDay(first), index)), [firstKey, count]); // eslint-disable-line react-hooks/exhaustive-deps
   const index = days.findIndex((day) => isSameDay(day, value));
-  const centered = Math.max(0, index * STEP - (width - DAY_WIDTH) / 2);
+  const centered = Math.max(0, inset + index * STEP - (width - DAY_WIDTH) / 2);
   const mounted = React.useRef(false);
   React.useEffect(() => {
     // Al abrir, sin movimiento: `contentOffset` no hace nada en web y el día elegido quedaba fuera de la vista.
@@ -56,9 +58,9 @@ export function DayStrip({ first, count, value, onChange, marked, markedLabel = 
       snapToInterval={STEP}
       decelerationRate="fast"
       contentOffset={{ x: centered, y: 0 }}
-      getItemLayout={(_, at) => ({ length: STEP, offset: STEP * at, index: at })}
+      getItemLayout={(_, at) => ({ length: STEP, offset: inset + STEP * at, index: at })}
       initialNumToRender={Math.max(10, index + 8)}
-      contentContainerStyle={{ gap: GAP, paddingVertical: 4 }}
+      contentContainerStyle={{ gap: GAP, paddingVertical: 4, paddingHorizontal: inset }}
       accessibilityRole="radiogroup"
       accessibilityLabel={ariaLabel}
       renderItem={({ item: day }) => (

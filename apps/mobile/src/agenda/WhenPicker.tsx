@@ -13,6 +13,7 @@ import { Alert, Skeleton } from "~/vaho/feedback";
 import { PanelQuestion } from "~/vaho/panel";
 import { Button } from "~/vaho/primitives";
 import { DayStrip, TimeSlotGroups, type TimeSlotGroup } from "~/vaho/scheduling";
+import { SCREEN_MARGIN } from "~/vaho/theme/spacing";
 import { Text } from "~/vaho/typography";
 
 import { clock, dayText } from "./agendaText";
@@ -77,7 +78,7 @@ export function WhenPicker({ value, onChange, agenda, barberId, durationMin, exc
   return (
     <PanelQuestion title={t("calendar.createV.whenTitle")}>
       <View className="-mx-page">
-        <DayStrip first={strip.first} count={strip.count} value={parseISO(value.date)} onChange={(next) => onChange({ date: dayKey(next), time: value.time })} />
+        <DayStrip inset={SCREEN_MARGIN} first={strip.first} count={strip.count} value={parseISO(value.date)} onChange={(next) => onChange({ date: dayKey(next), time: value.time })} />
       </View>
       {/* La tira no dice el mes: con una fecha lejana, «12» a secas no se entiende. */}
       <Text weight="semibold" accessibilityLiveRegion="polite">

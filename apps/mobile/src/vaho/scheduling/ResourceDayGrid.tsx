@@ -69,6 +69,8 @@ export function ResourceDayGrid({ date, resources, events, startHour = 6, endHou
   const now = useNow(nowProp);
   const scale = Math.min(Math.max(1, useFontScale()), MAX_SCALE.chrome);
   const slotHeight = Math.round(SLOT_HEIGHT * scale);
+  // Las horas crecen con la letra: con el ancho fijo, «11 a. m.» acababa en «…».
+  const gutter = Math.round(GUTTER * scale);
   const [width, setWidth] = React.useState(0);
   const [inner, setInner] = React.useState(0);
   const [dragging, setDragging] = React.useState(false);
@@ -115,7 +117,7 @@ export function ResourceDayGrid({ date, resources, events, startHour = 6, endHou
         </Alert>
       ) : null}
       {perPage > 1 ? (
-        <View style={{ paddingLeft: GUTTER }} className="flex-row border-b border-border/60 py-2">
+        <View style={{ paddingLeft: gutter }} className="flex-row border-b border-border/60 py-2">
           {page.map((resource) => (
             <View key={resource.id} className="flex-1 flex-row items-center gap-2 px-2">
               <Avatar size="sm" name={resource.name} src={resource.avatarUrl} />
@@ -129,7 +131,7 @@ export function ResourceDayGrid({ date, resources, events, startHour = 6, endHou
           ))}
         </View>
       ) : only ? (
-        <View className="flex-row items-baseline gap-2 border-b border-border/60 px-page pb-2.5">
+        <View className="flex-row flex-wrap items-baseline gap-x-2 border-b border-border/60 px-page pb-2.5">
           <Text weight="semibold" numberOfLines={1} className="shrink">
             {only.name}
           </Text>
@@ -149,7 +151,7 @@ export function ResourceDayGrid({ date, resources, events, startHour = 6, endHou
       >
         <PeriodSwipe enabled={!dragging && (Boolean(onDayStep) || resources.length > perPage)} onStep={onDayStep ?? ((direction) => go(first + direction * perPage))} nextDisabled={!onDayStep && first + perPage >= resources.length}>
           <View className="flex-row">
-            <View style={{ width: GUTTER, height }} aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            <View style={{ width: gutter, height }} aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
               {slots
                 .filter((minute) => minute % 60 === 0)
                 .map((minute) => (
@@ -172,7 +174,7 @@ export function ResourceDayGrid({ date, resources, events, startHour = 6, endHou
                 onDragging={setDragging}
               />
             ))}
-            {nowDot === null ? null : <View pointerEvents="none" style={{ position: "absolute", left: GUTTER - 5, top: nowDot - 5 }} className="h-2.5 w-2.5 rounded-full bg-destructive" />}
+            {nowDot === null ? null : <View pointerEvents="none" style={{ position: "absolute", left: gutter - 5, top: nowDot - 5 }} className="h-2.5 w-2.5 rounded-full bg-destructive" />}
           </View>
         </PeriodSwipe>
       </ScrollView>

@@ -45,7 +45,7 @@ export function PeriodStepper({ label, caption, badge, onStep, previousLabel, ne
   const period = (
     <View className="items-center">
       {caption ? (
-        <Text size="xs" tone="muted">
+        <Text size="xs" tone="muted" className="text-center">
           {caption}
         </Text>
       ) : null}

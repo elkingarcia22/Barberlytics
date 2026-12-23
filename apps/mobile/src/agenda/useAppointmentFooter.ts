@@ -31,7 +31,8 @@ export function useAppointmentFooter(appointment: Appointment | undefined, ctx: 
   const actions: FooterAction[] = [
     ...[main, ...rest].map((id): FooterAction => ({
       id,
-      label: id === "pay" ? t("calendar.detail.payAmount", { price }) : actionLabel(id),
+      // El valor va en el botón principal; al lado de otro, a 320 px lo dejaba sin sitio.
+      label: id === "pay" && id === main ? t("calendar.detail.payAmount", { price }) : actionLabel(id),
       tone: DANGER.has(id) ? "danger" : undefined,
       menuOnly: DANGER.has(id),
       // Llamar no necesita internet; cambiar la agenda, sí: puede haber cambiado en otro teléfono.

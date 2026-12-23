@@ -18,8 +18,8 @@ export default function PieceDemo() {
   const demo = DEMOS[id ?? ""];
   const fullScreen = Boolean(demo?.fullScreen) && !scene;
   React.useEffect(() => {
-    if (fullScreen) tellDocs({ type: "vaho:alto", height: 0, fullScreen: true });
-  }, [fullScreen]);
+    if (fullScreen) tellDocs({ type: "vaho:alto", piece: id, height: 0, fullScreen: true });
+  }, [fullScreen, id]);
 
   if (scene) {
     return (
@@ -39,10 +39,11 @@ export default function PieceDemo() {
   }
   return (
     <ScrollView
+      key={id}
       className={cn("flex-1", !isEmbedded && "bg-background")}
       contentContainerClassName={cn("gap-section", isEmbedded ? "p-1" : "p-page")}
       contentInsetAdjustmentBehavior="automatic"
-      onContentSizeChange={(_, height) => tellDocs({ type: "vaho:alto", height: Math.ceil(height), fullScreen: false })}
+      onContentSizeChange={(_, height) => tellDocs({ type: "vaho:alto", piece: id, height: Math.ceil(height), fullScreen: false })}
     >
       <Stack.Screen options={{ title: demo?.title ?? "Pieza", ...(isEmbedded ? EMBED_OPTIONS : null) }} />
       {demo ? <demo.Demo /> : <Text tone="muted">{`Todavía no hay demo de «${id}».`}</Text>}

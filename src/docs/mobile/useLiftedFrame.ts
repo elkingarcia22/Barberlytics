@@ -1,6 +1,7 @@
 import * as React from "react";
 
-import { SCREEN_HEIGHT } from "./nativePreview";
+import { comeBack, enter, leave, type LiftKind } from "./liftMotion";
+import { screenHeight, SCREEN_HEIGHT } from "./nativePreview";
 import type { NativeFrameSize } from "./useNativeFrame";
 
 /** El ancho de un teléfono. */
@@ -23,11 +24,11 @@ const clamp = (value: number, min: number, max: number) => Math.max(min, Math.mi
 
 const BASE: React.CSSProperties = { position: "fixed", right: "auto", bottom: "auto", margin: 0, padding: 0, overflow: "hidden" };
 
-/** Una hoja: como un teléfono centrado en la pieza y entero en la ventana. */
-function placeScreen(holder: HTMLElement): React.CSSProperties {
+/** Una hoja o una pantalla: un teléfono centrado en la pieza, tan alto como su contenido si cabe en la ventana. */
+function placeScreen(holder: HTMLElement, content: number): React.CSSProperties {
   const box = holder.getBoundingClientRect();
   const width = Math.min(PHONE_WIDTH, window.innerWidth - GAP * 2);
-  const height = Math.min(SCREEN_HEIGHT, window.innerHeight - GAP * 2);
+  const height = Math.min(screenHeight(content), window.innerHeight - GAP * 2);
   // En línea y no con `bg-background`: sobre el fondo de la doc, esa clase es vidrio y se vería la ficha detrás.
   return { ...BASE, backgroundColor: "hsl(var(--background))", width, height, left: clamp(box.left + (box.width - width) / 2, GAP, window.innerWidth - width - GAP), top: clamp(box.top, GAP, window.innerHeight - height - GAP) };
 }
@@ -57,43 +58,113 @@ function lowerApp(frame: HTMLIFrameElement, room?: ReturnType<typeof floatRoom>)
   if (root) root.style.cssText = room ? `position:relative;top:${room.rise}px;left:${room.slide}px;width:${room.width - room.slide}px` : "";
 }
 
+const kindOf = ({ floating, screen }: NativeFrameSize): LiftKind => (floating ? "float" : screen ? "screen" : "layer");
+
+/** Tocar fuera solo cierra: el clic no llega a lo que haya debajo. */
+function swallowClick() {
+  const stop = (event: Event) => {
+    event.preventDefault();
+    event.stopPropagation();
+  };
+  document.addEventListener("click", stop, { capture: true, once: true });
+  // Si se arrastró y no hubo clic, el siguiente es de verdad.
+  document.addEventListener("pointerup", () => window.setTimeout(() => document.removeEventListener("click", stop, { capture: true }), 0), { once: true });
+}
+
+/** Se pone ya, sin esperar a React: la entrada se calcula desde donde quedó el marco. */
+function applyNow(node: HTMLElement, style: React.CSSProperties) {
+  for (const [key, value] of Object.entries(style)) node.style.setProperty(key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`), typeof value === "number" ? `${value}px` : (value ?? null));
+}
+
+/** Lo que tarda la app en acomodarse al tamaño nuevo antes de enseñarse. */
+const SETTLE_MS = 32;
+
 /**
  * Saca el marco a la capa superior del navegador (Popover API) mientras hay algo abierto dentro: ahí no lo recorta
- * ninguna tarjeta y el iframe no se mueve del árbol, así que no se vuelve a cargar. Devuelve sus estilos.
+ * ninguna tarjeta y el iframe no se mueve del árbol, así que no se vuelve a cargar. Devuelve qué hay abierto y sus
+ * estilos; sigue arriba hasta que termina la salida.
  */
-export function useLiftedFrame({ frame, holder, size: { lifted, floating }, send }: LiftedFrameOptions): React.CSSProperties | undefined {
+export function useLiftedFrame({ frame, holder, size, send }: LiftedFrameOptions): { kind: LiftKind | null; style?: React.CSSProperties } {
   const [style, setStyle] = React.useState<React.CSSProperties>();
+  const [kind, setKind] = React.useState<LiftKind | null>(null);
+  const placeRef = React.useRef<() => void>(undefined);
+  const contentRef = React.useRef(size.content);
+  const { lifted, leaving, content } = size;
+  const wanted = lifted ? kindOf(size) : null;
+  if (wanted && wanted !== kind) setKind(wanted);
 
   React.useLayoutEffect(() => {
+    contentRef.current = content;
+    placeRef.current?.();
+  }, [content]);
+
+  // Arriba, con su entrada; al bajar, la pieza vuelve a verse en su sitio.
+  React.useLayoutEffect(() => {
     const node = frame.current;
-    if (!lifted || !node || !holder.current) return;
-    const room = floating ? floatRoom(holder.current) : undefined;
-    const place = () => holder.current && setStyle(room ? placeFloat(holder.current, room) : placeScreen(holder.current));
+    const spot = holder.current;
+    if (!kind || !node || !spot) return;
+    const room = kind === "float" ? floatRoom(spot) : undefined;
+    const place = () => {
+      const next = room ? placeFloat(spot, room) : placeScreen(spot, contentRef.current);
+      applyNow(node, next);
+      setStyle(next);
+    };
     const closeOutside = (event: Event) => {
-      if (event.target !== node) send({ type: "vaho:cerrar" });
+      if (event.target === node) return;
+      swallowClick();
+      send({ type: "vaho:cerrar" });
     };
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") send({ type: "vaho:cerrar" });
     };
+    placeRef.current = place;
     place();
     if (room) lowerApp(node, room);
     node.setAttribute("popover", "manual");
     node.showPopover?.();
+    const entrance = enter(node, spot, kind);
+    const settled = window.setTimeout(() => send({ type: "vaho:puesto" }), SETTLE_MS);
     window.addEventListener("scroll", place, { capture: true, passive: true });
     window.addEventListener("resize", place);
     document.addEventListener("pointerdown", closeOutside);
     document.addEventListener("keydown", closeOnEscape);
     return () => {
+      placeRef.current = undefined;
+      window.clearTimeout(settled);
       window.removeEventListener("scroll", place, { capture: true });
       window.removeEventListener("resize", place);
       document.removeEventListener("pointerdown", closeOutside);
       document.removeEventListener("keydown", closeOnEscape);
+      entrance?.cancel();
       lowerApp(node);
       node.hidePopover?.();
       node.removeAttribute("popover");
       setStyle(undefined);
+      if (kind === "screen") {
+        comeBack(node);
+        send({ type: "vaho:puesto" });
+      }
     };
-  }, [frame, holder, lifted, floating, send]);
+  }, [frame, holder, kind, send]);
 
-  return lifted ? style : undefined;
+  // La salida: la pantalla avisa antes de irse; la hoja, cuando ya bajó dentro del marco.
+  const isGoing = kind !== null && (leaving || !lifted);
+  React.useLayoutEffect(() => {
+    const node = frame.current;
+    const spot = holder.current;
+    if (!isGoing || !kind || !node || !spot) return;
+    node.toggleAttribute("data-leaving", true);
+    const exit = kind === "screen" && !leaving ? undefined : leave(node, spot, kind);
+    const finish = () => setKind(null);
+    if (!lifted) {
+      if (exit) exit.onfinish = finish;
+      else finish();
+    }
+    return () => {
+      node.toggleAttribute("data-leaving", false);
+      exit?.cancel();
+    };
+  }, [frame, holder, kind, isGoing, leaving, lifted]);
+
+  return { kind, style: kind ? style : undefined };
 }

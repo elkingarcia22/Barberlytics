@@ -31,32 +31,32 @@ export function MobileNotesSection({ notes }: { notes: PageMobileNotes }) {
           </button>
         ))}
       </div>
-      <NoteCard key={note.id} note={note} />
+      <NoteCard note={note} />
     </div>
   );
 }
 
 function NoteCard({ note }: { note: MobileNote }) {
   const demo = note.piece ? nativeDemoId(note.piece) : undefined;
-  const name = (note.piece && findEntry(note.piece)?.name) || note.title;
+  const entry = note.piece ? findEntry(note.piece) : undefined;
   return (
-    <GlowCard className={cn("dos-rise grid", demo && "lg:grid-cols-2 lg:divide-x lg:divide-border/50")}>
-      <div className={cn("flex min-w-0 flex-col justify-center gap-6 p-6", !demo && "sm:grid sm:grid-cols-2")}>
+    <GlowCard className={cn("grid", demo && "lg:grid-cols-2 lg:divide-x lg:divide-border/50")}>
+      <div key={note.id} className={cn("dos-rise flex min-w-0 flex-col justify-center gap-6 p-6", !demo && "sm:grid sm:grid-cols-2")}>
         <Side icon="globe" label="En la web" text={note.web} />
         <Side icon="phone" label="En la app" text={note.app} strong />
-        {note.piece && (
+        {entry && (
           <a
-            href={routeToHash({ kind: "component", id: note.piece })}
+            href={routeToHash({ kind: "component", id: entry.id })}
             className="inline-flex items-center gap-1.5 self-start rounded-md text-sm font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            Ver ficha de {name}
+            Ver ficha de {entry.name}
             <ThemaIcon name="arrowRight" className="size-4" />
           </a>
         )}
       </div>
       {demo && (
         <div className="flex min-w-0 items-center justify-center border-t border-border/50 bg-surface-subtle p-5 sm:p-8 lg:border-t-0">
-          <NativePiece id={demo} name={name} />
+          <NativePiece id={demo} name={entry?.name ?? note.title} />
         </div>
       )}
     </GlowCard>

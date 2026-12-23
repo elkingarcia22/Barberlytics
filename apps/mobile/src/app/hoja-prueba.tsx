@@ -2,7 +2,11 @@ import { router } from "expo-router";
 import * as React from "react";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 
+import { isEmbedded } from "~/embed/embed";
 import { confirm } from "~/vaho/overlays";
+
+/** En el teléfono, bastantes para probar el scroll largo; en la ficha de la doc, las que se ven enteras. */
+const VISITS = isEmbedded ? 5 : 14;
 
 /**
  * La prueba de la hoja (ola A, paso 0): alturas, scroll largo, un campo con teclado y un pie con el
@@ -28,7 +32,7 @@ export default function SheetTest() {
           className="min-h-[48px] rounded-xl border border-border bg-background px-4 font-body text-[17px] text-text-primary"
           enterKeyHint="done"
         />
-        {Array.from({ length: 14 }, (_, index) => (
+        {Array.from({ length: VISITS }, (_, index) => (
           <View key={index} className="min-h-[52px] justify-center rounded-xl bg-muted px-4">
             <Text className="font-body text-[15px] text-text-secondary">{`Visita anterior ${index + 1}`}</Text>
           </View>

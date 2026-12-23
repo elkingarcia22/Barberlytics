@@ -18,10 +18,21 @@ const EMBED = `(function () {
   if (!piece || !/^[a-z0-9-]+$/.test(piece)) return;
   window.__VAHO_EMBED__ = window.parent !== window;
   history.replaceState(null, "", "${BASE}/piezas/" + piece + (scene ? "?escena=" + encodeURIComponent(scene) : ""));
+  // Con algo abierto, salir de la doc no debe preguntar si quieres irte.
+  var listen = window.addEventListener;
+  window.addEventListener = function (type) { if (type !== "beforeunload") listen.apply(this, arguments); };
   // La anatomía no se toca y algunas abren solas su hoja: que no sumen un paso al «Atrás» de la doc.
   if (scene && scene.indexOf("anatomia.") === 0) history.pushState = history.replaceState;
 })();
 `;
+
+// Como en el teléfono: nada enseña su barra de desplazamiento. Y las letras se piden a la vez que el código, no después.
+const STYLE = "<style>*{scrollbar-width:none}*::-webkit-scrollbar{display:none}</style>";
+const fontLinks = (dir) =>
+  readdirSync(dir, { recursive: true })
+    .filter((name) => /Inter_.*\.ttf$/.test(name))
+    .map((name) => `<link rel="preload" as="font" type="font/ttf" crossorigin href="${BASE}/${name.replace("node_modules", "paquetes")}">`)
+    .join("");
 
 const out = mkdtempSync(join(tmpdir(), "vaho-docs-"));
 try {
@@ -33,7 +44,7 @@ try {
   const index = join(out, "index.html");
   const html = readFileSync(index, "utf8");
   if (!html.includes("<script src=")) throw new Error("El index.html de Expo cambió: no encuentro dónde poner embed.js.");
-  writeFileSync(index, html.replace("<script src=", `<script src="${BASE}/embed.js"></script><script src=`));
+  writeFileSync(index, html.replace("</head>", `${STYLE}${fontLinks(out)}</head>`).replace("<script src=", `<script src="${BASE}/embed.js"></script><script src=`));
   writeFileSync(join(out, "embed.js"), EMBED);
   // Las fuentes salen en `assets/node_modules`, que git y Vercel ignoran: se cambia de nombre la carpeta.
   if (existsSync(join(out, "assets/node_modules"))) {

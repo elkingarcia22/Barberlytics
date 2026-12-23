@@ -1,4 +1,5 @@
 import type { DocVisualItem } from "../registry/types";
+import { nativeDemoId } from "./nativePreview";
 import manifest from "./nativeScenes.json";
 
 export type NativeSceneSection = "tipos" | "casos" | "estados" | "tamanos" | "anatomia" | "ejemplos" | "datos";
@@ -30,6 +31,15 @@ export interface NativeSceneInfo {
 }
 
 export const NATIVE_SCENES = manifest as Readonly<Record<string, Partial<Record<NativeSceneSection, readonly NativeSceneInfo[]>>>>;
+
+/**
+ * De qué pieza salen las muestras de una ficha. Un diálogo en la app es una hoja, pero sus muestras son las suyas: van en
+ * las escenas con el id de la ficha. Si no tiene, valen las de la pieza que hace su papel.
+ */
+export function nativeSampleId(entryId: string): string | undefined {
+  const demo = nativeDemoId(entryId);
+  return demo && NATIVE_SCENES[entryId] ? entryId : demo;
+}
 
 /** Lo que pinta una sección con la vista «Móvil»: los mismos nombres y notas de la web, con la muestra de la app. */
 export type NativeSceneItem = Omit<DocVisualItem, "render"> & { scene: string; hug: boolean };

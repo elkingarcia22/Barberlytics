@@ -650,10 +650,10 @@ export const UI_SCENES = defineScenes({
   alert: {
     tipos: {
       default: { skip: "En la app el aviso siempre lleva tono." },
-      info: { render: () => <Alert tone="info" title="Horario de Navidad">El 25 de diciembre la sucursal abre de 9 a 13.</Alert> },
-      success: { render: () => <Alert tone="positive" title="Nómina pagada">Los 8 barberos ya tienen su comprobante.</Alert> },
-      warning: { render: () => <Alert tone="warning" title="Cierra la caja de ayer">Mañana antes de las 11.</Alert> },
-      destructive: { render: () => <Alert tone="negative" title="No se envió el recordatorio">El número de Andrés no es válido.</Alert> },
+      info: { render: () => <Alert tone="info" title="Nuevo horario de festivos">El 25 de diciembre la sucursal abre de 9 a 13.</Alert> },
+      success: { render: () => <Alert tone="positive" title="Nómina enviada">Los 8 barberos ya tienen su comprobante.</Alert> },
+      warning: { render: () => <Alert tone="warning" title="Quedan 3 citas sin confirmar">Mañana antes de las 11.</Alert> },
+      destructive: { render: () => <Alert tone="negative" title="No se pudo enviar el SMS">El número de Andrés no es válido.</Alert> },
     },
     casos: {
       "no-icon": { skip: "En la app el icono siempre va: dice el tono sin depender del color." },
@@ -968,7 +968,7 @@ export const UI_SCENES = defineScenes({
       text: { note: "Nombres y textos cortos, con su etiqueta encima.", render: () => <Field label="Nombre"><Input placeholder="Nombre del cliente" /></Field> },
       tel: { note: "inputMode «tel» abre el teclado de números.", render: () => <Field label="Celular"><Input inputMode="tel" defaultValue="300 123 4567" /></Field> },
       search: { note: "La lupa va en leading; clearable suma el botón de borrar.", render: () => <Input inputMode="search" clearable leading={<ThemaIcon name="search" size="sm" tone="muted" />} placeholder="Buscar cliente" accessibilityLabel="Buscar cliente" /> },
-      money: { note: "El signo va en prefix y el teclado trae decimales.", render: () => <Field label="Precio"><Input inputMode="decimal" prefix="US$" defaultValue="25,00" /></Field> },
+      money: { note: "El signo va en prefix y el teclado trae decimales.", render: () => <Field label="Precio"><Input inputMode="decimal" prefix="$" defaultValue="45.000" /></Field> },
     },
     casos: {
       validated: { note: "Field pone la etiqueta, la ayuda y el error; el campo se marca solo.", render: () => <ValidatedEmail /> },
@@ -1097,7 +1097,7 @@ export const UI_SCENES = defineScenes({
   },
   progress: {
     tipos: {
-      "progress-primary": { render: () => <Progress value={62} label="Configuración de la sucursal" /> },
+      "progress-primary": { render: () => <View className="gap-2"><View className="flex-row justify-between"><Text size="sm">Marca</Text><Text size="sm" tabular>62 %</Text></View><Progress value={62} label="Marca" /></View> },
       "progress-success": { skip: "En la app la barra es siempre del color de la marca; el resultado se dice en texto." },
       "progress-warning": { skip: "En la app la barra es siempre del color de la marca; el aviso se dice en texto." },
       "progress-destructive": { skip: "En la app la barra es siempre del color de la marca; el aviso se dice en texto." },
@@ -1308,8 +1308,8 @@ export const UI_SCENES = defineScenes({
   },
   switch: {
     tipos: {
-      inline: { note: "El nombre a la izquierda y el interruptor al final.", render: () => <Switch label="Agenda en línea" checked onCheckedChange={noop} /> },
-      row: { note: "En Configuración: el nombre, su ayuda y el interruptor al final.", render: () => <SettingsBlock title="Mensajes"><SettingsSwitch label="Recordatorio" hint="24 horas antes de la cita" checked onCheckedChange={noop} /></SettingsBlock> },
+      inline: { note: "El nombre a la izquierda y el interruptor al final.", render: () => <Switch label="Agenda online" checked onCheckedChange={noop} /> },
+      row: { note: "En Configuración: el nombre, su ayuda y el interruptor al final.", render: () => <SettingsBlock title="Mensajes"><SettingsSwitch label="Recordatorio 24 h antes" hint="Baja las ausencias." checked onCheckedChange={noop} /></SettingsBlock> },
       table: { label: "En una lista", note: "Sin label, con accessibilityLabel que dice de qué fila es.", render: () => <ListSection><ListItem title="Corte clásico" description="45 min · US$ 25" actions={<Switch accessibilityLabel="Activar Corte clásico" checked onCheckedChange={noop} />} /></ListSection> },
     },
     casos: {
@@ -1341,9 +1341,9 @@ export const UI_SCENES = defineScenes({
   },
   textarea: {
     tipos: {
-      note: { render: () => <Field label="Nota para el barbero"><Textarea placeholder="Alergias, preferencias…" /></Field> },
-      short: { note: "Una o dos frases: minRows baja la altura.", render: () => <Field label="Motivo"><Textarea minRows={2} placeholder="Por qué se cancela" /></Field> },
-      counter: { note: "Con maxLength, la cuenta sale debajo cuando quedan 20 letras.", render: () => <Field label="Mensaje"><Textarea minRows={2} maxLength={60} defaultValue="Hola, Andrés: te esperamos mañana a las 10:30." /></Field> },
+      note: { render: () => <Field label="Notas"><Textarea placeholder="Alergias, preferencias, lo que el barbero debe saber" /></Field> },
+      short: { note: "Una o dos frases: minRows baja la altura.", render: () => <Field label="Motivo de la cancelación"><Textarea minRows={2} defaultValue="El cliente tuvo un viaje." /></Field> },
+      counter: { note: "Con maxLength, la cuenta sale debajo cuando quedan 20 letras.", render: () => <Field label="Mensaje del SMS"><Textarea minRows={2} maxLength={70} defaultValue="Hola Santiago, te esperamos mañana a las 10:30 con Mateo." /></Field> },
     },
     casos: {
       "with-label": { render: () => <Field label="Notas internas" description="Solo las ve tu equipo."><Textarea placeholder="Lo que conviene recordar" /></Field> },

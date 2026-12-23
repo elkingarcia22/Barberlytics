@@ -1,5 +1,5 @@
 {
-  "sourceHash": "cd9e37659fe0f86f",
+  "sourceHash": "4533224b73ec8aa9",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -29639,6 +29639,17 @@
     {
       "iso": "2026-12-22",
       "changes": [
+        {
+          "kind": "change",
+          "title": "Verde también en la app",
+          "body": "Encendido usa el verde de éxito en la web y en el teléfono. Antes la app usaba el color principal del tema.",
+          "pieces": [
+            {
+              "id": "switch",
+              "name": "Switch"
+            }
+          ]
+        },
         {
           "kind": "change",
           "title": "El punto separa los miles",

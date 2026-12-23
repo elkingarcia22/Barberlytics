@@ -21,7 +21,6 @@ import { DosCompare } from "./DosCompare";
 import { DosChip, DosDocLayout, type DosGroup, type DosSection } from "./DosDocLayout";
 import { PlatformDiff, PlatformImport, PlatformViewBar, PlatformViewProvider } from "../../mobile/PlatformView";
 import { PlatformCompare, type PlatformAspect } from "../../mobile/PlatformCompare";
-import { NativePiece } from "../../mobile/NativePiece";
 import { NativeAnatomy } from "../../mobile/NativeAnatomy";
 import { NativeScene } from "../../mobile/NativeScene";
 import { nativeAnatomy } from "../../mobile/nativeScenes";
@@ -631,7 +630,7 @@ function DiffOnlyApp({ mobile }: { mobile: boolean }) {
 
 /** Lo que cambia, para verlo: la misma pieza en los dos lados. */
 const BUTTON_ASPECTS: PlatformAspect[] = [
-  { id: "pieza", label: "La pieza", web: <VisionRow />, app: <NativePiece id="button" name="Botón" /> },
+  { id: "pieza", label: "La pieza", web: <Button>Guardar</Button>, app: <AppButton scene="tipos.default" title="Principal" /> },
   { id: "alturas", label: "Alturas", web: <DiffSizes heights={[24, 28, 32, 36]} />, app: <DiffSizes heights={[28, 36, 44, 52]} /> },
   { id: "fila", label: "En una fila", web: <DiffRowLayout stacked={false} />, app: <DiffRowLayout stacked /> },
   { id: "estados", label: "Estados", web: <DiffStates mobile={false} />, app: <DiffStates mobile /> },

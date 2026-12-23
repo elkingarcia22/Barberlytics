@@ -184,8 +184,9 @@ export function visitLedgerOf(client: MockClient, branchId: string, now: Date = 
     const start = new Date(new Date(anchor.start).getTime() - 4 * DAY_MS).toISOString();
     return { ...anchor, id: `vis_${client.id}_m${index}`, start, status };
   });
+  // Quien no ha venido solo tiene las citas que de verdad se le agenden (`appVisitsOf`).
   const condition = count >= 3 ? lastAgo / every : lastAgo / 45;
-  const seeded = [...visits, ...extra, ...bookedOf(client, now, wonBack ? 0.4 : condition, barbers)].sort(byStart);
+  const seeded = [...visits, ...extra, ...(count > 0 ? bookedOf(client, now, wonBack ? 0.4 : condition, barbers) : [])].sort(byStart);
   return [...withDetails(client, seeded, now), ...appVisitsOf(client, now)].map((visit) => (visit.branchId ? visit : { ...visit, branchId })).sort(byStart);
 }
 

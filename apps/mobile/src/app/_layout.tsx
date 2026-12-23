@@ -67,6 +67,9 @@ function RootStack() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="agente" options={{ presentation: "modal", headerShown: false }} />
         <Stack.Screen name="cuenta" options={{ ...sheetScreenOptions({ detents: ["half", "full"] }), title: "Tu cuenta" }} />
+        <Stack.Screen name="cliente/nuevo" options={sheetScreenOptions({ detents: ["full"] })} />
+        <Stack.Screen name="cliente/[id]/editar" options={sheetScreenOptions({ detents: ["full"] })} />
+        <Stack.Screen name="cliente/[id]/nota" options={sheetScreenOptions({ detents: ["full"] })} />
       </Stack.Protected>
       <Stack.Screen name="piezas/index" options={{ title: "Piezas de Vaho" }} />
       <Stack.Screen name="piezas/[id]" options={{ title: "Pieza" }} />

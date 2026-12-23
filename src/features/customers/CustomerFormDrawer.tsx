@@ -22,7 +22,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { CUSTOMER_SOURCES } from "./loyalty";
 import { SOURCE_KEYS } from "./customersUtils";
 import { useCreateCustomer, useUpdateCustomer } from "./queries";
-import { EMPTY_CUSTOMER_INPUT, customerInputSchema, inputFromDetail, type CustomerDetail, type CustomerInput } from "./types";
+import { EMPTY_CUSTOMER_INPUT, customerInputSchema, duplicateFrom, inputFromDetail, type CustomerDetail, type CustomerInput } from "./types";
 
 export interface CustomerFormDrawerProps {
   open: boolean;
@@ -61,14 +61,6 @@ export function CustomerFormDrawer({ open, onOpenChange, customer = null, branch
       {open && <CustomerFormBody customer={customer} branchId={branchId} onSubmittingChange={setSubmitting} onDone={() => onOpenChange(false)} onCreated={onCreated} />}
     </FormDrawer>
   );
-}
-
-/** Del error del servidor, el cliente que ya tiene ese celular. */
-function duplicateFrom(details: unknown): { id: string; name: string } | null {
-  const value = details && typeof details === "object" ? (details as { duplicateOf?: unknown }).duplicateOf : null;
-  if (!value || typeof value !== "object") return null;
-  const { id, name } = value as { id?: unknown; name?: unknown };
-  return typeof id === "string" && typeof name === "string" ? { id, name } : null;
 }
 
 interface CustomerFormBodyProps {

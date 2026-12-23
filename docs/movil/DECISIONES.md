@@ -363,3 +363,18 @@ Ninguna frena el trabajo de hoy: cada una tiene una opción por defecto en su in
 - **Antes de conectar comentarios y búsqueda:** la cola de comentarios y los recientes de la búsqueda todavía no
   separan por persona. Hoy el envío es simulado y la búsqueda usa datos de ejemplo.
 - **Necesita un teléfono:** el llavero, Face ID al volver y el código que el teclado propone.
+
+## Clientes (22 dic 2026)
+
+- **La regla es la de la web, no una copia.** Filtros, orden, siguiente acción, permisos y validación salen de los
+  mismos archivos (`src/mobile-shared.json`). Para eso se separó lo puro de lo que pinta o navega.
+- **Los textos también.** `t("customers…")` en `~/i18n` lee los diccionarios `book` y `customers` de la web. Cada
+  módulo nuevo suma el suyo.
+- **La ficha tiene tres pestañas, no cinco:** Resumen, Visitas y Datos. Cortes, Fidelidad y Métricas siguen en la
+  web hasta decidir qué de ellas hace falta de pie y con una mano.
+- **Sin «Crear cita».** La agenda todavía no está en la app. Tampoco se enlaza a Seguimiento ni a Momentos.
+- **«Aprendiendo su ritmo» no sale en la fila**: no pide hacer nada y le quitaba sitio al nombre.
+- **El barbero ve lo que cobró él**, visita por visita y en el total. En la web el total suma lo de todos.
+- **Las notas de salud piden el permiso del cliente**, que por ahora se registra en la web.
+- **Sin conexión se ve lo último que se cargó**, pero no se guarda nada: el cambio falla, se avisa y lo escrito queda.
+- **Necesita un teléfono:** llamar, abrir WhatsApp, los gestos de la fila y el teclado en los formularios.

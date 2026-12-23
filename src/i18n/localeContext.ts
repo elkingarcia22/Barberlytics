@@ -1,26 +1,11 @@
 import * as React from "react";
 import type { LocaleId, LocaleOption } from "./locales";
-import type { MessageKey } from "./messages";
+import type { MessageParams, TranslationKey } from "./translate";
 // Sin ciclo en tiempo de ejecución: `createLocaleValue` solo importa tipos de
 // este archivo, y los tipos se borran al compilar.
 import { DEFAULT_LOCALE_VALUE } from "./createLocaleValue";
 
-/** Valores que se meten en una cadena: `t("table.selected", { count: 3 })`. */
-export type MessageParams = Readonly<Record<string, string | number>>;
-
-/**
- * Lo que acepta `t()`: las claves del sistema —con autocompletado— más las
- * que traiga la aplicación en su propio diccionario. El `string & {}` es el
- * truco que mantiene las sugerencias del editor sin cerrar el tipo.
- */
-export type TranslationKey = MessageKey | (string & {});
-
-/**
- * El diccionario propio de una aplicación, por idioma. Se pasa a
- * `<LocaleProvider messages={…}>` y se consulta antes que el del sistema, así
- * que una app puede sumar sus cadenas y pisar las que necesite.
- */
-export type AppMessages = Partial<Record<LocaleId, Readonly<Record<string, string>>>>;
+export type { AppMessages, MessageParams, TranslationKey } from "./translate";
 
 /**
  * Diccionarios que se traen cuando hacen falta, en vez de viajar todos con la app: el de un idioma

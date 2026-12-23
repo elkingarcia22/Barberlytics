@@ -1,3 +1,4 @@
+import { signIn } from "./session";
 import { expect, test, type Page } from "@playwright/test";
 
 const PIECES = ["clipper-orb", "ai-spark-glyph", "ai-analyzing-state", "ai-generated-badge", "ai-insight-card", "ai-panel", "chat-action-card", "chat-question-card", "chat-composer", "chat-thread", "chat-screen", "chat-voice-mode"];
@@ -10,6 +11,7 @@ const shot = async (page: Page, path: string) => {
 };
 
 test("preguntar, seguir con una sugerencia y volver a la conversación", async ({ page }, info) => {
+  await signIn(page);
   await page.goto("/agente");
   await expect(page.getByRole("button", { name: "Hablar con Clipper" })).toBeVisible(FIRST);
   await field(page).fill("¿Quién no vino esta semana?");

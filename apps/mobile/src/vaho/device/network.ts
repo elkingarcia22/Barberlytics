@@ -47,6 +47,11 @@ export async function isOffline(): Promise<boolean> {
   }
 }
 
+/** Avisa cada vez que cambia, fuera de un componente. */
+export function subscribeOnline(run: (online: boolean | null) => void): () => void {
+  return subscribe(() => run(online));
+}
+
 /** Avisa cada vez que vuelve la conexión. */
 export function onReconnect(run: () => void): () => void {
   let wasOnline = online;

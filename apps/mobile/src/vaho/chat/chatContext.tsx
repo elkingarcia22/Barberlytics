@@ -42,6 +42,8 @@ const NO_IDEAS: readonly ChatIdea[] = [];
 /** Va en la raíz: el hilo, el historial, la voz y el botón de la cabecera miran el mismo chat. */
 export function ChatProvider({ store, backend, userName, lang = "es-CO", ideas = NO_IDEAS, onNavigate, onAction, onFeedback, voice = deviceVoice, children }: ChatProviderProps) {
   const [draft, setDraft] = React.useState("");
+  // Otro almacén es otra persona: lo que se quedó escribiendo la anterior no es suyo.
+  React.useEffect(() => setDraft(""), [store]);
   const actions = React.useMemo(() => createChatActions({ store, backend, onAction, onFeedback }), [store, backend, onAction, onFeedback]);
   const value = React.useMemo(
     () => ({ store, backend, userName, lang, ideas, onNavigate, onAction, onFeedback, voice, actions }),

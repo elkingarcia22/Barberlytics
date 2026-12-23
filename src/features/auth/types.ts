@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { parseE164 } from "@/components/forms";
+import { parseE164 } from "@/components/forms/phoneCountries";
 
 export const userRoleSchema = z.enum(["admin", "manager", "member"]);
 export type UserRole = z.infer<typeof userRoleSchema>;

@@ -2,14 +2,13 @@ import { router } from "expo-router";
 import * as React from "react";
 import { ScrollView, View } from "react-native";
 
-import { TEAM_ROLES } from "@/features/access/access";
-import { DEMO_BRANCHES, ROLE_LABEL, useSession, type TeamRole } from "~/session/SessionProvider";
+import { ROLE_LABEL, useSession, type TeamRole } from "~/session/SessionProvider";
 import { Avatar } from "~/vaho/data-display";
-import { toast } from "~/vaho/feedback";
+import { Alert, Skeleton, toast } from "~/vaho/feedback";
 import { haptic } from "~/vaho/haptics/haptics";
 import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
 import { confirm } from "~/vaho/overlays";
-import { VahoPressable } from "~/vaho/primitives";
+import { Button, VahoPressable } from "~/vaho/primitives";
 import { Heading, Text } from "~/vaho/typography";
 import { cn } from "~/vaho/utils";
 
@@ -49,10 +48,10 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
 }
 
 export default function AccountScreen() {
-  const { user, access, branch, setBranch, setRole } = useSession();
+  const { status, user, access, branch, branches, branchesFailed, retryBranches, viewableRoles, setBranch, setRole, signOut: closeSession } = useSession();
 
   const changeBranch = (id: string) => {
-    if (id === branch.id) return;
+    if (id === branch?.id) return;
     haptic("selection");
     router.back();
     setBranch(id);
@@ -66,25 +65,32 @@ export default function AccountScreen() {
   const signOut = async () => {
     const ok = await confirm({ title: "¿Cerrar sesión?", message: "Para volver tendrás que escribir tu celular y el código.", confirmLabel: "Cerrar sesión", destructive: true });
     if (!ok) return;
-    router.back();
-    toast("Sesión cerrada (demo)");
+    // En la doc no hay sesión que cerrar.
+    if (status === "authenticated") closeSession();
+    else toast("Sesión cerrada (demo)");
   };
 
   return (
     <ScrollView className="flex-1 bg-background" contentContainerClassName="gap-section p-page pb-10">
       <View className="flex-row items-center gap-3">
-        <Avatar name={user.name} size="lg" />
+        <Avatar name={user.name} src={user.avatarUrl} size="lg" />
         <View className="flex-1 gap-0.5">
           <Heading level={3}>{user.name}</Heading>
           <Text variant="muted">
-            {ROLE_LABEL[access.role]} · {branch.name}
+            {[ROLE_LABEL[access.role], branch?.name].filter(Boolean).join(" · ")}
           </Text>
         </View>
       </View>
 
-      {DEMO_BRANCHES.length > 1 ? (
+      {access.previewing ? <Alert title={`Ves la app como ${ROLE_LABEL[access.role].toLowerCase()}`}>Es solo para mirar: aquí no se guarda ningún cambio.</Alert> : null}
+
+      {branchesFailed ? (
+        <Alert tone="warning" title="No pudimos traer tus sucursales" action={<Button size="sm" variant="outline" onPress={retryBranches}>Intentar de nuevo</Button>} />
+      ) : !branch ? (
+        <Skeleton width="100%" height={96} />
+      ) : branches.length > 1 ? (
         <Group title="Sucursal">
-          {DEMO_BRANCHES.map((item, index) => (
+          {branches.map((item, index) => (
             <View key={item.id} className={cn(index > 0 && "border-t border-border/60")}>
               <Choice label={item.name} detail={item.city} selected={item.id === branch.id} onPress={() => changeBranch(item.id)} />
             </View>
@@ -92,13 +98,15 @@ export default function AccountScreen() {
         </Group>
       ) : null}
 
-      <Group title="Ver la app como (demo)">
-        {TEAM_ROLES.map((role, index) => (
-          <View key={role} className={cn(index > 0 && "border-t border-border/60")}>
-            <Choice label={ROLE_LABEL[role]} selected={role === access.role} onPress={() => changeRole(role)} />
-          </View>
-        ))}
-      </Group>
+      {viewableRoles.length > 1 ? (
+        <Group title="Ver la app como">
+          {viewableRoles.map((role, index) => (
+            <View key={role} className={cn(index > 0 && "border-t border-border/60")}>
+              <Choice label={ROLE_LABEL[role]} detail={index === 0 ? "Tu rol" : undefined} selected={role === access.role} onPress={() => changeRole(role)} />
+            </View>
+          ))}
+        </Group>
+      ) : null}
 
       <View className="overflow-hidden rounded-2xl bg-card">
         <VahoPressable role="button" onPress={signOut} className="min-h-12 flex-row items-center px-card" pressedClassName="active:bg-muted">

@@ -207,7 +207,7 @@ const VISITS: readonly AgendaVisit[] = [
 function HomeWidgetDemo() {
   const { theme } = useVahoTheme();
   const { branch } = useSession();
-  const source = { visits: VISITS, branchName: branch.name, accent: theme.colors.primary };
+  const source = { visits: VISITS, branchName: branch?.name ?? "", accent: theme.colors.primary };
   return (
     <View className="gap-section">
       <View className="flex-row flex-wrap gap-3">

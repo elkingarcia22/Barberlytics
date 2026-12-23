@@ -18,6 +18,8 @@ export interface BiometricGateProps {
   lockAfter?: number;
   /** El teléfono es de la sucursal y lo usan varios: no se cierra con la cara de uno. */
   sharedDevice?: boolean;
+  /** La persona acaba de entrar con el código: no se le pide otra vez hasta que salga y vuelva. */
+  startOpen?: boolean;
   /** Entrar con el código por SMS. Llama a `unlock` cuando el código sea bueno. */
   onUseCode: (unlock: () => void) => void;
   children: React.ReactNode;
@@ -25,11 +27,13 @@ export interface BiometricGateProps {
 
 const MINUTE = 60_000;
 
-export function BiometricGate({ lockAfter = 15, sharedDevice = false, onUseCode, children }: BiometricGateProps) {
-  const [state, setState] = React.useState<"checking" | "open" | "locked">(sharedDevice ? "open" : "checking");
+export function BiometricGate({ lockAfter = 15, sharedDevice = false, startOpen = false, onUseCode, children }: BiometricGateProps) {
+  const [state, setState] = React.useState<"checking" | "open" | "locked">(sharedDevice || startOpen ? "open" : "checking");
   const [name, setName] = React.useState<BiometricName | null>(null);
   const [failed, setFailed] = React.useState(false);
   const leftAt = React.useRef<number | null>(null);
+  const isOn = React.useRef(false);
+  const skipFirst = React.useRef(startOpen);
 
   const unlock = React.useCallback(() => {
     leftAt.current = null;
@@ -57,14 +61,21 @@ export function BiometricGate({ lockAfter = 15, sharedDevice = false, onUseCode,
       setState("locked");
       await tryUnlock();
     };
-    void lockIfOn();
+    if (!skipFirst.current) void lockIfOn();
+    skipFirst.current = false;
     const subscription = AppState.addEventListener("change", (next) => {
       // El propio Face ID deja la app «inactiva»: solo cuenta irse al fondo.
-      if (next === "background") leftAt.current ??= Date.now();
+      if (next === "background") {
+        leftAt.current ??= Date.now();
+        // Se averigua al salir: al volver hay que tapar la pantalla en el acto, sin esperar al almacén.
+        isBiometricOn().then((on) => (isOn.current = on), () => (isOn.current = true));
+      }
       if (next !== "active" || leftAt.current === null) return;
       const away = Date.now() - leftAt.current;
       leftAt.current = null;
-      if (away >= lockAfter * MINUTE) void lockIfOn();
+      if (away < lockAfter * MINUTE) return;
+      if (isOn.current) setState("checking");
+      void lockIfOn();
     });
     return () => subscription.remove();
   }, [lockAfter, sharedDevice, tryUnlock]);

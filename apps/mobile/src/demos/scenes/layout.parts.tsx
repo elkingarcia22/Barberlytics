@@ -299,7 +299,7 @@ export const LAYOUT_PARTS = defineScenes({
         parts: [
           { mark: "Tu foto o tus iniciales, tu nombre y con qué rol y sucursal estás.", at: "Camilo Restrepo ^2" },
           { mark: "Las sucursales, a la vista. La activa lleva la marca.", at: "Sucursal ^1" },
-          { mark: "Los roles: uno marcado. Cambiarlo vuelve a abrir la app con lo suyo.", at: "Ver la app como (demo) ^1" },
+          { mark: "Los roles: uno marcado. Cambiarlo vuelve a abrir la app con lo suyo.", at: "Ver la app como ^1" },
         ],
         render: () => <AccountScreen />,
       },

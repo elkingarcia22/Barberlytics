@@ -5,6 +5,6 @@ export { OfflineBanner, type OfflineBannerProps } from "./OfflineBanner";
 export { NOTIFICATION_TOPICS, dismissNotice, notificationAccess, notify, openNotificationSettings, requestNotifications, useNotificationLinks, type LocalNotice, type NotificationAccess, type NotificationTopic } from "./notifications";
 export { NotificationAccessRow, NotificationPrompt, type NotificationPromptProps } from "./NotificationPrompt";
 export { answerNotifications, offerNotifications } from "./offerNotifications";
-export { authenticate, biometricName, isBiometricOn, offerBiometrics, setBiometric, type BiometricName, type UnlockResult } from "./biometrics";
+export { authenticate, biometricName, claimBiometrics, isBiometricOn, offerBiometrics, setBiometric, type BiometricName, type UnlockResult } from "./biometrics";
 export { BiometricGate, LockScreen, type BiometricGateProps, type LockScreenProps } from "./BiometricGate";
 export { MAX_QUICK_ACTIONS, quickActionsFor, useQuickActions, type QuickAction } from "./quickActions";

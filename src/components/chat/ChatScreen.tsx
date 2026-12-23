@@ -36,7 +36,7 @@ export function ChatScreen({ history = true, onMore, className }: ChatScreenProp
 
   // Cambiar de conversación devuelve el cursor a la caja.
   React.useEffect(() => {
-    inputRef.current?.focus();
+    inputRef.current?.focus({ preventScroll: true });
   }, [conversation?.id]);
 
   const composerProps = {

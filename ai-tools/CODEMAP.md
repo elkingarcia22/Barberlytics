@@ -503,7 +503,8 @@ Una carpeta por dominio: pantalla, tipos, api, queries.
 - **SupportTicketPanel.tsx** — De dónde viene la persona: prellena lo que ya se sabe. · `TicketContext`, `SupportTicketPanelProps`, `SupportTicketPanel` · piezas: Button, Heading, Input, PhoneInput, Text, Textarea · usa: @/app/i18n, @/icons, @/icons/glyphs, @/lib/api
 - **api.ts** · `authApi` · llama: POST /auth/otp/request, POST /auth/otp/verify, POST /auth/sessions/revoke-others, POST /auth/oauth, GET /auth/me, POST /auth/logout, POST /auth/recovery/request, GET /auth/backup-email, POST /auth/backup-email, POST /auth/backup-email/verify, DELETE /auth/backup-email, POST /auth/signup, POST /auth/signup/code, POST /auth/unlock/request, POST /auth/unlock/verify, POST /support/tickets · usa: @/features/legal, @/lib/api
 - **authContext.ts** · `AuthContextValue`, `AuthContext`
-- **authErrors.ts** — Pinta en su campo los errores `fields` del servidor. · `applyServerFieldErrors`, `isLockedError`, `attemptsLeftFrom`, `retryAfterFrom` · usa: @/lib/api
+- **authErrors.ts** — Pinta en su campo los errores `fields` del servidor. · `applyServerFieldErrors` · usa: @/lib/api
+- **authFailure.ts** — El backend bloquea un celular tras varios intentos fallidos con `429` + `details.reason: "locked"`. · `isLockedError`, `attemptsLeftFrom`, `retryAfterFrom` · usa: @/lib/api
 - **authFormParts.tsx** — Etiqueta, control y mensaje de error enlazados por `id`. · `FieldControlProps`, `AuthField`, `FormErrorAlert`, `BackButton` · piezas: Alert, AlertDescription, AlertTitle, Button, Label, Text · usa: @/icons, @/icons/glyphs
 - **backupEmailQueries.ts** — El correo de respaldo de quien tiene la sesión. · `backupEmailKeys`, `useBackupEmailQuery`, `useBackupEmailMutations`
 - **device.ts** — «Chrome en macOS», a partir del agente del navegador. · `deviceLabel`, `deviceInfo`
@@ -1587,7 +1588,8 @@ Cliente de API, consultas y utilidades sin interfaz.
 
 - **ErrorState.tsx** — Estado de error uniforme: título y descripción humanos más reintento. · `ErrorStateProps`, `ErrorState` · piezas: Button · usa: @/icons/glyphs, @/lib/api, @/lib/utils
 - **QueryBoundary.tsx** — El patrón único de carga → error → vacío → datos. · `QueryBoundaryProps`, `QueryBoundary` · piezas: EmptyState, LoadingRegion, SkeletonFor, SkeletonText
-- **queryClient.ts** — Política global de caché y reintentos. · `createQueryClient`, `queryClient` · usa: @/lib/api
+- **queryClient.ts** — Política global de caché y reintentos: `queryPolicy.ts`, la misma que usa la app móvil. · `createQueryClient`, `queryClient`
+- **queryPolicy.ts** — Cuánto vale lo guardado y qué se reintenta, igual en la web y en la app móvil. · `STALE_MS`, `CACHE_MS`, `shouldRetry`, `retryDelayMs` · usa: @/lib/api
 - **toastError.ts** — El aviso de que una acción falló, con el título y la explicación del error: `onError: toastError`. · `toastError` · usa: @/lib/api
 - **useServerList.ts** — Lo que pide cada tramo, con los nombres del contrato de la API. · `ListRequest`, `UseServerListOptions`, `ServerList`, `useServerList` · usa: @/hooks/useDebouncedValue, @/lib/api
 

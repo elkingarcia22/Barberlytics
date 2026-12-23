@@ -142,7 +142,7 @@ Lo que no es pantalla, en paquetes que usan las dos plataformas:
 | Iconos | Registro concepto → Hugeicons compartido; paquete de React Native | Mismo icono para el mismo concepto en las dos |
 | Motion y hápticos | Tokens de duración y curva para Reanimated; tokens nuevos de háptico (éxito, aviso, error, selección) | Reducir movimiento del sistema apaga lo mismo que `motion-reduce:` |
 | Núcleo | Zod, cliente de API, query, i18n, voz, `lib` sin DOM a `packages/core` | Los 6 archivos que tocan `window`/`localStorage` pasan por un adaptador |
-| Datos de demo | MSW en modo React Native con el mismo seed | La app de demo enseña la misma barbería que la web |
+| Datos de demo | Los manejadores de MSW de la web, servidos en Node (`npm run api`, desde el 22 dic 2026) con el mismo seed | La app de demo enseña la misma barbería que la web |
 
 Investigación aparte en esta fase: **Fundamentos › Móvil** (blancos táctiles, zona del pulgar, áreas
 seguras, navegación, gestos, teclado, permisos, sin conexión). Es la página que toda pieza cita.

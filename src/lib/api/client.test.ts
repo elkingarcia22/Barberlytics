@@ -43,6 +43,18 @@ describe("createApiClient", () => {
     expect(onUnauthorized).toHaveBeenCalledOnce();
   });
 
+  test("a late 401 from the previous session does not close the new one", async () => {
+    const onUnauthorized = vi.fn();
+    let token = "old";
+    const fetchImpl = vi.fn(async () => {
+      token = "new";
+      return json({ message: "expired" }, 401);
+    });
+    const client = createApiClient({ baseUrl: "/api", auth: { getToken: () => token, onUnauthorized }, fetchImpl });
+    await expect(client.get("/me")).rejects.toMatchObject({ code: "unauthorized" });
+    expect(onUnauthorized).not.toHaveBeenCalled();
+  });
+
   test("a network failure becomes code 'network'", async () => {
     const fetchImpl = vi.fn(async () => {
       throw new TypeError("Failed to fetch");

@@ -1,4 +1,4 @@
-import { formatNational, parseE164 } from "@/components/forms";
+import { formatNational, parseE164 } from "@/components/forms/phoneCountries";
 
 /** «+573001234567» → «+57 300 123 4567», para decir a qué número se envió el código. */
 export function describePhone(phone: string): string {

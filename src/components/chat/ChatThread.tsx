@@ -35,15 +35,15 @@ export function ChatThread({ conversation, onMore, className }: ChatThreadProps)
   const t = useT();
   const { lang, onNavigate, onAction } = useChatContext();
   const actions = useChatActions();
-  const endRef = React.useRef<HTMLDivElement>(null);
+  const logRef = React.useRef<HTMLDivElement>(null);
   const messages = conversation.messages;
   const lastId = messages.at(-1)?.id;
 
+  // Solo se mueve el hilo: `scrollIntoView` arrastraría también la página que lo contiene.
   const scrollToEnd = React.useCallback((behavior: ScrollBehavior = "smooth") => {
-    endRef.current?.scrollIntoView({ behavior, block: "end" });
+    const scroller = logRef.current && scrollParent(logRef.current);
+    scroller?.scrollTo?.({ top: scroller.scrollHeight, behavior });
   }, []);
-
-  const logRef = React.useRef<HTMLDivElement>(null);
 
   // Un mensaje nuevo lleva el hilo al final; el texto que crece, también.
   React.useEffect(() => {
@@ -91,7 +91,6 @@ export function ChatThread({ conversation, onMore, className }: ChatThreadProps)
           />
         )
       )}
-      <div ref={endRef} aria-hidden className="h-px shrink-0" />
     </div>
   );
 }

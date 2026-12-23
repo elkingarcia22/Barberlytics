@@ -18,6 +18,7 @@ La app de Expo (React Native) de Vaho. Plan: `docs/MOVIL_PLAN.md`; matriz de pie
 ```bash
 nvm use                 # Node 22
 npm ci
+npm run api             # el backend de demo de la web, para entrar y ver datos (déjalo corriendo aparte)
 npx expo start          # servidor; abre en el teléfono con una development build o en simulador
 npm run typecheck       # tsc --noEmit
 npm run export:check    # empaqueta para iOS y Android sin simulador: si compila, el JS está bien
@@ -54,6 +55,16 @@ completo está en la skill `construir-pieza-movil` (`.claude/skills/construir-pi
 - `ios/` y `android/` no se crean ni se editan a mano: se generan (`app.json` y config plugins).
 - Lo que tiene código nativo necesita una development build (`npx expo run:ios|android` o EAS).
 - Colores, radios y espacios salen de `src/vaho/theme` (los mismos `buildTokens` de la web); nada suelto.
+
+## Sesión y datos
+
+- Se entra con las cuentas de demo de la web (celular 3001234567, código 246810) y `npm run api` encendido.
+- **Pedir datos:** un hook en `src/data/` con `useQuery` y `api` (`src/data/api.ts`), con el esquema Zod de la web si se
+  puede compartir (`src/mobile-shared.json`). `customers.ts` es el ejemplo. No importes `@/lib/api`: lee `import.meta`.
+- **La clave lleva `scopeKey`** de `useSession`, y `enabled` espera a `status === "authenticated"`. Sin eso, un rol
+  leería la caché de otro, o una pieza de la doc llamaría al servidor.
+- Una pantalla con datos de la barbería va dentro de `Stack.Protected` en `src/app/_layout.tsx`.
+- En `e2e/`, `signIn` abre la app con la sesión puesta; el servidor de demo lo levanta Playwright.
 
 ## La pieza en la ficha de la doc
 

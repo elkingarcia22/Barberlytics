@@ -1,5 +1,5 @@
-import { PhaseScreen } from "~/components/PhaseScreen";
+import { CustomersScreen } from "~/components/CustomersScreen";
 
 export default function Screen() {
-  return <PhaseScreen title="Pantalla en camino" body="Tus clientes, su ritmo y a quién toca llamar. Llega en la fase 5." />;
+  return <CustomersScreen title="Mi cartera" />;
 }

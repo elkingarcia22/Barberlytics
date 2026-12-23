@@ -45,6 +45,8 @@ Native Tabs cambiaron de import entre SDK 54 y 58. Ante la duda, mira los tipos 
 
 ## Antes de construir una pieza
 
+Las reglas de experiencia son `docs/movil/REGLAS.md`: mandan sobre las olas y las fichas de `piezas/`.
+
 Lee su investigación, `docs/movil/piezas/<id>.md`: cómo la resuelven Apple, Material y otros sistemas, qué se
 decidió para Vaho y qué quedó en duda. No sale en la ficha de la doc; es la guía de este paso. El orden
 completo está en la skill `construir-pieza-movil` (`.claude/skills/construir-pieza-movil/SKILL.md`).

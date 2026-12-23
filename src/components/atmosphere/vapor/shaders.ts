@@ -139,13 +139,38 @@ float mist(vec2 p, float t, out float f, out vec2 r) {
 float aspect() {
   return canvasSize.x / canvasSize.y;
 }
+
+/** Humo suelto sobre la página: la fuerza es la transparencia, sin color de fondo. En el borde es 0. */
+void drift(vec3 color, float strength) {
+  vec2 toEdge = min(frame, 1.0 - frame);
+  float guard = smoothstep(0.0, 0.14, toEdge.y) * smoothstep(0.0, 0.07, toEdge.x);
+  color += (hash(gl_FragCoord.xy + fract(time)) - 0.5) / 128.0;
+  gl_FragColor = vec4(color, clamp(strength * guard, 0.0, 1.0));
+}
 `;
 
 /* ── Cabeceras ──────────────────────────────────────────────────────────────────────────── */
 
 /** Bruma lateral. El vapor sube por la derecha, detrás de la muestra; la izquierda queda limpia. */
 export const VAPOR_SIDE = `${MIST}
+/** Una estela: entra ancha por la derecha y se afina, ondulando, hacia el titulo. */
+void trail() {
+  vec2 p = centered();
+  float n = fbm(p * vec2(1.3, 2.4) + vec2(time * 0.05, -time * 0.03)) - 0.5;
+  float x = frame.x + n * 0.35;
+  float lane = frame.y - 0.52 - 0.1 * sin(x * 5.5 + time * 0.12) + n * 0.4;
+  float thick = 0.05 + 0.2 * smoothstep(0.25, 0.7, x) * (1.0 - 0.5 * smoothstep(0.75, 1.0, x));
+  float shape = exp(-lane * lane / (thick * thick)) * smoothstep(0.12, 0.72, x) * (1.0 - smoothstep(0.62, 0.98, x));
+  float f; vec2 r;
+  float body = mist(stir(p, 1.2) * vec2(0.8, 1.9) + vec2(time * 0.05, -time * 0.015), time * 0.07, f, r);
+  drift(steamColor(f, r), shape * (0.12 + 0.88 * body * body) * 0.65);
+}
+
 void main() {
+  if (dissolve > 0.5) {
+    trail();
+    return;
+  }
   vec2 p = centered();
   p.y -= time * 0.03;
   float f; vec2 r;
@@ -176,7 +201,25 @@ void main() {
 
 /** Bruma baja. El vapor se queda pegado al suelo de la cabecera, como el que sale de una toalla caliente sobre el mueble. */
 export const VAPOR_FLOOR = `${MIST}
+/** Un banco de vapor: tendido abajo, mas alto en el centro, con lenguas que suben y se deshacen. */
+void tongues() {
+  vec2 p = centered();
+  float n = fbm(p * 1.9 + vec2(time * 0.03, -time * 0.07)) - 0.5;
+  float across = (frame.x - 0.5) * 2.0 + n * 0.35;
+  float bank = max(1.0 - across * across, 0.0);
+  float reach = 0.24 + bank * (0.12 + 0.75 * fbm(vec2(p.x * 1.3 + n * 0.6, time * 0.05)));
+  float h = frame.y - 0.08 * (1.0 - bank) + n * 0.32;
+  float rise = smoothstep(0.08, 0.42, h) * (1.0 - smoothstep(0.22, max(reach, 0.3), h));
+  float f; vec2 r;
+  float body = mist(stir(p, 1.0) * vec2(1.0, 1.25) + vec2(time * 0.015, -time * 0.05), time * 0.07, f, r);
+  drift(steamColor(f, r), rise * smoothstep(0.0, 0.6, bank) * (0.12 + 0.88 * body * body) * smoothstep(0.0, 0.28, frame.y) * 0.8);
+}
+
 void main() {
+  if (dissolve > 0.5) {
+    tongues();
+    return;
+  }
   vec2 p = centered();
   p.x -= time * 0.02;
   float f; vec2 r;

@@ -37,8 +37,8 @@ export function VahoAtmosphere() {
         <SegmentedControl ariaLabel="Forma del vaho" value={shape} onChange={(value) => setShape(value as VaporShape)} options={SHAPES.map(({ value, label }) => ({ value, label }))} />
         <p className="text-sm text-text-secondary">{current.note}</p>
       </div>
-      <div className="relative isolate flex h-[340px] items-center justify-center">
-        <Vapor key={shape} shape={shape} veil={shape === "full" ? "soft" : "none"} className="absolute inset-0 -z-10" />
+      <div className={cn("relative isolate flex h-[340px] items-center", shape === "side" ? "justify-start sm:pl-8" : "justify-center", shape === "floor" && "pb-24")}>
+        <Vapor key={shape} shape={shape} veil={shape === "full" ? "soft" : "none"} className="absolute -inset-y-8 inset-x-0 -z-10" />
         <VahoLogo variant="wordmark" height={64} />
       </div>
       <p className="text-sm text-text-secondary">El humo es el componente <code className="font-mono text-xs">Vapor</code>: se pinta con los colores del tema y se para fuera de pantalla. Un vaho por página, nunca dentro de una tarjeta pequeña.</p>

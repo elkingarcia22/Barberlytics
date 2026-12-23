@@ -36,19 +36,19 @@ export function GestureGallery() {
           );
         })}
       </div>
-      <GestureDetail key={gesture.id} gesture={gesture} />
+      <GestureDetail gesture={gesture} />
     </div>
   );
 }
 
 function GestureDetail({ gesture }: { gesture: Gesture }) {
   return (
-    <GlowCard className="dos-rise grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:divide-x lg:divide-border/50">
+    <GlowCard className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:divide-x lg:divide-border/50">
       <div className="flex min-w-0 flex-col items-center justify-center gap-4 bg-surface-subtle p-5 sm:p-8">
         <NativePiece id={nativeDemoId(gesture.piece.id) ?? gesture.piece.id} name={gesture.piece.name} />
         <p className="max-w-sm text-center text-sm text-text-muted">{gesture.tryIt}</p>
       </div>
-      <div className="flex min-w-0 flex-col gap-6 border-t border-border/50 p-6 lg:border-t-0">
+      <div key={gesture.id} className="dos-rise flex min-w-0 flex-col gap-6 border-t border-border/50 p-6 lg:border-t-0">
         <div>
           <h3 className="font-heading text-2xl font-bold text-text-primary">{gesture.name}</h3>
           <p className="mt-2 text-[15px] leading-relaxed text-text-secondary">

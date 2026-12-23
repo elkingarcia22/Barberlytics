@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { NATIVE_IMPLEMENTATIONS } from "./nativeImplementations";
-import { frameHeight, nativeDemoId, readNativeMessage } from "./nativePreview";
+import { frameHeight, knownSize, nativeDemoId, readNativeMessage, screenHeight } from "./nativePreview";
 
 const APP = resolve(__dirname, "../../../public/vaho-app");
 
@@ -25,10 +25,21 @@ describe("la pieza real en la ficha", () => {
     expect(readNativeMessage("vaho:lista")).toBeUndefined();
   });
 
-  it("mide lo que pide la pieza, con tope", () => {
+  it("mide todo lo que mide la pieza, para que nada se desplace por dentro", () => {
     expect(frameHeight(300)).toBe(300);
-    expect(frameHeight(20)).toBe(120);
-    expect(frameHeight(4000)).toBe(560);
+    expect(frameHeight(20)).toBe(48);
+    expect(frameHeight(1200)).toBe(1200);
+  });
+
+  it("una pantalla mide un teléfono y crece con su contenido, hasta un tope", () => {
+    expect(screenHeight(300)).toBe(640);
+    expect(screenHeight(1159)).toBe(1159);
+    expect(screenHeight(9000)).toBe(1600);
+  });
+
+  it("sabe cuánto mide cada pieza antes de cargarla", () => {
+    const missing = Object.keys(NATIVE_IMPLEMENTATIONS).filter((id) => nativeDemoId(id) === id && !knownSize(id));
+    expect(missing).toEqual([]);
   });
 });
 

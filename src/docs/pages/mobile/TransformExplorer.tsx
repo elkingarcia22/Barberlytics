@@ -20,10 +20,10 @@ export function TransformExplorer() {
       <div className="-mx-1 overflow-x-auto px-1 pb-1">
         <SegmentedControl ariaLabel="Qué se transforma" size="sm" options={OPTIONS} value={id} onChange={setId} className="w-max" />
       </div>
-      <GlowCard key={item.id} className="dos-rise">
+      <GlowCard>
         <div className="grid lg:grid-cols-2 lg:divide-x lg:divide-border/50">
           <Side icon="globe" label="Web" name={item.web.name} piece={item.web.piece}>
-            <WebPiece id={item.web.piece} />
+            <WebPiece key={item.web.piece} id={item.web.piece} />
           </Side>
           <Side icon="phone" label="App" name={item.app.name} piece={item.app.piece} className="border-t border-border/50 bg-surface-subtle lg:border-t-0">
             <NativePiece id={nativeDemoId(item.app.piece) ?? item.app.piece} name={item.app.name} />

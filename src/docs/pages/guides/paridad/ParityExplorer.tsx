@@ -78,7 +78,7 @@ export function ParityExplorer({ filter, onFilter }: ParityExplorerProps) {
           onSelect={setPickedId}
           items={shown.map((info) => ({ id: info.id, label: nameOf(info), group: OLA_LABEL[info.ola] ?? info.ola, tone: TONE.get(info.clase) ?? "", toneLabel: `${CLASE_LABEL[info.clase]}: ` }))}
         />
-        {picked && <PieceInBoth key={picked.id} info={picked} />}
+        {picked && <PieceInBoth info={picked} />}
       </div>
     </GlowCard>
   );
@@ -89,7 +89,7 @@ function PieceInBoth({ info }: { info: MobileInfo }) {
   const hasSheet = Boolean(findEntry(info.id));
   const demo = nativeDemoId(info.id);
   return (
-    <div className="dos-rise flex min-w-0 flex-col lg:border-l lg:border-border/50">
+    <div className="flex min-w-0 flex-col lg:border-l lg:border-border/50">
       <div className="flex flex-wrap items-start justify-between gap-3 p-5">
         <div className="min-w-0 flex-1 basis-64">
           <div className="flex flex-wrap items-center gap-2">
@@ -112,7 +112,7 @@ function PieceInBoth({ info }: { info: MobileInfo }) {
       </div>
       <div className="grid flex-1 border-t border-border/50 md:grid-cols-2 md:divide-x md:divide-border/50">
         <Side icon="globe" label="Web">
-          {hasSheet && info.clase !== "movil" ? <WebPiece id={info.id} /> : <Missing text="No existe en la web: nace para el teléfono." />}
+          {hasSheet && info.clase !== "movil" ? <WebPiece key={info.id} id={info.id} /> : <Missing text="No existe en la web: nace para el teléfono." />}
         </Side>
         <Side icon="phone" label={isBeta ? "App · beta" : "App"} className="border-t border-border/50 bg-surface-subtle md:border-t-0">
           {demo ? <NativePiece id={demo} name={nameOf(info)} /> : <Missing text={notInAppText(info) ?? "Trabaja por dentro: no tiene nada que enseñar."} />}
@@ -128,7 +128,7 @@ function Side({ icon, label, className, children }: { icon: IconName; label: str
       <p className="flex items-center gap-1.5 text-xs font-medium text-text-muted">
         <ThemaIcon name={icon} className="size-3.5" /> {label}
       </p>
-      <div className="mt-3 flex min-h-32 justify-center max-md:max-h-[27rem] md:h-[27rem] overflow-y-auto [align-items:safe_center]">{children}</div>
+      <div className="mt-3 flex min-h-32 items-center justify-center md:min-h-[27rem]">{children}</div>
     </section>
   );
 }

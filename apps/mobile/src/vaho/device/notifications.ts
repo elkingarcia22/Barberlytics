@@ -112,7 +112,8 @@ export async function dismissNotice(id: string): Promise<void> {
 }
 
 export function openNotificationSettings(): void {
-  void Linking.openSettings();
+  // En la web no hay ajustes de la app que abrir.
+  if (Platform.OS !== "web") void Linking.openSettings();
 }
 
 /** Solo rutas de la app: un aviso no puede sacar a la persona a otra dirección. */

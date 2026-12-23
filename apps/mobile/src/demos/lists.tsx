@@ -2,6 +2,7 @@ import { router } from "expo-router";
 import * as React from "react";
 import { View } from "react-native";
 
+import { isEmbedded } from "~/embed/embed";
 import { Avatar, StatusBadge } from "~/vaho/data-display";
 import { toast } from "~/vaho/feedback";
 import { IconTile } from "~/vaho/data-display";
@@ -100,7 +101,9 @@ const BRANCHES: readonly { value: Branch; label: string }[] = [
   { value: "centro", label: "Sucursal Centro" },
   { value: "sur", label: "Sucursal Sur" },
 ];
-const CLIENTS: readonly Client[] = Array.from({ length: 40 }, (_, i) => ({
+/** En la ficha de la doc caben todos sin desplazarse; en la app hay de sobra para ver cómo carga al bajar. */
+const CLIENT_COUNT = isEmbedded ? 12 : 40;
+const CLIENTS: readonly Client[] = Array.from({ length: CLIENT_COUNT }, (_, i) => ({
   id: String(i),
   name: `${FIRST[i % FIRST.length]} ${LAST[(i * 5) % LAST.length]}`,
   phone: `300 ${String(100 + i).padStart(3, "0")} ${String(4000 + i * 37).slice(0, 4)}`,

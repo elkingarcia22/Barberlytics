@@ -1,7 +1,7 @@
 import * as React from "react";
 
 import { NativeFrame } from "./NativeFrame";
-import { nativePreviewUrl } from "./nativePreview";
+import { knownSize, nativePreviewUrl } from "./nativePreview";
 import { useNativeFrame } from "./useNativeFrame";
 
 /** El ancho útil de un teléfono: el mismo de `SceneStage` en la app. */
@@ -29,27 +29,34 @@ interface NativeSceneProps {
  */
 export function NativeScene({ piece, scene, title, hug = false, frameRef, onSettle }: NativeSceneProps) {
   const [first] = React.useState(scene);
-  const native = useNativeFrame({ height: 64, width: hug ? 120 : SCENE_WIDTH });
-  const { frame, ready, size, theme, send } = native;
+  const [known] = React.useState(() => knownSize(piece, scene) ?? { height: 64, width: hug ? 120 : SCENE_WIDTH });
+  const native = useNativeFrame(known);
+  const { frame, ready, painted, size, theme, send } = native;
+  // La primera ya va en la dirección: repetirla cerraría lo que esa muestra abre al nacer.
+  const asked = React.useRef(first);
   React.useEffect(() => {
-    if (ready) send({ type: "vaho:escena", scene });
+    if (!ready || asked.current === scene) return;
+    asked.current = scene;
+    send({ type: "vaho:escena", scene });
   }, [ready, scene, send]);
 
   React.useImperativeHandle(frameRef, () => frame.current as HTMLIFrameElement, [frame]);
   React.useEffect(() => {
-    if (ready) onSettle?.();
-  }, [ready, size, theme, onSettle]);
+    if (painted) onSettle?.();
+  }, [painted, size, theme, onSettle]);
 
+  // Mientras carga, el hueco es el que ya se sabe: así no se encoge y vuelve a crecer.
+  const { width, height } = painted ? size : known;
   return (
     <NativeFrame
       native={native}
       src={nativePreviewUrl(piece, first)}
       title={title}
-      width={size.width ?? SCENE_WIDTH}
-      height={size.height}
+      width={width ?? SCENE_WIDTH}
+      height={height}
       className="shrink-0"
       skeletonClassName="rounded-xl"
-      pieceHeight={size.height - SCENE_EDGE * 2}
+      pieceHeight={height - SCENE_EDGE * 2}
     />
   );
 }

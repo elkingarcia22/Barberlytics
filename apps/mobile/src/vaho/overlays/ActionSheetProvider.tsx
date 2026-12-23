@@ -1,7 +1,10 @@
 import * as React from "react";
 
+import { isEmbedded } from "~/embed/embed";
+
 import { ActionSheetHost, NATIVE_PRESENTS, useNativeActionSheet } from "./ActionSheetHost";
 import type { ActionSheetRequest } from "./actionSheetTypes";
+import { AlertHost } from "./AlertHost";
 
 type Show = (request: ActionSheetRequest) => void;
 
@@ -17,6 +20,7 @@ export function ActionSheetProvider({ children }: { children: React.ReactNode })
     <ActionSheetContext.Provider value={show}>
       {children}
       <ActionSheetHost request={request} onClose={close} />
+      {isEmbedded ? <AlertHost /> : null}
     </ActionSheetContext.Provider>
   );
 }

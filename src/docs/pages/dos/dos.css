@@ -387,32 +387,14 @@
 .home-vapor {
   transition: opacity 1800ms ease-out;
 }
-/* En la portada el humo es fondo: más tenue, y en el centro un velo del color de la página para que
-   el logo y el buscador manden. El velo solo lo atenúa: el humo se sigue moviendo detrás. */
+/* En la portada el humo es fondo: parejo y tenue, sin oscurecer el centro. */
 /* A los lados también se dispersa: sin esto el humo se corta recto en el menú y en la barra de scroll. */
 .home-hero .home-vapor {
   -webkit-mask-image: linear-gradient(to right, transparent, black 16%, black 84%, transparent);
   mask-image: linear-gradient(to right, transparent, black 16%, black 84%, transparent);
 }
 .home-hero [data-slot="vapor"] {
-  opacity: 0.4;
-}
-.home-hero .home-vapor::after {
-  --veil: 62%;
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    60% 62% at 50% 45%,
-    hsl(var(--background) / var(--veil)),
-    hsl(var(--background) / calc(var(--veil) * 0.86)) 35%,
-    hsl(var(--background) / calc(var(--veil) * 0.42)) 70%,
-    transparent
-  );
-}
-/* En oscuro el humo es dorado sobre casi negro: con el mismo velo desaparecería. */
-.dark .home-hero .home-vapor::after {
-  --veil: 54%;
+  opacity: 0.34;
 }
 .home-smoke {
   transition: opacity 320ms linear 160ms;

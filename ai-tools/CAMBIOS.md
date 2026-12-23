@@ -3,6 +3,14 @@
 ## 2026-12-23
 
 - **Rompe** · El humo se dispersa, sin recuadro — `fade="edges"` es el valor por defecto: el humo se deshace en jirones antes del borde y se mezcla con lo que haya detrás. Qué hacer: Si lo usas de fondo a pantalla completa, añade `fade="none"`. En lo demás, quita el borde, el fondo y el `overflow-hidden` del contenedor. [Vapor]
+- Llega a la app — En el teléfono las ramas se abren como acordeones anidados. [Tree]
+- Se llena al entrar — El arco crece hasta su valor, en la web y en la app. Quieto con «reducir movimiento». [ProgressRing]
+- Se ven escritas — La ficha enseña cómo quedan las fechas en pantalla, no la llamada en código. [Utilidades de fecha]
+- Se lee al tocarla en la app — Dentro de una MetricCard que no se abre, tocar la línea escribe el dato de ese punto. Suelta, con onPointChange. [SparklineChart]
+- La barra se toca en la app — Tocar un tramo destaca su fila en la leyenda. La barra crece al entrar. [DistributionBar]
+- La misma onda en la app — En el teléfono la voz se mueve igual que en la web. Antes salía un orbe. [ChatVoiceMode]
+- El icono se lee — Va oscuro sobre el dorado, como en la app. Antes salía blanco y se perdía. [ActionFab]
+- Se apila en pantalla chica — Con menos de 480 px de ancho, los paneles en fila van uno encima del otro. `stackUnder` cambia la medida. [Resizable]
 
 ## 2026-12-22
 

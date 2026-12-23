@@ -99,6 +99,14 @@ const SECTIONS = [
 const failToSend = () => Promise.reject(new Error("No se pudo enviar. Tu comentario sigue aquí; inténtalo de nuevo."));
 const sendNothing = () => Promise.resolve();
 
+/** Quita un archivo y ofrece recuperarlo. */
+const dropFile = (files: readonly FileItem[], file: FileItem, onChange: (next: readonly FileItem[]) => void) => {
+  onChange(files.filter((item) => item.id !== file.id));
+  toast("Archivo quitado", { description: file.name, action: { label: "Deshacer", onClick: () => onChange(files) } });
+};
+/** El archivo que falló, ya subido. */
+const uploadAgain = (files: readonly FileItem[], file: FileItem): readonly FileItem[] => files.map((item) => (item.id === file.id ? { ...item, status: "ready", error: undefined } : item));
+
 /** El aviso ya puesto y quieto: sale arriba, donde lo pinta la app, y se va con la muestra. */
 const STAY = { duration: Infinity };
 function ToastInView({ show }: { show: () => string | number }) {
@@ -300,18 +308,22 @@ export const FEEDBACK_SCENES = defineScenes({
       rest: {
         render: () => (
           <AttentionStrip label="Citas por atender" icon="warning" title="6 citas piden atención" detail="Revisa antes de abrir">
-            <AttentionAction icon="clock" label="Sin confirmar" hint="No respondieron el recordatorio." value={4} tone="warning" onPress={noop} />
-            <AttentionAction icon="cashRegister" label="Sin cobrar" hint="La cuenta sigue abierta." value={2} tone="negative" onPress={noop} />
+            <AttentionAction icon="clock" label="Sin confirmar" hint="No respondieron el recordatorio." value={4} tone="warning" onPress={say("Abre las citas sin confirmar")} />
+            <AttentionAction icon="cashRegister" label="Sin cobrar" hint="La cuenta sigue abierta." value={2} tone="negative" onPress={say("Abre las cuentas sin cobrar")} />
           </AttentionStrip>
         ),
       },
       active: {
         note: "`active` pinta encendido el que filtra la lista; el lector dice que está elegido.",
         render: () => (
-          <AttentionStrip label="Citas por atender" icon="warning" title="6 citas piden atención" detail="Ves solo las que faltan por confirmar">
-            <AttentionAction icon="clock" label="Sin confirmar" hint="No respondieron el recordatorio." value={4} tone="warning" active onPress={noop} />
-            <AttentionAction icon="cashRegister" label="Sin cobrar" hint="La cuenta sigue abierta." value={2} tone="negative" onPress={noop} />
-          </AttentionStrip>
+          <Live<string | null> start="confirm">
+            {(value, setValue) => (
+              <AttentionStrip label="Citas por atender" icon="warning" title="6 citas piden atención" detail={value === "confirm" ? "Ves solo las que faltan por confirmar" : value === "charge" ? "Ves solo las que faltan por cobrar" : "Ves todas las citas"}>
+                <AttentionAction icon="clock" label="Sin confirmar" hint="No respondieron el recordatorio." value={4} tone="warning" active={value === "confirm"} onPress={() => setValue(value === "confirm" ? null : "confirm")} />
+                <AttentionAction icon="cashRegister" label="Sin cobrar" hint="La cuenta sigue abierta." value={2} tone="negative" active={value === "charge"} onPress={() => setValue(value === "charge" ? null : "charge")} />
+              </AttentionStrip>
+            )}
+          </Live>
         ),
       },
       alone: { render: () => <AttentionStrip label="Avisos" icon="warning" title="6 citas piden atención" detail="Revisa antes de abrir" /> },
@@ -319,8 +331,8 @@ export const FEEDBACK_SCENES = defineScenes({
   },
   "empty-state": {
     tipos: {
-      first: { render: () => <EmptyState icon="scissors" title="Aún no hay servicios" description="Crea el primero." action={<Button>Crear servicio</Button>} /> },
-      "no-results": { render: () => <EmptyState icon="search" iconTone="blue" title="Ningún cliente coincide" description="Prueba con otro nombre." action={<Button variant="outline">Quitar filtros</Button>} /> },
+      first: { render: () => <EmptyState icon="scissors" title="Aún no hay servicios" description="Crea el primero." action={<Button onPress={say("Abre el servicio nuevo")}>Crear servicio</Button>} /> },
+      "no-results": { render: () => <EmptyState icon="search" iconTone="blue" title="Ningún cliente coincide" description="Prueba con otro nombre." action={<Button variant="outline" onPress={say("Filtros quitados")}>Quitar filtros</Button>} /> },
       done: { render: () => <EmptyState icon="success" iconTone="green" title="No hay cuentas por cobrar" /> },
       plain: { note: "Sin icono, para espacios cortos como una hoja a media altura.", render: () => <EmptyState title="Sin notas" description="Lo que escribas sobre este cliente se guarda aquí." /> },
     },
@@ -341,8 +353,8 @@ export const FEEDBACK_SCENES = defineScenes({
       },
     },
     estados: {
-      first: { render: () => <EmptyState icon="calendar" title="Aún no hay citas" description="Cuando alguien reserve, aparece aquí." action={<Button>Crear cita</Button>} /> },
-      filtered: { render: () => <EmptyState icon="filter" iconTone="blue" title="Ninguna cita con estos filtros" action={<Button variant="outline">Quitar filtros</Button>} /> },
+      first: { render: () => <EmptyState icon="calendar" title="Aún no hay citas" description="Cuando alguien reserve, aparece aquí." action={<Button onPress={say("Abre la cita nueva")}>Crear cita</Button>} /> },
+      filtered: { render: () => <EmptyState icon="filter" iconTone="blue" title="Ninguna cita con estos filtros" action={<Button variant="outline" onPress={say("Filtros quitados")}>Quitar filtros</Button>} /> },
       cleared: { render: () => <EmptyState icon="success" iconTone="green" title="Ya atendiste a todos" description="No queda nadie por llamar hoy." /> },
     },
   },
@@ -383,7 +395,7 @@ export const FEEDBACK_SCENES = defineScenes({
     estados: {
       loading: { skip: "En la app el aviso solo cuenta el final: la espera va en el botón o en Procesos." },
       promise: { skip: "En la app el aviso solo cuenta el final: la espera va en el botón o en Procesos." },
-      action: { render: () => <ToastInView show={() => toast("Cita cancelada", { ...STAY, description: "Andrés Gómez, mañana a las 10:30", action: { label: "Deshacer", onClick: noop } })} /> },
+      action: { render: () => <ToastInView show={() => toast("Cita cancelada", { ...STAY, description: "Andrés Gómez, mañana a las 10:30", action: { label: "Deshacer", onClick: () => toast.success("Cita recuperada") } })} /> },
     },
   },
   "screen-skeletons": {
@@ -431,9 +443,9 @@ export const FEEDBACK_SCENES = defineScenes({
   },
   "file-upload": {
     tipos: {
-      single: { render: () => <FileUpload accept="document" files={[]} onFilesChange={noop} label="Elegir el contrato" /> },
-      multiple: { render: () => <FileUpload accept="document" files={[PHOTO, GALLERY_ZIP]} onFilesChange={noop} label="Añadir fotos del local" multiple maxFiles={3} /> },
-      rules: { render: () => <FileUpload accept={[".pdf"]} maxSizeMB={5} files={[]} onFilesChange={noop} label="Elegir la lista de precios" hint="Solo PDF, hasta 5 MB." /> },
+      single: { render: () => <Live<readonly FileItem[]> start={[]}>{(value, setValue) => <FileUpload accept="document" files={value} onFilesChange={setValue} label="Elegir el contrato" />}</Live> },
+      multiple: { render: () => <Live<readonly FileItem[]> start={[PHOTO, GALLERY_ZIP]}>{(value, setValue) => <FileUpload accept="document" files={value} onFilesChange={setValue} label="Añadir fotos del local" multiple maxFiles={3} />}</Live> },
+      rules: { render: () => <Live<readonly FileItem[]> start={[]}>{(value, setValue) => <FileUpload accept={[".pdf"]} maxSizeMB={5} files={value} onFilesChange={setValue} label="Elegir la lista de precios" hint="Solo PDF, hasta 5 MB." />}</Live> },
     },
     casos: {
       single: { note: "Abre Archivos ya filtrado por tipo. Si algo no sirve, lo dice al volver.", render: () => <OneFile /> },
@@ -441,16 +453,16 @@ export const FEEDBACK_SCENES = defineScenes({
       prefilled: { label: "Con archivos y uno que falló", note: "El error va en su archivo, con «Intentar de nuevo» debajo.", render: () => <FilesWithError /> },
     },
     estados: {
-      empty: { render: () => <FileUpload files={[]} onFilesChange={noop} label="Elegir la foto del corte" hint="Hasta 10 MB." /> },
-      chosen: { render: () => <FileUpload accept="document" files={[PRICES]} onFilesChange={noop} /> },
-      error: { note: "El error va en el archivo que falló, no en el botón.", render: () => <FileUpload accept="document" files={[CUT_OFF]} onFilesChange={noop} onRetry={noop} /> },
+      empty: { render: () => <Live<readonly FileItem[]> start={[]}>{(value, setValue) => <FileUpload files={value} onFilesChange={setValue} label="Elegir la foto del corte" hint="Hasta 10 MB." />}</Live> },
+      chosen: { render: () => <Live<readonly FileItem[]> start={[PRICES]}>{(value, setValue) => <FileUpload accept="document" files={value} onFilesChange={setValue} />}</Live> },
+      error: { note: "El error va en el archivo que falló, no en el botón.", render: () => <Live<readonly FileItem[]> start={[CUT_OFF]}>{(value, setValue) => <FileUpload accept="document" files={value} onFilesChange={setValue} onRetry={(file) => setValue(uploadAgain(value, file))} />}</Live> },
       disabled: { render: () => <FileUpload accept="document" files={[PRICES]} onFilesChange={noop} disabled /> },
     },
   },
   "file-preview": {
     tipos: {
-      card: { hug: true, note: "Un cuadro: una foto lo llena; un documento enseña su icono.", render: () => <View className="h-28 w-28"><FilePreview file={PRICES} variant="card" /></View> },
-      row: { note: "En una lista: nombre, peso y tipo. Tocarla abre el archivo.", render: () => <FilePreview file={SHEET} variant="row" onRemove={noop} /> },
+      card: { hug: true, note: "En una rejilla, para reconocer el tipo de un vistazo. Una foto llena el cuadro.", render: () => <View className="w-52"><FilePreview file={PRICES} variant="card" /></View> },
+      row: { note: "En una lista: nombre, peso y tipo. Tocarla abre el archivo.", render: () => <Live<readonly FileItem[]> start={[SHEET]}>{(value, setValue) => <>{value.map((file) => <FilePreview key={file.id} file={file} variant="row" onRemove={() => dropFile(value, file, setValue)} />)}</>}</Live> },
       compact: { hug: true, render: () => <FilePreview file={PHOTO} variant="compact" /> },
     },
     casos: {
@@ -459,17 +471,22 @@ export const FEEDBACK_SCENES = defineScenes({
       error: {
         note: "El motivo ocupa el lugar del peso; si se puede repetir, el botón va debajo.",
         render: () => (
-          <View className="gap-2">
-            <FilePreview file={TOO_BIG} onRemove={say("Archivo quitado")} />
-            <FilePreview file={CUT_OFF} onRemove={say("Archivo quitado")} onRetry={say("Subiendo otra vez")} />
-          </View>
+          <Live<readonly FileItem[]> start={[TOO_BIG, CUT_OFF]}>
+            {(value, setValue) => (
+              <View className="gap-2">
+                {value.map((file) => (
+                  <FilePreview key={file.id} file={file} onRemove={() => dropFile(value, file, setValue)} onRetry={file.id === CUT_OFF.id ? () => setValue(uploadAgain(value, file)) : undefined} />
+                ))}
+              </View>
+            )}
+          </Live>
         ),
       },
     },
     estados: {
       rest: { render: () => <FilePreview file={PRICES} /> },
-      removable: { render: () => <FilePreview file={PRICES} onRemove={noop} /> },
-      error: { render: () => <FilePreview file={CUT_OFF} onRemove={noop} onRetry={noop} /> },
+      removable: { render: () => <Live<readonly FileItem[]> start={[PRICES]}>{(value, setValue) => <>{value.map((file) => <FilePreview key={file.id} file={file} onRemove={() => dropFile(value, file, setValue)} />)}</>}</Live> },
+      error: { render: () => <Live<readonly FileItem[]> start={[CUT_OFF]}>{(value, setValue) => <>{value.map((file) => <FilePreview key={file.id} file={file} onRemove={() => dropFile(value, file, setValue)} onRetry={() => setValue(uploadAgain(value, file))} />)}</>}</Live> },
       disabled: { note: "No se abre y no sale la equis.", render: () => <FilePreview file={PRICES} onRemove={noop} disabled /> },
     },
   },
@@ -481,13 +498,13 @@ export const FEEDBACK_SCENES = defineScenes({
     },
     casos: {
       list: { note: "`onRemove` recibe el archivo; quien la usa filtra su lista.", render: () => <RemovableList /> },
-      grid: { label: "Rejilla de fotos", note: "Tres por fila. Tocar una la abre en el visor.", render: () => <AttachmentList files={[PHOTO, PHOTO_2, SHEET]} variant="grid" onRemove={say("Archivo quitado")} /> },
-      compact: { render: () => <AttachmentList files={FILES} variant="compact" onRemove={say("Archivo quitado")} /> },
-      empty: { render: () => <AttachmentList files={[]} emptyState={<EmptyState icon="file" title="Aún no hay soportes" description="Adjunta la factura para guardar el gasto." action={<Button size="sm">Adjuntar</Button>} />} /> },
+      grid: { label: "Rejilla de fotos", note: "Tres por fila. Tocar una la abre en el visor.", render: () => <Live<readonly FileItem[]> start={[PHOTO, PHOTO_2, SHEET]}>{(value, setValue) => <AttachmentList files={value} variant="grid" onRemove={(file) => dropFile(value, file, setValue)} />}</Live> },
+      compact: { render: () => <Live<readonly FileItem[]> start={FILES}>{(value, setValue) => <AttachmentList files={value} variant="compact" onRemove={(file) => dropFile(value, file, setValue)} />}</Live> },
+      empty: { render: () => <AttachmentList files={[]} emptyState={<EmptyState icon="file" title="Aún no hay soportes" description="Adjunta la factura para guardar el gasto." action={<Button size="sm" onPress={say("Abre tus archivos")}>Adjuntar</Button>} />} /> },
     },
     estados: {
       full: { render: () => <AttachmentList files={FILES} /> },
-      removable: { render: () => <AttachmentList files={FILES} onRemove={noop} /> },
+      removable: { render: () => <Live<readonly FileItem[]> start={FILES}>{(value, setValue) => <AttachmentList files={value} onRemove={(file) => dropFile(value, file, setValue)} />}</Live> },
       empty: { render: () => <AttachmentList files={[]} /> },
       disabled: { render: () => <AttachmentList files={FILES} onRemove={noop} disabled /> },
     },
@@ -508,23 +525,7 @@ export const FEEDBACK_SCENES = defineScenes({
       uploading: { render: () => <UploadProgress status="uploading" value={42} label="Subiendo clientes…" description="312 filas" /> },
       validating: { render: () => <UploadProgress status="validating" value={100} label="Revisando filas…" /> },
       success: { render: () => <UploadProgress status="success" value={100} label="Clientes importados" description="310 nuevos · 2 repetidos" /> },
-      error: { render: () => <UploadProgress status="error" value={60} label="No se pudo importar" error="Se cortó la conexión." onRetry={noop} /> },
-    },
-  },
-  "image-cropper": {
-    tipos: {
-      square: { note: "`crop=\"square\"`: eliges la foto y el recorte del teléfono se abre solo.", render: () => <CroppedPhoto src={SHOP_PHOTO} name="El Corte" label="Cambiar el isologo" crop="square" /> },
-      round: { note: "`crop=\"circle\"`: la foto de perfil. La guía redonda solo sale en Android.", render: () => <CroppedPhoto src={MATEO_PHOTO} name="Mateo" label="Cambiar tu foto de perfil" crop="circle" /> },
-      wide: { skip: "El recorte del teléfono es cuadrado: la portada se encuadra desde la web." },
-      simple: { skip: "Los controles del recorte los pone el teléfono: no hay extras que quitar." },
-    },
-    casos: {
-      dialog: { label: "Elegir y encuadrar", note: "Tomas la foto o la eliges, la encuadras y queda debajo. Si pesa de más, se reduce sola.", render: () => <ProfilePhoto /> },
-    },
-    estados: {
-      rect: { skip: "El recorte lo pinta el teléfono, a pantalla completa." },
-      round: { skip: "El recorte lo pinta el teléfono, a pantalla completa." },
-      wide: { skip: "El recorte del teléfono es cuadrado: la portada se encuadra desde la web." },
+      error: { render: () => <Live start={false}>{(value, setValue) => <UploadProgress status={value ? "uploading" : "error"} value={60} label={value ? "Subiendo clientes…" : "No se pudo importar"} error="Se cortó la conexión." onRetry={() => setValue(true)} />}</Live> },
     },
   },
   "image-grid": {
@@ -546,9 +547,9 @@ export const FEEDBACK_SCENES = defineScenes({
   },
   gallery: {
     tipos: {
-      header: { note: "Título, descripción y una acción a la derecha.", render: () => <Gallery title="Trabajos de Mateo" description="6 fotos en su perfil" items={FIRST_WORKS} action={<Button size="sm" variant="outline">Subir fotos</Button>} /> },
-      select: { note: "Con `selecting` y un solo id: elige la portada.", render: () => <Live start={["taper"]}>{(value, setValue) => <Gallery title="Portada del perfil" items={FIRST_WORKS} selecting selectedIds={value} onSelectionChange={(ids) => setValue(ids.slice(-1))} action={<Button size="sm">Usar portada</Button>} />}</Live> },
-      empty: { note: "Sin fotos sale su estado vacío.", render: () => <Gallery title="Trabajos de Camilo" items={[]} emptyTitle="Camilo aún no tiene fotos" emptyDescription="Sus fotos salen aquí cuando suba la primera." action={<Button size="sm" variant="outline">Subir fotos</Button>} /> },
+      header: { note: "Título, descripción y una acción a la derecha.", render: () => <Gallery title="Trabajos de Mateo" description="6 fotos en su perfil" items={FIRST_WORKS} action={<Button size="sm" variant="outline" onPress={say("Abre tus fotos")}>Subir fotos</Button>} /> },
+      select: { note: "Con `selecting` y un solo id: elige la portada.", render: () => <Live start={["taper"]}>{(value, setValue) => <Gallery title="Portada del perfil" items={FIRST_WORKS} selecting selectedIds={value} onSelectionChange={(ids) => setValue(ids.slice(-1))} action={<Button size="sm" onPress={say("Portada guardada")}>Usar portada</Button>} />}</Live> },
+      empty: { note: "Sin fotos sale su estado vacío.", render: () => <Gallery title="Trabajos de Camilo" items={[]} emptyTitle="Camilo aún no tiene fotos" emptyDescription="Sus fotos salen aquí cuando suba la primera." action={<Button size="sm" variant="outline" onPress={say("Abre tus fotos")}>Subir fotos</Button>} /> },
     },
     casos: {
       products: { note: "El precio de cada uno sale en el visor.", render: () => <Gallery title="Productos" items={PRODUCTS} action={<Button size="sm" variant="ghost" onPress={say("Abre la cámara")}>Subir</Button>} /> },
@@ -557,14 +558,14 @@ export const FEEDBACK_SCENES = defineScenes({
     estados: {
       full: { render: () => <Gallery title="Trabajos de Mateo" items={WORKS} /> },
       loading: { render: () => <Gallery title="Trabajos de Mateo" items={[]} loading /> },
-      empty: { render: () => <Gallery title="Trabajos de Camilo" items={[]} emptyDescription="Sus fotos salen aquí cuando suba la primera." action={<Button size="sm" variant="outline">Subir</Button>} /> },
+      empty: { render: () => <Gallery title="Trabajos de Camilo" items={[]} emptyDescription="Sus fotos salen aquí cuando suba la primera." action={<Button size="sm" variant="outline" onPress={say("Abre tus fotos")}>Subir</Button>} /> },
     },
   },
   "preview-card": {
     tipos: {
-      photo: { note: "Foto a lo ancho, título y datos.", render: () => <PreviewCard title="Fade" meta="45 min · $38.000" src={FADE_PHOTO} onPress={noop} /> },
+      photo: { note: "Foto a lo ancho, título y datos.", render: () => <PreviewCard title="Fade" meta="45 min · $38.000" src={FADE_PHOTO} onPress={() => openMedia(SERVICES, 0)} /> },
       selectable: { note: "`onSelectedChange` pone la casilla, siempre a la vista.", render: () => <Live start={true}>{(value, setValue) => <PreviewCard title="Aceite de barba" meta="$36.000" src={OIL_PHOTO} selected={value} onSelectedChange={setValue} />}</Live> },
-      file: { label: "Sin foto", note: "Sin `src`, un icono ocupa el sitio de la foto.", render: () => <PreviewCard title="Lista de precios 2027" meta="PDF · 320 KB" src={null} onPress={noop} /> },
+      file: { label: "Sin foto", note: "Sin `src`, un icono ocupa el sitio de la foto.", render: () => <PreviewCard title="Lista de precios 2027" meta="PDF · 320 KB" src={null} onPress={say("Abre la lista de precios")} /> },
     },
     casos: {
       actions: {
@@ -575,39 +576,39 @@ export const FEEDBACK_SCENES = defineScenes({
             meta="60 min · $45.000"
             src={COMBO_PHOTO}
             onPress={() => openMedia(SERVICES, 2)}
-            actions={{ items: [{ id: "edit", label: "Editar" }, { id: "delete", label: "Eliminar", destructive: true }], onSelect: say("Listo") }}
+            actions={{ items: [{ id: "edit", label: "Editar" }, { id: "delete", label: "Eliminar", destructive: true }], onSelect: (id) => toast(id === "delete" ? "Servicio eliminado" : "Abre el servicio para editarlo") }}
           />
         ),
       },
       video: { skip: "En la app la tarjeta es para fotos: un video va en FilePreview, con su icono." },
     },
     estados: {
-      rest: { render: () => <PreviewCard title="Barba" meta="30 min · $25.000" src={BEARD_PHOTO} onPress={noop} /> },
+      rest: { render: () => <PreviewCard title="Barba" meta="30 min · $25.000" src={BEARD_PHOTO} onPress={() => openMedia(SERVICES, 1)} /> },
       selected: { note: "Borde primario y la casilla marcada.", render: () => <Live start={true}>{(value, setValue) => <PreviewCard title="Barba" meta="30 min · $25.000" src={BEARD_PHOTO} selected={value} onSelectedChange={setValue} />}</Live> },
       disabled: { note: "No responde al toque y el «⋯» no sale.", render: () => <PreviewCard title="Pomada mate" meta="Agotada" src={PRODUCTS[0].src} onPress={noop} disabled /> },
     },
   },
   "media-preview": {
     tipos: {
-      image: { full: true, note: "Un visor a pantalla completa: la foto entera, con su título al pie.", render: () => <MediaViewer items={WORKS.slice(0, 1)} onClose={noop} /> },
+      image: { full: true, note: "Un visor a pantalla completa: la foto entera, con su título al pie.", render: () => <MediaViewer items={WORKS.slice(0, 1)} onClose={say("Se cierra el visor")} /> },
       file: { skip: "El visor de la app es solo de fotos: un documento lo abre el teléfono." },
       empty: { skip: "En la app el visor se abre desde una foto: nunca está sin nada elegido." },
     },
     casos: {
-      override: { full: true, note: "El título y los datos al pie salen de cada foto.", render: () => <MediaViewer items={REFERENCE} onClose={noop} /> },
+      override: { full: true, note: "El título y los datos al pie salen de cada foto.", render: () => <MediaViewer items={REFERENCE} onClose={say("Se cierra el visor")} /> },
       "custom-empty": { skip: "En la app el visor se abre desde una foto: nunca está sin nada elegido." },
     },
     estados: {
       empty: { skip: "En la app el visor se abre desde una foto: nunca está sin nada elegido." },
       loading: { skip: "Es un momento: un indicador sobre negro hasta que llega la foto." },
-      shown: { full: true, label: "Con foto", render: () => <MediaViewer items={WORKS} initialIndex={1} onClose={noop} /> },
+      shown: { full: true, label: "Con foto", render: () => <MediaViewer items={WORKS} initialIndex={1} onClose={say("Se cierra el visor")} /> },
     },
   },
   "empty-gallery-state": {
     tipos: {
       default: { note: "Sin props: icono, título y texto generales.", render: () => <EmptyGalleryState /> },
-      first: { note: "Nunca hubo fotos: la tomas o la eliges de tus fotos.", render: () => <EmptyGalleryState title="Mateo aún no tiene fotos" description="Sube sus mejores trabajos: los clientes los ven al reservar." onTakePhoto={noop} onPickPhoto={noop} /> },
-      filters: { render: () => <EmptyGalleryState title="Ninguna foto coincide" description="Prueba con otro barbero o quita el filtro de fecha." action={<Button variant="outline">Quitar filtros</Button>} /> },
+      first: { note: "Nunca hubo fotos: la tomas o la eliges de tus fotos.", render: () => <EmptyGalleryState title="Mateo aún no tiene fotos" description="Sube sus mejores trabajos: los clientes los ven al reservar." onTakePhoto={say("Abre la cámara")} onPickPhoto={say("Abre tus fotos")} /> },
+      filters: { render: () => <EmptyGalleryState title="Ninguna foto coincide" description="Prueba con otro barbero o quita el filtro de fecha." action={<Button variant="outline" onPress={say("Filtros quitados")}>Quitar filtros</Button>} /> },
     },
     casos: {
       services: { note: "En el catálogo, con la acción de elegir una foto.", render: () => <EmptyGalleryState title="Sin fotos de servicios" description="Un servicio con foto se entiende mejor." onPickPhoto={say("Abre tus fotos")} /> },

@@ -301,7 +301,7 @@ export const treeVisual: DocVisual = {
       good: { note: "La etiqueta lo explica: está de vacaciones.", render: () => <Tree className="w-[260px]" size="sm" aria-label="Sedes" nodes={[SEDES[1]]} selectable="multiple" defaultExpandedIds={["norte"]} /> },
     },
   ],
-  history: [BASE_HISTORY, BORN_0922("Tree", "Árbol con selección simple o múltiple, indeterminado y teclado completo.")],
+  history: [{ date: "23 dic 2026", title: "Llega a la app", body: "En el teléfono las ramas se abren como acordeones anidados." }, BASE_HISTORY, BORN_0922("Tree", "Árbol con selección simple o múltiple, indeterminado y teclado completo.")],
 };
 
 /* ── Sortable ──────────────────────────────────────────────────────────────────────────── */

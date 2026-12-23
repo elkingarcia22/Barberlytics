@@ -172,7 +172,7 @@ export const SPECS_LOTE24: PieceSpecs = {
       },
       disposicion: {
         web: "`card` en rejilla, `row` a lo ancho y `compact` como píldora de 12 px.",
-        app: "`row` a lo ancho, `compact` en fila con scroll y `card` solo en la rejilla de fotos.",
+        app: "`row` a lo ancho, `compact` en fila con scroll y `card` en rejilla: una foto la llena, un documento enseña nombre y peso.",
       },
       lector: {
         web: "El lector lee el texto suelto; el tipo sale en inglés (`image`, `pdf`).",
@@ -238,31 +238,31 @@ export const SPECS_LOTE24: PieceSpecs = {
     aspects: {
       medidas: {
         web: "Lienzo cuadrado a lo ancho con damero de 16 px y `rounded-xl`. Debajo, botones de icono y dos `Slider`.",
-        app: "Las del recorte del sistema, a pantalla completa, sin controles de Vaho.",
+        app: "Lienzo cuadrado a lo ancho con `rounded-2xl`. Debajo, botones de icono de 44 pt y el porcentaje; sin `Slider`.",
       },
       tocar: {
         web: "Arrastrar o flechas mueven; rueda, pellizco, `+` y `-` acercan; dos botones giran 90°.",
-        app: "Arrastrar mueve y pellizcar acerca, con los gestos del recorte del sistema.",
+        app: "Arrastrar mueve y pellizcar acerca. Los botones hacen lo mismo y giran 90°.",
       },
       estados: {
         web: "Editando, encajada entera y restablecida. La ventana suma aplicando y error.",
-        app: "Recortando, cancelado (no es error) y demasiado grande, que se reduce sola.",
+        app: "Editando, cargando la foto y restablecida. El botón de guardar suma aplicando y error.",
       },
       disposicion: {
         web: "Dentro de `ImageCropDialog`, con las vistas de 96, 48 y 32 px al lado o debajo.",
-        app: "Pantalla completa del sistema, encima de todo, al volver del selector.",
+        app: "Dentro de la pantalla o de una hoja, con la vista final debajo.",
       },
       lector: {
         web: "El área tiene `aria-label` y una pista; el giro se anuncia con `aria-live`.",
-        app: "El del recorte del sistema, con sus propios nombres y anuncios.",
+        app: "El área tiene nombre y se ajusta con los botones, que dicen lo que hacen.",
       },
       soloApp: {
-        web: "No existe en la web: la guía redonda no cambia el resultado cuadrado.",
-        app: "El óvalo de Android para la foto de perfil (`shape: \"oval\"`).",
+        web: "No existe en la web: ahí siempre es esta pieza.",
+        app: "Para una foto suelta, `crop` en FileUpload abre el recorte del teléfono.",
       },
       soloWeb: {
-        web: "Proporción libre, «Encajar entera» con transparencia, giro fino y vistas en sus tamaños.",
-        app: "No existen en la app: iOS solo recorta en cuadrado, y el logo se edita en la web.",
+        web: "«Encajar entera» con transparencia, giro fino y vistas en sus tamaños.",
+        app: "No existen en la app: con el dedo basta mover, acercar y girar de 90 en 90.",
       },
     },
     references: [

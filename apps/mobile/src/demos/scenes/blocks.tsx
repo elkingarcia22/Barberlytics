@@ -22,6 +22,7 @@ import { RadioGroup, SelectionScreen } from "~/vaho/selection";
 import { TemplateTile, useTemplateCatalog } from "~/vaho/templates";
 import { Text } from "~/vaho/typography";
 
+import { Live } from "../Live";
 import { defineScenes } from "./types";
 
 const NOOP = () => undefined;
@@ -54,9 +55,20 @@ const CLIENTS: readonly Client[] = [
   { id: "12", name: "David Salazar", barber: "Camilo", lastVisit: "6 nov", visits: 12, rhythm: "pending" },
 ];
 const TO_CALL = CLIENTS.filter((client) => client.rhythm === "pending");
+/** «+57» y diez dígitos. */
+const PHONE_LENGTH = 13;
 const CLIENT_IDS = ["1", "2", "3", "4"];
+/** Lo que enseña la ficha al pasar de un cliente a otro con las flechas. */
+const RECORDS: Record<string, { name: string; detail: string; visits: string; last: string }> = {
+  "1": { name: "Santiago Pérez", detail: "300 123 4567 · Sede Centro", visits: "7", last: "12 dic" },
+  "2": { name: "Mateo Rojas", detail: "311 222 3344 · Sede Norte", visits: "12", last: "9 dic" },
+  "3": { name: "Andrés Gómez", detail: "320 555 1020 · Sede Centro", visits: "3", last: "1 dic" },
+  "4": { name: "Julián Torres", detail: "301 555 0199 · Sede Norte", visits: "25", last: "10 dic" },
+};
+const recordHead = (id: string) => ({ title: RECORDS[id].name, titleLeading: <Avatar name={RECORDS[id].name} size="lg" />, description: RECORDS[id].detail });
 const RHYTHM_LABEL = { active: "Al día", pending: "Toca llamar", inactive: "Se perdió" } as const;
 const clientId = (client: Client) => client.id;
+const openClient = (client: Client) => void toast(`Abre la ficha de ${client.name}`);
 const clientText = (client: Client) => client.name;
 const clientItem = (client: Client): ListItemSpec => ({
   leading: <Avatar name={client.name} size="md" />,
@@ -69,7 +81,10 @@ const CLIENT_ACTIONS: readonly DataListAction<Client>[] = [
   { id: "call", label: "Llamar", icon: "phone", tone: "positive", swipe: "leading", onPress: say("Llamada iniciada") },
   { id: "message", label: "Mensaje", icon: "chat", swipe: "trailing", bulk: true, onPress: say("Mensaje enviado") },
 ];
-const SERVER: DataListServer = { total: 128, hasMore: true, loadingMore: true, onLoadMore: NOOP, search: "", onSearchChange: NOOP, resetKey: "" };
+const SERVER_TOTAL = 128;
+/** El servidor de la muestra: busca entre los que ya llegaron y los siguientes siguen en camino. */
+const serverFor = (search: string, onSearchChange: (text: string) => void): DataListServer => ({ total: SERVER_TOTAL, hasMore: true, loadingMore: true, onLoadMore: say("Llegan más clientes"), search, onSearchChange, resetKey: "" });
+const findClients = (search: string) => CLIENTS.filter((client) => client.name.toLowerCase().includes(search.trim().toLowerCase()));
 
 const VIEWS = [
   { value: "all", label: "Todos", count: 12 },
@@ -154,6 +169,7 @@ const RULES: readonly SettingsIndexItem[] = [
   { id: "birthday", icon: "star", title: "Cumpleaños", summary: "Un mensaje 3 días antes" },
   { id: "first", icon: "users", title: "Primera visita", summary: "Apagado", off: true },
 ];
+const openRule = (id: string) => void toast(`Abre «${RULES.find((rule) => rule.id === id)?.title ?? id}»`);
 const AWAY_DAYS = ["7", "15", "30"].map((value) => ({ value, label: `${value} días` }));
 
 const AWAY_HERO: DetailHero = {
@@ -195,7 +211,7 @@ function ClientRows({ names = LATE.slice(0, 2), detail = "Con Mateo", onOpen }: 
   return (
     <ListSection>
       {names.map((name) => (
-        <ListItem key={name} leading={<Avatar name={name} size="md" />} title={name} description={detail} onPress={onOpen ? () => onOpen(name) : undefined} />
+        <ListItem key={name} leading={<Avatar name={name} size="md" />} title={name} description={detail} onPress={onOpen ? () => onOpen(name) : say(`Abre la ficha de ${name}`)} />
       ))}
     </ListSection>
   );
@@ -244,7 +260,7 @@ function ThreeWaysOut() {
       cancelLabel: "Seguir editando",
       options: [
         { label: "Guardar y salir", onPress: say("Cambios guardados") },
-        { label: "Salir sin guardar", destructive: true, onPress: NOOP },
+        { label: "Salir sin guardar", destructive: true, onPress: say("Saliste sin guardar") },
       ],
     });
   return <Button variant="outline" onPress={leave}>Salir del editor</Button>;
@@ -285,6 +301,7 @@ function ListWithViews() {
         rows={view === "all" ? CLIENTS : CLIENTS.filter((client) => client.rhythm === view)}
         getRowId={clientId}
         item={clientItem}
+        onRowPress={openClient}
         header={
           <View className="pt-3">
             <FilterTiles label="Vistas" items={VIEWS} value={view} onChange={setView} />
@@ -435,7 +452,7 @@ function SettingsWithTabs() {
     onDiscard: () => setDrafts(saved),
     children:
       tab === "when" ? (
-        <SettingsIndex title="Momentos" hint="2 de 3 activos" items={RULES} onOpen={say("Abre la regla")} />
+        <SettingsIndex title="Momentos" hint="2 de 3 activos" items={RULES} onOpen={openRule} />
       ) : (
         <SettingsBlock title="General">
           <SettingsSwitch label="Escribir el borrador con IA" hint="Lo revisas antes de enviarlo" checked={drafts} onCheckedChange={setDrafts} />
@@ -569,7 +586,7 @@ function TaskWithPage() {
 }
 
 function TaskMissing() {
-  const open = useTaskPanel({ title: "Venta sin cita", head: { ...WALK_IN, lead: "Elige qué se hizo y quién lo hizo" }, action: { label: "Elige un servicio", disabled: true, onPress: NOOP } });
+  const open = useTaskPanel({ title: "Venta sin cita", head: { ...WALK_IN, lead: "Elige qué se hizo y quién lo hizo" }, action: { label: "Elige un servicio", disabled: true, onPress: say("Venta registrada") } });
   return <Button variant="outline" onPress={open}>Abrir sin servicio</Button>;
 }
 
@@ -628,30 +645,38 @@ export const BLOCKS_SCENES = defineScenes({
         full: true,
         note: "El nombre coincide: el botón ya responde.",
         render: () => (
-          <FormSheet title="¿Borrar la Sucursal Norte?" tone="danger" description="Se borran su horario y sus 3 sillas." submitLabel="Borrar sucursal" onSubmit={NOOP}>
-            <Field label="Escribe «Sucursal Norte» para confirmar">
-              <Input value="Sucursal Norte" />
-            </Field>
-          </FormSheet>
+          <Live start="Sucursal Norte">
+            {(value, setValue) => (
+              <FormSheet title="¿Borrar la Sucursal Norte?" tone="danger" description="Se borran su horario y sus 3 sillas." submitLabel="Borrar sucursal" disabled={value !== "Sucursal Norte"} onSubmit={say("Sucursal borrada")}>
+                <Field label="Escribe «Sucursal Norte» para confirmar">
+                  <Input value={value} onChangeText={setValue} />
+                </Field>
+              </FormSheet>
+            )}
+          </Live>
         ),
       },
       typed: {
         full: true,
         render: () => (
-          <FormSheet title="¿Borrar la Sucursal Norte?" tone="danger" description="Se borran su horario y sus 3 sillas." submitLabel="Borrar sucursal" disabled onSubmit={NOOP}>
-            <Field label="Escribe «Sucursal Norte» para confirmar">
-              <Input value="Sucursal" />
-            </Field>
-          </FormSheet>
+          <Live start="Sucursal">
+            {(value, setValue) => (
+              <FormSheet title="¿Borrar la Sucursal Norte?" tone="danger" description="Se borran su horario y sus 3 sillas." submitLabel="Borrar sucursal" disabled={value !== "Sucursal Norte"} onSubmit={say("Sucursal borrada")}>
+                <Field label="Escribe «Sucursal Norte» para confirmar">
+                  <Input value={value} onChangeText={setValue} />
+                </Field>
+              </FormSheet>
+            )}
+          </Live>
         ),
       },
       loading: {
         full: true,
         note: "El botón gira y la hoja no se cierra a la mitad.",
         render: () => (
-          <FormSheet title="¿Borrar la Sucursal Norte?" tone="danger" description="Se borran su horario y sus 3 sillas." submitLabel="Borrar sucursal" pending onSubmit={NOOP}>
+          <FormSheet title="¿Borrar la Sucursal Norte?" tone="danger" description="Se borran su horario y sus 3 sillas." submitLabel="Borrar sucursal" pending onSubmit={say("Listo")}>
             <Field label="Escribe «Sucursal Norte» para confirmar">
-              <Input value="Sucursal Norte" />
+              <Input defaultValue="Sucursal Norte" />
             </Field>
           </FormSheet>
         ),
@@ -663,7 +688,7 @@ export const BLOCKS_SCENES = defineScenes({
       action: {
         note: "La acción a la derecha del título y el recuento junto a la pista.",
         render: () => (
-          <DrawerSection icon="scissors" title="Servicios de la cita" hint="Lo que se le hace hoy." badge="2" action={<Button size="sm" variant="outline">Agregar</Button>}>
+          <DrawerSection icon="scissors" title="Servicios de la cita" hint="Lo que se le hace hoy." badge="2" action={<Button size="sm" variant="outline" onPress={say("Abre los servicios")}>Agregar</Button>}>
             <View className="flex-row justify-between"><Text>Corte clásico</Text><Text tone="muted">30 min</Text></View>
             <View className="flex-row justify-between"><Text>Perfilado de barba</Text><Text tone="muted">20 min</Text></View>
           </DrawerSection>
@@ -735,9 +760,13 @@ export const BLOCKS_SCENES = defineScenes({
         render: () => (
           <>
             <Stack.Screen options={HEADER} />
-            <RecordScreen ids={CLIENT_IDS} openId="1" onOpenChange={NOOP} title="Santiago Pérez" titleLeading={<Avatar name="Santiago Pérez" size="lg" />} description="300 123 4567 · Sede Centro" prevLabel="Cliente anterior" nextLabel="Cliente siguiente">
-              <View className="flex-row flex-wrap gap-4"><Stat label="Visitas" value="7" /><Stat label="Última" value="12 dic" /></View>
-            </RecordScreen>
+            <Live start="1">
+              {(id, setId) => (
+                <RecordScreen ids={CLIENT_IDS} openId={id} onOpenChange={setId} {...recordHead(id)} prevLabel="Cliente anterior" nextLabel="Cliente siguiente">
+                  <View className="flex-row flex-wrap gap-4"><Stat label="Visitas" value={RECORDS[id].visits} /><Stat label="Última" value={RECORDS[id].last} /></View>
+                </RecordScreen>
+              )}
+            </Live>
           </>
         ),
       },
@@ -747,9 +776,13 @@ export const BLOCKS_SCENES = defineScenes({
         render: () => (
           <>
             <Stack.Screen options={HEADER} />
-            <RecordScreen ids={CLIENT_IDS} openId="2" onOpenChange={NOOP} title="Mateo Rojas" titleLeading={<Avatar name="Mateo Rojas" size="lg" />} description="311 222 3344 · Sede Norte" prevLabel="Cliente anterior" nextLabel="Cliente siguiente">
-              <View className="flex-row flex-wrap gap-4"><Stat label="Visitas" value="12" /><Stat label="Última" value="9 dic" /></View>
-            </RecordScreen>
+            <Live start="2">
+              {(id, setId) => (
+                <RecordScreen ids={CLIENT_IDS} openId={id} onOpenChange={setId} {...recordHead(id)} prevLabel="Cliente anterior" nextLabel="Cliente siguiente">
+                  <View className="flex-row flex-wrap gap-4"><Stat label="Visitas" value={RECORDS[id].visits} /><Stat label="Última" value={RECORDS[id].last} /></View>
+                </RecordScreen>
+              )}
+            </Live>
           </>
         ),
       },
@@ -762,9 +795,13 @@ export const BLOCKS_SCENES = defineScenes({
         render: () => (
           <>
             <Stack.Screen options={HEADER} />
-            <RecordScreen ids={CLIENT_IDS} openId="3" onOpenChange={NOOP} title="Andrés Gómez" titleLeading={<Avatar name="Andrés Gómez" size="lg" />} description="320 555 1020 · Sede Centro" footer={<ActionFooter actions={[BOOK, WRITE, DROP]} />}>
-              <View className="flex-row flex-wrap gap-4"><Stat label="Visitas" value="3" /><Stat label="Última" value="1 dic" /></View>
-            </RecordScreen>
+            <Live start="3">
+              {(id, setId) => (
+                <RecordScreen ids={CLIENT_IDS} openId={id} onOpenChange={setId} {...recordHead(id)} footer={<ActionFooter actions={[BOOK, WRITE, DROP]} />}>
+                  <View className="flex-row flex-wrap gap-4"><Stat label="Visitas" value={RECORDS[id].visits} /><Stat label="Última" value={RECORDS[id].last} /></View>
+                </RecordScreen>
+              )}
+            </Live>
           </>
         ),
       },
@@ -788,9 +825,13 @@ export const BLOCKS_SCENES = defineScenes({
         render: () => (
           <>
             <Stack.Screen options={HEADER} />
-            <ModuleScreen title="Clientes" description="Quién viene, quién dejó de venir y a quién llamar." tabs={MODULE_TABS} tab="followup" onTabChange={NOOP}>
-              <ClientRows />
-            </ModuleScreen>
+            <Live start="followup">
+              {(tab, setTab) => (
+                <ModuleScreen title="Clientes" description="Quién viene, quién dejó de venir y a quién llamar." tabs={MODULE_TABS} tab={tab} onTabChange={setTab}>
+                  <ClientRows />
+                </ModuleScreen>
+              )}
+            </Live>
           </>
         ),
       },
@@ -800,9 +841,13 @@ export const BLOCKS_SCENES = defineScenes({
         render: () => (
           <>
             <Stack.Screen options={HEADER} />
-            <ModuleScreen title="Julián Torres" description="Viene cada 24 días con Mateo." tabs={RECORD_TABS} tab="summary" onTabChange={NOOP}>
-              <ClientRows />
-            </ModuleScreen>
+            <Live start="summary">
+              {(tab, setTab) => (
+                <ModuleScreen title="Julián Torres" description="Viene cada 24 días con Mateo." tabs={RECORD_TABS} tab={tab} onTabChange={setTab}>
+                  <ClientRows />
+                </ModuleScreen>
+              )}
+            </Live>
           </>
         ),
       },
@@ -829,10 +874,10 @@ export const BLOCKS_SCENES = defineScenes({
             <Stack.Screen options={HEADER} />
             <ModuleScreen title="Servicios" description="Catálogo">
               <ListSection>
-                <ListItem title="Corte clásico" description="45 min · $ 45.000" />
-                <ListItem title="Degradado" description="50 min · $ 50.000" />
-                <ListItem title="Barba" description="30 min · $ 30.000" />
-                <ListItem title="Corte + barba" description="70 min · $ 68.000" />
+                <ListItem title="Corte clásico" description="45 min · $ 45.000" onPress={say("Abre el servicio «Corte clásico»")} />
+                <ListItem title="Degradado" description="50 min · $ 50.000" onPress={say("Abre el servicio «Degradado»")} />
+                <ListItem title="Barba" description="30 min · $ 30.000" onPress={say("Abre el servicio «Barba»")} />
+                <ListItem title="Corte + barba" description="70 min · $ 68.000" onPress={say("Abre el servicio «Corte + barba»")} />
               </ListSection>
             </ModuleScreen>
           </>
@@ -856,9 +901,13 @@ export const BLOCKS_SCENES = defineScenes({
         render: () => (
           <>
             <Stack.Screen options={HEADER} />
-            <ModuleScreen title="Clientes" tabs={PENDING_TABS} tab="followup" onTabChange={NOOP}>
-              <ClientRows />
-            </ModuleScreen>
+            <Live start="followup">
+              {(tab, setTab) => (
+                <ModuleScreen title="Clientes" tabs={PENDING_TABS} tab={tab} onTabChange={setTab}>
+                  <ClientRows />
+                </ModuleScreen>
+              )}
+            </Live>
           </>
         ),
       },
@@ -869,9 +918,13 @@ export const BLOCKS_SCENES = defineScenes({
         render: () => (
           <>
             <Stack.Screen options={HEADER} />
-            <ModuleScreen title="Clientes" tabs={MODULE_TABS} tab="followup" onTabChange={NOOP}>
-              <ClientRows />
-            </ModuleScreen>
+            <Live start="followup">
+              {(tab, setTab) => (
+                <ModuleScreen title="Clientes" tabs={MODULE_TABS} tab={tab} onTabChange={setTab}>
+                  <ClientRows />
+                </ModuleScreen>
+              )}
+            </Live>
           </>
         ),
       },
@@ -1012,19 +1065,19 @@ export const BLOCKS_SCENES = defineScenes({
   },
   "filter-tiles": {
     tipos: {
-      plain: { note: "Solo el nombre y cuántos, en una fila que se desliza.", render: () => <FilterTiles label="Categorías" items={CATEGORIES} value="all" onChange={NOOP} /> },
-      icons: { note: "Sin icono en el teléfono: el nombre y la cuenta bastan.", render: () => <FilterTiles label="Estado de las cuentas" items={BILL_STATUS} value="all" onChange={NOOP} /> },
+      plain: { note: "Solo el nombre y cuántos, en una fila que se desliza.", render: () => <Live start="all">{(value, setValue) => <FilterTiles label="Categorías" items={CATEGORIES} value={value} onChange={setValue} />}</Live> },
+      icons: { note: "Sin icono en el teléfono: el nombre y la cuenta bastan.", render: () => <Live start="all">{(value, setValue) => <FilterTiles label="Estado de las cuentas" items={BILL_STATUS} value={value} onChange={setValue} />}</Live> },
       action: { skip: "En la app esa acción va en el «⋯» de la pantalla." },
     },
     casos: {
       six: { note: "Siguen en una sola fila: las que sobran se ven al deslizar.", render: () => <CategoryTiles /> },
       chosen: { note: "La elegida se rellena. La primera quita el filtro.", render: () => <ChosenTile /> },
-      nocount: { render: () => <FilterTiles label="Categorías" items={UNCOUNTED} value="all" onChange={NOOP} /> },
+      nocount: { render: () => <Live start="all">{(value, setValue) => <FilterTiles label="Categorías" items={UNCOUNTED} value={value} onChange={setValue} />}</Live> },
     },
     estados: {
       known: { skip: "En la app, mientras carga, salen siluetas aunque los nombres ya se sepan." },
-      unknown: { label: "Cargando", note: "Cuatro siluetas del tamaño de los filtros.", render: () => <FilterTiles loading label="Categorías" items={[]} value="all" onChange={NOOP} /> },
-      ready: { render: () => <FilterTiles label="Categorías" items={CATEGORIES} value="all" onChange={NOOP} /> },
+      unknown: { label: "Cargando", note: "Cuatro siluetas del tamaño de los filtros.", render: () => <FilterTiles loading label="Categorías" items={[]} value="all" onChange={say("Filtra la lista")} /> },
+      ready: { render: () => <Live start="all">{(value, setValue) => <FilterTiles label="Categorías" items={CATEGORIES} value={value} onChange={setValue} />}</Live> },
     },
   },
   "data-list-block": {
@@ -1035,7 +1088,7 @@ export const BLOCKS_SCENES = defineScenes({
         render: () => (
           <>
             <Stack.Screen options={HEADER} />
-            <DataList title="Clientes" noun="cliente" rows={CLIENTS} getRowId={clientId} item={clientItem} searchBy={clientText} selectable actions={CLIENT_ACTIONS} summary="12 clientes" onRowPress={NOOP} />
+            <DataList title="Clientes" noun="cliente" rows={CLIENTS} getRowId={clientId} item={clientItem} searchBy={clientText} selectable actions={CLIENT_ACTIONS} summary="12 clientes" onRowPress={openClient} />
           </>
         ),
       },
@@ -1046,7 +1099,7 @@ export const BLOCKS_SCENES = defineScenes({
         render: () => (
           <>
             <Stack.Screen options={HEADER} />
-            <DataList title="Clientes" noun="cliente" rows={CLIENTS} getRowId={clientId} item={clientItem} />
+            <DataList title="Clientes" noun="cliente" rows={CLIENTS} getRowId={clientId} item={clientItem} onRowPress={openClient} />
           </>
         ),
       },
@@ -1059,7 +1112,7 @@ export const BLOCKS_SCENES = defineScenes({
         render: () => (
           <>
             <Stack.Screen options={HEADER} />
-            <DataList title="Clientes" noun="cliente" rows={CLIENTS} getRowId={clientId} item={clientItem} searchBy={clientText} selectable actions={CLIENT_ACTIONS} onRowPress={say("Abre la ficha")} />
+            <DataList title="Clientes" noun="cliente" rows={CLIENTS} getRowId={clientId} item={clientItem} searchBy={clientText} selectable actions={CLIENT_ACTIONS} onRowPress={openClient} />
           </>
         ),
       },
@@ -1070,7 +1123,7 @@ export const BLOCKS_SCENES = defineScenes({
         render: () => (
           <>
             <Stack.Screen options={HEADER} />
-            <DataList title="Clientes" noun="cliente" rows={CLIENTS} getRowId={clientId} item={clientItem} summary="12 clientes · 4 por llamar" onRowPress={say("Abre la ficha")} />
+            <DataList title="Clientes" noun="cliente" rows={CLIENTS} getRowId={clientId} item={clientItem} summary="12 clientes · 4 por llamar" onRowPress={openClient} />
           </>
         ),
       },
@@ -1080,7 +1133,7 @@ export const BLOCKS_SCENES = defineScenes({
         render: () => (
           <>
             <Stack.Screen options={HEADER} />
-            <DataList title="Clientes" noun="cliente" rows={CLIENTS} getRowId={clientId} item={clientItem} server={SERVER} summary="128 clientes" />
+            <Live start="">{(value, setValue) => <DataList title="Clientes" noun="cliente" rows={findClients(value)} getRowId={clientId} item={clientItem} server={serverFor(value, setValue)} summary="128 clientes" onRowPress={openClient} />}</Live>
           </>
         ),
       },
@@ -1090,7 +1143,7 @@ export const BLOCKS_SCENES = defineScenes({
         render: () => (
           <>
             <Stack.Screen options={HEADER} />
-            <DataList title="Toca llamar" noun="cliente" rows={TO_CALL} getRowId={clientId} item={clientItem} />
+            <DataList title="Toca llamar" noun="cliente" rows={TO_CALL} getRowId={clientId} item={clientItem} onRowPress={openClient} />
           </>
         ),
       },
@@ -1120,7 +1173,7 @@ export const BLOCKS_SCENES = defineScenes({
         render: () => (
           <>
             <Stack.Screen options={HEADER} />
-            <DataList title="Clientes" noun="cliente" rows={CLIENTS} getRowId={clientId} item={clientItem} />
+            <DataList title="Clientes" noun="cliente" rows={CLIENTS} getRowId={clientId} item={clientItem} onRowPress={openClient} />
           </>
         ),
       },
@@ -1171,16 +1224,20 @@ export const BLOCKS_SCENES = defineScenes({
       missing: {
         full: true,
         render: () => (
-          <FormSheet title="Crear cliente" submitLabel="Crear cliente" disabled onSubmit={NOOP}>
-            <Field label="Nombre" required><Input placeholder="Julián Torres" /></Field>
-          </FormSheet>
+          <Live start="">
+            {(value, setValue) => (
+              <FormSheet title="Crear cliente" submitLabel="Crear cliente" disabled={!value.trim()} onSubmit={say("Cliente creado")}>
+                <Field label="Nombre" required><Input value={value} onChangeText={setValue} placeholder="Julián Torres" /></Field>
+              </FormSheet>
+            )}
+          </Live>
         ),
       },
       ready: {
         full: true,
         render: () => (
-          <FormSheet title="Crear cliente" submitLabel="Crear cliente" onSubmit={NOOP}>
-            <Field label="Nombre" required><Input value="Julián Torres" /></Field>
+          <FormSheet title="Crear cliente" submitLabel="Crear cliente" onSubmit={say("Cliente creado")}>
+            <Field label="Nombre" required><Input defaultValue="Julián Torres" /></Field>
           </FormSheet>
         ),
       },
@@ -1188,17 +1245,17 @@ export const BLOCKS_SCENES = defineScenes({
         full: true,
         note: "`pending`: el botón gira y la hoja no se cierra a la mitad.",
         render: () => (
-          <FormSheet title="Crear cliente" submitLabel="Crear cliente" pending onSubmit={NOOP}>
-            <Field label="Nombre" required><Input value="Julián Torres" /></Field>
+          <FormSheet title="Crear cliente" submitLabel="Crear cliente" pending onSubmit={say("Listo")}>
+            <Field label="Nombre" required><Input defaultValue="Julián Torres" /></Field>
           </FormSheet>
         ),
       },
       error: {
         full: true,
         render: () => (
-          <FormSheet title="Crear cliente" submitLabel="Crear cliente" onSubmit={NOOP}>
-            <Field label="Nombre" required><Input value="Julián Torres" /></Field>
-            <Field label="Celular" error="Escribe el celular con 10 dígitos"><PhoneInput value="+5730012345" /></Field>
+          <FormSheet title="Crear cliente" submitLabel="Crear cliente" onSubmit={say("Cliente creado")}>
+            <Field label="Nombre" required><Input defaultValue="Julián Torres" /></Field>
+            <Live start="+5730012345">{(value, setValue) => <Field label="Celular" error={value.length < PHONE_LENGTH ? "Escribe el celular con 10 dígitos" : undefined}><PhoneInput value={value} onValueChange={setValue} /></Field>}</Live>
           </FormSheet>
         ),
       },
@@ -1207,7 +1264,7 @@ export const BLOCKS_SCENES = defineScenes({
   "settings-drawer": {
     tipos: {
       drawer: { hug: true, label: "useSettingsDrawer", note: "El botón abre un modal con pestañas, un borrador y un solo guardado.", render: () => <SettingsWithTabs /> },
-      index: { note: "Cada regla con lo que dice hoy. Se usa también en una pantalla.", render: () => <SettingsIndex title="Momentos" hint="2 de 3 activos" items={RULES} onOpen={NOOP} /> },
+      index: { note: "Cada regla con lo que dice hoy. Se usa también en una pantalla.", render: () => <SettingsIndex title="Momentos" hint="2 de 3 activos" items={RULES} onOpen={openRule} /> },
     },
     casos: {
       page: { hug: true, note: "`page` entra en la pila del modal, con «Atrás». El borrador es el mismo.", render: () => <SettingsRulePage /> },
@@ -1236,7 +1293,7 @@ export const BLOCKS_SCENES = defineScenes({
               <Text tone="secondary">2 servicios · 75 min</Text>
               <Text weight="semibold" tabular>$ 68.000</Text>
             </View>
-            <Button>Registrar y cobrar</Button>
+            <Button onPress={say("Venta registrada")}>Registrar y cobrar</Button>
           </PanelCard>
         ),
       },
@@ -1267,19 +1324,19 @@ export const BLOCKS_SCENES = defineScenes({
         render: () => (
           <>
             <Stack.Screen options={HEADER} />
-            <SelectionScreen request={{ title: "Cliente", mode: "single", options: KNOWN_CLIENTS, value: null, onChange: NOOP, search: false, footerAction: { label: "Crear cliente", icon: "userAdd", onPress: say("Abre el cliente nuevo") } }} />
+            <Live<string | null> start={null}>{(value, setValue) => <SelectionScreen key={value} request={{ title: "Cliente", mode: "single", options: KNOWN_CLIENTS, value, onChange: (next) => setValue(String(next)), search: false, footerAction: { label: "Crear cliente", icon: "userAdd", onPress: say("Abre el cliente nuevo") } }} />}</Live>
           </>
         ),
       },
       custom: { full: true, note: "Un calendario o unas notas van en su propia página, con `PanelField` y `PanelSubpage`.", render: () => <PickTime /> },
     },
     estados: {
-      empty: { render: () => <PickerField field={{ eyebrow: "Barbero", value: "", placeholder: "Elige un barbero", round: true }} list={{ title: "¿Con quién?", options: BARBERS, value: null, onChange: NOOP }} /> },
-      chosen: { render: () => <PickerField field={{ eyebrow: "Barbero", value: "Mateo Ruiz", detail: "Senior", round: true }} list={{ title: "¿Con quién?", options: BARBERS, value: "Mateo Ruiz", onChange: NOOP }} /> },
+      empty: { render: () => <Live start="">{(value, setValue) => <PickerField field={{ eyebrow: "Barbero", value, placeholder: "Elige un barbero", round: true }} list={{ title: "¿Con quién?", options: BARBERS, value: value || null, onChange: (next) => setValue(String(next)) }} />}</Live> },
+      chosen: { render: () => <Live start="Mateo Ruiz">{(value, setValue) => <PickerField field={{ eyebrow: "Barbero", value, detail: value === "Mateo Ruiz" ? "Senior" : "Master", round: true }} list={{ title: "¿Con quién?", options: BARBERS, value, onChange: (next) => setValue(String(next)) }} />}</Live> },
       open: {
         full: true,
         note: "La lista ocupa su pantalla y marca la que está puesta.",
-        render: () => <SelectionScreen request={{ title: "¿Con quién?", mode: "single", description: "¿Con quién?", options: BARBERS, value: "Mateo Ruiz", onChange: NOOP }} />,
+        render: () => <Live start="Mateo Ruiz">{(value, setValue) => <SelectionScreen key={value} request={{ title: "¿Con quién?", mode: "single", description: "¿Con quién?", options: BARBERS, value, onChange: (next) => setValue(String(next)) }} />}</Live>,
       },
       locked: {
         note: "No abre y dice por qué debajo del dato.",
@@ -1291,7 +1348,7 @@ export const BLOCKS_SCENES = defineScenes({
     tipos: {
       end: { label: "Dos y el menú", note: "La principal a lo ancho, una más al lado y el resto en el «⋯».", render: () => <ActionFooter actions={[BOOK, WRITE, SNOOZE, DONE, DROP]} /> },
       stretch: { label: "Una y el menú", note: "Con `menuOnly` en las demás, solo la principal queda a la vista.", render: () => <ActionFooter actions={[BOOK, { ...WRITE, menuOnly: true }, { ...SNOOZE, menuOnly: true }]} /> },
-      menu: { hug: true, label: "Menu", render: () => <Menu items={[{ id: "write", label: "Escribir" }, { id: "drop", label: "No insistir más", destructive: true }]} onSelect={NOOP} /> },
+      menu: { hug: true, label: "Menu", render: () => <Menu items={[{ id: "write", label: "Escribir" }, { id: "drop", label: "No insistir más", destructive: true }]} onSelect={(id) => toast(id === "write" ? "Abre el mensaje" : "Caso cerrado")} /> },
     },
     casos: {
       danger: { render: () => <ActionFooter actions={[BOOK, DROP]} /> },

@@ -56,6 +56,7 @@ Esto manda sobre la decisión de arriba.
 - La web y la app comparten la sesión de voz (`src/lib/chat/voiceSession.ts`). Solo cambia quién oye y quién habla.
 - Oye con `expo-speech-recognition` y habla con `expo-speech`, la voz del sistema. La voz natural del servidor queda fuera por ahora.
 - Lo hablado queda escrito en la misma conversación.
+- Desde el 23 dic 2026 lleva las mismas ondas de la web (`waveMath.ts`), no el orbe. Tocarlas pausa o retoma.
 - El reconocimiento trae código nativo: no funciona en Expo Go y pide una compilación propia.
 
 ## Dudas abiertas

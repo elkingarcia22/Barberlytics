@@ -35,6 +35,9 @@ export const FLOATING_ID = "vaho-flotante";
 /** El fondo que se toca para cerrar lo que está abierto. */
 export const BACKDROP_ID = "vaho-cerrar";
 
+/** La pieza, sin lo que abre encima: la doc la centra en el teléfono cuando sube una hoja (`useLiftedFrame.ts`). */
+export const SAMPLE_ID = "vaho-muestra";
+
 export function tellDocs(message: Outgoing): void {
   if (isEmbedded) window.parent.postMessage(message, window.location.origin);
 }

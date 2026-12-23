@@ -1,4 +1,5 @@
 import { router } from "expo-router";
+import { TabBarPhone } from "./TabBarPhone";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -28,7 +29,6 @@ function OpenRoute({ label, note, onPress }: { label: string; note: string; onPr
 const SheetDemo = () => <OpenRoute label="Abrir la cita" note="Una hoja del sistema: media o completa, con su asa. Se cierra deslizando." onPress={() => router.push("/hoja-prueba")} />;
 const PopoverDemo = () => <OpenRoute label="Ver el detalle" note="En el teléfono no hay globo: el contenido sube en una hoja." onPress={() => router.push("/hoja-prueba")} />;
 const AccountDemo = () => <OpenRoute label="Abrir tu cuenta" note="La sucursal, el rol y «Cerrar sesión», en una hoja." onPress={() => router.push("/cuenta")} />;
-const TabBarDemo = () => <OpenRoute label="Ver las pestañas" note="Cada rol tiene las suyas, cinco como máximo. En el teléfono las pinta el sistema." onPress={() => router.push("/inicio")} />;
 
 const BARBERS = ["Daniela Osorio", "Andrés Gómez", "Camilo Rojas", "Julián Mora", "Santiago Vélez", "Mateo Ruiz"].map((label) => ({ value: label, label }));
 
@@ -133,7 +133,7 @@ export const BASIC_DEMOS = {
   "account-menu": { title: "Tu cuenta", Demo: AccountDemo },
   "bottom-sheet": { title: "Hoja", Demo: SheetDemo },
   popover: { title: "Popover", Demo: PopoverDemo },
-  "thema-mobile-tab-bar": { title: "Pestañas", Demo: TabBarDemo },
+  "thema-mobile-tab-bar": { title: "Pestañas", Demo: () => <TabBarPhone /> },
   "single-select": { title: "Select", Demo: () => <BarberSelect /> },
   "searchable-select": { title: "Select con buscador", Demo: () => <BarberSelect searchable /> },
   "selection-screen": { title: "Pantalla de selección", Demo: () => <BarberSelect searchable /> },

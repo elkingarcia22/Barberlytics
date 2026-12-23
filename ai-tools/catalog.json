@@ -1,5 +1,5 @@
 {
-  "sourceHash": "c2b772782db4a704",
+  "sourceHash": "718894738deaf10f",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -10586,7 +10586,7 @@
       "id": "tree",
       "name": "Tree",
       "group": "data-display",
-      "description": "Árbol jerárquico con expansión y selección: empresa → áreas → equipos, o cualquier estructura anidada que haya que recorrer o elegir. Implementa el patrón ARIA `tree` completo (foco itinerante, `aria-level`, indeterminado en la selección múltiple) para navegarse entero con el teclado.",
+      "description": "Árbol jerárquico con expansión y selección: barbería → sedes → personas, o cualquier estructura anidada que haya que recorrer o elegir. Implementa el patrón ARIA `tree` completo (foco itinerante, `aria-level`, indeterminado en la selección múltiple) para navegarse entero con el teclado.",
       "import": "import { Tree } from \"@/components/data-display/Tree\"",
       "source": "src/components/data-display/Tree.tsx",
       "status": "stable",
@@ -10666,7 +10666,7 @@
           "name": "TreeNode.count",
           "type": "number",
           "default": null,
-          "description": "Contador a la derecha, p. ej. cuántas personas cuelgan del nodo."
+          "description": "Contador a la derecha, p. ej. cuántos clientes tiene."
         },
         {
           "name": "TreeNode.disabled",
@@ -10717,27 +10717,27 @@
       "examples": [
         {
           "id": "audience-selection",
-          "title": "Selección de audiencia",
-          "description": "Marcar «Tecnología» selecciona sus tres equipos y deja a «Acme» indeterminado. El nodo deshabilitado (Nómina) no cuenta ni se puede marcar.",
-          "code": "const [selectedIds, setSelectedIds] = React.useState([\"frontend\", \"backend\"]);\n\n<Tree\n  nodes={nodes}\n  selectable=\"multiple\"\n  defaultExpandedIds={[\"acme\", \"tecnologia\", \"personas\"]}\n  selectedIds={selectedIds}\n  onSelectedChange={setSelectedIds}\n/>"
+          "title": "Elegir a quién le llega un mensaje",
+          "description": "Marcar «Sede Centro» selecciona a sus tres barberos y deja a «El Corte» indeterminado. El nodo deshabilitado (Sergio) no cuenta ni se puede marcar.",
+          "code": "const [selectedIds, setSelectedIds] = React.useState([\"mateo\", \"daniela\"]);\n\n<Tree\n  nodes={nodes}\n  selectable=\"multiple\"\n  defaultExpandedIds={[\"corte\", \"centro\", \"norte\"]}\n  selectedIds={selectedIds}\n  onSelectedChange={setSelectedIds}\n/>"
         },
         {
           "id": "single-select",
           "title": "Selección única",
-          "description": "`selectable=\"single\"` quita la casilla y marca un solo nodo a la vez; útil para elegir a quién reporta algo.",
-          "code": "const [selected, setSelected] = React.useState([\"frontend\"]);\n\n<Tree nodes={nodes} selectable=\"single\" selectedIds={selected} onSelectedChange={setSelected} />"
+          "description": "`selectable=\"single\"` quita la casilla y marca un solo nodo a la vez; útil para elegir quién atiende.",
+          "code": "const [selected, setSelected] = React.useState([\"mateo\"]);\n\n<Tree nodes={nodes} selectable=\"single\" selectedIds={selected} onSelectedChange={setSelected} />"
         },
         {
           "id": "icons-and-disabled",
           "title": "Con iconos y un nodo deshabilitado",
-          "description": "El icono va a 16px a la izquierda de la etiqueta. «Nómina» está `disabled`: no se enfoca, no se selecciona y no cuenta para el indeterminado de su padre.",
-          "code": "<Tree\n  nodes={[\n    { id: \"acme\", label: \"Acme\", icon: <Building2 />, children: [\n      { id: \"personas\", label: \"Personas\", icon: <Boxes />, children: [\n        { id: \"talento\", label: \"Talento\", icon: <Users />, count: 4 },\n        { id: \"nomina\", label: \"Nómina\", icon: <Users />, count: 3, disabled: true },\n      ]},\n    ]},\n  ]}\n  defaultExpandedIds={[\"acme\", \"personas\"]}\n/>"
+          "description": "El icono va a 16px a la izquierda de la etiqueta. «Sergio» está `disabled`: no se enfoca, no se selecciona y no cuenta para el indeterminado de su padre.",
+          "code": "<Tree\n  nodes={[\n    { id: \"corte\", label: \"El Corte\", icon: <Building2 />, children: [\n      { id: \"norte\", label: \"Sede Norte\", icon: <Boxes />, children: [\n        { id: \"felipe\", label: \"Felipe\", icon: <Users />, count: 4 },\n        { id: \"sergio\", label: \"Sergio (de vacaciones)\", icon: <Users />, count: 3, disabled: true },\n      ]},\n    ]},\n  ]}\n  defaultExpandedIds={[\"corte\", \"norte\"]}\n/>"
         },
         {
           "id": "empty",
           "title": "Sin elementos",
           "description": "Con `nodes` vacío se muestra `emptyLabel` en lugar de un árbol en blanco.",
-          "code": "<Tree nodes={[]} emptyLabel=\"Sin áreas para esta empresa\" />"
+          "code": "<Tree nodes={[]} emptyLabel=\"Aún no hay sucursales\" />"
         }
       ],
       "recipes": [],
@@ -16079,7 +16079,7 @@
           "id": "custom-config",
           "title": "Persona y sugerencias propias",
           "description": "Todo lo que muestra sale de ShellConfig: el primer nombre del `user`, las `agentSuggestions` y el callback. Aquí un provider local sustituye los datos de demostración.",
-          "code": "const config = resolveShellConfig({\n  user: { name: \"Andrés Malo\", email: \"andres@ejemplo.com\" },\n  agentSuggestions: [\n    \"¿Qué vacantes llevan más de 30 días abiertas?\",\n    \"Resume el desempeño del equipo de Ventas.\",\n    \"¿Quién no ha terminado el onboarding?\",\n    \"Prepara el informe de clima para liderazgo.\",\n  ],\n  onAgentPrompt: (prompt) => askAgent(prompt),\n});\n\n<ShellConfigContext.Provider value={config}>\n  <AgentView />\n</ShellConfigContext.Provider>"
+          "code": "const config = resolveShellConfig({\n  user: { name: \"Andrés Malo\", email: \"andres@ejemplo.com\" },\n  agentSuggestions: [\n    \"¿Qué barbero tiene más huecos esta semana?\",\n    \"Resume las reseñas del mes.\",\n    \"¿Quiénes cumplen años esta semana?\",\n    \"Prepara la promoción del martes.\",\n  ],\n  onAgentPrompt: (prompt) => askAgent(prompt),\n});\n\n<ShellConfigContext.Provider value={config}>\n  <AgentView />\n</ShellConfigContext.Provider>"
         },
         {
           "id": "compact",
@@ -17268,6 +17268,12 @@
           "description": "Eje del reparto. Horizontal pone los paneles en fila; vertical, en columna."
         },
         {
+          "name": "ResizableGroup — stackUnder",
+          "type": "number",
+          "default": "480",
+          "description": "Por debajo de este ancho en píxeles, los paneles en fila se apilan. Con `0` no se apilan nunca."
+        },
+        {
           "name": "ResizableGroup — onLayout",
           "type": "(sizes: number[]) => void",
           "default": null,
@@ -17350,13 +17356,13 @@
       "examples": [
         {
           "id": "master-detail",
-          "title": "Maestro-detalle de candidatos",
+          "title": "Lista y ficha de clientes",
           "description": "El caso base: una lista angosta a la izquierda y la ficha a la derecha. `minSize` en ambos paneles evita que uno aplaste al otro.",
-          "code": "<ResizableGroup direction=\"horizontal\" className=\"h-full rounded-xl border border-border\">\n  <ResizablePanel defaultSize={30} minSize={15} maxSize={70}>\n    <CandidateList />\n  </ResizablePanel>\n  <ResizableHandle />\n  <ResizablePanel defaultSize={70} minSize={20}>\n    <CandidateDetail />\n  </ResizablePanel>\n</ResizableGroup>"
+          "code": "<ResizableGroup direction=\"horizontal\" className=\"h-full rounded-xl border border-border\">\n  <ResizablePanel defaultSize={30} minSize={15} maxSize={70}>\n    <ClientList />\n  </ResizablePanel>\n  <ResizableHandle />\n  <ResizablePanel defaultSize={70} minSize={20}>\n    <ClientDetail />\n  </ResizablePanel>\n</ResizableGroup>"
         },
         {
           "id": "editor-preview",
-          "title": "Editor de contenido con vista previa",
+          "title": "Mensaje con vista previa",
           "description": "`direction=\"vertical\"` apila el editor sobre la vista previa; el tirador (`withGrip`) deja claro que el borde se puede arrastrar.",
           "code": "<ResizableGroup direction=\"vertical\" className=\"h-full rounded-xl border border-border\">\n  <ResizablePanel defaultSize={55} minSize={20}>\n    <Editor />\n  </ResizablePanel>\n  <ResizableHandle withGrip />\n  <ResizablePanel defaultSize={45} minSize={20}>\n    <Preview />\n  </ResizablePanel>\n</ResizableGroup>"
         },
@@ -17364,7 +17370,7 @@
           "id": "collapsible",
           "title": "Panel plegable",
           "description": "Con `collapsible` el panel se pliega a 0 al arrastrarlo por debajo de la mitad de su `minSize`; el doble clic en el asa restablece el reparto por defecto.",
-          "code": "<ResizableGroup direction=\"horizontal\" className=\"h-full rounded-xl border border-border\">\n  <ResizablePanel defaultSize={22} minSize={15} collapsible>\n    <CandidateList />\n  </ResizablePanel>\n  <ResizableHandle withGrip />\n  <ResizablePanel defaultSize={78} minSize={30}>\n    <CandidateDetail />\n  </ResizablePanel>\n</ResizableGroup>"
+          "code": "<ResizableGroup direction=\"horizontal\" className=\"h-full rounded-xl border border-border\">\n  <ResizablePanel defaultSize={22} minSize={15} collapsible>\n    <ClientList />\n  </ResizablePanel>\n  <ResizableHandle withGrip />\n  <ResizablePanel defaultSize={78} minSize={30}>\n    <ClientDetail />\n  </ResizablePanel>\n</ResizableGroup>"
         }
       ],
       "recipes": [],
@@ -29662,6 +29668,94 @@
             {
               "id": "vapor",
               "name": "Vapor"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Llega a la app",
+          "body": "En el teléfono las ramas se abren como acordeones anidados.",
+          "pieces": [
+            {
+              "id": "tree",
+              "name": "Tree"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Se llena al entrar",
+          "body": "El arco crece hasta su valor, en la web y en la app. Quieto con «reducir movimiento».",
+          "pieces": [
+            {
+              "id": "progress-ring",
+              "name": "ProgressRing"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Se ven escritas",
+          "body": "La ficha enseña cómo quedan las fechas en pantalla, no la llamada en código.",
+          "pieces": [
+            {
+              "id": "date-utils",
+              "name": "Utilidades de fecha"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Se lee al tocarla en la app",
+          "body": "Dentro de una MetricCard que no se abre, tocar la línea escribe el dato de ese punto. Suelta, con onPointChange.",
+          "pieces": [
+            {
+              "id": "sparkline-chart",
+              "name": "SparklineChart"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "La barra se toca en la app",
+          "body": "Tocar un tramo destaca su fila en la leyenda. La barra crece al entrar.",
+          "pieces": [
+            {
+              "id": "distribution-bar",
+              "name": "DistributionBar"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "La misma onda en la app",
+          "body": "En el teléfono la voz se mueve igual que en la web. Antes salía un orbe.",
+          "pieces": [
+            {
+              "id": "chat-voice-mode",
+              "name": "ChatVoiceMode"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "El icono se lee",
+          "body": "Va oscuro sobre el dorado, como en la app. Antes salía blanco y se perdía.",
+          "pieces": [
+            {
+              "id": "action-fab",
+              "name": "ActionFab"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Se apila en pantalla chica",
+          "body": "Con menos de 480 px de ancho, los paneles en fila van uno encima del otro. `stackUnder` cambia la medida.",
+          "pieces": [
+            {
+              "id": "resizable",
+              "name": "Resizable"
             }
           ]
         }

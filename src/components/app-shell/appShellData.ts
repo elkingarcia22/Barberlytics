@@ -350,10 +350,10 @@ export const CHAT_HISTORY: readonly ChatHistoryGroup[] = [
 ];
 
 export const AGENT_SUGGESTIONS: readonly string[] = [
-  "Analiza la participación en aprendizaje por equipo.",
-  "Identifica colaboradores con evaluaciones vencidas.",
-  "Resume los resultados de la última encuesta de clima.",
-  "Detecta señales de riesgo de rotación en mi empresa.",
+  "¿Qué clientes no vuelven hace más de 45 días?",
+  "Resume las ventas de la semana por barbero.",
+  "¿Qué huecos quedan mañana?",
+  "Prepara un mensaje para los que faltaron este mes.",
 ];
 
 /**

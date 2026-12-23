@@ -48,7 +48,9 @@ Ninguna. En la web, `ImageCropDialog` ya apila las vistas debajo del lienzo por 
 
 Esto manda sobre la decisión de arriba.
 
-- No hay pieza aparte: es `crop` en `FileUpload` o en `pickImages` (`square` o `circle`).
+- **23 dic 2026: ya hay pieza propia**, `ImageCropper` en `~/vaho/upload`. Se arrastra y se pellizca, gira de 90
+  en 90 y admite cualquier proporción (el logo y la portada también). `cropImage(uri, value)` da el archivo.
+- Para una foto suelta sigue `crop` en `FileUpload` o en `pickImages` (`square` o `circle`): abre el del sistema.
 - Con varias fotos a la vez no se recorta: el sistema no lo permite.
 
 ## Dudas abiertas

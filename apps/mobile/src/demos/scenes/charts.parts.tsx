@@ -2,13 +2,12 @@ import * as React from "react";
 import { View } from "react-native";
 
 import type { ChartSpec } from "@/lib/charts/spec";
-import { AreaChart, BarChart, BarList, CartesianChart, ChartCard, ChartLegend, ChartShell, CompositionDonut, DistributionBar, HeatmapChart, MetricCard, SegmentDonut, SparklineChart, useChartColors, WaffleChart } from "~/vaho/charts";
+import { AreaChart, BarChart, BarList, CartesianChart, ChartCard, ChartLegend, ChartShell, CompositionDonut, DistributionBar, formatNumber, HeatmapChart, MetricCard, SegmentDonut, SparklineChart, useChartColors, WaffleChart, type SparklineDatum } from "~/vaho/charts";
 import { Menu } from "~/vaho/overlays";
 import { Text } from "~/vaho/typography";
 
+import { say } from "../samples";
 import { defineScenes } from "./types";
-
-const noop = () => undefined;
 
 const DAYS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 const CITAS_POR_DIA = [18, 22, 24, 27, 34, 41].map((value, index) => ({ label: DAYS[index], value }));
@@ -50,7 +49,7 @@ const CANALES = [
 ];
 
 function ActionsMenu() {
-  return <Menu items={[{ id: "download", label: "Descargar" }, { id: "share", label: "Compartir" }]} onSelect={noop} />;
+  return <Menu items={[{ id: "download", label: "Descargar" }, { id: "share", label: "Compartir" }]} onSelect={say("Prepara el archivo")} />;
 }
 
 /** La clientela, con los colores del tema: los mismos para la gráfica y su leyenda. */
@@ -103,9 +102,10 @@ function DonutWithLegend() {
 
 function DonutOfSize({ size, thickness }: { size: number; thickness?: number }) {
   const clientela = useClientela();
+  const [focus, setFocus] = React.useState<string | null>(null);
   return (
-    <SegmentDonut segments={clientela} size={size} thickness={thickness}>
-      <Text size="lg" weight="bold" tabular>243</Text>
+    <SegmentDonut segments={clientela} size={size} thickness={thickness} focusId={focus} onFocusChange={setFocus}>
+      <Text size="lg" weight="bold" tabular>{clientela.find((part) => part.id === focus)?.value ?? 243}</Text>
     </SegmentDonut>
   );
 }
@@ -125,12 +125,29 @@ function WaffleWithLegend() {
 
 function WaffleOfSize({ size }: { size: number }) {
   const resenas = useResenas();
-  return <WaffleChart segments={resenas} size={size} />;
+  const [focus, setFocus] = React.useState<string | null>(null);
+  const shown = resenas.find((part) => part.id === focus);
+  return (
+    <View className="items-center gap-2">
+      <WaffleChart segments={resenas} size={size} focusId={focus} onFocusChange={setFocus} />
+      <Text variant="caption" tabular>{shown ? `${shown.label} · ${shown.value} %` : "Reseñas del mes"}</Text>
+    </View>
+  );
+}
+
+function SparklineOfSize({ width, height }: { width?: number; height: number }) {
+  const [point, setPoint] = React.useState<SparklineDatum | null>(null);
+  return (
+    <View className="gap-1">
+      <SparklineChart data={INGRESOS_POR_MES} width={width} height={height} label="Ingresos por mes" onPointChange={setPoint} />
+      <Text variant="caption" tabular>{point ? `${point.label} · $${formatNumber(point.value)} M` : "Por mes"}</Text>
+    </View>
+  );
 }
 
 function FullLegend() {
   const comentarios = useComentarios();
-  return <ChartLegend items={comentarios.map((part) => ({ ...part, value: `${part.value} %`, hint: `· ${part.value * 2}` }))} onSelect={noop} />;
+  return <ChartLegend items={comentarios.map((part) => ({ ...part, value: `${part.value} %`, hint: `· ${part.value * 2}` }))} onSelect={say("Abre su detalle")} />;
 }
 
 /** Anatomía y tamaños de esta familia; sus muestras están en `charts.tsx`. */
@@ -160,7 +177,7 @@ export const CHARTS_PARTS = defineScenes({
           { mark: "El pie: la fuente o una aclaración.", at: "Fuente: citas cobradas" },
           { mark: "«Ver detalle» (onOpen): un botón aparte, porque tocar el lienzo sirve para leer.", at: "Ver detalle: Citas por día" },
         ],
-        render: () => <ChartCard meta="Sucursal Centro" title="Citas por día" description="Del 14 al 19 de diciembre" spec={CITAS} actions={<ActionsMenu />} footer="Fuente: citas cobradas" onOpen={noop} />,
+        render: () => <ChartCard meta="Sucursal Centro" title="Citas por día" description="Del 14 al 19 de diciembre" spec={CITAS} actions={<ActionsMenu />} footer="Fuente: citas cobradas" onOpen={say("Abre el detalle de las citas")} />,
       },
     },
   },
@@ -199,7 +216,7 @@ export const CHARTS_PARTS = defineScenes({
       pieza: {
         parts: [
           { mark: "La línea, de 2 puntos de grueso, que llega a los dos bordes.", at: "css:[data-testid=tendencia] path[stroke-linecap=round]" },
-          { mark: "El relleno, que se desvanece hasta el piso. Nada de esto se toca: la cifra va al lado.", at: "css:[data-testid=relleno]" },
+          { mark: "El relleno, que se desvanece hasta el piso. La cifra va al lado; al tocar la línea se escribe la de ese punto.", at: "css:[data-testid=relleno]" },
         ],
         render: () => (
           <View testID="tendencia">
@@ -210,9 +227,9 @@ export const CHARTS_PARTS = defineScenes({
       },
     },
     tamanos: {
-      "32": { label: "32", note: "El alto por defecto: en una fila de lista", hug: true, render: () => <SparklineChart data={INGRESOS_POR_MES} width={96} height={32} /> },
-      "48": { label: "48", hug: true, render: () => <SparklineChart data={INGRESOS_POR_MES} width={144} height={48} /> },
-      "72": { label: "72", render: () => <SparklineChart data={INGRESOS_POR_MES} height={72} /> },
+      "32": { label: "32", note: "El alto por defecto: en una fila de lista", hug: true, render: () => <SparklineOfSize width={96} height={32} /> },
+      "48": { label: "48", hug: true, render: () => <SparklineOfSize width={144} height={48} /> },
+      "72": { label: "72", render: () => <SparklineOfSize height={72} /> },
     },
   },
   "metric-card": {
@@ -356,7 +373,7 @@ export const CHARTS_PARTS = defineScenes({
         lead: "Una barra de tramos y, debajo, una fila de leyenda por tramo, en el mismo orden.",
         parts: [
           { mark: "La cabecera, solo si pasas title.", at: ["Cómo llegan las citas", "Diciembre, sede Centro"] },
-          { mark: "La barra: cada tramo mide según su parte. El lector la salta y lee la leyenda.", at: "css:[data-testid=segment-online] ^1" },
+          { mark: "La barra: cada tramo mide según su parte y, al tocarlo, destaca su fila. El lector la salta y lee la leyenda.", at: "css:[data-testid=segment-online] ^1" },
           { mark: "La leyenda: nombre y pista a la izquierda; valor, unidad y % a la derecha. Toca una fila para destacar su tramo.", at: "css:[role=list]" },
         ],
         render: () => <DistributionBar title="Cómo llegan las citas" description="Diciembre, sede Centro" unit="%" segments={CANALES} />,

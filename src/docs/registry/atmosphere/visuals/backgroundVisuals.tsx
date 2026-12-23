@@ -372,11 +372,21 @@ export const poleRingVisual: DocVisual = {
 /* ── Vapor ─────────────────────────────────────────────────────────────────────────────── */
 
 /** Pocas muestras a la vez: cada una abre un lienzo WebGL y el navegador limita cuántos hay. */
+/** La portada entera, del mismo tamaño que la muestra de la app: el humo llena la caja y el título va en el centro. */
+function VaporCover() {
+  return (
+    <div className="relative isolate flex h-80 w-full max-w-[390px] items-center justify-center overflow-hidden rounded-2xl border border-border bg-background">
+      <Vapor shape="full" veil="soft" fade="none" className="-z-10" />
+      <Heading level={2}>Barberlytics</Heading>
+    </div>
+  );
+}
+
 export const vaporVisual: DocVisual = {
   variants: {
     lead: "`shape` dice dónde vive el humo. Toca uno y pasa el cursor por encima.",
     items: [
-      { id: "full", label: "full", note: "Toda la portada, con velo para el título.", code: '<Vapor shape="full" veil="soft" className="-z-10" />', render: () => <Swatch className="rounded-none bg-transparent"><Vapor shape="full" veil="soft" className="-z-10" /><Over title="Barberlytics" /></Swatch> },
+      { id: "full", label: "full", note: "Toda la portada, con velo para el título.", code: '<Vapor shape="full" veil="soft" className="-z-10" />', render: () => <VaporCover /> },
       { id: "side", label: "side", note: "Cabecera: el humo sube por la derecha.", code: '<Vapor shape="side" className="-z-10" />', render: () => <Swatch className="rounded-none bg-transparent"><Vapor shape="side" className="-z-10" /><div className="relative flex h-full items-end p-3"><p className="font-heading text-sm font-semibold text-text-primary">Clientes</p></div></Swatch> },
       { id: "ceiling", label: "ceiling", note: "Fondo de pantalla: se acumula arriba (el calendario).", code: "<AdminShell config={{ backdrop: \"ceiling\" }} />", render: () => <Swatch className="rounded-none bg-transparent"><Vapor shape="ceiling" className="-z-10" /><Over title="Agenda de hoy" /></Swatch> },
       { id: "halo", label: "halo", note: "Fondo de pantalla: solo alrededor del cursor.", code: "<AdminShell config={{ backdrop: \"halo\" }} />", render: () => <Swatch className="rounded-none bg-transparent"><Vapor shape="halo" className="-z-10" /><Over title="Mueve el cursor" /></Swatch> },

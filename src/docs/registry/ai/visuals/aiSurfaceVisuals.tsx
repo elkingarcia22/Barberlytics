@@ -5,6 +5,7 @@ import { ShellAgentPanelSlotProvider } from "@/components/app-shell/shellAgentPa
 import { AIButton } from "@/components/ai-interaction";
 import { Button } from "@/components/ui/button";
 import type { DocVisual } from "../../types";
+import { PANEL_IN_FRAME } from "../chatDocsHost";
 import { MOLD_HISTORY, Pinned, Thumb } from "./kit";
 
 /** Los bloques visuales de las superficies de IA: AIInsightCard, AIPanel y AiAgentDrawer. */
@@ -192,9 +193,9 @@ function DrawerHost({ context, initialOpen = true, customPanel }: { context: AiA
   const [open, setOpen] = React.useState(initialOpen);
   const [host, setHost] = React.useState<HTMLDivElement | null>(null);
   return (
-    <div className="flex h-[440px] w-full gap-2 overflow-hidden rounded-2xl bg-background p-2">
+    <div style={PANEL_IN_FRAME} className="flex h-[440px] w-full gap-2 overflow-hidden rounded-2xl bg-background p-2 [container-type:inline-size]">
       <ShellAgentPanelSlotProvider value={host}>
-        <div className="flex min-w-0 flex-1 flex-col gap-3 rounded-2xl border border-border/60 bg-surface p-4 shadow-card">
+        <div className="flex min-w-0 flex-1 flex-col gap-3 overflow-hidden rounded-2xl border border-border/60 bg-surface p-4 shadow-card">
           <Button size="sm" className="self-start" variant={open ? "outline" : "default"} onClick={() => setOpen((value) => !value)}>
             {open ? "Cerrar Clipper" : "Abrir Clipper"}
           </Button>
@@ -266,7 +267,7 @@ export const aiAgentDrawerVisual: DocVisual = {
   rules: [
     {
       title: "El contexto de la pantalla",
-      bad: { note: "En la agenda, sugerencias de encuestas: el contexto no es el de la pantalla.", render: () => <DrawerThumb context="dashboard" /> },
+      bad: { note: "En la agenda, sugerencias generales: el contexto no es el de la pantalla.", render: () => <DrawerThumb context="dashboard" /> },
       good: { note: "La agenda entrega su propio panel con lo del día.", render: () => <DrawerThumb context="custom" customPanel={TODAY_PANEL} /> },
     },
     {

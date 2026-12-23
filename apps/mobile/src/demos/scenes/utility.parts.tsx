@@ -15,9 +15,9 @@ import { Heading, Text } from "~/vaho/typography";
 import { ActionTile } from "~/vaho/utility";
 
 import { FADE_PHOTO } from "../photos";
+import { say } from "../samples";
 import { defineScenes } from "./types";
 
-const noop = () => undefined;
 
 const TONES: readonly IconTone[] = ["default", "muted", "primary", "positive", "warning", "negative"];
 
@@ -26,6 +26,12 @@ function RepeatingBurst() {
   const [run, setRun] = React.useState(1);
   const reduced = useReducedMotion();
   return <HairBurst key={run} onDone={reduced ? undefined : () => setRun((now) => now + 1)} />;
+}
+
+function RemovableTag() {
+  const [isOn, setIsOn] = React.useState(true);
+  if (!isOn) return <Button size="sm" variant="ghost" onPress={() => setIsOn(true)}>Poner la etiqueta</Button>;
+  return <Tag tone="info" label="Viene con su hijo" onRemove={() => setIsOn(false)} />;
 }
 
 /** Anatomía y tamaños de esta familia; sus muestras están en `utility.tsx`. */
@@ -66,7 +72,7 @@ export const UTILITY_PARTS = defineScenes({
         render: () => (
           <View className="gap-4 p-3">
             <Tag tone="success" label="Cliente fiel" />
-            <Tag tone="info" label="Viene con su hijo" onRemove={noop} />
+            <RemovableTag />
           </View>
         ),
       },
@@ -82,7 +88,7 @@ export const UTILITY_PARTS = defineScenes({
           { mark: "description: qué hay debajo.", at: "Las tres que siguen." },
           { mark: "action: una sola y corta, no una fila de botones.", at: "Ver todo" },
         ],
-        render: () => <SectionHeader eyebrow="Hoy" title="Próximas citas" description="Las tres que siguen." action={<Button variant="link" size="sm">Ver todo</Button>} />,
+        render: () => <SectionHeader eyebrow="Hoy" title="Próximas citas" description="Las tres que siguen." action={<Button variant="link" size="sm" onPress={say("Abre las citas de hoy")}>Ver todo</Button>} />,
       },
     },
   },
@@ -111,13 +117,13 @@ export const UTILITY_PARTS = defineScenes({
                 </View>
               }
               actions={[
-                { id: "publish", label: "Publicar", icon: "upload", scope: ["screen"], primary: true, onSelect: noop },
-                { id: "preview", label: "Vista previa", icon: "eyeOn", scope: ["screen"], group: "view", onSelect: noop },
-                { id: "duplicate", label: "Duplicar", icon: "copy", scope: ["screen"], onSelect: noop },
+                { id: "publish", label: "Publicar", icon: "upload", scope: ["screen"], primary: true, onSelect: say("Servicio publicado") },
+                { id: "preview", label: "Vista previa", icon: "eyeOn", scope: ["screen"], group: "view", onSelect: say("Abre la vista previa") },
+                { id: "duplicate", label: "Duplicar", icon: "copy", scope: ["screen"], onSelect: say("Servicio duplicado") },
               ]}
             >
-              <ListItem title="Daniela Osorio" description="12 citas esta semana" />
-              <ListItem title="Andrés Gómez" description="9 citas esta semana" separator={false} />
+              <ListItem title="Daniela Osorio" description="12 citas esta semana" onPress={say("Abre la ficha de Daniela")} />
+              <ListItem title="Andrés Gómez" description="9 citas esta semana" separator={false} onPress={say("Abre la ficha de Andrés")} />
             </ModuleScreen>
           </>
         ),
@@ -134,7 +140,7 @@ export const UTILITY_PARTS = defineScenes({
           { mark: "description: una pista corta, en tono apagado.", at: "Por correo o mensaje" },
           { mark: "La flecha: por defecto, solo en row. En stacked no va.", at: "css:[role=button] > svg" },
         ],
-        render: () => <ActionTile leading={<View testID="baldosa"><IconTile icon="mail" /></View>} title="Enviar recibo" description="Por correo o mensaje" />,
+        render: () => <ActionTile leading={<View testID="baldosa"><IconTile icon="mail" /></View>} title="Enviar recibo" description="Por correo o mensaje" onPress={say("Recibo enviado")} />,
       },
     },
   },
@@ -206,7 +212,7 @@ export const UTILITY_PARTS = defineScenes({
           <View className="h-80 items-center justify-center gap-3 overflow-hidden rounded-2xl border border-border bg-background">
             <Heading level={3}>Reserva confirmada</Heading>
             <Text tone="secondary">Mañana a las 10:30 en Centro.</Text>
-            <Button variant="outline">Ver mi cita</Button>
+            <Button variant="outline" onPress={say("Abre tu cita")}>Ver mi cita</Button>
             <RepeatingBurst />
           </View>
         ),
@@ -274,7 +280,7 @@ export const UTILITY_PARTS = defineScenes({
             <Enter><Text variant="eyebrow">Barbería Centro</Text></Enter>
             <Enter delay={40}><Heading level={2}>Hola de nuevo</Heading></Enter>
             <Enter delay={80}><Text tone="secondary">Entra con tu celular y mira cómo va tu día.</Text></Enter>
-            <Enter delay={120}><Button fullWidth>Entrar</Button></Enter>
+            <Enter delay={120}><Button fullWidth onPress={say("Entras a tu barbería")}>Entrar</Button></Enter>
           </View>
         ),
       },
@@ -342,9 +348,9 @@ export const UTILITY_PARTS = defineScenes({
   vapor: {
     anatomia: {
       pieza: {
-        lead: "Nubes de color quietas detrás, un velo que aclara el centro y el contenido limpio delante. Solo en el inicio de sesión.",
+        lead: "Nubes de color que derivan despacio detrás, un velo que aclara el centro y el contenido limpio delante. Solo en el inicio de sesión.",
         parts: [
-          { mark: "Las nubes, en SVG y con los colores de la marca: cubren a su padre, no se mueven y no se tocan.", at: "css:[data-testid=vapor]" },
+          { mark: "Las nubes, en SVG y con los colores de la marca: cubren a su padre, derivan despacio y no se tocan.", at: "css:[data-testid=vapor]" },
           { mark: "El velo (veil): aclara el centro para que se lea lo que va encima.", at: "css:[data-testid=velo]" },
           { mark: "El fundido (fade=\"bottom\"): el borde de abajo se pierde en el fondo.", at: "css:[data-testid=fundido]" },
           { mark: "El contenido, por delante y con sus colores de siempre.", at: ["Hola de nuevo", "Entra con tu celular y mira cómo va tu día."] },

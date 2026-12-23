@@ -94,7 +94,7 @@ function SheetFace({ layer, number, isActive, isDimmed }: SheetFaceProps) {
     <span className={cn("flex w-full flex-col transition-opacity duration-500", isDimmed && "opacity-75")}>
       <span className="flex h-11 min-w-0 items-center gap-2.5">
         <span className={cn("flex size-7 shrink-0 items-center justify-center rounded-lg", isActive ? "bg-primary text-primary-foreground" : "bg-primary/15 text-primary")}>
-          <ThemaIcon name={layer.icon} size="xs" />
+          <ThemaIcon name={layer.icon} size="xs" className="text-current" />
         </span>
         <span className="min-w-0">
           <span className="block truncate text-sm font-semibold leading-tight text-text-primary">

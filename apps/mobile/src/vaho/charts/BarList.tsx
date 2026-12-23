@@ -6,6 +6,9 @@ import { Button, VahoPressable } from "~/vaho/primitives";
 import { Heading, LARGE_TEXT_SCALE, Text, useFontScale } from "~/vaho/typography";
 import { cn } from "~/vaho/utils";
 
+import { GrowFill } from "~/vaho/feedback/GrowFill";
+import { haptic } from "~/vaho/haptics/haptics";
+
 import { formatNumber } from "./geometry";
 import { useChartColors } from "./useChartColors";
 
@@ -41,16 +44,25 @@ export interface BarListProps {
 
 /** Un nombre más largo no cabe al lado de su barra: en ese caso todos van encima, para que las barras empiecen igual. */
 const INLINE_LABEL_MAX = 12;
+/** Lo que se apagan las demás filas con una destacada: su cifra se sigue leyendo. */
+const DIMMED = 0.45;
 
-/** BarList: un ranking. La barra compara y el número informa; el nombre va encima de la barra si no cabe al lado. */
+/** BarList: un ranking. La barra compara y el número informa; el nombre va encima de la barra si no cabe al lado. Sin `onItemClick`, tocar una fila la destaca. */
 export function BarList({ title, description, count, items, formatValue = formatNumber, tone = "brand", sorted = true, limit, onItemClick, onShowAll, unit, actions, emptyLabel = "Sin datos en este periodo" }: BarListProps) {
   const colors = useChartColors();
   const largeText = useFontScale() >= LARGE_TEXT_SCALE;
   const [expanded, setExpanded] = React.useState(false);
+  const [picked, setPicked] = React.useState<string | null>(null);
   const ordered = sorted ? [...items].sort((a, b) => b.value - a.value) : items;
   const cut = limit !== undefined && !expanded && ordered.length > limit;
   const rows = cut ? ordered.slice(0, limit) : ordered;
   const max = Math.max(0, ...rows.map((row) => row.value));
+  // Al cambiar los datos, la fila destacada puede no estar.
+  const focus = rows.some((row) => row.id === picked) ? picked : null;
+  const pick = (id: string) => {
+    haptic("selection");
+    setPicked(id === focus ? null : id);
+  };
   const above = largeText || rows.some((row) => row.label.length > INLINE_LABEL_MAX);
 
   const list =
@@ -64,7 +76,7 @@ export function BarList({ title, description, count, items, formatValue = format
           const spoken = [row.label, unit ? `${formatValue(row.value)} ${unit}` : formatValue(row.value), row.meta, sorted && `${index + 1}.º de ${ordered.length}`].filter(Boolean).join(", ");
           const bar = (
             <View className={cn("h-1.5 overflow-hidden rounded-full bg-muted", !above && "flex-1")}>
-              <View className="h-full rounded-full" style={{ width: `${max > 0 ? Math.max(0, (row.value / max) * 100) : 0}%`, backgroundColor: colors.tones[row.tone ?? tone] }} />
+              <GrowFill share={max > 0 ? Math.max(0, row.value / max) : 0} color={colors.tones[row.tone ?? tone]} />
             </View>
           );
           const figures = (
@@ -104,9 +116,18 @@ export function BarList({ title, description, count, items, formatValue = format
               {body}
             </VahoPressable>
           ) : (
-            <View key={row.id} accessible accessibilityLabel={spoken} className="min-h-8 justify-center py-1.5">
+            <VahoPressable
+              key={row.id}
+              role="button"
+              accessibilityLabel={spoken}
+              accessibilityHint="La destaca en la lista"
+              aria-selected={row.id === focus}
+              onPress={() => pick(row.id)}
+              className={cn("-mx-2 min-h-8 justify-center rounded-lg px-2 py-1.5", row.id === focus && "bg-primary/10")}
+              style={{ opacity: focus && row.id !== focus ? DIMMED : 1 }}
+            >
               {body}
-            </View>
+            </VahoPressable>
           );
         })}
       </View>

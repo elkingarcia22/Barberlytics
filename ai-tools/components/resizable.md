@@ -13,6 +13,7 @@ import { ResizableGroup, ResizablePanel, ResizableHandle } from "@/components/la
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `ResizableGroup — direction` | `"horizontal" \| "vertical"` | `"horizontal"` | Eje del reparto. Horizontal pone los paneles en fila; vertical, en columna. |
+| `ResizableGroup — stackUnder` | `number` | `480` | Por debajo de este ancho en píxeles, los paneles en fila se apilan. Con `0` no se apilan nunca. |
 | `ResizableGroup — onLayout` | `(sizes: number[]) => void` |  | Se llama con el reparto completo (porcentajes que suman 100) en cada cambio, incluido el arrastre en curso. |
 | `ResizableGroup — storageKey` | `string` |  | Clave de `localStorage` donde se recuerda el reparto entre visitas. Se guarda al soltar el asa, no en cada frame. |
 | `ResizableGroup — ...props` | `React.HTMLAttributes<"div">` |  | Atributos nativos del contenedor del grupo. |
@@ -37,23 +38,23 @@ Relacionados: page-shell, admin-shell, scroll-area, table-shell
 
 ## Ejemplos
 
-### Maestro-detalle de candidatos
+### Lista y ficha de clientes
 
 El caso base: una lista angosta a la izquierda y la ficha a la derecha. `minSize` en ambos paneles evita que uno aplaste al otro.
 
 ```tsx
 <ResizableGroup direction="horizontal" className="h-full rounded-xl border border-border">
   <ResizablePanel defaultSize={30} minSize={15} maxSize={70}>
-    <CandidateList />
+    <ClientList />
   </ResizablePanel>
   <ResizableHandle />
   <ResizablePanel defaultSize={70} minSize={20}>
-    <CandidateDetail />
+    <ClientDetail />
   </ResizablePanel>
 </ResizableGroup>
 ```
 
-### Editor de contenido con vista previa
+### Mensaje con vista previa
 
 `direction="vertical"` apila el editor sobre la vista previa; el tirador (`withGrip`) deja claro que el borde se puede arrastrar.
 
@@ -76,11 +77,11 @@ Con `collapsible` el panel se pliega a 0 al arrastrarlo por debajo de la mitad d
 ```tsx
 <ResizableGroup direction="horizontal" className="h-full rounded-xl border border-border">
   <ResizablePanel defaultSize={22} minSize={15} collapsible>
-    <CandidateList />
+    <ClientList />
   </ResizablePanel>
   <ResizableHandle withGrip />
   <ResizablePanel defaultSize={78} minSize={30}>
-    <CandidateDetail />
+    <ClientDetail />
   </ResizablePanel>
 </ResizableGroup>
 ```

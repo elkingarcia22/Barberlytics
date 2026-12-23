@@ -10,9 +10,9 @@ import { AttachmentList, FilePreview, FileUpload, UploadProgress, type FileItem 
 
 import { Live } from "../Live";
 import { CLASSIC_PHOTO, FADE_PHOTO, MATEO_PHOTO, SHARP_FADE_PHOTO, SHOP_PHOTO, TAPER_PHOTO } from "../photos";
+import { say } from "../samples";
 import { defineScenes } from "./types";
 
-const noop = () => undefined;
 
 const WORKS: readonly MediaItem[] = [
   { id: "fade", src: SHARP_FADE_PHOTO, alt: "Fade bajo con raya marcada a navaja", title: "Fade bajo con raya", meta: "Mateo · 12 dic" },
@@ -23,7 +23,7 @@ const WORKS: readonly MediaItem[] = [
 const TOPICS: readonly AttentionTopic[] = [
   { id: "alejando", icon: "trendDown", label: "Se están alejando", hint: "Pasó su ritmo de visita y no tienen cita.", count: 3, tone: "negative", cases: [{ id: "santiago", title: "Santiago Pérez" }, { id: "mateo", title: "Mateo Rojas" }, { id: "andres", title: "Andrés Gómez" }] },
   { id: "confirmar", icon: "clock", label: "Citas sin confirmar", hint: "Son de mañana y el cliente no respondió el recordatorio.", count: 2, tone: "warning", cases: [{ id: "julian", title: "Julián Torres" }, { id: "felipe", title: "Felipe Castro" }] },
-  { id: "cumple", icon: "star", label: "Cumplen años esta semana", hint: "Un mensaje con un detalle los trae de vuelta.", count: 4, tone: "brand", onOpen: noop },
+  { id: "cumple", icon: "star", label: "Cumplen años esta semana", hint: "Un mensaje con un detalle los trae de vuelta.", count: 4, tone: "brand", onOpen: say("Abre los cumpleaños") },
 ];
 
 const PRICES: FileItem = { id: "precios", name: "lista-de-precios.pdf", size: 420 * 1024, type: "application/pdf" };
@@ -38,10 +38,16 @@ const SECTIONS = [
 ];
 const sendNothing = () => Promise.resolve();
 
+/** Quita un archivo y ofrece recuperarlo. */
+const dropFile = (files: readonly FileItem[], file: FileItem, onChange: (next: readonly FileItem[]) => void) => {
+  onChange(files.filter((item) => item.id !== file.id));
+  toast("Archivo quitado", { description: file.name, action: { label: "Deshacer", onClick: () => onChange(files) } });
+};
+
 /** El aviso ya puesto y quieto; se va con la muestra. */
 function FixedToast() {
   React.useEffect(() => {
-    const id = toast.success("Cita cancelada", { duration: Infinity, description: "Andrés Gómez, mañana a las 10:30", action: { label: "Deshacer", onClick: noop } });
+    const id = toast.success("Cita cancelada", { duration: Infinity, description: "Andrés Gómez, mañana a las 10:30", action: { label: "Deshacer", onClick: say("Cita recuperada") } });
     return () => void toast.dismiss(id);
   }, []);
   return <View className="h-36" />;
@@ -75,8 +81,8 @@ export const FEEDBACK_PARTS = defineScenes({
         ],
         render: () => (
           <AttentionStrip label="Citas por atender" icon="warning" title="6 citas piden atención" detail="Revisa antes de abrir">
-            <AttentionAction icon="clock" label="Sin confirmar" hint="No respondieron el recordatorio." value={4} tone="warning" onPress={noop} />
-            <AttentionAction icon="cashRegister" label="Sin cobrar" hint="La cuenta sigue abierta." value={2} tone="negative" onPress={noop} />
+            <AttentionAction icon="clock" label="Sin confirmar" hint="No respondieron el recordatorio." value={4} tone="warning" onPress={say("Abre las citas sin confirmar")} />
+            <AttentionAction icon="cashRegister" label="Sin cobrar" hint="La cuenta sigue abierta." value={2} tone="negative" onPress={say("Abre las cuentas sin cobrar")} />
           </AttentionStrip>
         ),
       },
@@ -94,7 +100,7 @@ export const FEEDBACK_PARTS = defineScenes({
         ],
         render: () => (
           <View testID="vacio">
-            <EmptyState icon="scissors" title="Aún no hay servicios" description="Crea el primero." action={<Button>Crear servicio</Button>} />
+            <EmptyState icon="scissors" title="Aún no hay servicios" description="Crea el primero." action={<Button onPress={say("Abre el servicio nuevo")}>Crear servicio</Button>} />
           </View>
         ),
       },
@@ -191,7 +197,7 @@ export const FEEDBACK_PARTS = defineScenes({
           { mark: "Cada archivo elegido con su peso.", at: "lista-de-precios.pdf ^3" },
           { mark: "La equis lo quita.", at: "css:[aria-label='Quitar lista-de-precios.pdf']" },
         ],
-        render: () => <FileUpload accept="document" files={[PRICES]} onFilesChange={noop} label="Agregar soportes" hint="Hasta 3 archivos de 10 MB." multiple maxFiles={3} />,
+        render: () => <Live<readonly FileItem[]> start={[PRICES]}>{(value, setValue) => <FileUpload accept="document" files={value} onFilesChange={setValue} label="Agregar soportes" hint="Hasta 3 archivos de 10 MB." multiple maxFiles={3} />}</Live>,
       },
     },
   },
@@ -206,7 +212,7 @@ export const FEEDBACK_PARTS = defineScenes({
         ],
         render: () => (
           <View testID="archivo">
-            <FilePreview file={PRICES} onRemove={noop} />
+            <Live<readonly FileItem[]> start={[PRICES]}>{(value, setValue) => <>{value.map((file) => <FilePreview key={file.id} file={file} onRemove={() => dropFile(value, file, setValue)} />)}</>}</Live>
           </View>
         ),
       },
@@ -221,7 +227,7 @@ export const FEEDBACK_PARTS = defineScenes({
           { mark: "Los demás archivos salen debajo, en filas, con su nombre a la vista.", at: "lista-de-precios.pdf ^3" },
           { mark: "`onRemove` pone la equis en todos y recibe el archivo.", at: "css:[aria-label='Quitar fade-bajo.jpg']" },
         ],
-        render: () => <AttachmentList files={[PHOTO, PHOTO_2, PRICES]} variant="grid" onRemove={noop} />,
+        render: () => <Live<readonly FileItem[]> start={[PHOTO, PHOTO_2, PRICES]}>{(value, setValue) => <AttachmentList files={value} variant="grid" onRemove={(file) => dropFile(value, file, setValue)} />}</Live>,
       },
     },
   },
@@ -240,19 +246,6 @@ export const FEEDBACK_PARTS = defineScenes({
             <UploadProgress status="uploading" value={42} label="Subiendo clientes…" description="312 filas" />
           </View>
         ),
-      },
-    },
-  },
-  "image-cropper": {
-    anatomia: {
-      pieza: {
-        lead: "En la app recorta el teléfono, a pantalla completa. Esto es lo que ves antes y después.",
-        parts: [
-          { mark: "El botón: tomas la foto o la eliges, y el recorte se abre solo. Ahí la mueves y la acercas con los dedos.", at: "Elegir tu foto de perfil" },
-          { mark: "La ayuda avisa de que la vas a encuadrar.", at: "La encuadras al elegirla." },
-          { mark: "La foto ya recortada. Tocarla la abre; la equis la quita.", at: "perfil.jpg ^3" },
-        ],
-        render: () => <FileUpload files={[PORTRAIT]} onFilesChange={noop} label="Elegir tu foto de perfil" hint="La encuadras al elegirla." crop="circle" allowCamera />,
       },
     },
   },
@@ -277,7 +270,7 @@ export const FEEDBACK_PARTS = defineScenes({
           { mark: "La acción de la sección, una y corta.", at: "Subir fotos ^1" },
           { mark: "ImageGrid con las fotos, o el estado vacío si no hay ninguna.", at: ["Fade bajo con raya marcada a navaja. Foto 1 de 3", "Barba perfilada con línea de mejilla. Foto 3 de 3"] },
         ],
-        render: () => <Gallery title="Trabajos de Mateo" description="6 fotos en su perfil" items={WORKS} action={<Button size="sm" variant="outline">Subir fotos</Button>} />,
+        render: () => <Gallery title="Trabajos de Mateo" description="6 fotos en su perfil" items={WORKS} action={<Button size="sm" variant="outline" onPress={say("Abre tus fotos")}>Subir fotos</Button>} />,
       },
     },
   },
@@ -292,7 +285,7 @@ export const FEEDBACK_PARTS = defineScenes({
         ],
         render: () => (
           <View testID="tarjeta">
-            <PreviewCard title="Fade" meta="45 min · $38.000" src={FADE_PHOTO} onPress={noop} actions={{ items: [{ id: "edit", label: "Editar" }], onSelect: noop }} />
+            <PreviewCard title="Fade" meta="45 min · $38.000" src={FADE_PHOTO} onPress={say("Abre el servicio Fade")} actions={{ items: [{ id: "edit", label: "Editar" }], onSelect: say("Abre el servicio para editarlo") }} />
           </View>
         ),
       },
@@ -312,7 +305,7 @@ export const FEEDBACK_PARTS = defineScenes({
         ],
         render: () => (
           <View className="flex-1">
-            <MediaViewer items={WORKS} onClose={noop} />
+            <MediaViewer items={WORKS} onClose={say("Se cierra el visor")} />
             {/* La imagen ocupa la pantalla entera: esta zona vacía dice dónde cae la foto. */}
             <View pointerEvents="none" className="absolute inset-0 justify-center">
               <View testID="foto" className="aspect-square w-full" />
@@ -334,7 +327,7 @@ export const FEEDBACK_PARTS = defineScenes({
         ],
         render: () => (
           <View testID="sin-fotos">
-            <EmptyGalleryState title="Mateo aún no tiene fotos" description="Sube sus mejores trabajos: los clientes los ven al reservar." onTakePhoto={noop} onPickPhoto={noop} />
+            <EmptyGalleryState title="Mateo aún no tiene fotos" description="Sube sus mejores trabajos: los clientes los ven al reservar." onTakePhoto={say("Abre la cámara")} onPickPhoto={say("Abre tus fotos")} />
           </View>
         ),
       },

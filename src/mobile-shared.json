@@ -15,6 +15,8 @@
     "i18n/messages/index.ts",
     "features/access/access.ts",
     "icons/stroke.ts",
+    "components/data-display/treeSelection.ts",
+    "components/chat/waveMath.ts",
     "lib/haptics/haptics.ts",
     "lib/api/errors.ts",
     "lib/api/attempts.ts",

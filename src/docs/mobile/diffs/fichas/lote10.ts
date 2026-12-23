@@ -237,31 +237,31 @@ export const SPECS_LOTE10: PieceSpecs = {
     aspects: {
       medidas: {
         web: "Filas de unos 32 px con letra de 14 e icono de 16; en `sm`, letra de 12. Cada nivel entra 12 px.",
-        app: "No hay árbol. Si llega, cada nivel es una lista de `NavRow` de 56 pt.",
+        app: "Filas de 48 pt como mínimo, letra de 17, en una tarjeta con radio de 16. Cada nivel entra 24 pt con su línea guía.",
       },
       tocar: {
         web: "Clic abre o marca. Flechas para moverse, abrir y cerrar; Inicio y Fin saltan.",
-        app: "Tocar una fila entra al nivel siguiente; el gesto de volver sale.",
+        app: "Tocar una rama la abre en su sitio, como un acordeón dentro de otro. Tocar una hoja la elige.",
       },
       estados: {
         web: "Abierto, cerrado, marcado, a medias, desactivado y vacío.",
-        app: "Ninguno propio: cada nivel es una pantalla con su lista.",
+        app: "Los mismos. Abrir y elegir vibran; con «Reducir movimiento» nada se mueve.",
       },
       disposicion: {
-        web: "Todos los niveles en una columna, con sangría y línea guía.",
-        app: "Una pantalla por nivel, en una columna, como Archivos de iOS.",
+        web: "La flecha a la izquierda y una sola densidad de lista, sin caja.",
+        app: "La flecha a la derecha y todo dentro de una tarjeta, con una línea entre las ramas de arriba.",
       },
       lector: {
         web: "`tree`, `treeitem`, `aria-level` y `aria-expanded` dicen la profundidad.",
-        app: "La profundidad la da la pila: cada pantalla lleva su título.",
+        app: "Cada fila dice su nombre, su cuenta, su nivel y si está abierta.",
       },
       soloApp: {
-        web: "Nada: la web ya trae todo lo que esta pieza hace.",
-        app: "Nada propio: no se construye hasta que una pantalla lo pida.",
+        web: "La casilla y la fila hacen lo mismo cuando se puede elegir.",
+        app: "La casilla de una rama marca todo lo de dentro y el resto de la fila la abre: son dos toques distintos.",
       },
       soloWeb: {
-        web: "Abrir en su sitio, el foco itinerante y la selección en cascada.",
-        app: "No existe en la app: iOS no admite árboles fuera de macOS.",
+        web: "`size=\"sm\"`, las ramas controladas con `expandedIds` y elegir una rama con `single`.",
+        app: "No existe en la app: con `single` las ramas solo abren.",
       },
     },
     references: [

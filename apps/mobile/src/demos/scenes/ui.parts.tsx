@@ -4,7 +4,7 @@ import { View } from "react-native";
 
 import { BorderBeam, MovingBorderBeam } from "~/vaho/atmosphere";
 import { Accordion, Avatar, Badge, Card, Chip, Collapsible, Separator } from "~/vaho/data-display";
-import { Alert, Progress, Skeleton } from "~/vaho/feedback";
+import { Alert, Progress, Skeleton, toast } from "~/vaho/feedback";
 import { Field, FormSheet, Input, NumberField, Textarea } from "~/vaho/forms";
 import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
 import { ListItem, ListSection } from "~/vaho/lists";
@@ -18,9 +18,9 @@ import { Text } from "~/vaho/typography";
 import { SheetPhone } from "../SheetPhone";
 import { Live } from "../Live";
 import { BEARD_PHOTO, CUT_PHOTO, FADE_PHOTO, MATEO_PHOTO, PREMIUM_PHOTO, SHAVE_PHOTO } from "../photos";
+import { say } from "../samples";
 import { defineScenes } from "./types";
 
-const noop = () => undefined;
 
 /* ---------- Datos ---------- */
 
@@ -70,6 +70,17 @@ const PRESS_ACTIONS: readonly MenuItem[] = [
   { id: "queue", label: "Lista de espera" },
   { id: "block", label: "Bloquear" },
 ];
+
+/** Lo que pasa al elegir cada acción de los menús. */
+const ACTION_DONE: Readonly<Record<string, string>> = {
+  remind: "Recordatorio enviado",
+  daniela: "La cita pasa a Daniela",
+  santiago: "La cita pasa a Santiago",
+  "no-show": "Marcada como que no vino",
+  new: "Abre una cita nueva a las 16:00",
+  queue: "Abre la lista de espera",
+  block: "Hora bloqueada",
+};
 
 const WORKS = [
   { name: "Fade", photo: FADE_PHOTO },
@@ -139,7 +150,7 @@ export const UI_PARTS = defineScenes({
           { mark: "action, opcional: un solo botón pequeño, debajo del texto.", at: "Intentar de nuevo ^1" },
         ],
         render: () => (
-          <Alert tone="negative" title="No se pudo cobrar" action={<Button size="sm" variant="outline">Intentar de nuevo</Button>}>
+          <Alert tone="negative" title="No se pudo cobrar" action={<Button size="sm" variant="outline" onPress={say("Cobrando de nuevo…")}>Intentar de nuevo</Button>}>
             Revisa la conexión del datáfono.
           </Alert>
         ),
@@ -234,7 +245,7 @@ export const UI_PARTS = defineScenes({
               <Text variant="caption">Ayer, sucursal Centro</Text>
             </View>
             <Text>Quedan $120.000 por cuadrar.</Text>
-            <Button testID="accion">Cerrar caja</Button>
+            <Button testID="accion" onPress={say("Abre el cierre de caja")}>Cerrar caja</Button>
           </Card>
         ),
       },
@@ -287,7 +298,7 @@ export const UI_PARTS = defineScenes({
                 leading={<Avatar name="Julián Mora" />}
                 title="Julián Mora"
                 description="Corte clásico · 11:15"
-                actions={<Menu title="Cita de Julián" accessibilityLabel="Acciones de la cita" items={APPOINTMENT_ACTIONS} onSelect={noop} />}
+                actions={<Menu title="Cita de Julián" accessibilityLabel="Acciones de la cita" items={APPOINTMENT_ACTIONS} onSelect={(id) => toast(ACTION_DONE[id] ?? "Listo")} />}
               />
             </ListSection>
           </SheetPhone>
@@ -382,7 +393,7 @@ export const UI_PARTS = defineScenes({
           { mark: "La acción, al pie. También se cierra al deslizar la hoja hacia abajo.", at: "Guardar ^1" },
         ],
         render: () => (
-          <FormSheet title="Duración" description="Cuánto ocupa en la agenda." submitLabel="Guardar" onSubmit={noop}>
+          <FormSheet title="Duración" description="Cuánto ocupa en la agenda." submitLabel="Guardar" onSubmit={say("Duración guardada")}>
             <View testID="cuerpo">
               <NumberField aria-label="Minutos del servicio" defaultValue={45} step={5} suffix="min" unit="minutos" />
             </View>
@@ -439,14 +450,14 @@ export const UI_PARTS = defineScenes({
         ],
         render: () => (
           <SheetPhone title="Barbero" items={[{ id: "daniela", label: "Daniela Osorio" }, { id: "mateo", label: "Mateo Ruiz", checked: true }, { id: "camilo", label: "Camilo Vargas" }]}>
-            <Field label="Barbero"><Select options={BARBERS} value="mateo" /></Field>
+            <Live<string | null> start="mateo">{(value, setValue) => <Field label="Barbero"><Select options={BARBERS} value={value} onValueChange={setValue} /></Field>}</Live>
           </SheetPhone>
         ),
       },
     },
     tamanos: {
       sm: { skip: "En la app el campo tiene un solo tamaño, el que pide el dedo." },
-      default: { note: "44 de alto en iPhone y 48 en Android", render: () => <Select aria-label="Barbero" options={BARBERS} value="mateo" /> },
+      default: { note: "44 de alto en iPhone y 48 en Android", render: () => <Live<string | null> start="mateo">{(value, setValue) => <Select aria-label="Barbero" options={BARBERS} value={value} onValueChange={setValue} />}</Live> },
     },
   },
   separator: {
@@ -604,8 +615,8 @@ export const UI_PARTS = defineScenes({
           <SheetPhone title="Hueco de las 16:00" items={PRESS_ACTIONS}>
             <View testID="cita">
               <ListSection>
-                <ContextMenu title="Hueco de las 16:00" items={PRESS_ACTIONS} onSelect={noop}>
-                  <ListItem title="Hueco libre · 16:00" onPress={noop} />
+                <ContextMenu title="Hueco de las 16:00" items={PRESS_ACTIONS} onSelect={(id) => toast(ACTION_DONE[id] ?? "Listo")}>
+                  <ListItem title="Hueco libre · 16:00" onPress={say("Abre una cita nueva a las 16:00")} />
                 </ContextMenu>
               </ListSection>
             </View>
@@ -626,7 +637,7 @@ export const UI_PARTS = defineScenes({
         render: () => (
           <View className="flex-row items-center gap-5">
             <Live start={true}>{(value, setValue) => <Toggle icon="flag" aria-label="Fijar la cita" pressed={value} onPressedChange={setValue} />}</Live>
-            <Chip selected>Mis citas</Chip>
+            <Live start={true}>{(value, setValue) => <Chip selected={value} onPress={() => setValue(!value)}>Mis citas</Chip>}</Live>
           </View>
         ),
       },

@@ -212,7 +212,7 @@ Tablas configurables y badges de estado.
 - **TableShell** [table-shell] — La tarjeta que envuelve una tabla: título, descripción y acciones en la cabecera, y el estado vacío resuelto por defecto. `@/components/data-display/TableShell`
 - **TicketCard** [ticket-card] — Una entrada: a la izquierda el talón —un número, una etiqueta— y, tras una línea de puntos con sus dos muescas, el cuerpo con lo que import… `@/components/data-display`
 - **Timeline** [timeline] — Línea de tiempo de eventos: un punto o icono de 24px sobre una línea vertical continua, con título, hora y una descripción o cuerpo opciona… `@/components/data-display/Timeline`
-- **Tree** [tree] — Árbol jerárquico con expansión y selección: empresa → áreas → equipos, o cualquier estructura anidada que haya que recorrer o elegir. `@/components/data-display/Tree`
+- **Tree** [tree] — Árbol jerárquico con expansión y selección: barbería → sedes → personas, o cualquier estructura anidada que haya que recorrer o elegir. `@/components/data-display/Tree`
 
 ## Fechas y rangos · 13
 

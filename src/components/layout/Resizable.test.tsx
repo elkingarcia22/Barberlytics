@@ -167,4 +167,20 @@ describe("Resizable", () => {
     await press(user, "ArrowUp", 2);
     expect(handle).toHaveAttribute("aria-valuenow", "58");
   });
+
+  test("en pantalla estrecha los paneles en fila se apilan, salvo con stackUnder={0}", () => {
+    const width = vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(360);
+    const { unmount } = render(<MasterDetail />);
+    expect(screen.getByRole("separator")).toHaveAttribute("aria-orientation", "horizontal");
+    unmount();
+    render(
+      <ResizableGroup direction="horizontal" stackUnder={0}>
+        <ResizablePanel>Clientes</ResizablePanel>
+        <ResizableHandle />
+        <ResizablePanel>Ficha</ResizablePanel>
+      </ResizableGroup>
+    );
+    expect(screen.getByRole("separator")).toHaveAttribute("aria-orientation", "vertical");
+    width.mockRestore();
+  });
 });

@@ -9,11 +9,13 @@ import { AiAnalyzingState, AIButton, AiGeneratedBadge, AIInsightCard, AIPanel, A
 import { ChatActionCard, ChatComposer, ChatProvider, ChatQuestionCard, ChatScreen, ChatVoiceMode } from "~/vaho/chat";
 import { ChatAgentMessage } from "~/vaho/chat/ChatAgentMessage";
 import { Card, Chip } from "~/vaho/data-display";
-import { SaveIndicator } from "~/vaho/feedback";
+import { SaveIndicator, toast, type SaveStatus } from "~/vaho/feedback";
 import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
 import { Button } from "~/vaho/primitives";
 import { Text } from "~/vaho/typography";
 
+import { Live } from "../Live";
+import { say } from "../samples";
 import { defineScenes } from "./types";
 
 const nothing = () => undefined;
@@ -41,6 +43,19 @@ const MOVE: ChatAction = {
   warnings: ["Choca con: 4:30 p. m. · Julián Torres. Al aplicar, la agenda no dejará pisar esa cita."],
   payload: {},
   status: "proposed",
+};
+
+/** Lo que pasa al tocar los botones de un cambio propuesto. */
+const actionHandlers = (action: ChatAction, onChange: (next: ChatAction) => void) => ({
+  onApply: () => onChange({ ...action, status: "applied", undo: {}, error: undefined }),
+  onDiscard: () => onChange({ ...action, status: "discarded" }),
+  onUndo: () => onChange({ ...action, status: "undone" }),
+  onNavigate: say("Abre la agenda"),
+});
+/** Enviar deja la caja vacía, como en el chat. */
+const sendAndClear = (setText: (text: string) => void) => (text: string) => {
+  toast.success(`Enviaste «${text}»`);
+  setText("");
 };
 
 const QUESTION: ChatMessage = { id: "1", role: "user", text: "¿Cómo va la semana en Chapinero?", createdAt: NOW, status: "done" };
@@ -83,7 +98,7 @@ function SampleChat({ conversation, children }: { conversation?: Conversation; c
     return created;
   });
   return (
-    <ChatProvider store={store} backend={BACKEND} userName="Mateo" ideas={[]} voice={LISTENING} onNavigate={nothing}>
+    <ChatProvider store={store} backend={BACKEND} userName="Mateo" ideas={[]} voice={LISTENING} onNavigate={say("Abre la agenda")}>
       {children}
     </ChatProvider>
   );
@@ -101,12 +116,12 @@ export const AI_PARTS = defineScenes({
           { mark: "Texto: corto, de una o dos palabras.", at: "En riesgo" },
           { mark: "Contador (count): cuántos hay detrás del filtro.", at: "18" },
         ],
-        render: () => <View className="p-3"><Chip icon={<ThemaIcon name="users" size="xs" tone="muted" />} count={18}>En riesgo</Chip></View>,
+        render: () => <View className="p-3"><Live start={false}>{(value, setValue) => <Chip icon={<ThemaIcon name="users" size="xs" tone="muted" />} count={18} selected={value} onPress={() => setValue(!value)}>En riesgo</Chip>}</Live></View>,
       },
     },
     tamanos: {
       sm: { skip: "En la app el chip tiene una sola medida." },
-      md: { hug: true, label: "Única", note: "32 de alto, y responde en 44", render: () => <Chip count={18}>En riesgo</Chip> },
+      md: { hug: true, label: "Única", note: "32 de alto, y responde en 44", render: () => <Live start={false}>{(value, setValue) => <Chip count={18} selected={value} onPress={() => setValue(!value)}>En riesgo</Chip>}</Live> },
     },
   },
   "ai-button": {
@@ -118,14 +133,14 @@ export const AI_PARTS = defineScenes({
           { mark: "El texto: verbo y qué hace, en tinta normal. El degradado va en el filo.", at: "Sugerir horario" },
           { mark: "helperText: de dónde saca la IA lo que va a usar.", at: "Con las citas de las últimas 4 semanas" },
         ],
-        render: () => <AIButton variant="secondary" helperText="Con las citas de las últimas 4 semanas">Sugerir horario</AIButton>,
+        render: () => <AIButton variant="secondary" helperText="Con las citas de las últimas 4 semanas" onPress={say("Clipper busca un horario")}>Sugerir horario</AIButton>,
       },
     },
     tamanos: {
-      xs: { hug: true, label: "xs", note: "36 de alto, con menos aire a los lados: dentro de una fila", render: () => <AIButton size="xs" variant="secondary">Resumir</AIButton> },
-      sm: { hug: true, label: "sm", note: "36 de alto: tarjetas y hojas", render: () => <AIButton size="sm" variant="secondary">Resumir</AIButton> },
-      md: { hug: true, label: "md", note: "Por defecto: 44 de alto, 48 en Android", render: () => <AIButton variant="secondary">Resumir</AIButton> },
-      lg: { hug: true, label: "lg", note: "52 de alto: la acción principal de una portada", render: () => <AIButton size="lg" variant="secondary">Resumir</AIButton> },
+      xs: { hug: true, label: "xs", note: "36 de alto, con menos aire a los lados: dentro de una fila", render: () => <AIButton size="xs" variant="secondary" onPress={say("Clipper prepara el resumen")}>Resumir</AIButton> },
+      sm: { hug: true, label: "sm", note: "36 de alto: tarjetas y hojas", render: () => <AIButton size="sm" variant="secondary" onPress={say("Clipper prepara el resumen")}>Resumir</AIButton> },
+      md: { hug: true, label: "md", note: "Por defecto: 44 de alto, 48 en Android", render: () => <AIButton variant="secondary" onPress={say("Clipper prepara el resumen")}>Resumir</AIButton> },
+      lg: { hug: true, label: "lg", note: "52 de alto: la acción principal de una portada", render: () => <AIButton size="lg" variant="secondary" onPress={say("Clipper prepara el resumen")}>Resumir</AIButton> },
     },
   },
   "ai-analyzing-state": {
@@ -227,7 +242,7 @@ export const AI_PARTS = defineScenes({
         render: () => (
           <View className="gap-4 p-3">
             <View testID="guardado"><SaveIndicator status="saved" timestamp="10:42 a. m." /></View>
-            <SaveIndicator status="error" onRetry={nothing} />
+            <Live<SaveStatus> start="error">{(value, setValue) => <SaveIndicator status={value} onRetry={() => setValue("saved")} />}</Live>
           </View>
         ),
       },
@@ -252,7 +267,7 @@ export const AI_PARTS = defineScenes({
             evidence="Ritmo de las últimas 6 visitas"
             impact="Unos $1.260.000 al mes"
             actionLabel="Preparar mensajes"
-            onAction={nothing}
+            onAction={say("Mensajes en borrador")}
           />
         ),
       },
@@ -272,8 +287,8 @@ export const AI_PARTS = defineScenes({
           <AIPanel
             title="Lo que ve Clipper"
             description="Sede Chapinero"
-            actions={<AIButton size="xs" variant="subtle">Actualizar</AIButton>}
-            footer={<Button size="sm" variant="ghost">Ver todo</Button>}
+            actions={<AIButton size="xs" variant="subtle" onPress={say("Clipper busca de nuevo")}>Actualizar</AIButton>}
+            footer={<Button size="sm" variant="ghost" onPress={say("Abre todos los hallazgos")}>Ver todo</Button>}
           >
             <AIInsightCard type="risk" title="18 clientes frecuentes se pasaron de su fecha" />
           </AIPanel>
@@ -290,7 +305,7 @@ export const AI_PARTS = defineScenes({
           { mark: "El texto: crece hasta 6 líneas. Intro baja de línea, no envía.", at: "css:textarea ^1" },
           { mark: "Un solo botón que cambia: hablar con la caja vacía, enviar con texto y detener mientras Clipper contesta.", at: "Hablar con Clipper" },
         ],
-        render: () => <ChatComposer value="" onChangeText={nothing} onSend={nothing} onVoice={nothing} placeholder="Pregúntale a Clipper" suggestions={["Huecos libres el sábado", "¿Quién no ha vuelto?"]} />,
+        render: () => <Live start="">{(value, setValue) => <ChatComposer value={value} onChangeText={setValue} onSend={sendAndClear(setValue)} onVoice={say("Abre la voz de Clipper")} placeholder="Pregúntale a Clipper" suggestions={["Huecos libres el sábado", "¿Quién no ha vuelto?"]} />}</Live>,
       },
     },
   },
@@ -306,9 +321,13 @@ export const AI_PARTS = defineScenes({
           { mark: "Las acciones: copiar, oír, calificar y pedir otra respuesta (solo en la última). Las sugerencias van sobre la caja de escribir.", at: ["Copiar", "Responder de nuevo"] },
         ],
         render: () => (
-          <SampleChat>
-            <ChatAgentMessage message={ANSWER} isLast onFinish={nothing} onShown={nothing} onRegenerate={nothing} onAnswer={nothing} onFeedback={nothing} />
-          </SampleChat>
+          <Live start={ANSWER}>
+            {(message, setMessage) => (
+              <SampleChat>
+                <ChatAgentMessage message={message} isLast onFinish={nothing} onShown={nothing} onRegenerate={say("Clipper responde de nuevo")} onAnswer={say("Respuesta enviada")} onFeedback={(feedback) => setMessage({ ...message, feedback })} />
+              </SampleChat>
+            )}
+          </Live>
         ),
       },
     },
@@ -321,7 +340,7 @@ export const AI_PARTS = defineScenes({
           { mark: "Cada opción es una fila de 56 con su descripción. Al tocarla responde y la tarjeta se pliega.", at: "Mateo, Fade y diseños ^1" },
           { mark: "«Otro»: escribir una respuesta que no está.", at: "Otro ^1" },
         ],
-        render: () => <ChatQuestionCard question={BARBERS} active onAnswer={nothing} />,
+        render: () => <Live<string | undefined> start={undefined}>{(value, setValue) => <ChatQuestionCard question={{ ...BARBERS, answer: value }} active onAnswer={setValue} />}</Live>,
       },
     },
   },
@@ -334,7 +353,7 @@ export const AI_PARTS = defineScenes({
           { mark: "Los avisos (warnings).", at: "Choca con: 4:30 p. m. · Julián Torres. Al aplicar, la agenda no dejará pisar esa cita. ^1" },
           { mark: "Aplicar o Descartar; una vez aplicada, Deshacer.", at: ["css:[role=button]", "Descartar"] },
         ],
-        render: () => <ChatActionCard action={MOVE} onApply={nothing} onDiscard={nothing} />,
+        render: () => <Live<ChatAction> start={MOVE}>{(value, setValue) => <ChatActionCard action={value} {...actionHandlers(value, setValue)} />}</Live>,
       },
     },
   },
@@ -352,7 +371,7 @@ export const AI_PARTS = defineScenes({
         render: () => (
           <SampleChat conversation={TODAY}>
             <Stack.Screen options={{ headerShown: true }} />
-            <ChatScreen now={new Date(NOW)} onHistory={nothing} onVoice={nothing} />
+            <ChatScreen now={new Date(NOW)} onHistory={say("Abre tus conversaciones")} onVoice={say("Abre la voz de Clipper")} />
           </SampleChat>
         ),
       },
@@ -365,11 +384,11 @@ export const AI_PARTS = defineScenes({
         lead: "La pantalla de voz entera: se habla, se oye y siempre se puede escribir.",
         parts: [
           { mark: "El aviso de arriba: micrófono activo, con el punto rojo, o apagado.", at: "Micrófono activo ^1" },
-          { mark: "El orbe: late mientras escucha y gira rápido mientras piensa. No se toca.", at: "css:[data-testid=clipper-orb]" },
+          { mark: "Las ondas: se levantan con tu voz y van rápidas mientras piensa. Tocarlas pausa o retoma.", at: "css:[data-testid=voice-waves]" },
           { mark: "Lo que Clipper oye, entre comillas. Al contestar, la respuesta queda escrita debajo.", at: ["Di lo que necesitas", "Haz una pausa y te contesto."] },
           { mark: "Los botones: escribir, pausar o retomar el micrófono (el grande) y enviar sin esperar la pausa.", at: ["Escribir ^1", "Pausar", "Enviar ^1"] },
         ],
-        render: () => <SampleChat><ChatVoiceMode onClose={nothing} onWrite={nothing} /></SampleChat>,
+        render: () => <SampleChat><ChatVoiceMode onClose={say("Vuelve al chat")} onWrite={say("Abre la caja de escribir")} /></SampleChat>,
       },
     },
   },

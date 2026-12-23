@@ -64,7 +64,7 @@ function ClientsModule() {
         ) : (
           <ListSection>
             {(tab === "list" ? clients : late).map((client) => (
-              <ListItem key={client.name} leading={<Avatar name={client.name} size="md" />} title={client.name} description={client.lastVisit} />
+              <ListItem key={client.name} leading={<Avatar name={client.name} size="md" />} title={client.name} description={client.lastVisit} onPress={() => toast(`Abre la ficha de ${client.name}`)} />
             ))}
           </ListSection>
         )}
@@ -117,7 +117,7 @@ function MetricsWithDetail() {
     children: (
       <ListSection>
         {picked.people.map((name) => (
-          <ListItem key={name} leading={<Avatar name={name} size="md" />} title={name} description="Con Mateo Ruiz" />
+          <ListItem key={name} leading={<Avatar name={name} size="md" />} title={name} description="Con Mateo Ruiz" onPress={() => toast(`Abre la ficha de ${name}`)} />
         ))}
       </ListSection>
     ),
@@ -242,6 +242,7 @@ function ServiceCatalog() {
         rows={shown}
         getRowId={(service) => service.id}
         item={(service) => ({ title: service.name, description: `${service.minutes} min`, meta: `$ ${formatNumber(service.price)}` })}
+        onRowPress={(service) => toast(`Abre «${service.name}»`)}
         summary={shown.length === 1 ? "1 servicio" : `${shown.length} servicios`}
         header={
           <View className="pt-3">
@@ -294,6 +295,7 @@ function AccountsLoading() {
         rows={shown}
         getRowId={(account) => account.id}
         item={(account) => ({ title: account.client, description: account.paid ? "Pagada" : "Por cobrar", meta: `$ ${formatNumber(account.total)}` })}
+        onRowPress={(account) => toast(`Abre la cuenta de ${account.client}`)}
         screenActions={[refresh]}
         header={
           <View className="pt-3">

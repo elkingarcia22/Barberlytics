@@ -1,11 +1,15 @@
 import * as React from "react";
 import { View } from "react-native";
+import { GestureDetector, useTapGesture } from "react-native-gesture-handler";
+import { scheduleOnRN } from "react-native-worklets";
 
 import type { ChartTone } from "@/lib/charts/spec";
+import { haptic } from "~/vaho/haptics/haptics";
 import { Heading, Text } from "~/vaho/typography";
 
+import { ChartEntrance } from "./ChartEntrance";
 import { ChartLegend } from "./ChartLegend";
-import { formatNumber, shareText } from "./geometry";
+import { formatNumber, shareAt, shareText } from "./geometry";
 import { useChartColors } from "./useChartColors";
 
 export interface DistributionSegment {
@@ -33,14 +37,26 @@ export interface DistributionBarProps {
 
 /** Un tramo de 1 % se tiene que ver: esto es lo mínimo que mide. */
 const MIN_SEGMENT = 4;
+const SEGMENT_GAP = 2;
 const DIMMED = 0.4;
+/** La barra mide 8 y no llega al dedo: responde también este aire. Abajo, solo hasta la leyenda, que ya se toca. */
+const TOUCH_AIR = { top: 16, bottom: 8 };
 
-/** DistributionBar: un total en pocos tramos que tienen orden (mañana, tarde, noche). La barra da la forma; la leyenda, los datos. */
+/** DistributionBar: un total en pocos tramos que tienen orden (mañana, tarde, noche). La barra da la forma; la leyenda, los datos. Tocar un tramo destaca su fila. */
 export function DistributionBar({ title, description, segments, formatValue = formatNumber, unit, actions, emptyLabel = "Sin datos en este periodo", onSegmentPress }: DistributionBarProps) {
   const colors = useChartColors();
   const [focus, setFocus] = React.useState<string | null>(null);
   const total = segments.reduce((sum, segment) => sum + segment.value, 0);
   const parts = segments.map((segment, index) => ({ ...segment, color: colors.forTone(segment.tone, index) }));
+  const drawn = parts.filter((part) => part.value > 0);
+  const [width, setWidth] = React.useState(0);
+  const pick = (x: number) => {
+    const part = drawn[shareAt(x, width, drawn.map((item) => item.value))];
+    if (!part) return;
+    haptic("selection");
+    setFocus(part.id === focus ? null : part.id);
+  };
+  const tap = useTapGesture({ testID: "chart-tap", onActivate: (event) => scheduleOnRN(pick, event.x) });
   const body =
     total <= 0 ? (
       <Text size="sm" tone="muted">
@@ -48,13 +64,24 @@ export function DistributionBar({ title, description, segments, formatValue = fo
       </Text>
     ) : (
       <View className="gap-2">
-        <View className="h-2 flex-row gap-0.5 overflow-hidden rounded-full" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden>
-          {parts
-            .filter((part) => part.value > 0)
-            .map((part) => (
-              <View key={part.id} testID={`segment-${part.id}`} className="h-full" style={{ flexGrow: part.value, flexBasis: 0, minWidth: MIN_SEGMENT, backgroundColor: part.color, opacity: focus && focus !== part.id ? DIMMED : 1 }} />
-            ))}
-        </View>
+        <GestureDetector gesture={tap}>
+          <View
+            testID="distribution"
+            style={{ paddingTop: TOUCH_AIR.top, marginTop: -TOUCH_AIR.top, paddingBottom: TOUCH_AIR.bottom, marginBottom: -TOUCH_AIR.bottom }}
+            onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            aria-hidden
+          >
+            <View className="h-2 overflow-hidden rounded-full">
+              <ChartEntrance kind="growX" playKey={JSON.stringify(drawn.map((part) => part.value))} style={{ height: "100%", flexDirection: "row", gap: SEGMENT_GAP }}>
+                {drawn.map((part) => (
+                  <View key={part.id} testID={`segment-${part.id}`} className="h-full" style={{ flexGrow: part.value, flexBasis: 0, minWidth: MIN_SEGMENT, backgroundColor: part.color, opacity: focus && focus !== part.id ? DIMMED : 1 }} />
+                ))}
+              </ChartEntrance>
+            </View>
+          </View>
+        </GestureDetector>
         <ChartLegend
           accessibilityLabel={title}
           items={parts.map((part) => ({

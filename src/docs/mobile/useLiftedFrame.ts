@@ -26,11 +26,15 @@ const BASE: React.CSSProperties = { position: "fixed", right: "auto", bottom: "a
 
 /** El aire sobre la pieza cuando una hoja sube encima: el sitio de la barra de estado y el margen de la pantalla. */
 const LAYER_TOP = 48;
+/** El margen a los lados de una pantalla. */
+const LAYER_SIDE = 16;
+
 /** Dónde va la pieza dentro del teléfono que la enseña con su hoja: centrada, nunca pegada al borde. */
-const insetOf = (holder: HTMLElement): PieceInset => {
-  const width = Math.min(PHONE_WIDTH, window.innerWidth - GAP * 2);
-  return { left: Math.max((width - holder.offsetWidth) / 2, 0), top: LAYER_TOP };
-};
+function insetOf(holder: HTMLElement): PieceInset & { width: number } {
+  const phone = Math.min(PHONE_WIDTH, window.innerWidth - GAP * 2);
+  const width = Math.min(holder.offsetWidth, phone - LAYER_SIDE * 2);
+  return { left: (phone - width) / 2, top: LAYER_TOP, width };
+}
 
 /** Una hoja o una pantalla: un teléfono centrado en la pieza, tan alto como su contenido si cabe en la ventana. */
 function placeScreen(holder: HTMLElement, content: number, lift = 0): React.CSSProperties {
@@ -66,11 +70,18 @@ function lowerApp(frame: HTMLIFrameElement, room?: ReturnType<typeof floatRoom>)
   if (root) root.style.cssText = room ? `position:relative;top:${room.rise}px;left:${room.slide}px;width:${room.width - room.slide}px` : "";
 }
 
-/** La pieza, con sus márgenes, debajo de la hoja que abrió. */
-function insetApp(frame: HTMLIFrameElement, holder: HTMLElement) {
-  const root = frame.contentDocument?.getElementById("root");
-  const { left, top } = insetOf(holder);
-  if (root) root.style.cssText = `position:relative;top:${top}px;left:${left}px;width:${holder.offsetWidth}px`;
+/**
+ * Pone la pieza con sus márgenes debajo de la hoja que abrió; sin `holder`, la devuelve a su sitio. Se mueve solo ella
+ * (`SAMPLE_ID` en la app): la hoja es de la pantalla y ocupa el teléfono entero.
+ */
+function insetApp(frame: HTMLIFrameElement, holder?: HTMLElement) {
+  const sample = frame.contentDocument?.querySelector<HTMLElement>('[data-testid="vaho-muestra"]');
+  if (!sample) return;
+  const { left, top, width } = holder ? insetOf(holder) : { left: 0, top: 0, width: 0 };
+  sample.style.position = holder ? "relative" : "";
+  sample.style.left = holder ? `${left}px` : "";
+  sample.style.top = holder ? `${top}px` : "";
+  sample.style.maxWidth = holder ? `${width}px` : "";
 }
 
 const kindOf = ({ floating, screen }: NativeFrameSize): LiftKind => (floating ? "float" : screen ? "screen" : "layer");
@@ -153,6 +164,7 @@ export function useLiftedFrame({ frame, holder, size, send }: LiftedFrameOptions
       document.removeEventListener("keydown", closeOnEscape);
       entrance?.cancel();
       lowerApp(node);
+      insetApp(node);
       node.hidePopover?.();
       node.removeAttribute("popover");
       setStyle(undefined);

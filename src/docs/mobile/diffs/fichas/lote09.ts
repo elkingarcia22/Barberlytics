@@ -254,7 +254,7 @@ export const SPECS_LOTE09: PieceSpecs = {
       },
       estados: {
         web: "Vacío, en curso, con `pending` y completo. El arco se alarga con transición.",
-        app: "Vacío, en curso, con `pending`, completo y oscuro. Salta al valor nuevo, sin animar.",
+        app: "Vacío, en curso, con `pending`, completo y oscuro. Se llena al entrar y va del valor viejo al nuevo.",
       },
       disposicion: {
         web: "En línea con su texto o en una tarjeta; acepta `className` para colocarlo.",
@@ -269,8 +269,8 @@ export const SPECS_LOTE09: PieceSpecs = {
         app: "`label` como prop propia, y el centro llega al lector.",
       },
       soloWeb: {
-        web: "`className`, las props de un `div` y la transición, quieta con «reducir movimiento».",
-        app: "No existen en la app: el color sale del tema nativo y el arco no anima todavía.",
+        web: "`className` y las props de un `div`.",
+        app: "No existen en la app: el color sale del tema nativo y solo `size` lo cambia.",
       },
     },
     references: [

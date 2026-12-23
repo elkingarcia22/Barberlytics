@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
+import { useArcEntrance } from "@/components/charts/motion";
 import { cn } from "@/lib/utils";
 
 /** Diámetro y grosor de cada tamaño, en px del viewBox. */
@@ -44,10 +45,11 @@ export interface ProgressRingProps extends Omit<React.ComponentProps<"div">, "co
 /**
  * Avance en un anillo: lo conseguido en color pleno y, opcionalmente, lo que suma la acción en
  * curso en un tono más suave. Para avances cortos y contables (visitas, pasos, sesiones) donde una
- * barra se pierde; el centro deja escribir el conteo o poner un icono.
+ * barra se pierde; el centro deja escribir el conteo o poner un icono. Se llena al entrar.
  */
 function ProgressRing({ value, max = 100, pending = 0, color = "primary", size, className, children, ...props }: ProgressRingProps) {
   const { box, stroke } = SIZES[size ?? "md"];
+  const drawing = useArcEntrance<SVGSVGElement>();
   const radius = (box - stroke) / 2;
   const length = 2 * Math.PI * radius;
   const safeMax = max > 0 ? max : 1;
@@ -60,11 +62,11 @@ function ProgressRing({ value, max = 100, pending = 0, color = "primary", size, 
 
   return (
     <div data-slot="progress-ring" role="progressbar" aria-valuemin={0} aria-valuemax={safeMax} aria-valuenow={done} className={cn(progressRingVariants({ size }), className)} {...props}>
-      <svg width={box} height={box} viewBox={`0 0 ${box} ${box}`} className="absolute inset-0 -rotate-90" aria-hidden>
+      <svg ref={drawing} width={box} height={box} viewBox={`0 0 ${box} ${box}`} className="absolute inset-0 -rotate-90" aria-hidden>
         <circle {...circle} className="stroke-border" />
         {/* Un arco de largo 0 con punta redonda deja un punto suelto: sin avance no se pinta. */}
-        {reach > done && <circle {...circle} strokeLinecap="round" strokeDasharray={dash(reach)} strokeOpacity={PENDING_OPACITY} className={arcClass} />}
-        {done > 0 && <circle {...circle} strokeLinecap="round" strokeDasharray={dash(done)} className={arcClass} />}
+        {reach > done && <circle {...circle} data-arc strokeLinecap="round" strokeDasharray={dash(reach)} strokeOpacity={PENDING_OPACITY} className={arcClass} />}
+        {done > 0 && <circle {...circle} data-arc strokeLinecap="round" strokeDasharray={dash(done)} className={arcClass} />}
       </svg>
       {children !== undefined && (
         <span className="relative" aria-hidden>

@@ -113,8 +113,11 @@ export function BarList({
               <span className="relative h-1.5 overflow-hidden rounded-full bg-muted/50" aria-hidden>
                 <span
                   className="absolute inset-y-0 left-0 w-full origin-left rounded-full transition-transform duration-slow ease-out-expo motion-reduce:transition-none"
-                  style={{ ...toneBar(row.tone ?? tone), transform: `scaleX(${share})` }}
-                />
+                  style={{ transform: `scaleX(${share})` }}
+                >
+                  {/* La entrada va en una capa aparte: la de fuera ya usa su `transform` para medir. */}
+                  <span className="pulse-bar-grow absolute inset-0 origin-left rounded-full" style={toneBar(row.tone ?? tone)} />
+                </span>
               </span>
               <span className="flex items-baseline gap-1.5 text-right">
                 <span className="font-semibold tabular-nums text-text-primary">{formatValue(row.value)}</span>

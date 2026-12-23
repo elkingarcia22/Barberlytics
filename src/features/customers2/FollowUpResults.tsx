@@ -158,6 +158,7 @@ export function FollowUpResults({ data, showSummary, onOpen, blocked, viewProps 
         selected={selected}
         onSelectedChange={setSelected}
         recordActions={railActions}
+        filterCount={filters.from || filters.to ? 1 : 0}
         filters={<QueueDateFilter from={filters.from} to={filters.to} placeholder={t("book.res.filter.date")} label={t("book.res.column.contact")} testId="follow-up-results-date" onChange={(from, to) => setParams({ [RESULTS_PARAM.from]: from, [RESULTS_PARAM.to]: to })} />}
         emptyState={nothingState}
         noMatch={nothing ? undefined : { title: t("book.emptyFiltered"), onClear: hasResultsFilters(filters) ? clearFilters : undefined, clearLabel: t("book.clearFilters") }}
@@ -177,12 +178,8 @@ export function FollowUpResults({ data, showSummary, onOpen, blocked, viewProps 
                 </button>
               }
               description={[responseLabel(item), statusDetail(item)].filter(Boolean).join(" · ")}
-              actions={
-                <>
-                  <StatusBadge vocabulary={STATUS_VARIANT} status={status} label={t(STATUS_KEYS[status])} />
-                  {state.menu}
-                </>
-              }
+              badge={<StatusBadge vocabulary={STATUS_VARIANT} status={status} label={t(STATUS_KEYS[status])} />}
+              actions={state.menu}
               selected={state.selected}
             />
           );

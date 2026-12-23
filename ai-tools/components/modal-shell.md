@@ -10,22 +10,42 @@ import { ModalShell } from "@/components/overlays"
 
 ## Props
 
+### Abrir
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `open / onOpenChange` | `boolean / (open: boolean) => void` |  | Estado controlado del modal. |
 | `trigger` | `React.ReactNode` |  | Elemento que abre el modal (`asChild`). |
+
+### Contenido
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
 | `title / description` | `string` |  | Cabecera; si ambos faltan, no se pinta. |
+| `titleLeading` | `ReactNode` |  | Algo antes del título, como el avatar de la persona de la ficha. |
+| `headerActions` | `ReactNode` |  | Controles a la derecha del título, como las acciones de una ficha y anterior / siguiente. Solo con título; en `full` bajan debajo del título por debajo de `md`. |
 | `children` | `React.ReactNode` |  | Cuerpo del modal. |
 | `actions` | `React.ReactNode` |  | Botones del pie, en un `DialogFooter` alineado a la derecha. |
 | `footer` | `React.ReactNode` |  | Pie completamente personalizado; reemplaza a `actions`. |
+
+### Aspecto
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
 | `size` | `"sm" \| "md" \| "lg" \| "xl" \| "full"` | `"md"` | Ancho máximo en `sm+`: 384, 448, 512 o 576px. `full` ocupa casi toda la ventana, con la cabecera fija y el cuerpo con su propio scroll. Sirve para una ficha completa que se recorre sin salir de la lista (Clientes 2). |
-| `headerActions` | `ReactNode` |  | Controles a la derecha del título, como las acciones de una ficha y anterior / siguiente. Solo con título; en `full` bajan debajo del título por debajo de `md`. |
-| `titleLeading` | `ReactNode` |  | Algo antes del título, como el avatar de la persona de la ficha. |
-| `barra flotante (full)` | `ShellRailSlot` |  | En `full` el modal es una pantalla: una `ShellRailSlot` dentro de él (la barra de acciones) se ancla abajo del modal. La del marco queda detrás del velo. |
-| `showCloseButton (full)` | `boolean` | `true` | En `full` la X no va en la esquina: va al final de los controles de la cabecera, con su mismo tamaño y estilo. |
-| `showCloseButton` | `boolean` | `true` | Muestra la X en la esquina. |
-| `className` | `string` |  | Clases para el contenido del diálogo. |
 | `scroll` | `"body" \| "content"` | `"body"` | Solo en `full`: se desplaza todo el cuerpo, o el cuerpo queda fijo y el contenido reparte su propio scroll. |
+| `showCloseButton` | `boolean` | `true` | Muestra la X en la esquina. |
+| `showCloseButton (full)` | `boolean` | `true` | En `full` la X no va en la esquina: va al final de los controles de la cabecera, con su mismo tamaño y estilo. |
+| `barra flotante (full)` | `ShellRailSlot` |  | En `full` el modal es una pantalla: una `ShellRailSlot` dentro de él (la barra de acciones) se ancla abajo del modal. La del marco queda detrás del velo. |
+| `className` | `string` |  | Clases para el contenido del diálogo. |
+
+### En pantalla chica
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `compactCancelLabel` | `string` |  | Bajo 1024 px, el cierre es este texto («Cancelar») en vez de la X. Es de los formularios. El «Cancelar» del pie lleva `data-sheet-cancel` para que no salga dos veces. |
+| `closeDisabled` | `boolean` | `false` | Bajo 1024 px, «Cancelar» no responde: se está guardando. |
+| `confirmDiscard` | `boolean` | `false` | Hay algo escrito: bajo 1024 px, deslizar, tocar fuera o cancelar pregunta antes de cerrar. |
 
 ## Cuándo usarlo
 
@@ -37,6 +57,10 @@ Es otra pieza si:
 - Confirma algo destructivo → `confirm-dialog`
 - Es la ficha completa de un registro → `record-modal`
 - Depende de un botón y cabe junto a él → `popover`
+
+Trampas:
+
+- Bajo 1024 px es una hoja al alto de su contenido, pegada abajo. Se cierra deslizando la cabecera.
 
 ## Guías
 

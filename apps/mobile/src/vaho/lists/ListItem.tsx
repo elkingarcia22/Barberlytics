@@ -3,13 +3,18 @@ import { View } from "react-native";
 
 import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
 import { VahoPressable } from "~/vaho/primitives/VahoPressable";
-import { Text } from "~/vaho/typography";
+import { LARGE_TEXT_SCALE, Text, useFontScale } from "~/vaho/typography";
 import { cn } from "~/vaho/utils";
 
+import { LIST_BLOCK } from "./ListBlockRow";
+
 /**
- * ListItem: la fila de toda lista (ola D). Se toca entera para abrir. Lista continua con separador,
- * no tarjetas apiladas: la pantalla ya es la superficie. Un solo elemento para el lector, con la
+ * ListItem: la fila de toda lista (ola D). Se toca entera para abrir. Va dentro de un bloque con borde
+ * (`ListSection`, `DataList`), nunca suelta como tarjeta. Un solo elemento para el lector, con la
  * etiqueta compuesta de título, descripción, cifra y estado. La flecha solo si lleva a otra pantalla.
+ *
+ * Con poco ancho, el nombre gana: ocupa hasta dos líneas y solo comparte la suya con la cifra. El
+ * estado baja junto a la descripción, que es la que se corta.
  */
 export interface ListItemProps {
   leading?: React.ReactNode;
@@ -19,7 +24,7 @@ export interface ListItemProps {
   descriptionLines?: number;
   /** La cifra a la derecha: importe, duración. Dígitos tabulares. */
   meta?: string;
-  /** El estado (un StatusBadge). Uno solo: el segundo va a la descripción. */
+  /** El estado (un StatusBadge), en la línea de la descripción. Uno solo: el segundo va escrito en ella. */
   badge?: React.ReactNode;
   /** Se desaconseja en filas tocables: compiten con el toque de la fila. */
   actions?: React.ReactNode;
@@ -35,6 +40,11 @@ export interface ListItemProps {
   accessibilityHint?: string;
   className?: string;
 }
+
+/** El nombre no se corta: con poco ancho pasa a la segunda línea. */
+const TITLE_LINES = 2;
+/** Lo que necesita el detalle para decir algo («Última el 28 nov»). Con menos, el estado baja una línea más. */
+const DESCRIPTION_BASIS = "shrink grow basis-[130px]";
 
 export function ListItem({
   leading,
@@ -58,9 +68,11 @@ export function ListItem({
   const label = accessibilityLabel ?? [title, description, meta].filter(Boolean).join(", ");
   const rowHeight = size === "sm" ? "min-h-11 py-2" : "min-h-14 py-2.5";
   const rule = separator && "border-b border-border/60";
+  const isLargeText = useFontScale() >= LARGE_TEXT_SCALE;
+  // Sin descripción no hay segunda línea: el estado se queda a la derecha del nombre.
   const trailing = (
     <>
-      {badge}
+      {description ? null : badge}
       {meta ? (
         <Text tabular tone="secondary">
           {meta}
@@ -76,18 +88,24 @@ export function ListItem({
   );
   const texts = (
     <View className="flex-1 gap-0.5">
-      <Text weight="medium" numberOfLines={1}>
-        {title}
-      </Text>
-      {description ? (
-        <Text size="sm" tone="muted" numberOfLines={descriptionLines}>
-          {description}
+      <View className="flex-row items-start gap-3">
+        <Text weight="medium" numberOfLines={TITLE_LINES} className="flex-1">
+          {title}
         </Text>
+        {trailing}
+      </View>
+      {description ? (
+        <View className={cn("gap-x-2 gap-y-1", isLargeText ? "items-start" : "flex-row flex-wrap items-center")}>
+          <Text size="sm" tone="muted" numberOfLines={isLargeText ? undefined : descriptionLines} className={isLargeText ? undefined : DESCRIPTION_BASIS}>
+            {description}
+          </Text>
+          {badge}
+        </View>
       ) : null}
     </View>
   );
   const leadingView = leading ? <View importantForAccessibility="no-hide-descendants">{leading}</View> : null;
-  const box = cn("flex-row items-center gap-3 pl-4", selected ? "bg-primary/10" : "bg-card", disabled && "opacity-50", className);
+  const box = cn("flex-row items-center gap-3 pl-card", selected ? "bg-primary/10" : "bg-card", disabled && "opacity-50", className);
   const isPressable = Boolean(onPress || onLongPress);
   const pressableProps = {
     onPress,
@@ -105,11 +123,10 @@ export function ListItem({
   if (actions && isPressable) {
     return (
       <View className={cn("flex-row items-stretch", selected ? "bg-primary/10" : "bg-card", disabled && "opacity-50", className)}>
-        <VahoPressable {...pressableProps} className="flex-1 flex-row items-center gap-3 pl-4">
+        <VahoPressable {...pressableProps} className="flex-1 flex-row items-center gap-3 pl-card">
           {leadingView}
           <View className={cn("flex-1 flex-row items-center gap-3 self-stretch", rowHeight, rule)}>
             {texts}
-            {trailing}
           </View>
         </VahoPressable>
         <View className={cn("flex-row items-center gap-1 pr-2", rule)}>
@@ -123,9 +140,8 @@ export function ListItem({
   const body = (
     <>
       {leadingView}
-      <View className={cn("flex-1 flex-row items-center gap-3 pr-4", rowHeight, rule)}>
+      <View className={cn("flex-1 flex-row items-center gap-3 pr-card", rowHeight, rule)}>
         {texts}
-        {trailing}
         {actions}
         {marks}
       </View>
@@ -153,24 +169,24 @@ export function NavRow(props: Omit<ListItemProps, "accessory">) {
 
 /**
  * ListSection: un grupo de filas con título, como `table-shell` en la web y las secciones de Ajustes.
- * El grupo lleva el borde; las filas, solo el separador.
+ * El grupo lleva el borde; las filas, solo el separador. El margen lateral lo pone la pantalla.
  */
 export function ListSection({ title, footer, children, className }: { title?: string; footer?: string; children: React.ReactNode; className?: string }) {
   const rows = React.Children.toArray(children).filter(React.isValidElement);
   return (
     <View className={cn("gap-1.5", className)}>
       {title ? (
-        <Text variant="eyebrow" accessibilityRole="header" className="px-4">
+        <Text variant="eyebrow" accessibilityRole="header" className="px-card">
           {title}
         </Text>
       ) : null}
-      <View className="overflow-hidden rounded-2xl border border-border/60 bg-card">
+      <View className={cn("overflow-hidden rounded-2xl border", LIST_BLOCK)}>
         {rows.map((row, index) =>
           index === rows.length - 1 ? React.cloneElement(row as React.ReactElement<{ separator?: boolean }>, { separator: false }) : row,
         )}
       </View>
       {footer ? (
-        <Text size="sm" tone="muted" className="px-4">
+        <Text size="sm" tone="muted" className="px-card">
           {footer}
         </Text>
       ) : null}

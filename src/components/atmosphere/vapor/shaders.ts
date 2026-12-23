@@ -10,6 +10,8 @@ import { BACKDROP_FRAGMENTS } from "./backdrops";
 export const SHADER_PRELUDE = `
 precision highp float;
 varying vec2 uv;
+/** El sitio real en el lienzo (0–1). uv es el de la forma, que con los bordes deshechos va encogida. */
+varying vec2 frame;
 uniform vec2 canvasSize;
 uniform float time;
 uniform vec2 pointer;
@@ -21,6 +23,8 @@ uniform vec3 colorC;
 uniform vec3 colorBase;
 uniform vec3 colorInk;
 uniform float dark;
+/** 1 si el humo se dispersa antes de llegar al borde del contenedor. */
+uniform float dissolve;
 
 vec2 centered() {
   vec2 p = uv - 0.5;
@@ -60,9 +64,29 @@ vec3 brand(float t) {
   return t < 0.5 ? mix(colorA, colorC, t * 2.0) : mix(colorC, colorB, t * 2.0 - 1.0);
 }
 
+/**
+ * Cuánto queda del humo según lo cerca que está el borde. El ruido muerde la orilla para que se
+ * deshilache en jirones: una máscara lisa se leería como un marco borroso. En el borde es siempre 0.
+ */
+float dispersion() {
+  vec2 q = abs(frame - 0.5) * 2.0;
+  float r = length(q);
+  vec2 p = frame - 0.5;
+  p.x *= canvasSize.x / canvasSize.y;
+  float ragged = fbm(p * 2.6 + vec2(time * 0.03, -time * 0.05)) - 0.5;
+  float side = max(q.x, q.y);
+  float wisps = (1.0 - smoothstep(0.1, 1.15, r + ragged * 1.5)) * (1.0 - smoothstep(0.45, 1.0, side + ragged * 0.7));
+  return wisps * (1.0 - smoothstep(0.8, 1.0, side));
+}
+
 void finish(vec3 color) {
+  float alpha = 1.0;
+  if (dissolve > 0.5) {
+    // Donde no hay humo no se pinta nada: ni siquiera el color del fondo, que dibujaría la caja.
+    alpha = dispersion() * smoothstep(0.0, 0.03, length(color - colorBase));
+  }
   color += (hash(gl_FragCoord.xy + fract(time)) - 0.5) / 128.0;
-  gl_FragColor = vec4(color, 1.0);
+  gl_FragColor = vec4(color, alpha);
 }
 `;
 
@@ -115,13 +139,40 @@ float mist(vec2 p, float t, out float f, out vec2 r) {
 float aspect() {
   return canvasSize.x / canvasSize.y;
 }
+
+/** Humo suelto sobre la página: la fuerza es la transparencia, sin color de fondo. En el borde es 0. */
+void drift(vec3 color, float strength) {
+  vec2 toEdge = min(frame, 1.0 - frame);
+  float guard = smoothstep(0.0, 0.14, toEdge.y) * smoothstep(0.0, 0.07, toEdge.x);
+  color += (hash(gl_FragCoord.xy + fract(time)) - 0.5) / 128.0;
+  gl_FragColor = vec4(color, clamp(strength * guard, 0.0, 1.0));
+}
 `;
 
 /* ── Cabeceras ──────────────────────────────────────────────────────────────────────────── */
 
 /** Bruma lateral. El vapor sube por la derecha, detrás de la muestra; la izquierda queda limpia. */
 export const VAPOR_SIDE = `${MIST}
+/**
+ * El humo de la portada con el claro corrido: rodea el titulo, que va a la izquierda a media altura,
+ * y se carga hacia la derecha. El unico hueco es el del titulo.
+ */
+void besideTitle() {
+  vec2 p = centered();
+  float n = fbm(p * 2.2 + vec2(time * 0.04, -time * 0.03)) - 0.5;
+  float weight = mix(0.5, 1.0, smoothstep(0.1, 0.65, frame.x + n * 0.3));
+  float clear = smoothstep(0.55, 1.75, length((frame - vec2(0.2, 0.5)) / vec2(0.23, 0.2)) + n * 0.5);
+  float f; vec2 r;
+  float body = mist(stir(p, 1.2) + vec2(time * 0.03, -time * 0.015), time * 0.09, f, r);
+  float reach = smoothstep(0.0, 0.95, dispersion());
+  drift(steamColor(f, r), reach * weight * clear * (0.1 + 0.9 * body * body) * 0.6);
+}
+
 void main() {
+  if (dissolve > 0.5) {
+    besideTitle();
+    return;
+  }
   vec2 p = centered();
   p.y -= time * 0.03;
   float f; vec2 r;
@@ -152,7 +203,25 @@ void main() {
 
 /** Bruma baja. El vapor se queda pegado al suelo de la cabecera, como el que sale de una toalla caliente sobre el mueble. */
 export const VAPOR_FLOOR = `${MIST}
+/** Un banco de vapor: tendido abajo, mas alto en el centro, con lenguas que suben y se deshacen. */
+void tongues() {
+  vec2 p = centered();
+  float n = fbm(p * 1.9 + vec2(time * 0.03, -time * 0.07)) - 0.5;
+  float across = (frame.x - 0.5) * 2.0 + n * 0.35;
+  float bank = max(1.0 - across * across, 0.0);
+  float reach = 0.24 + bank * (0.12 + 0.75 * fbm(vec2(p.x * 1.3 + n * 0.6, time * 0.05)));
+  float h = frame.y - 0.08 * (1.0 - bank) + n * 0.32;
+  float rise = smoothstep(0.08, 0.42, h) * (1.0 - smoothstep(0.22, max(reach, 0.3), h));
+  float f; vec2 r;
+  float body = mist(stir(p, 1.0) * vec2(1.0, 1.25) + vec2(time * 0.015, -time * 0.05), time * 0.07, f, r);
+  drift(steamColor(f, r), rise * smoothstep(0.0, 0.6, bank) * (0.12 + 0.88 * body * body) * smoothstep(0.0, 0.28, frame.y) * 0.8);
+}
+
 void main() {
+  if (dissolve > 0.5) {
+    tongues();
+    return;
+  }
   vec2 p = centered();
   p.x -= time * 0.02;
   float f; vec2 r;

@@ -186,6 +186,8 @@ Revisadas en el código de `apps/mobile/src/app`; no se abrieron en un teléfono
 | Buscar · `buscar` | Se transforma: pantalla | Nada | Nada | no hacía falta |
 | Comentario · `comentario/[id]` | Se transforma: hoja completa | Nada | Nada | no hacía falta |
 | Clipper, historial y voz · `agente/…` | Se transforma: pantalla modal | Nada | Lo lleva el chat de cabecera | no hacía falta |
+| Hoja de acciones · `ActionSheetPanel` (y el menú de la web chica) | Se usa igual | El texto empezaba a 24 del borde y «Cancelar» a 12 | Todo empieza a 16 | hecho |
+| Menú «⋮» de una fila en la web chica · `DataListBlock` y `RowActionsMenu` | Se transforma: hoja de acciones | Con las listas nuevas, tocar el «⋮» ponía la lista a marcar y la hoja no llegaba a abrirse | La hoja se abre y la lista sigue igual; la acción cae sobre esa fila. Margen de 16 | hecho, con prueba |
 | Panel de una tarea · `panel/[id]` | Se transforma: modal con su propia pila | Nada | Nada: los pasos van dentro, con «Atrás» | no hacía falta |
 | Plantillas · `plantillas/[id]` | Se transforma: modal con su propia pila | Nada | Nada | no hacía falta |
 | Visor de fotos · `visor/[id]` | Se usa igual | Nada | Nada | no hacía falta |

@@ -27,13 +27,15 @@ La versión nativa existe: `ListSection` en `apps/mobile/src/vaho/lists/ListItem
 
 Sección de lista agrupada, como Ajustes. Dentro van `ListItem`, no filas de tabla.
 
-- **Medidas.** Título `eyebrow` con 16 pt a los lados, bloque con `rounded-2xl` y borde, filas de 56 pt
+- **Medidas.** Título `eyebrow` alineado con el texto de las filas (`px-card`), bloque con `rounded-2xl` y borde, filas de 56 pt
   (44 en `sm`). El pie es texto de 15 apagado.
 - **Al tocar.** La sección no se toca. Una fila hace `push` a su ficha; no hay scroll lateral.
 - **Estados.** Cargando con filas de skeleton, vacío y con filas.
 - **Disposición.** En columna, a lo ancho. Una acción del título, como «Ver todo», va a la derecha.
 - **Lector.** El título es cabecera (`role="header"`); cada fila se lee con título, detalle y dato.
 - **Solo en la app.** La última fila sin separador, como en Ajustes.
+- **La web bajo 1024 px.** Con `surface="header"` el marco se descarga: título, controles y el bloque de filas,
+  sin otra tarjeta alrededor.
 - **Solo en la web.** `stickyHeader`, `surface` y la tabla con columnas.
 
 ## Diferencias con la matriz

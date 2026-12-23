@@ -1,5 +1,8 @@
 # ChatPanel en móvil
 
+> **Desde el 22 dic 2026 manda `docs/movil/REGLAS.md`, reglas 3 y 4.** Lo de abajo es la investigación; donde la contradiga, vale esto:
+> en el teléfono y en la web chica lo reemplaza la pestaña Clipper.
+
 ## Pieza web actual
 
 `src/components/chat/ChatPanel.tsx`. Panel lateral de `min(400px, 45vw)` que estrecha la pantalla al abrirse, con cabecera de unos 56 px y botones de 28 (historial, nuevo, cerrar). Bajo 768 px sube como hoja a pantalla completa con zona segura. Escape lo cierra.

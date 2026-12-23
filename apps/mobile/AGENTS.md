@@ -68,6 +68,19 @@ completo está en la skill `construir-pieza-movil` (`.claude/skills/construir-pi
 - Una pantalla con datos de la barbería va dentro de `Stack.Protected` en `src/app/_layout.tsx`.
 - En `e2e/`, `signIn` abre la app con la sesión puesta; el servidor de demo lo levanta Playwright.
 
+## Español e inglés
+
+El código se escribe en español y al compilar se traduce: `scripts/spanish-text.cjs` (Babel) envuelve cada texto en
+`s("…")` y `src/l10n/en.json` guarda su inglés. La app sale en inglés si el teléfono está en inglés; si no, en español.
+
+- **Escribe el texto y ya**: no importes nada. Luego `npm run check:l10n -- --write` apunta los nuevos con el inglés vacío;
+  escríbelo con la voz inglesa de Vaho. `npm run check:l10n` falla si falta alguno, sobra o no coinciden los huecos.
+- El hueco toma el nombre de lo que pone: `${money(row.total)}` es `{total}`. No partas una frase con `+`.
+- **Una palabra suelta en minúscula no se envuelve**, porque suele ser un valor. Si se lee, súmala a `WORDS` del plugin.
+- Fechas, horas y cifras: `DATE_PATTERNS`, `DATE_FNS` y `DATE_LOCALE` de `src/vaho/date/dateText.ts`. No escribas «es-CO».
+- Lo que ya tiene texto en la web va por su clave, con `t()` de `src/i18n.ts`.
+- Los permisos de iOS están en `locales/es.json` y `locales/en.json`. Las demos de la doc y los widgets siguen en español.
+
 ## La pieza en la ficha de la doc
 
 La pestaña «Móvil» de cada ficha enseña la pieza de esta app, viva, no una copia. Sale de `public/vaho-app`:

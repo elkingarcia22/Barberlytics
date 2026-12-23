@@ -6,6 +6,8 @@ import { DataListBlock } from "./DataListBlock"
 import type { TableColumnCells, TableColumnSpec } from "@/components/data-display/table-config"
 import { ListItem } from "@/components/data-display/ListItem"
 import type { RailActionSpec } from "@/components/action-rail"
+import { SortOnlyHeader } from "@/components/data-display/TableHeaderControls"
+import { FilterPanel } from "@/components/filters/FilterPanel"
 
 const EXPORTAR: readonly RailActionSpec[] = [
   { id: "export", label: "Exportar", icon: <span />, scope: ["single", "bulk"] },
@@ -524,6 +526,7 @@ describe("DataListBlock en pantalla chica", () => {
     })
     expect(screen.queryAllByRole("checkbox")).toHaveLength(0)
 
+    await userEvent.click(screen.getByRole("button", { name: "Opciones" }))
     await userEvent.click(screen.getByRole("button", { name: "Seleccionar" }))
     const boxes = screen.getAllByRole("checkbox")
     expect(boxes).toHaveLength(ROWS.length)
@@ -545,5 +548,65 @@ describe("DataListBlock en pantalla chica", () => {
     await userEvent.click(screen.getByRole("button", { name: "Cancelar" }))
     expect(search).toHaveValue("")
     expect(screen.queryByRole("button", { name: "Cancelar" })).not.toBeInTheDocument()
+  })
+
+  test("la cabecera es el buscador y «Filtros» con su cifra; lo demás va en la hoja", async () => {
+    mockCompactViewport()
+    const onViewChange = vi.fn()
+    renderBlock({
+      searchBy: (row) => row.name,
+      views: [{ id: "all", label: "Todos" }, { id: "open", label: "Abiertos", count: 2 }],
+      view: "open",
+      onViewChange,
+      filters: (
+        <FilterPanel count={2} onClear={() => {}} testId="panel">
+          <p>Sede</p>
+        </FilterPanel>
+      ),
+      actions: <button type="button">Exportar</button>,
+      renderListItem: (row) => <ListItem title={row.name} />,
+    })
+    // Dos del panel y la vista elegida.
+    expect(screen.getByRole("button", { name: /Filtros\s*3/ })).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: /· Abiertos/ })).toBeInTheDocument()
+    expect(screen.queryByRole("tablist")).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Exportar" })).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole("button", { name: /Filtros\s*3/ }))
+    const sheet = within(screen.getByRole("dialog"))
+    expect(sheet.getByText("Sede")).toBeVisible()
+    expect(sheet.getByRole("button", { name: "Exportar" })).toBeVisible()
+    expect(sheet.queryByRole("button", { name: "Configurar la tabla" })).not.toBeInTheDocument()
+    await userEvent.click(sheet.getByRole("button", { name: /Todos/ }))
+    expect(onViewChange).toHaveBeenCalledWith("all")
+  })
+
+  test("el «⋮» de una fila abre sus acciones y la lista no se pone a marcar", async () => {
+    mockCompactViewport()
+    const onEdit = vi.fn()
+    renderBlock({
+      selectable: true,
+      recordActions: [
+        { id: "edit", label: "Editar", icon: <span />, scope: ["single"], onSelect: onEdit },
+        { id: "remove", label: "Borrar", icon: <span />, scope: ["single"], onSelect: () => {} },
+      ],
+      renderListItem: (row, state) => <ListItem leading={state.checkbox} title={row.name} actions={state.menu} />,
+    })
+    await userEvent.click(screen.getAllByRole("button", { name: /^Acciones de / })[0])
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Editar" }))
+    expect(onEdit).toHaveBeenCalledTimes(1)
+    expect(screen.queryAllByRole("checkbox")).toHaveLength(0)
+  })
+
+  test("el orden de una columna se elige desde la hoja", async () => {
+    mockCompactViewport()
+    const onSort = vi.fn()
+    renderBlock({
+      cells: { ...CELLS, name: { ...CELLS.name, head: <SortOnlyHeader label="Por nombre" sortActive={false} onSort={onSort} /> } } as never,
+      renderListItem: (row) => <ListItem title={row.name} />,
+    })
+    await userEvent.click(screen.getByRole("button", { name: "Filtros" }))
+    await userEvent.click(screen.getByRole("button", { name: "Por nombre" }))
+    expect(onSort).toHaveBeenCalled()
   })
 })

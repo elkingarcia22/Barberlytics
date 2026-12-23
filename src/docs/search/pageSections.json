@@ -438,6 +438,237 @@
  },
  {
   "kind": "guide",
+  "id": "movil",
+  "sections": [
+   {
+    "id": "tiene-sentido",
+    "title": "¿Esta pieza tiene sentido en un teléfono?",
+    "lead": "",
+    "text": [
+     "Cada pieza cae en una de cuatro respuestas, y su ficha dice cuál.",
+     "Se usa igual",
+     "Solo se lee: una insignia, un avatar, una cifra.",
+     "La misma forma. Si la pieza se toca y quedó idéntica, desconfía: casi nunca es lo mejor para el dedo.",
+     "Se transforma",
+     "La lista se despliega bajo el campo.",
+     "El mismo trabajo con otra forma: las opciones suben desde abajo y se tocan con el pulgar.",
+     "La reemplaza otra",
+     "El paginador: números y flechas.",
+     "Nadie pasa páginas con el dedo: la lista carga más al bajar.",
+     "No va",
+     "El asa que cambia el ancho de dos paneles.",
+     "No existe, y nada la reemplaza: en el teléfono hay un solo panel. Su ficha dice por qué."
+    ]
+   },
+   {
+    "id": "no-van",
+    "title": "Lo que no se lleva",
+    "lead": "Funciona con puntero y pantalla ancha. En el teléfono, su trabajo lo hace otra cosa.",
+    "text": [
+     "Una lista que carga al bajar",
+     "Tabla de columnas",
+     "«Atrás» y el título",
+     "Menú lateral",
+     "Pestañas abajo y «Más»",
+     "Globo al pasar el puntero",
+     "El texto a la vista, o una hoja",
+     "Menú de más de siete opciones",
+     "Una pantalla con buscador",
+     "Ventana centrada con formulario",
+     "Una hoja completa",
+     "Dos paneles lado a lado",
+     "Una pantalla y luego la otra"
+    ]
+   },
+   {
+    "id": "cabecera",
+    "title": "La cabecera",
+    "lead": "",
+    "text": [
+     "«Atrás» si toca, el título entero y un «⋯». Todo lo demás está a un toque.",
+     "La acción principal",
+     "Un botón con texto, arriba a la derecha.",
+     "Un botón redondo abajo a la derecha, donde llega el pulgar. Uno por pantalla.",
+     "Las demás acciones",
+     "Botones al lado del principal o en la barra flotante.",
+     "El «⋯» abre una hoja por grupos: ver, hacer, ajustes. Lo peligroso, al final.",
+     "Varios filtros",
+     "Una fila de selectores.",
+     "Un botón «Filtros» con su cifra, que abre una hoja con todos. Nunca apilados uno debajo de otro.",
+     "El campo siempre a la vista.",
+     "Una lupa, o un campo que aparece con la lista.",
+     "Elegir a quién ver",
+     "Un selector con varias personas.",
+     "Una tira que se desliza. Si son muchas, una línea que abre la hoja.",
+     "Las migas.",
+     "«Atrás», arriba a la izquierda, o deslizar desde el borde."
+    ]
+   },
+   {
+    "id": "agenda",
+    "title": "Un caso completo: la agenda",
+    "lead": "En la web hay 28 controles arriba. En el teléfono, cada uno tiene su sitio.",
+    "text": [
+     "Se queda a la vista",
+     "Lo que se usa entre un cliente y otro.",
+     "El día, que abre el calendario",
+     "La tira de barberos",
+     "Agendar, en el botón redondo",
+     "Va en el «⋯»",
+     "Se usa alguna vez al día.",
+     "Día, semana o mes",
+     "Filtros y ausencias",
+     "Buscar una cita",
+     "Bloquear un rato",
+     "Ajustes de la agenda",
+     "Se hace con el dedo",
+     "Siempre hay también un botón.",
+     "Deslizar para cambiar de día",
+     "Jalar para actualizar",
+     "Mantener para mover una cita"
+    ]
+   },
+   {
+    "id": "espacio",
+    "title": "El margen y las listas",
+    "lead": "",
+    "text": [
+     "Un solo margen y una sola forma de lista en toda la app.",
+     "Un margen de 16",
+     "24 o más, según el ancho de la página.",
+     "16 a cada lado, siempre. Título, texto, tarjetas, campos y listas empiezan en la misma línea.",
+     "Una sola forma de lista",
+     "Tabla o filas dentro de una tarjeta.",
+     "Un bloque con margen de 16, borde, esquinas `2xl` y una línea entre filas. Igual para tres filas que para trescientas.",
+     "Dentro de la fila",
+     "La altura la da la tabla.",
+     "16 a los lados y 12 entre partes. La línea empieza donde empieza el texto.",
+     "Lo que llega al borde",
+     "Casi nada: la página tiene su marco.",
+     "Solo lo que se desliza de lado, la rejilla de la agenda y las portadas. Empieza en 16 y sale por el borde."
+    ]
+   },
+   {
+    "id": "reglas-pantalla",
+    "title": "Haz y evita",
+    "lead": "",
+    "text": [
+     "Pon una sola fila de control bajo la cabecera: la fecha, las pestañas o los filtros rápidos.",
+     "Separa 8 lo que va junto, 16 los bloques y 32 las secciones.",
+     "Pon el margen una vez, en la pantalla. La pieza no trae el suyo.",
+     "Deja que el nombre ocupe hasta dos líneas: la insignia baja y solo se corta el detalle.",
+     "Acorta un rótulo si no cabe, y que el lector de pantalla lo diga entero.",
+     "No cortes el título para que quepan los botones.",
+     "No cortes la descripción con «…». Si solo repite el título, quítala.",
+     "No metas una caja dentro de otra: si el bloque ya tiene borde, lo de adentro no."
+    ]
+   },
+   {
+    "id": "clipper",
+    "title": "Clipper, en el centro del menú",
+    "lead": "Siempre a la vista, donde llega el pulgar y sin tapar nada. Elige un rol y mira sus pestañas.",
+    "text": [
+     "Aquí van la cuenta y la ayuda: lo demás ya tiene pestaña.",
+     "Es donde aterriza al abrir la app.",
+     "Un toque y está aquí."
+    ]
+   },
+   {
+    "id": "accion",
+    "title": "Dónde va la acción principal",
+    "lead": "",
+    "text": [
+     "El sitio de la acción depende de lo que la persona está haciendo.",
+     "Mirando una pantalla",
+     "El botón de la cabecera.",
+     "El botón redondo. La última fila de la lista siempre se puede leer: el contenido le deja su alto.",
+     "Llenando algo",
+     "Al final de la ventana, a la derecha.",
+     "En el pie de la hoja, a lo ancho y con lo que va a pasar escrito. Sube con el teclado.",
+     "Con filas elegidas",
+     "La barra flotante cambia sus acciones.",
+     "Una barra abajo con la cifra y hasta tres acciones. El botón redondo se esconde."
+    ]
+   },
+   {
+    "id": "reglas-menu",
+    "title": "Haz y evita",
+    "lead": "",
+    "text": [
+     "Abre Clipper sabiendo de qué pantalla viene la persona. Al volver, déjala donde estaba.",
+     "Marca con un punto que Clipper respondió y no se ha leído.",
+     "Esconde el botón redondo con el teclado abierto, con una hoja y al elegir filas.",
+     "No pongas a Clipper en la cabecera ni en un botón flotante.",
+     "No pases de cinco pestañas: lo demás va en «Más».",
+     "No uses el botón redondo para abrir un menú. Hace una sola cosa."
+    ]
+   },
+   {
+    "id": "que-se-abre",
+    "title": "Qué se abre",
+    "lead": "",
+    "text": [
+     "Seis necesidades y qué se abre en cada una.",
+     "Confirmar algo que no se deshace",
+     "Un diálogo en el centro.",
+     "La alerta del sistema: una pregunta y dos botones.",
+     "Elegir una acción",
+     "Un menú pegado a su botón.",
+     "Una hoja de acciones.",
+     "Elegir de una lista",
+     "Un desplegable, con buscador si es larga.",
+     "Hasta siete opciones, una hoja corta. Desde ocho, una pantalla con buscador.",
+     "Ver un dato rápido",
+     "Un globo junto a lo que tocaste.",
+     "Una hoja al alto de su contenido.",
+     "Llenar un formulario",
+     "Un cajón a la derecha.",
+     "Una hoja completa: «Cancelar» arriba y un solo botón abajo.",
+     "Ver un detalle",
+     "Un cajón sobre la lista.",
+     "Una pantalla con «Atrás», no una hoja."
+    ]
+   },
+   {
+    "id": "reglas-hojas",
+    "title": "Haz y evita",
+    "lead": "",
+    "text": [
+     "Deja un solo botón principal por hoja, en una línea. Si no cabe, acorta el texto.",
+     "Abre una hoja para llenar algo y una pantalla para mirarlo.",
+     "Reemplaza el primer paso por el segundo, con «Atrás».",
+     "Pon el aviso en el cuerpo de la hoja, no entre los botones del pie.",
+     "Enseña todas las opciones de un formulario, en varias líneas si hace falta.",
+     "Deja cerrar deslizando. Con cambios sin guardar, pregunta antes.",
+     "Pon «Cancelar» a la izquierda en la app y a la derecha en la web, donde la izquierda es de «Volver».",
+     "No abras una hoja sobre otra. Solo la hoja de acciones y la alerta salen encima: duran un toque.",
+     "No pidas arrastrar con precisión: una cantidad se pone con − y +, o con tramos ya hechos.",
+     "No escondas opciones de un formulario en una tira que se desliza."
+    ]
+   },
+   {
+    "id": "listo",
+    "title": "Se da por bueno cuando",
+    "lead": "Repásalo en la pantalla que vas a entregar.",
+    "text": [
+     "Lista para probar en un teléfono de verdad.",
+     "Cabe en los tres anchos",
+     "Nada se sale, se corta ni se tapa. Con la letra al 130 % tampoco.",
+     "Cinco controles, como mucho, antes del contenido",
+     "Sin contar los chips de una tira. Lo que sobre va al «⋯».",
+     "Un solo botón principal",
+     "Todo se toca con 44",
+     "Y nada importante depende de un gesto escondido.",
+     "Todo empieza en la misma línea",
+     "Pasa una regla por el margen: título, tarjetas y listas la tocan.",
+     "Se vio en claro y en oscuro",
+     "Los dos, con datos de verdad y con la lista vacía."
+    ]
+   }
+  ]
+ },
+ {
+  "kind": "guide",
   "id": "botones",
   "sections": [
    {
@@ -2070,7 +2301,8 @@
     "lead": "El sistema de diseño tiene nombre y marca propios. Así entra.",
     "text": [
      "El sistema de diseño de Barberlytics: los tokens, los componentes, los patrones y esta doc. Lo que se construye con él sube a la pantalla como el vaho al espejo.",
-     "Ver la entrada otra vez"
+     "Ver la entrada otra vez",
+     "radial-gradient(closest-side, black 50%, transparent)"
     ]
    },
    {
@@ -2259,6 +2491,7 @@
      "A mano",
      "Cuánto ha cuajado el humo",
      "Solo una vez, al aparecer. Nunca en bucle. Con «reducir movimiento» la marca sale ya entera, y donde no cabe el humo (un logo pequeño) basta el recorte de abajo arriba de",
+     "radial-gradient(closest-side, black 50%, transparent)",
      "El humo cuaja",
      "Una nube sin forma se va juntando hasta ser la V, en el centro. Es un shader: no mueve la página.",
      "Sale el nombre",
@@ -2354,7 +2587,7 @@
     "text": [
      "Tarjeta translúcida sobre el vaho: se ve el humo detrás, desenfocado.",
      "Una textura de ruido: el fondo deja de ser plano.",
-     "Un resplandor del primario desde abajo, donde nace la V."
+     "Un resplandor del primario detrás de la marca, sin borde."
     ]
    },
    {
@@ -4647,7 +4880,7 @@
     "text": [
      "Tipo de pantalla",
      "Hora, batería y cámara. Es del teléfono: ahí no se pone nada que se lea o se toque.",
-     "El nombre de la pantalla, una sola acción con texto y el resto en el «⋯». Queda lejos del pulgar: no va nada urgente.",
+     "«Atrás» si toca, el título entero y el «⋯», que abre una hoja con lo demás. En las pestañas, también el avatar.",
      "De cuatro a cinco, siempre en el mismo sitio y con su nombre. Es lo que mejor alcanza el pulgar.",
      "La barra para volver al inicio. Se deja libre: un botón pegado al borde cierra la app sin querer.",
      "Se oscurece y no se toca. Recuerda de dónde vienes y a dónde vuelves.",
@@ -4686,6 +4919,14 @@
      "Saber qué pasó",
      "Ya se hizo y la persona puede seguir. A veces trae «Deshacer».",
      "Solo, a los pocos segundos, o empujándolo hacia arriba."
+    ]
+   },
+   {
+    "id": "de-la-web",
+    "title": "Pasar una pantalla de la web",
+    "lead": "Qué piezas van, a dónde se mueve cada control y dónde vive Clipper.",
+    "text": [
+     "Ver De la web al teléfono"
     ]
    },
    {
@@ -4963,6 +5204,8 @@
      "Paridad web y móvil",
      "En qué está cada pieza en la web y en la app.",
      "Qué piezas nacieron, cuáles cambiaron y qué obliga a tocar código.",
+     "De la web al teléfono",
+     "Qué piezas van, la cabecera, las listas, Clipper y las hojas.",
      "Jerarquía, combinaciones y el botón de IA.",
      "Modales y drawers",
      "Cuándo una ventana, cuándo un panel, cuándo un aviso.",
@@ -5025,6 +5268,12 @@
     "id": "tokens",
     "title": "Los tokens",
     "lead": "La app lee el CSS de la web convertido a JSON y lo resuelve por tema y modo.",
+    "text": []
+   },
+   {
+    "id": "margen",
+    "title": "El margen",
+    "lead": "Lo pone la pantalla con una clase, nunca la pieza y nunca con un número.",
     "text": []
    },
    {

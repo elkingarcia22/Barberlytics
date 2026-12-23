@@ -86,7 +86,8 @@
     "docs:export": "npm run -s docs:scenes && node scripts/export-docs.mjs && npm run -s docs:sizes",
     "docs:sizes": "node scripts/docs-sizes.mjs",
     "check:shared": "node scripts/check-shared.mjs",
-    "verify": "npm run typecheck && npm run check:shared && npm test && npm run export:check && rm -rf .expo-export-check",
+    "check:l10n": "node scripts/check-l10n.mjs",
+    "verify": "npm run typecheck && npm run check:shared && npm run check:l10n && npm test && npm run export:check && rm -rf .expo-export-check",
     "test": "jest",
     "e2e": "playwright test --config e2e/playwright.config.ts"
   },

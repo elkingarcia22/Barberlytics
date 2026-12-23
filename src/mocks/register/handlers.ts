@@ -8,6 +8,7 @@ import { appointmentsOn } from "../calendar/handlers";
 import { dateKey } from "../calendar/seed";
 import type { MockCashMovement, MockRegisterClosure } from "./state";
 import { mockLatency } from "../latency";
+import { idempotent } from "../idempotency";
 
 /**
  * El cierre de caja de una sucursal y un día, por turnos. Reproduce docs/API_CONTRACT.md (sección «Caja»).
@@ -69,7 +70,9 @@ const inShift = (at: string, date: string, since: string | null): boolean => dat
 /** Lo que debió moverse en la caja ese día (o desde el cierre del turno anterior, `since`), por medio de pago. */
 export function expectedOf(branchId: string, date: string, since: string | null = null): RegisterExpected {
   const totals = { cash: 0, card: 0, link: 0, transfer: 0, online: 0, refundsCash: 0, refundsCard: 0, accounts: 0, renterCash: 0 };
-  for (const item of appointmentsOn(branchId, date)) {
+  appointmentsOn(branchId, date); // deja sembrada la agenda del día
+  // Cuenta el día en que se movió el dinero, no el de la cita: la de ayer que se cobra hoy entra en la caja de hoy.
+  for (const item of db.calendar.appointments.filter((appointment) => appointment.branchId === branchId)) {
     const payment = item.payment;
     if (item.status === "paid" && payment && inShift(payment.paidAt, date, since)) {
       // En caja entró lo cobrado menos lo que ya estaba pagado en línea.
@@ -112,6 +115,7 @@ export function expectedOf(branchId: string, date: string, since: string | null 
     totals.accounts += 1;
     if (sale.method === "cash") totals.cash += sale.total;
     else if (sale.method === "link") totals.link += sale.total;
+    else if (sale.method === "transfer") totals.transfer += sale.total;
     else totals.card += sale.total;
   }
   return {
@@ -143,7 +147,7 @@ const openShiftSince = (branchId: string, date: string): string | null => closur
 
 export const registerHandlers = [
   // Cargar el faltante de un cierre a la nómina de quien cerró o de quien responda: un ajuste «faltante de caja» en su ciclo.
-  http.post(`${BASE}/register/:id/shortage`, async ({ request, params }) => {
+  http.post(`${BASE}/register/:id/shortage`, idempotent(async ({ request, params }) => {
     await delay(LATENCY_MS);
     const account = requireAuth(request);
     if (!account) return error(401, "unauthorized", "Tu sesión expiró.");
@@ -164,7 +168,7 @@ export const registerHandlers = [
     db.register = { closures: (db.register?.closures ?? []).map((item) => (item.id === closure.id ? updated : item)), movements: db.register?.movements ?? [] };
     db.persist();
     return HttpResponse.json(updated);
-  }),
+  })),
 
   http.get(`${BASE}/register`, async ({ request }) => {
     await delay(LATENCY_MS);
@@ -186,7 +190,7 @@ export const registerHandlers = [
   }),
 
   // Una entrada o salida de efectivo del cajón que no es un cobro: queda con quién y por qué, y mueve lo esperado.
-  http.post(`${BASE}/register/movements`, async ({ request }) => {
+  http.post(`${BASE}/register/movements`, idempotent(async ({ request }) => {
     await delay(LATENCY_MS);
     const account = requireAuth(request);
     if (!account) return error(401, "unauthorized", "Tu sesión expiró.");
@@ -215,9 +219,9 @@ export const registerHandlers = [
     if (expense) db.expenses = [expense, ...db.expenses];
     db.persist();
     return HttpResponse.json(movement, { status: 201 });
-  }),
+  })),
 
-  http.post(`${BASE}/register/close`, async ({ request }) => {
+  http.post(`${BASE}/register/close`, idempotent(async ({ request }) => {
     await delay(LATENCY_MS);
     const account = requireAuth(request);
     if (!account) return error(401, "unauthorized", "Tu sesión expiró.");
@@ -250,5 +254,5 @@ export const registerHandlers = [
     db.register = { closures: [...(db.register?.closures ?? []), closure], movements: db.register?.movements ?? [] };
     db.persist();
     return HttpResponse.json(closure, { status: 201 });
-  }),
+  })),
 ];

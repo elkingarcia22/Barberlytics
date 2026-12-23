@@ -8,8 +8,8 @@ import { Text } from "~/vaho/typography";
 import { cn } from "~/vaho/utils";
 
 /**
- * Switch: el interruptor del sistema (UISwitch en iOS, el de Material en Android) con el primario
- * del tema (ola C). Es el `Switch` de React Native, no el de Expo UI: es el mismo control nativo y no
+ * Switch: el interruptor del sistema (UISwitch en iOS, el de Material en Android) en verde de
+ * éxito cuando está encendido, igual que en la web (ola C). Es el `Switch` de React Native, no el de Expo UI: es el mismo control nativo y no
  * pide un `Host` por fila, que en ajustes con 20 interruptores cuesta. `pending` lo bloquea mientras
  * guarda en el servidor.
  */
@@ -27,7 +27,7 @@ export interface SwitchProps {
 
 export function Switch({ checked, onCheckedChange, disabled: disabledProp, label, description, pending = false, accessibilityLabel, className }: SwitchProps) {
   const { theme } = useVahoTheme();
-  // El pulgar sobresale de la pista: se tiene que ver sobre la tarjeta, no solo sobre el primario.
+  // El pulgar sobresale de la pista: se tiene que ver sobre la tarjeta, no solo sobre el verde.
   // En oscuro, `surface` es el color de la tarjeta.
   const onThumb = theme.mode === "dark" ? theme.colors.textPrimary : theme.colors.surface;
   const offThumb = theme.mode === "dark" ? theme.colors.textSecondary : theme.colors.surface;
@@ -42,7 +42,7 @@ export function Switch({ checked, onCheckedChange, disabled: disabledProp, label
         value={checked}
         onValueChange={onCheckedChange}
         disabled={disabled}
-        trackColor={{ false: theme.colors.borderStrong, true: theme.colors.primary }}
+        trackColor={{ false: theme.colors.borderStrong, true: theme.colors.success }}
         thumbColor={Platform.OS !== "ios" ? (checked ? onThumb : offThumb) : undefined}
         ios_backgroundColor={theme.colors.borderStrong}
         // react-native-web pinta el pulgar encendido con su propia prop.

@@ -27,7 +27,7 @@ export interface PanelCardProps {
 
 export function PanelCard({ tone = "primary", className, testID, children }: PanelCardProps) {
   return (
-    <View testID={testID} className={cn("gap-4 rounded-2xl border p-4", TINT[tone], className)}>
+    <View testID={testID} className={cn("gap-4 rounded-2xl border p-card", TINT[tone], className)}>
       {children}
     </View>
   );

@@ -152,7 +152,7 @@ export const panelBoxVisual: DocVisual = {
     { id: "label", title: "Un control por `label`", detail: "Con dos dentro, tocar la caja no sabría cuál cambiar.", code: 'as="label"' },
     { id: "place", title: "Solo en paneles", detail: "En una pantalla, el bloque es InfoCard.", code: "<InfoCard title=…>" },
   ],
-  history: [
+  history: [{ date: "22 dic 2026", title: "La misma forma que una lista", body: "Por debajo de 1024 px lleva 16 de relleno y la esquina de los bloques de lista." },
     { date: "18 dic 2026", title: "Ficha completa", body: "Tipos, anatomía, casos, estados, escena, haz y evita, teclado y lista propia." },
     { date: "18 dic 2026", title: "Nace PanelBox", body: "Reúne las cajas hechas a mano en los paneles del calendario." },
   ],

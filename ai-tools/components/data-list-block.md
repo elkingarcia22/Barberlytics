@@ -44,6 +44,7 @@ import { DataListBlock } from "@/components/blocks"
 | `searchBy` | `(row: T) => string` |  | Sobre qué texto busca el buscador. Sin ella no hay buscador. |
 | `searchPlaceholder` | `string` | `"Buscar por nombre"` | Texto del buscador; también es su nombre accesible. |
 | `filters` | `ReactNode` |  | Los filtros: el botón «Filtros» con su panel y, si hace falta, uno a la vista (un rango de fechas con `size="sm"`, una categoría con `h-8`). Van después del buscador y de las vistas. |
+| `filterCount` | `number` |  | Cuántos filtros hay puestos, para la cifra de «Filtros» en pantalla chica. Solo si no usas `FilterPanel`, que ya los cuenta. |
 | `views` | `DataListView[]` |  | Las vistas de la lista (`{ id, label, count?, icon? }`): pestañas en la cabecera, entre el buscador y los filtros, de 32 px como el resto. Con una sola, no se pintan. Nunca encima de la tabla. |
 | `view` | `string` |  | La vista activa. |
 | `onViewChange` | `(id: string) => void` |  | Al cambiar de vista; el bloque vuelve a la primera página. |

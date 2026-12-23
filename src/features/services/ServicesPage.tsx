@@ -377,12 +377,8 @@ function ServicesHome({ catalog, branchId }: { catalog: ServicesCatalog; branchI
             title={row.name}
             description={`${categoryName(categories, row.categoryId)} · ${formatDuration(row.durationMin)}`}
             meta={<span className="font-medium tabular-nums text-text-primary">{formatMoney(row.branchPrice ?? row.price)}</span>}
-            actions={
-              <>
-                <ActiveBadge active={row.active} />
-                {state.menu}
-              </>
-            }
+            badge={<ActiveBadge active={row.active} />}
+            actions={state.menu}
             selected={state.selected}
           />
         )}

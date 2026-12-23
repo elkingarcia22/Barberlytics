@@ -1,5 +1,5 @@
 import type { VaporShape } from "@/components/atmosphere";
-import { ClockInButton } from "@/features/team/operations/ClockInButton";
+import { ClockInButton, ClockInRow } from "@/features/team/operations/ClockInButton";
 import * as React from "react";
 import { apiAuth } from "@/lib/api";
 import { legalHref } from "@/features/legal/documents";
@@ -16,7 +16,7 @@ import { ListChecks } from "@/icons/glyphs/ListChecks";
 import { Scissors } from "@/icons/glyphs/Scissors";
 import { ShieldCheck } from "@/icons/glyphs/ShieldCheck";
 import { Outlet, useLocation, useNavigate } from "react-router";
-import { AdminShell, PersonalizationMenu, type ChatHistoryGroup, type ShellConfigOverrides, type ShellMode, type UserRoleOption } from "@/components/app-shell";
+import { AccountSheetRow, AdminShell, PersonalizationMenu, type ChatHistoryGroup, type ShellConfigOverrides, type ShellMode, type UserRoleOption } from "@/components/app-shell";
 import { ChatPanel, ChatProvider, ChatScreen, ChatVoiceMode, type ChatContextValue } from "@/components/chat";
 import { groupConversations } from "@/lib/chat";
 import { useLocale } from "@/i18n";
@@ -27,11 +27,12 @@ import { StepUpHost, authApi, useAuth } from "@/features/auth";
 import { mobileTabsFor } from "@/features/access/mobileTabs";
 import { resolveLocalized } from "@/i18n/localized";
 import type { IconName } from "@/icons/iconTypes";
+import { ThemaIcon } from "@/icons";
 import { AccessProvider, buildAccess, canViewAs, isBarberRole, readViewAs, ROLE_HOME, teamRoleFromSession, writeViewAs } from "@/features/access";
 import type { TeamRole } from "@/features/team/types";
 import { BrandLogoSection, useBrandingQuery, useSaveBranding } from "@/features/branding";
 import { PersonalizationPanel } from "@/features/personalization";
-import { CommentsToggle } from "@/components/comments";
+import { CommentsToggle, useComments } from "@/components/comments";
 import { PlatformCommentLayer, PlatformCommentsPanel, PlatformCommentsProvider } from "@/features/comments";
 import { BARBERLYTICS_DEFAULT_LOGO } from "@/components/ui/barberlyticsBrandColors";
 import { ACTIVE_FEEDBACK_CAMPAIGN, FeedbackHost, findNavLabel } from "@/features/feedback";
@@ -54,6 +55,12 @@ import { describeError } from "@/lib/api";
 import { useSettingsList } from "@/features/settings/settingsQueries";
 import { branchSchema } from "@/features/settings/settingsTypes";
 import { agentFocus, withAgentFocus } from "@/lib/chat";
+
+/** Los comentarios en la hoja de la cuenta: en pantalla chica no tienen botón en la cabecera. */
+function CommentsRow() {
+  const { setOpen, unreadCount, labels } = useComments();
+  return <AccountSheetRow icon={<ThemaIcon name="chat" />} label={labels.toggle} value={unreadCount > 0 ? labels.unreadCount(unreadCount) : undefined} onSelect={() => setOpen(true)} />;
+}
 
 /** Lo que cada persona pregunta primero: las puertas de arranque del chat. */
 const CHAT_SUGGESTION_KEYS = ["chat.suggestion1", "chat.suggestion2", "chat.suggestion3", "chat.suggestion4"] as const;
@@ -349,11 +356,29 @@ export function AppLayout() {
   const navigation = React.useMemo(() => buildAppNavigation(t, access), [t, access]);
   const activeNavId = findActiveNavId(location.pathname);
   // Las pestañas del teléfono (las mismas que la app de iOS y Android); «Más» abre el menú entero.
-  const mobileTabs = React.useMemo(
-    () => mobileTabsFor(access).map((tab) => ({ id: tab.id, label: resolveLocalized(tab.label, locale), icon: tab.icon as IconName, path: tab.id === "mas" ? undefined : tab.href })),
-    [access, locale]
-  );
-  const activeMobileTabId = mobileTabs.find((tab) => tab.path && (location.pathname === tab.path || location.pathname.startsWith(`${tab.path}/`)))?.id;
+  // «Clipper» abre el chat sin cambiar de ruta: por eso sabe de qué pantalla se viene y, al tocar otra vez la pestaña
+  // de esa pantalla, se vuelve a donde se estaba y no a su portada.
+  const unreadChat = chatState.conversations.some((conversation) => conversation.unread);
+  const inAgent = shellMode === "agent";
+  const mobileTabs = React.useMemo(() => {
+    const isHere = (href: string) => location.pathname === href || location.pathname.startsWith(`${href}/`);
+    return mobileTabsFor(access).map((tab) => {
+      const base = { id: tab.id, label: resolveLocalized(tab.label, locale), icon: tab.icon as IconName };
+      if (tab.id === "mas") return base;
+      if (tab.id === "clipper") {
+        const openChat = () => {
+          setChatFrom("agent");
+          setIsHelpOpen(false);
+          setShellMode("agent");
+        };
+        return { ...base, onSelect: openChat, dot: unreadChat && !inAgent };
+      }
+      const here = isHere(tab.href);
+      return { ...base, path: tab.href, here, onSelect: here && inAgent ? () => setShellMode("workspace") : undefined };
+    });
+  }, [access, locale, location.pathname, inAgent, unreadChat]);
+  // Lo que no tiene pestaña propia vive en «Más».
+  const activeMobileTabId = inAgent ? "clipper" : (mobileTabs.find((tab) => "here" in tab && tab.here)?.id ?? "mas");
 
   const config = React.useMemo<ShellConfigOverrides>(
     () => ({
@@ -369,6 +394,13 @@ export function AppLayout() {
         <>
           <CommentsToggle />
           <ClockInButton />
+        </>
+      ),
+      // Lo mismo en pantalla chica, como filas de la hoja de la cuenta.
+      accountRows: (
+        <>
+          <ClockInRow />
+          <CommentsRow />
         </>
       ),
       notifications: notificationItems,

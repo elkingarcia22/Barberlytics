@@ -1,5 +1,9 @@
 # ChatScreen en móvil
 
+> **Desde el 22 dic 2026 manda `docs/movil/REGLAS.md`, reglas 3 y 4.** Lo de abajo es la investigación; donde la contradiga, vale esto:
+> Clipper es una pestaña (`/clipper`), no una ruta modal; la voz está en `/voz`. No se cierra deslizando ni pregunta por lo escrito: se
+> conserva al cambiar de pestaña. `AgentButton` ya no existe.
+
 ## Pieza web actual
 
 `src/components/chat/ChatScreen.tsx`. El modo «Agente IA» del shell, a pantalla completa en la

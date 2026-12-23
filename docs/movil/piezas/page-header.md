@@ -1,5 +1,9 @@
 # PageHeader en móvil
 
+> **Desde el 22 dic 2026 manda `docs/movil/REGLAS.md`, reglas 3 y 4.** Lo de abajo es la investigación; donde la contradiga, vale esto:
+> la cabecera lleva «Atrás» si toca, el título entero, el avatar en las pestañas y el «⋯». La acción principal baja al botón redondo.
+> En la web chica el título sube a la cabecera del marco y la descripción salta de línea.
+
 ## Pieza web actual
 
 `src/components/utility/PageHeader.tsx`. La cabecera de una página que no es de módulo. Título `h1` de

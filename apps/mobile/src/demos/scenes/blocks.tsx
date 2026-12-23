@@ -776,7 +776,7 @@ export const BLOCKS_SCENES = defineScenes({
     casos: {
       actions: {
         full: true,
-        note: "La principal a la vista en la cabecera y el resto en el «⋯».",
+        note: "La principal es el botón redondo de abajo y el resto va en el «⋯».",
         render: () => (
           <>
             <Stack.Screen options={HEADER} />

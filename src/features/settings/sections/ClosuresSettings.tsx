@@ -46,12 +46,8 @@ export function ClosuresSettings() {
       renderRow={(item) => ({
         leading: <IconTile icon={<CalendarOff />} tone="warning" />,
         description: [item.description, item.branchIds.length === branches.length ? t("cfg.closures.allBranches") : item.branchIds.map((id) => branches.find((branch) => branch.id === id)?.name ?? id).join(", ")].filter(Boolean).join(" · "),
-        meta: (
-          <span className="flex items-center gap-2 whitespace-nowrap">
-            <span className="text-xs text-text-muted">{t("cfg.days", { count: closureDays(item) })}</span>
-            {item.endDate < today && <Badge variant="neutral">{t("cfg.closures.past")}</Badge>}
-          </span>
-        ),
+        meta: <span className="whitespace-nowrap">{t("cfg.days", { count: closureDays(item) })}</span>,
+        badge: item.endDate < today ? <Badge variant="neutral">{t("cfg.closures.past")}</Badge> : undefined,
       })}
       emptyDraft={empty}
       toDraft={({ startDate, endDate, branchIds, description }) => ({ startDate, endDate, branchIds, description })}

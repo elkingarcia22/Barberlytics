@@ -45,11 +45,9 @@ Native, que pinta el control de cada sistema.
 
 ## Diferencias con la matriz
 
-Ninguna en clase y ola. Una corrección al texto: «del sistema» no basta, porque el color no es el del
-sistema. Vaho lo pinta con el primario del tema y la web con el verde de éxito. Propongo igualar: la web
-también con el primario, o las dos con el verde. Hoy dicen cosas distintas.
+Ninguna en clase y ola. El color encendido es el verde de éxito en las dos (decidido el 22 dic 2026); antes la app
+usaba el primario del tema.
 
 ## Dudas abiertas
 
-- ¿Primario del tema o verde en las dos? Apple recomienda no cambiar el verde salvo necesidad.
 - Si `pending` termina en error, ¿quién devuelve el valor? Hoy lo hace la pantalla; Ant lo hace la pieza.

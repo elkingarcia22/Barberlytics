@@ -10,37 +10,37 @@ export const SPECS_LOTE02: PieceSpecs = {
   "action-fab": {
     aspects: {
       medidas: {
-        web: "Botón redondo de 56 px con icono de 24. Abierto, la principal mide 48 de alto y cada acción es una pastilla de 44 con etiqueta de 12.",
-        app: "Solo en Android: FAB extendido de 56 dp de alto, radio de 16 y texto de 14. Al bajar se encoge a 56 × 56 con el icono.",
+        web: "Botón redondo de 56 px con icono de 24, a 16 del borde. La barra de selección mide 56 y sus botones, 44.",
+        app: "Botón redondo de 56 con icono de 24, a 16 del borde. Mide lo mismo en iPhone y en Android.",
       },
       tocar: {
-        web: "Clic o toque despliega las acciones hacia arriba; la ✕, el velo o `Escape` las cierran. Con una sola acción, la hace directo.",
-        app: "Un toque hace la acción de crear, sin desplegar nada. No vibra: vibra el resultado, desde el aviso.",
+        web: "Un toque hace la acción principal. No despliega nada.",
+        app: "Un toque hace la acción principal. Si no se puede ahora, un aviso dice por qué. Vibra el resultado, no el botón.",
       },
       estados: {
-        web: "Cerrado con el icono principal, cerrado con la cifra de marcadas, abierto con velo y acciones bloqueadas atenuadas.",
-        app: "Extendido, encogido al bajar y oculto con el teclado o en modo selección. No hay «abierto»: no tiene acciones dentro.",
+        web: "A la vista, bloqueado y atenuado, y oculto con el teclado, con una hoja abierta o con filas marcadas.",
+        app: "A la vista, bloqueado, y oculto con el teclado o en modo selección. No hay «abierto»: no tiene acciones dentro.",
       },
       disposicion: {
-        web: "Abajo a la derecha bajo 1024 px; las acciones suben en columna, la más cercana junto al pulgar.",
-        app: "Abajo a la derecha sobre las pestañas, a 16 dp del borde. En iOS no existe: crear va en la cabecera.",
+        web: "Abajo a la derecha, sobre las pestañas, por debajo de 1024 px. La lista deja libre su alto al final.",
+        app: "Abajo a la derecha, sobre las pestañas, en iPhone y en Android. La lista deja libre su alto al final.",
       },
       lector: {
-        web: "`aria-label` dice «Abrir las acciones» o el nombre de la única acción, con `aria-expanded`.",
-        app: "TalkBack lee el texto del botón, como «Nueva cita». Encogido conserva el mismo nombre.",
+        web: "`aria-label` con el nombre de la acción, como «Nueva cita».",
+        app: "VoiceOver y TalkBack leen el nombre de la acción, como «Nueva cita».",
       },
       soloApp: {
-        web: "No existe en la web: el botón no cambia de tamaño al hacer scroll.",
-        app: "Encogerse al bajar y esconderse con el teclado, como hace Material en Gmail.",
+        web: "No existe en la web: el motivo de un bloqueo sale en el `title`.",
+        app: "El aviso que explica por qué no se puede ahora.",
       },
       soloWeb: {
-        web: "El abanico con todas las acciones, el velo y la cifra de marcadas en el botón.",
-        app: "No existen en la app: las demás acciones van al «⋯» de la cabecera y la selección tiene su barra.",
+        web: "La barra de selección sale de la misma pieza: con filas marcadas, sustituye al botón.",
+        app: "No existe en esta pieza: en la app la selección tiene la suya, `SelectionToolbar`.",
       },
     },
     references: [
       { system: "Material 3", how: "El FAB es la acción principal de la pantalla; mide 56 dp y el extendido lleva su texto al lector.", url: `${MDC}/FloatingActionButton.md` },
-      { system: "Apple HIG", how: "iOS no tiene botón flotante: las acciones de la vista van en la barra de herramientas.", url: `${HIG}/toolbars` },
+      { system: "Apple HIG", how: "Pone las acciones en la barra de herramientas. Vaho baja la principal al pulgar también en iPhone, para que esté siempre en el mismo sitio.", url: `${HIG}/toolbars` },
       { system: "Ant Design Mobile", how: "`FloatingBubble` flota en el borde y se arrastra; Vaho no lo copia, el sitio es fijo.", url: `${ADM}/floating-bubble/index.en.md` },
     ],
   },
@@ -128,27 +128,27 @@ export const SPECS_LOTE02: PieceSpecs = {
     aspects: {
       medidas: {
         web: "La barra de 56 px de `ActionRailShell`, con botones de 40 y la principal de 40 con texto de 13.",
-        app: "Sin selección, botones de cabecera de 44 pt. Con ella, la barra de selección; en Android, crear es un FAB de 56 dp.",
+        app: "Sin selección, el botón redondo de 56 y el «⋯» de 44. Con ella, la barra de selección.",
       },
       tocar: {
-        web: "Clic en cada acción; las que no caben van al «⋯». Bajo 1024 px, todo pasa por `ActionFab`.",
-        app: "Toque en la principal de la cabecera o en el «⋯». Mantener pulsada una fila entra en selección.",
+        web: "Clic en cada acción; las que no caben van al «⋯». Bajo 1024 px, la principal es `ActionFab` y el resto va al «⋯» de la cabecera.",
+        app: "Toque en el botón redondo o en el «⋯», que abre una hoja por grupos. Mantener pulsada una fila entra en selección.",
       },
       estados: {
         web: "Sin selección, con selección, bloqueada por una hoja (`isBlocked`) y con acciones en el «⋯».",
-        app: "Sin selección en la cabecera, con selección en la barra de abajo y con una acción bloqueada. No hay «bloqueada por hoja».",
+        app: "Sin selección, con selección en la barra de abajo y con una acción bloqueada. No hay «bloqueada por hoja».",
       },
       disposicion: {
         web: "Barra flotante abajo de la lista, que en selección sustituye las acciones de pantalla por las del lote.",
-        app: "`ModuleScreen` pone una acción visible y el resto en «⋯»; al marcar filas, `SelectionToolbar` ocupa el sitio de las pestañas.",
+        app: "`ModuleScreen` baja la principal al botón redondo y deja el resto en «⋯»; al marcar filas, `SelectionToolbar` ocupa el sitio de las pestañas.",
       },
       lector: {
         web: "Cada botón dice su nombre; el «⋯» se llama «Más acciones».",
         app: "Cada acción de lote dice verbo y número. Al cambiar de modo se anuncia el modo nuevo.",
       },
       soloApp: {
-        web: "No existe en la web: la acción de crear es un botón más de la barra.",
-        app: "En Android, crear sale como FAB extendido; en iOS se queda en la cabecera.",
+        web: "No existe en la web: en escritorio la acción principal es un botón más de la barra.",
+        app: "`group` y `value` ordenan la hoja del «⋯»: lo que cambia la vista, lo que se hace y los ajustes.",
       },
       soloWeb: {
         web: "`isBlocked`, que atenúa la barra, y `layoutKey`, que guarda «Editar acciones».",
@@ -400,7 +400,7 @@ export const SPECS_LOTE02: PieceSpecs = {
       },
       tocar: {
         web: "Clic en una sugerencia rellena la caja; Intro envía y la ✕ cierra el panel.",
-        app: "Toque en una sugerencia o escribir y «Enviar». Se cierra deslizando hacia abajo, como toda ruta modal.",
+        app: "Toque en una sugerencia o escribir y «Enviar». Para salir, otra pestaña.",
       },
       estados: {
         web: "Abierto y cerrado, con la caja vacía o con texto. No tiene cargando ni error propios.",
@@ -408,7 +408,7 @@ export const SPECS_LOTE02: PieceSpecs = {
       },
       disposicion: {
         web: "Columna a la derecha que empuja la pantalla; bajo 1024 px pasaría a la hoja de abajo.",
-        app: "Ruta modal `/agente` con `chat-screen`, por encima de las pestañas.",
+        app: "La pestaña del centro, `/clipper`, con `chat-screen`.",
       },
       lector: {
         web: "El panel lleva `aria-hidden` al cerrarse y la ✕ se llama «Cerrar».",
@@ -416,7 +416,7 @@ export const SPECS_LOTE02: PieceSpecs = {
       },
       soloApp: {
         web: "No existe en la web: el panel no tiene voz ni fotos.",
-        app: "La voz, las fotos de la galería y el gesto de cerrar del sistema, que trae `chat-screen`.",
+        app: "La voz y las fotos de la galería, que trae `chat-screen`.",
       },
       soloWeb: {
         web: "El menú de acciones por módulo y sus textos, que son de otro producto.",

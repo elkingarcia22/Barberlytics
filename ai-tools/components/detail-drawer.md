@@ -62,6 +62,7 @@ Es otra pieza si:
 
 Trampas:
 
+- Bajo 1024 px y en la app es una pantalla con «Volver» o «Atrás», no una hoja: un detalle se lee, no se despacha.
 - Las pestañas en cero no salen: si todas lo están, se ve `empty`.
 - `actions` sustituye a `destination`: no se pintan los dos.
 

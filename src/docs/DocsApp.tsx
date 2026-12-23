@@ -5,6 +5,8 @@ import { isRouteInShowcase, useShowcaseMode } from "./showcase";
 import { routeToHash, useHashRoute } from "./router";
 import { findEntry, firstEntryOfGroup } from "./registry";
 import { ComponentPage } from "./components/ComponentPage";
+import { MobileOnlyPage } from "./mobileOnly/MobileOnlyPage";
+import { findMobileOnly } from "./mobileOnly";
 import { ThemesPage } from "./pages/ThemesPage";
 import { TypographyPage } from "./pages/TypographyPage";
 import { RadiusPage } from "./pages/RadiusPage";
@@ -16,6 +18,7 @@ import { LanguagePage } from "./pages/LanguagePage";
 import { VoicePage } from "./pages/VoicePage";
 import { GesturesPage } from "./pages/GesturesPage";
 import { MobileFoundationPage } from "./pages/MobileFoundationPage";
+import { MovilPage } from "./pages/guides/MovilPage";
 import { ParidadPage } from "./pages/guides/ParidadPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { DosHome } from "./pages/dos/DosHome";
@@ -67,7 +70,9 @@ function RouteView() {
     }
     case "component": {
       const entry = findEntry(route.id);
-      return entry ? <ComponentPage entry={entry} /> : <NotFoundPage />;
+      if (entry) return <ComponentPage entry={entry} />;
+      const piece = findMobileOnly(route.id);
+      return piece ? <MobileOnlyPage piece={piece} /> : <NotFoundPage />;
     }
     case "guide":
       switch (route.id) {
@@ -81,6 +86,8 @@ function RouteView() {
           return <CambiosPage />;
         case "paridad":
           return <ParidadPage />;
+        case "movil":
+          return <MovilPage />;
         case "botones":
           return <BotonesPage />;
         case "ventanas":

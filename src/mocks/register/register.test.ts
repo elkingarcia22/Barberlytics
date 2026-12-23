@@ -55,6 +55,40 @@ describe("caja: a ciegas, por denominación y con entradas y salidas", () => {
     expect((await call(RECEPTION, "/register/movements", post({ branchId: "ma", date: DAY, type: "in", amount: 5, reason: "Tarde" }))).status).toBe(409);
   });
 
+  test("una venta pagada por transferencia cuenta como transferencia, no como efectivo", async () => {
+    const today = dateKey(new Date());
+    const before = expectedOf("ma", today);
+    const { products } = await (await call(OWNER, "/calendar/catalog?branchId=ma")).json();
+    const sale = await (await call(OWNER, "/sales", post({ branchId: "ma", items: [{ productId: products[0].id, qty: 1 }], method: "transfer", sellerId: null }))).json();
+    const after = expectedOf("ma", today);
+    expect(after.transfer).toBeCloseTo(before.transfer + sale.total, 2);
+    expect(after.cash).toBeCloseTo(before.cash, 2);
+  });
+
+  test("el dinero cuenta el día en que se movió: lo de otro día cobrado o devuelto hoy entra en la caja de hoy", async () => {
+    ledgerOf("ma", DAY, DAY);
+    const today = dateKey(new Date());
+    const old = db.calendar.appointments.find((item) => item.branchId === "ma" && item.start.startsWith(DAY) && item.status === "paid" && item.payment?.method === "cash" && !item.payment.parts && !item.payment.prepaid && !(item.refunds ?? []).length && db.team.members.find(({ id }) => id === item.barberId)?.role !== "barbero-renta")!;
+    const [before, past] = [expectedOf("ma", today), expectedOf("ma", DAY)];
+    old.payment = { ...old.payment!, paidAt: new Date().toISOString() };
+    expect(expectedOf("ma", today).cash).toBeCloseTo(before.cash + old.payment.total, 2);
+    expect(expectedOf("ma", DAY).accounts).toBe(past.accounts - 1);
+    expect((await call(OWNER, `/appointments/${old.id}/refund`, post({ amount: 5, reason: "Se cobró de más", to: "cash" }))).ok).toBe(true);
+    expect(expectedOf("ma", today).cash).toBeCloseTo(before.cash + old.payment.total - 5, 2);
+  });
+
+  test("el recargo por tarjeta también se devuelve: el tope es el que enseña la cuenta", async () => {
+    ledgerOf("ma", DAY, DAY);
+    const paid = db.calendar.appointments.find((item) => item.branchId === "ma" && item.status === "paid" && item.payment && !item.payment.wallet && !(item.refunds ?? []).length)!;
+    paid.payment = { ...paid.payment!, surcharge: 2 };
+    const day = dateKey(new Date(paid.start));
+    const { items } = await (await call(OWNER, `/transactions?branchId=ma&from=${day}&to=${day}`)).json();
+    const account = items.find((item: { id: string }) => item.id === paid.id);
+    const max = Math.round((account.total + account.tip) * 100) / 100;
+    expect((await call(OWNER, `/appointments/${paid.id}/refund`, post({ amount: max + 1, reason: "De más", to: "card" }))).status).toBe(422);
+    expect((await call(OWNER, `/appointments/${paid.id}/refund`, post({ amount: max, reason: "No quedó conforme", to: "card" }))).ok).toBe(true);
+  });
+
   test("borrar una venta no la saca del libro: queda el cobro y su anulación", async () => {
     ledgerOf("ma", DAY, DAY);
     const paid = db.calendar.appointments.find((item) => item.branchId === "ma" && item.status === "paid" && item.payment && !item.payment.split && !(item.refunds ?? []).length && item.payment.paidAt.startsWith(DAY))!;

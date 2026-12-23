@@ -13,6 +13,7 @@ import { EmbedBridge } from "~/embed/EmbedBridge";
 import { connectQueryClient, queryClient } from "~/data/queryClient";
 import { SessionProvider, useSession } from "~/session/SessionProvider";
 import { SignedInSystem, SystemProvider } from "~/system/SystemProvider";
+import { SHORT_SHEET_ROWS } from "~/vaho/actions";
 import { BiometricGate } from "~/vaho/device";
 import { screenHeaderOptions } from "~/vaho/navigation";
 import { ActionSheetProvider, sheetScreenOptions } from "~/vaho/overlays";
@@ -63,7 +64,7 @@ function RootStack() {
       <Stack.Screen name="index" options={{ headerShown: false, title: "Entrar" }} />
       <Stack.Protected guard={isOpen}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="agente" options={{ presentation: "modal", headerShown: false }} />
+        <Stack.Screen name="voz" options={{ presentation: "fullScreenModal", headerShown: false, title: "Hablar con Clipper" }} />
         <Stack.Screen name="cuenta" options={{ ...sheetScreenOptions({ detents: ["half", "full"] }), title: "Tu cuenta" }} />
         <Stack.Screen name="cliente/nuevo" options={sheetScreenOptions({ detents: ["full"] })} />
         <Stack.Screen name="cliente/[id]/editar" options={sheetScreenOptions({ detents: ["full"] })} />
@@ -72,6 +73,12 @@ function RootStack() {
         <Stack.Screen name="cita/bloquear" options={sheetScreenOptions({ detents: ["full"] })} />
         <Stack.Screen name="cita/[id]/editar" options={sheetScreenOptions({ detents: ["full"] })} />
         <Stack.Screen name="cita/[id]/cobrar" options={sheetScreenOptions({ detents: ["full"] })} />
+        <Stack.Screen name="cobros/vender" options={sheetScreenOptions({ detents: ["full"] })} />
+        <Stack.Screen name="meta" options={sheetScreenOptions({ detents: ["full"] })} />
+        <Stack.Screen name="reclamo" options={sheetScreenOptions({ detents: ["full"] })} />
+        <Stack.Screen name="cobros/movimiento" options={sheetScreenOptions({ detents: ["full"] })} />
+        <Stack.Screen name="cobros/cierre" options={sheetScreenOptions({ detents: ["full"] })} />
+        <Stack.Screen name="cobros/[id]/devolver" options={sheetScreenOptions({ detents: ["full"] })} />
       </Stack.Protected>
       <Stack.Screen name="piezas/index" options={{ title: "Piezas de Vaho" }} />
       <Stack.Screen name="piezas/[id]" options={{ title: "Pieza" }} />
@@ -90,6 +97,11 @@ function RootStack() {
           headerShown: true,
           title: "Elegir",
         }}
+      />
+      {/* La hoja del «⋯»: al alto de sus filas o, si son muchas, a media altura y con scroll. */}
+      <Stack.Screen
+        name="acciones/[id]"
+        options={({ route }) => sheetScreenOptions({ detents: Number((route.params as { rows?: string } | undefined)?.rows) <= SHORT_SHEET_ROWS ? ["fit"] : ["half", "full"] })}
       />
       <Stack.Screen
         name="filtros/[id]"

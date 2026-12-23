@@ -40,7 +40,7 @@ export const PROP_SECTIONS: Readonly<Record<string, PropSections>> = {
   "data-list-block": {
     "Las filas": ["tableId", "rows", "columns", "cells", "getRowId", "getRowLabel", "noun", "gender"],
     "Cómo se ven": ["title", "description", "showCount", "renderListItem", "DataListRowState", "renderDetail", "cells[id].foot", "fit", "fitMinWidth"],
-    "Buscar, filtrar y vistas": ["searchBy", "searchPlaceholder", "filters", "views", "view", "onViewChange", "viewsVariant", "viewsLabel"],
+    "Buscar, filtrar y vistas": ["searchBy", "searchPlaceholder", "filters", "filterCount", "views", "view", "onViewChange", "viewsVariant", "viewsLabel"],
     "Selección y acciones": ["selectable", "selected", "onSelectedChange", "recordActions", "onActionsPlacementChange", "actions"],
     "Servidor y estados": ["server", "pageSize", "loading", "emptyState", "noMatch"],
   },

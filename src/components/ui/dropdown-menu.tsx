@@ -37,7 +37,7 @@ function DropdownMenuTrigger({
 }
 
 const MENU_SHEET_CLASS =
-  "relative z-50 flex w-full flex-col overflow-hidden bg-popover px-3 pb-[calc(0.75rem+var(--sheet-safe-bottom))] text-popover-foreground shadow-drawer outline-none data-open:animate-in data-open:slide-in-from-bottom data-open:duration-300 data-open:ease-out-expo data-closed:animate-out data-closed:slide-out-to-bottom data-closed:duration-200"
+  "relative z-50 flex w-full flex-col overflow-hidden bg-popover px-4 pb-[calc(0.75rem+var(--sheet-safe-bottom))] text-popover-foreground shadow-drawer outline-none data-open:animate-in data-open:slide-in-from-bottom data-open:duration-300 data-open:ease-out-expo data-closed:animate-out data-closed:slide-out-to-bottom data-closed:duration-200"
 
 /** El menú en pantalla chica: la hoja de acciones de la app. Asa, de qué son las acciones, filas de 48 px y «Cancelar». */
 function MenuSheetBody({ children }: { children: React.ReactNode }) {
@@ -52,8 +52,8 @@ function MenuSheetBody({ children }: { children: React.ReactNode }) {
     <>
       <CompactSheetMember />
       <SheetGrip onDismiss={dismissTopLayer} />
-      {title && <p className="shrink-0 truncate px-3 pb-2 pt-6 text-sm font-medium text-text-secondary">{title}</p>}
-      <div ref={ref} className={cn("relative min-h-0 flex-1 overflow-y-auto overscroll-contain", !title && "pt-6")}>
+      {title && <p className="shrink-0 truncate pb-2 pt-6 text-sm font-medium text-text-secondary">{title}</p>}
+      <div ref={ref} className={cn("relative -mx-3 min-h-0 flex-1 overflow-y-auto overscroll-contain", !title && "pt-6")}>
         <FluidHighlight />
         {children}
       </div>

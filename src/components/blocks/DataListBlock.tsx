@@ -29,6 +29,7 @@ import {
   type RailActionSpec,
 } from "@/components/action-rail";
 import { TableShell } from "@/components/data-display/TableShell";
+import { DataListCompactHeader, compactHeaders } from "./DataListCompactHeader";
 import { DataListRecordActions, DataListSearch } from "./DataListHeader";
 import { columnTotals } from "./dataListTotals";
 import { DataListPager, DataListTotalsList, DataListTotalsRow, DetailToggle } from "./DataListParts";
@@ -51,6 +52,8 @@ import {
 
 /** Con filas marcadas, cuántas acciones caben como icono en la cabecera antes de plegar el resto. */
 const HEADER_INLINE_LIMIT = 3;
+/** Lo mismo en pantalla chica, donde la fila también lleva «Ver seleccionados» y «Listo». */
+const COMPACT_INLINE_LIMIT = 1;
 
 export interface DataListNoMatch {
   title: string;
@@ -186,6 +189,11 @@ export interface DataListBlockProps<T> {
    */
   filters?: React.ReactNode;
   /**
+   * Cuántos filtros hay puestos en `filters` cuando no van en un `FilterPanel` (que se cuenta solo): un rango de
+   * fechas, una categoría. En pantalla chica `filters` vive dentro de una hoja y su botón dice esta cifra.
+   */
+  filterCount?: number;
+  /**
    * La tabla cabe en su marco y nunca pide scroll horizontal: las columnas se reparten el ancho (las que declaran
    * un ancho en `headClassName` lo guardan, las demás se quedan con el resto) y el texto que no cabe se corta con
    * elipsis; el `TruncationTooltip` global lo enseña entero al pasar por encima. Si el marco es más angosto que
@@ -226,6 +234,9 @@ function selectionWord(count: number, gender: "f" | "m"): string {
  * En la vista de lista cada fila es una tarjeta de ancho completo y el marco se
  * descarga —sin fondo ni borde bajo la cabecera—: las filas ya traen su propio
  * borde, y encerrarlas otra vez sería una caja dentro de otra.
+ *
+ * Por debajo de 1024 px las filas van en un solo bloque con líneas y la cabecera
+ * es una fila: buscador y «Filtros», que abre una hoja con todo lo demás.
  *
  * @example
  * <DataListBlock
@@ -273,6 +284,7 @@ export function DataListBlock<T>({
   loading = false,
   actions,
   filters,
+  filterCount,
   fit = false,
   fitMinWidth = DEFAULT_FIT_MIN_WIDTH,
   className,
@@ -367,9 +379,15 @@ export function DataListBlock<T>({
   // En pantalla chica las casillas no están siempre a la vista: «Seleccionar» las muestra y «Listo»
   // suelta lo marcado y las esconde, como en el teléfono (ola D de Vaho en móvil).
   const [compactSelecting, setCompactSelecting] = React.useState(false);
-  const showsCheckboxes = usesCheckbox && (!compact || compactSelecting || selected.size > 0);
+  // Abrir el «⋮» de una fila la deja marcada para que la acción caiga sobre ella, pero no es ponerse a
+  // marcar: si salieran las casillas, el menú se iría antes de abrirse.
+  const [menuRowId, setMenuRowId] = React.useState<string | null>(null);
+  const isMenuRowOnly = compact && !compactSelecting && menuRowId !== null && selected.size === 1 && selected.has(menuRowId);
+  const isMarking = selected.size > 0 && !isMenuRowOnly;
+  const showsCheckboxes = usesCheckbox && (!compact || compactSelecting || isMarking);
 
   const toggleRow = (id: string) => {
+    setMenuRowId(null);
     const next = new Set(selected);
     if (next.has(id)) next.delete(id);
     else next.add(id);
@@ -398,7 +416,7 @@ export function DataListBlock<T>({
   // descripción, suma el recuento con su «soltar», las acciones de lo marcado
   // (si van en el marco) y «Ver seleccionados». Se apartan las vistas y las
   // acciones propias de la lista, que no hablan de lo marcado.
-  const selecting = usesCheckbox && selected.size > 0;
+  const selecting = usesCheckbox && isMarking;
   const showsRecordActions = selecting && config.actions === "inline";
   // El mismo reparto que hace la barra: con un registro entran también las
   // individuales; con varios se caen y el recuento pasa a la etiqueta.
@@ -446,6 +464,7 @@ export function DataListBlock<T>({
      fila —el «⋮» o el clic derecho— la deja como la única marcada, igual que
      en un explorador de archivos: así la acción cae sobre esa fila. */
   const focusRow = (id: string) => (open: boolean) => {
+    if (open) setMenuRowId(id);
     if (open && !(selected.size === 1 && selected.has(id)))
       commitSelected(new Set([id]));
   };
@@ -496,7 +515,7 @@ export function DataListBlock<T>({
   const headerTiers = railSelectionTiers(
     recordActions ?? [],
     selected.size,
-    HEADER_INLINE_LIMIT,
+    compact ? COMPACT_INLINE_LIMIT : HEADER_INLINE_LIMIT,
   );
   // Como en la barra: al cambiar de contexto (nada, uno, varios) las acciones vuelven a entrar escalonadas.
   const animKey = useContextChangeKey(
@@ -507,12 +526,34 @@ export function DataListBlock<T>({
     setPage(0);
   };
 
+  const search = (text: string) => {
+    setQuery(text);
+    setPage(0);
+  };
+  const searchLabel = searchPlaceholder ?? `Buscar en ${noun}`;
+  const hasSearch = Boolean(searchBy || server);
+  const pickView = (id: string) => {
+    setPage(0);
+    onViewChange?.(id);
+  };
+  const hasViews = Boolean(views && views.length > 1 && view !== undefined && onViewChange);
+  // En pantalla chica las vistas están en la hoja: el título dice cuál se está viendo si no es la primera.
+  const pickedView = compact && hasViews && view !== views?.[0]?.id ? views?.find((item) => item.id === view) : undefined;
+  const stopSelecting = () => {
+    commitSelected(new Set());
+    setOnlySelected(false);
+    setCompactSelecting(false);
+  };
+
   const shell = (
     <TableShell
       className={className}
       title={
         <>
-          <span className="min-w-0 truncate">{title}</span>
+          <span className="min-w-0 truncate">
+            {title}
+            {pickedView && ` · ${pickedView.label}`}
+          </span>
           {showCount && (
             <Badge variant="neutral" className="shrink-0">
               {total.toLocaleString("es-CO")}
@@ -572,51 +613,35 @@ export function DataListBlock<T>({
               </Button>
             </AnimatedActionItem>
           )}
-          {/* El orden de la cabecera es el mismo en todas las listas: buscador, vistas, filtros, acciones y columnas. */}
-          {(searchBy || server) && (
-            <DataListSearch
-              value={query}
-              label={searchPlaceholder ?? `Buscar en ${noun}`}
-              onChange={(text) => {
-                setQuery(text);
-                setPage(0);
-              }}
-            />
-          )}
-          {!selecting &&
-            views &&
-            views.length > 1 &&
-            view !== undefined &&
-            onViewChange && (
-              <DataListViews
-                views={views}
-                value={view}
-                onChange={(id) => {
-                  setPage(0);
-                  onViewChange(id);
-                }}
-                label={viewsLabel}
-                variant={viewsVariant}
-              />
-            )}
-          {filters}
-          {!selecting && actions}
-          {compact && usesCheckbox && (
-            <Button
-              size="sm"
-              variant={showsCheckboxes ? "secondary" : "outline"}
-              onClick={() => {
-                if (showsCheckboxes) {
-                  commitSelected(new Set());
-                  setOnlySelected(false);
-                  setCompactSelecting(false);
-                } else setCompactSelecting(true);
-              }}
-            >
-              {showsCheckboxes ? t("blocks.done") : t("blocks.select")}
+          {compact && showsCheckboxes && (
+            <Button size="sm" variant="secondary" className="ml-auto" onClick={stopSelecting}>
+              {t("blocks.done")}
             </Button>
           )}
-          <TableConfigButton config={config} noun={noun} />
+          {compact && !showsCheckboxes && (
+            <DataListCompactHeader
+              search={hasSearch ? { value: query, label: searchLabel, onChange: search } : undefined}
+              views={hasViews && views && view !== undefined ? { items: views, value: view, label: viewsLabel, onChange: pickView } : undefined}
+              filters={filters}
+              filterCount={filterCount}
+              headers={asList ? compactHeaders(columns, cells) : []}
+              actions={actions}
+              config={asList ? undefined : <TableConfigButton config={config} noun={noun} />}
+              onSelect={usesCheckbox ? () => setCompactSelecting(true) : undefined}
+            />
+          )}
+          {/* El orden de la cabecera es el mismo en todas las listas: buscador, vistas, filtros, acciones y columnas. */}
+          {!compact && (
+            <>
+              {hasSearch && <DataListSearch value={query} label={searchLabel} onChange={search} />}
+              {!selecting && hasViews && views && view !== undefined && (
+                <DataListViews views={views} value={view} onChange={pickView} label={viewsLabel} variant={viewsVariant} />
+              )}
+              {filters}
+              {!selecting && actions}
+              <TableConfigButton config={config} noun={noun} />
+            </>
+          )}
         </>
       }
       footer={
@@ -629,7 +654,7 @@ export function DataListBlock<T>({
     >
       {asList ? (
         <>
-          <ListItemGroup className="py-2">
+          <ListItemGroup className="py-2 max-lg:py-0">
           {visible.map((row) => {
             const id = getRowId(row);
             const detail = detailFor(row);
@@ -649,7 +674,8 @@ export function DataListBlock<T>({
                         />
                       ) : null,
                       detailToggle: detail.toggle,
-                      menu: rowMenuFor(row),
+                      // En pantalla chica, mientras se marca, la fila solo se marca: el «⋮» le quitaría sitio al nombre.
+                      menu: compact && showsCheckboxes ? null : rowMenuFor(row),
                     })}
                   </div>,
                 )}

@@ -53,6 +53,18 @@
  * Van en la capa `components`, por debajo de las utilidades, así que un
  * `p-0` o un `px-4` puntual sigue ganando. Añadir una variante es una línea.
  */
+/*
+ * El margen en pantalla chica (docs/movil/REGLAS.md, regla 2): 16 px a cada lado de la pantalla y dentro
+ * de una tarjeta, sin seguir a la densidad. Va en `body` y no en `:root` porque el tema escribe los suyos
+ * como estilo en línea del `<html>` y ganarían; desde aquí los hereda todo, también lo que sale en portal.
+ */
+@media (max-width: 1023px) {
+  body {
+    --space-page: 16px;
+    --space-card: 16px;
+  }
+}
+
 @layer components {
   /* Entre elementos de una fila: icono y texto, chips, botones de una barra. */
   .gap-inline { gap: var(--space-inline, 8px); }
@@ -80,6 +92,8 @@
   /* Margen lateral del contenido de página. Es el que usa el shell. */
   .p-page { padding: var(--space-page, 24px); }
   .px-page { padding-left: var(--space-page, 24px); padding-right: var(--space-page, 24px); }
+  /* La franja que se desliza de lado: empieza en el margen de la pantalla y sangra hasta el borde. */
+  .bleed-page { margin-inline: calc(var(--space-page, 24px) * -1); padding-inline: var(--space-page, 24px); }
   .py-page { padding-top: var(--space-page, 24px); padding-bottom: var(--space-page, 24px); }
 
   /* Aire entre secciones de una pantalla. `p-section` es el margen interior
@@ -1313,6 +1327,15 @@
    debajo. Vale para toda pantalla del marco (AdminShell); sin barra, nada cambia. */
 main:has(> [data-shell-rail]:not(:empty)) > [data-shell-scroll] {
   padding-bottom: var(--rail-clearance);
+}
+
+/* En pantalla chica, el botón redondo de la acción principal se va mientras se escribe (el teclado lo subiría encima
+   del campo) y mientras hay una hoja o un modal abierto. */
+@media (max-width: 1023px) {
+  body:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"]), textarea, [contenteditable="true"]):focus) [data-action-fab],
+  body:has([role="dialog"][data-state="open"]) [data-action-fab] {
+    visibility: hidden;
+  }
 }
 
 /* ── Skeleton ──────────────────────────────────────────────

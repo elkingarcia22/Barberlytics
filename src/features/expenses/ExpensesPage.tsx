@@ -353,6 +353,7 @@ function ExpensesHome({ expenses: allExpenses, branchId, ownerMemberId, month, t
         view={kind}
         onViewChange={pickKind}
         viewsLabel={t("expenses.column.kind")}
+        filterCount={(category === null ? 0 : 1) + (supplier === null ? 0 : 1)}
         filters={
           <>
             {supplier && (
@@ -421,12 +422,8 @@ function ExpensesHome({ expenses: allExpenses, branchId, ownerMemberId, month, t
               title={row.name}
               description={row.frequency ? `${t(FREQUENCY_KEYS[row.frequency])}${monthly !== null && row.frequency !== "monthly" ? ` · ${t("expenses.perMonth", { amount: formatMoney(monthly) })}` : ""}` : row.description || undefined}
               meta={<span className="font-medium tabular-nums text-text-primary">{formatMoney(row.amount)}</span>}
-              actions={
-                <>
-                  <ExpenseKindBadge kind={row.kind} />
-                  {state.menu}
-                </>
-              }
+              badge={<ExpenseKindBadge kind={row.kind} />}
+              actions={state.menu}
               selected={state.selected}
             />
           );

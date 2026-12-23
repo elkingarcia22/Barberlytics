@@ -7,6 +7,8 @@ import { ChatThread } from "./ChatThread";
 import { ChatGreeting } from "./ChatGreeting";
 import { ChatIdeas } from "./ChatIdeas";
 import "./chat.css";
+import { useCompactViewport } from "@/lib/viewport";
+import { ChatHistoryMenu } from "./ChatHistoryMenu";
 import { ChatHistoryPanel } from "./ChatHistoryPanel";
 
 export interface ChatScreenProps {
@@ -34,10 +36,13 @@ export function ChatScreen({ history = true, onMore, className }: ChatScreenProp
   const [draft, setDraft] = React.useState("");
   const hasThread = Boolean(conversation && conversation.messages.length > 0);
 
-  // Cambiar de conversación devuelve el cursor a la caja.
+  const isCompact = useCompactViewport();
+
+  // Cambiar de conversación devuelve el cursor a la caja. En pantalla chica no: el teclado taparía la mitad.
   React.useEffect(() => {
+    if (isCompact) return;
     inputRef.current?.focus({ preventScroll: true });
-  }, [conversation?.id]);
+  }, [conversation?.id, isCompact]);
 
   const composerProps = {
     // Adjuntar se apaga mientras quien responde no lea archivos: ofrecerlo y descartarlos engaña.
@@ -68,12 +73,12 @@ export function ChatScreen({ history = true, onMore, className }: ChatScreenProp
         </div>
       </div>
     ) : (
-      <div className="relative flex h-full min-h-0 min-w-0 flex-1 flex-col items-center justify-center overflow-y-auto px-4 sm:px-6">
+      <div className="relative flex h-full min-h-0 min-w-0 flex-1 flex-col items-center overflow-y-auto px-4 sm:px-6">
         {/* La portada de Clipper: su rejilla de puntos, el orbe y el saludo, la caja y las ideas numeradas debajo. */}
         <div aria-hidden className="chat-dots pointer-events-none absolute inset-0" />
-        <div className="relative mx-auto flex w-full max-w-2xl flex-col gap-7 py-10">
+        <div className="relative m-auto flex w-full max-w-2xl flex-col gap-7 py-10">
           <ChatGreeting name={user.name} />
-          <ChatComposer {...composerProps} autoFocus />
+          <ChatComposer {...composerProps} autoFocus={!isCompact} />
           <ChatIdeas ideas={suggestions ?? []}onPick={(idea) => actions.send(idea)} />
         </div>
       </div>
@@ -81,7 +86,7 @@ export function ChatScreen({ history = true, onMore, className }: ChatScreenProp
 
   return (
     <div className={cn("flex h-full min-h-0", className)} data-testid="chat-screen">
-      {history && <ChatHistoryPanel />}
+      {history && (isCompact ? <ChatHistoryMenu /> : <ChatHistoryPanel />)}
       {main}
     </div>
   );

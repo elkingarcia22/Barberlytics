@@ -11,6 +11,11 @@ jest.mock("sonner-native", () => ({
   toast: Object.assign(jest.fn(), { success: jest.fn(), error: jest.fn(), warning: jest.fn(), info: jest.fn(), dismiss: jest.fn() }),
   Toaster: () => null,
 }));
+// Las pruebas leen los textos en español: el teléfono está en español.
+jest.mock("expo-localization", () => ({
+  ...jest.requireActual("expo-localization"),
+  getLocales: () => [{ languageCode: "es", languageTag: "es-CO", regionCode: "CO" }],
+}));
 jest.mock("expo-haptics", () => ({
   ...jest.requireActual("expo-haptics"),
   performAndroidHapticsAsync: jest.fn(() => Promise.resolve()),
@@ -31,10 +36,12 @@ jest.mock("expo-router", () => {
   );
   const navigation = { dispatch: jest.fn(), setOptions: jest.fn(), addListener: jest.fn(() => jest.fn()), getParent: jest.fn() };
   return {
-    router: { push: jest.fn(), back: jest.fn(), canGoBack: () => true, replace: jest.fn() },
+    router: { navigate: jest.fn(), push: jest.fn(), back: jest.fn(), canGoBack: () => true, replace: jest.fn() },
     Stack: { Screen },
     useNavigation: () => navigation,
     useIsFocused: () => true,
+    useRoute: jest.fn(() => ({ name: "index" })),
+    usePathname: jest.fn(() => "/"),
     useLocalSearchParams: jest.fn(() => ({})),
     usePreventRemove: jest.fn(),
   };

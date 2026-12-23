@@ -208,7 +208,7 @@ export const SPECS_LOTE16: PieceSpecs = {
   breadcrumbs: {
     aspects: {
       medidas: {
-        web: "Letra de 12 y chevrón de 12. Bajo 640 px solo queda la página actual, recortada; los tramos no crecen con el dedo.",
+        web: "Letra de 12 y chevrón de 12. Por debajo de 1024 px son el título de la pantalla y un «Atrás» de 44.",
         app: "No hay migas. El botón «Atrás» del sistema mide 44 pt y el título va a 17 en la barra o a 34 en grande.",
       },
       tocar: {
@@ -220,7 +220,7 @@ export const SPECS_LOTE16: PieceSpecs = {
         app: "Raíz sin «Atrás» y pantalla hija con «Atrás». No hay tramos intermedios.",
       },
       disposicion: {
-        web: "Encima del título, a la izquierda. Entre 640 y 1024 px se ve la ruta entera.",
+        web: "Encima del título, a la izquierda. En pantalla chica no hay ruta: «Atrás» sube un nivel.",
         app: "El título en la cabecera de la pila y «Atrás» a la izquierda, con el nombre de la pantalla anterior en iOS.",
       },
       lector: {

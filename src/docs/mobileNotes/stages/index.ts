@@ -3,7 +3,7 @@ import { DragStage, SlotStage, TapStage, TrackpadStage } from "./CursorStages";
 import { EntranceStage, FollowStage, LessMotionStage, LoadingStage, ScreensStage } from "./MotionStages";
 import { ListRadiusStage, ShadowStage, SheetRadiusStage, TouchRadiusStage } from "./RadiusStages";
 import { ReaderStage } from "./ReaderStage";
-import { MarginStage, RowStage, SafeAreaStage, TouchStage } from "./SpacingStages";
+import { ListsStage, MarginStage, RowStage, SafeAreaStage, TouchStage } from "./SpacingStages";
 import type { StageProps } from "./sides";
 import { stepsStage } from "./StepsStage";
 import { BoldTextStage, LargeTextStage, TruncateStage, TypeScaleStage } from "./TypeStages";
@@ -19,6 +19,7 @@ const STAGES = {
   "movimiento.carga": LoadingStage,
   "movimiento.menos": LessMotionStage,
   "espacio.margen": MarginStage,
+  "espacio.listas": ListsStage,
   "espacio.tacto": TouchStage,
   "espacio.filas": RowStage,
   "espacio.bordes": SafeAreaStage,

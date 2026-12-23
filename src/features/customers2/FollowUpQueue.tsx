@@ -194,6 +194,7 @@ export function FollowUpQueue({ data, nameOf, onOpen, onWrite, blocked, viewProp
         selected={selected}
         onSelectedChange={setSelected}
         recordActions={railActions}
+        filterCount={(filters.lastFrom || filters.lastTo ? 1 : 0) + (paused ? 1 : 0)}
         filters={
           <>
             {(pausedItems.length > 0 || paused) && (
@@ -221,12 +222,8 @@ export function FollowUpQueue({ data, nameOf, onOpen, onWrite, blocked, viewProp
               </button>
             }
             description={taskWhy(item) ?? describe(item)}
-            actions={
-              <>
-                {item.task === "write" ? <StatusBadge vocabulary={REASON_VARIANT} status={item.reason} label={t(REASON_KEYS[item.reason])} /> : <StatusBadge vocabulary={TASK_VARIANT} status={item.task} label={t(TASK_KEYS[item.task])} />}
-                {state.menu}
-              </>
-            }
+            badge={item.task === "write" ? <StatusBadge vocabulary={REASON_VARIANT} status={item.reason} label={t(REASON_KEYS[item.reason])} /> : <StatusBadge vocabulary={TASK_VARIANT} status={item.task} label={t(TASK_KEYS[item.task])} />}
+            actions={state.menu}
             selected={state.selected}
           />
         )}

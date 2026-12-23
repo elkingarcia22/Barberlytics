@@ -35,11 +35,11 @@ export const GUIDE_NOTES: Readonly<Record<string, PageMobileNotes>> = {
     ],
   },
   botones: {
-    lead: "El principal baja a la zona del pulgar, a lo ancho; arriba queda una sola acción.",
+    lead: "El principal baja a la zona del pulgar; arriba solo quedan el título y el «⋯».",
     items: [
       { id: "principal", title: "El principal", web: "Al final de la fila, con 32 px de alto.", app: "En el pie, a lo ancho y con 44. Con el teclado abierto, sube con él.", piece: "keyboard-footer", webPiece: "action-footer" },
-      { id: "cabecera", title: "Acciones de la pantalla", web: "Varias en la cabecera.", app: "Una con texto y el resto en el «⋯».", piece: "page-header", scene: "tipos.actions" },
-      { id: "crear", title: "Crear", web: "«Nueva cita» arriba a la derecha.", app: "En Android, un botón flotante. En iPhone, en la cabecera.", piece: "action-fab", scene: "tipos.primary" },
+      { id: "cabecera", title: "Acciones de la pantalla", web: "Varias en la cabecera.", app: "Todas en el «⋯», que abre una hoja por grupos: ver, hacer y ajustes. Igual en la web chica.", piece: "page-header", scene: "tipos.actions" },
+      { id: "crear", title: "Crear", web: "«Nueva cita» arriba a la derecha.", app: "Un botón redondo abajo a la derecha, igual en iPhone, en Android y en la web chica.", piece: "action-fab", scene: "tipos.primary" },
       { id: "cargando", title: "Mientras guarda", web: "El botón gira y no responde.", app: "Igual, con su texto: «Cobrando…». El resultado vibra; el botón, no.", piece: "button", scene: "estados.loading" },
       { id: "ia", title: "El botón de IA", web: "Con destello y degradado.", app: "El mismo, con 44 de alto.", piece: "ai-button", scene: "tipos.primary" },
     ],
@@ -82,7 +82,7 @@ export const GUIDE_NOTES: Readonly<Record<string, PageMobileNotes>> = {
     lead: "El menú lateral son pestañas abajo; las del módulo quedan bajo el título.",
     items: [
       { id: "menu", title: "El menú", web: "Lateral; bajo 1024 px, pestañas abajo.", app: "De cuatro a cinco pestañas según el rol; el resto, en «Más».", piece: "thema-mobile-tab-bar", scene: "casos.basic" },
-      { id: "titulo", title: "El título", web: "Arriba, con las migas.", app: "En la cabecera del sistema: grande al llegar y pequeño al desplazarte. No hay migas, hay «Atrás».", piece: "module-shell", scene: "tipos.module" },
+      { id: "titulo", title: "El título", web: "Arriba, con las migas.", app: "Entero, en la cabecera, con «Atrás» si hay de dónde volver, el avatar y el «⋯». No hay migas ni botón de menú.", piece: "module-shell", scene: "tipos.module" },
       { id: "pestanas", title: "Las pestañas del módulo", web: "Una tira bajo el título.", app: "Un segmentado si caben; si no, una tira que se desliza.", piece: "thema-tabs", scene: "tipos.toned" },
       { id: "sin-permiso", title: "Sin permiso", web: "Un candado con el motivo.", app: "La pestaña no sale. Si llegas por un enlace, dice el motivo.", piece: "module-shell", scene: "estados.forbidden" },
     ],

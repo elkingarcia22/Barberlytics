@@ -98,8 +98,11 @@ function PublishScreen() {
             <Text variant="caption">Cambió hace 2 días</Text>
           </View>
         }
-        primaryAction={{ label: published ? "Ocultar" : "Publicar", onPress: () => setPublished((now) => !now) }}
-        menu={{ items: [{ id: "preview", label: "Vista previa" }, { id: "duplicate", label: "Duplicar" }], onSelect: () => undefined }}
+        actions={[
+          { id: "publish", label: published ? "Ocultar" : "Publicar", icon: published ? "eyeOff" : "upload", scope: ["screen"], primary: true, onSelect: () => setPublished((now) => !now) },
+          { id: "preview", label: "Vista previa", icon: "eyeOn", scope: ["screen"], group: "view" },
+          { id: "duplicate", label: "Duplicar", icon: "copy", scope: ["screen"] },
+        ]}
       />
     </>
   );
@@ -233,7 +236,7 @@ export const UTILITY_SCENES = defineScenes({
       },
       actions: {
         full: true,
-        note: "La principal a la derecha y el resto en el «⋯». En Android, la de crear es el botón flotante.",
+        note: "Arriba, solo el «⋯» con lo demás. La principal es el botón redondo de abajo.",
         render: () => (
           <>
             <SystemHeader />
@@ -264,7 +267,7 @@ export const UTILITY_SCENES = defineScenes({
         render: () => (
           <>
             <SystemHeader />
-            <ModuleScreen title="Citas" primaryAction={{ label: "Nueva", onPress: () => undefined }}>
+            <ModuleScreen title="Citas" actions={[{ id: "new", label: "Nueva cita", icon: "plus", scope: ["screen"], primary: true }]}>
               <TodayList />
             </ModuleScreen>
           </>

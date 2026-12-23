@@ -125,7 +125,7 @@ export function DetailDrawerScreen() {
               : undefined,
         }}
       />
-      <ScrollView key={subpage ? "subpage" : "detail"} contentContainerStyle={{ padding: 16, gap: 24 }}>
+      <ScrollView key={subpage ? "subpage" : "detail"} contentContainerClassName="gap-6 p-page">
         {subpage ? (
           subpage.content
         ) : loading ? (
@@ -141,7 +141,7 @@ export function DetailDrawerScreen() {
         )}
       </ScrollView>
       {footer ? (
-        <View className="border-t border-border/60 px-4 pt-3" style={{ paddingBottom: Math.max(bottom, MIN_FOOTER_PADDING) }}>
+        <View className="border-t border-border/60 px-page pt-3" style={{ paddingBottom: Math.max(bottom, MIN_FOOTER_PADDING) }}>
           {footer}
         </View>
       ) : null}

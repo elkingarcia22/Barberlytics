@@ -4,6 +4,7 @@ export { Enter, type EnterProps } from "./Enter";
 export { Grain } from "./Grain";
 export { HairBurst, type HairBurstProps } from "./HairBurst";
 export { Halo, type HaloProps } from "./Halo";
+export { useHeaderGlowColor } from "./HeaderGlow";
 export { LogoMotion, type LogoMotionProps } from "./LogoMotion";
 export { MovingBorderBeam, type MovingBorderBeamProps } from "./MovingBorderBeam";
 export { Vapor, type VaporProps } from "./Vapor";

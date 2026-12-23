@@ -12,6 +12,7 @@ import { ChatAgentMessage } from "./ChatAgentMessage";
 import { ChatUserMessage } from "./ChatUserMessage";
 import { useChat } from "./chatContext";
 import { MIN_BOTTOM } from "./ChatComposer";
+import { SCREEN_MARGIN } from "~/vaho/theme/spacing";
 
 /**
  * ChatThread: el hilo (ola H). No se invierte, porque la respuesta crece hacia abajo mientras se
@@ -23,12 +24,14 @@ export interface ChatThreadProps {
   onEdit?: (message: ChatMessage) => void;
   /** Lo que se va viendo de la respuesta en curso. */
   onShown?: (text: string) => void;
+  /** Lo que hay debajo de la caja (pestañas, zona segura). Lo mide `ChatScreen`. */
+  below?: number;
 }
 
 const FOLLOW_WITHIN = 120;
 const ignore = () => undefined;
 
-export function ChatThread({ conversation, onEdit, onShown = ignore }: ChatThreadProps) {
+export function ChatThread({ conversation, onEdit, onShown = ignore, below }: ChatThreadProps) {
   const { actions, onAction, onNavigate } = useChat();
   const insets = useSafeAreaInsets();
   const reduced = useReducedMotion();
@@ -62,7 +65,7 @@ export function ChatThread({ conversation, onEdit, onShown = ignore }: ChatThrea
       <KeyboardChatScrollView
         ref={scroller}
         // La caja sube con el teclado menos la zona segura: el hilo, lo mismo.
-        offset={Math.max(0, insets.bottom - MIN_BOTTOM)}
+        offset={below ?? Math.max(0, insets.bottom - MIN_BOTTOM)}
         keyboardLiftBehavior="whenAtEnd"
         keyboardDismissMode="interactive"
         keyboardShouldPersistTaps="handled"
@@ -71,7 +74,7 @@ export function ChatThread({ conversation, onEdit, onShown = ignore }: ChatThrea
         onContentSizeChange={keepEnd}
         onLayout={keepEnd}
         accessibilityLabel="Conversación con Clipper"
-        contentContainerStyle={{ width: "100%", maxWidth: 720, alignSelf: "center", gap: 16, padding: 16 }}
+        contentContainerStyle={{ width: "100%", maxWidth: 720, alignSelf: "center", gap: 16, padding: SCREEN_MARGIN }}
         style={{ flex: 1 }}
       >
         {messages.map((message, index) => {

@@ -1,5 +1,7 @@
 # Ola G · Paneles, acciones y contenido — investigación
 
+> **22 dic 2026:** en cabeceras, Clipper y acción principal manda `docs/movil/REGLAS.md` (reglas 3 y 4), no esta ola.
+
 21 dic 2026. Cubre las 39 piezas de la ola G de `docs/movil/MATRIZ.md`: la barra de acciones, los pies
 de los paneles, los paneles de tarea y de ajustes, la familia del panel de la cita, los avisos de
 «Por atender», las tarjetas de contenido y los medios. Al final va la revisión, pieza por pieza, de los

@@ -249,7 +249,7 @@ Reglas:
 
 ## Componentes: Action rail
 
-- [ActionFab](/vaho/components/action-fab.md): La barra de acciones cuando no hay sitio para una barra: un solo botón en la esquina.
+- [ActionFab](/vaho/components/action-fab.md): La acción principal en pantalla chica: un botón redondo abajo a la derecha, donde llega el pulgar.
 - [ActionRailShell](/vaho/components/action-rail-shell.md): La barra de acciones flotante que comparten todas las pantallas.
 - [ConfirmActionPopover](/vaho/components/confirm-action-popover.md): El sí/no de una acción de la barra, anclado al botón que lo pide en vez de un diálogo centrado con velo.
 - [DataListActionRail](/vaho/components/data-list-action-rail.md): La barra flotante de una pantalla con lista, ya cableada: concentra todo lo que se puede hacer y cambia de contenido según lo marcado.
@@ -350,6 +350,7 @@ Guías con ejemplos vivos; se leen en el navegador.
 - [Trabajar con la IA](/docs#/guides/trabajar-con-ia): Qué sabe la IA de este proyecto y de dónde lo saca.
 - [Paridad web y móvil](/docs#/guides/paridad): En qué está cada pieza en la web y en la app.
 - [Cambios](/docs#/guides/cambios): Qué piezas nacieron, cuáles cambiaron y qué obliga a tocar código.
+- [De la web al teléfono](/docs#/guides/movil): Qué piezas van, la cabecera, las listas, Clipper y las hojas.
 - [Botones](/docs#/guides/botones): Jerarquía, combinaciones y el botón de IA.
 - [Modales y drawers](/docs#/guides/ventanas): Cuándo una ventana, cuándo un panel, cuándo un aviso.
 - [Estados y avisos](/docs#/guides/estados): Vacíos, carga, avisos, confirmaciones y errores.

@@ -1,5 +1,8 @@
 # AiSparkGlyph en móvil
 
+> **Desde el 22 dic 2026 manda `docs/movil/REGLAS.md`, reglas 3 y 4.** Lo de abajo es la investigación; donde la contradiga, vale esto:
+> no hay botón del agente en las cabeceras: Clipper tiene su pestaña.
+
 ## Pieza web actual
 
 `src/components/ai-interaction/AiSparkGlyph.tsx`. El `ClipperOrb` en estado pensando: 42 px en el panel de «Analizando» y 18 en una línea; bajo 32 va sin halo ni anillo. Es CSS y lleva `aria-hidden`.

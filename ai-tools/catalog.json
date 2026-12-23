@@ -1,5 +1,5 @@
 {
-  "sourceHash": "922a7074fdb44605",
+  "sourceHash": "f7da7cb5e197d3ad",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -119,7 +119,7 @@
       "id": "action-fab",
       "name": "ActionFab",
       "group": "action-rail",
-      "description": "La barra de acciones cuando no hay sitio para una barra: un solo botón en la esquina. Al tocarlo despliega hacia arriba todo lo que se puede hacer, con la acción principal primero y destacada. Cerrado enseña el icono de esa acción principal —o el recuento, si hay algo marcado—, y abierto se convierte en la ✕ que lo cierra. No hace falta montarlo a mano: DataListActionRail lo pone solo por debajo de 1024px.",
+      "description": "La acción principal en pantalla chica: un botón redondo abajo a la derecha, donde llega el pulgar. Tocarlo la hace; no despliega nada. Las demás acciones de la pantalla van al «⋯» de la cabecera, que abre una hoja por grupos. Con filas marcadas el botón se va y sale la barra de selección. Se esconde con el teclado y con una hoja abierta. No hace falta montarlo a mano: DataListActionRail lo pone solo por debajo de 1024px.",
       "import": "import { ActionFab } from \"@/components/action-rail\"",
       "source": "src/components/action-rail/ActionFab.tsx",
       "status": "stable",
@@ -133,25 +133,25 @@
           "name": "actions",
           "type": "RailActionSpec[]",
           "default": null,
-          "description": "Las mismas que recibe la barra, con su `scope`. Si ninguna aplica, el botón no se pinta: un botón que no ofrece nada estorba."
+          "description": "Las mismas que recibe la barra, con su `scope`. El botón enseña la `primary`; sin ella no se pinta. Las demás van solas al «⋯» de la cabecera del marco."
         },
         {
           "name": "selectedCount",
           "type": "number",
           "default": null,
-          "description": "Cuántos registros hay marcados. Decide el reparto y, cerrado, lo que enseña el botón."
+          "description": "Cuántos registros hay marcados. Con uno o más, la barra de selección sustituye al botón."
         },
         {
           "name": "onClearSelection",
           "type": "() => void",
           "default": null,
-          "description": "Soltar la selección, que aparece como primera entrada del abanico cuando hay algo marcado."
+          "description": "La ✕ de la barra de selección: suelta las marcas."
         },
         {
           "name": "gender",
           "type": "\"f\" | \"m\"",
           "default": "\"m\"",
-          "description": "Concordancia del recuento: «soltar 3 seleccionadas» frente a «3 seleccionados»."
+          "description": "Concordancia del recuento: «3 seleccionadas» frente a «3 seleccionados»."
         },
         {
           "name": "className",
@@ -164,12 +164,12 @@
       "guidelines": {
         "do": [
           "Déjalo dentro del ancla del rail del shell: se posiciona solo abajo a la derecha, sobre el contenido.",
-          "Cuida que las etiquetas sean cortas: aquí se leen enteras junto al icono, no en un tooltip.",
-          "Deja la acción principal marcada con `primary`: es la que da cara al botón cerrado."
+          "Elige un icono que diga qué hace: el botón no lleva texto. El nombre lo lee el lector de pantalla.",
+          "Marca la acción principal con `primary`: es la única que sale en el botón. Sin ella no hay botón."
         ],
         "dont": [
           "No lo montes a la vez que la barra: `DataListActionRail` ya elige uno u otro según el ancho.",
-          "No le cuelgues diez acciones: un abanico largo tapa la pantalla y obliga a estirar el pulgar."
+          "No lo uses para abrir un menú: lo demás va en el «⋯» de la cabecera."
         ]
       },
       "related": [
@@ -180,8 +180,8 @@
       "examples": [
         {
           "id": "modes",
-          "title": "Lo mismo que la barra, en otra forma",
-          "description": "Marca una fila y luego otra: reparte las acciones con las mismas reglas que la barra de escritorio. Girar el teléfono no puede cambiar lo que se puede hacer, así que el reparto lo decide el mismo código en los dos sitios.",
+          "title": "Con filas marcadas",
+          "description": "Marca una fila y luego otra: el botón deja su sitio a la barra de selección, con el recuento, la salida y hasta tres acciones. El resto va en su «⋮». El reparto es el mismo de la barra de escritorio.",
           "code": "<ActionFab actions={acciones} selectedCount={selected.size} onClearSelection={clear} />"
         }
       ],
@@ -419,7 +419,7 @@
       "id": "data-list-action-rail",
       "name": "DataListActionRail",
       "group": "action-rail",
-      "description": "La barra flotante de una pantalla con lista, ya cableada: concentra todo lo que se puede hacer y cambia de contenido según lo marcado. Por debajo de 1024px se vuelve un solo botón flotante que despliega las mismas acciones hacia arriba, con la principal destacada —el reparto lo decide el mismo código, así que girar el teléfono no cambia lo que se puede hacer. Sin selección muestra las acciones de la pantalla y su primaria; con un registro esas desaparecen —no se apilan— y entran el recuento y lo que se puede hacer con él; con varios se caen las individuales y el recuento pasa a la etiqueta. Quien la usa declara las acciones y su ámbito; los modos, el escalonado de entrada y el plegado los resuelve la barra.",
+      "description": "La barra flotante de una pantalla con lista, ya cableada: concentra todo lo que se puede hacer y cambia de contenido según lo marcado. Por debajo de 1024px la principal pasa al botón redondo de abajo (`ActionFab`) y el resto, al «⋯» de la cabecera; el reparto lo decide el mismo código, así que girar el teléfono no cambia lo que se puede hacer. Sin selección muestra las acciones de la pantalla y su primaria; con un registro esas desaparecen —no se apilan— y entran el recuento y lo que se puede hacer con él; con varios se caen las individuales y el recuento pasa a la etiqueta. Quien la usa declara las acciones y su ámbito; los modos, el escalonado de entrada y el plegado los resuelve la barra.",
       "import": "import { DataListActionRail } from \"@/components/action-rail\"",
       "source": "src/components/action-rail/DataListActionRail.tsx",
       "status": "stable",
@@ -433,7 +433,7 @@
           "name": "—",
           "type": "responsive",
           "default": null,
-          "description": "No hay nada que configurar. Por debajo de 1024px, el mismo corte que vuelve el sidebar un cajón, la barra se sustituye sola por `ActionFab`, el botón flotante. Se puede montar `ActionFab` a mano donde no haya barra."
+          "description": "No hay nada que configurar. Por debajo de 1024px, el mismo corte que vuelve el sidebar un cajón, la barra deja su sitio al botón redondo (`ActionFab`) con la `primary`, y las demás van a la hoja del «⋯» de la cabecera."
         },
         {
           "name": "actions",
@@ -464,6 +464,12 @@
           "type": "boolean / boolean",
           "default": null,
           "description": "Un filtro rápido de la pantalla («Sin confirmar»), no una acción: no sale en la barra hasta que alguien lo elige en «Editar acciones» (ajustes de la barra), y entonces se enciende y se apaga desde ahí. `active` lo pinta pulsado. Sigue también en el panel de Filtros de la pantalla. Se declara con `railFilterAction({ id, label, icon, active, onToggle })`."
+        },
+        {
+          "name": "RailActionSpec.group / value",
+          "type": "\"view\" | \"do\" | \"settings\" / string",
+          "default": null,
+          "description": "En pantalla chica, en qué grupo de la hoja del «⋯» sale y qué valor enseña a la derecha («Día»). Sin `group`, un filtro va a «Ver» y lo demás a «Hacer»; lo peligroso siempre va al final."
         },
         {
           "name": "RailActionSpec.tone",
@@ -3963,9 +3969,9 @@
         },
         {
           "name": "fade",
-          "type": "\"bottom\" | \"none\"",
-          "default": "\"none\"",
-          "description": "`bottom` disuelve el borde inferior sin escalón, para que el hero se funda con la página."
+          "type": "\"edges\" | \"bottom\" | \"none\"",
+          "default": "\"edges\"",
+          "description": "Cómo termina el humo. `edges` lo deshace en jirones antes del borde y lo mezcla con lo que haya detrás; `bottom` es la caída suave de un hero a todo el ancho; `none` llena el contenedor, solo para el fondo de una pantalla entera."
         },
         {
           "name": "maxDpr",
@@ -3993,9 +3999,11 @@
           "En pantallas de trabajo usa las formas discretas (`halo`, `ceiling`, `margin`); `full` es solo para la portada.",
           "La app usa `hair` en todas las pantallas (lo fija `AppLayout`): un rayo de luz que sigue al cursor y, al moverlo, suelta cabello corto como en el acceso. El vapor (`halo`, `ceiling`) y los fondos de módulo (`silk`, `aurora`, `showcase`, `brushed`, `threads`, `neon`, `edge`, `moire`, `grid`) quedan guardados aquí para volver a usarlos; si se usan, que sean premium y sutiles, nunca puntos ni piezas grandes.",
           "Con vapor detrás, deja que las piezas usen sus fondos de siempre (`bg-card`, `bg-surface`, `bg-popover`, `bg-muted`): el vidrio se aplica solo. No pintes fondos sólidos a mano encima.",
-          "Deja el título en la zona limpia: con `side` añade el degradado del fondo a la izquierda."
+          "Deja el título en la zona limpia: `side` ya deja libre la izquierda.",
+          "Pon el humo sobre la página, en un contenedor sin borde ni fondo: se dispersa hacia las esquinas y se mezcla con lo que haya detrás."
         ],
         "dont": [
+          "No le pongas marco ni lo recortes con `overflow-hidden`: el humo se leería como un recuadro.",
           "No lo metas dentro de tarjetas ni detrás de tablas: compite con los datos.",
           "No añadas `backdrop-filter` a una tarjeta: se vuelve la raíz del desenfoque y lo pegajoso de dentro se ve más oscuro.",
           "No pongas texto largo encima del humo sin velo: el contraste cambia mientras se mueve.",
@@ -4017,8 +4025,8 @@
         {
           "id": "header",
           "title": "Cabecera con bruma lateral",
-          "description": "El humo sube por la derecha, detrás de la pieza; un degradado del fondo deja limpia la zona del título.",
-          "code": "<section className=\"relative isolate overflow-hidden rounded-[32px] border border-border/60 bg-background\">\n  <Vapor shape=\"side\" className=\"-z-10\" />\n  <div className=\"absolute inset-0 -z-10 bg-gradient-to-r from-background via-background/70 to-transparent\" />\n  …\n</section>"
+          "description": "El humo sube por la derecha, detrás de la pieza, y se deshace antes del borde: no se ve la caja y el título queda en la zona limpia.",
+          "code": "<section className=\"relative isolate\">\n  <Vapor shape=\"side\" className=\"-z-10\" />\n  …\n</section>"
         },
         {
           "id": "page",
@@ -4540,6 +4548,12 @@
           "description": "Los filtros: el botón «Filtros» con su panel y, si hace falta, uno a la vista (un rango de fechas con `size=\"sm\"`, una categoría con `h-8`). Van después del buscador y de las vistas."
         },
         {
+          "name": "filterCount",
+          "type": "number",
+          "default": null,
+          "description": "Cuántos filtros hay puestos, para la cifra de «Filtros» en pantalla chica. Solo si no usas `FilterPanel`, que ya los cuenta."
+        },
+        {
           "name": "fit",
           "type": "boolean",
           "default": "false",
@@ -4804,6 +4818,7 @@
           }
         ],
         "pitfalls": [
+          "Bajo 1024 px y en la app es una pantalla con «Volver» o «Atrás», no una hoja: un detalle se lee, no se despacha.",
           "Las pestañas en cero no salen: si todas lo están, se ve `empty`.",
           "`actions` sustituye a `destination`: no se pintan los dos."
         ]
@@ -5072,6 +5087,12 @@
           "description": "Se está guardando: el pie no responde y la ventana no se cierra."
         },
         {
+          "name": "dirty",
+          "type": "boolean",
+          "default": null,
+          "description": "Hay algo escrito. Bajo 1024 px, cerrar pregunta antes de perderlo. Sin esto lo nota solo: basta con escribir o elegir algo."
+        },
+        {
           "name": "cancelLabel",
           "type": "string",
           "default": "\"Cancelar\"",
@@ -5125,6 +5146,7 @@
           }
         ],
         "pitfalls": [
+          "En el teléfono, deslizar o cancelar con algo escrito pregunta «¿Descartar los cambios?». Lo nota solo; pasa `dirty` si tu campo no es un `input`.",
           "No cierra al enviar: ciérralo tú cuando el guardado salga bien.",
           "Un botón de dentro sin `type=\"button\"` no envía el formulario: solo el del pie, o Enter."
         ]
@@ -8993,7 +9015,7 @@
           "name": "title",
           "type": "React.ReactNode",
           "default": null,
-          "description": "Una línea; se trunca con elipsis."
+          "description": "Una línea que se corta con «…»; hasta dos por debajo de 1024 px."
         },
         {
           "name": "description",
@@ -9005,7 +9027,13 @@
           "name": "meta",
           "type": "React.ReactNode",
           "default": null,
-          "description": "Texto o badge alineado a la derecha, con dígitos tabulares."
+          "description": "Un dato corto a la derecha, como la cifra o la hora, con dígitos tabulares. El estado va en `badge`."
+        },
+        {
+          "name": "badge",
+          "type": "React.ReactNode",
+          "default": null,
+          "description": "El estado de la fila. En escritorio va antes de `meta`; por debajo de 1024 px baja a la línea del detalle, para que el nombre se lea entero."
         },
         {
           "name": "actions",
@@ -9036,6 +9064,12 @@
           "type": "\"sm\" | \"default\"",
           "default": "\"default\"",
           "description": "Alto de ~40px o ~56px."
+        },
+        {
+          "name": "ListItemGroup.plain",
+          "type": "boolean",
+          "default": "false",
+          "description": "En escritorio, filas sin borde, para una lista dentro de una tarjeta o un panel. Por debajo de 1024 px no cambia nada: sigue siendo un bloque."
         },
         {
           "name": "ListItemGroup",
@@ -9071,10 +9105,11 @@
       "guidelines": {
         "do": [
           "Elige una convención de `leading` por lista: todos avatares o todos IconTile.",
-          "Usa `meta` para un dato corto y `actions` para como máximo dos iconos.",
+          "Usa `meta` para un dato corto, `badge` para el estado y `actions` para dos iconos como máximo.",
           "Da a los botones de `actions` un `aria-label` que incluya el nombre de la fila."
         ],
         "dont": [
+          "No pongas una insignia en `meta` ni en `actions`: en el teléfono no baja y aprieta el nombre.",
           "No metas un enlace dentro de `title` si la fila ya es clicable.",
           "No combines `selected` con `href` salvo para marcar la ruta actual."
         ]
@@ -9095,8 +9130,8 @@
         {
           "id": "actions",
           "title": "Con acciones y estado",
-          "description": "Los botones de `actions` se renderizan fuera del enlace estirado: la fila navega y los iconos actúan cada uno por su lado. `meta` admite cualquier nodo, aquí un StatusBadge.",
-          "code": "<ListItem\n  href=\"#/candidatos/ana-morales\"\n  leading={<Avatar><AvatarFallback>AM</AvatarFallback></Avatar>}\n  title=\"Ana Morales\"\n  description=\"Diseñadora de producto\"\n  meta={<StatusBadge status=\"active\" label=\"En proceso\" />}\n  actions={\n    <>\n      <Button variant=\"ghost\" size=\"icon-xs\" aria-label=\"Editar\"><Pencil /></Button>\n      <Button variant=\"ghost\" size=\"icon-xs\" aria-label=\"Más opciones\"><EllipsisVertical /></Button>\n    </>\n  }\n/>"
+          "description": "Los botones de `actions` se renderizan fuera del enlace estirado: la fila navega y los iconos actúan cada uno por su lado. El estado va en `badge`: en el teléfono baja a la línea del detalle.",
+          "code": "<ListItem\n  href=\"#/candidatos/ana-morales\"\n  leading={<Avatar><AvatarFallback>AM</AvatarFallback></Avatar>}\n  title=\"Ana Morales\"\n  description=\"Diseñadora de producto\"\n  badge={<StatusBadge status=\"active\" label=\"En proceso\" />}\n  actions={\n    <>\n      <Button variant=\"ghost\" size=\"icon-xs\" aria-label=\"Editar\"><Pencil /></Button>\n      <Button variant=\"ghost\" size=\"icon-xs\" aria-label=\"Más opciones\"><EllipsisVertical /></Button>\n    </>\n  }\n/>"
         },
         {
           "id": "static",
@@ -12528,6 +12563,7 @@
           }
         ],
         "pitfalls": [
+          "Bajo 1024 px, los temas y sus casos ocupan la pantalla. Un solo «Volver» sube un nivel: del caso al tema y de ahí a la página.",
           "No filtra la lista de abajo: los casos se atienden dentro de su panel."
         ]
       },
@@ -16068,7 +16104,7 @@
       "id": "app-header",
       "name": "AppHeader",
       "group": "layout",
-      "description": "La franja de 56px del AdminShell. A la izquierda, el hueco donde la pantalla portala su identidad (ShellHeaderSlot). A la derecha, la búsqueda general primero, Novedades, ayuda, las notificaciones y, cerrando la fila, `AccountMenu`. Ese chip lleva la foto y el nombre de la persona con «sucursal · rol» debajo. Su único menú cambia de sucursal, cambia de rol y cierra la sesión. Los ajustes, el tema y el idioma no están aquí: viven en `WorkspaceMenu` y en «Personalización», colgados de la marca del sidebar. Los popovers se abren desde el punto exacto de su botón. Por debajo de `md` la fila se queda con lo que responde a la pantalla abierta. Son la búsqueda, las notificaciones y el chip de la cuenta, que solo cede ancho. La ayuda se va y Novedades baja al pie del menú lateral.",
+      "description": "La franja de 56px del AdminShell. A la izquierda, el hueco donde la pantalla portala su identidad (ShellHeaderSlot). A la derecha, la búsqueda general primero, Novedades, ayuda, las notificaciones y, cerrando la fila, `AccountMenu`. Ese chip lleva la foto y el nombre de la persona con «sucursal · rol» debajo. Su único menú cambia de sucursal, cambia de rol y cierra la sesión. Los ajustes, el tema y el idioma no están aquí: viven en `WorkspaceMenu` y en «Personalización», colgados de la marca del sidebar. Los popovers se abren desde el punto exacto de su botón. Por debajo de 1024px el marco pone otra cabecera, `CompactHeader`: «Atrás» si hay de dónde volver, el título entero, el avatar y el «⋯». El avatar abre una hoja con la cuenta, la sucursal, los avisos, los comentarios y la ayuda; el «⋯», otra con las acciones de la pantalla.",
       "import": "import { AppHeader } from \"@/components/app-shell/AppHeader\"",
       "source": "src/components/app-shell/AppHeader.tsx",
       "status": "stable",
@@ -16127,18 +16163,6 @@
           "description": "Al elegir un rol. La app decide qué recarga: navegación, permisos o la pantalla entera."
         },
         {
-          "name": "onToggleSidebar",
-          "type": "() => void",
-          "default": null,
-          "description": "El botón «Menú», visible solo por debajo de `lg`, donde el sidebar es un cajón."
-        },
-        {
-          "name": "onOpenNews",
-          "type": "() => void",
-          "default": null,
-          "description": "Obsoleto: Novedades ya se abre solo. Se mantiene por compatibilidad."
-        },
-        {
           "name": "onSlotRef",
           "type": "(element: HTMLDivElement | null) => void",
           "default": null,
@@ -16157,7 +16181,7 @@
           "No pongas migas en el header: la navegación vive en el sidebar y el hueco es para la pantalla.",
           "No montes AppHeader fuera de AdminShell salvo para probarlo; los popovers asumen el ancho del shell.",
           "No repartas el contexto: quién, dónde y como quién son la misma pregunta y viven en la misma puerta, con el rol y la sucursal visibles en el propio chip.",
-          "No dejes el chip de la cuenta en la cara sola en móvil: es donde más cuesta saber en qué sucursal estás. Si falta ancho, lo que sale de la fila es lo que no depende de la pantalla (Novedades, ayuda).",
+          "No sumes botones a la cabecera en pantalla chica: el título tiene que caber entero a 320 px. Una acción más va en el «⋯» con `RailActionSpec`.",
           "No metas la configuración en el árbol de navegación ni de vuelta en esta cabecera: se ajusta una vez, así que vive en `WorkspaceMenu`, colgado de la marca (ver `admin-shell` y `workspace-menu`)."
         ]
       },
@@ -16180,7 +16204,7 @@
           "id": "menus",
           "title": "Novedades, notificaciones y cuenta",
           "description": "Abre cada popover: las filas entran escalonadas y la máscara se abre desde el centro del botón (`liquid`). El chip de la cuenta abre un solo menú: la persona y su correo, la sucursal, los roles y el cierre de sesión. El tema y el idioma ya no están en esta cabecera. Están en «Personalización», dentro de `WorkspaceMenu` (ver el componente en `layout`), que cuelga de la marca del sidebar.",
-          "code": "<AppHeader\n  onToggleSidebar={toggleSidebar}\n  onOpenNews={noop}\n  onSlotRef={setHeaderSlot}\n/>"
+          "code": "<AppHeader\n  onSlotRef={setHeaderSlot}\n/>"
         }
       ],
       "recipes": [],
@@ -18254,6 +18278,12 @@
           "description": "Cada nivel, de la raíz a la página actual. Un string es solo contexto; con `onClick` el tramo navega. El último elemento nunca es clicable, aunque traiga `onClick`."
         },
         {
+          "name": "back",
+          "type": "boolean",
+          "default": "true",
+          "description": "Por debajo de 1024px, dentro del marco, las migas son el título de la pantalla con «Atrás» al tramo anterior que navega. Con `false` queda solo el título, para una pantalla que es raíz de su pestaña."
+        },
+        {
           "name": "className",
           "type": "string",
           "default": null,
@@ -18436,6 +18466,7 @@
           }
         ],
         "pitfalls": [
+          "Bajo 1024 px ocupa la pantalla, con el campo arriba y los resultados sobre el teclado.",
           "Filtra en el navegador: con más de unos cientos de registros, filtra en el servidor y pasa el resultado.",
           "Con `engine`, `objects` y `navigate` no se usan: todo lo que se encuentra lo da el motor."
         ]
@@ -18884,7 +18915,9 @@
             "use": "progress"
           }
         ],
-        "pitfalls": []
+        "pitfalls": [
+          "Bajo 1024 px, en horizontal, se resume en «Paso 2 de 4» y una barra. Ahí `onStepClick` no aplica: pon «Volver» en la cabecera o en el pie."
+        ]
       },
       "guidelines": {
         "do": [
@@ -18894,7 +18927,7 @@
         ],
         "dont": [
           "No marques `error` en un paso pendiente; solo en uno que ya se intentó completar.",
-          "No ocultes el stepper en móvil sin dejar un indicador «Paso 2 de 4»."
+          "No lo ocultes en el teléfono: ya se resume solo."
         ]
       },
       "related": [
@@ -19268,7 +19301,9 @@
             "use": "stepper"
           }
         ],
-        "pitfalls": []
+        "pitfalls": [
+          "Bajo 1024 px, cada pestaña mide lo suyo y la tira se desliza; la elegida queda a la vista. Con `fitContent` conserva su ancho."
+        ]
       },
       "guidelines": {
         "do": [
@@ -19416,6 +19451,7 @@
           }
         ],
         "pitfalls": [
+          "En el teléfono, los dos botones van iguales y en una línea. Se apilan si un texto no cabe: deja el verbo y quita el resto.",
           "En modo controlado no se cierra solo: pon `open` en false cuando la operación termine."
         ]
       },
@@ -19720,6 +19756,36 @@
           "type": "(e: Event) => void",
           "default": null,
           "description": "Dónde cae el foco al abrir. Cancélalo si lo primero es un buscador: en un celular sube el teclado y tapa la lista."
+        },
+        {
+          "name": "compactAs",
+          "type": "\"fit\" | \"full\" | \"page\"",
+          "default": "\"fit\"",
+          "description": "Qué es bajo 1024 px. `fit`: hoja al alto de su contenido. `full`: hoja completa, para un formulario. `page`: pantalla con «Volver», para un detalle."
+        },
+        {
+          "name": "compactCancelLabel",
+          "type": "string",
+          "default": null,
+          "description": "Bajo 1024 px, el cierre es este texto («Cancelar») en vez de la X. Es de los formularios. El «Cancelar» del pie lleva `data-sheet-cancel` para que no salga dos veces."
+        },
+        {
+          "name": "closeDisabled",
+          "type": "boolean",
+          "default": "false",
+          "description": "Bajo 1024 px, «Cancelar» no responde: se está guardando."
+        },
+        {
+          "name": "confirmDiscard",
+          "type": "boolean",
+          "default": "false",
+          "description": "Hay algo escrito: bajo 1024 px, deslizar, tocar fuera o cancelar pregunta antes de cerrar."
+        },
+        {
+          "name": "compactBack",
+          "type": "() => void",
+          "default": null,
+          "description": "Bajo 1024 px, «Volver» de una página de dentro. Mientras está, reemplaza al cierre."
         }
       ],
       "choose": {
@@ -19749,12 +19815,18 @@
           }
         ],
         "pitfalls": [
+          "Bajo 1024 px es una hoja. Di con `compactAs` qué es: `full` si se llena, `page` si solo se mira.",
+          "Bajo 1024 px, otro cajón abierto desde este lo reemplaza y trae «Volver». La alerta y el menú sí salen encima: duran un toque.",
           "Al abrir, el foco va a lo primero enfocable: si es un buscador, en el celular sube el teclado. Se cambia con `onOpenAutoFocus`.",
           "Dentro de un marco (la reserva, un widget) se abre en la ventana si no lo envuelves en `PortalContainerProvider`."
         ]
       },
       "guidelines": {
         "do": [
+          "En el teléfono, un solo botón principal en una línea. Si el texto no cabe, acórtalo.",
+          "En el teléfono, un aviso va en el cuerpo, no entre los botones del pie.",
+          "En una lista dentro de la hoja, el nombre se lleva el ancho. La cifra baja a la segunda línea; editar y borrar van en el «⋮».",
+          "Al formulario ponle `compactCancelLabel` y `confirmDiscard`: «Cancelar» queda arriba a la derecha y no se pierde lo escrito.",
           "Compón el cuerpo con `DrawerSection` para que todos los paneles se lean igual.",
           "Las acciones van en el pie, en una fila alineada a la derecha. Primero el «⋮» con lo demás, luego las secundarias como `outline` y la primaria al final.",
           "El cierre es un botón secundario (`secondary`, `icon-sm`) y lo pone el drawer: no lo cambies.",
@@ -19891,6 +19963,24 @@
           "type": "\"body\" | \"content\"",
           "default": "\"body\"",
           "description": "Solo en `full`: se desplaza todo el cuerpo, o el cuerpo queda fijo y el contenido reparte su propio scroll."
+        },
+        {
+          "name": "compactCancelLabel",
+          "type": "string",
+          "default": null,
+          "description": "Bajo 1024 px, el cierre es este texto («Cancelar») en vez de la X. Es de los formularios. El «Cancelar» del pie lleva `data-sheet-cancel` para que no salga dos veces."
+        },
+        {
+          "name": "closeDisabled",
+          "type": "boolean",
+          "default": "false",
+          "description": "Bajo 1024 px, «Cancelar» no responde: se está guardando."
+        },
+        {
+          "name": "confirmDiscard",
+          "type": "boolean",
+          "default": "false",
+          "description": "Hay algo escrito: bajo 1024 px, deslizar, tocar fuera o cancelar pregunta antes de cerrar."
         }
       ],
       "choose": {
@@ -19915,7 +20005,9 @@
             "use": "popover"
           }
         ],
-        "pitfalls": []
+        "pitfalls": [
+          "Bajo 1024 px es una hoja al alto de su contenido, pegada abajo. Se cierra deslizando la cabecera."
+        ]
       },
       "guidelines": {
         "do": [
@@ -20152,6 +20244,36 @@
           "type": "boolean",
           "default": "false",
           "description": "Mientras llega el contenido: la cabecera se queda y el cuerpo es el skeleton del panel."
+        },
+        {
+          "name": "compactAs",
+          "type": "\"fit\" | \"full\" | \"page\"",
+          "default": "\"fit\"",
+          "description": "Qué es bajo 1024 px. `fit`: hoja al alto de su contenido. `full`: hoja completa, para un formulario. `page`: pantalla con «Volver», para un detalle."
+        },
+        {
+          "name": "compactCancelLabel",
+          "type": "string",
+          "default": null,
+          "description": "Bajo 1024 px, el cierre es este texto («Cancelar») en vez de la X. Es de los formularios. El «Cancelar» del pie lleva `data-sheet-cancel` para que no salga dos veces."
+        },
+        {
+          "name": "closeDisabled",
+          "type": "boolean",
+          "default": "false",
+          "description": "Bajo 1024 px, «Cancelar» no responde: se está guardando."
+        },
+        {
+          "name": "confirmDiscard",
+          "type": "boolean",
+          "default": "false",
+          "description": "Hay algo escrito: bajo 1024 px, deslizar, tocar fuera o cancelar pregunta antes de cerrar."
+        },
+        {
+          "name": "compactBack",
+          "type": "() => void",
+          "default": null,
+          "description": "Bajo 1024 px, «Volver» de una página de dentro. Mientras está, reemplaza al cierre."
         }
       ],
       "choose": {
@@ -20169,7 +20291,7 @@
           }
         ],
         "pitfalls": [
-          "Por debajo de 1024 px, o sin el shell alrededor, se vuelve una hoja que sube desde abajo: pruébalo también así."
+          "Por debajo de 1024 px, o sin el shell alrededor, se vuelve una hoja que tapa la página. Si es un detalle, usa `compactAs=\"page\"`: ocupa la pantalla, con «Volver»."
         ]
       },
       "guidelines": {
@@ -24287,7 +24409,9 @@
             "use": "dropdown-menu"
           }
         ],
-        "pitfalls": []
+        "pitfalls": [
+          "Bajo 1024 px, `CommandDialog` ocupa la pantalla: con el teclado abierto, una ventana no deja ver los resultados."
+        ]
       },
       "guidelines": {
         "do": [
@@ -24505,6 +24629,12 @@
           "description": "Sobrescribe el ancho (`sm:max-w-*`) u otros estilos del panel."
         },
         {
+          "name": "DialogContent.compactAs",
+          "type": "\"sheet\" | \"page\"",
+          "default": null,
+          "description": "Qué es bajo 1024 px: una hoja con asa o la pantalla entera. Sin esto se queda como está, como un visor de fotos."
+        },
+        {
           "name": "DialogFooter.showCloseButton",
           "type": "boolean",
           "default": "false",
@@ -24535,7 +24665,9 @@
             "use": "drawer-shell"
           }
         ],
-        "pitfalls": []
+        "pitfalls": [
+          "Bajo 1024 px es una hoja pegada abajo. Abierto desde otra hoja, la reemplaza y trae «Volver»."
+        ]
       },
       "guidelines": {
         "do": [
@@ -24673,7 +24805,9 @@
             "use": "popover"
           }
         ],
-        "pitfalls": []
+        "pitfalls": [
+          "Bajo 1024 px es una hoja de acciones con filas de 48 px. Sale encima de otra hoja y se cierra al elegir."
+        ]
       },
       "guidelines": {
         "do": [
@@ -25650,6 +25784,24 @@
           "type": "boolean / (open) => void",
           "default": null,
           "description": "Estado controlado, en `Popover`."
+        },
+        {
+          "name": "Popover.anchored",
+          "type": "boolean",
+          "default": "false",
+          "description": "Bajo 1024 px se queda como globo en vez de abrirse como hoja. Solo para una pista de una línea."
+        },
+        {
+          "name": "sheetTitle",
+          "type": "string",
+          "default": null,
+          "description": "El título de la hoja bajo 1024 px. Sin él usa el `PopoverTitle` de dentro o el nombre del botón que lo abre."
+        },
+        {
+          "name": "sheetClassName",
+          "type": "string",
+          "default": null,
+          "description": "Clases de la hoja bajo 1024 px, para un globo con otra superficie, como los de la barra de acciones."
         }
       ],
       "choose": {
@@ -25674,7 +25826,9 @@
             "use": "single-select"
           }
         ],
-        "pitfalls": []
+        "pitfalls": [
+          "Bajo 1024 px es una hoja con título y cierre. Con `anchored` sigue junto a su botón: solo para una pista de una línea."
+        ]
       },
       "guidelines": {
         "do": [
@@ -26218,6 +26372,12 @@
           "description": "Debe coincidir con el `modal` de `Sheet`. En `false` el componente pinta su propio velo (z-40) para no dejar la página clicable."
         },
         {
+          "name": "compactKind",
+          "type": "\"step\" | \"page\" | \"menu\"",
+          "default": "\"step\"",
+          "description": "Qué es bajo 1024 px: un paso, que reemplaza a la hoja de debajo; una pantalla con «Volver»; o la hoja de acciones, que dura un toque."
+        },
+        {
           "name": "overlayClassName / overlayStyle",
           "type": "string / CSSProperties",
           "default": null,
@@ -26255,6 +26415,7 @@
           }
         ],
         "pitfalls": [
+          "Bajo 1024 px, `left` y `right` también suben desde abajo; solo `top` se queda arriba.",
           "`modal={false}` va también en SheetContent; solo en Sheet no basta."
         ]
       },
@@ -28600,13 +28761,13 @@
           "name": "title",
           "type": "React.ReactNode",
           "default": null,
-          "description": "Título de la página (h1). Acepta nodos para añadir badges o iconos."
+          "description": "Título de la página (h1). Acepta nodos para añadir badges o iconos. Por debajo de 1024px, dentro del marco, un título de texto sube a la cabecera."
         },
         {
           "name": "description",
           "type": "string",
           "default": null,
-          "description": "Subtítulo en color muted bajo el título. Siempre en una línea: si no cabe se corta con «…» y el texto completo sale en un tooltip."
+          "description": "Subtítulo en color muted bajo el título. En escritorio va en una línea y lo que no cabe sale en un tooltip; por debajo de 1024px salta de línea y se lee entera."
         },
         {
           "name": "breadcrumbs",
@@ -28645,7 +28806,7 @@
           "Un solo PageHeader por pantalla, con una sola acción primaria.",
           "Usa los breadcrumbs cuando la página está a dos o más niveles de profundidad.",
           "Reserva `meta` para datos que cambian (contadores, fechas, estado).",
-          "Escribe una descripción corta: va en una sola línea y lo que no cabe solo se lee en el tooltip."
+          "Escribe una descripción corta: en escritorio va en una sola línea y lo que no cabe solo se lee en el tooltip."
         ],
         "dont": [
           "No lo uses dentro de drawers o tarjetas: para secciones internas está SectionHeader.",
@@ -28889,6 +29050,13 @@
       "label": "Cambios",
       "description": "Qué piezas nacieron, cuáles cambiaron y qué obliga a tocar código.",
       "docs": "/docs#/guides/cambios"
+    },
+    {
+      "id": "movil",
+      "section": "patterns",
+      "label": "De la web al teléfono",
+      "description": "Qué piezas van, la cabecera, las listas, Clipper y las hojas.",
+      "docs": "/docs#/guides/movil"
     },
     {
       "id": "botones",
@@ -29619,8 +29787,137 @@
   ],
   "changes": [
     {
+      "iso": "2026-12-23",
+      "changes": [
+        {
+          "kind": "breaking",
+          "title": "El humo se dispersa, sin recuadro",
+          "body": "`fade=\"edges\"` es el valor por defecto: el humo se deshace en jirones antes del borde y se mezcla con lo que haya detrás.",
+          "action": "Si lo usas de fondo a pantalla completa, añade `fade=\"none\"`. En lo demás, quita el borde, el fondo y el `overflow-hidden` del contenedor.",
+          "pieces": [
+            {
+              "id": "vapor",
+              "name": "Vapor"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "En pantalla chica, «Paso 2 de 4» y una barra",
+          "body": "Los círculos en fila se cortaban. En vertical sigue igual.",
+          "pieces": [
+            {
+              "id": "stepper",
+              "name": "Stepper"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "En pantalla chica la tira se desliza",
+          "body": "Con contadores, los nombres se montaban unos sobre otros.",
+          "pieces": [
+            {
+              "id": "thema-tabs",
+              "name": "ThemaTabs"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "iso": "2026-12-22",
       "changes": [
+        {
+          "kind": "breaking",
+          "title": "Una sola acción, sin abanico",
+          "body": "El botón hace la acción principal. Las demás pasan al «⋯» de la cabecera y la selección tiene su barra.",
+          "action": "Marca con `primary` la acción principal de cada pantalla: sin ella no hay botón.",
+          "pieces": [
+            {
+              "id": "action-fab",
+              "name": "ActionFab"
+            }
+          ]
+        },
+        {
+          "kind": "breaking",
+          "title": "Otra cabecera en pantalla chica",
+          "body": "Por debajo de 1024 px queda en «Atrás», título, avatar y «⋯». Lo que salió está en la hoja del avatar.",
+          "action": "`onToggleSidebar` y `onOpenNews` ya no existen en AppHeader: quítalas.",
+          "pieces": [
+            {
+              "id": "app-header",
+              "name": "AppHeader"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "El buscador ocupa la pantalla en el teléfono",
+          "body": "Con el teclado abierto, una ventana flotante no cabía.",
+          "pieces": [
+            {
+              "id": "command",
+              "name": "Command"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Llega `compactAs`",
+          "body": "Bajo 1024 px un diálogo hecho a mano puede ser hoja o pantalla entera.",
+          "pieces": [
+            {
+              "id": "dialog",
+              "name": "Dialog"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Bajo 1024 px es la hoja de acciones",
+          "body": "Filas de 48 px y «Cancelar», como en la app.",
+          "pieces": [
+            {
+              "id": "dropdown-menu",
+              "name": "DropdownMenu"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Bajo 1024 px se abre como hoja",
+          "body": "Con título, cierre y todo el ancho. `anchored` lo deja como globo.",
+          "pieces": [
+            {
+              "id": "popover",
+              "name": "Popover"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Nunca una hoja sobre otra",
+          "body": "Bajo 1024 px el segundo paso reemplaza al primero y trae «Volver». La cabecera entera se arrastra para cerrar.",
+          "pieces": [
+            {
+              "id": "sheet",
+              "name": "Sheet"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Verde también en la app",
+          "body": "Encendido usa el verde de éxito en la web y en el teléfono. Antes la app usaba el color principal del tema.",
+          "pieces": [
+            {
+              "id": "switch",
+              "name": "Switch"
+            }
+          ]
+        },
         {
           "kind": "change",
           "title": "El punto separa los miles",
@@ -29645,12 +29942,122 @@
         },
         {
           "kind": "change",
+          "title": "Se suma a la hoja de la lista",
+          "body": "Dentro de `DataListBlock` y por debajo de 1024 px no abre su propia hoja: sus criterios salen en la de «Filtros».",
+          "pieces": [
+            {
+              "id": "filter-panel",
+              "name": "FilterPanel"
+            }
+          ]
+        },
+        {
+          "kind": "change",
           "title": "Admite un motor propio y llena la pantalla en el teléfono",
           "body": "Con `engine`, la búsqueda responde preguntas, enseña la frase donde aparece lo buscado y corrige lo mal escrito. Por debajo de 1024 px ocupa la pantalla entera y se cierra con «Cancelar».",
           "pieces": [
             {
               "id": "global-search",
               "name": "GlobalSearch"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Clipper, al centro",
+          "body": "Cada rol lleva a Clipper en la pestaña del medio, con un punto si hay una respuesta sin leer. La etiqueta sube a 11 px.",
+          "pieces": [
+            {
+              "id": "thema-mobile-tab-bar",
+              "name": "ThemaMobileTabBar"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Los dos botones, en una línea",
+          "body": "En pantalla chica miden lo mismo y van lado a lado. Solo se apilan si el texto no cabe.",
+          "pieces": [
+            {
+              "id": "confirm-dialog",
+              "name": "ConfirmDialog"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "En pantalla chica: hoja, formulario o pantalla",
+          "body": "`compactAs` elige hoja al alto de su contenido, formulario completo o pantalla con «Volver». El pie es una línea con un solo principal y sube con el teclado.",
+          "pieces": [
+            {
+              "id": "drawer-shell",
+              "name": "DrawerShell"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "En pantalla chica, una hoja con pie de una línea",
+          "body": "Cabecera fija, cuerpo con su scroll y un solo principal. «Cancelar» sube a la cabecera con `compactCancelLabel`.",
+          "pieces": [
+            {
+              "id": "modal-shell",
+              "name": "ModalShell"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Las mismas opciones que DrawerShell en pantalla chica",
+          "body": "Acepta `compactAs`, `compactCancelLabel`, `confirmDiscard` y `compactBack`.",
+          "pieces": [
+            {
+              "id": "side-panel-shell",
+              "name": "SidePanelShell"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "En pantalla chica, temas y casos son pantallas",
+          "body": "«Volver» sube un nivel; antes había una flecha y una X.",
+          "pieces": [
+            {
+              "id": "attention-center",
+              "name": "AttentionCenter"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "En pantalla chica, una hoja con un solo botón",
+          "body": "El pie va en una línea y sube con el teclado.",
+          "pieces": [
+            {
+              "id": "feedback-dialog",
+              "name": "FeedbackDialog"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Un bloque en pantalla chica",
+          "body": "Por debajo de 1024 px, `ListItemGroup` junta sus filas en un bloque con líneas. Llega `badge`: el estado va con la cifra en escritorio y baja a la línea del detalle en el teléfono. Con `plain`, el grupo deja las filas sin borde en escritorio.",
+          "pieces": [
+            {
+              "id": "list-item",
+              "name": "ListItem"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Sin marco en pantalla chica",
+          "body": "Por debajo de 1024 px, `surface=\"header\"` deja título, controles y el bloque de filas, sin una tarjeta alrededor.",
+          "pieces": [
+            {
+              "id": "table-shell",
+              "name": "TableShell"
             }
           ]
         },
@@ -29673,6 +30080,116 @@
             {
               "id": "period-navigator",
               "name": "PeriodNavigator"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "En pantalla chica, un botón y una hoja",
+          "body": "La principal es el botón redondo de abajo y las demás van al «⋯» de la cabecera, por grupos. `group` y `value` dicen dónde sale cada una.",
+          "pieces": [
+            {
+              "id": "data-list-action-rail",
+              "name": "DataListActionRail"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Clipper en el menú de abajo",
+          "body": "En pantalla chica, Clipper es la pestaña del centro y ya no hay botones suyos sueltos. `config.mobileTabs` admite `onSelect` y `dot`.",
+          "pieces": [
+            {
+              "id": "admin-shell",
+              "name": "AdminShell"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Sin salirse del margen",
+          "body": "Lleva 16 de relleno en todos los anchos y ya no sobresale 4 px en el teléfono.",
+          "pieces": [
+            {
+              "id": "panel-card",
+              "name": "PanelCard"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "La misma forma que una lista",
+          "body": "Por debajo de 1024 px lleva 16 de relleno y la esquina de los bloques de lista.",
+          "pieces": [
+            {
+              "id": "panel-box",
+              "name": "PanelBox"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Llega al borde",
+          "body": "Por debajo de 1024 px la fila empieza en el margen y se desliza hasta el borde.",
+          "pieces": [
+            {
+              "id": "filter-tiles",
+              "name": "FilterTiles"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Una lista, una forma",
+          "body": "Por debajo de 1024 px las filas van en un bloque con líneas y la cabecera cabe en una: buscador y «Filtros» con su cifra. Vistas, orden y «Seleccionar» pasan a la hoja. `filterCount` cuenta los filtros que no usan `FilterPanel`.",
+          "pieces": [
+            {
+              "id": "data-list-block",
+              "name": "DataListBlock"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "En pantalla chica, una pantalla con «Volver»",
+          "body": "Un detalle deja de ser una hoja.",
+          "pieces": [
+            {
+              "id": "detail-drawer",
+              "name": "DetailDrawer"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "En pantalla chica, «Cancelar» arriba y un botón abajo",
+          "body": "Ocupa la hoja completa y pregunta antes de perder lo escrito.",
+          "pieces": [
+            {
+              "id": "form-drawer",
+              "name": "FormDrawer"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "En pantalla chica, «Cancelar» arriba y un solo «Guardar»",
+          "body": "Los ajustes ocupan la hoja completa y las páginas de dentro traen «Volver».",
+          "pieces": [
+            {
+              "id": "settings-drawer",
+              "name": "SettingsDrawer"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "En pantalla chica, una sola línea",
+          "body": "El principal se lleva el ancho; lo demás va en el «⋮».",
+          "pieces": [
+            {
+              "id": "action-footer",
+              "name": "ActionFooter"
             }
           ]
         }
@@ -30384,10 +30901,6 @@
               "name": "ColorPicker"
             },
             {
-              "id": "command",
-              "name": "Command"
-            },
-            {
               "id": "comment-layer",
               "name": "CommentLayer"
             },
@@ -30452,10 +30965,6 @@
               "name": "DayStrip"
             },
             {
-              "id": "dialog",
-              "name": "Dialog"
-            },
-            {
               "id": "distribution-bar",
               "name": "DistributionBar"
             },
@@ -30474,10 +30983,6 @@
             {
               "id": "drawer-shell",
               "name": "DrawerShell"
-            },
-            {
-              "id": "dropdown-menu",
-              "name": "DropdownMenu"
             },
             {
               "id": "dual-date-range-picker",
@@ -30760,10 +31265,6 @@
               "name": "PoleRing"
             },
             {
-              "id": "popover",
-              "name": "Popover"
-            },
-            {
               "id": "preview-card",
               "name": "PreviewCard"
             },
@@ -30894,10 +31395,6 @@
             {
               "id": "separator",
               "name": "Separator"
-            },
-            {
-              "id": "sheet",
-              "name": "Sheet"
             },
             {
               "id": "sidebar-icon-rail",
@@ -31262,17 +31759,6 @@
         {
           "kind": "change",
           "title": "Al ancho de su texto",
-          "body": "Menús y listas toman el ancho de lo que dicen; nada se corta.",
-          "pieces": [
-            {
-              "id": "dropdown-menu",
-              "name": "DropdownMenu"
-            }
-          ]
-        },
-        {
-          "kind": "change",
-          "title": "Al ancho de su texto",
           "body": "El menú y sus submenús miden lo que su texto pide.",
           "pieces": [
             {
@@ -31297,17 +31783,6 @@
     {
       "iso": "2026-12-08",
       "changes": [
-        {
-          "kind": "change",
-          "title": "Cierre secundario y acciones en el pie",
-          "body": "Los cajones llevan su «Cerrar» y las acciones abajo.",
-          "pieces": [
-            {
-              "id": "sheet",
-              "name": "Sheet"
-            }
-          ]
-        },
         {
           "kind": "change",
           "title": "Atajos dentro del selector",
@@ -31972,28 +32447,6 @@
         },
         {
           "kind": "change",
-          "title": "Se abre dentro del dispositivo",
-          "body": "En la reserva, la ventana vive dentro del marco del celular o la tablet.",
-          "pieces": [
-            {
-              "id": "dialog",
-              "name": "Dialog"
-            }
-          ]
-        },
-        {
-          "kind": "change",
-          "title": "Se abre dentro del dispositivo",
-          "body": "En la reserva, el cajón vive dentro del marco del celular o la tablet.",
-          "pieces": [
-            {
-              "id": "sheet",
-              "name": "Sheet"
-            }
-          ]
-        },
-        {
-          "kind": "change",
           "title": "Para la reserva online",
           "body": "day/onDayChange, isDayDisabled, hideUnavailable, loading y size lg.",
           "pieces": [
@@ -32173,17 +32626,6 @@
             {
               "id": "time-slot-picker",
               "name": "TimeSlotPicker"
-            }
-          ]
-        },
-        {
-          "kind": "change",
-          "title": "Overlays del marco",
-          "body": "El velo y la caja se ajustan al marco de la app.",
-          "pieces": [
-            {
-              "id": "dialog",
-              "name": "Dialog"
             }
           ]
         },
@@ -32430,17 +32872,6 @@
         },
         {
           "kind": "change",
-          "title": "Ajustes de la paleta",
-          "body": "Filas con el fondo que se desliza y el diálogo con título accesible.",
-          "pieces": [
-            {
-              "id": "command",
-              "name": "Command"
-            }
-          ]
-        },
-        {
-          "kind": "change",
           "title": "Textos en español",
           "body": "Anterior y Siguiente con text, y el salto con su etiqueta oculta.",
           "pieces": [
@@ -32626,10 +33057,6 @@
               "name": "Chip"
             },
             {
-              "id": "command",
-              "name": "Command"
-            },
-            {
               "id": "confirm-action-popover",
               "name": "ConfirmActionPopover"
             },
@@ -32646,20 +33073,12 @@
               "name": "DateRangePicker"
             },
             {
-              "id": "dialog",
-              "name": "Dialog"
-            },
-            {
               "id": "donut-chart",
               "name": "DonutChart"
             },
             {
               "id": "drawer-action-rail",
               "name": "DrawerActionRail"
-            },
-            {
-              "id": "dropdown-menu",
-              "name": "DropdownMenu"
             },
             {
               "id": "dual-date-range-picker",
@@ -32774,10 +33193,6 @@
               "name": "PeriodSelector"
             },
             {
-              "id": "popover",
-              "name": "Popover"
-            },
-            {
               "id": "preview-card",
               "name": "PreviewCard"
             },
@@ -32848,10 +33263,6 @@
             {
               "id": "separator",
               "name": "Separator"
-            },
-            {
-              "id": "sheet",
-              "name": "Sheet"
             },
             {
               "id": "sidebar-icon-rail",
@@ -32944,17 +33355,6 @@
             {
               "id": "date-utils",
               "name": "Utilidades de fecha"
-            }
-          ]
-        },
-        {
-          "kind": "change",
-          "title": "Submenús al lado",
-          "body": "Los submenús salen junto al menú padre, no encima.",
-          "pieces": [
-            {
-              "id": "dropdown-menu",
-              "name": "DropdownMenu"
             }
           ]
         },

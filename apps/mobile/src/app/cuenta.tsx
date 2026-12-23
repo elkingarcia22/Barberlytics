@@ -5,8 +5,10 @@ import { ScrollView, View } from "react-native";
 import { ROLE_LABEL, useSession, type TeamRole } from "~/session/SessionProvider";
 import { Avatar } from "~/vaho/data-display";
 import { Alert, Skeleton, toast } from "~/vaho/feedback";
+import { useFeedbackEntry } from "~/vaho/feedback-loop";
 import { haptic } from "~/vaho/haptics/haptics";
 import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
+import { ListSection, NavRow } from "~/vaho/lists";
 import { confirm } from "~/vaho/overlays";
 import { Button, VahoPressable } from "~/vaho/primitives";
 import { Heading, Text } from "~/vaho/typography";
@@ -17,38 +19,37 @@ import { cn } from "~/vaho/utils";
  * largas de sucursals que no caben en un menú del sistema. Cambiar de sucursal o de rol vuelve a montar la
  * app: lo que estaba abierto era de la otra.
  */
-function Choice({ label, detail, selected, onPress }: { label: string; detail?: string; selected: boolean; onPress: () => void }) {
+function Choice({ label, detail, selected, onPress, separator }: { label: string; detail?: string; selected: boolean; onPress: () => void; separator?: boolean }) {
   return (
     <VahoPressable
       role="radio"
       aria-checked={selected}
       accessibilityState={{ selected, checked: selected }}
       onPress={onPress}
-      className="min-h-12 flex-row items-center gap-3 px-card py-2"
+      className="pl-card"
       pressedClassName="active:bg-muted"
     >
-      <View className="flex-1 gap-0.5">
-        <Text weight={selected ? "semibold" : "normal"}>{label}</Text>
-        {detail ? <Text variant="caption">{detail}</Text> : null}
+      <View className={cn("min-h-12 flex-row items-center gap-3 py-2 pr-card", separator !== false && "border-b border-border/60")}>
+        <View className="flex-1 gap-0.5">
+          <Text weight={selected ? "semibold" : "normal"}>{label}</Text>
+          {detail ? <Text variant="caption">{detail}</Text> : null}
+        </View>
+        {selected ? <ThemaIcon name="check" size="sm" tone="primary" /> : null}
       </View>
-      {selected ? <ThemaIcon name="check" size="sm" tone="primary" /> : null}
     </VahoPressable>
   );
 }
 
-function Group({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <View className="gap-2">
-      <Text variant="eyebrow" className="px-card">
-        {title}
-      </Text>
-      <View className="overflow-hidden rounded-2xl bg-card">{children}</View>
-    </View>
-  );
-}
+/** Una hoja no se abre sobre otra: la cuenta se cierra antes. */
+const leaveTo = (open: () => void) => {
+  router.back();
+  open();
+};
 
 export default function AccountScreen() {
   const { status, user, access, branch, branches, branchesFailed, retryBranches, viewableRoles, setBranch, setRole, signOut: closeSession } = useSession();
+
+  const openFeedback = useFeedbackEntry();
 
   const changeBranch = (id: string) => {
     if (id === branch?.id) return;
@@ -89,32 +90,33 @@ export default function AccountScreen() {
       ) : !branch ? (
         <Skeleton width="100%" height={96} />
       ) : branches.length > 1 ? (
-        <Group title="Sucursal">
-          {branches.map((item, index) => (
-            <View key={item.id} className={cn(index > 0 && "border-t border-border/60")}>
-              <Choice label={item.name} detail={item.city} selected={item.id === branch.id} onPress={() => changeBranch(item.id)} />
-            </View>
+        <ListSection title="Sucursal">
+          {branches.map((item) => (
+            <Choice key={item.id} label={item.name} detail={item.city} selected={item.id === branch.id} onPress={() => changeBranch(item.id)} />
           ))}
-        </Group>
+        </ListSection>
       ) : null}
 
       {viewableRoles.length > 1 ? (
-        <Group title="Ver la app como">
+        <ListSection title="Ver la app como">
           {viewableRoles.map((role, index) => (
-            <View key={role} className={cn(index > 0 && "border-t border-border/60")}>
-              <Choice label={ROLE_LABEL[role]} detail={index === 0 ? "Tu rol" : undefined} selected={role === access.role} onPress={() => changeRole(role)} />
-            </View>
+            <Choice key={role} label={ROLE_LABEL[role]} detail={index === 0 ? "Tu rol" : undefined} selected={role === access.role} onPress={() => changeRole(role)} />
           ))}
-        </Group>
+        </ListSection>
       ) : null}
 
-      <View className="overflow-hidden rounded-2xl bg-card">
+      <ListSection title="Pendiente y ayuda">
+        <NavRow leading={<ThemaIcon name="queue" tone="muted" />} title="Procesos" onPress={() => leaveTo(() => router.push("/procesos"))} />
+        <NavRow leading={<ThemaIcon name="feedback" tone="muted" />} title="Contar algo" onPress={() => leaveTo(() => void openFeedback({ context: "Cuenta", capture: false }))} />
+      </ListSection>
+
+      <ListSection>
         <VahoPressable role="button" onPress={signOut} className="min-h-12 flex-row items-center px-card" pressedClassName="active:bg-muted">
           <Text className="text-destructive" weight="medium">
             Cerrar sesión
           </Text>
         </VahoPressable>
-      </View>
+      </ListSection>
     </ScrollView>
   );
 }

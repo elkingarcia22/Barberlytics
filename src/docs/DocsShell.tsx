@@ -7,12 +7,14 @@ import { Link } from "react-router";
 import { AppWindow } from "@/icons/glyphs/AppWindow";
 import { AdminShell, ShellHeaderSlot, type ShellConfigOverrides } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
+import { PageTitleSlotProvider } from "@/components/utility/pageTitleSlot";
 import { Breadcrumbs, type BreadcrumbItem } from "@/components/navigation";
 import { ThemeModeToggle, ThemeSelector, useTheme } from "@/themes";
 import { LanguageSelector, resolveLocalized, useLocale, type LocaleId } from "@/i18n";
 import { ALL_ENTRIES, DOC_GROUPS } from "./registry";
 import { FOUNDATION_PAGES } from "./foundationPages";
 import { GUIDE_SECTIONS, findGuide } from "./guidePages";
+import { MOBILE_ONLY_GROUP, findMobileOnly } from "./mobileOnly";
 import { buildDocsNavigation, hashFromNavId, navIdFromRoute } from "./docsNavigation";
 import { pageHash, useHashRoute, type DocsRoute } from "./router";
 import { useDocsEngine } from "./search/useDocsSearch";
@@ -47,6 +49,8 @@ function breadcrumb(route: DocsRoute, locale: LocaleId, showcase: boolean): Brea
       // En la vitrina el componente cuelga del único grupo que se ve, no de
       // su familia real (que ahí no existe).
       if (showcase) return [{ label: tr(SHOWCASE_GROUP_LABEL) }, { label: entry?.name ?? route.id }];
+      const appOnly = entry ? undefined : findMobileOnly(route.id);
+      if (appOnly) return [{ label: root.components }, { label: tr(MOBILE_ONLY_GROUP.label) }, { label: appOnly.name }];
       const group = DOC_GROUPS.find((item) => item.id === entry?.group);
       return [
         { label: root.components },
@@ -195,7 +199,8 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
         <Breadcrumbs items={crumbs} className="min-w-0 max-w-[45vw] overflow-hidden whitespace-nowrap sm:max-w-none" />
       </ShellHeaderSlot>
       <ScrollToTop signal={pageHash(route)} />
-      {children}
+      {/* Los `PageHeader` de la documentación son ejemplos: su título se queda en el ejemplo, no sube a la cabecera. */}
+      <PageTitleSlotProvider value={null}>{children}</PageTitleSlotProvider>
       <NavPreview />
     </AdminShell>
   );

@@ -181,8 +181,8 @@ export const pageHeaderEntry = defineEntry({
     },
   ],
   props: [
-    { name: "title", type: "React.ReactNode", description: "Título de la página (h1). Acepta nodos para añadir badges o iconos." },
-    { name: "description", type: "string", description: "Subtítulo en color muted bajo el título. Siempre en una línea: si no cabe se corta con «…» y el texto completo sale en un tooltip." },
+    { name: "title", type: "React.ReactNode", description: "Título de la página (h1). Acepta nodos para añadir badges o iconos. Por debajo de 1024px, dentro del marco, un título de texto sube a la cabecera." },
+    { name: "description", type: "string", description: "Subtítulo en color muted bajo el título. En escritorio va en una línea y lo que no cabe sale en un tooltip; por debajo de 1024px salta de línea y se lee entera." },
     { name: "breadcrumbs", type: "React.ReactNode", description: "Fila superior de navegación contextual." },
     { name: "actions", type: "React.ReactNode", description: "Acciones alineadas a la derecha; en móvil pasan debajo del título." },
     { name: "meta", type: "React.ReactNode", description: "Fila inferior de metadatos con gap de 16px y texto en 14px muted." },
@@ -190,7 +190,7 @@ export const pageHeaderEntry = defineEntry({
     { name: "extras", type: "React.ReactNode", description: "Lo que acompaña a las acciones en todas las pantallas (el agente de IA). Por defecto, lo que provea el layout; `null` lo quita." },
   ],
   guidelines: {
-    do: ["Un solo PageHeader por pantalla, con una sola acción primaria.", "Usa los breadcrumbs cuando la página está a dos o más niveles de profundidad.", "Reserva `meta` para datos que cambian (contadores, fechas, estado).", "Escribe una descripción corta: va en una sola línea y lo que no cabe solo se lee en el tooltip."],
+    do: ["Un solo PageHeader por pantalla, con una sola acción primaria.", "Usa los breadcrumbs cuando la página está a dos o más niveles de profundidad.", "Reserva `meta` para datos que cambian (contadores, fechas, estado).", "Escribe una descripción corta: en escritorio va en una sola línea y lo que no cabe solo se lee en el tooltip."],
     dont: ["No lo uses dentro de drawers o tarjetas: para secciones internas está SectionHeader.", "No pongas más de tres acciones; agrupa el resto en un menú."],
   },
   related: ["section-header", "tag", "badge", "button", "breadcrumbs"],

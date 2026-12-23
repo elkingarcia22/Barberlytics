@@ -53,6 +53,7 @@ import { resourceConflict } from "@/features/calendar/resourceModel";
 import { seedResources } from "../services/seed";
 import { MAX_PHOTO_CHARS, MAX_REFERENCE_PHOTOS, PHOTO_PATTERN } from "@/features/booking/flow/referencePhoto";
 import { mockLatency } from "../latency";
+import { idempotent } from "../idempotency";
 
 /**
  * Los endpoints del calendario del backend simulado. Reproducen
@@ -541,7 +542,7 @@ export const calendarHandlers = [
     return HttpResponse.json({ month, days });
   }),
 
-  http.post(`${BASE}/appointments`, async ({ request }) => {
+  http.post(`${BASE}/appointments`, idempotent(async ({ request }) => {
     await delay(LATENCY_MS);
     const account = requireAuth(request);
     if (!account) return error(401, "unauthorized", "Tu sesión expiró.");
@@ -602,7 +603,7 @@ export const calendarHandlers = [
     if (!values.walkIn && phone) for (const appointment of created) scheduleMessages(appointment, phone);
     db.persist();
     return HttpResponse.json(created[0], { status: 201 });
-  }),
+  })),
 
   http.patch(`${BASE}/appointments/:id`, async ({ request, params }) => {
     await delay(LATENCY_MS);
@@ -717,7 +718,7 @@ export const calendarHandlers = [
     return replaceAppointment({ ...next, confirmToken: next.confirmToken ?? newConfirmToken(), history });
   }),
 
-  http.post(`${BASE}/appointments/:id/checkout`, async ({ request, params }) => {
+  http.post(`${BASE}/appointments/:id/checkout`, idempotent(async ({ request, params }) => {
     await delay(LATENCY_MS);
     const account = requireAuth(request);
     if (!account) return error(401, "unauthorized", "Tu sesión expiró.");
@@ -726,10 +727,10 @@ export const calendarHandlers = [
     const plan = planCheckout(request, account, existing, asRecord(await request.json().catch(() => ({}))));
     if (plan instanceof Response) return plan;
     return replaceAppointment(plan.commit());
-  }),
+  })),
 
   // Cobrar una visita de varias citas de una vez: se valida todo antes de tocar nada; si una falla, ninguna se cobra.
-  http.post(`${BASE}/visits/checkout`, async ({ request }) => {
+  http.post(`${BASE}/visits/checkout`, idempotent(async ({ request }) => {
     await delay(LATENCY_MS);
     const account = requireAuth(request);
     if (!account) return error(401, "unauthorized", "Tu sesión expiró.");
@@ -751,10 +752,10 @@ export const calendarHandlers = [
     db.calendar.appointments = db.calendar.appointments.map((item) => paid.find((entry) => entry.id === item.id) ?? item);
     db.persist();
     return HttpResponse.json({ items: paid });
-  }),
+  })),
 
   // Devolver una cuenta cobrada, entera o en parte, a efectivo o a la tarjeta.
-  http.post(`${BASE}/appointments/:id/refund`, async ({ request, params }) => {
+  http.post(`${BASE}/appointments/:id/refund`, idempotent(async ({ request, params }) => {
     await delay(LATENCY_MS);
     const account = requireAuth(request);
     if (!account) return error(401, "unauthorized", "Tu sesión expiró.");
@@ -767,13 +768,13 @@ export const calendarHandlers = [
     const amount = round2(Number(input.amount));
     const reason = text(input.reason);
     const to = text(input.to);
-    // Lo que se puede devolver: lo que vale la cuenta más la propina, menos lo ya devuelto (igual que en Transacciones).
+    // Lo que se puede devolver: lo que vale la cuenta más el recargo y la propina, menos lo ya devuelto (igual que en Transacciones).
     const bill = appointmentAccount(existing);
     // Lo que pagó con lo suyo (saldo, paquete, cortesía) no vuelve en dinero: vuelve a lo suyo, una vez, con `returnWallet`.
     const wallet = existing.payment.wallet;
     const walletBack = (existing.refunds ?? []).some((item) => item.wallet);
     const returnWallet = input.returnWallet === true;
-    const refundable = round2(Math.max(0, bill.total + existing.payment.tip - bill.refunded - walletOfPaymentTotal(wallet)));
+    const refundable = round2(Math.max(0, bill.total + (existing.payment.surcharge ?? 0) + existing.payment.tip - bill.refunded - walletOfPaymentTotal(wallet)));
     const fields: Record<string, string[]> = {};
     if (returnWallet && (!wallet || walletBack)) fields.returnWallet = ["No hay nada a su favor por devolver."];
     // Devolver solo lo suyo, sin dinero, también vale.
@@ -801,14 +802,14 @@ export const calendarHandlers = [
     const money = Number.isFinite(amount) ? Math.max(0, amount) : 0;
     const refund = { id: `rf_${Date.now().toString(36)}`, amount: money, to: to as "cash" | "card", reason, at: new Date().toISOString(), by: account.user.name, ...(items.length > 0 ? { items } : {}), ...(walletReturned ? { wallet: walletReturned } : {}) };
     return replaceAppointment({ ...existing, refunds: [...(existing.refunds ?? []), refund], history: [...existing.history, entry(account.user.name, `refund:${money}`), ...(walletReturned ? [entry(account.user.name, `refund-wallet:${walletOfPaymentTotal(walletReturned)}`)] : [])] });
-  }),
+  })),
 
   /**
    * Borrar la venta (se cobró por error): la cita vuelve a «en silla» sin pago, para cobrarla bien. Lo
    * vendido vuelve al inventario, la tarjeta de regalo usada recupera su saldo y la que se vendió queda
    * sin saldo. Solo dueño y administrador, y sin devoluciones de por medio.
    */
-  http.post(`${BASE}/appointments/:id/void-payment`, async ({ request, params }) => {
+  http.post(`${BASE}/appointments/:id/void-payment`, idempotent(async ({ request, params }) => {
     await delay(LATENCY_MS);
     const account = requireAuth(request);
     if (!account) return error(401, "unauthorized", "Tu sesión expiró.");
@@ -830,7 +831,7 @@ export const calendarHandlers = [
     if (payment.wallet && voidClient) restoreWallet(voidClient, payment.wallet);
     const released = releaseAppointmentStock(existing, account.user.name);
     return replaceAppointment({ ...released, status: "seated", payment: null, checkoutDiscount: undefined, servicePrices: undefined, productPrices: undefined, stockTaken: [], voidedPayments: [...(existing.voidedPayments ?? []), voided], history: [...existing.history, entry(account.user.name, `voided:${reason}`)] });
-  }),
+  })),
 
   // Alergias y medicamentos son datos sensibles: sin el permiso aparte del cliente no se guardan (409).
   http.post(`${BASE}/clients/:id/notes`, async ({ request, params }) => {
@@ -1053,7 +1054,7 @@ export const calendarHandlers = [
     return new HttpResponse(null, { status: 204 });
   }),
 
-  http.post(`${BASE}/sales`, async ({ request }) => {
+  http.post(`${BASE}/sales`, idempotent(async ({ request }) => {
     await delay(LATENCY_MS);
     const account = requireAuth(request);
     if (!account) return error(401, "unauthorized", "Tu sesión expiró.");
@@ -1085,7 +1086,7 @@ export const calendarHandlers = [
     for (const item of items) moveStock({ branchId, productId: item.productId, delta: -item.qty, reason: "sale", ref: sale.id, by: account.user.name });
     db.persist();
     return HttpResponse.json(sale, { status: 201 });
-  }),
+  })),
 ];
 
 /** Expuesto para las pruebas: cuántos minutos dura la jornada de alguien un día. */

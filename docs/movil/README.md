@@ -10,18 +10,20 @@ curso: `docs/movil/auditoria/`.
 
 De las 222 piezas que van a la app (206 del catálogo y 16 solo de móvil), **188 están hechas**, todas en
 `beta`, y **34 no necesitan pieza propia** (otra hace su papel o nadie las usa; la lista está en la matriz).
-**No queda ninguna por hacer**: las olas A a J están completas. Las 270 fichas tienen su investigación. «Agenda», «Clientes» y
-«Mi cartera» ya funcionan con datos; las demás pestañas todavía dicen «Pantalla en camino».
+**No queda ninguna por hacer**: las olas A a J están completas. Las 270 fichas tienen su investigación. Todas las pestañas
+funcionan con datos: Inicio, Agenda, Clientes, Mi cartera, Caja, Mi pago y Más. Las 16 solo de móvil tienen su ficha en la doc.
 
 | # | Bloque | Por qué va aquí | Termina cuando |
 |---|---|---|---|
 | 1 | **Red de seguridad** (empezada el 22 dic) | La app no tenía ninguna prueba. Así llegó a `main` un `SwipeRow` cuyo deslizar completo no hacía nada. Ya hay 46 pruebas, cada una en iOS y Android, y 4 del gesto con el dedo. Todo en local: no hay CI, porque gastaba el cupo de GitHub | Cubiertos también `PhoneInput`, `InputOtp`, los filtros, la búsqueda, `Rating` y `Sortable` (22 dic). Falta mirar en un teléfono lo que las pruebas no ven |
 | 2 | **Teléfono de verdad** | Nada se ha probado en iOS ni en Android. Hojas, teclado, menús y lector solo están compilados | La lista de «Lo que necesita un teléfono» de `DECISIONES.md`, recorrida en un iPhone y un Android |
 | 3 | **Cerrar A–D** | Las piezas están todas (22 dic). Faltan retoques: `AvatarGroup`; carga y error en `SelectionScreen`; «Cambios sin guardar» en las hojas | Las piezas de A–D en `stable`. Las absorbidas ya están marcadas (22 dic) |
-| 4 | **Datos y sesión** | **Hecho el 22 dic**: se entra con el código, la sesión se guarda en el teléfono y Clientes sale del mismo contrato que la web. Sigue en español: el inglés llega cuando lo tengan las piezas | Falta mirar en un teléfono el llavero, Face ID y el código que propone el teclado |
+| 4 | **Datos y sesión** | **Hecho el 22 dic**: se entra con el código, la sesión se guarda en el teléfono y Clientes sale del mismo contrato que la web. Desde el mismo día sale en inglés si el teléfono está en inglés | Falta mirar en un teléfono el llavero, Face ID y el código que propone el teclado |
 | 5 | **Pantalla piloto** | **Hecha en la web de la app el 22 dic**: Clientes y Mi cartera con grupos, filtros y orden; la ficha con resumen, visitas y datos; y crear, editar, anotar, bloquear y borrar según el rol. `e2e/customers.spec.ts` lo recorre en los cinco roles | Falta mirarla en un iPhone y un Android |
 | 6 | **Agenda** (olas E, F y G) | **Hecha en la web de la app el 22 dic**: el día por barbero, la cita con lo que toca, crear, cambiar, mover, cobrar y bloquear según el rol. `e2e/agenda.spec.ts` lo recorre en los cinco roles | Falta mirarla en un iPhone y un Android |
-| 7 | **H, I y J** | Las tres están completas (22 dic) | Chat, avisos y atmósfera, probados en un teléfono |
+| 7 | **Caja** | **Hecha en la web de la app el 22 dic**: lo que entró en el día, las cuentas, vender, anotar, devolver y cerrar por turnos o el día, según el rol. `e2e/caja.spec.ts` lo recorre en los cinco roles | Falta mirarla en un iPhone y un Android |
+| 8 | **Inicio, Mi pago y Más** | **Hechas en la web de la app el 22 dic**: el día y la meta del mes; el pago de cada barbero por comisión o renta; y los demás módulos, que se abren en la web. `e2e/inicio.spec.ts` y `e2e/pago.spec.ts` las recorren | Falta mirarlas en un iPhone y un Android |
+| 9 | **H, I y J** | Las tres están completas (22 dic) | Chat, avisos y atmósfera, probados en un teléfono |
 
 **En la web por debajo de 1024 px**, lo que más frena: en tableta no se mueve una cita con el dedo
 (`useScheduleDrag` descarta `touch`), once archivos de `src/features` arman `Table` a mano en vez de usar la lista, y el
@@ -56,11 +58,13 @@ cuando llegue el tema de Vaho; se instalan con `npx expo install` para que cuadr
 
 ### Lo que falta para ver la app
 
+La lista completa de qué mirar, paso a paso, está en `docs/movil/PRUEBA_TELEFONO.md`.
+
 Hay tres caminos; el primero no pide nada más que el teléfono:
 
 1. **En tu teléfono, ya:** instalar Expo Go y, en `apps/mobile`, `nvm use && npx expo start`; escanear
-   el QR. Expo Go solo sirve mientras la app use módulos que trae dentro (hoy es así). Más adelante
-   hará falta una *development build*.
+   el QR. Con Expo Go no van la voz, los avisos, Face ID, los widgets ni los atajos:
+   para eso hace falta instalar la app (*development build*).
 2. **Simulador de iPhone:** instalar Xcode desde la App Store (~15 GB), abrirlo una vez para aceptar
    la licencia y que instale los simuladores, y `sudo xcode-select -s /Applications/Xcode.app`.
    Luego `npx expo run:ios`.
@@ -134,7 +138,7 @@ Hecho:
   16 px, cajones y modales como hoja inferior con asa, el foco a la hoja (sin teclado de golpe) y
   filas de menú de 44 px con dedo.
 
-- **ModuleScreen** (module-shell y page-header): título en la cabecera, una acción y el «⋯», pestañas
+- **ModuleScreen** (module-shell y page-header): título en la cabecera y el «⋯», la acción principal en el botón redondo de abajo, pestañas
   debajo y el motivo si no hay permiso.
 - **KeyboardFooter**: el pie con «Guardar» sube con el teclado (react-native-keyboard-controller, que viene en Expo Go).
 - **La cuenta** (`/cuenta`, desde «Más»): sucursal, rol y cerrar sesión, en una hoja.

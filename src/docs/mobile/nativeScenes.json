@@ -1122,11 +1122,8 @@
     "lead": "Cabecera, hilo y caja en una pantalla. El historial es otra.",
     "parts": [
      {
-      "mark": "La cabecera: «Nuevo chat» y el menú que abre las conversaciones anteriores, en otra pantalla.",
-      "at": [
-       "Nuevo chat",
-       "Más acciones"
-      ]
+      "mark": "La cabecera: el «⋯» abre «Nuevo chat» y las conversaciones anteriores, que son otra pantalla.",
+      "at": "Más acciones"
      },
      {
       "mark": "El hilo de la conversación activa.",
@@ -1296,8 +1293,8 @@
    {
     "id": "loading",
     "full": true,
-    "note": "La cabecera dice «Cliente» y pasa a su nombre al llegar los datos. «Actualizar» lo repite.",
-    "code": "const HEADER = { headerShown: true };\n\nfunction ClientRecord() {\n  const [client, setClient] = React.useState<{ name: string; lastVisit: string; visits: number } | null>(null);\n\n  // Aquí va tu consulta.\n  React.useEffect(() => {\n    if (client) return;\n    const timer = setTimeout(() => setClient({ name: \"Carlos Pérez\", lastVisit: \"Vino hace 6 días\", visits: 14 }), 1500);\n    return () => clearTimeout(timer);\n  }, [client]);\n\n  return (\n    <>\n      {client ? (\n        <ModuleScreen title={client.name} description={client.lastVisit} meta={<StatusBadge status=\"active\" label=\"Al día\" />} primaryAction={{ label: \"Actualizar\", onPress: () => setClient(null) }}>\n          <InfoCard title=\"Su ritmo\">\n            <Stat label=\"Visitas\" value={String(client.visits)} hint=\"Suele venir cada 21 días\" />\n          </InfoCard>\n        </ModuleScreen>\n      ) : (\n        <ModuleScreen title=\"Cliente\">\n          <SkeletonRow />\n          <SkeletonRow />\n          <SkeletonRow />\n        </ModuleScreen>\n      )}\n    </>\n  );\n}"
+    "note": "La cabecera dice «Cliente» y pasa a su nombre al llegar los datos. «Actualizar», en el «⋯», lo repite.",
+    "code": "const HEADER = { headerShown: true };\n\nfunction ClientRecord() {\n  const [client, setClient] = React.useState<{ name: string; lastVisit: string; visits: number } | null>(null);\n\n  // Aquí va tu consulta.\n  React.useEffect(() => {\n    if (client) return;\n    const timer = setTimeout(() => setClient({ name: \"Carlos Pérez\", lastVisit: \"Vino hace 6 días\", visits: 14 }), 1500);\n    return () => clearTimeout(timer);\n  }, [client]);\n\n  return (\n    <>\n      {client ? (\n        <ModuleScreen title={client.name} description={client.lastVisit} meta={<StatusBadge status=\"active\" label=\"Al día\" />} actions={[{ id: \"refresh\", label: \"Actualizar\", icon: \"refresh\", scope: [\"screen\"], onSelect: () => setClient(null) }]}>\n          <InfoCard title=\"Su ritmo\">\n            <Stat label=\"Visitas\" value={String(client.visits)} hint=\"Suele venir cada 21 días\" />\n          </InfoCard>\n        </ModuleScreen>\n      ) : (\n        <ModuleScreen title=\"Cliente\">\n          <SkeletonRow />\n          <SkeletonRow />\n          <SkeletonRow />\n        </ModuleScreen>\n      )}\n    </>\n  );\n}"
    }
   ],
   "anatomia": [
@@ -1356,7 +1353,7 @@
    {
     "id": "actions",
     "full": true,
-    "note": "La principal a la vista en la cabecera y el resto en el «⋯».",
+    "note": "La principal es el botón redondo de abajo y el resto va en el «⋯».",
     "code": "<>\n  <ModuleScreen title=\"Clientes\" actions={MODULE_ACTIONS}>\n    <ClientRows clients={CLIENTS} />\n  </ModuleScreen>\n</>"
    },
    {
@@ -1579,7 +1576,7 @@
     "id": "loading",
     "full": true,
     "label": "Mientras llegan las cuentas",
-    "note": "Los filtros y las filas cargan a la vez, en silueta. «Actualizar» lo repite.",
+    "note": "Los filtros y las filas cargan a la vez, en silueta. «Actualizar», en el «⋯», lo repite.",
     "code": "const HEADER = { headerShown: true };\n\nfunction AccountsLoading() {\n  const [accounts, setAccounts] = React.useState<readonly { id: string; client: string; paid: boolean; total: number }[] | null>(null);\n  const [status, setStatus] = React.useState(\"all\");\n\n  // Aquí va tu consulta.\n  React.useEffect(() => {\n    if (accounts) return;\n    const answer = [\n      { id: \"1\", client: \"Carlos Pérez\", paid: true, total: 45000 },\n      { id: \"2\", client: \"Mateo Vargas\", paid: false, total: 30000 },\n      { id: \"3\", client: \"Andrés Gómez\", paid: true, total: 38000 },\n    ];\n    const timer = setTimeout(() => setAccounts(answer), 1500);\n    return () => clearTimeout(timer);\n  }, [accounts]);\n\n  const all = accounts ?? [];\n  const shown = all.filter((account) => status === \"all\" || account.paid === (status === \"paid\"));\n  const refresh: RailAction = { id: \"refresh\", label: \"Actualizar\", icon: \"refresh\", scope: [\"screen\"], primary: true, onSelect: () => setAccounts(null) };\n\n  return (\n    <>\n      <DataList\n        title=\"Cuentas\"\n        noun=\"cuenta\"\n        gender=\"f\"\n        loading={!accounts}\n        rows={shown}\n        getRowId={(account) => account.id}\n        item={(account) => ({ title: account.client, description: account.paid ? \"Pagada\" : \"Por cobrar\", meta: `$ ${formatNumber(account.total)}` })}\n        screenActions={[refresh]}\n        header={\n          <View className=\"pt-3\">\n            <FilterTiles\n              loading={!accounts}\n              label=\"Filtrar las cuentas por estado\"\n              items={[\n                { value: \"all\", label: \"Todas\", count: all.length },\n                { value: \"paid\", label: \"Pagadas\", count: all.filter((account) => account.paid).length },\n                { value: \"pending\", label: \"Por cobrar\", count: all.filter((account) => !account.paid).length },\n              ]}\n              value={status}\n              onChange={setStatus}\n            />\n          </View>\n        }\n      />\n    </>\n  );\n}"
    }
   ],
@@ -8239,7 +8236,7 @@
    },
    {
     "id": "alnum",
-    "code": "<InputOtp autoFocus={false} type=\"alphanumeric\" value=\"BRB7\" aria-label=\"Código de invitación\" />"
+    "code": "<InputOtp autoFocus={false} type=\"alphanumeric\" value=\"BX7\" aria-label=\"Código de invitación\" />"
    }
   ],
   "casos": [
@@ -9677,7 +9674,7 @@
    {
     "id": "screen",
     "hug": true,
-    "note": "Sin nada marcado no hay barra: las acciones van en la cabecera.",
+    "note": "Sin nada marcado no hay barra: las acciones esperan en el «⋯» de la cabecera.",
     "code": "<HeaderActions actions={SCREEN_ACTIONS} />"
    },
    {
@@ -9723,8 +9720,8 @@
     "id": "open",
     "hug": true,
     "label": "Sin selección",
-    "note": "Las acciones de la pantalla, en la cabecera.",
-    "code": "<HeaderActions actions={SCREEN_ACTIONS} />"
+    "note": "Las acciones de la pantalla, en la hoja del «⋯».",
+    "code": "function ActionsPanel({ actions = SHEET_ACTIONS }: { actions?: readonly RailAction[] }) {\n  return <ActionsSheetPanel title=\"Citas\" actions={actions} />;\n}"
    },
    {
     "id": "selection",
@@ -9747,18 +9744,18 @@
    {
     "id": "pieza",
     "full": true,
-    "lead": "Sin nada marcado, las acciones van en la cabecera: una a la vista y el resto en el menú.",
+    "lead": "Sin nada marcado: arriba, un solo botón con las acciones; abajo, la principal.",
     "parts": [
      {
       "mark": "El título de la pantalla. Al marcar filas pasa a decir cuántas.",
       "at": "Citas"
      },
      {
-      "mark": "La principal, con su nombre escrito. Solo una. En Android, si crea algo, es el botón flotante.",
-      "at": "Nueva cita"
+      "mark": "La principal: el botón redondo. Solo una por pantalla.",
+      "at": "css:[aria-label='Nueva cita']"
      },
      {
-      "mark": "«⋯»: las de a diario y, debajo, lo que se configura una vez.",
+      "mark": "El «⋯»: abre la hoja con las demás, por grupos.",
       "at": "Más acciones"
      }
     ]
@@ -9767,9 +9764,8 @@
   "tipos": [
    {
     "id": "screen",
-    "hug": true,
-    "note": "En la cabecera: la principal a la vista y las demás en el «⋯».",
-    "code": "<HeaderActions actions={SCREEN_ACTIONS} />"
+    "note": "La hoja del «⋯»: lo que cambia la vista, lo que se hace, los ajustes y, al final, lo que no se deshace.",
+    "code": "function ActionsPanel({ actions = SHEET_ACTIONS }: { actions?: readonly RailAction[] }) {\n  return <ActionsSheetPanel title=\"Citas\" actions={actions} />;\n}"
    },
    {
     "id": "single",
@@ -9783,8 +9779,8 @@
    },
    {
     "id": "fab",
-    "label": "Crear, en Android",
-    "note": "La acción principal con create es el botón flotante. En iPhone va en la cabecera.",
+    "label": "La principal",
+    "note": "La acción con primary es el botón redondo de abajo, igual en iPhone y Android.",
     "code": "<View className=\"h-24\"><ActionFab label=\"Nueva cita\" onPress={noop} /></View>"
    }
   ],
@@ -9797,10 +9793,10 @@
    },
    {
     "id": "tiers",
-    "hug": true,
+    "full": true,
     "label": "Los pesos de una pantalla",
-    "note": "La principal se lee entera. Lo de a diario y lo que se configura una vez esperan en el «⋯».",
-    "code": "<HeaderActions actions={SCREEN_ACTIONS} />"
+    "note": "La principal, abajo a la derecha. Lo demás espera en el «⋯» de la cabecera.",
+    "code": "function RailModes() {\n  const { marked, toggle, clear } = useMarks([]);\n  return (\n    <View className=\"flex-1 bg-background\">\n      <Visits marked={marked} onToggle={toggle} />\n      <DataListActionRail title=\"Citas\" gender=\"f\" actions={ACTIONS} selectedCount={marked.length} onClearSelection={clear} />\n    </View>\n  );\n}"
    },
    {
     "id": "overflow",
@@ -9833,19 +9829,15 @@
   "anatomia": [
    {
     "id": "pieza",
-    "lead": "Solo en Android y para crear algo. Al tocarlo lo hace: no despliega un abanico.",
+    "lead": "La acción principal de la pantalla. Al tocarlo la hace: no despliega un abanico.",
     "parts": [
      {
-      "mark": "El botón: 56 de alto, abajo a la derecha, cerca del pulgar.",
+      "mark": "El botón: redondo, de 56, abajo a la derecha, cerca del pulgar.",
       "at": "css:[role=button]"
      },
      {
-      "mark": "El icono: lo único que queda al bajar por la lista.",
+      "mark": "El icono dice qué hace. Su nombre lo lee el lector de pantalla.",
       "at": "css:[role=button] svg"
-     },
-     {
-      "mark": "El nombre: qué crea. Vuelve al subir.",
-      "at": "Nueva cita"
      }
     ]
    }
@@ -9853,17 +9845,17 @@
   "tipos": [
    {
     "id": "primary",
-    "note": "Solo en Android: crea algo. En iPhone, la misma acción va en la cabecera.",
+    "note": "La acción principal de la pantalla: un botón redondo, igual en iPhone y Android.",
     "code": "<View className=\"h-24\"><ActionFab label=\"Nueva cita\" onPress={noop} /></View>"
    },
    {
     "id": "count",
-    "skip": "En la app el botón solo crea: con filas marcadas lo sustituye la barra de abajo."
+    "skip": "Con filas marcadas lo sustituye la barra de abajo, que en la app es otra pieza: SelectionToolbar."
    },
    {
     "id": "only",
-    "label": "Otra acción de crear",
-    "note": "Con su icono y su nombre. Al tocarlo la hace: no hay abanico.",
+    "label": "Con otro icono",
+    "note": "El icono dice qué crea y el lector de pantalla lee su nombre. Al tocarlo lo hace: no hay abanico.",
     "code": "<View className=\"h-24\"><ActionFab label=\"Nuevo cliente\" icon=\"userAdd\" onPress={noop} /></View>"
    }
   ],
@@ -9871,16 +9863,15 @@
    {
     "id": "modes",
     "full": true,
-    "label": "Al bajar por la lista",
-    "note": "Al bajar se encoge al icono para no tapar; al subir recupera su nombre.",
-    "code": "function FabOnScroll() {\n  const { extended, onScroll } = useFabScroll();\n  return (\n    <View className=\"flex-1 bg-background\">\n      <ScrollView onScroll={onScroll} scrollEventThrottle={32} contentContainerClassName=\"p-page pb-24\">\n        <ListSection title=\"Clientes\">\n          {ALL_CLIENTS.slice(0, PAGE).map((client) => (\n            <ListItem key={client.id} leading={<Avatar name={client.name} />} title={client.name} description={client.phone} />\n          ))}\n        </ListSection>\n      </ScrollView>\n      <ActionFab label=\"Nueva cita\" extended={extended} onPress={noop} />\n    </View>\n  );\n}"
+    "label": "Sobre una lista",
+    "note": "No se mueve. La lista deja su alto libre abajo y la última fila siempre se puede leer.",
+    "code": "function FabOverList() {\n  return (\n    <View className=\"flex-1 bg-background\">\n      <ScrollView contentContainerClassName=\"p-page\" contentContainerStyle={{ paddingBottom: FAB_CLEARANCE }}>\n        <ListSection title=\"Clientes\">\n          {ALL_CLIENTS.slice(0, PAGE).map((client) => (\n            <ListItem key={client.id} leading={<Avatar name={client.name} />} title={client.name} description={client.phone} />\n          ))}\n        </ListSection>\n      </ScrollView>\n      <ActionFab label=\"Nueva cita\" onPress={noop} />\n    </View>\n  );\n}"
    }
   ],
   "estados": [
    {
     "id": "idle",
-    "label": "Extendido",
-    "note": "Arriba de la pantalla, con su nombre.",
+    "note": "Con sombra: es lo único que flota en la pantalla.",
     "code": "<View className=\"h-24\"><ActionFab label=\"Nueva cita\" onPress={noop} /></View>"
    },
    {
@@ -9888,10 +9879,10 @@
     "skip": "En la app no cuenta lo marcado: el número va en el título de la pantalla."
    },
    {
-    "id": "only",
-    "label": "Encogido",
-    "note": "Al bajar queda el icono; el lector sigue diciendo su nombre.",
-    "code": "<View className=\"h-24\"><ActionFab label=\"Nueva cita\" extended={false} onPress={noop} /></View>"
+    "id": "blocked",
+    "label": "No se puede ahora",
+    "note": "Sigue a la vista. Al tocarlo, un aviso dice por qué.",
+    "code": "<View className=\"h-24\"><ActionFab label=\"Nueva cita\" blockedReason=\"Sin conexión. Crear una cita necesita internet.\" onPress={noop} /></View>"
    }
   ]
  },
@@ -9939,9 +9930,8 @@
    },
    {
     "id": "primary",
-    "hug": true,
-    "note": "No va en la barra: es el botón de la cabecera y, en Android, el flotante.",
-    "code": "<HeaderActions actions={[NEW]} />"
+    "note": "No va en la barra: es el botón redondo de abajo.",
+    "code": "<View className=\"h-24\"><ActionFab label=\"Nueva cita\" onPress={noop} /></View>"
    },
    {
     "id": "create",
@@ -9957,9 +9947,9 @@
    },
    {
     "id": "primary",
-    "label": "La principal en cada teléfono",
-    "note": "En iPhone, arriba en la cabecera. En Android, el botón flotante.",
-    "code": "<View className=\"h-36 items-end\">\n  <HeaderActions actions={[NEW]} />\n  <ActionFab label=\"Nueva cita\" onPress={noop} />\n</View>"
+    "label": "La principal",
+    "note": "Un botón redondo abajo a la derecha, igual en los dos teléfonos. No comparte sitio con la barra.",
+    "code": "<View className=\"h-24\">\n  <ActionFab label=\"Nueva cita\" onPress={noop} />\n</View>"
    },
    {
     "id": "create-option",
@@ -10578,12 +10568,12 @@
    {
     "id": "inline",
     "note": "El nombre a la izquierda y el interruptor al final.",
-    "code": "<Switch label=\"Agenda en línea\" checked onCheckedChange={noop} />"
+    "code": "<Switch label=\"Agenda online\" checked onCheckedChange={noop} />"
    },
    {
     "id": "row",
     "note": "En Configuración: el nombre, su ayuda y el interruptor al final.",
-    "code": "<SettingsBlock title=\"Mensajes\"><SettingsSwitch label=\"Recordatorio\" hint=\"24 horas antes de la cita\" checked onCheckedChange={noop} /></SettingsBlock>"
+    "code": "<SettingsBlock title=\"Mensajes\"><SettingsSwitch label=\"Recordatorio 24 h antes\" hint=\"Baja las ausencias.\" checked onCheckedChange={noop} /></SettingsBlock>"
    },
    {
     "id": "table",
@@ -11767,6 +11757,619 @@
    }
   ]
  },
+ "dialog": {
+  "tipos": [
+   {
+    "id": "form",
+    "lead": "En el teléfono, un diálogo es una hoja que sube desde abajo.",
+    "code": "// En el _layout de la pila\n<Stack.Screen name=\"hoja\" options={sheetScreenOptions({ detents: [\"fit\"] })} />\n\n// app/hoja.tsx\n<FormSheet onSubmit={save} title=\"Renombrar el servicio\" description=\"El nombre nuevo se ve en la agenda y en la reserva online.\" submitLabel=\"Guardar\"><Field label=\"Nombre\"><Input defaultValue=\"Corte clásico\" /></Field></FormSheet>"
+   },
+   {
+    "id": "info",
+    "note": "Solo leer: se cierra con la X o deslizando.",
+    "code": "// En el _layout de la pila\n<Stack.Screen name=\"hoja\" options={sheetScreenOptions({ detents: [\"fit\"] })} />\n\n// app/hoja.tsx\n<ScrollView contentContainerClassName=\"gap-4 p-4\">\n  <Text size=\"lg\" weight=\"semibold\">Cómo se calcula la comisión</Text>\n  <Text tone=\"secondary\">El 40 % de cada servicio cobrado, sin contar la propina, que es toda del barbero.</Text>\n</ScrollView>"
+   },
+   {
+    "id": "no-x",
+    "skip": "La hoja siempre se puede cerrar: con «Cancelar» o deslizando."
+   }
+  ],
+  "casos": [
+   {
+    "id": "form",
+    "label": "Formulario",
+    "note": "Se cierra cuando termina de guardar.",
+    "code": "// En el _layout de la pila\n<Stack.Screen name=\"hoja\" options={sheetScreenOptions({ detents: [\"fit\"] })} />\n\n// app/hoja.tsx\n<FormSheet onSubmit={save} title=\"Editar perfil\" description=\"Los cambios se verán en toda la barbería.\" submitLabel=\"Guardar\"><Field label=\"Nombre completo\"><Input autoComplete=\"name\" defaultValue=\"Ana Torres\" /></Field></FormSheet>"
+   },
+   {
+    "id": "info",
+    "note": "Sin pie ni acciones: se cierra con la X o deslizando.",
+    "code": "// En el _layout de la pila\n<Stack.Screen name=\"hoja\" options={sheetScreenOptions({ detents: [\"fit\"] })} />\n\n// app/hoja.tsx\n<ScrollView contentContainerClassName=\"gap-4 p-4\">\n  <Text size=\"lg\" weight=\"semibold\">Plan Growth</Text>\n  <Text size=\"sm\" tone=\"secondary\">Se paga cada mes, por barbero activo.</Text>\n  <ListSection><ListItem title=\"Agenda y reserva online\" /><ListItem title=\"Clientes sin límite\" /><ListItem title=\"Reportes por barbero\" /></ListSection>\n</ScrollView>"
+   },
+   {
+    "id": "wide",
+    "skip": "En el teléfono la hoja va a todo el ancho; lo que cambia es su alto."
+   }
+  ],
+  "estados": [
+   {
+    "id": "dialog-ready",
+    "code": "// En el _layout de la pila\n<Stack.Screen name=\"hoja\" options={sheetScreenOptions({ detents: [\"fit\"] })} />\n\n// app/hoja.tsx\n<FormSheet onSubmit={save} title=\"Renombrar el servicio\" submitLabel=\"Guardar\"><Field label=\"Nombre\"><Input defaultValue=\"Corte clásico\" /></Field></FormSheet>"
+   },
+   {
+    "id": "dialog-invalid",
+    "code": "// En el _layout de la pila\n<Stack.Screen name=\"hoja\" options={sheetScreenOptions({ detents: [\"fit\"] })} />\n\n// app/hoja.tsx\n<FormSheet onSubmit={save} title=\"Renombrar el servicio\" submitLabel=\"Guardar\" disabled><Field label=\"Nombre\" error=\"Escribe un nombre.\"><Input placeholder=\"Nombre\" /></Field></FormSheet>"
+   },
+   {
+    "id": "dialog-saving",
+    "note": "El botón gira y la hoja no se cierra a medias.",
+    "code": "// En el _layout de la pila\n<Stack.Screen name=\"hoja\" options={sheetScreenOptions({ detents: [\"fit\"] })} />\n\n// app/hoja.tsx\n<FormSheet onSubmit={save} title=\"Renombrar el servicio\" submitLabel=\"Guardar\" pending><Field label=\"Nombre\"><Input defaultValue=\"Corte premium\" /></Field></FormSheet>"
+   }
+  ],
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Una hoja desde abajo: título y «Cancelar» arriba, un solo botón abajo.",
+    "parts": [
+     {
+      "mark": "title: la tarea, con verbo y objeto.",
+      "at": "Renombrar el servicio"
+     },
+     {
+      "mark": "«Cancelar», arriba: cierra sin guardar. Deslizar hacia abajo hace lo mismo.",
+      "at": "Cancelar"
+     },
+     {
+      "mark": "description: qué pasa al terminar.",
+      "at": "Se ve en la agenda y en la reserva."
+     },
+     {
+      "mark": "El cuerpo: uno o dos campos.",
+      "at": "css:input ^1"
+     },
+     {
+      "mark": "submitLabel: el verbo, a todo el ancho. Sube con el teclado.",
+      "at": "Guardar"
+     }
+    ]
+   }
+  ]
+ },
+ "sheet": {
+  "tipos": [
+   {
+    "id": "right",
+    "label": "Una ficha",
+    "note": "Lo que en la web sale por la derecha, en el teléfono es una pantalla con «Atrás».",
+    "lead": "En el teléfono no hay lados: un detalle es una pantalla y lo demás sube desde abajo.",
+    "code": "<ModuleScreen title=\"Santiago Pérez\"><ClientFacts /></ModuleScreen>"
+   },
+   {
+    "id": "bottom",
+    "label": "Una hoja corta",
+    "note": "Sube desde abajo y mide lo que mide su contenido.",
+    "code": "// En el _layout de la pila\n<Stack.Screen name=\"hoja\" options={sheetScreenOptions({ detents: [\"fit\"] })} />\n\n// app/hoja.tsx\n<ScrollView contentContainerClassName=\"gap-4 p-4\">\n  <Text size=\"lg\" weight=\"semibold\">Elegir barbero</Text>\n  <ListSection><ListItem title=\"Mateo\" description=\"6 citas\" accessory=\"check\" selected onPress={noop} /><ListItem title=\"Camilo\" description=\"4 citas\" onPress={noop} /></ListSection>\n</ScrollView>"
+   },
+   {
+    "id": "left",
+    "label": "Filtros",
+    "note": "Los filtros también suben desde abajo, con su botón.",
+    "code": "// En el _layout de la pila\n<Stack.Screen name=\"hoja\" options={sheetScreenOptions({ detents: [\"fit\"] })} />\n\n// app/hoja.tsx\n<FormSheet onSubmit={save} title=\"Filtros\" submitLabel=\"Ver 24 clientes\"><ListSection><ListItem title=\"Sede\" meta=\"Centro\" accessory=\"chevron\" onPress={noop} /><ListItem title=\"Barbero\" meta=\"Todos\" accessory=\"chevron\" onPress={noop} /></ListSection></FormSheet>"
+   },
+   {
+    "id": "top",
+    "skip": "En el teléfono no hay lados: la hoja sube siempre desde abajo."
+   }
+  ],
+  "casos": [
+   {
+    "id": "edit-form",
+    "label": "Formulario de edición",
+    "note": "«Cancelar» arriba y un solo botón abajo.",
+    "code": "// En el _layout de la pila\n<Stack.Screen name=\"hoja\" options={sheetScreenOptions({ detents: [\"fit\"] })} />\n\n// app/hoja.tsx\n<FormSheet onSubmit={save} title=\"Editar servicio\" description=\"Los cambios se aplican al guardar.\" submitLabel=\"Guardar\"><Field label=\"Nombre\"><Input defaultValue=\"Corte clásico\" /></Field><Field label=\"Precio\"><Input inputMode=\"decimal\" prefix=\"$\" defaultValue=\"38.000\" /></Field></FormSheet>"
+   },
+   {
+    "id": "nav",
+    "skip": "En el teléfono se navega con las pestañas de abajo, no con un menú lateral."
+   },
+   {
+    "id": "actions",
+    "label": "Acciones",
+    "note": "Elegir qué hacer es la hoja de acciones.",
+    "code": "<Menu title=\"Corte clásico\" items={[{ id: \"share\", label: \"Compartir\" }, { id: \"duplicate\", label: \"Duplicar\" }, { id: \"delete\", label: \"Borrar\", destructive: true }]} onSelect={onSelect} />"
+   }
+  ],
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Sube desde abajo, sobre la pantalla atenuada.",
+    "parts": [
+     {
+      "mark": "El título: qué es.",
+      "at": "Elegir barbero"
+     },
+     {
+      "mark": "La X. Deslizar hacia abajo también cierra.",
+      "at": "css:[aria-label=Cerrar]"
+     },
+     {
+      "mark": "El cuerpo: lo que se consulta o se elige.",
+      "at": [
+       "Mateo ^2",
+       "Camilo ^2"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "drawer-shell": {
+  "tipos": [
+   {
+    "id": "right",
+    "label": "Una ficha",
+    "note": "Un detalle es una pantalla con «Atrás».",
+    "lead": "En el teléfono no sale de un lado: un detalle es una pantalla y lo demás sube desde abajo.",
+    "code": "<ModuleScreen title=\"Santiago Pérez\"><ClientFacts /></ModuleScreen>"
+   },
+   {
+    "id": "bottom",
+    "code": "// En el _layout de la pila\n<Stack.Screen name=\"hoja\" options={sheetScreenOptions({ detents: [\"fit\"] })} />\n\n// app/hoja.tsx\n<ScrollView contentContainerClassName=\"gap-4 p-4\">\n  <Text size=\"lg\" weight=\"semibold\">Elegir barbero</Text>\n  <ListSection><ListItem title=\"Mateo\" description=\"6 citas\" accessory=\"check\" selected onPress={noop} /><ListItem title=\"Camilo\" description=\"4 citas\" onPress={noop} /></ListSection>\n</ScrollView>"
+   },
+   {
+    "id": "left",
+    "label": "Filtros",
+    "note": "Suben desde abajo, con su botón.",
+    "code": "// En el _layout de la pila\n<Stack.Screen name=\"hoja\" options={sheetScreenOptions({ detents: [\"fit\"] })} />\n\n// app/hoja.tsx\n<FormSheet onSubmit={save} title=\"Filtros\" submitLabel=\"Ver 24 clientes\"><ListSection><ListItem title=\"Sede\" meta=\"Centro\" accessory=\"chevron\" onPress={noop} /></ListSection></FormSheet>"
+   },
+   {
+    "id": "full",
+    "note": "Quién es, sus datos, el siguiente paso abajo y lo demás en el «⋯».",
+    "code": "<ModuleScreen title=\"Santiago Pérez\" menu={{ items: CLIENT_MENU, onSelect }}><ClientHead name=\"Santiago Pérez\" detail=\"Cliente desde marzo\" /><ClientFacts /></ModuleScreen>\n<ActionFooter actions={[{ id: \"next\", label: \"Agendar otra\", onSelect: next }]} />"
+   }
+  ],
+  "casos": [
+   {
+    "id": "form",
+    "note": "Con tres campos o más, la hoja llega casi arriba.",
+    "code": "// En el _layout de la pila\n<Stack.Screen name=\"hoja\" options={sheetScreenOptions({ detents: [\"full\"] })} />\n\n// app/hoja.tsx\n<FormSheet onSubmit={save} title=\"Nuevo cliente\" description=\"Con el celular ya puede reservar.\" submitLabel=\"Crear cliente\"><Field label=\"Nombre\"><Input autoComplete=\"name\" autoCapitalize=\"words\" placeholder=\"Andrés Gómez\" /></Field><Field label=\"Celular\"><Input inputMode=\"tel\" placeholder=\"300 123 4567\" /></Field><Field label=\"Barbero\"><Input defaultValue=\"Mateo\" /></Field></FormSheet>"
+   },
+   {
+    "id": "sections",
+    "note": "Un detalle largo, en bloques con su icono.",
+    "code": "<ModuleScreen title=\"Comisión de Mateo\"><DrawerSection icon=\"wallet\" title=\"Lo que gana\" hint=\"El 40 % de lo que cobra.\"><Text>$ 1.240.000 esta semana.</Text></DrawerSection><DrawerSection icon=\"users\" tone=\"neutral\" title=\"Clientes\" hint=\"A quién atendió.\" badge=\"31\"><Text>9 nuevos y 22 que volvieron.</Text></DrawerSection></ModuleScreen>\n<ActionFooter actions={[{ id: \"next\", label: \"Pagar\", onSelect: next }]} />"
+   },
+   {
+    "id": "bottom",
+    "note": "Elegir una de pocas: la hoja de acciones, con la actual marcada.",
+    "code": "<Menu title=\"Ordenar por\" items={[{ id: \"recent\", label: \"Más recientes\", checked: true }, { id: \"name\", label: \"Alfabético\" }, { id: \"spend\", label: \"Los que más gastan\" }]} onSelect={onSelect} />"
+   }
+  ],
+  "estados": [
+   {
+    "id": "content",
+    "code": "<ModuleScreen title=\"Santiago Pérez\"><ClientFacts /></ModuleScreen>"
+   },
+   {
+    "id": "loading",
+    "note": "La cabecera ya está; el cuerpo es su silueta.",
+    "code": "<ModuleScreen title=\"Santiago Pérez\"><PanelLoading /></ModuleScreen>"
+   }
+  ],
+  "tamanos": [
+   {
+    "id": "sm",
+    "skip": "En el teléfono la hoja va a todo el ancho; lo que cambia es su alto."
+   },
+   {
+    "id": "md",
+    "skip": "En el teléfono la hoja va a todo el ancho; lo que cambia es su alto."
+   },
+   {
+    "id": "lg",
+    "skip": "En el teléfono la hoja va a todo el ancho; lo que cambia es su alto."
+   }
+  ],
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Una pantalla con «Atrás»: quién es, sus datos y el siguiente paso abajo.",
+    "parts": [
+     {
+      "mark": "«Atrás»: vuelve a la lista en el mismo sitio.",
+      "at": "css:[aria-label=Atrás]"
+     },
+     {
+      "mark": "El «⋯»: todo lo que no es el siguiente paso.",
+      "at": "css:[aria-label=\"Más acciones\"]"
+     },
+     {
+      "mark": "Quién o qué se abrió.",
+      "at": "Cliente desde marzo ^2"
+     },
+     {
+      "mark": "El cuerpo, con su scroll.",
+      "at": [
+       "Celular ^2",
+       "Barbero ^2"
+      ]
+     },
+     {
+      "mark": "El siguiente paso: uno solo, a todo el ancho.",
+      "at": "Agendar otra"
+     }
+    ]
+   }
+  ]
+ },
+ "modal-shell": {
+  "tipos": [
+   {
+    "id": "task",
+    "lead": "En el teléfono no hay ventana centrada: la tarea sube en una hoja.",
+    "code": "// En el _layout de la pila\n<Stack.Screen name=\"hoja\" options={sheetScreenOptions({ detents: [\"fit\"] })} />\n\n// app/hoja.tsx\n<FormSheet onSubmit={save} title=\"Renombrar el servicio\" description=\"Se ve en la agenda y en la reserva.\" submitLabel=\"Guardar\"><Field label=\"Nombre\"><Input defaultValue=\"Corte clásico\" /></Field></FormSheet>"
+   },
+   {
+    "id": "leading",
+    "note": "La ficha de una persona es una pantalla con «Atrás».",
+    "code": "<ModuleScreen title=\"Mateo Rojas\"><ClientHead name=\"Mateo Rojas\" detail=\"12 visitas · Sede Centro\" /><ListSection><ListItem title=\"Celular\" meta=\"311 222 3344\" /></ListSection></ModuleScreen>"
+   },
+   {
+    "id": "full",
+    "label": "Pantalla entera",
+    "note": "Un informe es una pantalla; descargarlo va en el «⋯».",
+    "code": "<ModuleScreen title=\"Informe de diciembre\" menu={[{ id: \"download\", label: \"Descargar\" }]}><ListSection><ListItem title=\"Citas\" meta=\"412\" /><ListItem title=\"Ingresos\" meta=\"$ 18,4 M\" /></ListSection></ModuleScreen>"
+   }
+  ],
+  "casos": [
+   {
+    "id": "rename",
+    "note": "Un campo y un botón. El borrador se aplica solo al guardar.",
+    "code": "// En el _layout de la pila\n<Stack.Screen name=\"hoja\" options={sheetScreenOptions({ detents: [\"fit\"] })} />\n\n// app/hoja.tsx\n<FormSheet onSubmit={save} title=\"Renombrar plantilla\" description=\"El nombre se muestra en el catálogo de plantillas.\" submitLabel=\"Guardar\"><Field label=\"Nombre\"><Input defaultValue=\"Recordatorio de cita\" /></Field></FormSheet>"
+   },
+   {
+    "id": "custom-footer",
+    "label": "Con algo más que hacer",
+    "note": "Copiar el enlace va dentro de la hoja; abajo queda un solo botón.",
+    "code": "// En el _layout de la pila\n<Stack.Screen name=\"hoja\" options={sheetScreenOptions({ detents: [\"fit\"] })} />\n\n// app/hoja.tsx\n<FormSheet onSubmit={save} title=\"Compartir reporte\" description=\"Lo ve quien tenga el enlace y acceso a la barbería.\" submitLabel=\"Invitar\"><Field label=\"Correo\"><Input inputMode=\"email\" placeholder=\"ana@correo.com\" /></Field><Button variant=\"outline\" onPress={noop}>Copiar enlace</Button></FormSheet>"
+   },
+   {
+    "id": "info",
+    "note": "Título, texto y la X para cerrar.",
+    "code": "// En el _layout de la pila\n<Stack.Screen name=\"hoja\" options={sheetScreenOptions({ detents: [\"fit\"] })} />\n\n// app/hoja.tsx\n<ScrollView contentContainerClassName=\"gap-4 p-4\">\n  <Text size=\"lg\" weight=\"semibold\">Índice de avance</Text>\n  <Text tone=\"secondary\">Es el promedio de lo que va cumpliendo cada meta. Las que están en riesgo pesan la mitad.</Text>\n</ScrollView>"
+   }
+  ],
+  "tamanos": [
+   {
+    "id": "sm",
+    "skip": "En el teléfono la hoja va a todo el ancho; lo que cambia es su alto."
+   },
+   {
+    "id": "md",
+    "skip": "En el teléfono la hoja va a todo el ancho; lo que cambia es su alto."
+   },
+   {
+    "id": "lg",
+    "skip": "En el teléfono la hoja va a todo el ancho; lo que cambia es su alto."
+   },
+   {
+    "id": "xl",
+    "skip": "En el teléfono la hoja va a todo el ancho; lo que cambia es su alto."
+   }
+  ],
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Una hoja que mide lo que mide su contenido.",
+    "parts": [
+     {
+      "mark": "title: la tarea.",
+      "at": "Renombrar el servicio"
+     },
+     {
+      "mark": "«Cancelar», arriba.",
+      "at": "Cancelar"
+     },
+     {
+      "mark": "description: qué cambia.",
+      "at": "Se ve en la agenda y en la reserva."
+     },
+     {
+      "mark": "El cuerpo.",
+      "at": "css:input ^1"
+     },
+     {
+      "mark": "El botón repite el verbo del título.",
+      "at": "Guardar"
+     }
+    ]
+   }
+  ]
+ },
+ "side-panel-shell": {
+  "tipos": [
+   {
+    "id": "side",
+    "skip": "En un teléfono no caben dos a la vez: la cita se abre en su pantalla."
+   },
+   {
+    "id": "bottom",
+    "label": "Su pantalla",
+    "note": "La cita se abre entera y «Atrás» devuelve a la agenda.",
+    "lead": "En un teléfono no caben la agenda y el panel: la cita es una pantalla.",
+    "code": "<ModuleScreen title=\"Cita de Julián\"><AppointmentFacts /></ModuleScreen>"
+   }
+  ],
+  "casos": [
+   {
+    "id": "basic",
+    "label": "Con su siguiente paso",
+    "note": "Abajo, lo que toca hacer; lo demás, en el «⋯».",
+    "code": "<ModuleScreen title=\"Cita de Julián\" menu={[{ id: \"move\", label: \"Reagendar\" }, { id: \"cancel\", label: \"Cancelar la cita\", destructive: true }]}><ClientHead name=\"Julián Torres\" detail=\"Llegó a las 11:10\" /><AppointmentFacts /></ModuleScreen>\n<ActionFooter actions={[{ id: \"next\", label: \"Cobrar $ 38.000\", onSelect: next }]} />"
+   }
+  ],
+  "estados": [
+   {
+    "id": "content",
+    "code": "<ModuleScreen title=\"Cita de Julián Torres\"><AppointmentFacts /></ModuleScreen>"
+   },
+   {
+    "id": "loading",
+    "note": "La cabecera ya está; el cuerpo es su silueta.",
+    "code": "<ModuleScreen title=\"Cita de Julián Torres\"><PanelLoading /></ModuleScreen>"
+   }
+  ],
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Una pantalla propia, no una columna al lado.",
+    "parts": [
+     {
+      "mark": "«Atrás»: vuelve a la agenda en la misma hora.",
+      "at": "css:[aria-label=Atrás]"
+     },
+     {
+      "mark": "El título: de quién es.",
+      "at": "Cita de Julián Torres"
+     },
+     {
+      "mark": "El cuerpo, con su scroll.",
+      "at": [
+       "Hora ^2",
+       "Silla ^2"
+      ]
+     },
+     {
+      "mark": "El siguiente paso, uno solo.",
+      "at": "Cobrar"
+     }
+    ]
+   }
+  ]
+ },
+ "drawer-action-rail": {
+  "tipos": [
+   {
+    "id": "full",
+    "lead": "En el teléfono, la barra del cajón es el pie de la pantalla: fijo abajo y sobre el teclado.",
+    "code": "<StepFooter hint=\"Falta elegir cómo paga\"><BalanceTool /><Button className=\"flex-1\" onPress={noop}>Cobrar</Button></StepFooter>"
+   },
+   {
+    "id": "minimal",
+    "label": "Solo decidir",
+    "note": "Dos salidas, sin pista ni herramientas.",
+    "code": "<StepFooter><Button variant=\"destructive\" className=\"flex-1\" onPress={noop}>Descartar</Button><Button className=\"flex-1\" onPress={noop}>Aplicar</Button></StepFooter>"
+   },
+   {
+    "id": "hint-only",
+    "note": "Mientras no hay nada que hacer, solo la pista.",
+    "code": "<StepFooter hint=\"Marca a quién avisar\" />"
+   }
+  ],
+  "casos": [
+   {
+    "id": "step",
+    "note": "La pista dice qué falta, la herramienta lo arregla y el botón cierra el paso.",
+    "code": "<StepFooter hint=\"Tiene $ 20.000 a su favor\"><BalanceTool /><Button variant=\"outline\" onPress={noop}>Atrás</Button><Button className=\"flex-1\" onPress={noop}>Cobrar</Button></StepFooter>"
+   },
+   {
+    "id": "minimal",
+    "label": "Solo decidir",
+    "note": "Una propuesta de la IA solo se acepta o se descarta.",
+    "code": "<StepFooter><Button variant=\"destructive\" className=\"flex-1\" onPress={noop}>Descartar</Button><Button className=\"flex-1\" onPress={noop}>Aplicar</Button></StepFooter>"
+   },
+   {
+    "id": "selection",
+    "label": "Con algo marcado",
+    "note": "El botón aparece cuando hay a quién aplicarlo.",
+    "code": "<StepFooter hint=\"2 marcados\"><Button variant=\"destructive\" className=\"flex-1\" onPress={noop}>Quitar de la lista</Button></StepFooter>"
+   },
+   {
+    "id": "buttons",
+    "skip": "En la app el pie usa los botones de siempre (`Button`), no unos propios."
+   }
+  ],
+  "estados": [
+   {
+    "id": "open",
+    "code": "<StepFooter hint=\"Falta elegir cómo paga\"><BalanceTool /><Button className=\"flex-1\" onPress={noop}>Cobrar</Button></StepFooter>"
+   },
+   {
+    "id": "disabled",
+    "code": "<StepFooter hint=\"Falta elegir cómo paga\"><Button className=\"flex-1\" disabled onPress={noop}>Cobrar</Button></StepFooter>"
+   },
+   {
+    "id": "warning",
+    "note": "El aviso va en la pista; el botón dice qué hacer.",
+    "code": "<StepFooter hint=\"La propina supera el 20 %\" warning><Button variant=\"outline\" className=\"flex-1\" onPress={noop}>Revisar propina</Button></StepFooter>"
+   },
+   {
+    "id": "blocked",
+    "note": "Está ocupado: el botón gira y no se puede tocar.",
+    "code": "<StepFooter><Button className=\"flex-1\" loading loadingLabel=\"Cobrando…\" onPress={noop}>Cobrar</Button></StepFooter>"
+   }
+  ],
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Una línea que dice qué falta y, debajo, los botones.",
+    "parts": [
+     {
+      "mark": "La pista: dónde está el paso, en una línea.",
+      "at": "Falta elegir cómo paga"
+     },
+     {
+      "mark": "La herramienta: arregla el paso. Con su nombre para el lector.",
+      "at": "css:[aria-label=\"Usar saldo a favor\"]"
+     },
+     {
+      "mark": "La acción que lo cierra: una sola, y ocupa lo que queda.",
+      "at": "Cobrar"
+     }
+    ]
+   }
+  ]
+ },
+ "app-header": {
+  "tipos": [
+   {
+    "id": "slot",
+    "lead": "En el teléfono la cabecera dice dónde estás; lo demás va en el «⋯» y en la cuenta.",
+    "code": "<TabHeader title=\"Agenda de hoy\" badge=\"Chapinero\" />"
+   },
+   {
+    "id": "plain",
+    "label": "Solo el título",
+    "note": "En la app el título siempre está: no hay un menú a la vista que lo diga.",
+    "code": "<TabHeader title=\"Agenda de hoy\" />"
+   },
+   {
+    "id": "minimal",
+    "skip": "Novedades y ayuda ya van dentro del «⋯»: no hay nada que apagar."
+   }
+  ],
+  "casos": [
+   {
+    "id": "slot",
+    "label": "Con su estado",
+    "note": "El estado de la pantalla, junto a su nombre.",
+    "code": "<TabHeader title=\"Sábado\" badge=\"Borrador\" />"
+   },
+   {
+    "id": "menus",
+    "label": "Avisos, novedades y ayuda",
+    "note": "Toca el «⋯»: se abren en una hoja.",
+    "code": "<TabHeader title=\"Clientes\" />"
+   }
+  ],
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "El título a la izquierda y dos toques a la derecha.",
+    "parts": [
+     {
+      "mark": "El título, entero: nunca lo cortan los botones.",
+      "at": "Agenda de hoy"
+     },
+     {
+      "mark": "El estado o la sede, si hace falta.",
+      "at": "Chapinero"
+     },
+     {
+      "mark": "El «⋯»: avisos, novedades y ayuda, en una hoja.",
+      "at": "css:[aria-label=\"Más acciones\"]"
+     },
+     {
+      "mark": "La cuenta: la persona, la sede y el rol.",
+      "at": "css:[aria-label=\"Laura Mejía\"]"
+     }
+    ]
+   }
+  ]
+ },
+ "input-group": {
+  "tipos": [
+   {
+    "id": "icon",
+    "note": "Va en leading; tocarlo enfoca el campo.",
+    "code": "<Input inputMode=\"search\" placeholder=\"Buscar cliente\" accessibilityLabel=\"Buscar cliente\" leading={<ThemaIcon name=\"search\" size=\"sm\" tone=\"muted\" />} />"
+   },
+   {
+    "id": "text",
+    "note": "prefix y suffix: la unidad queda fuera del valor.",
+    "code": "<Input inputMode=\"decimal\" prefix=\"$\" suffix=\"COP\" defaultValue=\"45.000\" accessibilityLabel=\"Precio\" />"
+   },
+   {
+    "id": "button",
+    "note": "secure ya trae el botón de ver.",
+    "code": "<Input secure defaultValue=\"clave-de-ejemplo\" accessibilityLabel=\"Clave del datáfono\" />"
+   },
+   {
+    "id": "kbd",
+    "skip": "En el teléfono no hay atajos de teclado."
+   }
+  ],
+  "casos": [
+   {
+    "id": "search",
+    "note": "clearable: la X sale al escribir y borra de un toque.",
+    "code": "<Input inputMode=\"search\" clearable placeholder=\"Nombre o celular\" accessibilityLabel=\"Buscar cliente\" leading={<ThemaIcon name=\"search\" size=\"sm\" tone=\"muted\" />} />"
+   },
+   {
+    "id": "password",
+    "label": "Ver la contraseña",
+    "note": "secure: oculta y enseña.",
+    "code": "<Field label=\"Contraseña\"><Input secure autoComplete=\"current-password\" defaultValue=\"clave-de-ejemplo\" /></Field>"
+   },
+   {
+    "id": "prefix-suffix",
+    "code": "<Field label=\"Duración\"><Input inputMode=\"numeric\" suffix=\"min\" defaultValue=\"45\" /></Field>"
+   },
+   {
+    "id": "textarea",
+    "skip": "El contador ya lo trae `Textarea` con `maxLength`."
+   }
+  ],
+  "estados": [
+   {
+    "id": "empty",
+    "code": "<Input inputMode=\"tel\" placeholder=\"300 123 4567\" accessibilityLabel=\"Celular\" leading={<ThemaIcon name=\"phone\" size=\"sm\" tone=\"muted\" />} />"
+   },
+   {
+    "id": "filled",
+    "code": "<Input inputMode=\"tel\" defaultValue=\"300 123 4567\" accessibilityLabel=\"Celular\" leading={<ThemaIcon name=\"phone\" size=\"sm\" tone=\"muted\" />} />"
+   },
+   {
+    "id": "error",
+    "note": "El borde de todo el campo se pone en rojo.",
+    "code": "<Field label=\"Celular\" error=\"Faltan 4 dígitos\"><Input inputMode=\"tel\" defaultValue=\"300 12\" leading={<ThemaIcon name=\"phone\" size=\"sm\" tone=\"muted\" />} /></Field>"
+   },
+   {
+    "id": "disabled",
+    "code": "<Input inputMode=\"tel\" disabled defaultValue=\"300 123 4567\" accessibilityLabel=\"Celular\" leading={<ThemaIcon name=\"phone\" size=\"sm\" tone=\"muted\" />} />"
+   }
+  ],
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Un solo campo: los complementos son props del Input.",
+    "parts": [
+     {
+      "mark": "prefix (o leading, si es un icono): qué es el valor.",
+      "at": "$"
+     },
+     {
+      "mark": "El campo: solo el número.",
+      "at": "css:input"
+     },
+     {
+      "mark": "suffix: la unidad. No se borra al editar.",
+      "at": "COP"
+     }
+    ]
+   }
+  ]
+ },
  "badge": {
   "ejemplos": [
    {
@@ -11975,19 +12578,19 @@
    },
    {
     "id": "info",
-    "code": "<Alert tone=\"info\" title=\"Horario de Navidad\">El 25 de diciembre la sucursal abre de 9 a 13.</Alert>"
+    "code": "<Alert tone=\"info\" title=\"Nuevo horario de festivos\">El 25 de diciembre la sucursal abre de 9 a 13.</Alert>"
    },
    {
     "id": "success",
-    "code": "<Alert tone=\"positive\" title=\"Nómina pagada\">Los 8 barberos ya tienen su comprobante.</Alert>"
+    "code": "<Alert tone=\"positive\" title=\"Nómina enviada\">Los 8 barberos ya tienen su comprobante.</Alert>"
    },
    {
     "id": "warning",
-    "code": "<Alert tone=\"warning\" title=\"Cierra la caja de ayer\">Mañana antes de las 11.</Alert>"
+    "code": "<Alert tone=\"warning\" title=\"Quedan 3 citas sin confirmar\">Mañana antes de las 11.</Alert>"
    },
    {
     "id": "destructive",
-    "code": "<Alert tone=\"negative\" title=\"No se envió el recordatorio\">El número de Andrés no es válido.</Alert>"
+    "code": "<Alert tone=\"negative\" title=\"No se pudo enviar el SMS\">El número de Andrés no es válido.</Alert>"
    }
   ],
   "casos": [
@@ -12375,7 +12978,7 @@
    {
     "id": "money",
     "note": "El signo va en prefix y el teclado trae decimales.",
-    "code": "<Field label=\"Precio\"><Input inputMode=\"decimal\" prefix=\"US$\" defaultValue=\"25,00\" /></Field>"
+    "code": "<Field label=\"Precio\"><Input inputMode=\"decimal\" prefix=\"$\" defaultValue=\"45.000\" /></Field>"
    }
   ],
   "casos": [
@@ -12682,7 +13285,7 @@
   "tipos": [
    {
     "id": "progress-primary",
-    "code": "<Progress value={62} label=\"Configuración de la sucursal\" />"
+    "code": "<View className=\"gap-2\"><View className=\"flex-row justify-between\"><Text size=\"sm\">Marca</Text><Text size=\"sm\" tabular>62 %</Text></View><Progress value={62} label=\"Marca\" /></View>"
    },
    {
     "id": "progress-success",
@@ -13140,17 +13743,17 @@
   "tipos": [
    {
     "id": "note",
-    "code": "<Field label=\"Nota para el barbero\"><Textarea placeholder=\"Alergias, preferencias…\" /></Field>"
+    "code": "<Field label=\"Notas\"><Textarea placeholder=\"Alergias, preferencias, lo que el barbero debe saber\" /></Field>"
    },
    {
     "id": "short",
     "note": "Una o dos frases: minRows baja la altura.",
-    "code": "<Field label=\"Motivo\"><Textarea minRows={2} placeholder=\"Por qué se cancela\" /></Field>"
+    "code": "<Field label=\"Motivo de la cancelación\"><Textarea minRows={2} defaultValue=\"El cliente tuvo un viaje.\" /></Field>"
    },
    {
     "id": "counter",
     "note": "Con maxLength, la cuenta sale debajo cuando quedan 20 letras.",
-    "code": "<Field label=\"Mensaje\"><Textarea minRows={2} maxLength={60} defaultValue=\"Hola, Andrés: te esperamos mañana a las 10:30.\" /></Field>"
+    "code": "<Field label=\"Mensaje del SMS\"><Textarea minRows={2} maxLength={70} defaultValue=\"Hola Santiago, te esperamos mañana a las 10:30 con Mateo.\" /></Field>"
    }
   ],
   "casos": [
@@ -13751,18 +14354,19 @@
    {
     "id": "pieza",
     "full": true,
-    "lead": "El título y las acciones van en la cabecera del sistema; lo demás, debajo. No hay migas: de dónde vienes lo dice «Atrás».",
+    "lead": "En la cabecera del sistema, el título y un solo botón; lo demás, debajo. No hay migas: de dónde vienes lo dice «Atrás».",
     "parts": [
      {
       "mark": "title: solo texto, en la cabecera del sistema. En iOS va grande y se encoge al bajar.",
       "at": "Corte y barba"
      },
      {
-      "mark": "La acción principal a la vista y el resto en el «⋯».",
-      "at": [
-       "Publicar",
-       "Más acciones"
-      ]
+      "mark": "El «⋯»: abre una hoja con todo lo que se hace aquí, por grupos.",
+      "at": "Más acciones"
+     },
+     {
+      "mark": "La acción principal: un botón redondo abajo, donde llega el pulgar.",
+      "at": "css:[aria-label=Publicar]"
      },
      {
       "mark": "description: una frase bajo la cabecera. Si no cabe, sigue en otra línea.",
@@ -13785,7 +14389,7 @@
    {
     "id": "actions",
     "full": true,
-    "note": "La principal a la derecha y el resto en el «⋯». En Android, la de crear es el botón flotante.",
+    "note": "Arriba, solo el «⋯» con lo demás. La principal es el botón redondo de abajo.",
     "code": "<>\n  <ModuleScreen title=\"Clientes\" description=\"Quién viene, quién falta y a quién llamar.\" actions={CLIENT_ACTIONS}>\n    <TodayList />\n  </ModuleScreen>\n</>"
    },
    {
@@ -13805,14 +14409,14 @@
     "full": true,
     "label": "Completo, con su estado",
     "note": "El título es solo texto: el estado va debajo y cambia al publicar.",
-    "code": "function PublishScreen() {\n  const [published, setPublished] = React.useState(false);\n  return (\n    <>\n      <ModuleScreen\n        title=\"Corte y barba\"\n        description=\"45 min · US$ 25. Lo hacen Daniela y Andrés.\"\n        meta={\n          <View className=\"flex-row items-center gap-2\">\n            <Badge variant={published ? \"positive\" : \"neutral\"}>{published ? \"Publicado\" : \"Borrador\"}</Badge>\n            <Text variant=\"caption\">Cambió hace 2 días</Text>\n          </View>\n        }\n        primaryAction={{ label: published ? \"Ocultar\" : \"Publicar\", onPress: () => setPublished((now) => !now) }}\n        menu={{ items: [{ id: \"preview\", label: \"Vista previa\" }, { id: \"duplicate\", label: \"Duplicar\" }], onSelect: () => undefined }}\n      />\n    </>\n  );\n}"
+    "code": "function PublishScreen() {\n  const [published, setPublished] = React.useState(false);\n  return (\n    <>\n      <ModuleScreen\n        title=\"Corte y barba\"\n        description=\"45 min · US$ 25. Lo hacen Daniela y Andrés.\"\n        meta={\n          <View className=\"flex-row items-center gap-2\">\n            <Badge variant={published ? \"positive\" : \"neutral\"}>{published ? \"Publicado\" : \"Borrador\"}</Badge>\n            <Text variant=\"caption\">Cambió hace 2 días</Text>\n          </View>\n        }\n        actions={[\n          { id: \"publish\", label: published ? \"Ocultar\" : \"Publicar\", icon: published ? \"eyeOff\" : \"upload\", scope: [\"screen\"], primary: true, onSelect: () => setPublished((now) => !now) },\n          { id: \"preview\", label: \"Vista previa\", icon: \"eyeOn\", scope: [\"screen\"], group: \"view\" },\n          { id: \"duplicate\", label: \"Duplicar\", icon: \"copy\", scope: [\"screen\"] },\n        ]}\n      />\n    </>\n  );\n}"
    },
    {
     "id": "minimal",
     "full": true,
     "label": "Título y una acción",
     "note": "Para listas y pantallas de índice.",
-    "code": "<>\n  <ModuleScreen title=\"Citas\" primaryAction={{ label: \"Nueva\", onPress: () => undefined }}>\n    <TodayList />\n  </ModuleScreen>\n</>"
+    "code": "<>\n  <ModuleScreen title=\"Citas\" actions={[{ id: \"new\", label: \"Nueva cita\", icon: \"plus\", scope: [\"screen\"], primary: true }]}>\n    <TodayList />\n  </ModuleScreen>\n</>"
    },
    {
     "id": "meta-tags",

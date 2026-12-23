@@ -19,6 +19,9 @@ import { Popover, PopoverTrigger, PopoverContent, PopoverHeader, PopoverTitle, P
 | `container` | `HTMLElement` |  | Nodo donde se monta el portal (por defecto, body). |
 | `liquid` | `boolean` | `false` | Reservado a los paneles del header del shell: sustituye el zoom por un clip-path circular desde `--reveal-x`/`--reveal-y`. |
 | `open / onOpenChange` | `boolean / (open) => void` |  | Estado controlado, en `Popover`. |
+| `Popover.anchored` | `boolean` | `false` | Bajo 1024 px se queda como globo en vez de abrirse como hoja. Solo para una pista de una línea. |
+| `sheetTitle` | `string` |  | El título de la hoja bajo 1024 px. Sin él usa el `PopoverTitle` de dentro o el nombre del botón que lo abre. |
+| `sheetClassName` | `string` |  | Clases de la hoja bajo 1024 px, para un globo con otra superficie, como los de la barra de acciones. |
 
 ## Cuándo usarlo
 
@@ -30,6 +33,10 @@ Es otra pieza si:
 - Solo informa en una línea → `tooltip`
 - Es larga o necesita scroll → `drawer-shell`
 - Se elige un valor de una lista → `single-select`
+
+Trampas:
+
+- Bajo 1024 px es una hoja con título y cierre. Con `anchored` sigue junto a su botón: solo para una pista de una línea.
 
 ## Guías
 

@@ -97,7 +97,7 @@ export const panelCardVisual: DocVisual = {
     { id: "aside", title: "Aside corto", detail: "Una insignia de dos o tres palabras; nada que empuje el título.", code: '<Badge variant="positive">Pagada</Badge>' },
     { id: "contrast", title: "Contraste sobre el tinte", detail: "El texto muted sigue pasando 4,5:1 sobre el degradado de marca.", code: "AA · texto normal" },
   ],
-  history: [MOLD_HISTORY, { date: "25 nov 2026", title: "Pasa al sistema", body: "La tarjeta del panel de la cita se vuelve la familia panel, con PanelCardHead." }],
+  history: [{ date: "22 dic 2026", title: "Sin salirse del margen", body: "Lleva 16 de relleno en todos los anchos y ya no sobresale 4 px en el teléfono." }, MOLD_HISTORY, { date: "25 nov 2026", title: "Pasa al sistema", body: "La tarjeta del panel de la cita se vuelve la familia panel, con PanelCardHead." }],
 };
 
 const BARBERS = ["Mateo", "Daniela", "Camilo"] as const;

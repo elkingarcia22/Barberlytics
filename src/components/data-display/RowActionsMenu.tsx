@@ -106,10 +106,10 @@ export function RowActionsMenu({ actions, rowLabel, onOpenChange, className }: R
             <EllipsisVertical />
           </Button>
         </SheetTrigger>
-        <SheetContent side="bottom" compactKind="menu" showCloseButton={false} className="gap-0 px-3 pb-[calc(0.75rem+var(--sheet-safe-bottom))] pt-6" onClick={(event) => event.stopPropagation()}>
-          <SheetTitle className="px-3 pb-2 text-sm font-medium text-text-secondary">{rowLabel ?? "Acciones"}</SheetTitle>
+        <SheetContent side="bottom" compactKind="menu" showCloseButton={false} className="gap-0 px-4 pb-[calc(0.75rem+var(--sheet-safe-bottom))] pt-6" onClick={(event) => event.stopPropagation()}>
+          <SheetTitle className="pb-2 text-sm font-medium text-text-secondary">{rowLabel ?? "Acciones"}</SheetTitle>
           <SheetDescription className="sr-only">{t("blocks.rowActionsHint")}</SheetDescription>
-          <ul className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
+          <ul className="-mx-3 flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
             {actions.map((action) => (
               <li key={action.id}>
                 <SheetClose asChild>

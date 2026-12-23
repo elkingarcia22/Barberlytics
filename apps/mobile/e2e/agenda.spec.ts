@@ -53,7 +53,7 @@ for (const role of ROLES) {
   test(`${role.name}: ve su agenda y lo que puede hacer con una cita`, async ({ page }, info) => {
     await openNextDay(page, role.phone);
     await page.screenshot({ path: info.outputPath("agenda.png") });
-    await expect(page.getByText(/^Cobrados/)).toHaveCount(role.phone === FRONT_DESK ? 0 : 1);
+    await expect(page.getByText(/^Cobrados/).filter({ visible: true })).toHaveCount(role.phone === FRONT_DESK ? 0 : 1);
 
     await events(page).first().click();
     await expect(page.getByTestId("cita-momento")).toBeVisible();
@@ -108,7 +108,7 @@ test("crear una cita desde un hueco, atenderla y cobrarla", async ({ page }, inf
   await page.screenshot({ path: info.outputPath("en-silla.png") });
 
   await page.getByRole("button", { name: /^Cobrar/ }).first().click();
-  await expect(page.getByText("¿Cómo paga?").or(page.getByText(/paga/)).first()).toBeVisible();
+  await expect(page.getByText("¿Cómo paga?").or(page.getByText(/paga/)).filter({ visible: true }).first()).toBeVisible();
   await page.getByRole("radio", { name: /^15 %/ }).click();
   await settle(page);
   await page.screenshot({ path: info.outputPath("cobro-efectivo.png") });
@@ -127,7 +127,7 @@ test("cambiar la hora, cancelar y agendar otra vez", async ({ page }, info) => {
   await openNextDay(page, OWNER);
   await events(page).first().click();
   await page.getByRole("button", { name: "Editar" }).click();
-  await expect(page.getByText("Cambiar la cita").first()).toBeVisible();
+  await expect(page.getByText("Cambiar la cita").filter({ visible: true }).first()).toBeVisible();
   await expect(page.getByRole("button", { name: "Guardar cambios" })).toBeDisabled();
   await page.getByRole("radio", { name: /^\d+:\d+ .* con / }).last().click();
   await settle(page);
@@ -151,7 +151,7 @@ test("pasar una cita a otro día la sigue, y las flechas recorren el día nuevo"
   await events(page).first().click();
   const name = await page.getByRole("heading").last().innerText();
   await page.getByRole("button", { name: "Editar" }).click();
-  await expect(page.getByText("Cambiar la cita").first()).toBeVisible();
+  await expect(page.getByText("Cambiar la cita").filter({ visible: true }).first()).toBeVisible();
   const days = page.getByRole("radiogroup", { name: "Elige el día" }).getByRole("radio");
   const times = page.getByRole("radio", { name: /^\d+:\d+ .* con / });
   await expect(times.first()).toBeVisible();
@@ -211,7 +211,7 @@ test("un barbero en renta bloquea un rato libre y lo quita", async ({ page }, in
   const free = (await slots(page).last().getAttribute("aria-label")) ?? "";
   const [, from, to] = /Libre de (.+) a (.+) con/.exec(free) ?? [];
   const before = await events(page).count();
-  await page.getByRole("button", { name: /Más/ }).first().click();
+  await page.getByRole("button", { name: "Más acciones" }).last().dispatchEvent("click");
   await page.getByText("Crear bloqueo", { exact: true }).last().click();
   await expect(page.getByText("Bloqueas en tu columna")).toBeVisible();
   await page.getByLabel("Hora de inicio").click();
@@ -242,5 +242,5 @@ test("un filtro atenúa las demás y un día cerrado lo dice", async ({ page }, 
   await expect(page.getByText("Este día nadie trabaja")).toBeVisible();
   await page.screenshot({ path: info.outputPath("cerrado.png") });
   await page.getByRole("button", { name: "Hoy", exact: true }).click();
-  await expect(page.getByText(/^Hoy, /)).toBeVisible();
+  await expect(page.getByText(/^Hoy, /).filter({ visible: true })).toBeVisible();
 });

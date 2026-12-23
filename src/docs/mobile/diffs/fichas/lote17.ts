@@ -44,7 +44,7 @@ export const SPECS_LOTE17: PieceSpecs = {
   "thema-mobile-tab-bar": {
     aspects: {
       medidas: {
-        web: "64 px más la zona segura, icono de 24 y etiqueta de 10. El aviso es un óvalo de 14 o un punto de 8.",
+        web: "64 px más la zona segura, icono de 24 y etiqueta de 11. El aviso es un óvalo de 14 o un punto de 8.",
         app: "Lo que mide la barra del sistema. En Android, 64 dp con el indicador activo de 56 × 32 e icono de 24.",
       },
       tocar: {
@@ -57,7 +57,7 @@ export const SPECS_LOTE17: PieceSpecs = {
       },
       disposicion: {
         web: "Fija abajo bajo 1024 px, debajo del contenido, con hasta cinco pestañas a partes iguales.",
-        app: "Flota sobre el contenido en iOS y va pegada abajo en Android. Cada rol ve sus cinco, con «Más» al final.",
+        app: "Flota sobre el contenido en iOS y va pegada abajo en Android. Cada rol ve sus cinco, con Clipper al centro y «Más» al final.",
       },
       lector: {
         web: "`nav` «Navegación principal» con `aria-current`. El `aria-label` del botón tapa el aviso.",

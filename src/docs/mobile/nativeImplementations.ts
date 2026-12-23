@@ -246,7 +246,7 @@ export const NATIVE_IMPLEMENTATIONS: Readonly<Record<string, NativeImplementatio
     sourcePath: "apps/mobile/src/vaho/selection/Switch.tsx",
     status: "beta",
     demo: true,
-    notes: "El interruptor del sistema (UISwitch, Material) con el primario del tema. Es el de React Native, no el de Expo UI: el mismo control sin un `Host` por fila. `pending` lo bloquea mientras guarda.",
+    notes: "El interruptor del sistema (UISwitch, Material), en el mismo verde de la web cuando está encendido. Es el de React Native, no el de Expo UI: el mismo control sin un `Host` por fila. `pending` lo bloquea mientras guarda.",
   },
   checkbox: {
     importPath: 'import { Checkbox } from "~/vaho/selection"',
@@ -778,7 +778,7 @@ export const NATIVE_IMPLEMENTATIONS: Readonly<Record<string, NativeImplementatio
     sourcePath: "apps/mobile/src/vaho/actions/ActionFab.tsx",
     status: "beta",
     demo: true,
-    notes: 'Solo Android. No se pone a mano: `ModuleScreen` y `DataList` lo pintan con la acción marcada `create`.',
+    notes: 'Igual en iOS y Android. No se pone a mano: `ModuleScreen` y `DataList` lo pintan con la acción marcada `primary`.',
   },
   "action-rail-shell": {
     importPath: 'import { SelectionToolbar } from "~/vaho/actions"',
@@ -1138,18 +1138,18 @@ export const NATIVE_IMPLEMENTATIONS: Readonly<Record<string, NativeImplementatio
     notes: "Sigue la respuesta si mirabas el final. Va dentro de `ChatProvider`.",
   },
   "chat-screen": {
-    importPath: 'import { ChatScreen, ChatProvider, ChatHistory, AgentButton } from "~/vaho/chat"',
+    importPath: 'import { ChatScreen, ChatProvider, ChatHistory } from "~/vaho/chat"',
     sourcePath: "apps/mobile/src/vaho/chat/ChatScreen.tsx",
     status: "beta",
     demo: true,
-    notes: "La ruta `/agente`. `AgentButton` la abre desde una cabecera y avisa si hay algo sin leer.",
+    notes: "La pestaña del centro, `/clipper`. Lleva un punto si hay una respuesta sin leer.",
   },
   "chat-voice-mode": {
     importPath: 'import { ChatVoiceMode } from "~/vaho/chat"',
     sourcePath: "apps/mobile/src/vaho/chat/ChatVoiceMode.tsx",
     status: "beta",
     demo: true,
-    notes: "La ruta `/agente/voz`. Oye y habla con el sistema; pide una compilación propia, no Expo Go.",
+    notes: "La ruta `/voz`. Oye y habla con el sistema; pide una compilación propia, no Expo Go.",
   },
   "file-upload": {
     importPath: 'import { FileUpload } from "~/vaho/upload"',

@@ -3,14 +3,14 @@ import { Stack } from "expo-router";
 import { selectionLabel } from "@/components/action-rail/railTiers";
 import { Button } from "~/vaho/primitives";
 
-import { ActionFab } from "./ActionFab";
-import { fabActionOf, HeaderActions } from "./HeaderActions";
+import { HeaderActions } from "./HeaderActions";
+import { ScreenPrimaryAction } from "./ScreenPrimaryAction";
 import { SelectionToolbar } from "./SelectionToolbar";
-import { runAction, type RailAction } from "./actionTypes";
+import type { RailAction } from "./actionTypes";
 
 /**
- * DataListActionRail: las acciones de una pantalla con selección propia (ola G). Sin nada marcado van en
- * la cabecera; con filas marcadas, la barra de abajo las sustituye. Va como último hijo de la pantalla.
+ * DataListActionRail: las acciones de una pantalla con selección propia (ola G). Sin nada marcado, la
+ * principal es el botón redondo y las demás van en el «⋯»; con filas marcadas, la barra de abajo las sustituye. Va como último hijo de la pantalla.
  * `DataList` ya lo trae dentro: ahí se le pasan `screenActions` y `actions`.
  */
 export interface DataListActionRailProps {
@@ -22,13 +22,10 @@ export interface DataListActionRailProps {
   gender?: "f" | "m";
   /** Se está editando algo en la fila: la barra se quita. */
   locked?: boolean;
-  /** Sale de `useFabScroll`. */
-  fabExtended?: boolean;
 }
 
-export function DataListActionRail({ title, actions, selectedCount, onClearSelection, gender = "m", locked = false, fabExtended }: DataListActionRailProps) {
+export function DataListActionRail({ title, actions, selectedCount, onClearSelection, gender = "m", locked = false }: DataListActionRailProps) {
   const selecting = selectedCount > 0;
-  const fab = selecting ? undefined : fabActionOf(actions);
   return (
     <>
       <Stack.Screen
@@ -43,11 +40,11 @@ export function DataListActionRail({ title, actions, selectedCount, onClearSelec
                   </Button>
                 ),
               }
-            : { title, headerRight: () => <HeaderActions actions={actions} /> }
+            : { title, headerRight: () => <HeaderActions title={title} actions={actions} /> }
         }
       />
       {locked ? null : <SelectionToolbar actions={actions} selectedCount={selectedCount} gender={gender} onDone={onClearSelection} />}
-      {fab ? <ActionFab label={fab.label} icon={fab.icon} blockedReason={fab.blockedReason} extended={fabExtended} onPress={() => void runAction(fab)} /> : null}
+      {selecting ? null : <ScreenPrimaryAction actions={actions} />}
     </>
   );
 }

@@ -17,10 +17,22 @@ const SHAPES_WITH_HAIR: ReadonlySet<VaporShape> = new Set<VaporShape>(["hair"]);
 const VERTEX = `
 attribute vec2 position;
 varying vec2 uv;
+varying vec2 frame;
+uniform float spread;
 void main() {
-  uv = position * 0.5 + 0.5;
+  frame = position * 0.5 + 0.5;
+  uv = position * 0.5 * spread + 0.5;
   gl_Position = vec4(position, 0.0, 1.0);
 }`;
+
+/**
+ * Cuánto se encoge la forma cuando los bordes se dispersan: lo que nace pegado a una orilla (`side`,
+ * `floor`, `corner`) se mete hacia dentro y tiene sitio para deshacerse.
+ */
+const DISSOLVE_SPREAD = 1.3;
+
+/** Sin WebGL queda un gradiente: también se desvanece, para no dejar un rectángulo. */
+const FALLBACK_FADE = "radial-gradient(closest-side, black 20%, transparent)";
 
 /** Resolución y cuadros por segundo por defecto: el humo es suave, no necesita la resolución de la pantalla ni 60 cuadros. */
 const DEFAULT_MAX_DPR = 1.25;
@@ -60,8 +72,12 @@ export interface VaporProps {
   shape?: VaporShape;
   /** Cuánto se aclara el centro para que el título se lea. `none` deja el shader tal cual. */
   veil?: VaporVeil;
-  /** Cómo se disuelve el borde: `bottom` (la caída suave del hero) o `none` para una pieza con forma propia. */
-  fade?: "bottom" | "none";
+  /**
+   * Cómo termina el humo. `edges` lo deshace en jirones antes de llegar al borde: no se ve la caja y
+   * se mezcla con lo que haya detrás. `bottom` es la caída suave del hero a todo el ancho, y `none`
+   * llena el contenedor: solo para el fondo de una pantalla entera.
+   */
+  fade?: "edges" | "bottom" | "none";
   /**
    * Tope de densidad de píxeles del lienzo. Un fondo que va detrás de toda la app (casi tapado por
    * el contenido) puede pintarse a menos de 1: se ve igual y cuesta una fracción.
@@ -90,8 +106,10 @@ function useInView(ref: React.RefObject<HTMLElement | null>): boolean {
   return inView;
 }
 
-export function Vapor({ shape = "side", veil = "none", fade = "none", maxDpr = DEFAULT_MAX_DPR, fps = DEFAULT_FPS, className }: VaporProps) {
+export function Vapor({ shape = "side", veil = "none", fade = "edges", maxDpr = DEFAULT_MAX_DPR, fps = DEFAULT_FPS, className }: VaporProps) {
   const fragment = VAPOR_FRAGMENTS[shape];
+  const isDispersed = fade === "edges";
+  const spread = isDispersed ? DISSOLVE_SPREAD : 1;
   const wrapper = React.useRef<HTMLDivElement>(null);
   const canvas = React.useRef<HTMLCanvasElement>(null);
   const palette = useVaporColors();
@@ -129,6 +147,8 @@ export function Vapor({ shape = "side", veil = "none", fade = "none", maxDpr = D
     gl.uniform3fv(u("colorBase"), palette.base);
     gl.uniform3fv(u("colorInk"), palette.ink);
     gl.uniform1f(u("dark"), palette.isDark ? 1 : 0);
+    gl.uniform1f(u("dissolve"), isDispersed ? 1 : 0);
+    gl.uniform1f(u("spread"), spread);
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
@@ -157,7 +177,7 @@ export function Vapor({ shape = "side", veil = "none", fade = "none", maxDpr = D
       ptr.x += (ptr.tx - ptr.x) * 0.05;
       ptr.y += (ptr.ty - ptr.y) * 0.05;
       ptr.active += (ptr.targetActive - ptr.active) * 0.04;
-      gl.uniform2f(uPointer, ptr.x, ptr.y);
+      gl.uniform2f(uPointer, ptr.x * spread, ptr.y * spread);
       gl.uniform1f(uPointerActive, ptr.active);
       gl.uniform1f(uTime, reduced ? 6 : (now - start) / 1000);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -173,7 +193,7 @@ export function Vapor({ shape = "side", veil = "none", fade = "none", maxDpr = D
       for (const shader of gl.getAttachedShaders(program) ?? []) gl.deleteShader(shader);
       gl.deleteProgram(program);
     };
-  }, [fragment, palette, reduced, inView, maxDpr, fps]);
+  }, [fragment, palette, reduced, inView, maxDpr, fps, isDispersed, spread]);
 
   // El cursor se escucha en la sección (o el contenedor): el contenido va encima del vapor y taparía el evento.
   React.useEffect(() => {
@@ -209,13 +229,18 @@ export function Vapor({ shape = "side", veil = "none", fade = "none", maxDpr = D
       className={cn("pointer-events-none absolute inset-0", className)}
       style={fade === "bottom" ? { maskImage: SOFT_FADE, WebkitMaskImage: SOFT_FADE } : undefined}
     >
-      {failed ? <div className="absolute inset-0 bg-brand-gradient opacity-30" /> : <canvas ref={canvas} className="absolute inset-0 size-full" />}
+      {failed ? (
+        <div className="absolute inset-0 bg-brand-gradient opacity-30" style={isDispersed ? { maskImage: FALLBACK_FADE, WebkitMaskImage: FALLBACK_FADE } : undefined} />
+      ) : (
+        <canvas ref={canvas} className={cn("absolute inset-0 size-full", isDispersed && veil !== "none" && "opacity-45")} />
+      )}
       {SHAPES_WITH_HAIR.has(shape) && <HairTrail />}
       {veil !== "none" && (
         <>
           {/* El velo: centro despejado para el título. */}
           <div className="absolute inset-0" style={{ background: CENTER_VEIL[veil] }} />
-          <div className="absolute inset-0 bg-background/50 dark:bg-background/55" />
+          {/* Con los bordes dispersos lo atenúa el propio lienzo: una capa lisa dibujaría el rectángulo. */}
+          {!isDispersed && <div className="absolute inset-0 bg-background/50 dark:bg-background/55" />}
         </>
       )}
     </div>

@@ -1,5 +1,4 @@
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
-import { usePreventRemove } from "expo-router";
 
 import { createChatStore } from "@/lib/chat/store";
 import type { ChatBackend, ChatReply } from "@/lib/chat/types";
@@ -54,13 +53,13 @@ describe("ChatScreen", () => {
     expect(store.getState().conversations[0].messages.at(-1)?.status).toBe("stopped");
   });
 
-  test("sin conexión se escribe, pero no se envía; lo escrito protege la salida", async () => {
+  test("sin conexión se escribe, pero no se envía, y lo escrito se queda en la caja", async () => {
     const store = await open(async () => REPLY, { offline: true });
     await fireEvent.changeText(screen.getByLabelText("Pregunta a Clipper"), "Hola");
     await fireEvent.press(screen.getByLabelText("Enviar"));
     expect(store.getState().conversations).toHaveLength(0);
     expect(screen.getByText(/Sin conexión/)).toBeTruthy();
-    expect(jest.mocked(usePreventRemove)).toHaveBeenLastCalledWith(true, expect.any(Function));
+    expect(screen.getByLabelText("Pregunta a Clipper").props.value).toBe("Hola");
   });
 });
 

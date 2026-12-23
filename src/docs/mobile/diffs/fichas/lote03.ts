@@ -66,7 +66,7 @@ export const SPECS_LOTE03: PieceSpecs = {
       },
       disposicion: {
         web: "Suelto en la cabecera o junto a la acción que mejora, con `helperText` debajo en cursiva.",
-        app: "En la cabecera abre `/agente`; en el pie de una hoja va a lo ancho. `helperText` va debajo, sin cursiva.",
+        app: "Junto a lo que mejora; en el pie de una hoja va a lo ancho. No abre a Clipper: para eso está su pestaña. `helperText` va debajo, sin cursiva.",
       },
       lector: {
         web: "`button` nativo con su texto y `aria-busy` mientras carga. El orbe es decorativo.",
@@ -260,8 +260,8 @@ export const SPECS_LOTE03: PieceSpecs = {
         app: "Quieta por defecto. Con `live` gira, y se para con «Reducir movimiento» del sistema.",
       },
       disposicion: {
-        web: "Dentro de `AiAnalyzingState`, del botón del agente y del buscador de Ayuda.",
-        app: "Dentro de `AiAnalyzingState` y del botón del agente en la cabecera. No va suelta en una pantalla.",
+        web: "Dentro de `AiAnalyzingState` y del buscador de Ayuda; en escritorio, también en el botón del agente.",
+        app: "Dentro de `AiAnalyzingState`. No va suelta en una pantalla.",
       },
       lector: {
         web: "Lleva `aria-hidden`: el nombre lo pone el texto de al lado.",
@@ -378,8 +378,8 @@ export const SPECS_LOTE03: PieceSpecs = {
         app: "Los de `chat-screen`: nuevo, con hilo, contestando, error y sin conexión. No hay cerrado ni abierto.",
       },
       disposicion: {
-        web: "Empuja la pantalla y la estrecha. Bajo 768 px sube como hoja a pantalla completa.",
-        app: "Ruta modal `/agente`: hoja grande en iOS y pantalla completa en Android.",
+        web: "Empuja la pantalla y la estrecha. Por debajo de 1024 px lo reemplaza la pestaña Clipper.",
+        app: "La pestaña del centro, `/clipper`: pantalla entera con el menú de abajo a la vista.",
       },
       lector: {
         web: "`aside` con `aria-label` y `aria-hidden` mientras está cerrado. Al abrir, el foco va a la caja.",

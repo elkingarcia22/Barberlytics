@@ -10,6 +10,8 @@ export type ApiErrorCode =
   | "forbidden"
   | "not_found"
   | "conflict"
+  /** Un envío anterior sin respuesta sí se guardó y este no es el mismo (`attempts.ts`). */
+  | "already_saved"
   | "validation"
   | "rate_limited"
   /** Lo sensible pide confirmar la identidad con un código nuevo (`X-Step-Up`). */
@@ -75,6 +77,7 @@ const MESSAGES: Record<ApiErrorCode, { title: string; description: string }> = {
   forbidden: { title: "No tienes acceso a esto", description: "Pídeselo a quien administra la barbería." },
   not_found: { title: "Ya no está aquí", description: "Lo que buscas se borró o se movió." },
   conflict: { title: "Alguien lo cambió hace un momento", description: "Recarga para ver la última versión y vuelve a hacer tu cambio." },
+  already_saved: { title: "Lo anterior sí quedó guardado", description: "Se cortó la conexión, pero se guardó. Revísalo antes de guardar otra vez." },
   validation: { title: "Revisa lo marcado", description: "Hay datos que faltan o no tienen el formato que esperamos." },
   rate_limited: { title: "Vamos un poco rápido", description: "Espera unos segundos e inténtalo de nuevo." },
   step_up_required: { title: "Confirma que eres tú", description: "Para esto hace falta el código que te enviamos al celular." },

@@ -33,7 +33,7 @@ export const SCREEN_KINDS: readonly { value: ScreenKind; label: string }[] = [
 export const SCREEN_PARTS: Readonly<Record<ScreenKind, readonly ScreenPart[]>> = {
   list: [
     { id: "top", name: "La franja de arriba", body: "Hora, batería y cámara. Es del teléfono: ahí no se pone nada que se lea o se toque.", code: "useSafeAreaInsets" },
-    { id: "header", name: "La cabecera", body: "El nombre de la pantalla, una sola acción con texto y el resto en el «⋯». Queda lejos del pulgar: no va nada urgente.", code: "ModuleScreen" },
+    { id: "header", name: "La cabecera", body: "«Atrás» si toca, el título entero y el «⋯», que abre una hoja con lo demás. En las pestañas, también el avatar.", code: "ModuleScreen" },
     { id: "content", name: "El contenido", body: "Una columna que baja. Arriba, lo que toca ahora; cada fila se toca entera.", code: "DataList" },
     { id: "tabs", name: "Las pestañas", body: "De cuatro a cinco, siempre en el mismo sitio y con su nombre. Es lo que mejor alcanza el pulgar.", code: "TabStack" },
     { id: "bottom", name: "El borde de abajo", body: "La barra para volver al inicio. Se deja libre: un botón pegado al borde cierra la app sin querer.", code: "useSafeAreaInsets" },

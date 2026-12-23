@@ -185,12 +185,8 @@ function InventoryBody({ branchId, canEdit, status, items }: InventoryViewProps 
               min: row.min,
               sold: row.sold30,
             })}
-            actions={
-              <>
-                <StockBadge status={row.status} label={t(STOCK_STATUS_KEYS[row.status])} />
-                {state.menu}
-              </>
-            }
+            badge={<StockBadge status={row.status} label={t(STOCK_STATUS_KEYS[row.status])} />}
+              actions={state.menu}
             selected={state.selected}
           />
         )}

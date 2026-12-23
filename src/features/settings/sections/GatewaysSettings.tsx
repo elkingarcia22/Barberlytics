@@ -68,7 +68,7 @@ export function GatewaysSettings() {
             GATEWAY_SPECS[item.provider].methods.map((method) => t(ONLINE_METHOD_KEYS[method])).join(" · "),
             branchNames.length > 0 ? t("cfg.gateways.usedBy", { names: branchNames.join(", ") }) : t("cfg.gateways.unused"),
           ].join(" — "),
-          meta: <StatusBadge status={item.connected ? "active" : "inactive"} label={t(item.connected ? "cfg.gateways.connected" : "cfg.gateways.notConnected")} />,
+          badge: <StatusBadge status={item.connected ? "active" : "inactive"} label={t(item.connected ? "cfg.gateways.connected" : "cfg.gateways.notConnected")} />,
         };
       }}
       emptyDraft={EMPTY}

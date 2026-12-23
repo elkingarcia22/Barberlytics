@@ -156,7 +156,7 @@ export const breadcrumbsVisual: DocVisual = {
     { id: "current", title: "La última es donde se está", detail: "Nunca enlace: aunque traiga onClick, no se puede tocar.", code: '"Historial de visitas"' },
     { id: "nav", title: "Un nav con nombre", detail: "El componente ya pone aria-label; no lo envuelvas en otro nav.", code: 'aria-label={t("common.breadcrumb")} // «Dónde estás»' },
     { id: "real", title: "Tramos que existen", detail: "Solo con onClick los que tienen pantalla; los demás, string.", code: '{ label: "Clientes", onClick }' },
-    { id: "mobile", title: "En el celular, solo la actual", detail: "Revísalo a 375 px: los tramos de antes se esconden.", code: "max-sm:hidden" },
+    { id: "mobile", title: "En el celular, un título", detail: "Por debajo de 1024 px, dentro del marco, son el título de la cabecera con «Atrás».", code: "resize_window 375" },
   ],
   history: [HISTORY_MOLD],
 };
@@ -803,6 +803,7 @@ export const themaMobileTabBarVisual: DocVisual = {
     { id: "badge", title: "El contador también se lee", detail: "Di cuántos en la etiqueta o en un texto oculto, no solo en el globo.", code: "badge: { count: 3 }" },
   ],
   history: [
+    { date: "22 dic 2026", title: "Clipper, al centro", body: "Cada rol lleva a Clipper en la pestaña del medio, con un punto si hay una respuesta sin leer. La etiqueta sube a 11 px." },
     { date: "21 dic 2026", title: "En la app por debajo de 1024 px", body: "El marco la pinta abajo con las pestañas del rol (`mobileTabsFor`), las mismas que la app de iOS y Android. «Más» abre el menú entero. Se activa con `config.mobileTabs`." },
     HISTORY_MOLD,
   ],

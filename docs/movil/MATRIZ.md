@@ -245,12 +245,12 @@ Sin alcance que la pida todavía: `barber-glyph`.
 | Pieza | Familia | Clase | Esf. | Alcance | En la app | En web, pantalla chica | Depende de |
 |---|---|---|---|---|---|---|---|
 | DashboardSection `dashboard-section` | blocks | Se transforma | M | plataforma | Una columna; cada gráfica a ancho completo | Como en la app | `chart-card` |
-| DetailDrawer `detail-drawer` | blocks | Se transforma | M | plataforma | Hoja con alturas: a media altura la cifra, completa el detalle | Como en la app | `bottom-sheet` |
+| DetailDrawer `detail-drawer` | blocks | Se transforma | M | plataforma | Pantalla con «Atrás»: la cifra arriba y sus listas debajo | Como en la app |  |
 | MetricRow `metric-row` | blocks | Se transforma | S | plataforma | Rejilla de dos; una por fila si la tarjeta lleva gráfica al lado (sin carrusel: esconde cifras) | Como en la app | `metric-card` |
 | AreaChart `area-chart` | charts | Se transforma | M | plataforma | `CartesianChart` en SVG (kind area); tocar y arrastrar muestra el valor en una línea fija | Como en la app | `chart-card` |
 | BarChart `bar-chart` | charts | Se transforma | M | plataforma | `CartesianChart` en SVG (kind bar); tocar una barra la destaca | Como en la app | `chart-card` |
 | BarList `bar-list` | charts | Igual | S | plataforma | Mismo ranking | Igual |  |
-| ChartCard `chart-card` | charts | Se transforma | L | plataforma | Tarjeta a ancho completo; «Ver detalle» abre su hoja | Como en la app | `detail-drawer`, `chart-shell` |
+| ChartCard `chart-card` | charts | Se transforma | L | plataforma | Tarjeta a ancho completo; «Ver detalle» abre su pantalla | Como en la app | `detail-drawer`, `chart-shell` |
 | ChartLegend `chart-legend` | charts | Se transforma | S | plataforma | Tocar destaca la parte (no pasar el cursor) | Como en la app |  |
 | ChartShell `chart-shell` | charts | Igual | M | plataforma | Mismos cuatro estados | Igual |  |
 | CompositionDonut `composition-donut` | charts | Igual | M | plataforma | Mismo anillo, en SVG; la leyenda debajo | Igual |  |
@@ -269,7 +269,7 @@ Sin alcance que la pida todavía: `barber-glyph`.
 
 | Pieza | Familia | Clase | Esf. | Alcance | En la app | En web, pantalla chica | Depende de |
 |---|---|---|---|---|---|---|---|
-| ActionFab `action-fab` | action-rail | Se transforma | S | plataforma | Solo Android: el botón flotante de «crear» de Material. En iOS la acción va en la cabecera | Como en la app | `action-rail-shell` |
+| ActionFab `action-fab` | action-rail | Se transforma | S | plataforma | Botón redondo abajo a la derecha con la acción principal, igual en iOS, Android y web chica | Como en la app | `action-rail-shell` |
 | ActionRailShell `action-rail-shell` | action-rail | Se transforma | M | plataforma | Sin barra flotante: las acciones de pantalla van en la cabecera; al seleccionar filas, una barra de selección abajo | Como en la app | `bottom-sheet`, `rail-button` |
 | DataListActionRail `data-list-action-rail` | action-rail | Se transforma | M | plataforma | La barra de abajo de una lista; al seleccionar, sus acciones sustituyen a las de la pantalla | Como en la app | `action-rail-shell`, `list-item` |
 | DrawerActionRail `drawer-action-rail` | action-rail | Se transforma | S | plataforma | Se absorbe en `keyboard-footer` | Como en la app | `keyboard-footer` |

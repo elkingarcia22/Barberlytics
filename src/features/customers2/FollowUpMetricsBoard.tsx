@@ -1,5 +1,9 @@
 import { useSearchParams } from "react-router";
+import type * as React from "react";
 import { useAppT } from "@/app/i18n";
+import { useCompactViewport } from "@/lib/viewport";
+import { FilterField, FilterSheetRow } from "./FilterSheetRow";
+import { FilterPanelSelect } from "@/components/filters";
 import { QueryBoundary } from "@/lib/query";
 import { SingleSelect } from "@/components/forms/SingleSelect";
 import { Button } from "@/components/ui/button";
@@ -26,7 +30,7 @@ const ALL = "all";
  * mismos casos que la pestaña Seguimiento con los mismos filtros en la URL (fecha del contacto, motivo, responsable y canal),
  * así que un filtro puesto en Resultados se ve aquí y al revés. Quien la monta ya comprobó el permiso.
  */
-export function FollowUpMetricsBoard() {
+export function FollowUpMetricsBoard({ menu }: { /** El selector de la vista, en pantalla chica: va en la fila de «Filtros». */ menu?: React.ReactNode }) {
   const results = useFollowUpResultsQuery(true);
   // Los nombres de los barberos salen de la cola, que ya los trae por sede.
   const queue = useFollowUpsQuery(useBranchId());
@@ -34,21 +38,23 @@ export function FollowUpMetricsBoard() {
   return (
     <QueryBoundary
       query={results}
-      loading={<MetricsLoading />}
+      loading={<MetricsLoading menu={menu} />}
     >
-      {(data) => <MetricsHome data={data} nameOf={nameOf} />}
+      {(data) => <MetricsHome data={data} nameOf={nameOf} menu={menu} />}
     </QueryBoundary>
   );
 }
 
 /** Métricas del seguimiento mientras llegan los casos: filtros, las cuatro cifras con su título, «Qué funciona» y las dos listas. */
-function MetricsLoading() {
+function MetricsLoading({ menu }: { menu?: React.ReactNode }) {
   const t = useAppT();
   return (
     <div className="flex min-w-0 flex-col gap-section" data-testid="follow-up-metrics-loading">
-      <LoadingRegion>
-        <SkeletonFilterRow />
-      </LoadingRegion>
+      {menu ?? (
+        <LoadingRegion>
+          <SkeletonFilterRow />
+        </LoadingRegion>
+      )}
       <MetricsKpis metrics={null} />
       <LoadingRegion>
         <SkeletonTable rows={4} columns={5} avatar={false} toolbar={false} />
@@ -61,8 +67,9 @@ function MetricsLoading() {
   );
 }
 
-function MetricsHome({ data, nameOf }: { data: FollowUpResults; nameOf: (id: string | null) => string | null }) {
+function MetricsHome({ data, nameOf, menu }: { data: FollowUpResults; nameOf: (id: string | null) => string | null; menu?: React.ReactNode }) {
   const t = useAppT();
+  const compact = useCompactViewport();
   const [params, setParams] = useSearchParams();
   const filters = parseResultsFilters(params);
   const setFilters = (patch: Partial<ResultsFilters>) =>
@@ -82,10 +89,23 @@ function MetricsHome({ data, nameOf }: { data: FollowUpResults; nameOf: (id: str
   const owners = [...new Set(data.cases.map(resultAssigneeOf))];
   const ownerLabel = (id: string) => (id === DESK ? t("book.fu.assignee.desk") : (nameOf(id) ?? id));
   const shown = { ...filters, status: null };
+  const ownerOptions = owners.map((id) => ({ value: id, label: ownerLabel(id) })).sort((a, b) => a.label.localeCompare(b.label));
+  const clear = () => setFilters({ reason: null, assignee: null, response: null, channel: null, from: null, to: null });
+  const count = [filters.from ?? filters.to, filters.reason, filters.assignee, filters.channel].filter((value) => value !== null).length;
 
   return (
     <div className="flex min-w-0 flex-col gap-section" data-testid="follow-up-metrics-page">
       {/* Los filtros arriba, en una línea, como el alcance de Retención: valen para todo lo de abajo. */}
+      {compact ? (
+        <FilterSheetRow leading={menu} count={count} onClear={clear} ariaLabel={t("book.met.filters.label")} testId="follow-up-metrics-filters">
+          <FilterField label={t("book.res.filter.date")}>
+            <QueueDateFilter from={filters.from} to={filters.to} placeholder={t("book.fu.filter.anyDate")} label={t("book.res.column.contact")} testId="follow-up-metrics-date" onChange={(from, to) => setFilters({ from, to })} />
+          </FilterField>
+          <FilterPanelSelect id="follow-up-metrics-reason" label={t("book.fu.metrics.filter.reason")} value={filters.reason} anyLabel={t("book.fu.metrics.filter.allReasons")} options={RECOVERY_REASONS.map((reason) => ({ value: reason, label: t(REASON_KEYS[reason]) }))} onChange={(value) => setFilters({ reason: value as ResultsFilters["reason"] })} />
+          <FilterPanelSelect id="follow-up-metrics-owner" label={t("book.fu.metrics.filter.owner")} value={filters.assignee} anyLabel={t("book.fu.metrics.filter.allOwners")} options={ownerOptions} onChange={(value) => setFilters({ assignee: value })} />
+          <FilterPanelSelect id="follow-up-metrics-channel" label={t("book.fu.metrics.filter.channel")} value={filters.channel} anyLabel={t("book.fu.metrics.filter.allChannels")} options={RESULT_CHANNELS.map((channel) => ({ value: channel, label: t(CHANNEL_KEYS[channel]) }))} onChange={(value) => setFilters({ channel: value as ResultChannel | null })} />
+        </FilterSheetRow>
+      ) : (
       <div className="flex flex-wrap items-center gap-2" data-testid="follow-up-metrics-filters">
         <QueueDateFilter from={filters.from} to={filters.to} placeholder={t("book.res.filter.date")} label={t("book.res.column.contact")} testId="follow-up-metrics-date" onChange={(from, to) => setFilters({ from, to })} />
         <SingleSelect
@@ -101,7 +121,7 @@ function MetricsHome({ data, nameOf }: { data: FollowUpResults; nameOf: (id: str
           aria-label={t("book.fu.metrics.filter.owner")}
           value={filters.assignee ?? ALL}
           onValueChange={(value) => setFilters({ assignee: value === ALL ? null : value })}
-          options={[{ value: ALL, label: t("book.fu.metrics.filter.allOwners") }, ...owners.map((id) => ({ value: id, label: ownerLabel(id) })).sort((a, b) => a.label.localeCompare(b.label))]}
+          options={[{ value: ALL, label: t("book.fu.metrics.filter.allOwners") }, ...ownerOptions]}
           data-testid="follow-up-metrics-owner"
         />
         <SingleSelect
@@ -113,11 +133,12 @@ function MetricsHome({ data, nameOf }: { data: FollowUpResults; nameOf: (id: str
           data-testid="follow-up-metrics-channel"
         />
         {hasResultsFilters(shown) && (
-          <Button variant="ghost" size="sm" onClick={() => setFilters({ reason: null, assignee: null, response: null, channel: null, from: null, to: null })} data-testid="follow-up-metrics-clear">
+          <Button variant="ghost" size="sm" onClick={clear} data-testid="follow-up-metrics-clear">
             {t("book.clearFilters")}
           </Button>
         )}
       </div>
+      )}
       <FollowUpMetrics cases={cases} nameOf={nameOf} />
     </div>
   );

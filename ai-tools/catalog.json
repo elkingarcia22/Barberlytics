@@ -1,5 +1,5 @@
 {
-  "sourceHash": "d6e0005295d334e7",
+  "sourceHash": "301adf39195e3902",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -4228,6 +4228,115 @@
       "ficha": "ai-tools/components/action-footer.md"
     },
     {
+      "id": "dashboard-parts",
+      "name": "DashboardParts",
+      "group": "blocks",
+      "description": "Un tablero largo, por temas. En computador salen todos, uno debajo de otro; en el teléfono se ve uno a la vez, con sus pestañas encima.",
+      "import": "import { DashboardParts } from \"@/components/blocks\"",
+      "source": "src/components/blocks/DashboardParts.tsx",
+      "status": "beta",
+      "tags": [
+        "bloque",
+        "tablero",
+        "gráficas",
+        "móvil",
+        "pestañas"
+      ],
+      "props": [
+        {
+          "name": "parts",
+          "type": "(DashboardPart | false | null | undefined)[]",
+          "default": null,
+          "description": "En orden, cada una con `id`, `label` (una o dos palabras) y `content`. La que no toca por permiso va en `false`."
+        },
+        {
+          "name": "defaultPart",
+          "type": "string",
+          "default": null,
+          "description": "Con cuál abre en el teléfono. Sin ella, la primera."
+        },
+        {
+          "name": "part",
+          "type": "string",
+          "default": null,
+          "description": "La abierta, si la decide la pantalla: un enlace que lleva a una de ellas."
+        },
+        {
+          "name": "onPartChange",
+          "type": "(id: string) => void",
+          "default": null,
+          "description": "Avisa al cambiar de pestaña. Va con `part`."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "default": null,
+          "description": "Clases del conjunto en el teléfono. En computador no envuelve nada."
+        },
+        {
+          "name": "testId",
+          "type": "string",
+          "default": null,
+          "description": "Identificador para pruebas (`data-testid`)."
+        }
+      ],
+      "choose": {
+        "when": [
+          "Un tablero con dos o más temas que en el teléfono pasa de tres pantallas de alto."
+        ],
+        "instead": [
+          {
+            "need": "Un solo grupo de gráficas",
+            "use": "dashboard-section"
+          },
+          {
+            "need": "Las pestañas de un módulo",
+            "use": "module-shell"
+          },
+          {
+            "need": "Pocas cifras encima de una lista",
+            "use": "metric-summary"
+          }
+        ],
+        "pitfalls": [
+          "En el teléfono solo está montada la parte abierta: un ancla (`#ritmo`) dentro de otra no se encuentra. Usa `part`.",
+          "Dentro de una parte, DashboardSection no repite su título: ya lo dice la pestaña."
+        ]
+      },
+      "guidelines": {
+        "do": [
+          "Deja fuera, arriba, las cifras que responden de un vistazo.",
+          "Pon primero el tema que se mira todos los días."
+        ],
+        "dont": [
+          "No metas en una parte algo que haya que atender hoy: puede que nadie la abra."
+        ]
+      },
+      "related": [
+        "dashboard-section",
+        "metric-row",
+        "metric-summary",
+        "thema-tabs"
+      ],
+      "examples": [
+        {
+          "id": "pulse",
+          "title": "Debajo de las cifras",
+          "description": "Las cifras responden primero; cada tema, en su pestaña.",
+          "code": "<MetricRow label=\"Cómo va\" items={cifras} />\n<DashboardParts\n  parts={[\n    { id: \"opiniones\", label: \"Opiniones\", content: <Opiniones /> },\n    { id: \"volvieron\", label: \"Volvieron\", content: <Volvieron /> },\n    puedeVerCampanas && { id: \"campanas\", label: \"Campañas\", content: <Campanas /> },\n  ]}\n/>"
+        },
+        {
+          "id": "auto",
+          "title": "Se adapta sola",
+          "description": "Entero en computador y por pestañas por debajo de 1024 px.",
+          "code": "<DashboardParts parts={partes} />"
+        }
+      ],
+      "recipes": [],
+      "docs": "/docs#/components/dashboard-parts",
+      "ficha": "ai-tools/components/dashboard-parts.md"
+    },
+    {
       "id": "dashboard-section",
       "name": "DashboardSection",
       "group": "blocks",
@@ -5303,6 +5412,117 @@
       "recipes": [],
       "docs": "/docs#/components/metric-row",
       "ficha": "ai-tools/components/metric-row.md"
+    },
+    {
+      "id": "metric-summary",
+      "name": "MetricSummary",
+      "group": "blocks",
+      "description": "Las cifras que acompañan a una lista. En computador son la fila de tarjetas; en el teléfono, una línea que se toca y abre las tarjetas en una hoja.",
+      "import": "import { MetricSummary } from \"@/components/blocks\"",
+      "source": "src/components/blocks/MetricSummary.tsx",
+      "status": "beta",
+      "tags": [
+        "bloque",
+        "cifras",
+        "kpi",
+        "móvil",
+        "lista",
+        "resumen"
+      ],
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "default": null,
+          "description": "Qué cuentan juntas estas cifras. Es también el título de la hoja."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "default": null,
+          "description": "El título de la hoja, si debe ser otro que `label`."
+        },
+        {
+          "name": "items",
+          "type": "(MetricRowItem | false | null | undefined)[]",
+          "default": null,
+          "description": "Las mismas de MetricRow, en orden. Las vacías se saltan. En la línea salen `value` y `label`; el resto, en la hoja."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "default": "false",
+          "description": "Los nombres se quedan y la cifra va en silueta."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "default": null,
+          "description": "Clases de la fila o de la línea."
+        },
+        {
+          "name": "testId",
+          "type": "string",
+          "default": null,
+          "description": "Identificador para pruebas (`data-testid`)."
+        }
+      ],
+      "choose": {
+        "when": [
+          "Hay una lista debajo y es a lo que se viene.",
+          "Las cifras dan contexto, pero nadie decide solo con ellas."
+        ],
+        "instead": [
+          {
+            "need": "Un tablero: las cifras son la pantalla",
+            "use": "metric-row"
+          },
+          {
+            "need": "Cifras que filtran la lista al tocarlas",
+            "use": "filter-tiles"
+          },
+          {
+            "need": "Un tablero largo con varios temas",
+            "use": "dashboard-parts"
+          }
+        ],
+        "pitfalls": [
+          "En la línea no cabe el cambio ni la ayuda: si el dato se entiende mal sin ellos, usa `metric-row`.",
+          "Con cuatro cifras la línea crece a dos filas."
+        ]
+      },
+      "guidelines": {
+        "do": [
+          "Nombres de dos o tres palabras: en 320 px se parten en dos líneas.",
+          "Pon antes lo que hay que atender, y la lista justo debajo."
+        ],
+        "dont": [
+          "No la uses para esconder la cifra que decide el día."
+        ]
+      },
+      "related": [
+        "metric-row",
+        "data-list-block",
+        "dashboard-parts",
+        "drawer-shell"
+      ],
+      "examples": [
+        {
+          "id": "list",
+          "title": "Encima de una lista",
+          "description": "Toca la línea: las tarjetas salen en una hoja y la lista no se mueve.",
+          "code": "<MetricSummary label=\"La clientela\" items={cifras} className=\"mb-section\" />\n<DataListBlock … />"
+        },
+        {
+          "id": "auto",
+          "title": "Se adapta sola",
+          "description": "Tarjetas en computador y línea por debajo de 1024 px: la pantalla no pregunta nada.",
+          "code": "<MetricSummary label=\"La clientela\" loading={query.isPending} items={cifras} />"
+        }
+      ],
+      "recipes": [],
+      "docs": "/docs#/components/metric-summary",
+      "ficha": "ai-tools/components/metric-summary.md"
     },
     {
       "id": "module-shell",
@@ -29857,6 +30077,21 @@
             {
               "id": "vapor",
               "name": "Vapor"
+            }
+          ]
+        },
+        {
+          "kind": "new",
+          "title": "Piezas nuevas",
+          "body": "",
+          "pieces": [
+            {
+              "id": "dashboard-parts",
+              "name": "DashboardParts"
+            },
+            {
+              "id": "metric-summary",
+              "name": "MetricSummary"
             }
           ]
         },

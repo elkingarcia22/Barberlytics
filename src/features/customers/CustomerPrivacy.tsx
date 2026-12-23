@@ -233,6 +233,8 @@ function LogRequestDialog({ customer, onClose }: { customer: CustomerDetail; onC
       description={t("customers.privacy.logHint")}
       size="md"
       compactCancelLabel={t("common.cancel")}
+      closeDisabled={log.isPending}
+      confirmDiscard={note.trim() !== ""}
       actions={
         <>
           <Button variant="outline" data-sheet-cancel onClick={onClose}>

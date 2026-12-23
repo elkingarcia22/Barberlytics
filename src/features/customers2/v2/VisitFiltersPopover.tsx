@@ -1,11 +1,11 @@
-import * as React from "react";
+import type * as React from "react";
 import { useAppT } from "@/app/i18n";
 import { MultiSelect } from "@/components/forms";
 import { SingleSelect } from "@/components/forms/SingleSelect";
-import { Text } from "@/components/typography";
 import type { HistoryFilters, HistoryStatus } from "../historyModel";
 import { STATUS_STYLE } from "./journeyEventStyle";
 import { FilterPanel, FilterPanelSwitch } from "@/components/filters";
+import { FilterField as Field } from "../FilterSheetRow";
 
 const ALL = "__all";
 const STATUSES: readonly HistoryStatus[] = ["completed", "cancelled", "noShow", "booked"];
@@ -24,6 +24,8 @@ interface VisitFiltersPopoverProps {
   onServicesChange: (services: string[]) => void;
   /** Estado y «solo con hitos» de las citas; sin ellos (otras sub-pestañas) el panel solo trae barbero y servicios. */
   history?: { filters: HistoryFilters; onChange: (patch: Partial<HistoryFilters>) => void };
+  /** El periodo, cuando va dentro del panel (pantalla chica) y si hay uno puesto. */
+  period?: { field: React.ReactNode; active: boolean };
   onClear: () => void;
 }
 
@@ -31,13 +33,14 @@ interface VisitFiltersPopoverProps {
  * Los filtros del historial en un solo botón, como en la agenda: barbero, sede, servicios, estado y «solo con hitos» dentro de
  * un panel; el botón dice cuántos hay puestos. Lo marcado también sale como chips bajo la barra.
  */
-export function VisitFiltersPopover({ barbers = [], barberId = null, onBarberChange, branches = [], branchId = null, onBranchChange, services, selectedServices, onServicesChange, history, onClear }: VisitFiltersPopoverProps) {
+export function VisitFiltersPopover({ barbers = [], barberId = null, onBarberChange, branches = [], branchId = null, onBranchChange, services, selectedServices, onServicesChange, history, period, onClear }: VisitFiltersPopoverProps) {
   const t = useAppT();
   // Cuenta solo lo que vive dentro del panel: lo que va suelto en la barra ya se ve allí.
-  const active = (onBarberChange && barberId ? 1 : 0) + (onBranchChange && branchId ? 1 : 0) + selectedServices.length + (history ? history.filters.statuses.length + (history.filters.milestonesOnly ? 1 : 0) : 0);
+  const active = (period?.active ? 1 : 0) + (onBarberChange && barberId ? 1 : 0) + (onBranchChange && branchId ? 1 : 0) + selectedServices.length + (history ? history.filters.statuses.length + (history.filters.milestonesOnly ? 1 : 0) : 0);
 
   return (
-    <FilterPanel count={active} onClear={onClear} label={t("calendar.filters.button")} ariaLabel={t("book.v2.explorer.filtersTitle")} clearLabel={t("calendar.filters.clear")} testId="visits-filters" triggerTestId="visits-filters" contentTestId="visits-filters-panel" triggerClassName="h-10">
+    <FilterPanel count={active} onClear={onClear} label={t("calendar.filters.button")} ariaLabel={t("book.v2.explorer.filtersTitle")} clearLabel={t("calendar.filters.clear")} testId="visits-filters" triggerTestId="visits-filters" contentTestId="visits-filters-panel" triggerClassName="h-10 max-lg:h-11 max-lg:shrink-0">
+        {period && <Field label={t("book.ret.scope.dates")}>{period.field}</Field>}
         {onBarberChange && (
           <Field label={t("book.v2.explorer.barber")}>
             <SingleSelect
@@ -81,16 +84,5 @@ export function VisitFiltersPopover({ barbers = [], barberId = null, onBarberCha
           </>
         )}
     </FilterPanel>
-  );
-}
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="space-y-1.5">
-      <Text as="span" variant="label" className="block">
-        {label}
-      </Text>
-      {children}
-    </div>
   );
 }

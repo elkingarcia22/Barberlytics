@@ -107,8 +107,12 @@ export const GUIDE_NOTES: Readonly<Record<string, PageMobileNotes>> = {
     ],
   },
   tableros: {
-    lead: "Una columna: dos cifras por fila, una gráfica a lo ancho y el dedo para leerla.",
+    lead: "Las cifras primero, un tema a la vez y todos los filtros en un botón.",
     items: [
+      { id: "filtros", title: "Los filtros del tablero", web: "Sucursal, periodo y barbero, a la vista.", app: "Un botón «Filtros» con cuántos hay puestos abre una hoja. Al lado, una línea dice de qué son las cifras.", piece: "filter-panel", scene: "estados.open" },
+      { id: "partes", title: "Un tablero largo", web: "Todos los temas, uno debajo de otro.", app: "En el teléfono, un tema a la vez, con sus pestañas debajo de las cifras.", stage: "tablero.partes" },
+      { id: "resumen", title: "Cifras encima de una lista", web: "Una fila de tarjetas.", app: "En el teléfono, una línea que se toca y abre las tarjetas en una hoja: la lista empieza en la primera pantalla.", stage: "tablero.resumen" },
+      { id: "ancha", title: "Una tabla ancha", web: "El nombre es la primera columna.", app: "En el teléfono, el nombre va encima de sus celdas: caben todas sin deslizar de lado y se siguen comparando hacia abajo.", stage: "tablero.ancha" },
       { id: "cifras", title: "Las cifras", web: "De dos a cuatro por fila; bajo 1024 px, dos.", app: "Dos, si son cortas. Con letra grande, una.", piece: "metric-row", scene: "tipos.four" },
       { id: "primera", title: "Cuál va primero", web: "En orden de cuenta: vendiste, descuentos, te queda.", app: "La que se viene a ver, sola y arriba: cuánto te queda. Las demás la explican. Igual en la web chica.", piece: "metric-row", scene: "tipos.four" },
       { id: "semana", title: "La semana del equipo", web: "Una rejilla: personas por días.", app: "Un día a la vez: los siete arriba y debajo quién trabaja y quién está libre. Igual en la web chica.", piece: "day-strip", scene: "casos.marked" },

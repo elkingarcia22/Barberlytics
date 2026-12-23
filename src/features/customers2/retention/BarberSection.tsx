@@ -2,10 +2,12 @@ import * as React from "react";
 import { useSearchParams } from "react-router";
 import { Star } from "@/icons/glyphs/Star";
 import { useAppT } from "@/app/i18n";
+import { useCompactViewport } from "@/lib/viewport";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { useLocale } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { DataListBlock } from "@/components/blocks";
+import { ListItem } from "@/components/data-display/ListItem";
 import { FilterSortHeader, SortOnlyHeader } from "@/components/data-display/TableHeaderControls";
 import type { TableColumnCells, TableColumnSpec } from "@/components/data-display/table-config";
 import { useMoney } from "@/features/calendar/calendarFormat";
@@ -71,6 +73,7 @@ export function BarberSection({ report, onBarber }: { report: RetentionReport; o
   const shopKeep = shopKeepRateOf(report);
   const all = React.useMemo(() => barberRowsOf(report), [report]);
   const ratings = useRatingsCross();
+  const compact = useCompactViewport();
   const shopRating = React.useMemo(() => {
     const list = [...ratings.barbers.values()];
     const count = list.reduce((sum, item) => sum + item.count, 0);
@@ -216,6 +219,25 @@ export function BarberSection({ report, onBarber }: { report: RetentionReport; o
         searchBy={(row) => `${row.name} · ${row.branchIds.map(branchName).join(" · ")}`}
         searchPlaceholder={t("book.ret.barbers.search")}
         pageSize={20}
+        // En pantalla chica no caben diez columnas: cada barbero es una fila con lo que lo compara, y tocarla abre su cartera.
+        renderListItem={
+          compact
+            ? (row) => (
+                <ListItem
+                  leading={<CustomerAvatar name={row.name} avatarUrl={row.avatarUrl} />}
+                  title={row.name}
+                  description={t("book.ret.barbers.rowSummary", { earned: formatNumber(row.earned.length), active: percent(row.activeShare) })}
+                  meta={
+                    <span className="flex flex-col items-end">
+                      <span className={cn("text-sm font-semibold", row.keepRate !== null && shopKeep !== null && row.keepRate < shopKeep ? "text-status-warning" : "text-text-primary")}>{percent(row.keepRate)}</span>
+                      <span>{t("book.ret.barbers.rowKept")}</span>
+                    </span>
+                  }
+                  onClick={() => onBarber(row.id)}
+                />
+              )
+            : undefined
+        }
         filters={
           <BarberFiltersPanel
             filters={filters}

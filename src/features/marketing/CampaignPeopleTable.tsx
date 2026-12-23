@@ -1,6 +1,7 @@
 import * as React from "react";
 import { useNavigate } from "react-router";
 import { useAppT } from "@/app/i18n";
+import { useCompactViewport } from "@/lib/viewport";
 import { useLocale } from "@/i18n";
 import { DataListBlock } from "@/components/blocks";
 import { ListItem } from "@/components/data-display/ListItem";
@@ -22,6 +23,7 @@ export type PeopleView = "all" | PersonResult;
  * lo que respondió, cuándo reservó, lo que dejó y si ya le tocaba volver. Una vista por resultado; el nombre abre su ficha.
  */
 export function CampaignPeopleTable({ data, view, onViewChange }: { data: CampaignDetail; view: PeopleView; onViewChange: (view: PeopleView) => void }) {
+  const compact = useCompactViewport();
   const t = useAppT();
   const counts = countByResult(data.people);
   const rows = React.useMemo(
@@ -36,7 +38,7 @@ export function CampaignPeopleTable({ data, view, onViewChange }: { data: Campai
       <DataListBlock
         tableId="fidelizacion-campana-personas"
         title={t("campaigns.people.title")}
-        description={t("campaigns.people.hint")}
+        description={compact ? undefined : t("campaigns.people.hint")}
         views={views}
         view={view}
         onViewChange={(id) => onViewChange(id as PeopleView)}

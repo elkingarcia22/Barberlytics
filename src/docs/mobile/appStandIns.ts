@@ -35,6 +35,8 @@ export const APP_STAND_INS: Readonly<Record<string, readonly AppStandIn[]>> = {
   "workspace-menu": [{ label: "La cuenta", text: "La cuenta tiene su propia pantalla.", piece: "account-menu", scene: "casos.default" }],
   echart: [{ label: "La gráfica de la app", text: "La gráfica la dibuja la app: toca o arrastra para leer un punto.", piece: "area-chart", scene: "tipos.daily" }],
   table: [{ label: "La lista", text: "La tabla se lee como lista: cada fila trae lo que importa.", piece: "data-list-block", scene: "tipos.read-only" }],
+  "metric-summary": [{ label: "Las cifras, en su bloque", text: "La app aún no tiene la línea: las cifras van en su bloque, encima de la lista.", piece: "metric-row", scene: "ejemplos.open" }],
+  "dashboard-parts": [{ label: "Las pestañas", text: "La app aún no tiene tableros: un tema a la vez se arma con las pestañas.", piece: "thema-tabs", scene: "tipos.view" }],
   pagination: [{ label: "La lista que sigue", text: "La lista pide más al llegar al final.", piece: "data-list-block", scene: "casos.server" }],
   slider: [{ label: "La cifra", text: "El dedo tapa el valor y no acierta el número: se sube, se baja o se escribe.", piece: "number-field", scene: "tipos.percent" }],
   "range-slider": [{ label: "Los tramos", text: "Dos manijas juntas no se aciertan con el pulgar: se elige un tramo ya hecho.", piece: "segmented-control", scene: "casos.periods" }],

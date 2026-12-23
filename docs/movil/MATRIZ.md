@@ -11,12 +11,12 @@ La ficha de investigación de cada pieza (`docs/movil/piezas/<id>.md`, fase 4) p
 
 ## Resumen
 
-**256 piezas del catálogo** y **16 nuevas solo de móvil**.
+**258 piezas del catálogo** y **16 nuevas solo de móvil**.
 
 | Clase | Piezas |
 |---|---|
 | Igual | 79 |
-| Se transforma | 112 |
+| Se transforma | 114 |
 | Nativa del sistema | 16 |
 | Solo web | 49 |
 | Solo móvil (nueva) | 16 |
@@ -30,7 +30,7 @@ La ficha de investigación de cada pieza (`docs/movil/piezas/<id>.md`, fase 4) p
 | C | Formularios | 33 | 20 | 13 | 0 |
 | D | Listas | 18 | 6 | 9 | 3 |
 | E | Fechas y agenda | 16 | 7 | 8 | 1 |
-| F | Datos y gráficas | 20 | 11 | 8 | 1 |
+| F | Datos y gráficas | 22 | 13 | 8 | 1 |
 | G | Paneles y bloques | 38 | 15 | 20 | 3 |
 | H | IA y chat | 14 | 5 | 6 | 3 |
 | I | Solo móvil | 15 | 4 | 9 | 2 |
@@ -86,7 +86,7 @@ Plataforma: la app de todos los roles. Reserva: la del cliente (hoy `src/booking
 
 | Alcance | Piezas | Solo ese |
 |---|---|---|
-| plataforma | 217 | 113 |
+| plataforma | 219 | 115 |
 | reserva | 109 | 5 |
 
 Sin alcance que la pida todavía: `barber-glyph`.
@@ -244,9 +244,11 @@ Sin alcance que la pida todavía: `barber-glyph`.
 
 | Pieza | Familia | Clase | Esf. | Alcance | En la app | En web, pantalla chica | Depende de |
 |---|---|---|---|---|---|---|---|
+| DashboardParts `dashboard-parts` | blocks | Se transforma | S | plataforma | Un tema a la vez, con sus pestañas encima; las cifras quedan fuera | Como en la app | `dashboard-section`, `thema-tabs` |
 | DashboardSection `dashboard-section` | blocks | Se transforma | M | plataforma | Una columna; cada gráfica a ancho completo | Como en la app | `chart-card` |
 | DetailDrawer `detail-drawer` | blocks | Se transforma | M | plataforma | Pantalla con «Atrás»: la cifra arriba y sus listas debajo | Como en la app |  |
 | MetricRow `metric-row` | blocks | Se transforma | S | plataforma | Rejilla de dos; una por fila si la tarjeta lleva gráfica al lado (sin carrusel: esconde cifras) | Como en la app | `metric-card` |
+| MetricSummary `metric-summary` | blocks | Se transforma | S | plataforma | Una línea que se toca y abre las tarjetas en una hoja | Como en la app | `metric-row`, `bottom-sheet` |
 | AreaChart `area-chart` | charts | Se transforma | M | plataforma | `CartesianChart` en SVG (kind area); tocar y arrastrar muestra el valor en una línea fija | Como en la app | `chart-card` |
 | BarChart `bar-chart` | charts | Se transforma | M | plataforma | `CartesianChart` en SVG (kind bar); tocar una barra la destaca | Como en la app | `chart-card` |
 | BarList `bar-list` | charts | Igual | S | plataforma | Mismo ranking | Igual |  |

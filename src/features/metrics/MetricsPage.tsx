@@ -3,6 +3,8 @@ import { PageHeader } from "@/components/utility";
 import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
 import { ShellHeaderSlot } from "@/components/app-shell";
 import { QueryBoundary } from "@/lib/query";
+import { useCompactViewport } from "@/lib/viewport";
+import { DashboardParts } from "@/components/blocks";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { useBranchId } from "@/features/team/teamUtils";
@@ -42,16 +44,31 @@ function Fading({ stale, children }: { stale: boolean; children: React.ReactNode
   );
 }
 
-function BusinessDashboard({ data, money }: { data: MetricsBusiness; money: { branchId: string; month: string } | null }) {
+function BusinessDashboard({ data, money, narrative }: { data: MetricsBusiness; money: { branchId: string; month: string } | null; narrative?: React.ReactNode }) {
+  const t = useAppT();
   return (
     <div className="flex flex-col space-y-section">
       <MetricsPulse data={data} />
+      {narrative}
       {/* El dinero del mes (utilidad y meta) es de quien gestiona; el barbero ve sus cifras, no las de la barbería. */}
-      {money && <MonthMoneySection branchId={money.branchId} month={money.month} />}
-      <MetricsAlerts data={data} />
-      <SalesSection data={data} />
-      <AppointmentsSection data={data} />
-      <CatalogSection data={data} />
+      <DashboardParts
+        testId="metrics-parts"
+        parts={[
+          money && { id: "money", label: t("metrics.part.money"), content: <MonthMoneySection branchId={money.branchId} month={money.month} /> },
+          {
+            id: "sales",
+            label: t("metrics.part.sales"),
+            content: (
+              <>
+                <MetricsAlerts data={data} />
+                <SalesSection data={data} />
+              </>
+            ),
+          },
+          { id: "appointments", label: t("metrics.part.appointments"), content: <AppointmentsSection data={data} /> },
+          { id: "catalog", label: t("metrics.part.catalog"), content: <CatalogSection data={data} /> },
+        ]}
+      />
     </div>
   );
 }
@@ -60,13 +77,13 @@ function BusinessDashboard({ data, money }: { data: MetricsBusiness; money: { br
  * Cada pestaña monta su propia consulta: así el hook vive donde se usa y
  * cambiar de pestaña no dispara las cinco a la vez.
  */
-function BusinessTab({ params, manager }: { params: MetricsParams; manager: boolean }) {
+function BusinessTab({ params, manager, narrative }: { params: MetricsParams; manager: boolean; narrative?: React.ReactNode }) {
   const query = useBusinessMetrics(params);
   const money = manager && params.branchId !== ALL_BRANCHES ? { branchId: params.branchId, month: params.date.slice(0, 7) } : null;
   return (
     <Fading stale={query.isPlaceholderData}>
       <QueryBoundary query={query} loading={<MetricsLoading tab="business" />}>
-        {(data) => <BusinessDashboard data={data} money={money} />}
+        {(data) => <BusinessDashboard data={data} money={money} narrative={narrative} />}
       </QueryBoundary>
     </Fading>
   );
@@ -138,6 +155,8 @@ export function MetricsPage() {
   const withPeriod = filters.tab !== "insights";
   const access = useAccess();
   const branchId = useBranchId();
+  const compact = useCompactViewport();
+  const manages = access.role === "owner" || access.role === "admin";
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -145,11 +164,11 @@ export function MetricsPage() {
         <Breadcrumbs items={[t("metrics.title")]} />
       </ShellHeaderSlot>
 
-      <PageHeader title={t("metrics.title")} description={t(filters.isOwn ? "metrics.ownDescription" : "metrics.description")} />
+      <PageHeader title={t("metrics.title")} description={compact ? undefined : t(filters.isOwn ? "metrics.ownDescription" : "metrics.description")} />
       {/* La barbería recién creada ve aquí lo que le falta para operar; se va sola cuando está lista. */}
-      {(access.role === "owner" || access.role === "admin") && <OnboardingChecklist branchId={branchId} />}
-      {/* «Cómo te fue»: la semana en palabras, con sus cifras (solo para quien gestiona). */}
-      {(access.role === "owner" || access.role === "admin") && <WeekNarrative branchId={branchId} />}
+      {manages && <OnboardingChecklist branchId={branchId} />}
+      {/* «Cómo te fue»: la semana en palabras, con sus cifras (solo para quien gestiona). En el teléfono va en Negocio, tras el pulso. */}
+      {manages && !compact && <WeekNarrative branchId={branchId} />}
 
       <ThemaTabs
         className="mb-stack"
@@ -178,7 +197,7 @@ export function MetricsPage() {
           <p className="text-sm text-text-secondary">{t("metrics.insights.window")}</p>
         )}
 
-        {filters.tab === "business" && <BusinessTab params={filters.params} manager={(access.role === "owner" || access.role === "admin") && !filters.isOwn} />}
+        {filters.tab === "business" && <BusinessTab params={filters.params} manager={manages && !filters.isOwn} narrative={manages && compact ? <WeekNarrative branchId={branchId} /> : undefined} />}
         {filters.tab === "customers" && <CustomersTab params={filters.params} />}
         {filters.tab === "barbers" && <BarbersTab params={filters.params} own={filters.isOwn} />}
         {filters.tab === "marketing" && <MarketingTab params={filters.params} />}

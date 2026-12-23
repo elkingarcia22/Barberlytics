@@ -1,7 +1,8 @@
-import type * as React from "react"
+import * as React from "react"
 import { LoadingRegion } from "@/components/feedback/Skeletons"
 import { SectionHeader } from "@/components/utility/SectionHeader"
 import { cn } from "@/lib/utils"
+import { DashboardPartContext } from "./dashboardPartContext"
 
 export interface DashboardSectionProps {
   /** Qué pregunta responde este grupo de gráficas. */
@@ -23,14 +24,19 @@ export interface DashboardSectionProps {
  * tarjetas son las de dentro.
  */
 export function DashboardSection({ title, description, actions, id, className, testId, children }: DashboardSectionProps) {
+  const titled = React.useContext(DashboardPartContext)
   return (
     <section id={id} className={cn("flex min-w-0 scroll-mt-24 flex-col gap-stack", className)} aria-label={title} data-slot="dashboard-section" data-testid={testId}>
-      <SectionHeader
-        title={title}
-        description={description}
-        actions={actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : undefined}
-        className="flex-col items-start gap-2 border-0 pb-0 sm:flex-row sm:items-end"
-      />
+      {titled ? (
+        actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>
+      ) : (
+        <SectionHeader
+          title={title}
+          description={description}
+          actions={actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : undefined}
+          className="flex-col items-start gap-2 border-0 pb-0 sm:flex-row sm:items-end"
+        />
+      )}
       {children}
     </section>
   )

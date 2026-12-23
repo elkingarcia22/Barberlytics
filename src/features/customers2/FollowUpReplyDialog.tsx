@@ -90,7 +90,8 @@ export function FollowUpReplyDialog({ target, title, onClose, onSubmit }: Follow
       testId="follow-up-reply"
       submitTestId="follow-up-reply-submit"
     >
-      <fieldset className="flex flex-col gap-stack">
+      {/* Sin `min-w-0`, un fieldset mide lo que su línea más larga y a 320 px se sale de la hoja. */}
+      <fieldset className="flex min-w-0 flex-col gap-stack">
         <Text as="legend" variant="label" className="mb-2">
           {t("book.reply.outcomes")}
         </Text>

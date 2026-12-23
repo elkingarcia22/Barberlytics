@@ -2,6 +2,8 @@ import { Mail } from "@/icons/glyphs/Mail";
 import { MessageCircle } from "@/icons/glyphs/MessageCircle";
 import { useAppT } from "@/app/i18n";
 import { SegmentedControl } from "@/components/selection";
+import { SingleSelect } from "@/components/forms/SingleSelect";
+import { useCompactViewport } from "@/lib/viewport";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -130,8 +132,12 @@ export function SurveySettingsForm({ value, onChange }: SurveySettingsFormProps)
   );
 }
 
-/** Una opción de una lista corta (horas, días, estrellas) como botones segmentados. */
+/** Una opción de una lista corta (horas, días, estrellas): botones segmentados; en el teléfono, donde los de tres o más se cortan, un selector. */
 function Choice<T extends number>({ ariaLabel, value, values, label, onChange, testId }: { ariaLabel: string; value: T; values: readonly T[]; label: (value: T) => string; onChange: (value: T) => void; testId: string }) {
+  const compact = useCompactViewport();
+  const options = values.map((item) => ({ value: String(item), label: label(item) }));
+  const pick = (next: string) => onChange(Number(next) as T);
+  if (compact && values.length > 2) return <SingleSelect data-testid={testId} aria-label={ariaLabel} value={String(value)} onValueChange={pick} options={options} />;
   return (
     <div data-testid={testId}>
       <SegmentedControl
@@ -139,8 +145,8 @@ function Choice<T extends number>({ ariaLabel, value, values, label, onChange, t
         className="w-auto max-w-full self-start overflow-x-auto"
         ariaLabel={ariaLabel}
         value={String(value)}
-        onChange={(next) => onChange(Number(next) as T)}
-        options={values.map((item) => ({ value: String(item), label: label(item) }))}
+        onChange={pick}
+        options={options}
       />
     </div>
   );

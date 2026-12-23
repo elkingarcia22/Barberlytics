@@ -4,6 +4,7 @@ import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { useLocale } from "@/i18n";
 import { cn } from "@/lib/utils";
+import { useCompactViewport } from "@/lib/viewport";
 import { ChartCard, FAVORABILITY_BANDS, HeatmapExplorer, type HeatmapColumn, type HeatmapRow } from "@/components/charts";
 import { SegmentedControl } from "@/components/selection/SegmentedControl";
 import { SingleSelect } from "@/components/forms/SingleSelect";
@@ -13,18 +14,22 @@ import type { CustomerSource } from "@/features/customers/loyalty";
 import { UNKNOWN_SOURCE } from "../bookModel";
 import type { RetentionReport, ReturnedToId } from "../retentionTypes";
 import { COHORT_PARAM, COHORT_VIEWS, NO_BARBER, cohortGroupsOf, parseCohortView, type CohortGroup, type CohortView } from "./cohortModel";
+import { CohortCards } from "./CohortCards";
 import { matureOf } from "./retentionModel";
 import { usePercent, type OpenDrill } from "./retentionFormat";
 import { useUrlState } from "@/lib/useUrlState";
 import { InfoCard } from "@/components/layout";
 
 const MONTH: Intl.DateTimeFormatOptions = { month: "short", year: "numeric" };
+const MONTH_COMPACT: Intl.DateTimeFormatOptions = { month: "short" };
 const DATE: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
 const ACTIVE_COLUMN = "active";
 /** `?forma=tendencia`: las cohortes como líneas en el tiempo en vez del mapa de calor. */
 const SHAPE_PARAM = "forma";
 const TREND = "tendencia";
 const TREND_HEIGHT = 320;
+/** En el teléfono la leyenda ocupa dos líneas: el eje le deja ese sitio. */
+const TREND_LEGEND = { wide: 40, compact: 68 } as const;
 /** Una cohorte madura de menos clientes que esto se lee como señal, no como conclusión. */
 const SMALL_MATURE = 20;
 
@@ -98,6 +103,7 @@ function CohortExplorer({ report, onOpen }: { report: RetentionReport; onOpen: O
   // El barbero y el origen ya los filtra el servidor, desde la barra de Métricas (`metricsFilters.ts`).
   const { view } = parseCohortView(params);
   const labelOf = useGroupLabel(report, view);
+  const compact = useCompactViewport();
   const groups = React.useMemo(() => cohortGroupsOf(report, view), [report, view]);
   const bands = React.useMemo(() => FAVORABILITY_BANDS.map((band) => ({ ...band, label: t(BAND_KEYS[band.id]) })), [t]);
   const { set: setParam } = useUrlState();
@@ -167,7 +173,7 @@ function CohortExplorer({ report, onOpen }: { report: RetentionReport; onOpen: O
   const actions = (
     <>
       {shapeToggle}
-      <div className="w-44">
+      <div className={compact ? "min-w-28 flex-1" : "w-44"}>
         <SingleSelect
           data-testid="cohort-view"
           value={view}
@@ -179,18 +185,24 @@ function CohortExplorer({ report, onOpen }: { report: RetentionReport; onOpen: O
     </>
   );
 
+  const texts = {
+    title: t("book.ret.cohorts.titleBy", { view: viewLabel.toLowerCase() }),
+    description: t("book.ret.cohorts.count", { count: newcomers, n: formatNumber(newcomers), groups: formatNumber(groups.length) }),
+  };
+  const formatValue = (value: number) => `${formatNumber(Math.round(value))} %`;
+  if (compact) return <CohortCards {...texts} groupLabel={viewLabel} actions={actions} columns={columns} rows={rows} bands={bands} formatValue={formatValue} onOpen={openCell} />;
+
   return (
     <HeatmapExplorer
       data-testid="retention-cohorts"
-      title={t("book.ret.cohorts.titleBy", { view: viewLabel.toLowerCase() })}
-      description={t("book.ret.cohorts.count", { count: newcomers, n: formatNumber(newcomers), groups: formatNumber(groups.length) })}
+      {...texts}
       actions={actions}
       columns={columns}
       rows={rows}
       bands={bands}
       rowHeaderLabel={viewLabel}
       totalColumn={{ label: t("book.ret.cohorts.newcomers"), formatValue: (value) => formatNumber(value), tone: "plain" }}
-      formatValue={(value) => `${formatNumber(Math.round(value))} %`}
+      formatValue={formatValue}
       onCellClick={openCell}
       caption={t("book.ret.cohorts.title")}
       legendDescription={t("book.ret.cohorts.description")}
@@ -206,6 +218,7 @@ function CohortExplorer({ report, onOpen }: { report: RetentionReport; onOpen: O
 function CohortTrend({ report, toggle }: { report: RetentionReport; toggle: React.ReactNode }) {
   const t = useAppT();
   const { formatDate, formatNumber } = useLocale();
+  const compact = useCompactViewport();
   const groups = React.useMemo(() => [...cohortGroupsOf(report, "month")].sort((a, b) => a.id.localeCompare(b.id)), [report]);
   const rate = (returned: number, total: number) => (total === 0 ? null : Math.round((returned / total) * 1000) / 10);
   const series = [
@@ -220,9 +233,9 @@ function CohortTrend({ report, toggle }: { report: RetentionReport; toggle: Reac
   ];
   const option = {
     legend: { bottom: 0 },
-    grid: { left: 8, right: 16, top: 16, bottom: 40, containLabel: true },
+    grid: { left: 8, right: 16, top: 16, bottom: compact ? TREND_LEGEND.compact : TREND_LEGEND.wide, containLabel: true },
     tooltip: { trigger: "axis" as const, valueFormatter: (value: unknown) => (typeof value === "number" ? `${formatNumber(value)} %` : "—") },
-    xAxis: { type: "category" as const, data: groups.map((group) => formatDate(new Date(`${group.id}-15T12:00:00`), MONTH)) },
+    xAxis: { type: "category" as const, data: groups.map((group) => formatDate(new Date(`${group.id}-15T12:00:00`), compact ? MONTH_COMPACT : MONTH)) },
     yAxis: { type: "value" as const, min: 0, max: 100, axisLabel: { formatter: "{value} %" } },
     series: series.map((line) => ({ ...line, type: "line" as const, smooth: false, symbol: "circle", symbolSize: 6, connectNulls: false })),
   };

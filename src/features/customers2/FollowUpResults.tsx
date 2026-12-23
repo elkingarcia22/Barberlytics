@@ -6,6 +6,8 @@ import { Eye } from "@/icons/glyphs/Eye";
 import { Reply } from "@/icons/glyphs/Reply";
 import { Trash2 } from "@/icons/glyphs/Trash2";
 import { useAppT } from "@/app/i18n";
+import { useCompactViewport } from "@/lib/viewport";
+import { rowOpen } from "./rowOpen";
 import { useLocale } from "@/i18n";
 import { sharedBy, type RailActionSpec } from "@/components/action-rail";
 import { useFollowUpRulesAction } from "./useFollowUpRulesAction";
@@ -132,6 +134,7 @@ export function FollowUpResults({ data, showSummary, onOpen, blocked, viewProps 
 
   const { columns, cells } = useResultsTable({ items: base, filters, setFilter, sort, onSort: sortBy, showMoney, onOpen: (item) => onOpen(item.clientId) });
 
+  const compact = useCompactViewport();
   const summary = useResultsSummary(base, data.windowDays, showSummary);
 
   const nothing = data.cases.length === 0;
@@ -143,7 +146,8 @@ export function FollowUpResults({ data, showSummary, onOpen, blocked, viewProps 
         tableId="clientes-2-resultados"
         title={viewProps.tableTitle ?? t("book.fu.tableTitle")}
         {...viewProps}
-        description={summary}
+        // En pantalla chica esas cifras ya van en la franja de arriba.
+        description={compact ? undefined : summary}
         noun={t("customers.noun")}
         gender="m"
         rows={rows}
@@ -172,11 +176,7 @@ export function FollowUpResults({ data, showSummary, onOpen, blocked, viewProps 
                   <CustomerAvatar name={item.name} avatarUrl={item.avatarUrl} />
                 </span>
               }
-              title={
-                <button type="button" onClick={() => onOpen(item.clientId)} className="truncate text-left hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
-                  {item.name}
-                </button>
-              }
+              {...rowOpen({ compact, selecting: Boolean(state.checkbox), name: item.name, open: () => onOpen(item.clientId) })}
               description={[responseLabel(item), statusDetail(item)].filter(Boolean).join(" · ")}
               badge={<StatusBadge vocabulary={STATUS_VARIANT} status={status} label={t(STATUS_KEYS[status])} />}
               actions={state.menu}

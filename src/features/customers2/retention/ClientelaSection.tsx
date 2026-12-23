@@ -12,7 +12,7 @@ import type { CustomerSource } from "@/features/customers/loyalty";
 import { STAGE_KEYS, UNKNOWN_SOURCE, rhythmLabel } from "../bookModel";
 import type { RetentionReport } from "../retentionTypes";
 import type { BookRow } from "../types";
-import { DashboardSection, MetricRow } from "@/components/blocks";
+import { DashboardParts, DashboardSection, MetricRow } from "@/components/blocks";
 import { pulseOf } from "./retentionModel";
 import { keepByBandOf, type RatingBand } from "./ratingsCross";
 import { useRatingsCross } from "./useRatingsCross";
@@ -42,13 +42,30 @@ export function ClientelaSection({ report, rows, rowsPending = false, onOpen }: 
   const open = (title: string, groups: readonly { label: string; ids: readonly string[] }[], description?: string) => onOpen({ title, description, groups });
   return (
     <div className="flex min-w-0 flex-col gap-8" data-testid="clientela">
-      <DashboardSection title={t("book.met.numbers.section")} description={t("book.met.numbers.sectionHint")}>
-        <ClientelaKpis report={report} numbers={numbers} open={open} />
-      </DashboardSection>
-      <DashboardSection title={t("book.met.split.section")} description={t("book.met.split.sectionHint")}>
-        <ClientelaSplit numbers={numbers} open={open} />
-        <KeepByRating report={report} clients={numbers.clients} open={open} />
-      </DashboardSection>
+      <DashboardParts
+        testId="clientela-parts"
+        parts={[
+          {
+            id: "numbers",
+            label: t("book.met.numbers.part"),
+            content: (
+              <DashboardSection title={t("book.met.numbers.section")} description={t("book.met.numbers.sectionHint")}>
+                <ClientelaKpis report={report} numbers={numbers} open={open} />
+              </DashboardSection>
+            ),
+          },
+          {
+            id: "split",
+            label: t("book.met.split.section"),
+            content: (
+              <DashboardSection title={t("book.met.split.section")} description={t("book.met.split.sectionHint")}>
+                <ClientelaSplit numbers={numbers} open={open} />
+                <KeepByRating report={report} clients={numbers.clients} open={open} />
+              </DashboardSection>
+            ),
+          },
+        ]}
+      />
     </div>
   );
 }

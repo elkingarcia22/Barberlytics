@@ -753,7 +753,7 @@ export const FORMS_SCENES = defineScenes({
     tipos: {
       six: { note: "Una raya en la mitad, como llega en el SMS. El teléfono ofrece el código solo.", render: () => <InputOtp autoFocus={false} value="246" /> },
       pin: { render: () => <InputOtp autoFocus={false} length={4} mask value="24" aria-label="PIN de la caja" /> },
-      alnum: { render: () => <InputOtp autoFocus={false} type="alphanumeric" value="BRB7" aria-label="Código de invitación" /> },
+      alnum: { render: () => <InputOtp autoFocus={false} type="alphanumeric" value="BX7" aria-label="Código de invitación" /> },
     },
     casos: {
       login: { label: "Código para entrar", note: "`onComplete` avisa al llenar la última celda: verifica ahí, sin botón de por medio.", render: () => <LoginCode /> },

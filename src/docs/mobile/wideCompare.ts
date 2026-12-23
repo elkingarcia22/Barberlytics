@@ -23,6 +23,8 @@ export const WIDE_PIECES: ReadonlySet<string> = new Set([
   "metric-row",
   "filter-bar",
   "filter-tiles",
+  // Sus rótulos van alrededor del anillo: a media columna se montan.
+  "donut-chart",
 ]);
 
 /** Ejemplos sueltos: varias piezas en fila, o la pieza dentro de una pantalla entera. */

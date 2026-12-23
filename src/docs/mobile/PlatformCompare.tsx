@@ -7,7 +7,7 @@ import { MOBILE_LOOK_CLASS, usePlatformView } from "./platformViewState";
  * La misma pieza en la web y en la app, viva en los dos lados: se toca, se escribe y se abre en cada uno
  * por su cuenta. Las pastillas de arriba eligen qué comparar. Van lado a lado mientras quepan; si la
  * pieza es ancha (`wide`) o habría que encogerla demasiado, una encima de la otra a todo el ancho. Lo muy alto se desplaza
- * dentro de su lado. La de la app pinta el mismo JSX con las medidas de la app (`MOBILE_LOOK_CLASS`). Va
+ * dentro de su lado. Va
  * primero la plataforma que se está viendo. Sin notas debajo: lo que cambia se ve en la pieza y el detalle
  * escrito está en el acordeón de `PlatformDiff`.
  */
@@ -20,6 +20,8 @@ export interface PlatformAspect {
   measure?: boolean;
   /** Un tablero, una agenda, una matriz: siempre una encima de la otra (`needsFullWidth`). */
   wide?: boolean;
+  /** Con la misma clave, el lado de la app no se vuelve a montar al cambiar de pastilla. */
+  appKey?: string;
 }
 
 /** Por debajo de esta escala la pieza deja de leerse a media columna: se apilan. */
@@ -41,7 +43,7 @@ function keepLabelInside(event: React.MouseEvent<HTMLDivElement>) {
 }
 
 /** Lo que se mide: el primer control que la app agranda. */
-const MEASURED = ['[data-slot="button"]', '[data-slot="switch"]', '[data-slot="input-group"]', '[data-slot="select-trigger"]', '[data-slot="checkbox"]', '[data-slot="radio-group-item"]', '[data-slot="textarea"]', '[data-slot="toggle-group-item"]', '[data-slot="toggle"]', "input"].join(",");
+const MEASURED = ['[data-slot="button"]', '[data-slot="switch"]', '[data-slot="input-group"]', '[data-slot="select-trigger"]', '[data-slot="checkbox"]', '[data-slot="radio-group-item"]', '[data-slot="textarea"]', '[data-slot="toggle-group-item"]', '[data-slot="toggle"]', 'input:not([type="range"])'].join(",");
 
 function useMeasuredHeight(box: React.RefObject<HTMLDivElement | null>, active: boolean, key: string): number | null {
   const [measured, setMeasured] = React.useState<{ key: string; height: number } | null>(null);
@@ -80,11 +82,13 @@ function Pane({ side, aspect, first, stacked, onScale }: PaneProps) {
     >
       <span className={cn("m-4 mb-0 w-fit rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide", first ? "bg-primary/15 text-primary" : "bg-surface-subtle text-text-muted")}>
         {SIDE_LABEL[side]}
-        {height !== null && <span className="ml-2 font-mono normal-case tracking-normal"><span className="sr-only">alto </span>{height} {side === "app" ? "pt" : "px"}</span>}
+        {height !== null && height > 0 && <span className="ml-2 font-mono normal-case tracking-normal"><span className="sr-only">alto </span>{height} {side === "app" ? "pt" : "px"}</span>}
       </span>
-      <div ref={box} onClickCapture={keepLabelInside} className={cn("flex flex-1 justify-center overflow-y-auto px-5 py-6 [align-items:safe_center]", stacked ? "max-h-[22rem]" : "max-h-[28rem]", side === "app" && MOBILE_LOOK_CLASS)}>
-        <FitToBox key={aspect.id} onScale={onScale}>
-          <div className={cn("dos-rise flex min-w-0 flex-wrap items-center gap-2 [justify-content:safe_center]", aspect.wide && "w-full")}>{aspect[side]}</div>
+      <div ref={box} onClickCapture={keepLabelInside} className={cn("flex flex-1 justify-center overflow-y-auto px-5 py-6 [align-items:safe_center]", stacked ? "max-h-[22rem]" : "max-h-[36rem]", side === "app" && MOBILE_LOOK_CLASS)}>
+        {/* Un texto con «…» se queda como es: ensanchar la pieza para enseñarlo la dejaba diminuta. */}
+        <FitToBox key={(side === "app" && aspect.appKey) || aspect.id} onScale={onScale} widen={false}>
+          {/* A todo el ancho: una barra o un campo que se estira no tiene ancho propio y desaparecería. */}
+          <div className="dos-rise flex w-full min-w-0 flex-wrap items-center gap-2 [justify-content:safe_center]">{aspect[side]}</div>
         </FitToBox>
       </div>
     </section>
@@ -123,7 +127,7 @@ export function PlatformCompare({ aspects }: { aspects: readonly PlatformAspect[
 
   return (
     <div className="flex flex-col gap-4">
-      <div role="radiogroup" aria-label="Qué comparar" className="flex flex-wrap gap-1.5">
+      {aspects.length > 1 && <div role="radiogroup" aria-label="Qué comparar" className="flex flex-wrap gap-1.5">
         {aspects.map((item, i) => (
           <button
             key={item.id}
@@ -139,7 +143,7 @@ export function PlatformCompare({ aspects }: { aspects: readonly PlatformAspect[
             {item.label}
           </button>
         ))}
-      </div>
+      </div>}
       {/* Mitad y mitad mientras cada lado tenga 18rem: manda el sitio que hay, no la ventana. */}
       <div
         data-layout={stacked ? "stacked" : "side"}

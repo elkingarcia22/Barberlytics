@@ -34,7 +34,9 @@ await new Promise((ready) => server.listen(0, "127.0.0.1", ready));
 const host = `http://127.0.0.1:${server.address().port}/host`;
 
 const scenes = JSON.parse(readFileSync(join(DOCS, "nativeScenes.json"), "utf8"));
-const ids = [...readFileSync(join(DOCS, "nativeImplementations.ts"), "utf8").matchAll(/^ {2}"?([a-z0-9-]+)"?: \{/gm)].map((match) => match[1]);
+// Una ficha que en la app hace otra pieza (un diálogo es una hoja) tiene sus muestras aunque no esté entre las construidas.
+const built = [...readFileSync(join(DOCS, "nativeImplementations.ts"), "utf8").matchAll(/^ {2}"?([a-z0-9-]+)"?: \{/gm)].map((match) => match[1]);
+const ids = [...new Set([...built, ...Object.keys(scenes)])];
 const scenesOf = (id) => Object.entries(scenes[id] ?? {}).flatMap(([section, list]) => list.filter((scene) => !scene.skip).map((scene) => `${section}.${scene.id}`));
 
 /** Corre en la página: manda un mensaje a la app y espera a que diga cuánto mide lo nuevo, ya quieto. */
@@ -93,7 +95,9 @@ await Promise.all(
     };
     while (queue.length && missing.length <= MAX_MISSING) {
       const id = queue.shift();
-      save(id, await page.evaluate(measure, { message: { type: "vaho:pieza", piece: id }, width: WIDTH, screen: SCREEN }), false);
+      const piece = await page.evaluate(measure, { message: { type: "vaho:pieza", piece: id }, width: WIDTH, screen: SCREEN });
+      // Las que solo guardan sus muestras no tienen «Pruébalo» propio: no falta nada.
+      if (piece || built.includes(id)) save(id, piece, false);
       for (const scene of scenesOf(id)) save(`${id}/${scene}`, await page.evaluate(measure, { message: { type: "vaho:escena", scene }, width: SCREEN.width, screen: SCREEN }), true);
     }
   }),

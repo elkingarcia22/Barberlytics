@@ -5,18 +5,18 @@ import { Trash2 } from "@/icons/glyphs/Trash2";
 import { PreviewCard, type MediaItem } from "@/components/media";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
-import { COURSE_ITEMS, ICON_ITEMS } from "./fixtures";
+import { CUT_ITEMS, ICON_ITEMS } from "./fixtures";
 import { previewCardVisual } from "./visuals";
 
-const ITEM_BY_ID = Object.fromEntries([...COURSE_ITEMS, ...ICON_ITEMS].map((item) => [item.id, item])) as Record<string, MediaItem>;
+const ITEM_BY_ID = Object.fromEntries([...CUT_ITEMS, ...ICON_ITEMS].map((item) => [item.id, item])) as Record<string, MediaItem>;
 const ITEM_IDS = Object.keys(ITEM_BY_ID);
 
 /** Fila de tarjetas con selección única. */
 function SelectableRow() {
-  const [selectedId, setSelectedId] = React.useState<string | null>(COURSE_ITEMS[0].id);
+  const [selectedId, setSelectedId] = React.useState<string | null>(CUT_ITEMS[0].id);
   return (
     <div className="grid w-full gap-4 sm:grid-cols-3">
-      {COURSE_ITEMS.slice(0, 3).map((item) => (
+      {CUT_ITEMS.slice(0, 3).map((item) => (
         <PreviewCard key={item.id} item={item} selected={item.id === selectedId} onSelect={(id) => setSelectedId((prev) => (prev === id ? null : id))} />
       ))}
     </div>
@@ -35,7 +35,7 @@ export const previewCardEntry = defineEntry({
   tags: ["card", "seleccion"],
   playground: definePlayground({
     controls: {
-      item: { type: "select", label: "Ítem", options: ITEM_IDS, default: COURSE_ITEMS[0].id },
+      item: { type: "select", label: "Ítem", options: ITEM_IDS, default: CUT_ITEMS[0].id },
       selectable: { type: "boolean", label: "Seleccionable", default: true },
       selected: { type: "boolean", label: "Seleccionada", default: false },
       withActions: { type: "boolean", label: "Con acciones", default: false },
@@ -84,7 +84,7 @@ export const previewCardEntry = defineEntry({
       title: "Tarjeta básica",
       description: "Sin `onSelect` la tarjeta es solo informativa: no cambia el cursor ni muestra el indicador.",
       code: `<PreviewCard item={item} className="w-72" />`,
-      render: () => <PreviewCard item={COURSE_ITEMS[0]} className="w-72" />,
+      render: () => <PreviewCard item={CUT_ITEMS[0]} className="w-72" />,
     },
     {
       id: "selectable",
@@ -115,13 +115,13 @@ export const previewCardEntry = defineEntry({
     <>
       <Button size="xs" variant="outline"><Eye /> Ver</Button>
       <Button size="xs" variant="ghost"><Download /> Descargar</Button>
-      <Button size="xs" variant="ghost" className="ml-auto text-destructive" aria-label="Eliminar"><Trash2 /></Button>
+      <Button size="xs" variant="ghost" className="ml-auto text-destructive" aria-label="Borrar"><Trash2 /></Button>
     </>
   }
 />`,
       render: () => (
         <div className="grid w-full gap-4 sm:grid-cols-2">
-          {COURSE_ITEMS.slice(2, 4).map((item) => (
+          {CUT_ITEMS.slice(2, 4).map((item) => (
             <PreviewCard
               key={item.id}
               item={item}
@@ -134,7 +134,7 @@ export const previewCardEntry = defineEntry({
                   <Button size="xs" variant="ghost">
                     <Download /> Descargar
                   </Button>
-                  <Button size="xs" variant="ghost" className="ml-auto text-destructive" aria-label="Eliminar">
+                  <Button size="xs" variant="ghost" className="ml-auto text-destructive" aria-label="Borrar">
                     <Trash2 />
                   </Button>
                 </>
@@ -149,8 +149,8 @@ export const previewCardEntry = defineEntry({
       title: "Sin miniatura y deshabilitada",
       description: "Sin `src` se muestra el icono de `kind`. `disabled` baja la opacidad, desatura y bloquea el click.",
       layout: "stretch",
-      code: `<PreviewCard item={{ id: "doc", title: "Documento", kind: "document", metadata: "PDF" }} />
-<PreviewCard item={{ id: "vid", title: "Video sin miniatura", kind: "video" }} disabled />`,
+      code: `<PreviewCard item={{ id: "doc", title: "Contrato del local", kind: "document", metadata: "PDF" }} />
+<PreviewCard item={{ id: "vid", title: "Recorrido del local", kind: "video" }} disabled />`,
       render: () => (
         <div className="grid w-full gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {ICON_ITEMS.map((item, index) => (

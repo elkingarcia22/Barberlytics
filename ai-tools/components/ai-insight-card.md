@@ -39,10 +39,10 @@ Relacionados: ai-panel, card, badge
 El icono, la etiqueta y el color del encabezado cambian por tipo.
 
 ```tsx
-<AIInsightCard type="insight" title="El eNPS mejora en equipos con líder nuevo" confidence="high" />
-<AIInsightCard type="risk" title="Riesgo de burnout en Soporte" confidence="medium" />
-<AIInsightCard type="recommendation" title="Reforzar el onboarding de Producto" confidence="medium" />
-<AIInsightCard type="opportunity" title="Talento interno listo para promoción" confidence="low" />
+<AIInsightCard type="insight" title="Los sábados se llenan antes de las 11" confidence="high" />
+<AIInsightCard type="risk" title="18 clientes frecuentes se pasaron de su fecha" confidence="medium" />
+<AIInsightCard type="recommendation" title="Abre una silla más el viernes por la tarde" confidence="medium" />
+<AIInsightCard type="opportunity" title="12 clientes compran cera cada visita" confidence="low" />
 ```
 
 ### Con evidencia, impacto y acción
@@ -53,11 +53,11 @@ Evidencia e impacto se muestran en dos columnas; `actionLabel` añade el pie con
 <AIInsightCard
   type="risk"
   confidence="high"
-  title="Tres gerencias sin plan de sucesión"
-  description="Ninguna de las gerencias regionales tiene un sucesor identificado."
-  evidence="0 de 3 con sucesor"
-  impact="Continuidad operativa"
-  actionLabel="Crear plan de sucesión"
+  title="18 clientes frecuentes se pasaron de su fecha"
+  description="Suelen volver cada 3 a 4 semanas y ya llevan más de 35 días sin cita."
+  evidence="Ritmo de las últimas 6 visitas"
+  impact="Unos $1.260.000 al mes"
+  actionLabel="Preparar mensajes"
   onAction={() => {}}
 />
 ```

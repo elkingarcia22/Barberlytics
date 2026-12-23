@@ -1,6 +1,6 @@
 # Toggle
 
-Botón de dos estados que se ve activo o inactivo en el acto: negrita, fijar, mostrar u ocultar. Comparte alturas con Button (28, 32 y 36px) para convivir en la misma barra. Para varias opciones relacionadas, usa ToggleGroup.
+Botón de dos estados que se ve activo o inactivo en el acto: fijar una cita, avisar, mostrar u ocultar. Comparte alturas con Button (28, 32 y 36px) para convivir en la misma barra. Para varias opciones relacionadas, usa ToggleGroup.
 
 Familia: Primitivos · Doc: `/docs#/components/toggle` · Fuente: `src/components/ui/toggle.tsx`
 
@@ -21,7 +21,7 @@ import { Toggle } from "@/components/ui/toggle"
 
 ## Cuándo usarlo
 
-- Un botón que se queda activo en una barra: negrita, fijar.
+- Un botón que se queda activo en una barra: fijar, destacar.
 
 Es otra pieza si:
 
@@ -40,24 +40,24 @@ Relacionados: toggle-group, switch, button, segmented-control
 
 ## Ejemplos
 
-### Formato de texto
+### Varios iconos
 
-Tres toggles independientes en la barra de un editor de descripción de vacante; cada uno guarda su propio estado.
+Tres toggles independientes sobre una cita; cada uno guarda su propio estado.
 
 ```tsx
-<Toggle aria-label="Negrita"><Bold /></Toggle>
-<Toggle aria-label="Cursiva"><Italic /></Toggle>
-<Toggle aria-label="Subrayado"><Underline /></Toggle>
+<Toggle aria-label="Fijar la cita"><Pin /></Toggle>
+<Toggle aria-label="Avisar al cliente"><Bell /></Toggle>
+<Toggle aria-label="Cliente frecuente"><Star /></Toggle>
 ```
 
-### Controlado: fijar un curso
+### Controlado: fijar una cita
 
 `pressed` y `onPressedChange` dejan el estado en el padre, que aquí cambia la línea de ayuda de la tarjeta.
 
 ```tsx
 const [pinned, setPinned] = React.useState(false);
 
-<Toggle aria-label="Fijar curso" size="sm" pressed={pinned} onPressedChange={setPinned}>
+<Toggle aria-label="Fijar la cita" size="sm" pressed={pinned} onPressedChange={setPinned}>
   <Pin className={pinned ? "fill-current" : undefined} />
 </Toggle>
 ```
@@ -67,16 +67,16 @@ const [pinned, setPinned] = React.useState(false);
 La variante `outline` se lee como botón; conviene cuando el toggle va solo y no dentro de una barra.
 
 ```tsx
-<Toggle variant="outline" size="sm" aria-label="Mostrar salario" pressed={visible} onPressedChange={setVisible}>
+<Toggle variant="outline" size="sm" aria-label="Ver precios" pressed={visible} onPressedChange={setVisible}>
   {visible ? <EyeOff /> : <Eye />}
-  {visible ? "Ocultar" : "Mostrar"}
+  {visible ? "Ocultar" : "Ver precios"}
 </Toggle>
 ```
 
 ### Tamaños
 
 ```tsx
-<Toggle size="sm" aria-label="Negrita"><Bold /></Toggle>
-<Toggle aria-label="Negrita"><Bold /></Toggle>
-<Toggle size="lg" aria-label="Negrita"><Bold /></Toggle>
+<Toggle size="sm" aria-label="Fijar la cita"><Pin /></Toggle>
+<Toggle aria-label="Fijar la cita"><Pin /></Toggle>
+<Toggle size="lg" aria-label="Fijar la cita"><Pin /></Toggle>
 ```

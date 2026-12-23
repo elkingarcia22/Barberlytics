@@ -49,7 +49,7 @@ const citas = [
   { id: "completed", label: "Completadas", value: 247, tone: "positive" },
   { id: "pending", label: "Por cobrar", value: 23, tone: "warning" },
   { id: "cancelled", label: "Canceladas", value: 86, tone: "negative" },
-  { id: "noShow", label: "No-show", value: 13, tone: "neutral" },
+  { id: "noShow", label: "No vino", value: 13, tone: "neutral" },
 ];
 
 <div className="grid gap-3 lg:grid-cols-2">

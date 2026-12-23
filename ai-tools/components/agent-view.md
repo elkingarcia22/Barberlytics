@@ -30,7 +30,7 @@ Relacionados: admin-shell, app-sidebar, ai-agent-drawer
 
 ### Portada del agente
 
-Con el ShellConfig por defecto saluda a Carolina y ofrece las `AGENT_SUGGESTIONS` de demostración. Enviar limpia el campo y dispara `onAgentPrompt` con el texto recortado.
+Con el ShellConfig por defecto saluda a Camilo y ofrece las `AGENT_SUGGESTIONS` de demostración. Enviar limpia el campo y dispara `onAgentPrompt` con el texto recortado.
 
 ```tsx
 // AdminShell la monta cuando mode === "agent":
@@ -48,7 +48,7 @@ Todo lo que muestra sale de ShellConfig: el primer nombre del `user`, las `agent
 
 ```tsx
 const config = resolveShellConfig({
-  user: { name: "Andrés Malo", email: "andres@ejemplo.com" },
+  user: { name: "Julián Torres", email: "julian@ejemplo.com" },
   agentSuggestions: [
     "¿Qué barbero tiene más huecos esta semana?",
     "Resume las reseñas del mes.",

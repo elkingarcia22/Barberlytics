@@ -17,19 +17,19 @@ const SIZE_SPECS: { size: TextSize; px: string; use: string }[] = [
 ];
 
 const VARIANT_SPECS: { variant: TextVariant; sample: string; note: string }[] = [
-  { variant: "body", sample: "El ciclo cierra el 30 de septiembre.", note: "sm · normal · primary" },
-  { variant: "lead", sample: "Mide cómo se siente el equipo y actúa a tiempo.", note: "base · secondary · relaxed" },
+  { variant: "body", sample: "La caja cierra a las 8:00 p. m.", note: "sm · normal · primary" },
+  { variant: "lead", sample: "Quién viene, con quién y cada cuánto.", note: "base · secondary · relaxed" },
   { variant: "muted", sample: "Última sincronización hace 4 minutos.", note: "sm · muted" },
   { variant: "small", sample: "12 pendientes", note: "xs · medium" },
-  { variant: "label", sample: "Correo corporativo", note: "sm · medium · primary" },
-  { variant: "caption", sample: "Solo lo ve el administrador.", note: "xs · muted" },
-  { variant: "code", sample: "npm run dev", note: "xs · mono · span" },
+  { variant: "label", sample: "Barbero asignado", note: "sm · medium · primary" },
+  { variant: "caption", sample: "Solo lo ve el dueño.", note: "xs · muted" },
+  { variant: "code", sample: "TX-20261217-08", note: "xs · mono · span" },
 ];
 
 const KPIS = [
-  { label: "Participación", value: "87,4 %", delta: "+3,1", tone: "positive" as const },
-  { label: "Respuestas", value: "1.284", delta: "+112", tone: "positive" as const },
-  { label: "eNPS", value: "-4", delta: "-6", tone: "negative" as const },
+  { label: "Citas", value: "24", delta: "+3", tone: "positive" as const },
+  { label: "Ocupación", value: "82 %", delta: "+6 %", tone: "positive" as const },
+  { label: "No vinieron", value: "2", delta: "+1", tone: "negative" as const },
 ];
 
 export const textEntry = defineEntry({
@@ -60,7 +60,7 @@ export const textEntry = defineEntry({
           tone={tone === "auto" ? undefined : (tone as TextTone)}
           truncate={truncate}
         >
-          Objetivos claros, resultados visibles. La plataforma de personas que conecta aprendizaje, desempeño y clima.
+          Agenda clara, caja al día. La app que junta las citas, los clientes y los cobros de tu barbería.
         </Text>
       </div>
     ),
@@ -74,7 +74,7 @@ export const textEntry = defineEntry({
       ]
         .filter(Boolean)
         .join(" ");
-      return `<Text${attrs ? ` ${attrs}` : ""}>Objetivos claros, resultados visibles.</Text>`;
+      return `<Text${attrs ? ` ${attrs}` : ""}>Agenda clara, caja al día.</Text>`;
     },
   }),
   examples: [
@@ -96,7 +96,7 @@ export const textEntry = defineEntry({
                 {item.size}
               </Text>
               <Text as="span" size={item.size}>
-                Configura el ciclo y asigna objetivos
+                Abre la caja y revisa la agenda
               </Text>
               <Text as="span" variant="caption">
                 {item.px}px · {item.use}
@@ -110,16 +110,16 @@ export const textEntry = defineEntry({
       id: "weights",
       title: "Pesos",
       description: "`normal` para cuerpo, `medium` para etiquetas y botones, `semibold` para énfasis y cifras. `bold` casi nunca fuera de un Heading.",
-      code: `<Text weight="normal">Normal</Text>
-<Text weight="medium">Medium</Text>
-<Text weight="semibold">Semibold</Text>
-<Text weight="bold">Bold</Text>`,
+      code: `<Text weight="normal">Corte y barba con Mateo</Text>
+<Text weight="medium">Corte y barba con Mateo</Text>
+<Text weight="semibold">Corte y barba con Mateo</Text>
+<Text weight="bold">Corte y barba con Mateo</Text>`,
       render: () => (
         <div className="flex flex-wrap items-baseline gap-6">
           {WEIGHTS.map((weight) => (
             <div key={weight} className="flex flex-col gap-1">
               <Text as="span" size="lg" weight={weight}>
-                Ágil
+                Corte y barba con Mateo
               </Text>
               <Text as="span" variant="code">
                 {weight}
@@ -140,7 +140,7 @@ export const textEntry = defineEntry({
 <Text variant="small">Contadores y chips</Text>
 <Text variant="label">Etiqueta de campo</Text>
 <Text variant="caption">Nota al pie</Text>
-<Text variant="code">npm run dev</Text>`,
+<Text variant="code">TX-20261217-08</Text>`,
       render: () => (
         <Card className="w-full divide-y divide-border/50">
           {VARIANT_SPECS.map((item) => (
@@ -163,20 +163,20 @@ export const textEntry = defineEntry({
       id: "tones",
       title: "Tonos semánticos",
       description: "`positive`, `negative` y `warning` mapean a los tokens de estado; `primary` al color de marca. No dependas solo del color para el significado.",
-      code: `<Text tone="positive">Completado a tiempo</Text>
+      code: `<Text tone="positive">Confirmó su cita</Text>
 <Text tone="warning">Vence en 2 días</Text>
-<Text tone="negative">Sin respuesta</Text>
+<Text tone="negative">No respondió</Text>
 <Text tone="primary">Ver detalle</Text>`,
       render: () => (
         <div className="flex flex-wrap items-center gap-6">
           <Text as="span" weight="medium" tone="positive">
-            Completado a tiempo
+            Confirmó su cita
           </Text>
           <Text as="span" weight="medium" tone="warning">
             Vence en 2 días
           </Text>
           <Text as="span" weight="medium" tone="negative">
-            Sin respuesta
+            No respondió
           </Text>
           <Text as="span" weight="medium" tone="primary">
             Ver detalle
@@ -207,7 +207,7 @@ export const textEntry = defineEntry({
                 {kpi.value}
               </Text>
               <Text as="span" variant="small" tone={kpi.tone} tabular>
-                {kpi.delta} vs. ciclo anterior
+                {kpi.delta} vs. ayer
               </Text>
             </div>
           ))}
@@ -219,18 +219,18 @@ export const textEntry = defineEntry({
       title: "Párrafo con truncado",
       description: "`truncate` corta en una línea con elipsis. Para varias líneas usa `line-clamp-N` por `className`. Si el texto no cabe, se ve completo en un tooltip al pasar el ratón o llegar con el teclado (`TruncationTooltip`, global).",
       code: `<Text truncate className="w-64">
-  Ana María Ospina completó la autoevaluación y envió comentarios a tres pares.
+  Andrés Gómez pidió degradado bajo y dejar el largo de arriba.
 </Text>
 <Text className="w-64 line-clamp-2">
-  Ana María Ospina completó la autoevaluación y envió comentarios a tres pares.
+  Andrés Gómez pidió degradado bajo, dejar el largo de arriba y perfilar la barba con navaja.
 </Text>`,
       render: () => (
         <div className="flex flex-col gap-4">
           <Text truncate className="w-64">
-            Ana María Ospina completó la autoevaluación y envió comentarios a tres pares.
+            Andrés Gómez pidió degradado bajo y dejar el largo de arriba.
           </Text>
           <Text className="w-64 line-clamp-2">
-            Ana María Ospina completó la autoevaluación y envió comentarios a tres pares del equipo de producto.
+            Andrés Gómez pidió degradado bajo, dejar el largo de arriba y perfilar la barba con navaja.
           </Text>
         </div>
       ),

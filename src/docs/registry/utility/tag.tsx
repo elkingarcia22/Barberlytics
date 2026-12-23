@@ -7,7 +7,7 @@ import { tagVisual } from "./visuals";
 const TONES = ["neutral", "info", "success", "warning", "danger"] as const;
 type TagTone = (typeof TONES)[number];
 
-const INITIAL_FILTERS = ["Liderazgo", "Ventas", "Bogotá", "Q3 2026"];
+const INITIAL_FILTERS = ["Corte", "Barba", "Centro", "Diciembre"];
 
 function RemovableDemo() {
   const [tags, setTags] = React.useState<string[]>(INITIAL_FILTERS);
@@ -41,7 +41,7 @@ export const tagEntry = defineEntry({
   tags: ["chip", "filter"],
   playground: definePlayground({
     controls: {
-      label: { type: "text", default: "Liderazgo" },
+      label: { type: "text", default: "Prefiere a Mateo" },
       tone: { type: "select", label: "Tono", options: TONES, default: "neutral" },
       removable: { type: "boolean", label: "Removible", default: false },
     },
@@ -56,18 +56,18 @@ export const tagEntry = defineEntry({
       id: "tones",
       title: "Tonos",
       description: "neutral para categorías; info, success, warning y danger cuando el color aporta significado.",
-      code: `<Tag label="Categoría" />
-<Tag label="Informativo" tone="info" />
-<Tag label="Completado" tone="success" />
-<Tag label="Por vencer" tone="warning" />
-<Tag label="Bloqueado" tone="danger" />`,
+      code: `<Tag label="Barba" />
+<Tag label="Primera visita" tone="info" />
+<Tag label="Cliente fiel" tone="success" />
+<Tag label="Llega tarde" tone="warning" />
+<Tag label="Alérgico al talco" tone="danger" />`,
       render: () => (
         <div className="flex flex-wrap items-center gap-2">
-          <Tag label="Categoría" />
-          <Tag label="Informativo" tone="info" />
-          <Tag label="Completado" tone="success" />
-          <Tag label="Por vencer" tone="warning" />
-          <Tag label="Bloqueado" tone="danger" />
+          <Tag label="Barba" />
+          <Tag label="Primera visita" tone="info" />
+          <Tag label="Cliente fiel" tone="success" />
+          <Tag label="Llega tarde" tone="warning" />
+          <Tag label="Alérgico al talco" tone="danger" />
         </div>
       ),
     },
@@ -75,7 +75,7 @@ export const tagEntry = defineEntry({
       id: "removable",
       title: "Filtros removibles",
       description: "Cada X llama a onRemove; el consumidor actualiza la lista.",
-      code: `const [tags, setTags] = React.useState(["Liderazgo", "Ventas", "Bogotá", "Q3 2026"]);
+      code: `const [tags, setTags] = React.useState(["Corte", "Barba", "Centro", "Diciembre"]);
 const remove = (label: string) => setTags((prev) => prev.filter((t) => t !== label));
 
 {tags.map((label) => (
@@ -87,17 +87,17 @@ const remove = (label: string) => setTags((prev) => prev.filter((t) => t !== lab
       id: "metadata",
       title: "Como metadato en una fila",
       code: `<div className="flex items-center gap-3">
-  <span className="text-sm font-medium">Onboarding comercial</span>
-  <Tag label="Ruta" />
-  <Tag label="12 lecciones" />
-  <Tag label="Obligatorio" tone="warning" />
+  <span className="text-sm font-medium">Corte y barba</span>
+  <Tag label="45 min" />
+  <Tag label="$ 45.000" />
+  <Tag label="Pide abono" tone="warning" />
 </div>`,
       render: () => (
         <div className="flex flex-wrap items-center gap-3">
-          <span className="text-sm font-medium text-text-primary">Onboarding comercial</span>
-          <Tag label="Ruta" />
-          <Tag label="12 lecciones" />
-          <Tag label="Obligatorio" tone="warning" />
+          <span className="text-sm font-medium text-text-primary">Corte y barba</span>
+          <Tag label="45 min" />
+          <Tag label="$ 45.000" />
+          <Tag label="Pide abono" tone="warning" />
         </div>
       ),
     },

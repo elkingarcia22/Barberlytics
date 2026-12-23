@@ -14,12 +14,12 @@ function ProfilePreview() {
   return (
     <div className="flex gap-3">
       <Avatar size="lg">
-        <AvatarImage src="https://github.com/shadcn.png" alt="Ana Torres" />
-        <AvatarFallback>AT</AvatarFallback>
+        <AvatarImage src="https://github.com/shadcn.png" alt="Mateo Vargas" />
+        <AvatarFallback>MV</AvatarFallback>
       </Avatar>
       <div className="space-y-1">
-        <p className="text-sm font-semibold text-text-primary">Ana Torres</p>
-        <p className="text-[13px] text-text-secondary">Líder de Talento · Bogotá</p>
+        <p className="text-sm font-semibold text-text-primary">Mateo Vargas</p>
+        <p className="text-[13px] text-text-secondary">Barbero · Sucursal Centro</p>
         <p className="flex items-center gap-1 text-xs text-text-muted">
           <CalendarDays className="size-3" /> En Barberlytics desde marzo 2023
         </p>
@@ -47,7 +47,7 @@ export const hoverCardEntry = defineEntry({
     render: ({ side, align, openDelay }) => (
       <HoverCard openDelay={openDelay}>
         <HoverCardTrigger asChild>
-          <Button variant="link">@ana.torres</Button>
+          <Button variant="link">@mateo.vargas</Button>
         </HoverCardTrigger>
         <HoverCardContent side={side as (typeof SIDES)[number]} align={align as (typeof ALIGNS)[number]}>
           <ProfilePreview />
@@ -58,7 +58,7 @@ export const hoverCardEntry = defineEntry({
       const contentAttrs = [side !== "bottom" ? `side="${side}"` : "", align !== "center" ? `align="${align}"` : ""].filter(Boolean).join(" ");
       return `<HoverCard${openDelay !== 150 ? ` openDelay={${openDelay}}` : ""}>
   <HoverCardTrigger asChild>
-    <Button variant="link">@ana.torres</Button>
+    <Button variant="link">@mateo.vargas</Button>
   </HoverCardTrigger>
   <HoverCardContent${contentAttrs ? ` ${contentAttrs}` : ""}>
     <ProfilePreview />
@@ -73,25 +73,25 @@ export const hoverCardEntry = defineEntry({
       description: "Pasa el cursor sobre la mención. El trigger es un enlace real, así que también se abre con el foco del teclado.",
       code: `<HoverCard>
   <HoverCardTrigger asChild>
-    <a href="#/people/ana" className="font-medium text-primary hover:underline">@ana.torres</a>
+    <a href="#/barberos/mateo" className="font-medium text-primary hover:underline">@mateo.vargas</a>
   </HoverCardTrigger>
   <HoverCardContent>
     <div className="flex gap-3">
-      <Avatar size="lg"><AvatarImage src="…" /><AvatarFallback>AT</AvatarFallback></Avatar>
+      <Avatar size="lg"><AvatarImage src="…" /><AvatarFallback>MV</AvatarFallback></Avatar>
       <div>
-        <p className="text-sm font-semibold">Ana Torres</p>
-        <p className="text-[13px] text-text-secondary">Líder de Talento · Bogotá</p>
+        <p className="text-sm font-semibold">Mateo Vargas</p>
+        <p className="text-[13px] text-text-secondary">Barbero · Sucursal Centro</p>
       </div>
     </div>
   </HoverCardContent>
 </HoverCard>`,
       render: () => (
         <p className="text-sm text-text-secondary">
-          Asignado por{" "}
+          Agendada por{" "}
           <HoverCard>
             <HoverCardTrigger asChild>
-              <a href="#/people/ana" className="font-medium text-primary hover:underline">
-                @ana.torres
+              <a href="#/barberos/mateo" className="font-medium text-primary hover:underline">
+                @mateo.vargas
               </a>
             </HoverCardTrigger>
             <HoverCardContent>
@@ -108,28 +108,28 @@ export const hoverCardEntry = defineEntry({
       description: "Un icono de información junto a una métrica explica cómo se calcula sin ocupar espacio.",
       code: `<HoverCard>
   <HoverCardTrigger asChild>
-    <button type="button" aria-label="¿Qué es la tasa de finalización?"><Info className="size-4" /></button>
+    <button type="button" aria-label="¿Qué es la ocupación?"><Info className="size-4" /></button>
   </HoverCardTrigger>
   <HoverCardContent side="right" className="w-64">
-    <p className="text-sm font-medium">Tasa de finalización</p>
-    <p className="text-[13px] text-text-secondary">Porcentaje de inscritos que completaron todos los módulos en los últimos 30 días.</p>
+    <p className="text-sm font-medium">Ocupación</p>
+    <p className="text-[13px] text-text-secondary">Porcentaje de horas de silla con cita en los últimos 30 días.</p>
   </HoverCardContent>
 </HoverCard>`,
       render: () => (
         <div className="flex items-center gap-2 rounded-xl border border-border/60 bg-surface px-4 py-3">
           <div>
-            <p className="text-xs text-text-muted">Tasa de finalización</p>
-            <p className="text-2xl font-bold text-text-primary">78%</p>
+            <p className="text-xs text-text-muted">Ocupación</p>
+            <p className="text-2xl font-bold text-text-primary">78 %</p>
           </div>
           <HoverCard>
             <HoverCardTrigger asChild>
-              <button type="button" aria-label="¿Qué es la tasa de finalización?" className="ml-2 rounded-md p-1 text-text-muted hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
+              <button type="button" aria-label="¿Qué es la ocupación?" className="ml-2 rounded-md p-1 text-text-muted hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
                 <Info className="size-4" />
               </button>
             </HoverCardTrigger>
             <HoverCardContent side="right" className="w-64">
-              <p className="text-sm font-medium text-text-primary">Tasa de finalización</p>
-              <p className="text-[13px] text-text-secondary">Porcentaje de inscritos que completaron todos los módulos en los últimos 30 días.</p>
+              <p className="text-sm font-medium text-text-primary">Ocupación</p>
+              <p className="text-[13px] text-text-secondary">Porcentaje de horas de silla con cita en los últimos 30 días.</p>
             </HoverCardContent>
           </HoverCard>
         </div>
@@ -143,7 +143,7 @@ export const hoverCardEntry = defineEntry({
     <Badge variant="outline" className="cursor-default border-warning/40 text-warning">Pendiente</Badge>
   </HoverCardTrigger>
   <HoverCardContent side="top" className="w-56">
-    <p className="text-[13px] text-text-secondary">Esperando aprobación del manager desde el 12 de septiembre.</p>
+    <p className="text-[13px] text-text-secondary">La ausencia espera tu aprobación desde el 12 de diciembre.</p>
   </HoverCardContent>
 </HoverCard>`,
       render: () => (
@@ -154,7 +154,7 @@ export const hoverCardEntry = defineEntry({
             </Badge>
           </HoverCardTrigger>
           <HoverCardContent side="top" className="w-56">
-            <p className="text-[13px] text-text-secondary">Esperando aprobación del manager desde el 12 de septiembre.</p>
+            <p className="text-[13px] text-text-secondary">La ausencia espera tu aprobación desde el 12 de diciembre.</p>
           </HoverCardContent>
         </HoverCard>
       ),

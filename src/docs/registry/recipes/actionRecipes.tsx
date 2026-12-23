@@ -104,7 +104,7 @@ const remove = useMutation({
   mutationFn: deleteCoupon,
   onSuccess: () => {
     setOpen(false);
-    toast.success("Cupón eliminado");
+    toast.success("Cupón borrado");
   },
   onError: toastError,
 });

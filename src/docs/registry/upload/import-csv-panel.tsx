@@ -10,13 +10,13 @@ const STEP = 5;
 const VALIDATING_MS = 800;
 const PREVIEW_ROWS = 5;
 
-const SAMPLE_CSV = `nombre,correo,area,cargo
-Ana Rojas,ana.rojas@empresa.com,Talento,Analista
-Luis Pérez,luis.perez@empresa.com,Ventas,Ejecutivo
-Marta Díaz,marta.diaz@empresa.com,Tecnología,Líder técnico
-Jorge Ruiz,jorge.ruiz@empresa.com,Finanzas,Contador
-Antonia Mora,antonia.mora@empresa.com,Operaciones,Coordinadora
-Diego León,diego.leon@empresa.com,Ventas,Ejecutivo`;
+const SAMPLE_CSV = `nombre,correo,sucursal,barbero
+Andrés Gómez,andres.gomez@correo.com,Centro,Mateo
+Carlos Pérez,carlos.perez@correo.com,Norte,Daniela
+Julián Ríos,julian.rios@correo.com,Centro,Camilo
+Felipe Cano,felipe.cano@correo.com,Centro,Emilio
+Samuel Ruiz,samuel.ruiz@correo.com,Norte,Mateo
+Hernán Moreno,hernan.moreno@correo.com,Norte,Daniela`;
 
 /** Parser mínimo para la demo: sin comillas ni comas escapadas. */
 function parseCsv(text: string, limit = PREVIEW_ROWS): { columns: CsvPreviewColumn[]; rows: CsvPreviewRow[] } {
@@ -30,7 +30,7 @@ function parseCsv(text: string, limit = PREVIEW_ROWS): { columns: CsvPreviewColu
   return { columns, rows };
 }
 
-const sampleCsvFile = () => new File([SAMPLE_CSV], "colaboradores.csv", { type: "text/csv" });
+const sampleCsvFile = () => new File([SAMPLE_CSV], "clientes.csv", { type: "text/csv" });
 const SAMPLE_PREVIEW = parseCsv(SAMPLE_CSV);
 
 /** Flujo completo: elegir archivo (real o de ejemplo), leerlo, previsualizar e importar con progreso simulado. */
@@ -142,10 +142,10 @@ export const importCsvPanelEntry = defineEntry({
       title: "Flujo completo",
       description: "Arrastra un CSV real o usa el de ejemplo: se lee con `file.text()`, se parsea en cliente y «Importar» simula la carga con un intervalo.",
       layout: "stretch",
-      code: `const csv = \`nombre,correo,area
-Ana Rojas,ana.rojas@empresa.com,Talento
-Luis Pérez,luis.perez@empresa.com,Ventas\`;
-const sampleFile = new File([csv], "colaboradores.csv", { type: "text/csv" });
+      code: `const csv = \`nombre,correo,sucursal
+Andrés Gómez,andres.gomez@correo.com,Centro
+Carlos Pérez,carlos.perez@correo.com,Norte\`;
+const sampleFile = new File([csv], "clientes.csv", { type: "text/csv" });
 
 const [file, setFile] = React.useState<File>();
 const [preview, setPreview] = React.useState<{ columns: CsvPreviewColumn[]; rows: CsvPreviewRow[] }>();
@@ -182,7 +182,7 @@ const loadFile = async (files: File[]) => {
   actions={
     <>
       <Button variant="ghost">Cancelar</Button>
-      <Button>Importar 6 registros</Button>
+      <Button>Importar 6 clientes</Button>
     </>
   }
 />`,
@@ -195,7 +195,7 @@ const loadFile = async (files: File[]) => {
           actions={
             <>
               <Button variant="ghost">Cancelar</Button>
-              <Button>Importar 6 registros</Button>
+              <Button>Importar 6 clientes</Button>
             </>
           }
         />
@@ -244,7 +244,7 @@ const loadFile = async (files: File[]) => {
   ],
   guidelines: {
     do: ["Parsea en cliente solo para la previsualización; la validación definitiva va en el servidor.", "Limita `previewRows` a las primeras 5–10 filas: la tabla no pagina.", "Deshabilita el botón de importar mientras `status` sea `uploading` o `validating`."],
-    dont: ["No pases el archivo completo como filas: para miles de registros usa DataTable con paginación.", "No ocultes el `error` del servidor; el usuario debe poder corregir y reintentar."],
+    dont: ["No pases el archivo completo como filas: para miles de registros usa DataTable con paginación.", "No ocultes el `error` del servidor; hay que poder corregir y reintentar."],
   },
   visual: importCsvPanelVisual,
   related: ["upload-zone", "upload-progress", "file-preview", "table"],

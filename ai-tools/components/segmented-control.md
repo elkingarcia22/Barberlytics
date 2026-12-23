@@ -79,7 +79,7 @@ El segmento activo se eleva sobre el fondo muted.
     { value: "7d", label: "7 días" },
     { value: "30d", label: "30 días" },
     { value: "90d", label: "90 días" },
-    { value: "custom", label: "Personalizado", icon: Calendar, disabled: true },
+    { value: "custom", label: "Elegir", icon: Calendar, disabled: true },
   ]}
   value={value}
   onChange={setValue}
@@ -95,11 +95,11 @@ La variante underline se comporta como pestañas de filtro; label y description 
   variant="underline"
   fullWidth
   label="Estado"
-  description="Filtra la tabla de programas."
+  description="Filtra la lista de servicios."
   options={[
     { value: "all", label: "Todos" },
     { value: "active", label: "Activos" },
-    { value: "archived", label: "Archivados" },
+    { value: "off", label: "Fuera" },
   ]}
   value={value}
   onChange={setValue}

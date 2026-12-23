@@ -43,10 +43,10 @@ Fija la altura en el ScrollArea; el viewport hereda el radio del borde.
 ```tsx
 <ScrollArea className="h-64 w-56 rounded-xl border border-border/60 bg-surface">
   <div className="p-3">
-    <h4 className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-muted">Versiones</h4>
-    {versions.map((version) => (
-      <React.Fragment key={version}>
-        <div className="py-1.5 text-sm">{version}</div>
+    <h4 className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-muted">Horas libres</h4>
+    {slots.map((slot) => (
+      <React.Fragment key={slot}>
+        <div className="py-1.5 text-sm">{slot}</div>
         <Separator />
       </React.Fragment>
     ))}
@@ -61,10 +61,10 @@ Añade un `ScrollBar orientation="horizontal"` y deja que el contenido desborde 
 ```tsx
 <ScrollArea className="w-full whitespace-nowrap rounded-xl border border-border/60 bg-surface">
   <div className="flex w-max gap-3 p-3">
-    {courses.map((course) => (
-      <figure key={course} className="w-40 shrink-0 rounded-lg border border-border/60 bg-background p-3">
+    {services.map((service) => (
+      <figure key={service} className="w-40 shrink-0 rounded-lg border border-border/60 bg-background p-3">
         <div className="mb-2 h-20 rounded-md bg-primary/10" />
-        <figcaption className="text-sm font-medium">{course}</figcaption>
+        <figcaption className="text-sm font-medium">{service}</figcaption>
       </figure>
     ))}
   </div>
@@ -74,7 +74,7 @@ Añade un `ScrollBar orientation="horizontal"` y deja que el contenido desborde 
 
 ### Texto largo
 
-Para términos, descripciones o logs dentro de un diálogo.
+Para términos, descripciones o notas largas dentro de un diálogo.
 
 ```tsx
 <ScrollArea className="h-40 w-full max-w-md rounded-xl border border-border/60 bg-surface p-4 text-sm leading-relaxed">

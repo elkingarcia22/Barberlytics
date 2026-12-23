@@ -3,25 +3,23 @@ import { defineEntry, definePlayground } from "../types";
 import { globalSearchVisual } from "./visuals";
 
 const OBJECTS = [
-  { id: "vac", title: "Analista de datos", meta: ["vacante", "Entrevistas", "12 candidatos"], onSelect: () => {} },
-  { id: "cand", title: "Andrés Malo", meta: ["candidato", "Analista de datos"], onSelect: () => {} },
-  { id: "curso", title: "Onboarding comercial", meta: ["ruta", "48 inscritos"], keywords: ["formación", "ventas"], onSelect: () => {} },
+  { id: "c1", title: "Santiago Pérez", meta: ["cliente", "14 visitas", "Sede Centro"], keywords: ["300 123 4567"], onSelect: () => {} },
+  { id: "c2", title: "Mateo Rojas", meta: ["cliente", "12 visitas"], keywords: ["311 222 3344"], onSelect: () => {} },
 ];
 
 const DESTINATIONS = [
-  { id: "vacantes", path: ["Selección", "Vacantes"], onSelect: () => {} },
-  { id: "plantillas", path: ["Selección", "Plantillas de selección"], onSelect: () => {} },
-  { id: "config", path: ["Selección", "Configuración del proceso"], onSelect: () => {} },
-  { id: "objetivos", path: ["Desempeño", "Objetivos"], onSelect: () => {} },
+  { id: "clientes", path: ["Clientes"], onSelect: () => {} },
+  { id: "nomina", path: ["Más", "Nómina"], onSelect: () => {} },
+  { id: "servicios", path: ["Más", "Servicios"], onSelect: () => {} },
 ];
 
 const INDEX_CODE = `const objects = [
-  { id: "vac", title: "Analista de datos", meta: ["vacante", "Entrevistas", "12 candidatos"], onSelect: abrirVacante },
-  { id: "cand", title: "Andrés Malo", meta: ["candidato", "Analista de datos"], onSelect: abrirPersona },
+  { id: "c1", title: "Santiago Pérez", meta: ["cliente", "14 visitas", "Sede Centro"], onSelect: abrirCliente },
+  { id: "c2", title: "Mateo Rojas", meta: ["cliente", "12 visitas"], onSelect: abrirCliente },
 ];
 
 const navigate = [
-  { id: "vacantes", path: ["Selección", "Vacantes"], onSelect: () => navigate("/seleccion/vacantes") },
+  { id: "clientes", path: ["Clientes"], onSelect: () => navigate("/clientes") },
 ];`;
 
 export const globalSearchEntry = defineEntry({
@@ -37,7 +35,7 @@ export const globalSearchEntry = defineEntry({
   playground: definePlayground({
     controls: {
       ask: { type: "boolean", label: "Preguntar al agente", default: true },
-      scope: { type: "text", label: "Alcance", default: "Meta Colombia" },
+      scope: { type: "text", label: "Alcance", default: "Barbería El Poste" },
       triggerLabel: { type: "text", label: "Texto del disparador", default: "Buscar o preguntar" },
     },
     render: ({ ask, scope, triggerLabel }) => (
@@ -96,13 +94,13 @@ export const globalSearchEntry = defineEntry({
   config={{
     search: {
       objects: misRegistros,
-      scope: empresaActiva.name,
+      scope: sucursalActiva.name,
     },
   }}
 >
   …
 </AdminShell>`,
-      render: () => <GlobalSearch objects={OBJECTS} navigate={DESTINATIONS} onAsk={() => {}} askHint="Se responde en el panel del Agente IA" scope="Meta Colombia" />,
+      render: () => <GlobalSearch objects={OBJECTS} navigate={DESTINATIONS} onAsk={() => {}} askHint="Se responde en el panel del Agente IA" scope="Barbería El Poste" />,
     },
   ],
   props: [
@@ -134,7 +132,7 @@ export const globalSearchEntry = defineEntry({
       "Deja que el shell la monte: así el atajo ⌘K y su sitio en la cabecera son los mismos en todo el producto.",
       "Pon en `meta` lo que distingue a dos registros con el mismo nombre: tipo, estado, cifras.",
       "Usa `keywords` para alias y jerga que la gente escribe pero que no quieres pintar en la fila.",
-      "Pasa `scope` cuando la búsqueda no abarque todo: la empresa, el espacio o el proyecto activo.",
+      "Pasa `scope` cuando la búsqueda no abarque todo: la sucursal o el espacio activo.",
     ],
     dont: [
       "No pases `onAsk` si no hay un agente que responda; la fila de preguntas prometería algo que no ocurre.",

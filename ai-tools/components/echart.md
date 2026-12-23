@@ -67,8 +67,8 @@ Cualquier option de ECharts. Los ejes, la leyenda y el tooltip heredan el tema s
     xAxis: { type: "category", data: meses },
     yAxis: { type: "value" },
     series: [
-      { name: "Inscripciones", type: "bar", data: inscripciones },
-      { name: "Completados", type: "line", smooth: true, data: completados },
+      { name: "Agendadas", type: "bar", data: agendadas },
+      { name: "Atendidas", type: "line", smooth: true, data: atendidas },
     ],
   }}
   height={280}
@@ -84,7 +84,7 @@ El tema trae cinco colores semánticos. Si necesitas más series, declara option
   option={{
     color: ["#0c5bef", "#3b82f6", "#60a5fa", "#93c5fd", "#bfdbfe", "#dbeafe", "#eff6ff"],
     tooltip: { trigger: "item" },
-    series: [{ type: "pie", radius: ["45%", "72%"], data: areas }],
+    series: [{ type: "pie", radius: ["45%", "72%"], data: servicios }],
   }}
   height={280}
 />

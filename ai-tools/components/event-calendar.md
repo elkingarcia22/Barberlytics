@@ -1,6 +1,6 @@
 # EventCalendar (beta)
 
-La agenda del producto en una rejilla: sesiones de formación, entrevistas de una vacante y fechas de cierre de encuestas, en vista de mes, semana o día. Los pickers eligen una fecha; este componente muestra qué pasa en ella.
+La agenda del producto en una rejilla: citas, turnos y cierres del local, en vista de mes, semana o día. Los pickers eligen una fecha; este componente muestra qué pasa en ella.
 
 Familia: Fechas y rangos · Doc: `/docs#/components/event-calendar` · Fuente: `src/components/date/EventCalendar.tsx`
 
@@ -29,7 +29,7 @@ import { EventCalendar } from "@/components/date"
 
 ## Guías
 
-- Sí: Usa el tono para decir qué es cada cosa. `primary` para sesiones, `positive` para lo confirmado, `warning` y `negative` para cierres que se acercan o vencen.
+- Sí: Usa el tono para decir qué es cada cosa. `primary` para citas, `positive` para lo confirmado, `warning` y `negative` para cierres que se acercan o vencen.
 - Sí: Pasa `onSlotClick` cuando se pueda crear algo: el hueco vacío es el sitio natural para empezar.
 - Sí: Recorta la franja con `dayStart` y `dayEnd` a la jornada real; catorce horas vacías no informan de nada.
 - Sí: Fija `now` y las fechas de ejemplo en pruebas y documentación para que el resultado no dependa del día.
@@ -42,7 +42,7 @@ Relacionados: date-picker, date-range-picker, period-selector, empty-state
 
 ## Ejemplos
 
-### Agenda de formación del mes
+### Agenda del mes
 
 La vista por defecto. Hasta tres eventos por día; el cuarto y los siguientes se recogen en «+N más», que abre la lista completa del día en un popover.
 
@@ -51,7 +51,7 @@ const [view, setView] = React.useState<CalendarView>("month");
 const [date, setDate] = React.useState(new Date(2026, 8, 15));
 
 <EventCalendar
-  events={sesiones}
+  events={citas}
   view={view}
   onViewChange={setView}
   date={date}
@@ -59,13 +59,13 @@ const [date, setDate] = React.useState(new Date(2026, 8, 15));
 />
 ```
 
-### Semana de entrevistas de una vacante
+### Semana de citas de un barbero
 
-Con `dayStart` y `dayEnd` la franja se recorta a la jornada real. Dos entrevistas a la misma hora se reparten el ancho de la columna. La línea roja marca «ahora» si hoy cae dentro de la semana.
+Con `dayStart` y `dayEnd` la franja se recorta a la jornada real. Dos bloques a la misma hora se reparten el ancho de la columna. La línea roja marca «ahora» si hoy cae dentro de la semana.
 
 ```tsx
 <EventCalendar
-  events={entrevistas}
+  events={citasDeLaSemana}
   defaultView="week"
   defaultDate={new Date(2026, 8, 15)}
   dayStart={8}

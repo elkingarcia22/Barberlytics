@@ -43,9 +43,9 @@ const step = STEPS[Math.min(STEPS.length - 1, Math.floor((progress / 100) * STEP
 
 <AiAnalyzingState
   title={progress >= 100 ? "Importación lista" : step}
-  detail="participantes.xlsx"
+  detail="clientes.xlsx"
   progress={progress}
-  caption="La IA revisa el archivo antes de crear los participantes."
+  caption="Clipper revisa el archivo antes de crear los clientes."
 />
 ```
 
@@ -62,5 +62,5 @@ Sin `progress` no hay barra: la chispa y el titular bastan para esperas cortas d
 Para huecos donde el panel no cabe, como una tarjeta que se está rehaciendo.
 
 ```tsx
-<AiAnalyzingState variant="inline" title="Reescribiendo la pregunta" />
+<AiAnalyzingState variant="inline" title="Reescribiendo el mensaje" />
 ```

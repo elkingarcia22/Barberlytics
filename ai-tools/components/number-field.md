@@ -50,15 +50,15 @@ Relacionados: field, input, slider, rating
 
 ## Ejemplos
 
-### Cupos de un plan de formación
+### Sillas de la sucursal
 
 Con min y max: los botones se apagan solos al tocar el límite y escribir 500 se recorta al salir del campo.
 
 ```tsx
-const [seats, setSeats] = React.useState<number | null>(24);
+const [chairs, setChairs] = React.useState<number | null>(6);
 
-<Field label="Cupos del plan de formación" error={seats < 19 ? "Hay 19 personas inscritas." : undefined}>
-  <NumberField value={seats} onValueChange={setSeats} min={1} max={200} />
+<Field label="Sillas de la sucursal" error={chairs < 5 ? "Hay 5 barberos asignados." : undefined}>
+  <NumberField value={chairs} onValueChange={setChairs} min={1} max={20} />
 </Field>
 ```
 
@@ -71,7 +71,7 @@ const [seats, setSeats] = React.useState<number | null>(24);
   value={hours}
   onValueChange={setHours}
   min={0.5}
-  max={40}
+  max={12}
   step={0.5}
   precision={1}
   suffix="horas"
@@ -86,7 +86,7 @@ const [seats, setSeats] = React.useState<number | null>(24);
 ```tsx
 <NumberField value={progress} onValueChange={setProgress} min={0} max={100} step={5} suffix="%" />
 
-<NumberField defaultValue={180000} min={0} step={10000} prefix="$" stepper="none" />
+<NumberField defaultValue={35000} min={0} step={1000} prefix="$" stepper="none" />
 ```
 
 ### Tamaño sm, solo lectura y deshabilitado

@@ -77,8 +77,8 @@ Escribe para filtrar; navega con las flechas y confirma con Enter.
     <CommandEmpty>Sin resultados.</CommandEmpty>
     <CommandGroup heading="Sugerencias">
       <CommandItem><Calendar /> Calendario</CommandItem>
-      <CommandItem><BookOpen /> Catálogo de cursos</CommandItem>
-      <CommandItem><Users /> Equipos</CommandItem>
+      <CommandItem><Scissors /> Catálogo de servicios</CommandItem>
+      <CommandItem><Users /> Clientes</CommandItem>
     </CommandGroup>
     <CommandSeparator />
     <CommandGroup heading="Cuenta">
@@ -122,16 +122,16 @@ React.useEffect(() => {
 `data-checked` en el ítem muestra la marca de verificación; `onSelect` alterna el valor.
 
 ```tsx
-const [selected, setSelected] = React.useState<string[]>(["Liderazgo"]);
+const [selected, setSelected] = React.useState<string[]>(["Fade"]);
 
 <Command>
-  <CommandInput placeholder="Filtrar habilidades…" />
+  <CommandInput placeholder="Filtrar servicios…" />
   <CommandList>
-    <CommandEmpty>Ninguna habilidad coincide.</CommandEmpty>
-    <CommandGroup heading="Habilidades">
-      {SKILLS.map((skill) => (
-        <CommandItem key={skill} value={skill} data-checked={selected.includes(skill)} onSelect={() => toggle(skill)}>
-          {skill}
+    <CommandEmpty>Ningún servicio coincide.</CommandEmpty>
+    <CommandGroup heading="Servicios">
+      {SERVICES.map((service) => (
+        <CommandItem key={service} value={service} data-checked={selected.includes(service)} onSelect={() => toggle(service)}>
+          {service}
         </CommandItem>
       ))}
     </CommandGroup>

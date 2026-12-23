@@ -48,10 +48,10 @@ Relacionados: card-selection, checkbox-card-group, option-tile, card
 El consumidor decide la grilla; la tarjeta solo sabe si está elegida.
 
 ```tsx
-const [value, setValue] = React.useState<string>("video");
+const [value, setValue] = React.useState<string>("cut");
 
 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-  {blocks.map((option) => (
+  {services.map((option) => (
     <SelectableCard key={option.value} option={option} selected={value === option.value} onSelect={setValue} />
   ))}
 </div>
@@ -65,7 +65,7 @@ Con mode="multiple" el rol es checkbox y el indicador muestra un círculo vacío
 const toggle = (next: string) =>
   setValues((prev) => (prev.includes(next) ? prev.filter((v) => v !== next) : [...prev, next]));
 
-{blocks.map((option) => (
+{services.map((option) => (
   <SelectableCard key={option.value} option={option} mode="multiple" selected={values.includes(option.value)} onSelect={toggle} />
 ))}
 ```
@@ -73,5 +73,5 @@ const toggle = (next: string) =>
 ### Deshabilitada
 
 ```tsx
-<SelectableCard option={{ value: "module", label: "Módulo", description: "Agrupa varios bloques.", icon: Layers, disabled: true }} />
+<SelectableCard option={{ value: "dye", label: "Tinte de barba", description: "No disponible en esta sucursal.", icon: Palette, disabled: true }} />
 ```

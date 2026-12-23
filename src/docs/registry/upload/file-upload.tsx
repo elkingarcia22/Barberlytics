@@ -35,7 +35,7 @@ export const fileUploadEntry = defineEntry({
   tags: ["controlado", "file-api"],
   playground: definePlayground({
     controls: {
-      label: { type: "text", default: "Adjuntar evidencia" },
+      label: { type: "text", default: "Adjuntar factura" },
       buttonLabel: { type: "text", label: "Texto del botón", default: "Elegir archivo" },
       multiple: { type: "boolean", label: "Múltiple", default: false },
       maxSizeMB: { type: "number", label: "Máx. MB", default: 5, min: 1, max: 50 },
@@ -76,13 +76,13 @@ export const fileUploadEntry = defineEntry({
 <FileUpload
   value={files}
   onChange={setFiles}
-  label="Certificado"
+  label="Lista de precios"
   buttonLabel="Elegir PDF"
   accept=".pdf"
   maxSizeMB={5}
   description="Solo PDF, hasta 5 MB."
 />`,
-      render: () => <FileUploadDemo label="Certificado" buttonLabel="Elegir PDF" accept=".pdf" maxSizeMB={5} description="Solo PDF, hasta 5 MB." />,
+      render: () => <FileUploadDemo label="Lista de precios" buttonLabel="Elegir PDF" accept=".pdf" maxSizeMB={5} description="Solo PDF, hasta 5 MB." />,
     },
     {
       id: "multiple",
@@ -116,11 +116,11 @@ export const fileUploadEntry = defineEntry({
 <FileUpload
   value={files}
   onChange={setFiles}
-  label="Documentos del contrato"
+  label="Documentos de Camilo"
   multiple
-  error="El servidor rechazó la carga: sesión expirada."
+  error="Se cortó la conexión. Vuelve a subirlos."
 />`,
-      render: () => <FileUploadDemo label="Documentos del contrato" multiple initial={sampleFiles(["pdf", "spreadsheet"])} error="El servidor rechazó la carga: sesión expirada." />,
+      render: () => <FileUploadDemo label="Documentos de Camilo" multiple initial={sampleFiles(["pdf", "spreadsheet"])} error="Se cortó la conexión. Vuelve a subirlos." />,
     },
   ],
   props: [

@@ -42,14 +42,14 @@ El botón de la cabecera pone el panel en `loading`; al terminar los hijos vuelv
 const [loading, setLoading] = React.useState(false);
 
 <AIPanel
-  title="Insights del trimestre"
-  description="Basada en 1.240 respuestas"
+  title="Hallazgos del mes"
+  description="Con 412 citas de diciembre"
   loading={loading}
   actions={<Button variant="outline" size="sm" onClick={() => setLoading(true)}><RefreshCw /> Regenerar</Button>}
-  footer={<p className="text-xs text-text-muted">La IA puede cometer errores; verifica antes de actuar.</p>}
+  footer={<p className="text-xs text-text-muted">Clipper puede equivocarse. Revisa antes de actuar.</p>}
 >
-  <AIInsightCard type="insight" title="El eNPS sube 6 puntos en equipos híbridos" evidence="+6 vs Q2" impact="Retención" />
-  <AIInsightCard type="risk" title="Soporte reporta carga alta tres meses seguidos" confidence="medium" />
+  <AIInsightCard type="insight" title="Mateo tiene la clientela más fiel" evidence="8 de cada 10 volvieron en un mes" impact="Retención" />
+  <AIInsightCard type="risk" title="18 clientes frecuentes se pasaron de su fecha" confidence="medium" />
 </AIPanel>
 ```
 

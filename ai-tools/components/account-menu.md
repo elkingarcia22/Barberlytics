@@ -73,9 +73,9 @@ Sin `user` (p. ej. `chrome.profile: false`) la foto la sustituye la marca del es
 <AccountMenu companies={BRANCHES} activeCompany={activeBranch} onSelectCompany={setBranchId} roles={ROLES} activeRole={activeRole} onSelectRole={setRoleId} />
 ```
 
-### Empresas con consumo
+### Varias barberías con consumo
 
-El mismo componente en un SaaS multiempresa: `labels` se lee «Empresa» y `enlaces` trae los atajos de administración. `showUsage` enseña licencias y créditos como anillos de proporción.
+Una cuenta con varias barberías: `labels` se lee «Empresa» y `links` trae los atajos de administración. `showUsage` enseña licencias y créditos como anillos de proporción.
 
 ```tsx
 <AccountMenu

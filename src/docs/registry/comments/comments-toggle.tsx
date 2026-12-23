@@ -15,7 +15,7 @@ const UNREAD_THREADS: CommentThread[] = [
     resolved: false,
     unread: true,
     messages: [
-      { id: "m-1", author: { id: "u-2", name: "Ana" }, body: "Comentario sin leer", createdAt: new Date().toISOString() },
+      { id: "m-1", author: { id: "u-2", name: "Daniela" }, body: "Comentario sin leer", createdAt: new Date().toISOString() },
     ],
   },
   {
@@ -25,7 +25,7 @@ const UNREAD_THREADS: CommentThread[] = [
     resolved: false,
     unread: true,
     messages: [
-      { id: "m-2", author: { id: "u-3", name: "Juan" }, body: "Otro comentario sin leer", createdAt: new Date().toISOString() },
+      { id: "m-2", author: { id: "u-3", name: "Camilo" }, body: "Otro comentario sin leer", createdAt: new Date().toISOString() },
     ],
   },
 ];

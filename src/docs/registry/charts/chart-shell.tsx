@@ -7,19 +7,20 @@ import { defineEntry, definePlayground } from "../types";
 import { ThemedChart } from "./themed";
 import { chartShellVisual } from "./visuals/foundationVisuals";
 
-const EQUIPOS = ["Producto", "Diseño", "Backend", "Datos", "Soporte"];
-const CUMPLIDOS = [18, 14, 22, 11, 16];
-const TOTALES = [24, 20, 26, 18, 20];
+const BARBEROS = ["Mateo", "Daniela", "Camilo", "Julián", "Andrés"];
+const CITAS = [42, 38, 31, 27, 19];
+const HORAS_CON_CITA = [37, 23, 31, 32, 38];
+const HORAS_ABIERTAS = [50, 45, 45, 50, 44];
 
 const shellOption: EChartsOption = {
   tooltip: { trigger: "axis" },
-  xAxis: { type: "category", data: EQUIPOS },
+  xAxis: { type: "category", data: BARBEROS },
   yAxis: { type: "value" },
-  series: [{ name: "Objetivos cumplidos", type: "bar", data: CUMPLIDOS, barMaxWidth: 40 }],
+  series: [{ name: "Citas", type: "bar", data: CITAS, barMaxWidth: 40 }],
 };
 
 const STATES = ["datos", "cargando", "vacío", "error"] as const;
-const ERROR_MESSAGE = "No se pudo conectar con el servicio de reportes.";
+const ERROR_MESSAGE = "No hay conexión con los informes.";
 
 function stateAttrs(state: string): string {
   if (state === "cargando") return " loading";
@@ -51,7 +52,7 @@ const weekOption: EChartsOption = {
   series: [{ name: "Ingresos", type: "bar", data: BARBER_WEEK.map((barber) => barber.income), barMaxWidth: 40, cursor: "pointer" }],
 };
 
-/** Métricas de la sede: tocar la barra de un barbero abre su semana en un cajón. */
+/** Métricas de la sucursal: tocar la barra de un barbero abre su semana en un cajón. */
 function IncomeByBarber() {
   const [picked, setPicked] = React.useState<BarberWeek | null>(null);
   return (
@@ -85,7 +86,7 @@ function IncomeByBarber() {
         open={picked !== null}
         onClose={() => setPicked(null)}
         title={picked ? `La semana de ${picked.name}` : undefined}
-        description="Sede Chapinero · 15 al 21 de dic"
+        description="Sucursal Chapinero · 15 al 21 de dic"
         hero={
           picked
             ? {
@@ -137,15 +138,15 @@ export const chartShellEntry = defineEntry({
           loading={state === "cargando"}
           empty={state === "vacío"}
           error={state === "error" ? ERROR_MESSAGE : null}
-          ariaLabel="Objetivos cumplidos por equipo"
-          footer={withFooter ? "Fuente: módulo de desempeño · corte al 30 de septiembre" : undefined}
+          ariaLabel="Citas por barbero"
+          footer={withFooter ? "Fuente: citas cobradas · corte al 19 de diciembre" : undefined}
         />
       </ThemedChart>
     ),
     code: ({ state, height, withFooter }) => `<ChartShell
   option={option}
   height={${height}}${stateAttrs(state)}
-  ariaLabel="Objetivos cumplidos por equipo"${withFooter ? '\n  footer="Fuente: módulo de desempeño · corte al 30 de septiembre"' : ""}
+  ariaLabel="Citas por barbero"${withFooter ? '\n  footer="Fuente: citas cobradas · corte al 19 de diciembre"' : ""}
 />`,
   }),
   examples: [
@@ -158,11 +159,11 @@ export const chartShellEntry = defineEntry({
       code: `<ChartShell
   option={option}
   height={260}
-  ariaLabel="Objetivos cumplidos por equipo"
+  ariaLabel="Citas por barbero"
   summary={
     <ul>
-      {equipos.map((equipo, i) => (
-        <li key={equipo}>{equipo}: {cumplidos[i]} objetivos cumplidos</li>
+      {barberos.map((barbero, i) => (
+        <li key={barbero}>{barbero}: {citas[i]} citas</li>
       ))}
     </ul>
   }
@@ -172,12 +173,12 @@ export const chartShellEntry = defineEntry({
           <ChartShell
             option={shellOption}
             height={260}
-            ariaLabel="Objetivos cumplidos por equipo"
+            ariaLabel="Citas por barbero"
             summary={
               <ul>
-                {EQUIPOS.map((equipo, index) => (
-                  <li key={equipo}>
-                    {equipo}: {CUMPLIDOS[index]} objetivos cumplidos
+                {BARBEROS.map((barbero, index) => (
+                  <li key={barbero}>
+                    {barbero}: {CITAS[index]} citas
                   </li>
                 ))}
               </ul>
@@ -194,7 +195,7 @@ export const chartShellEntry = defineEntry({
       code: `<ChartShell
   option={option}
   height={200}
-  error="No se pudo conectar con el servicio de reportes."
+  error="No hay conexión con los informes."
 />`,
       render: () => <ChartShell option={shellOption} height={200} error={ERROR_MESSAGE} />,
     },
@@ -205,27 +206,27 @@ export const chartShellEntry = defineEntry({
       layout: "stretch",
       code: `<ChartShell
   height="auto"
-  ariaLabel="Avance de objetivos por equipo"
-  footer="Porcentaje de objetivos cumplidos sobre el total del trimestre"
+  ariaLabel="Ocupación por barbero"
+  footer="Ocupación de la semana, por barbero"
 >
   <ul className="flex flex-col gap-3">
-    {equipos.map((equipo, i) => (
-      <li key={equipo} className="grid grid-cols-[96px_1fr_40px] items-center gap-3 text-sm">
-        <span>{equipo}</span>
-        <Progress value={(cumplidos[i] / totales[i]) * 100} />
-        <span className="text-right text-muted-foreground">{Math.round((cumplidos[i] / totales[i]) * 100)}%</span>
+    {barberos.map((barbero, i) => (
+      <li key={barbero} className="grid grid-cols-[96px_1fr_40px] items-center gap-3 text-sm">
+        <span>{barbero}</span>
+        <Progress value={(horasConCita[i] / horasAbiertas[i]) * 100} />
+        <span className="text-right text-muted-foreground">{Math.round((horasConCita[i] / horasAbiertas[i]) * 100)}%</span>
       </li>
     ))}
   </ul>
 </ChartShell>`,
       render: () => (
-        <ChartShell height="auto" ariaLabel="Avance de objetivos por equipo" footer="Porcentaje de objetivos cumplidos sobre el total del trimestre">
+        <ChartShell height="auto" ariaLabel="Ocupación por barbero" footer="Ocupación de la semana, por barbero">
           <ul className="flex flex-col gap-3">
-            {EQUIPOS.map((equipo, index) => {
-              const percent = Math.round((CUMPLIDOS[index] / TOTALES[index]) * 100);
+            {BARBEROS.map((barbero, index) => {
+              const percent = Math.round((HORAS_CON_CITA[index] / HORAS_ABIERTAS[index]) * 100);
               return (
-                <li key={equipo} className="grid grid-cols-[96px_1fr_40px] items-center gap-3 text-sm">
-                  <span>{equipo}</span>
+                <li key={barbero} className="grid grid-cols-[96px_1fr_40px] items-center gap-3 text-sm">
+                  <span>{barbero}</span>
                   <Progress value={percent} />
                   <span className="text-right text-muted-foreground">{percent}%</span>
                 </li>
@@ -265,7 +266,7 @@ export const chartShellEntry = defineEntry({
   visual: {
     ...chartShellVisual,
     inAction: {
-      lead: "Métricas de la sede: los ingresos de la semana por barbero. Tocar una barra abre su semana en un cajón; la lista oculta hace lo mismo con lector de pantalla.",
+      lead: "Métricas de la sucursal: los ingresos de la semana por barbero. Tocar una barra abre su semana en un cajón; la lista oculta hace lo mismo con lector de pantalla.",
       hint: "Toca una barra",
       render: () => <IncomeByBarber />,
     },

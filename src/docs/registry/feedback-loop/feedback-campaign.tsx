@@ -6,7 +6,7 @@ import { defineEntry, definePlayground } from "../types";
 
 const DEMO: FeedbackCampaignConfig = {
   id: "demo-doc",
-  name: "Demo de la documentación",
+  name: "Calendario nuevo",
   sections: [
     { value: "general", label: "Impresión general" },
     { value: "falta", label: "Algo que falta" },
@@ -37,7 +37,7 @@ function CampaignDemo() {
       <Button variant="ghost" onClick={reset}>
         Empezar como nuevo
       </Button>
-      {mounted && <FeedbackCampaign campaign={DEMO} context="Documentación" onSubmit={() => new Promise((resolve) => window.setTimeout(resolve, 600))} />}
+      {mounted && <FeedbackCampaign campaign={DEMO} context="Calendario" onSubmit={() => new Promise((resolve) => window.setTimeout(resolve, 600))} />}
     </div>
   );
 }

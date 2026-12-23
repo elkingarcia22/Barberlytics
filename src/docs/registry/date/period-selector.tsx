@@ -17,10 +17,10 @@ const PERIODOS: PeriodSelectorOption[] = [
   { label: "Rango personalizado", value: "custom" },
 ];
 
-const CICLOS: PeriodSelectorOption[] = [
-  { label: "Ciclo 2026-H1", value: "2026-h1", description: "Enero – junio" },
-  { label: "Ciclo 2026-H2", value: "2026-h2", description: "Julio – diciembre" },
-  { label: "Ciclo 2025-H2", value: "2025-h2", description: "Cerrado" },
+const TEMPORADAS: PeriodSelectorOption[] = [
+  { label: "Temporada alta", value: "high", description: "Noviembre – enero" },
+  { label: "Temporada media", value: "mid", description: "Febrero – junio" },
+  { label: "Temporada baja", value: "low", description: "Julio – octubre" },
 ];
 
 function PlaygroundDemo({ label, placeholder, description, error, disabled, spanish }: { label: string; placeholder: string; description: string; error: string; disabled: boolean; spanish: boolean }) {
@@ -56,7 +56,7 @@ function CustomDemo() {
   const [value, setValue] = React.useState<string | undefined>();
   return (
     <div className="w-64 space-y-3">
-      <PeriodSelector value={value} onChange={setValue} options={CICLOS} label="Ciclo de evaluación" placeholder="Elige un ciclo" description="Cada opción admite una descripción secundaria." />
+      <PeriodSelector value={value} onChange={setValue} options={TEMPORADAS} label="Temporada" placeholder="Elige una temporada" description="Cada opción admite una descripción secundaria." />
       <ValueReadout value={value ?? ""} />
     </div>
   );
@@ -76,7 +76,7 @@ export const periodSelectorEntry = defineEntry({
   name: "PeriodSelector",
   group: "date",
   description:
-    "Select de periodos predefinidos (hoy, últimos 7 días, este mes…) con etiqueta, ayuda y error. Acepta opciones propias con descripción secundaria para ciclos o cohortes de negocio.",
+    "Select de periodos predefinidos (hoy, últimos 7 días, este mes…) con etiqueta, ayuda y error. Acepta opciones propias con descripción secundaria para temporadas o quincenas de pago.",
   importPath: 'import { PeriodSelector } from "@/components/date"',
   sourcePath: "src/components/date/PeriodSelector.tsx",
   status: "stable",
@@ -134,13 +134,13 @@ const [value, setValue] = React.useState<string>("last_30_days")
       title: "Opciones con descripción",
       layout: "start",
       frameClassName: "min-h-[300px] items-start pt-8",
-      code: `const CICLOS: PeriodSelectorOption[] = [
-  { label: "Ciclo 2026-H1", value: "2026-h1", description: "Enero – junio" },
-  { label: "Ciclo 2026-H2", value: "2026-h2", description: "Julio – diciembre" },
-  { label: "Ciclo 2025-H2", value: "2025-h2", description: "Cerrado" },
+      code: `const TEMPORADAS: PeriodSelectorOption[] = [
+  { label: "Temporada alta", value: "high", description: "Noviembre – enero" },
+  { label: "Temporada media", value: "mid", description: "Febrero – junio" },
+  { label: "Temporada baja", value: "low", description: "Julio – octubre" },
 ]
 
-<PeriodSelector value={value} onChange={setValue} options={CICLOS} label="Ciclo de evaluación" />`,
+<PeriodSelector value={value} onChange={setValue} options={TEMPORADAS} label="Temporada" />`,
       render: () => <CustomDemo />,
     },
     {

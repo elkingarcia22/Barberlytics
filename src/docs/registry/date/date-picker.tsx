@@ -33,7 +33,7 @@ function BasicDemo() {
   const [date, setDate] = React.useState<Date | undefined>();
   return (
     <div className="w-72 space-y-3">
-      <DatePicker value={date} onChange={setDate} label="Fecha de entrega" placeholder="Elige una fecha" locale="es-ES" />
+      <DatePicker value={date} onChange={setDate} label="Fecha de la cita" placeholder="Elige una fecha" locale="es-ES" />
       <ValueReadout value={readable(date)} />
     </div>
   );
@@ -103,7 +103,7 @@ export const datePickerEntry = defineEntry({
   playground: definePlayground({
     layout: "start",
     controls: {
-      label: { type: "text", default: "Fecha de entrega" },
+      label: { type: "text", default: "Fecha de la cita" },
       placeholder: { type: "text", default: "Elige una fecha" },
       description: { type: "text", label: "Descripción", default: "" },
       error: { type: "text", default: "" },
@@ -142,7 +142,7 @@ export const datePickerEntry = defineEntry({
 <DatePicker
   value={date}
   onChange={setDate}
-  label="Fecha de entrega"
+  label="Fecha de la cita"
   placeholder="Elige una fecha"
   locale="es-ES"
 />`,

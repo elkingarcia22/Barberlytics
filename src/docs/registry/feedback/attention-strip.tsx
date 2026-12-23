@@ -1,6 +1,7 @@
 import * as React from "react";
 import { AlertTriangle } from "@/icons/glyphs/AlertTriangle";
 import { BellRing } from "@/icons/glyphs/BellRing";
+import { Banknote } from "@/icons/glyphs/Banknote";
 import { CheckCircle2 } from "@/icons/glyphs/CheckCircle2";
 import { Clock } from "@/icons/glyphs/Clock";
 import { Info } from "@/icons/glyphs/Info";
@@ -17,15 +18,15 @@ function FilterStripDemo() {
   return (
     <div className="space-y-3">
       <AttentionStrip
-        label="Avisos del ciclo"
+        label="Citas por atender"
         icon={AlertTriangle}
-        title="14 colaboradores reclaman atención"
-        detail="Pulsa un motivo para filtrar la lista"
+        title="6 citas piden atención"
+        detail="Toca un motivo para filtrar la agenda"
       >
-        <AttentionAction icon={Clock} label="Sin evaluar" hint="Aún no han recibido ninguna evaluación en este ciclo." value={9} tone="warning" active={active === "pending"} onClick={() => toggle("pending")} />
-        <AttentionAction icon={UserX} label="Sin líder" hint="No tienen un líder asignado que pueda evaluarlos." value={5} tone="negative" active={active === "no-leader"} onClick={() => toggle("no-leader")} />
+        <AttentionAction icon={Clock} label="Sin confirmar" hint="No respondieron el recordatorio." value={4} tone="warning" active={active === "unconfirmed"} onClick={() => toggle("unconfirmed")} />
+        <AttentionAction icon={Banknote} label="Sin cobrar" hint="La cuenta sigue abierta." value={2} tone="negative" active={active === "unpaid"} onClick={() => toggle("unpaid")} />
       </AttentionStrip>
-      <p className="text-[12px] text-text-muted">Filtro activo: {active ?? "ninguno"}</p>
+      <p className="text-[12px] text-text-muted">Filtro activo: {active === "unconfirmed" ? "sin confirmar" : active === "unpaid" ? "sin cobrar" : "ninguno"}</p>
     </div>
   );
 }
@@ -43,8 +44,8 @@ export const attentionStripEntry = defineEntry({
   playground: definePlayground({
     controls: {
       tone: { type: "select", options: TONES, default: "warning" },
-      title: { type: "text", default: "14 colaboradores reclaman atención" },
-      detail: { type: "text", default: "Pulsa un motivo para filtrar la lista" },
+      title: { type: "text", default: "6 citas piden atención" },
+      detail: { type: "text", default: "Revisa antes de abrir" },
       withActions: { type: "boolean", label: "Con acciones", default: true },
     },
     layout: "stretch",
@@ -52,8 +53,8 @@ export const attentionStripEntry = defineEntry({
       <AttentionStrip label="Avisos" icon={BellRing} tone={tone as AttentionTone} title={title} detail={detail}>
         {withActions && (
           <>
-            <AttentionAction icon={Clock} label="Sin evaluar" hint="Aún no han recibido evaluación." value={9} tone="warning" onClick={() => {}} />
-            <AttentionAction icon={UserX} label="Sin líder" hint="No tienen líder asignado." value={5} tone="negative" onClick={() => {}} />
+            <AttentionAction icon={Clock} label="Sin confirmar" hint="No respondieron el recordatorio." value={4} tone="warning" onClick={() => {}} />
+            <AttentionAction icon={Banknote} label="Sin cobrar" hint="La cuenta sigue abierta." value={2} tone="negative" onClick={() => {}} />
           </>
         )}
       </AttentionStrip>
@@ -63,8 +64,8 @@ export const attentionStripEntry = defineEntry({
       const open = `<AttentionStrip label="Avisos" icon={BellRing}${toneAttr} title="${title}" detail="${detail}"`;
       if (!withActions) return `${open} />`;
       return `${open}>
-  <AttentionAction icon={Clock} label="Sin evaluar" hint="Aún no han recibido evaluación." value={9} tone="warning" onClick={filterPending} />
-  <AttentionAction icon={UserX} label="Sin líder" hint="No tienen líder asignado." value={5} tone="negative" onClick={filterNoLeader} />
+  <AttentionAction icon={Clock} label="Sin confirmar" hint="No respondieron el recordatorio." value={4} tone="warning" onClick={filterUnconfirmed} />
+  <AttentionAction icon={Banknote} label="Sin cobrar" hint="La cuenta sigue abierta." value={2} tone="negative" onClick={filterUnpaid} />
 </AttentionStrip>`;
     },
   }),
@@ -77,9 +78,9 @@ export const attentionStripEntry = defineEntry({
       code: `const [active, setActive] = React.useState<string | null>(null);
 const toggle = (id: string) => setActive((current) => (current === id ? null : id));
 
-<AttentionStrip label="Avisos del ciclo" icon={AlertTriangle} title="14 colaboradores reclaman atención" detail="Pulsa un motivo para filtrar la lista">
-  <AttentionAction icon={Clock} label="Sin evaluar" hint="Aún no han recibido ninguna evaluación en este ciclo." value={9} tone="warning" active={active === "pending"} onClick={() => toggle("pending")} />
-  <AttentionAction icon={UserX} label="Sin líder" hint="No tienen un líder asignado que pueda evaluarlos." value={5} tone="negative" active={active === "no-leader"} onClick={() => toggle("no-leader")} />
+<AttentionStrip label="Citas por atender" icon={AlertTriangle} title="6 citas piden atención" detail="Toca un motivo para filtrar la agenda">
+  <AttentionAction icon={Clock} label="Sin confirmar" hint="No respondieron el recordatorio." value={4} tone="warning" active={active === "unconfirmed"} onClick={() => toggle("unconfirmed")} />
+  <AttentionAction icon={Banknote} label="Sin cobrar" hint="La cuenta sigue abierta." value={2} tone="negative" active={active === "unpaid"} onClick={() => toggle("unpaid")} />
 </AttentionStrip>`,
       render: () => <FilterStripDemo />,
     },
@@ -88,16 +89,16 @@ const toggle = (id: string) => setActive((current) => (current === id ? null : i
       title: "Tonos",
       description: "El tono cambia solo el filete y el disco del icono; la superficie es la misma que la de las tarjetas.",
       layout: "stretch",
-      code: `<AttentionStrip label="Todo al día" icon={CheckCircle2} tone="positive" title="Todo al día" detail="No hay pendientes en este ciclo" />
-<AttentionStrip label="Novedad" icon={Info} tone="brand" title="Nueva plantilla disponible" detail="Puedes aplicarla al próximo ciclo" />
-<AttentionStrip label="Cierre" icon={AlertTriangle} tone="negative" title="El ciclo cierra en 2 días" detail="Quedan 31 evaluaciones sin enviar" />
-<AttentionStrip label="Archivado" icon={Clock} tone="neutral" title="Ciclo archivado" detail="Solo lectura" />`,
+      code: `<AttentionStrip label="Todo al día" icon={CheckCircle2} tone="positive" title="Todo al día" detail="No queda nada por confirmar" />
+<AttentionStrip label="Novedad" icon={Info} tone="brand" title="Ya puedes vender paquetes" detail="Ármalos desde Servicios" />
+<AttentionStrip label="Cierre" icon={AlertTriangle} tone="negative" title="La caja de ayer sigue abierta" detail="Faltan $120.000 por cuadrar" />
+<AttentionStrip label="Cerrado" icon={Clock} tone="neutral" title="El 25 no se abre" detail="La reserva en línea está cerrada" />`,
       render: () => (
         <div className="space-y-3">
-          <AttentionStrip label="Todo al día" icon={CheckCircle2} tone="positive" title="Todo al día" detail="No hay pendientes en este ciclo" />
-          <AttentionStrip label="Novedad" icon={Info} tone="brand" title="Nueva plantilla disponible" detail="Puedes aplicarla al próximo ciclo" />
-          <AttentionStrip label="Cierre" icon={AlertTriangle} tone="negative" title="El ciclo cierra en 2 días" detail="Quedan 31 evaluaciones sin enviar" />
-          <AttentionStrip label="Archivado" icon={Clock} tone="neutral" title="Ciclo archivado" detail="Solo lectura" />
+          <AttentionStrip label="Todo al día" icon={CheckCircle2} tone="positive" title="Todo al día" detail="No queda nada por confirmar" />
+          <AttentionStrip label="Novedad" icon={Info} tone="brand" title="Ya puedes vender paquetes" detail="Ármalos desde Servicios" />
+          <AttentionStrip label="Cierre" icon={AlertTriangle} tone="negative" title="La caja de ayer sigue abierta" detail="Faltan $120.000 por cuadrar" />
+          <AttentionStrip label="Cerrado" icon={Clock} tone="neutral" title="El 25 no se abre" detail="La reserva en línea está cerrada" />
         </div>
       ),
     },
@@ -106,16 +107,16 @@ const toggle = (id: string) => setActive((current) => (current === id ? null : i
       title: "Tono por acción",
       description: "Cada `AttentionAction` colorea su propio icono según el motivo; la cifra se formatea con separador de miles.",
       layout: "stretch",
-      code: `<AttentionStrip label="Resumen" icon={BellRing} tone="brand" title="1.240 avisos en la organización" detail="Agrupados por motivo">
-  <AttentionAction icon={CheckCircle2} label="Completados" hint="Evaluaciones enviadas y cerradas." value={1024} tone="positive" onClick={goCompleted} />
-  <AttentionAction icon={Clock} label="Pendientes" hint="Evaluaciones sin enviar." value={198} tone="warning" onClick={goPending} />
-  <AttentionAction icon={UserX} label="Bloqueados" hint="Sin líder o sin plantilla asignada." value={18} tone="negative" onClick={goBlocked} />
+      code: `<AttentionStrip label="Recordatorios" icon={BellRing} tone="brand" title="1.240 recordatorios este mes" detail="Agrupados por resultado">
+  <AttentionAction icon={CheckCircle2} label="Confirmados" hint="Respondieron que vienen." value={1024} tone="positive" onClick={goConfirmed} />
+  <AttentionAction icon={Clock} label="Sin respuesta" hint="Les llegó y no respondieron." value={198} tone="warning" onClick={goUnanswered} />
+  <AttentionAction icon={UserX} label="No llegaron" hint="El número no es válido." value={18} tone="negative" onClick={goFailed} />
 </AttentionStrip>`,
       render: () => (
-        <AttentionStrip label="Resumen" icon={BellRing} tone="brand" title="1.240 avisos en la organización" detail="Agrupados por motivo">
-          <AttentionAction icon={CheckCircle2} label="Completados" hint="Evaluaciones enviadas y cerradas." value={1024} tone="positive" onClick={() => {}} />
-          <AttentionAction icon={Clock} label="Pendientes" hint="Evaluaciones sin enviar." value={198} tone="warning" onClick={() => {}} />
-          <AttentionAction icon={UserX} label="Bloqueados" hint="Sin líder o sin plantilla asignada." value={18} tone="negative" onClick={() => {}} />
+        <AttentionStrip label="Recordatorios" icon={BellRing} tone="brand" title="1.240 recordatorios este mes" detail="Agrupados por resultado">
+          <AttentionAction icon={CheckCircle2} label="Confirmados" hint="Respondieron que vienen." value={1024} tone="positive" onClick={() => {}} />
+          <AttentionAction icon={Clock} label="Sin respuesta" hint="Les llegó y no respondieron." value={198} tone="warning" onClick={() => {}} />
+          <AttentionAction icon={UserX} label="No llegaron" hint="El número no es válido." value={18} tone="negative" onClick={() => {}} />
         </AttentionStrip>
       ),
     },

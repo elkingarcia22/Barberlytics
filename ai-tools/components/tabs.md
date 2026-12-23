@@ -45,14 +45,13 @@ Relacionados: thema-tabs, tabs-nav, segmented-control
 Píldora blanca con sombra sobre la pista; el texto activo se pinta en primario. Para alternar vistas dentro de una sección.
 
 ```tsx
-<Tabs defaultValue="overview">
+<Tabs defaultValue="hoy">
   <TabsList>
-    <TabsTrigger value="overview"><BarChart3 /> Resumen</TabsTrigger>
-    <TabsTrigger value="people"><Users /> Personas</TabsTrigger>
-    <TabsTrigger value="tasks"><ListChecks /> Acciones</TabsTrigger>
-    <TabsTrigger value="settings"><Settings /> Ajustes</TabsTrigger>
+    <TabsTrigger value="hoy"><Clock /> Hoy</TabsTrigger>
+    <TabsTrigger value="semana"><CalendarDays /> Semana</TabsTrigger>
+    <TabsTrigger value="mes"><BarChart3 /> Mes</TabsTrigger>
   </TabsList>
-  <TabsContent value="overview">…</TabsContent>
+  <TabsContent value="hoy">…</TabsContent>
   …
 </Tabs>
 ```
@@ -62,10 +61,10 @@ Píldora blanca con sombra sobre la pista; el texto activo se pinta en primario.
 Relleno primario y 40px de alto, a juego con Input y Select. Para las secciones principales de una página.
 
 ```tsx
-<Tabs defaultValue="overview">
+<Tabs defaultValue="resumen">
   <TabsList variant="page">
-    <TabsTrigger value="overview"><BarChart3 /> Resumen</TabsTrigger>
-    <TabsTrigger value="people"><Users /> Personas</TabsTrigger>
+    <TabsTrigger value="resumen"><BarChart3 /> Resumen</TabsTrigger>
+    <TabsTrigger value="visitas"><CalendarDays /> Visitas</TabsTrigger>
     …
   </TabsList>
   …
@@ -82,10 +81,10 @@ const [step, setStep] = React.useState("datos");
 <Tabs value={step} onValueChange={setStep}>
   <TabsList variant="page">
     <TabsTrigger value="datos">1. Datos</TabsTrigger>
-    <TabsTrigger value="preguntas">2. Preguntas</TabsTrigger>
-    <TabsTrigger value="envio">3. Envío</TabsTrigger>
+    <TabsTrigger value="servicio">2. Servicio</TabsTrigger>
+    <TabsTrigger value="pago">3. Pago</TabsTrigger>
   </TabsList>
   …
 </Tabs>
-<Button onClick={() => setStep("preguntas")}>Siguiente</Button>
+<Button onClick={() => setStep("servicio")}>Siguiente</Button>
 ```

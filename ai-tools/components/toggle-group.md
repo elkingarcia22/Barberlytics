@@ -1,6 +1,6 @@
 # ToggleGroup
 
-Conjunto de Toggle pegados que comparten variante y tamaño por contexto. En modo `single` funciona como selector exclusivo (vista tabla o tablero); en `multiple`, como barra de opciones combinables (negrita + cursiva).
+Conjunto de Toggle pegados que comparten variante y tamaño por contexto. En modo `single` funciona como selector exclusivo (vista tabla o tablero); en `multiple`, como barra de opciones combinables (lavado + cejas).
 
 Familia: Primitivos · Doc: `/docs#/components/toggle-group` · Fuente: `src/components/ui/toggle-group.tsx`
 
@@ -59,30 +59,30 @@ Relacionados: toggle, segmented-control, tabs, button-group
 Una sola opción activa. Radix permite deseleccionar al volver a pulsar y emite `""`; el ejemplo lo ignora para que siempre haya una vista.
 
 ```tsx
-const [view, setView] = React.useState("table");
+const [view, setView] = React.useState("day");
 
-<ToggleGroup type="single" variant="outline" value={view} onValueChange={(v) => { if (v) setView(v); }} aria-label="Vista de colaboradores">
-  <ToggleGroupItem value="table" aria-label="Tabla"><Table2 /> Tabla</ToggleGroupItem>
-  <ToggleGroupItem value="board" aria-label="Tablero"><KanbanSquare /> Tablero</ToggleGroupItem>
-  <ToggleGroupItem value="list" aria-label="Lista"><List /> Lista</ToggleGroupItem>
+<ToggleGroup type="single" variant="outline" value={view} onValueChange={(v) => { if (v) setView(v); }} aria-label="Vista de la agenda">
+  <ToggleGroupItem value="day" aria-label="Día"><Clock /> Día</ToggleGroupItem>
+  <ToggleGroupItem value="week" aria-label="Semana"><KanbanSquare /> Semana</ToggleGroupItem>
+  <ToggleGroupItem value="month" aria-label="Mes"><CalendarDays /> Mes</ToggleGroupItem>
 </ToggleGroup>
 ```
 
-### Barra de formato (multiple)
+### Varias a la vez (multiple)
 
 Varias opciones activas a la vez; el valor es un array de strings.
 
 ```tsx
-const [format, setFormat] = React.useState<string[]>(["bold"]);
+const [extras, setExtras] = React.useState<string[]>(["lavado"]);
 
-<ToggleGroup type="multiple" value={format} onValueChange={setFormat} aria-label="Formato del texto">
-  <ToggleGroupItem value="bold" aria-label="Negrita"><Bold /></ToggleGroupItem>
-  <ToggleGroupItem value="italic" aria-label="Cursiva"><Italic /></ToggleGroupItem>
-  <ToggleGroupItem value="underline" aria-label="Subrayado"><Underline /></ToggleGroupItem>
+<ToggleGroup type="multiple" value={extras} onValueChange={setExtras} aria-label="Extras del corte">
+  <ToggleGroupItem value="lavado">Lavado</ToggleGroupItem>
+  <ToggleGroupItem value="toalla">Toalla</ToggleGroupItem>
+  <ToggleGroupItem value="cejas">Cejas</ToggleGroupItem>
 </ToggleGroup>
 ```
 
-### Días laborables (sm, outline)
+### Días que trabaja (sm, outline)
 
 Siete ítems de ancho fijo con `className="w-8 px-0"`; el tamaño `sm` lo fija el grupo una sola vez.
 
@@ -111,13 +111,13 @@ En un formulario donde los demás campos son `SegmentedControl`, la elección m�
 `disabled` en el grupo bloquea todos los ítems; también se puede poner en un ítem suelto.
 
 ```tsx
-<ToggleGroup type="single" defaultValue="left" variant="outline" disabled>
+<ToggleGroup type="single" defaultValue="day" variant="outline" disabled>
   …
 </ToggleGroup>
 
-<ToggleGroup type="single" defaultValue="left" variant="outline">
-  <ToggleGroupItem value="left" aria-label="Izquierda"><AlignLeft /></ToggleGroupItem>
-  <ToggleGroupItem value="center" aria-label="Centro" disabled><AlignCenter /></ToggleGroupItem>
-  <ToggleGroupItem value="right" aria-label="Derecha"><AlignRight /></ToggleGroupItem>
+<ToggleGroup type="single" defaultValue="day" variant="outline">
+  <ToggleGroupItem value="day">Día</ToggleGroupItem>
+  <ToggleGroupItem value="week" disabled>Semana</ToggleGroupItem>
+  <ToggleGroupItem value="month">Mes</ToggleGroupItem>
 </ToggleGroup>
 ```

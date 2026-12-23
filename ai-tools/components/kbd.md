@@ -43,7 +43,7 @@ El atajo global ⌘K vive dentro del campo, alineado a la derecha, y no captura 
 ```tsx
 <button type="button" className="flex h-9 w-72 items-center gap-2 rounded-lg border border-border bg-surface px-3 text-sm text-text-muted">
   <Search className="size-4" />
-  <span className="flex-1 text-left">Buscar colaboradores, cursos…</span>
+  <span className="flex-1 text-left">Buscar clientes, citas…</span>
   <KbdGroup>
     <Kbd>⌘</Kbd>
     <Kbd>K</Kbd>

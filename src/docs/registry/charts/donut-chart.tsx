@@ -9,18 +9,18 @@ import { donutChartVisual } from "./visuals/presetVisuals";
 
 const VARIANTS = ["donut", "pie"] as const;
 
-const ESTADO_OBJETIVOS = toSeries(["Cumplidos", "En progreso", "En riesgo", "Sin iniciar"], [46, 31, 12, 11]);
-const MODALIDAD = toSeries(["Virtual", "Presencial", "Híbrido"], [58, 24, 18]);
+const FORMAS_DE_PAGO = toSeries(["Tarjeta", "Efectivo", "Transferencia", "Saldo a favor"], [46, 31, 18, 5]);
+const CANALES = toSeries(["Reserva en línea", "Por teléfono", "Sin cita"], [58, 27, 15]);
 const ERROR_MESSAGE = "No se pudo calcular la distribución.";
 
-const OBJETIVOS_SNIPPET = dataSnippet("estadoObjetivos", ESTADO_OBJETIVOS);
+const PAGOS_SNIPPET = dataSnippet("formasDePago", FORMAS_DE_PAGO);
 
 export const donutChartEntry = defineEntry({
   id: "donut-chart",
   name: "DonutChart",
   group: "charts",
   description:
-    "Preset de dona o pastel sobre ChartCard para composiciones parte-todo: estado de los objetivos, modalidad de los cursos, distribución por sede. Funciona mejor con dos a ocho categorías y usa la paleta semántica del tema; se remonta al cambiar de tema en esta docs.",
+    "Preset de dona o pastel sobre ChartCard para composiciones parte-todo: formas de pago, canal de la reserva, ventas por sucursal. Funciona mejor con dos a ocho categorías y usa la paleta semántica del tema; se remonta al cambiar de tema en esta docs.",
   importPath: 'import { DonutChart } from "@/components/charts"',
   sourcePath: "src/components/charts/DonutChart.tsx",
   status: "stable",
@@ -28,7 +28,7 @@ export const donutChartEntry = defineEntry({
   playground: definePlayground({
     controls: {
       variant: { type: "select", options: VARIANTS, default: "donut" },
-      seriesName: { type: "text", default: "Objetivos" },
+      seriesName: { type: "text", default: "Pagos" },
       height: { type: "number", label: "height (px)", default: 280, min: 200, max: 420, step: 20 },
       state: { type: "select", label: "Estado", options: PRESET_STATES, default: "datos" },
     },
@@ -36,9 +36,9 @@ export const donutChartEntry = defineEntry({
     render: ({ variant, seriesName, height, state }) => (
       <ThemedChart>
         <DonutChart
-          title="Estado de los objetivos"
-          description="Ciclo de desempeño Q3 2026"
-          data={ESTADO_OBJETIVOS}
+          title="Formas de pago"
+          description="Cuentas de diciembre"
+          data={FORMAS_DE_PAGO}
           seriesName={seriesName}
           height={height}
           variant={variant as (typeof VARIANTS)[number]}
@@ -46,12 +46,12 @@ export const donutChartEntry = defineEntry({
         />
       </ThemedChart>
     ),
-    code: ({ variant, seriesName, height, state }) => `${OBJETIVOS_SNIPPET}
+    code: ({ variant, seriesName, height, state }) => `${PAGOS_SNIPPET}
 
 <DonutChart
-  title="Estado de los objetivos"
-  description="Ciclo de desempeño Q3 2026"
-  data={estadoObjetivos}
+  title="Formas de pago"
+  description="Cuentas de diciembre"
+  data={formasDePago}
   seriesName="${seriesName}"
   height={${height}}${variant !== "donut" ? `\n  variant="${variant}"` : ""}${presetStateAttrs(state, ERROR_MESSAGE)}
 />`,
@@ -63,18 +63,18 @@ export const donutChartEntry = defineEntry({
       description: "La variante por defecto. Cuatro categorías toman los cuatro primeros colores del tema: brand, positive, warning y negative.",
       layout: "stretch",
       frameClassName: "min-h-[320px]",
-      code: `${OBJETIVOS_SNIPPET}
+      code: `${PAGOS_SNIPPET}
 
 <DonutChart
-  title="Estado de los objetivos"
-  description="Ciclo de desempeño Q3 2026"
-  data={estadoObjetivos}
-  seriesName="Objetivos"
+  title="Formas de pago"
+  description="Cuentas de diciembre"
+  data={formasDePago}
+  seriesName="Pagos"
   height={280}
 />`,
       render: () => (
         <ThemedChart>
-          <DonutChart title="Estado de los objetivos" description="Ciclo de desempeño Q3 2026" data={ESTADO_OBJETIVOS} seriesName="Objetivos" height={280} />
+          <DonutChart title="Formas de pago" description="Cuentas de diciembre" data={FORMAS_DE_PAGO} seriesName="Pagos" height={280} />
         </ThemedChart>
       ),
     },
@@ -84,18 +84,18 @@ export const donutChartEntry = defineEntry({
       description: "Con `variant=\"pie\"` el radio interior es cero. Reserva esta forma para muy pocas categorías.",
       layout: "stretch",
       frameClassName: "min-h-[320px]",
-      code: `${dataSnippet("modalidad", MODALIDAD)}
+      code: `${dataSnippet("canales", CANALES)}
 
 <DonutChart
-  title="Cursos por modalidad"
-  data={modalidad}
-  seriesName="Cursos"
+  title="Cómo se agendaron"
+  data={canales}
+  seriesName="Citas"
   height={260}
   variant="pie"
 />`,
       render: () => (
         <ThemedChart>
-          <DonutChart title="Cursos por modalidad" data={MODALIDAD} seriesName="Cursos" height={260} variant="pie" />
+          <DonutChart title="Cómo se agendaron" data={CANALES} seriesName="Citas" height={260} variant="pie" />
         </ThemedChart>
       ),
     },
@@ -106,28 +106,28 @@ export const donutChartEntry = defineEntry({
       layout: "stretch",
       frameClassName: "min-h-[320px]",
       code: `<DonutChart
-  title="Estado de los objetivos"
-  data={estadoObjetivos}
-  seriesName="Objetivos"
+  title="Formas de pago"
+  data={formasDePago}
+  seriesName="Pagos"
   height={260}
   actions={<Button variant="ghost" size="icon-sm" aria-label="Descargar"><Download /></Button>}
-  summary="Cumplidos 46 %, en progreso 31 %, en riesgo 12 %, sin iniciar 11 %."
-  footer="Porcentaje sobre 214 objetivos activos"
+  summary="Tarjeta 46 %, efectivo 31 %, transferencia 18 %, saldo a favor 5 %."
+  footer="Porcentaje sobre 412 cuentas cobradas"
 />`,
       render: () => (
         <ThemedChart>
           <DonutChart
-            title="Estado de los objetivos"
-            data={ESTADO_OBJETIVOS}
-            seriesName="Objetivos"
+            title="Formas de pago"
+            data={FORMAS_DE_PAGO}
+            seriesName="Pagos"
             height={260}
             actions={
               <Button variant="ghost" size="icon-sm" aria-label="Descargar">
                 <Download />
               </Button>
             }
-            summary="Cumplidos 46 %, en progreso 31 %, en riesgo 12 %, sin iniciar 11 %."
-            footer="Porcentaje sobre 214 objetivos activos"
+            summary="Tarjeta 46 %, efectivo 31 %, transferencia 18 %, saldo a favor 5 %."
+            footer="Porcentaje sobre 412 cuentas cobradas"
           />
         </ThemedChart>
       ),

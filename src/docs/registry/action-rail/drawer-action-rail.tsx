@@ -39,9 +39,9 @@ function StepDemo({ minimal = false, keepOpen = false, isBlocked = false, withHi
   const [balanced, setBalanced] = React.useState(false);
   return (
     <RailFrame height={height}>
-      <DrawerBody title="Pesos por competencia" subtitle={`Paso ${step} de 3`}>
+      <DrawerBody title="Reparto de la propina" subtitle={`Paso ${step} de 3`}>
         <div className="flex-1 space-y-2 overflow-y-auto px-5 py-4 text-[13px] text-text-secondary">
-          {["Liderazgo", "Comunicación", "Análisis"].map((name, index) => (
+          {["Mateo Vargas", "Daniela Osorio", "Camilo Restrepo"].map((name, index) => (
             <div key={name} className="flex items-center justify-between rounded-lg border border-border/60 bg-surface px-3 py-2">
               <span className="font-medium text-text-primary">{name}</span>
               <span className="tabular-nums">{balanced ? "33 %" : `${[50, 30, 15][index]} %`}</span>
@@ -52,11 +52,11 @@ function StepDemo({ minimal = false, keepOpen = false, isBlocked = false, withHi
           minimal={minimal}
           keepOpen={keepOpen}
           isBlocked={isBlocked}
-          hint={withHint ? (balanced ? "Los pesos suman 100 %" : "Los pesos suman 95 %: cuadra antes de continuar") : undefined}
+          hint={withHint ? (balanced ? "La propina suma 100 %" : "Suma 95 %: cuadra para continuar") : undefined}
           tools={
             withTools ? (
               <>
-                <DrawerRailButton icon={Scale} label="Cuadrar pesos" iconOnly onClick={() => setBalanced(true)} />
+                <DrawerRailButton icon={Scale} label="Cuadrar reparto" iconOnly onClick={() => setBalanced(true)} />
                 <DrawerRailButton icon={Wand2} label="Sugerir con IA" iconOnly onClick={() => setBalanced(true)} />
               </>
             ) : undefined
@@ -81,7 +81,7 @@ function MinimalDemo() {
       <DrawerBody title="Propuesta de la IA" subtitle="Revisar">
         <div className="flex flex-1 flex-col items-center justify-center gap-2 px-5 text-center">
           <Sparkles className="size-5 text-primary" />
-          <p className="text-[13px] text-text-secondary">La IA propone repartir los pesos 40 / 35 / 25 según el rol.</p>
+          <p className="text-[13px] text-text-secondary">La IA propone repartir 40 / 35 / 25 según las citas.</p>
           <p className="text-xs text-text-muted">{decision ?? "Decide con la barra"}</p>
         </div>
         <DrawerActionRail
@@ -105,7 +105,7 @@ function SelectionDemo() {
   const count = selected.length;
   return (
     <RailFrame height={320}>
-      <DrawerBody title="Participantes" subtitle="Paso 3 de 3">
+      <DrawerBody title="Citas por avisar" subtitle="Paso 3 de 3">
         <div className="flex-1 overflow-y-auto px-3 py-3">
           <DemoTable selected={selected} onToggle={toggle} />
         </div>
@@ -143,8 +143,8 @@ export const drawerActionRailEntry = defineEntry({
     ),
     code: ({ withHint, withTools, keepOpen, isBlocked, minimal }) => {
       const attrs = [
-        withHint ? 'hint="Los pesos suman 95 %: cuadra antes de continuar"' : "",
-        withTools ? "tools={<><DrawerRailButton icon={Scale} label=\"Cuadrar pesos\" iconOnly onClick={balance} /></>}" : "",
+        withHint ? 'hint="Suma 95 %: cuadra para continuar"' : "",
+        withTools ? "tools={<><DrawerRailButton icon={Scale} label=\"Cuadrar reparto\" iconOnly onClick={balance} /></>}" : "",
         "actions={<><DrawerRailButton icon={ArrowLeft} label=\"Atrás\" onClick={back} /><DrawerRailButton icon={ArrowRight} label=\"Continuar\" variant=\"primary\" onClick={next} /></>}",
         keepOpen ? "keepOpen" : "",
         isBlocked ? "isBlocked" : "",
@@ -159,13 +159,13 @@ export const drawerActionRailEntry = defineEntry({
     {
       id: "step",
       title: "Un paso con pista, herramientas y acciones",
-      description: "La pista dice dónde está el paso; las herramientas lo arreglan (cuadrar pesos habilita «Continuar»); las acciones lo cierran. Cada grupo lleva su divisoria solo si existe.",
+      description: "La pista dice dónde está el paso; las herramientas lo arreglan (cuadrar el reparto habilita «Continuar»); las acciones lo cierran. Cada grupo lleva su divisoria solo si existe.",
       layout: "stretch",
       code: `<DrawerActionRail
-  hint={isBalanced ? "Los pesos suman 100 %" : "Los pesos suman 95 %: cuadra antes de continuar"}
+  hint={isBalanced ? "La propina suma 100 %" : "Suma 95 %: cuadra para continuar"}
   tools={
     <>
-      <DrawerRailButton icon={Scale} label="Cuadrar pesos" iconOnly onClick={balance} />
+      <DrawerRailButton icon={Scale} label="Cuadrar reparto" iconOnly onClick={balance} />
       <DrawerRailButton icon={Wand2} label="Sugerir con IA" iconOnly onClick={suggest} />
     </>
   }
@@ -213,7 +213,7 @@ export const drawerActionRailEntry = defineEntry({
       description: "Cuatro variantes y `iconOnly`, que reduce el botón a un cuadrado y mueve el rótulo al tooltip.",
       code: `<DrawerRailButton icon={ArrowLeft} label="Atrás" onClick={back} />
 <DrawerRailButton icon={ArrowRight} label="Continuar" variant="primary" onClick={next} />
-<DrawerRailButton icon={Scale} label="Revisar pesos" variant="warning" onClick={review} />
+<DrawerRailButton icon={Scale} label="Revisar reparto" variant="warning" onClick={review} />
 <DrawerRailButton icon={Trash2} label="Eliminar" variant="danger" onClick={remove} />
 <DrawerRailButton icon={Wand2} label="Sugerir con IA" iconOnly onClick={suggest} />
 <DrawerRailButton icon={Check} label="Guardar" variant="primary" disabled onClick={save} />`,
@@ -221,7 +221,7 @@ export const drawerActionRailEntry = defineEntry({
         <div className="flex flex-wrap items-center justify-center gap-2 rounded-3xl border border-white/10 bg-surface-nav px-3 py-2.5 shadow-rail">
           <DrawerRailButton icon={ArrowLeft} label="Atrás" onClick={() => undefined} />
           <DrawerRailButton icon={ArrowRight} label="Continuar" variant="primary" onClick={() => undefined} />
-          <DrawerRailButton icon={Scale} label="Revisar pesos" variant="warning" onClick={() => undefined} />
+          <DrawerRailButton icon={Scale} label="Revisar reparto" variant="warning" onClick={() => undefined} />
           <DrawerRailButton icon={Trash2} label="Eliminar" variant="danger" onClick={() => undefined} />
           <DrawerRailButton icon={Wand2} label="Sugerir con IA" iconOnly onClick={() => undefined} />
           <DrawerRailButton icon={Check} label="Guardar" variant="primary" disabled onClick={() => undefined} />
@@ -232,7 +232,7 @@ export const drawerActionRailEntry = defineEntry({
   props: [
     { name: "actions", type: "React.ReactNode", description: "Lo que cierra el paso: continuar, guardar. `null` cuando depende de una selección vacía; el grupo desaparece entero." },
     { name: "hint", type: "React.ReactNode", description: "Dónde está el paso, en una línea. Se trunca a 34 caracteres." },
-    { name: "tools", type: "React.ReactNode", description: "Acciones puntuales del paso: cuadrar pesos, resolver un choque de horario." },
+    { name: "tools", type: "React.ReactNode", description: "Acciones puntuales del paso: cuadrar el reparto, resolver un choque de horario." },
     { name: "keepOpen", type: "boolean", default: "false", description: "Mantiene la barra abierta pese a la preferencia de auto-ocultar; para avisos que solo se resuelven desde aquí." },
     { name: "isBlocked", type: "boolean", default: "false", description: "Recoge y bloquea la barra: no hay nada seguro que hacer todavía." },
     { name: "minimal", type: "boolean", default: "false", description: "Deja solo `actions`: sin asa, ajustes, pista ni herramientas." },

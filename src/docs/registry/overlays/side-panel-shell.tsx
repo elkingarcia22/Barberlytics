@@ -61,7 +61,7 @@ function PlaygroundPanel({ title, description, withLeading, withHeaderActions, w
           withActions ? (
             <>
               <Button variant="outline" onClick={() => setOpen(false)}>Cerrar</Button>
-              <Button onClick={() => setOpen(false)}>Cobrar $38.000</Button>
+              <Button onClick={() => setOpen(false)}>Cobrar $ 38.000</Button>
             </>
           ) : undefined
         }
@@ -105,7 +105,7 @@ export const sidePanelShellEntry = defineEntry({
         withLeading ? "  leading={<Avatar>…</Avatar>}" : "",
         withHeaderActions ? '  headerActions={<Button variant="ghost" size="icon-sm" aria-label="Actividad de la cita"><ThemaIcon name="clock" /></Button>}' : "",
         loading ? "  loading" : "",
-        withActions ? '  actions={<><Button variant="outline">Cerrar</Button><Button>Cobrar $38.000</Button></>}' : "",
+        withActions ? '  actions={<><Button variant="outline">Cerrar</Button><Button>Cobrar $ 38.000</Button></>}' : "",
         ">",
         "  …",
         "</SidePanelShell>",

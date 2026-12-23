@@ -1,8 +1,7 @@
 import * as React from "react";
-import { ListChecks } from "@/icons/glyphs/ListChecks";
+import { Scissors } from "@/icons/glyphs/Scissors";
 import { Plus } from "@/icons/glyphs/Plus";
 import { Sparkles } from "@/icons/glyphs/Sparkles";
-import { Target } from "@/icons/glyphs/Target";
 import { Trash2 } from "@/icons/glyphs/Trash2";
 import { Users } from "@/icons/glyphs/Users";
 import { DrawerSection } from "@/components/overlays";
@@ -14,18 +13,18 @@ import { drawerSectionVisual } from "./visuals";
 
 const TONES = ["brand", "positive", "warning", "negative", "neutral", "ai"] as const;
 
-const PEOPLE = ["Elena Martínez", "Carlos Ruiz", "Ana Torres"];
+const CLIENTS = ["Andrés Gómez", "Carlos Pérez", "Julián Ríos"];
 
 function OptionsDemo() {
-  const [options, setOptions] = React.useState(["Muy en desacuerdo", "En desacuerdo", "De acuerdo"]);
-  const add = () => setOptions((prev) => [...prev, `Opción ${prev.length + 1}`]);
+  const [options, setOptions] = React.useState(["Corte clásico", "Arreglo de barba", "Diseño de cejas"]);
+  const add = () => setOptions((prev) => [...prev, `Servicio ${prev.length + 1}`]);
   const remove = (index: number) => setOptions((prev) => prev.filter((_, i) => i !== index));
   return (
     <DrawerSection
-      icon={ListChecks}
+      icon={Scissors}
       tone="brand"
-      title="Opciones de respuesta"
-      hint="Lo que la persona puede elegir al contestar."
+      title="Servicios de la cita"
+      hint="Lo que se le hace hoy."
       badge={`${options.length}`}
       action={<Button size="xs" variant="outline" onClick={add}><Plus /> Agregar</Button>}
       className="w-full max-w-md"
@@ -45,23 +44,23 @@ function OptionsDemo() {
 }
 
 function StickyDemo() {
-  const rows = Array.from({ length: 14 }, (_, index) => PEOPLE[index % PEOPLE.length]);
+  const rows = Array.from({ length: 14 }, (_, index) => CLIENTS[index % CLIENTS.length]);
   return (
     <div className="h-[280px] w-full max-w-md overflow-y-auto rounded-2xl bg-surface-subtle p-3">
       <DrawerSection
         icon={Users}
         tone="neutral"
-        title="Participantes"
+        title="Clientes de hoy"
         hint="Desplázate: la cabecera se queda arriba."
         badge={`${rows.length}`}
         stickyHeader
-        action={<Button size="xs" variant="outline"><Plus /> Invitar</Button>}
+        action={<Button size="xs" variant="outline"><Plus /> Agregar</Button>}
       >
         <ul className="divide-y divide-border/50">
           {rows.map((name, index) => (
             <li key={index} className="flex items-center justify-between py-2 text-[13px]">
               <span className="text-text-primary">{name}</span>
-              <span className="text-text-muted">Pendiente</span>
+              <span className="text-text-muted">Por confirmar</span>
             </li>
           ))}
         </ul>
@@ -83,7 +82,7 @@ export const drawerSectionEntry = defineEntry({
   playground: definePlayground({
     controls: {
       tone: { type: "select", options: TONES, default: "brand" },
-      title: { type: "text", label: "Título", default: "Objetivo del ciclo" },
+      title: { type: "text", label: "Título", default: "Quién atiende" },
       badge: { type: "text", label: "Badge", default: "" },
       withAction: { type: "boolean", label: "Con acción", default: false },
       collapsible: { type: "boolean", label: "Plegable", default: false },
@@ -92,31 +91,31 @@ export const drawerSectionEntry = defineEntry({
     render: ({ tone, title, badge, withAction, collapsible, defaultOpen }) => (
       <DrawerSection
         key={`${collapsible}-${defaultOpen}`}
-        icon={Target}
+        icon={Users}
         tone={tone as Tone}
         title={title}
-        hint="Lo que el equipo se compromete a lograr este trimestre."
+        hint="Barberos de la Sucursal Centro hoy."
         badge={badge || undefined}
         action={withAction ? <Button size="xs" variant="outline"><Plus /> Agregar</Button> : undefined}
         collapsible={collapsible}
         defaultOpen={defaultOpen}
         className="w-full max-w-md"
       >
-        <p className="text-[13px] text-text-secondary">Reducir el tiempo de onboarding de 30 a 20 días manteniendo la satisfacción por encima de 4,5.</p>
+        <p className="text-[13px] text-text-secondary">Mateo, Daniela y Camilo.</p>
       </DrawerSection>
     ),
     code: ({ tone, title, badge, withAction, collapsible, defaultOpen }) => {
       const attrs = [
-        "icon={Target}",
+        "icon={Users}",
         `tone="${tone}"`,
         `title="${title}"`,
-        'hint="Lo que el equipo se compromete a lograr este trimestre."',
+        'hint="Barberos de la Sucursal Centro hoy."',
         badge ? `badge="${badge}"` : "",
         withAction ? "action={<Button size=\"xs\" variant=\"outline\"><Plus /> Agregar</Button>}" : "",
         collapsible ? "collapsible" : "",
         collapsible && defaultOpen ? "defaultOpen" : "",
       ].filter(Boolean);
-      return `<DrawerSection\n  ${attrs.join("\n  ")}\n>\n  <p>Reducir el tiempo de onboarding de 30 a 20 días…</p>\n</DrawerSection>`;
+      return `<DrawerSection\n  ${attrs.join("\n  ")}\n>\n  <p>Mateo, Daniela y Camilo.</p>\n</DrawerSection>`;
     },
   }),
   examples: [
@@ -124,13 +123,13 @@ export const drawerSectionEntry = defineEntry({
       id: "action",
       title: "Con acción y badge",
       description: "La acción opera sobre el contenido y vive en la cabecera; el badge cuenta lo que hay dentro.",
-      code: `const [options, setOptions] = React.useState(["Muy en desacuerdo", "En desacuerdo", "De acuerdo"]);
+      code: `const [options, setOptions] = React.useState(["Corte clásico", "Arreglo de barba", "Diseño de cejas"]);
 
 <DrawerSection
-  icon={ListChecks}
+  icon={Scissors}
   tone="brand"
-  title="Opciones de respuesta"
-  hint="Lo que la persona puede elegir al contestar."
+  title="Servicios de la cita"
+  hint="Lo que se le hace hoy."
   badge={String(options.length)}
   action={<Button size="xs" variant="outline" onClick={add}><Plus /> Agregar</Button>}
 >
@@ -146,17 +145,17 @@ export const drawerSectionEntry = defineEntry({
   icon={Sparkles}
   tone="ai"
   title="Sugerencias de Clipper"
-  hint="Tres redacciones alternativas para el objetivo."
+  hint="Tres mensajes para que vuelva."
   collapsible
 >
   <ul>…</ul>
 </DrawerSection>`,
       render: () => (
-        <DrawerSection icon={Sparkles} tone="ai" title="Sugerencias de Clipper" hint="Tres redacciones alternativas para el objetivo." collapsible className="w-full max-w-md">
+        <DrawerSection icon={Sparkles} tone="ai" title="Sugerencias de Clipper" hint="Tres mensajes para que vuelva." collapsible className="w-full max-w-md">
           <ul className="space-y-2 text-[13px] text-text-secondary">
-            <li className="rounded-lg bg-surface-subtle p-2">Acortar el onboarding a 20 días sin bajar la satisfacción.</li>
-            <li className="rounded-lg bg-surface-subtle p-2">Onboarding en 20 días con NPS ≥ 4,5.</li>
-            <li className="rounded-lg bg-surface-subtle p-2">Un tercio menos de tiempo de incorporación.</li>
+            <li className="rounded-lg bg-surface-subtle p-2">«Andrés, ya toca corte. ¿Te guardo el viernes?»</li>
+            <li className="rounded-lg bg-surface-subtle p-2">«Hace siete semanas que no vienes. Te esperamos».</li>
+            <li className="rounded-lg bg-surface-subtle p-2">«Mateo tiene hueco mañana a las 3:30 p. m.»</li>
           </ul>
         </DrawerSection>
       ),
@@ -170,11 +169,11 @@ export const drawerSectionEntry = defineEntry({
   <DrawerSection
     icon={Users}
     tone="neutral"
-    title="Participantes"
+    title="Clientes de hoy"
     hint="Desplázate: la cabecera se queda arriba."
     badge="14"
     stickyHeader
-    action={<Button size="xs" variant="outline"><Plus /> Invitar</Button>}
+    action={<Button size="xs" variant="outline"><Plus /> Agregar</Button>}
   >
     <ul>…</ul>
   </DrawerSection>

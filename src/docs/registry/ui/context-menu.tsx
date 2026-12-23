@@ -31,18 +31,18 @@ import { contextMenuVisual } from "./visuals/overlayVisuals";
 const TRIGGER_CLASS =
   "flex h-32 w-full max-w-sm select-none items-center justify-center rounded-xl border border-dashed border-border bg-surface-subtle text-sm text-text-muted";
 
-const PEOPLE = [
-  { name: "Ana Lucía Torres", role: "Analista de nómina", status: "Activo" },
-  { name: "Carlos Mejía", role: "Coordinador de selección", status: "Vacaciones" },
-  { name: "Diana Ruiz", role: "Líder de bienestar", status: "Activo" },
+const APPOINTMENTS = [
+  { name: "Andrés Gómez", detail: "Fade · 10:30 a. m.", status: "Confirmada" },
+  { name: "Carlos Pérez", detail: "Corte clásico · 11:15 a. m.", status: "Por confirmar" },
+  { name: "Julián Ríos", detail: "Arreglo de barba · 12:00 p. m.", status: "Confirmada" },
 ] as const;
 
-function CollaboratorRows() {
+function AppointmentRows() {
   const [last, setLast] = React.useState<string | null>(null);
   return (
     <div className="flex w-full max-w-md flex-col gap-3">
       <div className="divide-y divide-border/60 rounded-xl border border-border/60 bg-surface">
-        {PEOPLE.map((person) => (
+        {APPOINTMENTS.map((person) => (
           <ContextMenu key={person.name}>
             <ContextMenuTrigger asChild>
               <div className="flex cursor-context-menu items-center gap-3 px-4 py-2.5 transition-colors data-[state=open]:bg-muted">
@@ -57,15 +57,15 @@ function CollaboratorRows() {
                 </Avatar>
                 <div className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate text-sm font-medium text-text-primary">{person.name}</span>
-                  <span className="truncate text-xs text-text-secondary">{person.role}</span>
+                  <span className="truncate text-xs text-text-secondary">{person.detail}</span>
                 </div>
-                <Badge variant={person.status === "Activo" ? "positive" : "neutral"}>{person.status}</Badge>
+                <Badge variant={person.status === "Confirmada" ? "positive" : "neutral"}>{person.status}</Badge>
               </div>
             </ContextMenuTrigger>
             <ContextMenuContent className="w-56">
               <ContextMenuLabel>{person.name}</ContextMenuLabel>
-              <ContextMenuItem onSelect={() => setLast(`Editar ${person.name}`)}>
-                <Pencil /> Editar perfil <ContextMenuShortcut>⌘E</ContextMenuShortcut>
+              <ContextMenuItem onSelect={() => setLast(`Ver ficha de ${person.name}`)}>
+                <Pencil /> Ver ficha <ContextMenuShortcut>⌘E</ContextMenuShortcut>
               </ContextMenuItem>
               <ContextMenuItem onSelect={() => setLast(`Copiar correo de ${person.name}`)}>
                 <Copy /> Copiar correo <ContextMenuShortcut>⌘C</ContextMenuShortcut>
@@ -75,10 +75,10 @@ function CollaboratorRows() {
                   <Send /> Enviar
                 </ContextMenuSubTrigger>
                 <ContextMenuSubContent className="w-48">
-                  <ContextMenuItem onSelect={() => setLast(`Encuesta a ${person.name}`)}>Encuesta de clima</ContextMenuItem>
-                  <ContextMenuItem onSelect={() => setLast(`Recordatorio a ${person.name}`)}>Recordatorio de curso</ContextMenuItem>
+                  <ContextMenuItem onSelect={() => setLast(`Recordatorio a ${person.name}`)}>Recordatorio de la cita</ContextMenuItem>
+                  <ContextMenuItem onSelect={() => setLast(`Enlace de reseña a ${person.name}`)}>Enlace para reseñar</ContextMenuItem>
                   <ContextMenuItem onSelect={() => setLast(`Mensaje a ${person.name}`)}>
-                    <Mail /> Mensaje directo
+                    <Mail /> Mensaje
                   </ContextMenuItem>
                 </ContextMenuSubContent>
               </ContextMenuSub>
@@ -86,8 +86,8 @@ function CollaboratorRows() {
               <ContextMenuItem onSelect={() => setLast(`Archivar a ${person.name}`)}>
                 <Archive /> Archivar
               </ContextMenuItem>
-              <ContextMenuItem variant="destructive" onSelect={() => setLast(`Dar de baja a ${person.name}`)}>
-                <Trash2 /> Dar de baja
+              <ContextMenuItem variant="destructive" onSelect={() => setLast(`Cancelar la cita de ${person.name}`)}>
+                <Trash2 /> Cancelar cita
               </ContextMenuItem>
             </ContextMenuContent>
           </ContextMenu>
@@ -101,11 +101,11 @@ function CollaboratorRows() {
 }
 
 function ColumnsAndDensity() {
-  const [columns, setColumns] = React.useState({ area: true, manager: false, seniority: true });
+  const [columns, setColumns] = React.useState({ phone: true, barber: false, lastVisit: true });
   const [density, setDensity] = React.useState("comfortable");
   const visible = Object.entries(columns)
     .filter(([, on]) => on)
-    .map(([key]) => ({ area: "Área", manager: "Líder", seniority: "Antigüedad" })[key])
+    .map(([key]) => ({ phone: "Celular", barber: "Barbero", lastVisit: "Última visita" })[key])
     .join(", ");
   return (
     <div className="flex w-full max-w-sm flex-col gap-2">
@@ -113,14 +113,14 @@ function ColumnsAndDensity() {
         <ContextMenuTrigger className={TRIGGER_CLASS}>Clic derecho en la cabecera de la tabla</ContextMenuTrigger>
         <ContextMenuContent className="w-56">
           <ContextMenuLabel>Columnas</ContextMenuLabel>
-          <ContextMenuCheckboxItem checked={columns.area} onCheckedChange={(on) => setColumns((c) => ({ ...c, area: on }))}>
-            Área
+          <ContextMenuCheckboxItem checked={columns.phone} onCheckedChange={(on) => setColumns((c) => ({ ...c, phone: on }))}>
+            Celular
           </ContextMenuCheckboxItem>
-          <ContextMenuCheckboxItem checked={columns.manager} onCheckedChange={(on) => setColumns((c) => ({ ...c, manager: on }))}>
-            Líder
+          <ContextMenuCheckboxItem checked={columns.barber} onCheckedChange={(on) => setColumns((c) => ({ ...c, barber: on }))}>
+            Barbero
           </ContextMenuCheckboxItem>
-          <ContextMenuCheckboxItem checked={columns.seniority} onCheckedChange={(on) => setColumns((c) => ({ ...c, seniority: on }))}>
-            Antigüedad
+          <ContextMenuCheckboxItem checked={columns.lastVisit} onCheckedChange={(on) => setColumns((c) => ({ ...c, lastVisit: on }))}>
+            Última visita
           </ContextMenuCheckboxItem>
           <ContextMenuSeparator />
           <ContextMenuLabel>Densidad</ContextMenuLabel>
@@ -178,9 +178,9 @@ export const contextMenuEntry = defineEntry({
                 <UserPlus /> Asignar a
               </ContextMenuSubTrigger>
               <ContextMenuSubContent className="w-44">
-                <ContextMenuItem>Ana Lucía Torres</ContextMenuItem>
-                <ContextMenuItem>Carlos Mejía</ContextMenuItem>
-                <ContextMenuItem>Diana Ruiz</ContextMenuItem>
+                <ContextMenuItem>Mateo Vargas</ContextMenuItem>
+                <ContextMenuItem>Daniela Osorio</ContextMenuItem>
+                <ContextMenuItem>Camilo Restrepo</ContextMenuItem>
               </ContextMenuSubContent>
             </ContextMenuSub>
           )}
@@ -188,7 +188,7 @@ export const contextMenuEntry = defineEntry({
             <>
               <ContextMenuSeparator />
               <ContextMenuItem variant="destructive">
-                <Trash2 /> Eliminar {withShortcuts && <ContextMenuShortcut>⌫</ContextMenuShortcut>}
+                <Trash2 /> Borrar {withShortcuts && <ContextMenuShortcut>⌫</ContextMenuShortcut>}
               </ContextMenuItem>
             </>
           )}
@@ -202,15 +202,15 @@ export const contextMenuEntry = defineEntry({
     <ContextMenuSub>
       <ContextMenuSubTrigger><UserPlus /> Asignar a</ContextMenuSubTrigger>
       <ContextMenuSubContent>
-        <ContextMenuItem>Ana Lucía Torres</ContextMenuItem>
-        <ContextMenuItem>Carlos Mejía</ContextMenuItem>
+        <ContextMenuItem>Mateo Vargas</ContextMenuItem>
+        <ContextMenuItem>Daniela Osorio</ContextMenuItem>
       </ContextMenuSubContent>
     </ContextMenuSub>`
         : "";
       const destructive = withDestructive
         ? `
     <ContextMenuSeparator />
-    <ContextMenuItem variant="destructive"><Trash2 /> Eliminar${shortcut("⌫")}</ContextMenuItem>`
+    <ContextMenuItem variant="destructive"><Trash2 /> Borrar${shortcut("⌫")}</ContextMenuItem>`
         : "";
       return `<ContextMenu>
   <ContextMenuTrigger${disabled ? " disabled" : ""}>Haz clic derecho aquí</ContextMenuTrigger>
@@ -225,31 +225,31 @@ export const contextMenuEntry = defineEntry({
   examples: [
     {
       id: "collaborator-row",
-      title: "Clic derecho sobre una fila de colaboradores",
+      title: "Clic derecho sobre una cita",
       description: "Cada fila lleva su propio ContextMenu con `asChild`; `data-[state=open]` resalta la fila mientras el menú está abierto. Incluye submenú «Enviar» y una acción destructiva al final.",
       code: `<ContextMenu>
   <ContextMenuTrigger asChild>
     <div className="flex items-center gap-3 px-4 py-2.5 data-[state=open]:bg-muted">
-      <Avatar size="sm"><AvatarFallback>AT</AvatarFallback></Avatar>
-      <span>Ana Lucía Torres</span>
+      <Avatar size="sm"><AvatarFallback>AG</AvatarFallback></Avatar>
+      <span>Andrés Gómez</span>
     </div>
   </ContextMenuTrigger>
   <ContextMenuContent className="w-56">
-    <ContextMenuLabel>Ana Lucía Torres</ContextMenuLabel>
-    <ContextMenuItem onSelect={edit}><Pencil /> Editar perfil <ContextMenuShortcut>⌘E</ContextMenuShortcut></ContextMenuItem>
+    <ContextMenuLabel>Andrés Gómez</ContextMenuLabel>
+    <ContextMenuItem onSelect={edit}><Pencil /> Ver ficha <ContextMenuShortcut>⌘E</ContextMenuShortcut></ContextMenuItem>
     <ContextMenuItem onSelect={copyEmail}><Copy /> Copiar correo</ContextMenuItem>
     <ContextMenuSub>
       <ContextMenuSubTrigger><Send /> Enviar</ContextMenuSubTrigger>
       <ContextMenuSubContent>
-        <ContextMenuItem>Encuesta de clima</ContextMenuItem>
-        <ContextMenuItem>Recordatorio de curso</ContextMenuItem>
+        <ContextMenuItem>Recordatorio de la cita</ContextMenuItem>
+        <ContextMenuItem>Enlace para reseñar</ContextMenuItem>
       </ContextMenuSubContent>
     </ContextMenuSub>
     <ContextMenuSeparator />
-    <ContextMenuItem variant="destructive" onSelect={offboard}><Trash2 /> Dar de baja</ContextMenuItem>
+    <ContextMenuItem variant="destructive" onSelect={offboard}><Trash2 /> Cancelar cita</ContextMenuItem>
   </ContextMenuContent>
 </ContextMenu>`,
-      render: () => <CollaboratorRows />,
+      render: () => <AppointmentRows />,
     },
     {
       id: "columns-density",
@@ -257,8 +257,8 @@ export const contextMenuEntry = defineEntry({
       description: "CheckboxItem para columnas visibles (varias a la vez) y RadioGroup para la densidad (una sola), separados por etiquetas de grupo.",
       code: `<ContextMenuContent className="w-56">
   <ContextMenuLabel>Columnas</ContextMenuLabel>
-  <ContextMenuCheckboxItem checked={columns.area} onCheckedChange={(on) => setColumns({ ...columns, area: on })}>Área</ContextMenuCheckboxItem>
-  <ContextMenuCheckboxItem checked={columns.manager} onCheckedChange={(on) => setColumns({ ...columns, manager: on })}>Líder</ContextMenuCheckboxItem>
+  <ContextMenuCheckboxItem checked={columns.phone} onCheckedChange={(on) => setColumns({ ...columns, phone: on })}>Celular</ContextMenuCheckboxItem>
+  <ContextMenuCheckboxItem checked={columns.barber} onCheckedChange={(on) => setColumns({ ...columns, barber: on })}>Barbero</ContextMenuCheckboxItem>
   <ContextMenuSeparator />
   <ContextMenuLabel>Densidad</ContextMenuLabel>
   <ContextMenuRadioGroup value={density} onValueChange={setDensity}>

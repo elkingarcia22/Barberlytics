@@ -27,7 +27,7 @@ export const SEED_CONVERSATION: Conversation = {
         rows: [
           { label: "Mateo", value: 14 },
           { label: "Daniela", value: 12 },
-          { label: "Andrés", value: 8 },
+          { label: "Emilio", value: 8 },
           { label: "Camilo", value: 4 },
         ],
       },

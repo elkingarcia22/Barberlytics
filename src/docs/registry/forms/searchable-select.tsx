@@ -4,67 +4,66 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { defineEntry, definePlayground } from "../types";
 import { searchableSelectVisual } from "./visuals/selectVisuals";
 
-const COUNTRIES: SearchableSelectOption[] = [
-  { value: "co", label: "Colombia" },
-  { value: "mx", label: "México" },
-  { value: "pe", label: "Perú" },
-  { value: "cl", label: "Chile" },
-  { value: "ar", label: "Argentina" },
-  { value: "ec", label: "Ecuador" },
-  { value: "uy", label: "Uruguay" },
+const SERVICES: SearchableSelectOption[] = [
+  { value: "cut", label: "Corte clásico", description: "30 min · $35.000" },
+  { value: "fade", label: "Degradado", description: "45 min · $42.000" },
+  { value: "kid", label: "Corte de niño", description: "25 min · $25.000" },
+  { value: "scissors", label: "Corte a tijera", description: "45 min · $45.000" },
+  { value: "beard", label: "Perfilado de barba", description: "20 min · $20.000" },
+  { value: "shave", label: "Afeitado con toalla", description: "30 min · $30.000" },
+  { value: "combo", label: "Corte + barba", description: "45 min · $45.000" },
 ];
 
 const CLIENT_PHOTO = "https://randomuser.me/api/portraits/men/32.jpg";
 
 const CLIENTS: SearchableSelectOption[] = [
   {
-    value: "cli_1",
-    label: "Simón Hernández",
-    description: "+57 370 318 683 · Nuevo",
+    value: "santiago",
+    label: "Santiago Pérez",
+    description: "300 123 4567",
     leading: (
       <Avatar size="sm">
         <AvatarImage src={CLIENT_PHOTO} alt="" />
-        <AvatarFallback>SH</AvatarFallback>
+        <AvatarFallback>SP</AvatarFallback>
       </Avatar>
     ),
   },
-  { value: "cli_2", label: "Isabella Silva", description: "+57 382 484 633 · Retenido", leading: <Avatar size="sm"><AvatarFallback>IS</AvatarFallback></Avatar> },
-  { value: "cli_3", label: "Antonia Castro", description: "+57 386 095 481 · VIP", leading: <Avatar size="sm"><AvatarFallback>AC</AvatarFallback></Avatar> },
+  { value: "mateo", label: "Mateo Rojas", description: "311 222 3344", leading: <Avatar size="sm"><AvatarFallback>MR</AvatarFallback></Avatar> },
+  { value: "andres", label: "Andrés Gómez", description: "320 555 1020", leading: <Avatar size="sm"><AvatarFallback>AG</AvatarFallback></Avatar> },
 ];
 
 function LeadingDemo() {
-  const [value, setValue] = React.useState("cli_1");
-  return <SearchableSelect options={CLIENTS} value={value} onValueChange={setValue} placeholder="Elige el cliente" searchPlaceholder="Buscar por nombre o teléfono" />;
+  const [value, setValue] = React.useState("santiago");
+  return <SearchableSelect options={CLIENTS} value={value} onValueChange={setValue} placeholder="Elige el cliente" searchPlaceholder="Nombre o celular" />;
 }
 
-const MANAGERS: SearchableSelectOption[] = [
-  { value: "ana", label: "Ana Rodríguez", description: "Gerente comercial · Bogotá" },
-  { value: "luis", label: "Luis Herrera", description: "Director de operaciones · CDMX" },
-  { value: "antonia", label: "Antonia Méndez", description: "Head of People · Lima" },
-  { value: "carlos", label: "Carlos Peña", description: "Fuera de la organización", disabled: true },
+const BARBERS: SearchableSelectOption[] = [
+  { value: "daniela", label: "Daniela Osorio", description: "Libre a las 3:30 p. m." },
+  { value: "julian", label: "Julián Mejía", description: "Libre a las 4:00 p. m." },
+  { value: "santiago", label: "Santiago Ríos", description: "Sin huecos hoy", disabled: true },
 ];
 
 function PlaygroundDemo({ placeholder, searchPlaceholder, disabled }: { placeholder: string; searchPlaceholder: string; disabled: boolean }) {
   const [value, setValue] = React.useState<string | undefined>(undefined);
-  return <SearchableSelect options={COUNTRIES} value={value} onValueChange={setValue} placeholder={placeholder} searchPlaceholder={searchPlaceholder} disabled={disabled} />;
+  return <SearchableSelect options={SERVICES} value={value} onValueChange={setValue} placeholder={placeholder} searchPlaceholder={searchPlaceholder} disabled={disabled} />;
 }
 
 function BasicDemo() {
-  const [value, setValue] = React.useState<string | undefined>("co");
-  const selected = COUNTRIES.find((option) => option.value === value);
+  const [value, setValue] = React.useState<string | undefined>("fade");
+  const selected = SERVICES.find((option) => option.value === value);
   return (
     <div className="w-full space-y-3">
-      <SearchableSelect options={COUNTRIES} value={value} onValueChange={setValue} placeholder="País de operación" searchPlaceholder="Escribe para filtrar…" />
-      <p className="text-xs text-text-muted">Seleccionado: {selected ? selected.label : "ninguno"}</p>
+      <SearchableSelect options={SERVICES} value={value} onValueChange={setValue} placeholder="Elige un servicio" searchPlaceholder="Buscar servicio" />
+      <p className="text-xs text-text-muted">Elegido: {selected ? selected.label : "ninguno"}</p>
     </div>
   );
 }
 
-function ManagerDemo() {
+function BarberDemo() {
   const [value, setValue] = React.useState<string | undefined>(undefined);
   return (
-    <Field label="Responsable del programa" required description="Solo aparecen personas activas en la organización." error={value ? undefined : "Elige un responsable para continuar."}>
-      <SearchableSelect options={MANAGERS} value={value} onValueChange={setValue} placeholder="Buscar por nombre" emptyMessage="Ninguna persona coincide." />
+    <Field label="Barbero" required error={value ? undefined : "Elige un barbero para continuar."}>
+      <SearchableSelect options={BARBERS} value={value} onValueChange={setValue} placeholder="Elige un barbero" emptyMessage="Ningún barbero coincide" />
     </Field>
   );
 }
@@ -101,7 +100,7 @@ export const searchableSelectEntry = defineEntry({
         .join(" ");
       return `const [value, setValue] = React.useState<string>();
 
-<SearchableSelect options={countries} value={value} onValueChange={setValue}${attrs ? ` ${attrs}` : ""} />`;
+<SearchableSelect options={services} value={value} onValueChange={setValue}${attrs ? ` ${attrs}` : ""} />`;
     },
   }),
   examples: [
@@ -111,18 +110,18 @@ export const searchableSelectEntry = defineEntry({
       description: "Abre el popover y escribe: la lista se filtra por el label y la descripción de cada opción.",
       layout: "start",
       frameClassName: "min-h-[360px]",
-      code: `const [value, setValue] = React.useState<string>("co");
+      code: `const [value, setValue] = React.useState<string>("fade");
 
 <SearchableSelect
   options={[
-    { value: "co", label: "Colombia" },
-    { value: "mx", label: "México" },
-    { value: "pe", label: "Perú" },
+    { value: "cut", label: "Corte clásico", description: "30 min · $35.000" },
+    { value: "fade", label: "Degradado", description: "45 min · $42.000" },
+    { value: "kid", label: "Corte de niño", description: "25 min · $25.000" },
   ]}
   value={value}
   onValueChange={setValue}
-  placeholder="País de operación"
-  searchPlaceholder="Escribe para filtrar…"
+  placeholder="Elige un servicio"
+  searchPlaceholder="Buscar servicio"
 />`,
       render: () => (
         <div className="w-full max-w-sm">
@@ -133,24 +132,24 @@ export const searchableSelectEntry = defineEntry({
     {
       id: "descriptions",
       title: "Con descripciones, requerido y opción deshabilitada",
-      description: "El error desaparece al elegir un responsable.",
+      description: "El error desaparece al elegir un barbero.",
       layout: "start",
       frameClassName: "min-h-[380px]",
-      code: `<Field label="Responsable del programa" required error={value ? undefined : "Elige un responsable para continuar."}>
+      code: `<Field label="Barbero" required error={value ? undefined : "Elige un barbero para continuar."}>
   <SearchableSelect
     options={[
-      { value: "ana", label: "Ana Rodríguez", description: "Gerente comercial · Bogotá" },
-      { value: "carlos", label: "Carlos Peña", description: "Fuera de la organización", disabled: true },
+      { value: "daniela", label: "Daniela Osorio", description: "Libre a las 3:30 p. m." },
+      { value: "santiago", label: "Santiago Ríos", description: "Sin huecos hoy", disabled: true },
     ]}
     value={value}
     onValueChange={setValue}
-    placeholder="Buscar por nombre"
-    emptyMessage="Ninguna persona coincide."
+    placeholder="Elige un barbero"
+    emptyMessage="Ningún barbero coincide"
   />
 </Field>`,
       render: () => (
         <div className="w-full max-w-sm">
-          <ManagerDemo />
+          <BarberDemo />
         </div>
       ),
     },
@@ -185,10 +184,10 @@ export const searchableSelectEntry = defineEntry({
       id: "disabled",
       title: "Deshabilitado",
       layout: "start",
-      code: `<SearchableSelect options={countries} value="co" disabled />`,
+      code: `<SearchableSelect options={clients} value="andres" disabled />`,
       render: () => (
         <div className="w-full max-w-sm">
-          <SearchableSelect options={COUNTRIES} value="co" disabled />
+          <SearchableSelect options={CLIENTS} value="andres" disabled />
         </div>
       ),
     },

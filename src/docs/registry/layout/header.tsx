@@ -1,6 +1,5 @@
 import * as React from "react";
 import { Header } from "@/components/layout";
-import { navigationConfig } from "@/config/navigation";
 import { defineEntry, definePlayground } from "../types";
 import { DemoButton } from "./layoutDemo";
 import { headerVisual } from "./visuals/pageVisuals";
@@ -11,14 +10,22 @@ function HeaderFrame({ children }: { children: React.ReactNode }) {
   return <div className="w-full min-w-[44rem] overflow-hidden rounded-xl border border-border/60 bg-surface">{children}</div>;
 }
 
+/** La navegación de la barbería: la misma entrada marca el menú y da la cabecera. */
+const navigationConfig = [
+  { id: "clientes", label: "Clientes", description: "1.284 activos · 38 hoy", breadcrumbs: ["Barbería", "Clientes"] },
+  { id: "calendario", label: "Calendario", description: "24 citas hoy · 3 huecos", breadcrumbs: ["Barbería", "Calendario"] },
+  { id: "servicios", label: "Servicios", description: "12 en el catálogo", breadcrumbs: ["Catálogo", "Servicios"] },
+  { id: "nomina", label: "Nómina", description: "Semana del 9 al 15 de diciembre", breadcrumbs: ["Dinero", "Nómina"] },
+];
+
 /** El header toma título, descripción y migas de la entrada activa de navigationConfig. */
 function ConfigHeaderDemo() {
-  const [activeId, setActiveId] = React.useState("learning");
+  const [activeId, setActiveId] = React.useState("clientes");
   const item = navigationConfig.find((entry) => entry.id === activeId) ?? navigationConfig[0];
   return (
     <div className="flex w-full flex-col gap-3">
       <div className="flex flex-wrap gap-2">
-        {navigationConfig.slice(0, 4).map((entry) => (
+        {navigationConfig.map((entry) => (
           <DemoButton key={entry.id} active={entry.id === activeId} onClick={() => setActiveId(entry.id)}>
             {entry.label}
           </DemoButton>
@@ -44,20 +51,20 @@ export const headerEntry = defineEntry({
   playground: definePlayground({
     layout: "stretch",
     controls: {
-      title: { type: "text", default: "Aprendizaje" },
-      description: { type: "text", default: "Gestión de programas y cursos" },
+      title: { type: "text", default: "Clientes" },
+      description: { type: "text", default: "1.284 activos · 38 hoy" },
       withBreadcrumbs: { type: "boolean", label: "Con migas", default: true },
     },
     render: ({ title, description, withBreadcrumbs }) => (
       <HeaderFrame>
-        <Header title={title} description={description || undefined} breadcrumbs={withBreadcrumbs ? ["Plataforma", title] : []} />
+        <Header title={title} description={description || undefined} breadcrumbs={withBreadcrumbs ? ["Barbería", title] : []} />
       </HeaderFrame>
     ),
     code: ({ title, description, withBreadcrumbs }) => {
       const attrs = [
         `title="${title}"`,
         description ? `description="${description}"` : "",
-        withBreadcrumbs ? `breadcrumbs={["Plataforma", "${title}"]}` : "",
+        withBreadcrumbs ? `breadcrumbs={["Barbería", "${title}"]}` : "",
       ]
         .filter(Boolean)
         .join("\n  ");
@@ -70,10 +77,10 @@ export const headerEntry = defineEntry({
       title: "Título y descripción",
       description: "Sin migas, el bloque de título ocupa la altura completa. La descripción es opcional.",
       layout: "stretch",
-      code: `<Header title="Encuestas" description="Gestión de encuestas de clima y satisfacción" />`,
+      code: `<Header title="Servicios" description="Lo que se agenda, con su precio y su duración" />`,
       render: () => (
         <HeaderFrame>
-          <Header title="Encuestas" description="Gestión de encuestas de clima y satisfacción" />
+          <Header title="Servicios" description="Lo que se agenda, con su precio y su duración" />
         </HeaderFrame>
       ),
     },

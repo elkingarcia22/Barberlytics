@@ -1,38 +1,47 @@
 import * as React from "react";
 import { BarChart3 } from "@/icons/glyphs/BarChart3";
-import { ListChecks } from "@/icons/glyphs/ListChecks";
-import { Settings } from "@/icons/glyphs/Settings";
-import { Users } from "@/icons/glyphs/Users";
+import { CalendarDays } from "@/icons/glyphs/CalendarDays";
+import { Clock } from "@/icons/glyphs/Clock";
+import { NotebookPen } from "@/icons/glyphs/NotebookPen";
+import { Wallet } from "@/icons/glyphs/Wallet";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger, type TabsVariant } from "@/components/ui/tabs";
 import { defineEntry, definePlayground } from "../types";
 import { tabsVisual } from "./visuals/displayVisuals";
 
 const VARIANTS = ["view", "page"] as const;
-const TAB_LABELS = ["Resumen", "Personas", "Resultados", "Ajustes", "Historial"];
+const TAB_LABELS = ["Resumen", "Citas", "Notas", "Pagos", "Historial"];
 
 function Panel({ children }: { children: React.ReactNode }) {
   return <div className="rounded-lg border border-border/60 bg-surface px-4 py-3 text-[13px] text-text-secondary">{children}</div>;
 }
 
-const SECTIONS = [
-  { value: "overview", label: "Resumen", icon: BarChart3, body: "Participación del 82% y eNPS de +31 en el último ciclo." },
-  { value: "people", label: "Personas", icon: Users, body: "412 personas invitadas, 338 respuestas completas." },
-  { value: "tasks", label: "Acciones", icon: ListChecks, body: "5 planes de acción abiertos, 2 vencidos." },
-  { value: "settings", label: "Ajustes", icon: Settings, body: "Recordatorios cada 3 días; cierre el 30 de octubre." },
-];
+const SECTIONS: Record<TabsVariant, { value: string; label: string; icon: typeof BarChart3; body: string }[]> = {
+  view: [
+    { value: "hoy", label: "Hoy", icon: Clock, body: "12 citas · $ 540.000 de ingresos." },
+    { value: "semana", label: "Semana", icon: CalendarDays, body: "68 citas · $ 3,1 M de ingresos." },
+    { value: "mes", label: "Mes", icon: BarChart3, body: "284 citas · $ 12,8 M de ingresos." },
+  ],
+  page: [
+    { value: "resumen", label: "Resumen", icon: BarChart3, body: "Viene cada 3 semanas, casi siempre con Mateo." },
+    { value: "visitas", label: "Visitas", icon: CalendarDays, body: "14 visitas desde 2024." },
+    { value: "notas", label: "Notas", icon: NotebookPen, body: "Prefiere tijera arriba y degradado bajo." },
+    { value: "pagos", label: "Pagos", icon: Wallet, body: "Paga en efectivo; no debe nada." },
+  ],
+};
 
 function IconTabs({ variant }: { variant: TabsVariant }) {
+  const sections = SECTIONS[variant];
   return (
-    <Tabs defaultValue="overview" className="w-full max-w-lg">
+    <Tabs defaultValue={sections[0].value} className="w-full max-w-lg">
       <TabsList variant={variant}>
-        {SECTIONS.map(({ value, label, icon: Icon }) => (
+        {sections.map(({ value, label, icon: Icon }) => (
           <TabsTrigger key={value} value={value}>
             <Icon className="size-4" /> {label}
           </TabsTrigger>
         ))}
       </TabsList>
-      {SECTIONS.map(({ value, body }) => (
+      {sections.map(({ value, body }) => (
         <TabsContent key={value} value={value}>
           <Panel>{body}</Panel>
         </TabsContent>
@@ -41,7 +50,7 @@ function IconTabs({ variant }: { variant: TabsVariant }) {
   );
 }
 
-const STEPS = ["datos", "preguntas", "envio"] as const;
+const STEPS = ["datos", "servicio", "pago"] as const;
 
 function ControlledTabs() {
   const [step, setStep] = React.useState<string>("datos");
@@ -51,17 +60,17 @@ function ControlledTabs() {
       <Tabs value={step} onValueChange={setStep}>
         <TabsList variant="page">
           <TabsTrigger value="datos">1. Datos</TabsTrigger>
-          <TabsTrigger value="preguntas">2. Preguntas</TabsTrigger>
-          <TabsTrigger value="envio">3. Envío</TabsTrigger>
+          <TabsTrigger value="servicio">2. Servicio</TabsTrigger>
+          <TabsTrigger value="pago">3. Pago</TabsTrigger>
         </TabsList>
         <TabsContent value="datos">
-          <Panel>Nombre, objetivo y responsable de la encuesta.</Panel>
+          <Panel>Nombre y celular del cliente.</Panel>
         </TabsContent>
-        <TabsContent value="preguntas">
-          <Panel>12 preguntas en 4 dimensiones.</Panel>
+        <TabsContent value="servicio">
+          <Panel>Corte + barba con Mateo, 60 min.</Panel>
         </TabsContent>
-        <TabsContent value="envio">
-          <Panel>Se enviará a 412 personas el lunes a las 9:00.</Panel>
+        <TabsContent value="pago">
+          <Panel>$ 60.000 al terminar la cita.</Panel>
         </TabsContent>
       </Tabs>
       <div className="flex justify-between">
@@ -130,14 +139,13 @@ ${contents}
       id: "view",
       title: "Variante view (por defecto)",
       description: "Píldora blanca con sombra sobre la pista; el texto activo se pinta en primario. Para alternar vistas dentro de una sección.",
-      code: `<Tabs defaultValue="overview">
+      code: `<Tabs defaultValue="hoy">
   <TabsList>
-    <TabsTrigger value="overview"><BarChart3 /> Resumen</TabsTrigger>
-    <TabsTrigger value="people"><Users /> Personas</TabsTrigger>
-    <TabsTrigger value="tasks"><ListChecks /> Acciones</TabsTrigger>
-    <TabsTrigger value="settings"><Settings /> Ajustes</TabsTrigger>
+    <TabsTrigger value="hoy"><Clock /> Hoy</TabsTrigger>
+    <TabsTrigger value="semana"><CalendarDays /> Semana</TabsTrigger>
+    <TabsTrigger value="mes"><BarChart3 /> Mes</TabsTrigger>
   </TabsList>
-  <TabsContent value="overview">…</TabsContent>
+  <TabsContent value="hoy">…</TabsContent>
   …
 </Tabs>`,
       render: () => <IconTabs variant="view" />,
@@ -146,10 +154,10 @@ ${contents}
       id: "page",
       title: "Variante page",
       description: "Relleno primario y 40px de alto, a juego con Input y Select. Para las secciones principales de una página.",
-      code: `<Tabs defaultValue="overview">
+      code: `<Tabs defaultValue="resumen">
   <TabsList variant="page">
-    <TabsTrigger value="overview"><BarChart3 /> Resumen</TabsTrigger>
-    <TabsTrigger value="people"><Users /> Personas</TabsTrigger>
+    <TabsTrigger value="resumen"><BarChart3 /> Resumen</TabsTrigger>
+    <TabsTrigger value="visitas"><CalendarDays /> Visitas</TabsTrigger>
     …
   </TabsList>
   …
@@ -165,12 +173,12 @@ ${contents}
 <Tabs value={step} onValueChange={setStep}>
   <TabsList variant="page">
     <TabsTrigger value="datos">1. Datos</TabsTrigger>
-    <TabsTrigger value="preguntas">2. Preguntas</TabsTrigger>
-    <TabsTrigger value="envio">3. Envío</TabsTrigger>
+    <TabsTrigger value="servicio">2. Servicio</TabsTrigger>
+    <TabsTrigger value="pago">3. Pago</TabsTrigger>
   </TabsList>
   …
 </Tabs>
-<Button onClick={() => setStep("preguntas")}>Siguiente</Button>`,
+<Button onClick={() => setStep("servicio")}>Siguiente</Button>`,
       render: () => <ControlledTabs />,
     },
   ],

@@ -5,12 +5,12 @@ import { ThemedChart } from "./themed";
 import { metricCardVisual } from "./visuals/metricVisuals";
 
 const TONES = ["brand", "positive", "warning", "negative", "neutral"] as const;
-const ICONS = ["", "trendUp", "analytics", "users", "survey", "award"] as const;
+const ICONS = ["", "trendUp", "analytics", "users", "wallet", "barberChair"] as const;
 const PLACEMENTS = ["side", "bottom"] as const;
 
-const CICLOS = ["2024-T1", "2024-T2", "2024-T3", "2024-T4", "2025-T1", "2025-T2"];
-const CUMPLIMIENTO = toSeries(CICLOS, [64, 66, 63, 69, 70, 72]);
-const CUMPLIMIENTO_SNIPPET = dataSnippet("cumplimientoPorCiclo", CUMPLIMIENTO);
+/** En miles de pesos. */
+const INGRESOS = toSeries(["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"], [820, 940, 1010, 1180, 1560, 1890]);
+const INGRESOS_SNIPPET = dataSnippet("ingresosPorDia", INGRESOS);
 
 /** Los colores de serie del tema, para teñir los anillos de los ejemplos. */
 function usePalette() {
@@ -30,14 +30,14 @@ export const metricCardEntry = defineEntry({
   tags: ["echarts", "card", "kpi"],
   playground: definePlayground({
     controls: {
-      label: { type: "text", default: "Avance promedio" },
-      value: { type: "text", default: "72 %" },
-      delta: { type: "number", label: "Delta", default: 3.2, min: -50, max: 50, step: 0.1 },
-      deltaLabel: { type: "text", label: "Texto del delta", default: "+3,2 pp" },
-      caption: { type: "text", label: "Pie", default: "Sobre 8 ciclos · frente al trimestre anterior" },
-      hint: { type: "text", label: "Tooltip", default: "Promedio del avance de las personas de cada ciclo ya iniciado." },
+      label: { type: "text", default: "Ocupación" },
+      value: { type: "text", default: "82 %" },
+      delta: { type: "number", label: "Delta", default: 4, min: -50, max: 50, step: 0.1 },
+      deltaLabel: { type: "text", label: "Texto del delta", default: "+4 pp" },
+      caption: { type: "text", label: "Pie", default: "Esta semana" },
+      hint: { type: "text", label: "Tooltip", default: "Horas de silla con cita sobre las horas abiertas." },
       tone: { type: "select", options: TONES, default: "positive" },
-      icon: { type: "select", options: ICONS, default: "analytics" },
+      icon: { type: "select", options: ICONS, default: "barberChair" },
       withChart: { type: "boolean", label: "Con gráfico", default: true },
       chartPlacement: { type: "select", label: "Posición del gráfico", options: PLACEMENTS, default: "side" },
     },
@@ -66,8 +66,8 @@ export const metricCardEntry = defineEntry({
   tone="${tone}"${icon ? `\n  icon="${icon}"` : ""}${
     withChart
       ? chartPlacement === "bottom"
-        ? '\n  chartPlacement="bottom"\n  chart={<SparklineChart data={cumplimientoPorCiclo} height={44} />}'
-        : '\n  chart={<MetricRing value={72} label="72%" />}'
+        ? '\n  chartPlacement="bottom"\n  chart={<SparklineChart data={ingresosPorDia} height={44} />}'
+        : '\n  chart={<MetricRing value={82} label="82%" />}'
       : ""
   }
 />`,
@@ -77,43 +77,43 @@ export const metricCardEntry = defineEntry({
       id: "pulso",
       title: "Pulso de tres lecturas",
       description:
-        "Cada escala pide su gráfico. Un reparto sobre el total va en anillo y un 0–100 por zonas, en medidor. Lo que se sigue de un ciclo al siguiente va en línea a sangre por el borde inferior. La misma tarjeta las tres veces, así que la fila se lee como un solo objeto.",
+        "Cada escala pide su gráfico. Un reparto sobre el total va en anillo y un 0–100 por zonas, en medidor. Lo que se sigue de un día al siguiente va en línea a sangre por el borde inferior. La misma tarjeta las tres veces, así que la fila se lee como un solo objeto.",
       layout: "stretch",
       frameClassName: "min-h-[260px]",
-      code: `${CUMPLIMIENTO_SNIPPET}
+      code: `${INGRESOS_SNIPPET}
 
 // El anillo y el medidor son opciones de EChart (\`type: "pie"\` y
 // \`type: "gauge"\`), no presets: la tarjeta solo pide un nodo.
 <div className="grid gap-4 sm:grid-cols-3">
   <MetricCard
-    label="Avance promedio"
-    value="72 %"
-    delta={3.2}
-    deltaLabel="+3,2 pp"
-    caption="Sobre 8 ciclos iniciados"
-    hint="Promedio del avance de las personas de cada ciclo ya iniciado."
+    label="Ocupación"
+    value="82 %"
+    delta={4}
+    deltaLabel="+4 pp"
+    caption="esta semana"
+    hint="Horas de silla con cita sobre las horas abiertas."
     tone="positive"
-    icon="analytics"
-    chart={<MetricRing value={72} label="72%" />}
+    icon="barberChair"
+    chart={<MetricRing value={82} label="82%" />}
   />
   <MetricCard
-    label="Objetivos cumplidos"
-    value="72 %"
-    delta={2}
-    deltaLabel="+2 pp"
-    caption="Últimos 6 ciclos por fecha de cierre"
+    label="Ingresos"
+    value="$7,4 M"
+    delta={12}
+    deltaLabel="+12 %"
+    caption="frente a la semana pasada"
     tone="brand"
-    icon="award"
+    icon="wallet"
     chartPlacement="bottom"
-    chart={<SparklineChart data={cumplimientoPorCiclo} height={44} />}
+    chart={<SparklineChart data={ingresosPorDia} height={44} />}
   />
   <MetricCard
-    label="Personas reportando"
+    label="Clientes que vuelven"
     value="63 %"
     delta={-4.1}
-    deltaLabel="-4,1 pp"
-    caption="De 1.740 personas del ciclo"
-    hint="El dial va de 0 a 100 %: riesgo bajo 50, en camino de 50 a 79 y en meta desde 80."
+    deltaLabel="-4,1 %"
+    caption="153 de 243 clientes"
+    hint="El dial va de 0 a 100 %: bajo 50 está en riesgo, de 50 a 79 va bien y desde 80 en meta."
     tone="warning"
     icon="users"
     chart={<MetricDial value={63} />}
@@ -133,17 +133,17 @@ export const metricCardEntry = defineEntry({
       layout: "stretch",
       frameClassName: "min-h-[200px]",
       code: `<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-  <MetricCard label="Horas de silla" value="5,1 h" delta={0.3} deltaLabel="+0,3 h" caption="Promedio por barbero" tone="brand" icon="clock" />
-  <MetricCard label="Citas atendidas" value={1284} delta={12.4} deltaLabel="+12,4 %" caption="Acumulado del trimestre" tone="positive" icon="award" />
-  <MetricCard label="Evaluaciones vencidas" value={37} delta={6} deltaLabel="+6" caption="Con más de 15 días de retraso" tone="warning" deltaTone="negative" icon="warning" />
-  <MetricCard label="Mensajes sin respuesta" value={214} delta={-18} deltaLabel="-18" caption="Frente al envío anterior" tone="negative" icon="survey" />
+  <MetricCard label="Ingresos" value="$7,4 M" delta={12} deltaLabel="+12 %" tone="brand" icon="wallet" />
+  <MetricCard label="Citas" value={166} delta={12} deltaLabel="+12" tone="positive" icon="calendar" />
+  <MetricCard label="Por cobrar" value={23} delta={6} deltaLabel="+6" deltaTone="negative" tone="warning" icon="clock" />
+  <MetricCard label="No vino" value={9} delta={3} deltaLabel="+3" deltaTone="negative" tone="negative" icon="warning" />
 </div>`,
       render: () => (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <MetricCard label="Horas de silla" value="5,1 h" delta={0.3} deltaLabel="+0,3 h" caption="Promedio por barbero" tone="brand" icon="clock" />
-          <MetricCard label="Citas atendidas" value={1284} delta={12.4} deltaLabel="+12,4 %" caption="Acumulado del trimestre" tone="positive" icon="award" />
-          <MetricCard label="Evaluaciones vencidas" value={37} delta={6} deltaLabel="+6" caption="Con más de 15 días de retraso" tone="warning" deltaTone="negative" icon="warning" />
-          <MetricCard label="Mensajes sin respuesta" value={214} delta={-18} deltaLabel="-18" caption="Frente al envío anterior" tone="negative" icon="survey" />
+          <MetricCard label="Ingresos" value="$7,4 M" delta={12} deltaLabel="+12 %" tone="brand" icon="wallet" />
+          <MetricCard label="Citas" value={166} delta={12} deltaLabel="+12" tone="positive" icon="calendar" />
+          <MetricCard label="Por cobrar" value={23} delta={6} deltaLabel="+6" deltaTone="negative" tone="warning" icon="clock" />
+          <MetricCard label="No vino" value={9} delta={3} deltaLabel="+3" deltaTone="negative" tone="negative" icon="warning" />
         </div>
       ),
     },
@@ -151,17 +151,17 @@ export const metricCardEntry = defineEntry({
       id: "metrica-invertida",
       title: "Métricas invertidas y sin dato",
       description:
-        "En unas inasistencias que suben, el signo miente: `deltaTone` separa «hacia dónde se movió» de «si eso es bueno». Cuando todavía no hay nada que medir, la tarjeta baja a neutro con una raya en lugar del número. No lleva píldora ni gráfico: nunca un cero que se lee como un dato real.",
+        "En unas cancelaciones que suben, el signo miente: `deltaTone` separa «hacia dónde se movió» de «si eso es bueno». Cuando todavía no hay nada que medir, la tarjeta baja a neutro con una raya en lugar del número. No lleva píldora ni gráfico: nunca un cero que se lee como un dato real.",
       layout: "stretch",
       frameClassName: "min-h-[180px]",
       code: `<div className="grid gap-4 sm:grid-cols-2">
-  <MetricCard label="Inasistencias" value="4,8 %" delta={1.7} deltaLabel="+1,7 pp" deltaTone="negative" caption="Acumulado del trimestre" tone="negative" icon="users" />
-  <MetricCard label="Satisfacción del ciclo" value={<span className="text-text-muted">—</span>} caption="Sin ciclos cerrados todavía" tone="neutral" icon="survey" />
+  <MetricCard label="Cancelaciones" value={19} delta={6} deltaLabel="+6" deltaTone="negative" caption="frente a noviembre" tone="negative" icon="users" />
+  <MetricCard label="Calificación" value={<span className="text-text-muted">—</span>} caption="Nadie ha calificado esta semana" tone="neutral" icon="star" />
 </div>`,
       render: () => (
         <div className="grid gap-4 sm:grid-cols-2">
-          <MetricCard label="Inasistencias" value="4,8 %" delta={1.7} deltaLabel="+1,7 pp" deltaTone="negative" caption="Acumulado del trimestre" tone="negative" icon="users" />
-          <MetricCard label="Satisfacción del ciclo" value={<span className="text-text-muted">—</span>} caption="Sin ciclos cerrados todavía" tone="neutral" icon="survey" />
+          <MetricCard label="Cancelaciones" value={19} delta={6} deltaLabel="+6" deltaTone="negative" caption="frente a noviembre" tone="negative" icon="users" />
+          <MetricCard label="Calificación" value={<span className="text-text-muted">—</span>} caption="Nadie ha calificado esta semana" tone="neutral" icon="star" />
         </div>
       ),
     },
@@ -169,23 +169,23 @@ export const metricCardEntry = defineEntry({
       id: "delta-pill",
       title: "DeltaPill por su cuenta",
       description:
-        "La píldora vale en una tabla o en una cabecera, no solo dentro de la tarjeta. Resuelve sola la flecha y el tono. Una variación de menos de medio punto sale plana y en gris: un +0,2 pp de ruido no merece pintarse de verde.",
+        "La píldora vale en una tabla o en una cabecera, no solo dentro de la tarjeta. Resuelve sola la flecha y el tono. Una variación de menos de medio punto sale plana y en gris: un +0,2 % de ruido no merece pintarse de verde.",
       layout: "center",
       frameClassName: "min-h-[140px]",
       code: `<div className="flex flex-wrap items-center gap-3">
-  <DeltaPill value={3.2} label="+3,2 pp" />
-  <DeltaPill value={-2.4} label="-2,4 pp" />
-  <DeltaPill value={0.2} label="Sin variación relevante" />
-  <DeltaPill value={1.7} tone="negative" label="+1,7 pp" />
+  <DeltaPill value={3.2} label="+3,2 %" />
+  <DeltaPill value={-2.4} label="-2,4 %" />
+  <DeltaPill value={0.2} label="Sin cambio" />
+  <DeltaPill value={6} tone="negative" label="+6 cancelaciones" />
   <DeltaPill value={8.5} size="md" label="+8,5 %" />
   <DeltaPill value={8.5} size="xs" showIcon={false} label="+8,5 %" />
 </div>`,
       render: () => (
         <div className="flex flex-wrap items-center gap-3">
-          <DeltaPill value={3.2} label="+3,2 pp" />
-          <DeltaPill value={-2.4} label="-2,4 pp" />
-          <DeltaPill value={0.2} label="Sin variación relevante" />
-          <DeltaPill value={1.7} tone="negative" label="+1,7 pp" />
+          <DeltaPill value={3.2} label="+3,2 %" />
+          <DeltaPill value={-2.4} label="-2,4 %" />
+          <DeltaPill value={0.2} label="Sin cambio" />
+          <DeltaPill value={6} tone="negative" label="+6 cancelaciones" />
           <DeltaPill value={8.5} size="md" label="+8,5 %" />
           <DeltaPill value={8.5} size="xs" showIcon={false} label="+8,5 %" />
         </div>
@@ -197,7 +197,7 @@ export const metricCardEntry = defineEntry({
     { name: "value", type: "React.ReactNode", description: "El valor principal. Un número se formatea en es-ES; cualquier otro nodo se pinta tal cual, así que el símbolo y la unidad los pone quien llama. Siempre visible como texto." },
     { name: "delta", type: "number", description: "La variación con signo frente al periodo anterior, en su propia unidad. Si falta, no hay píldora." },
     { name: "deltaLabel", type: "string", description: "El texto de la píldora con su unidad, p. ej. «+3,2 pp». Sin él se formatea `delta` en es-ES." },
-    { name: "deltaTone", type: '"positive" | "negative" | "neutral"', description: "Fuerza el tono de la píldora cuando el signo miente: unas inasistencias que suben son una mala noticia." },
+    { name: "deltaTone", type: '"positive" | "negative" | "neutral"', description: "Fuerza el tono de la píldora cuando el signo miente: unas cancelaciones que suben son una mala noticia." },
     { name: "caption", type: "string", description: "Una línea apagada bajo el número: sobre qué se calcula o con qué compara." },
     { name: "hint", type: "string", description: "Qué mide exactamente. Monta un icono de información con tooltip junto al título." },
     { name: "tone", type: '"brand" | "positive" | "warning" | "negative" | "neutral"', default: '"brand"', description: "Tiñe el acento vertical, el chip del icono y el gráfico. Sale de `lib/tone`, así que sigue al tema." },
@@ -213,7 +213,7 @@ export const metricCardEntry = defineEntry({
   ],
   guidelines: {
     do: [
-      "Formatea el valor antes de pasarlo: «72 %», «5,1 h», «1.740». La tarjeta solo formatea si le llega un número pelado.",
+      "Formatea el valor antes de pasarlo: «82 %», «5,1 h», «1.284». La tarjeta solo formatea si le llega un número pelado.",
       "Elige el tono por lo que significa el dato hoy, no por lo que mide: la misma métrica pasa de positive a warning cuando baja.",
       "Da a cada escala su gráfico. Anillo para un reparto sobre el total, línea a sangre para una serie en el tiempo y medidor para un 0–100 por zonas.",
       "Usa `deltaTone` en las métricas invertidas (inasistencias, cancelaciones, gastos) para que el verde no premie una mala noticia.",
@@ -238,44 +238,44 @@ function PulsoRow() {
   return (
     <div className="grid gap-4 sm:grid-cols-3">
       <MetricCard
-        label="Avance promedio"
-        value="72 %"
-        delta={3.2}
-        deltaLabel="+3,2 pp"
-        caption="Sobre 8 ciclos iniciados"
-        hint="Promedio del avance de las personas de cada ciclo ya iniciado."
+        label="Ocupación"
+        value="82 %"
+        delta={4}
+        deltaLabel="+4 pp"
+        caption="esta semana"
+        hint="Horas de silla con cita sobre las horas abiertas."
         tone="positive"
-        icon="analytics"
-        chart={<MetricRing value={72} color={palette.positive} label="72%" ariaLabel="72 % de avance promedio" />}
+        icon="barberChair"
+        chart={<MetricRing value={82} color={palette.positive} label="82%" ariaLabel="82 % de ocupación" />}
       />
       <MetricCard
-        label="Objetivos cumplidos"
-        value="72 %"
-        delta={2}
-        deltaLabel="+2 pp"
-        caption="Últimos 6 ciclos por fecha de cierre"
+        label="Ingresos"
+        value="$7,4 M"
+        delta={12}
+        deltaLabel="+12 %"
+        caption="frente a la semana pasada"
         tone="brand"
-        icon="award"
+        icon="wallet"
         chartPlacement="bottom"
         chart={
           <SparklineChart
-            data={CUMPLIMIENTO}
+            data={INGRESOS}
             height={44}
             trend="positive"
-            ariaLabel="Objetivos cumplidos en los últimos 6 ciclos"
+            ariaLabel="Ingresos de lunes a sábado"
           />
         }
       />
       <MetricCard
-        label="Personas reportando"
+        label="Clientes que vuelven"
         value="63 %"
         delta={-4.1}
-        deltaLabel="-4,1 pp"
-        caption="De 1.740 personas del ciclo"
-        hint="El dial va de 0 a 100 %: riesgo bajo 50, en camino de 50 a 79 y en meta desde 80."
+        deltaLabel="-4,1 %"
+        caption="153 de 243 clientes"
+        hint="El dial va de 0 a 100 %: bajo 50 está en riesgo, de 50 a 79 va bien y desde 80 en meta."
         tone="warning"
         icon="users"
-        chart={<MetricDial value={63} ariaLabel="63 % de las personas ya reportaron avance" />}
+        chart={<MetricDial value={63} ariaLabel="63 % de los clientes vuelven" />}
       />
     </div>
   );
@@ -322,9 +322,9 @@ function PlaygroundCard({
       chart={
         withChart ? (
           chartPlacement === "bottom" ? (
-            <SparklineChart data={CUMPLIMIENTO} height={44} trend="positive" ariaLabel={`Tendencia de ${label}`} />
+            <SparklineChart data={INGRESOS} height={44} trend="positive" ariaLabel={`Tendencia de ${label}`} />
           ) : (
-            <MetricRing value={72} color={palette[tone]} label="72%" ariaLabel={`${value} de ${label}`} />
+            <MetricRing value={82} color={palette[tone]} label="82%" ariaLabel={`${value} de ${label}`} />
           )
         ) : undefined
       }

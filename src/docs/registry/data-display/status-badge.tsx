@@ -7,17 +7,17 @@ import { statusBadgeVisual } from "./visuals/badgeVisuals";
 
 const CAMPAIGN_STATUS = {
   draft: { variant: "outline", label: "Borrador" },
-  live: { variant: "info", label: "En marcha", icon: Repeat, hint: "Sigue enviando mensajes hasta el 30 de noviembre." },
+  live: { variant: "info", label: "En marcha", icon: Repeat, hint: "Sigue enviando mensajes hasta el 30 de diciembre." },
   done: { variant: "positive", label: "Terminada", icon: CircleCheck },
 } as const satisfies StatusVocabulary<"draft" | "live" | "done">;
 
 const STATUSES = ["active", "inactive", "pending", "completed", "warning", "error", "info", "neutral"] as const;
 
-const CYCLES: { name: string; status: StatusType; label?: string }[] = [
-  { name: "Ciclo 2026-H1", status: "active", label: "En curso" },
-  { name: "Ciclo 2025-H2", status: "completed", label: "Cerrado" },
-  { name: "Ciclo 2026-H2", status: "pending", label: "Programado" },
-  { name: "Piloto ventas", status: "error", label: "Sin plantilla" },
+const APPOINTMENTS: { name: string; status: StatusType; label?: string }[] = [
+  { name: "Carlos Pérez · 9:00 a. m.", status: "completed", label: "Cobrada" },
+  { name: "Andrés Gómez · 10:30 a. m.", status: "info", label: "Confirmada" },
+  { name: "Felipe Cano · 11:15 a. m.", status: "pending", label: "Sin confirmar" },
+  { name: "Julián Ríos · 12:00 p. m.", status: "error", label: "No vino" },
 ];
 
 export const statusBadgeEntry = defineEntry({
@@ -63,16 +63,16 @@ export const statusBadgeEntry = defineEntry({
       id: "custom-label",
       title: "Etiqueta propia",
       description: "El estado fija el color; `label` pone el texto que el dominio necesita.",
-      code: `<StatusBadge status="active" label="En curso" />
-<StatusBadge status="pending" label="Programado" />
-<StatusBadge status="error" label="Sin plantilla" />
-<StatusBadge status="completed" label="Cerrado" />`,
+      code: `<StatusBadge status="active" label="En silla" />
+<StatusBadge status="pending" label="Sin confirmar" />
+<StatusBadge status="error" label="No vino" />
+<StatusBadge status="completed" label="Cobrada" />`,
       render: () => (
         <div className="flex flex-wrap items-center gap-2">
-          <StatusBadge status="active" label="En curso" />
-          <StatusBadge status="pending" label="Programado" />
-          <StatusBadge status="error" label="Sin plantilla" />
-          <StatusBadge status="completed" label="Cerrado" />
+          <StatusBadge status="active" label="En silla" />
+          <StatusBadge status="pending" label="Sin confirmar" />
+          <StatusBadge status="error" label="No vino" />
+          <StatusBadge status="completed" label="Cobrada" />
         </div>
       ),
     },
@@ -82,7 +82,7 @@ export const statusBadgeEntry = defineEntry({
       description: "Cada módulo declara los suyos una vez: valor, color y, si hace falta, icono, nombre y explicación. Si solo importa el color, basta con la variante.",
       code: `const CAMPAIGN_STATUS = {
   draft: { variant: "outline", label: "Borrador" },
-  live: { variant: "info", label: "En marcha", icon: Repeat, hint: "Sigue enviando mensajes hasta el 30 de noviembre." },
+  live: { variant: "info", label: "En marcha", icon: Repeat, hint: "Sigue enviando mensajes hasta el 30 de diciembre." },
   done: { variant: "positive", label: "Terminada", icon: CircleCheck },
 } as const satisfies StatusVocabulary<"draft" | "live" | "done">;
 
@@ -101,23 +101,23 @@ export const statusBadgeEntry = defineEntry({
       description: "El uso habitual: una columna de estado con la misma altura que el texto de la fila.",
       layout: "stretch",
       code: `<TableRow>
-  <TableCell>{cycle.name}</TableCell>
-  <TableCell><StatusBadge status={cycle.status} label={cycle.label} /></TableCell>
+  <TableCell>{appointment.name}</TableCell>
+  <TableCell><StatusBadge status={appointment.status} label={appointment.label} /></TableCell>
 </TableRow>`,
       render: () => (
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Ciclo</TableHead>
+              <TableHead>Cita</TableHead>
               <TableHead>Estado</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {CYCLES.map((cycle) => (
-              <TableRow key={cycle.name}>
-                <TableCell className="font-medium">{cycle.name}</TableCell>
+            {APPOINTMENTS.map((appointment) => (
+              <TableRow key={appointment.name}>
+                <TableCell className="font-medium">{appointment.name}</TableCell>
                 <TableCell>
-                  <StatusBadge status={cycle.status} label={cycle.label} />
+                  <StatusBadge status={appointment.status} label={appointment.label} />
                 </TableCell>
               </TableRow>
             ))}

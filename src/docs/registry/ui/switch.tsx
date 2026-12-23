@@ -13,7 +13,7 @@ function LabelledSwitch() {
   return (
     <div className="flex items-center gap-3">
       <Switch id="switch-notify" checked={checked} onCheckedChange={setChecked} />
-      <Label htmlFor="switch-notify">Notificarme por correo</Label>
+      <Label htmlFor="switch-notify">Agenda online</Label>
       <span className="text-xs text-text-muted">{checked ? "Activado" : "Desactivado"}</span>
     </div>
   );
@@ -26,13 +26,13 @@ interface Setting {
 }
 
 const SETTINGS: Setting[] = [
-  { id: "anon", title: "Respuestas anónimas", hint: "Nadie podrá ver quién respondió." },
-  { id: "remind", title: "Recordatorios automáticos", hint: "Un correo a quienes no han respondido, cada 3 días." },
-  { id: "results", title: "Compartir resultados con el equipo", hint: "Visibles al cerrar la encuesta." },
+  { id: "remind", title: "Recordatorio de cita", hint: "24 horas antes, por SMS." },
+  { id: "promos", title: "Promociones", hint: "Como mucho una al mes." },
+  { id: "review", title: "Pedir reseña", hint: "Al día siguiente de la visita." },
 ];
 
 function SettingsList() {
-  const [enabled, setEnabled] = React.useState<Record<string, boolean>>({ anon: true, remind: false, results: true });
+  const [enabled, setEnabled] = React.useState<Record<string, boolean>>({ remind: true, promos: false, review: true });
   const toggle = (id: string) => (value: boolean) => setEnabled((prev) => ({ ...prev, [id]: value }));
   return (
     <div className="w-full max-w-md divide-y divide-border/60 rounded-xl border border-border/60 bg-surface">
@@ -51,10 +51,10 @@ function SettingsList() {
   );
 }
 
-const COLUMNS = ["Nombre", "Área", "Líder", "Antigüedad", "Ubicación"];
+const COLUMNS = ["Nombre", "Celular", "Barbero", "Última visita", "Sucursal"];
 
 function DenseColumns() {
-  const [visible, setVisible] = React.useState<string[]>(["Nombre", "Área", "Líder"]);
+  const [visible, setVisible] = React.useState<string[]>(["Nombre", "Celular", "Barbero"]);
   const toggle = (column: string) => (value: boolean) =>
     setVisible((prev) => (value ? [...prev, column] : prev.filter((item) => item !== column)));
   return (
@@ -111,7 +111,7 @@ export const switchEntry = defineEntry({
       code: `const [checked, setChecked] = React.useState(true);
 
 <Switch id="notify" checked={checked} onCheckedChange={setChecked} />
-<Label htmlFor="notify">Notificarme por correo</Label>`,
+<Label htmlFor="notify">Agenda online</Label>`,
       render: () => <LabelledSwitch />,
     },
     {

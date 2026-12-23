@@ -48,13 +48,13 @@ El caption va al final (`caption-bottom`) y explica qué muestra la tabla.
 
 ```tsx
 <Table>
-  <TableCaption>Equipos con asientos asignados en el ciclo 2026.</TableCaption>
+  <TableCaption>Citas por barbero esta semana.</TableCaption>
   <TableHeader>
     <TableRow>
       <TableHead>Nombre</TableHead>
-      <TableHead>Área</TableHead>
+      <TableHead>Sucursal</TableHead>
       <TableHead>Estado</TableHead>
-      <TableHead className="text-right">Asientos</TableHead>
+      <TableHead className="text-right">Citas</TableHead>
     </TableRow>
   </TableHeader>
   <TableBody>…</TableBody>
@@ -68,10 +68,10 @@ El caption va al final (`caption-bottom`) y explica qué muestra la tabla.
 ```tsx
 <TableRow data-state={isSelected ? "selected" : undefined}>
   <TableCell>
-    <Checkbox checked={isSelected} onCheckedChange={(v) => toggle(person.id, v === true)} aria-label={`Seleccionar ${person.name}`} />
+    <Checkbox checked={isSelected} onCheckedChange={(v) => toggle(barber.id, v === true)} aria-label={`Seleccionar ${barber.name}`} />
   </TableCell>
-  <TableCell className="font-medium">{person.name}</TableCell>
-  <TableCell>{person.area}</TableCell>
+  <TableCell className="font-medium">{barber.name}</TableCell>
+  <TableCell>{barber.branch}</TableCell>
 </TableRow>
 ```
 
@@ -85,5 +85,5 @@ Cada `<tr>` del cuerpo entra 55ms después del anterior (hasta la fila 20). Camb
 [data-slot="table-body"] > tr:nth-child(2) { animation-delay: 55ms; }
 /* … hasta nth-child(20) */
 
-<PeopleTable key={reloadCount} rows={people} />
+<BarberTable key={reloadCount} rows={barbers} />
 ```

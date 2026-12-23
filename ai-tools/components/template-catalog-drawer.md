@@ -77,15 +77,15 @@ Con un solo grupo la galería se dibuja sin su cabecera: no hay nada que disting
 
 ### Otro dominio, mismo panel
 
-El panel no sabe de qué son las líneas de una plantilla. Cambiando title y description sirve igual para encuestas, cursos o procesos.
+El panel no sabe de qué son las líneas de una plantilla. Cambiando title y description sirve para encuestas.
 
 ```tsx
 <TemplateCatalogDrawer
   open={open}
   onOpenChange={setOpen}
-  groups={estantes}
-  title="Encuestas listas para lanzar"
-  description="Cada una trae sus preguntas escritas y el peso con el que entran al resultado."
+  groups={encuestas}
+  title="Encuestas listas"
+  description="Cada una trae sus preguntas escritas y lo que pesa cada una en el resultado."
   onUseTemplate={usar}
 />
 ```

@@ -22,7 +22,7 @@ import { GlassIcon } from "@/icons"
 
 - Sí: Acompáñala siempre de texto: es una ilustración, no un icono de acción.
 - Sí: Elige un tono por significado y mantenlo en toda la app: la misma función, el mismo color.
-- Sí: Usa `brand` cuando la ilustración represente al producto o a la empresa, no a un módulo.
+- Sí: Usa `brand` cuando la ilustración represente al producto o a la barbería, no a un módulo.
 - No: No la uses en botones, celdas de tabla ni a menos de 48px; ahí va ThemaIcon.
 - No: No mezcles más de tres o cuatro tonos en la misma vista.
 - No: No pongas `label` si ya hay texto al lado: se leería dos veces.
@@ -65,7 +65,7 @@ El uso típico: ilustración a la izquierda, título y descripción al lado. La 
   <GlassIcon name="survey" tone="violet" />
   <span>
     <strong className="block text-sm font-semibold text-text-primary">Encuestas</strong>
-    <span className="text-[13px] text-text-secondary">Mide el clima de tu equipo.</span>
+    <span className="text-[13px] text-text-secondary">Pregunta cómo les fue en su última visita.</span>
   </span>
 </a>
 ```
@@ -77,8 +77,8 @@ A 96px y con `tone="brand"` encabeza un estado vacío sin competir con el títul
 ```tsx
 <div className="flex flex-col items-center gap-3 py-8 text-center">
   <GlassIcon name="users" tone="brand" size={96} />
-  <p className="text-base font-semibold text-text-primary">Aún no hay colaboradores</p>
-  <p className="text-sm text-text-secondary">Importa tu plantilla o invita al primero.</p>
+  <p className="text-base font-semibold text-text-primary">Aún no hay clientes</p>
+  <p className="text-sm text-text-secondary">Importa tu lista o agrega al primero.</p>
 </div>
 ```
 

@@ -27,7 +27,7 @@ import { MetricCard, DeltaPill } from "@/components/charts"
 |---|---|---|---|
 | `delta` | `number` |  | La variación con signo frente al periodo anterior, en su propia unidad. Si falta, no hay píldora. |
 | `deltaLabel` | `string` |  | El texto de la píldora con su unidad, p. ej. «+3,2 pp». Sin él se formatea `delta` en es-ES. |
-| `deltaTone` | `"positive" \| "negative" \| "neutral"` |  | Fuerza el tono de la píldora cuando el signo miente: unas inasistencias que suben son una mala noticia. |
+| `deltaTone` | `"positive" \| "negative" \| "neutral"` |  | Fuerza el tono de la píldora cuando el signo miente: unas cancelaciones que suben son una mala noticia. |
 
 ### Gráfica
 
@@ -54,7 +54,7 @@ import { MetricCard, DeltaPill } from "@/components/charts"
 
 ## Guías
 
-- Sí: Formatea el valor antes de pasarlo: «72 %», «5,1 h», «1.740». La tarjeta solo formatea si le llega un número pelado.
+- Sí: Formatea el valor antes de pasarlo: «82 %», «5,1 h», «1.284». La tarjeta solo formatea si le llega un número pelado.
 - Sí: Elige el tono por lo que significa el dato hoy, no por lo que mide: la misma métrica pasa de positive a warning cuando baja.
 - Sí: Da a cada escala su gráfico. Anillo para un reparto sobre el total, línea a sangre para una serie en el tiempo y medidor para un 0–100 por zonas.
 - Sí: Usa `deltaTone` en las métricas invertidas (inasistencias, cancelaciones, gastos) para que el verde no premie una mala noticia.
@@ -70,50 +70,50 @@ Relacionados: kpi-card, sparkline-chart, donut-chart, chart-card, card
 
 ### Pulso de tres lecturas
 
-Cada escala pide su gráfico. Un reparto sobre el total va en anillo y un 0–100 por zonas, en medidor. Lo que se sigue de un ciclo al siguiente va en línea a sangre por el borde inferior. La misma tarjeta las tres veces, así que la fila se lee como un solo objeto.
+Cada escala pide su gráfico. Un reparto sobre el total va en anillo y un 0–100 por zonas, en medidor. Lo que se sigue de un día al siguiente va en línea a sangre por el borde inferior. La misma tarjeta las tres veces, así que la fila se lee como un solo objeto.
 
 ```tsx
-const cumplimientoPorCiclo = [
-  { label: "2024-T1", value: 64 },
-  { label: "2024-T2", value: 66 },
-  { label: "2024-T3", value: 63 },
-  { label: "2024-T4", value: 69 },
-  { label: "2025-T1", value: 70 },
-  { label: "2025-T2", value: 72 },
+const ingresosPorDia = [
+  { label: "Lun", value: 820 },
+  { label: "Mar", value: 940 },
+  { label: "Mié", value: 1010 },
+  { label: "Jue", value: 1180 },
+  { label: "Vie", value: 1560 },
+  { label: "Sáb", value: 1890 },
 ];
 
 // El anillo y el medidor son opciones de EChart (`type: "pie"` y
 // `type: "gauge"`), no presets: la tarjeta solo pide un nodo.
 <div className="grid gap-4 sm:grid-cols-3">
   <MetricCard
-    label="Avance promedio"
-    value="72 %"
-    delta={3.2}
-    deltaLabel="+3,2 pp"
-    caption="Sobre 8 ciclos iniciados"
-    hint="Promedio del avance de las personas de cada ciclo ya iniciado."
+    label="Ocupación"
+    value="82 %"
+    delta={4}
+    deltaLabel="+4 pp"
+    caption="esta semana"
+    hint="Horas de silla con cita sobre las horas abiertas."
     tone="positive"
-    icon="analytics"
-    chart={<MetricRing value={72} label="72%" />}
+    icon="barberChair"
+    chart={<MetricRing value={82} label="82%" />}
   />
   <MetricCard
-    label="Objetivos cumplidos"
-    value="72 %"
-    delta={2}
-    deltaLabel="+2 pp"
-    caption="Últimos 6 ciclos por fecha de cierre"
+    label="Ingresos"
+    value="$7,4 M"
+    delta={12}
+    deltaLabel="+12 %"
+    caption="frente a la semana pasada"
     tone="brand"
-    icon="award"
+    icon="wallet"
     chartPlacement="bottom"
-    chart={<SparklineChart data={cumplimientoPorCiclo} height={44} />}
+    chart={<SparklineChart data={ingresosPorDia} height={44} />}
   />
   <MetricCard
-    label="Personas reportando"
+    label="Clientes que vuelven"
     value="63 %"
     delta={-4.1}
-    deltaLabel="-4,1 pp"
-    caption="De 1.740 personas del ciclo"
-    hint="El dial va de 0 a 100 %: riesgo bajo 50, en camino de 50 a 79 y en meta desde 80."
+    deltaLabel="-4,1 %"
+    caption="153 de 243 clientes"
+    hint="El dial va de 0 a 100 %: bajo 50 está en riesgo, de 50 a 79 va bien y desde 80 en meta."
     tone="warning"
     icon="users"
     chart={<MetricDial value={63} />}
@@ -127,34 +127,34 @@ Sin gráfico la tarjeta sigue en pie: acento, número, píldora y pie bastan. El
 
 ```tsx
 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-  <MetricCard label="Horas de silla" value="5,1 h" delta={0.3} deltaLabel="+0,3 h" caption="Promedio por barbero" tone="brand" icon="clock" />
-  <MetricCard label="Citas atendidas" value={1284} delta={12.4} deltaLabel="+12,4 %" caption="Acumulado del trimestre" tone="positive" icon="award" />
-  <MetricCard label="Evaluaciones vencidas" value={37} delta={6} deltaLabel="+6" caption="Con más de 15 días de retraso" tone="warning" deltaTone="negative" icon="warning" />
-  <MetricCard label="Mensajes sin respuesta" value={214} delta={-18} deltaLabel="-18" caption="Frente al envío anterior" tone="negative" icon="survey" />
+  <MetricCard label="Ingresos" value="$7,4 M" delta={12} deltaLabel="+12 %" tone="brand" icon="wallet" />
+  <MetricCard label="Citas" value={166} delta={12} deltaLabel="+12" tone="positive" icon="calendar" />
+  <MetricCard label="Por cobrar" value={23} delta={6} deltaLabel="+6" deltaTone="negative" tone="warning" icon="clock" />
+  <MetricCard label="No vino" value={9} delta={3} deltaLabel="+3" deltaTone="negative" tone="negative" icon="warning" />
 </div>
 ```
 
 ### Métricas invertidas y sin dato
 
-En unas inasistencias que suben, el signo miente: `deltaTone` separa «hacia dónde se movió» de «si eso es bueno». Cuando todavía no hay nada que medir, la tarjeta baja a neutro con una raya en lugar del número. No lleva píldora ni gráfico: nunca un cero que se lee como un dato real.
+En unas cancelaciones que suben, el signo miente: `deltaTone` separa «hacia dónde se movió» de «si eso es bueno». Cuando todavía no hay nada que medir, la tarjeta baja a neutro con una raya en lugar del número. No lleva píldora ni gráfico: nunca un cero que se lee como un dato real.
 
 ```tsx
 <div className="grid gap-4 sm:grid-cols-2">
-  <MetricCard label="Inasistencias" value="4,8 %" delta={1.7} deltaLabel="+1,7 pp" deltaTone="negative" caption="Acumulado del trimestre" tone="negative" icon="users" />
-  <MetricCard label="Satisfacción del ciclo" value={<span className="text-text-muted">—</span>} caption="Sin ciclos cerrados todavía" tone="neutral" icon="survey" />
+  <MetricCard label="Cancelaciones" value={19} delta={6} deltaLabel="+6" deltaTone="negative" caption="frente a noviembre" tone="negative" icon="users" />
+  <MetricCard label="Calificación" value={<span className="text-text-muted">—</span>} caption="Nadie ha calificado esta semana" tone="neutral" icon="star" />
 </div>
 ```
 
 ### DeltaPill por su cuenta
 
-La píldora vale en una tabla o en una cabecera, no solo dentro de la tarjeta. Resuelve sola la flecha y el tono. Una variación de menos de medio punto sale plana y en gris: un +0,2 pp de ruido no merece pintarse de verde.
+La píldora vale en una tabla o en una cabecera, no solo dentro de la tarjeta. Resuelve sola la flecha y el tono. Una variación de menos de medio punto sale plana y en gris: un +0,2 % de ruido no merece pintarse de verde.
 
 ```tsx
 <div className="flex flex-wrap items-center gap-3">
-  <DeltaPill value={3.2} label="+3,2 pp" />
-  <DeltaPill value={-2.4} label="-2,4 pp" />
-  <DeltaPill value={0.2} label="Sin variación relevante" />
-  <DeltaPill value={1.7} tone="negative" label="+1,7 pp" />
+  <DeltaPill value={3.2} label="+3,2 %" />
+  <DeltaPill value={-2.4} label="-2,4 %" />
+  <DeltaPill value={0.2} label="Sin cambio" />
+  <DeltaPill value={6} tone="negative" label="+6 cancelaciones" />
   <DeltaPill value={8.5} size="md" label="+8,5 %" />
   <DeltaPill value={8.5} size="xs" showIcon={false} label="+8,5 %" />
 </div>

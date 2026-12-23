@@ -4,19 +4,17 @@ import { defineEntry, definePlayground } from "../types";
 import { multiSelectRecipe } from "../recipes/formRecipes";
 import { multiSelectVisual } from "./visuals/selectVisuals";
 
-const SKILLS: MultiSelectOption[] = [
-  { value: "leadership", label: "Liderazgo" },
-  { value: "communication", label: "Comunicación" },
-  { value: "data", label: "Análisis de datos" },
-  { value: "sales", label: "Ventas consultivas" },
-  { value: "design", label: "Diseño de producto" },
+const SERVICES: MultiSelectOption[] = [
+  { value: "cut", label: "Corte clásico" },
+  { value: "beard", label: "Perfilado de barba" },
+  { value: "combo", label: "Corte + barba" },
+  { value: "kid", label: "Corte de niño" },
 ];
 
-const AREAS: MultiSelectOption[] = [
-  { value: "sales", label: "Comercial", description: "Equipos de venta y preventa" },
-  { value: "ops", label: "Operaciones", description: "Logística y soporte" },
-  { value: "people", label: "Talento", description: "Selección y cultura" },
-  { value: "finance", label: "Finanzas", description: "Solo lectura", disabled: true },
+const BRANCHES: MultiSelectOption[] = [
+  { value: "centro", label: "Centro", description: "8 barberos" },
+  { value: "norte", label: "Norte", description: "5 barberos" },
+  { value: "chapinero", label: "Chapinero", description: "Cerrada por obras", disabled: true },
 ];
 
 function useSelection(initial: string[] = []) {
@@ -24,25 +22,25 @@ function useSelection(initial: string[] = []) {
 }
 
 function PlaygroundDemo({ placeholder, disabled }: { placeholder: string; disabled: boolean }) {
-  const [value, setValue] = useSelection(["leadership"]);
-  return <MultiSelect options={SKILLS} value={value} onValueChange={setValue} placeholder={placeholder} disabled={disabled} />;
+  const [value, setValue] = useSelection(["cut"]);
+  return <MultiSelect options={SERVICES} value={value} onValueChange={setValue} placeholder={placeholder} disabled={disabled} />;
 }
 
 function BasicDemo() {
   const [value, setValue] = useSelection([]);
   return (
     <div className="w-full space-y-3">
-      <MultiSelect options={SKILLS} value={value} onValueChange={setValue} />
-      <p className="text-xs text-text-muted">{value.length === 0 ? "Nada seleccionado" : `${value.length} habilidad(es): ${value.join(", ")}`}</p>
+      <MultiSelect options={SERVICES} value={value} onValueChange={setValue} />
+      <p className="text-xs text-text-muted">{value.length === 0 ? "Nada elegido" : `${value.length} servicio(s): ${value.join(", ")}`}</p>
     </div>
   );
 }
 
 function DescriptionsDemo() {
-  const [value, setValue] = useSelection(["sales", "people"]);
+  const [value, setValue] = useSelection(["centro"]);
   return (
-    <Field label="Áreas participantes" description="Finanzas no puede añadirse desde aquí.">
-      <MultiSelect options={AREAS} value={value} onValueChange={setValue} placeholder="Elige una o varias áreas" />
+    <Field label="Sucursales del cupón" description="Chapinero no se puede elegir: está cerrada.">
+      <MultiSelect options={BRANCHES} value={value} onValueChange={setValue} placeholder="Elige una o varias sucursales" />
     </Field>
   );
 }
@@ -52,8 +50,8 @@ function LimitDemo() {
   const [value, setValue] = useSelection([]);
   const handleChange = (next: string[]) => setValue(next.slice(0, MAX));
   return (
-    <Field label="Habilidades prioritarias" error={value.length >= MAX ? `Máximo ${MAX} habilidades.` : undefined}>
-      <MultiSelect options={SKILLS} value={value} onValueChange={handleChange} placeholder="Hasta dos habilidades" />
+    <Field label="Servicios destacados" error={value.length >= MAX ? "Son dos como máximo." : undefined}>
+      <MultiSelect options={SERVICES} value={value} onValueChange={handleChange} placeholder="Hasta dos servicios" />
     </Field>
   );
 }
@@ -63,7 +61,7 @@ export const multiSelectEntry = defineEntry({
   name: "MultiSelect",
   group: "forms",
   description:
-    "Un combobox controlado para elegir varias opciones, que muestra lo elegido como chips removibles dentro del trigger. Úsalo cuando haga falta combinar etiquetas, áreas o habilidades sin abandonar el formulario.",
+    "Un combobox controlado para elegir varias opciones, que muestra lo elegido como chips removibles dentro del trigger. Úsalo cuando haga falta combinar etiquetas, servicios o sucursales sin abandonar el formulario.",
   importPath: 'import { MultiSelect } from "@/components/forms"',
   sourcePath: "src/components/forms/MultiSelect.tsx",
   status: "stable",
@@ -81,7 +79,7 @@ export const multiSelectEntry = defineEntry({
     ),
     code: ({ placeholder, disabled }) => {
       const attrs = [placeholder !== "Seleccionar opciones" ? `placeholder="${placeholder}"` : "", disabled ? "disabled" : ""].filter(Boolean).join(" ");
-      return `const [value, setValue] = React.useState<string[]>(["leadership"]);
+      return `const [value, setValue] = React.useState<string[]>(["cut"]);
 
 <MultiSelect options={options} value={value} onValueChange={setValue}${attrs ? ` ${attrs}` : ""} />`;
     },
@@ -97,9 +95,9 @@ export const multiSelectEntry = defineEntry({
 
 <MultiSelect
   options={[
-    { value: "leadership", label: "Liderazgo" },
-    { value: "communication", label: "Comunicación" },
-    { value: "data", label: "Análisis de datos" },
+    { value: "cut", label: "Corte clásico" },
+    { value: "beard", label: "Perfilado de barba" },
+    { value: "combo", label: "Corte + barba" },
   ]}
   value={value}
   onValueChange={setValue}
@@ -115,15 +113,15 @@ export const multiSelectEntry = defineEntry({
       title: "Con descripciones y opción deshabilitada",
       layout: "start",
       frameClassName: "min-h-[340px]",
-      code: `<Field label="Áreas participantes" description="Finanzas no puede añadirse desde aquí.">
+      code: `<Field label="Sucursales del cupón" description="Chapinero no se puede elegir: está cerrada.">
   <MultiSelect
     options={[
-      { value: "sales", label: "Comercial", description: "Equipos de venta y preventa" },
-      { value: "finance", label: "Finanzas", description: "Solo lectura", disabled: true },
+      { value: "centro", label: "Centro", description: "8 barberos" },
+      { value: "chapinero", label: "Chapinero", description: "Cerrada por obras", disabled: true },
     ]}
     value={value}
     onValueChange={setValue}
-    placeholder="Elige una o varias áreas"
+    placeholder="Elige una o varias sucursales"
   />
 </Field>`,
       render: () => (
@@ -141,8 +139,8 @@ export const multiSelectEntry = defineEntry({
       code: `const MAX = 2;
 const handleChange = (next: string[]) => setValue(next.slice(0, MAX));
 
-<Field label="Habilidades prioritarias" error={value.length >= MAX ? \`Máximo \${MAX} habilidades.\` : undefined}>
-  <MultiSelect options={options} value={value} onValueChange={handleChange} placeholder="Hasta dos habilidades" />
+<Field label="Servicios destacados" error={value.length >= MAX ? "Son dos como máximo." : undefined}>
+  <MultiSelect options={options} value={value} onValueChange={handleChange} placeholder="Hasta dos servicios" />
 </Field>`,
       render: () => (
         <div className="w-full max-w-md">

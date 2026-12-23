@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Bell } from "@/icons/glyphs/Bell";
 import { FileBarChart } from "@/icons/glyphs/FileBarChart";
-import { Link2 } from "@/icons/glyphs/Link2";
+import { Gift } from "@/icons/glyphs/Gift";
 import { ShieldCheck } from "@/icons/glyphs/ShieldCheck";
 import { CheckboxCardGroup, type SelectionOption } from "@/components/selection";
 import { defineEntry, definePlayground } from "../types";
@@ -10,10 +10,10 @@ import { checkboxCardGroupVisual } from "./visuals/cardVisuals";
 const COLUMNS = ["1", "2", "3", "4"] as const;
 
 const MODULES: SelectionOption[] = [
-  { value: "reports", label: "Reportes", description: "Avance por persona y por equipo.", icon: FileBarChart },
-  { value: "reminders", label: "Recordatorios", description: "Notificaciones automáticas de vencimiento.", icon: Bell, badge: "Incluido" },
-  { value: "integrations", label: "Integraciones", description: "Slack, Teams y calendario.", icon: Link2 },
-  { value: "sso", label: "SSO", description: "Solo en plan Enterprise.", icon: ShieldCheck, disabled: true },
+  { value: "reports", label: "Reportes", description: "Ventas y ocupación por barbero.", icon: FileBarChart },
+  { value: "reminders", label: "Recordatorios", description: "Un mensaje antes de cada cita.", icon: Bell, badge: "Incluido" },
+  { value: "loyalty", label: "Fidelización", description: "Premia a quien vuelve.", icon: Gift },
+  { value: "billing", label: "Facturación electrónica", description: "Actívala primero en Configuración.", icon: ShieldCheck, disabled: true },
 ];
 
 function PlaygroundDemo({ columns, disabled, label }: { columns: 1 | 2 | 3 | 4; disabled: boolean; label: string }) {
@@ -33,7 +33,7 @@ function BasicDemo() {
 
 function MinimumDemo() {
   const [value, setValue] = React.useState<string[]>([]);
-  return <CheckboxCardGroup options={MODULES.slice(0, 3)} value={value} onChange={setValue} columns={3} label="Elige al menos un módulo" error={value.length === 0 ? "Selecciona al menos uno." : undefined} />;
+  return <CheckboxCardGroup options={MODULES.slice(0, 3)} value={value} onChange={setValue} columns={3} label="Elige al menos un módulo" error={value.length === 0 ? "Elige al menos uno." : undefined} />;
 }
 
 const MAX_CHANNELS = 2;
@@ -82,10 +82,10 @@ export const checkboxCardGroupEntry = defineEntry({
   label="Módulos activos"
   description="Puedes activar varios."
   options={[
-    { value: "reports", label: "Reportes", description: "Avance por persona y por equipo.", icon: FileBarChart },
-    { value: "reminders", label: "Recordatorios", description: "Notificaciones automáticas.", icon: Bell, badge: "Incluido" },
-    { value: "integrations", label: "Integraciones", description: "Slack, Teams y calendario.", icon: Link2 },
-    { value: "sso", label: "SSO", description: "Solo en plan Enterprise.", icon: ShieldCheck, disabled: true },
+    { value: "reports", label: "Reportes", description: "Ventas y ocupación por barbero.", icon: FileBarChart },
+    { value: "reminders", label: "Recordatorios", description: "Un mensaje antes de cada cita.", icon: Bell, badge: "Incluido" },
+    { value: "loyalty", label: "Fidelización", description: "Premia a quien vuelve.", icon: Gift },
+    { value: "billing", label: "Facturación electrónica", description: "Actívala primero en Configuración.", icon: ShieldCheck, disabled: true },
   ]}
   value={value}
   onChange={setValue}
@@ -103,7 +103,7 @@ export const checkboxCardGroupEntry = defineEntry({
   options={modules}
   value={value}
   onChange={setValue}
-  error={value.length === 0 ? "Selecciona al menos uno." : undefined}
+  error={value.length === 0 ? "Elige al menos uno." : undefined}
 />`,
       render: () => <MinimumDemo />,
     },

@@ -40,7 +40,7 @@ Relacionados: app-sidebar, company-menu, admin-shell, tooltip, dropdown-menu
 
 ### Raíces, secciones y grupos
 
-«Inicio», «Diagnóstico», «Tareas» y «Avisos» navegan al pulsar. «Selección», «Aprendizaje» y «Desempeño» tienen hijos: su icono abre el árbol al pasar el puntero (también con clic y teclado). «Aprendizaje» muestra submenús para LMS Creator, Planes y Certificados. Los dos grupos de NAV_TREE son los separadores.
+«Inicio», «Calendario», «Equipo» y «Métricas» navegan al pulsar. «Clientes», «Catálogo» y «Dinero» tienen hijos: su icono abre el árbol al pasar el puntero (también con clic y teclado). «Dinero» muestra submenús para Transacciones, Gastos y Nómina. Los dos grupos de NAV_TREE son los separadores.
 
 ```tsx
 function holdsCurrent(item: NavRoot, currentNodeId: string) {
@@ -67,10 +67,10 @@ function holdsCurrent(item: NavRoot, currentNodeId: string) {
 
 ### Activo dentro de una sección
 
-Con `currentNodeId="encuestas"` se enciende el icono de «Desempeño», porque `holdsCurrent` mira hijos y nietos. Así la persona sabe dónde está aunque el panel esté plegado.
+Con `currentNodeId="nomina-semana"` se enciende el icono de «Dinero», porque `holdsCurrent` mira hijos y nietos. Así la persona sabe dónde está aunque el panel esté plegado.
 
 ```tsx
-<SidebarIconRail currentNodeId="encuestas" holdsCurrent={holdsCurrent} … />
+<SidebarIconRail currentNodeId="nomina-semana" holdsCurrent={holdsCurrent} … />
 ```
 
 ### Sin conmutador de agente

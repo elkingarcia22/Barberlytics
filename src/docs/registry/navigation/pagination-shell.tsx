@@ -5,7 +5,7 @@ import { paginationShellVisual } from "./visuals";
 
 const PAGE_SIZE = 10;
 const TOTAL = 137;
-const NAMES = ["Elena Martínez", "Carlos Ruiz", "Ana Torres", "Luis Gómez", "María Pérez", "Jorge Díaz", "Antonia Rojas", "Pablo Vega", "Renata Castro", "Diego Mora"];
+const NAMES = ["Santiago Pérez", "Mateo Rojas", "Andrés Gómez", "Julián Torres", "Carlos Rojas", "Felipe Díaz", "Sebastián Ruiz", "Tomás Herrera", "Nicolás Vargas", "David Cárdenas"];
 
 function PlaygroundDemo({ pageCount, showSummary, withTotals }: { pageCount: number; showSummary: boolean; withTotals: boolean }) {
   const [page, setPage] = React.useState(1);
@@ -28,7 +28,7 @@ function TableDemo() {
   const pageCount = Math.ceil(TOTAL / PAGE_SIZE);
   const rows = Array.from({ length: Math.min(PAGE_SIZE, TOTAL - (page - 1) * PAGE_SIZE) }, (_, index) => {
     const id = (page - 1) * PAGE_SIZE + index + 1;
-    return { id, name: NAMES[index % NAMES.length], area: id % 3 === 0 ? "Ventas" : id % 3 === 1 ? "Producto" : "Operaciones" };
+    return { id, name: NAMES[index % NAMES.length], barber: id % 3 === 0 ? "Mateo Vargas" : id % 3 === 1 ? "Daniela Osorio" : "Emilio Rojas" };
   });
   return (
     <div className="w-full overflow-hidden rounded-xl border border-border/60 bg-surface">
@@ -36,8 +36,8 @@ function TableDemo() {
         <thead className="bg-surface-subtle text-left text-[11px] uppercase tracking-wider text-text-muted">
           <tr>
             <th className="px-4 py-2 font-semibold">#</th>
-            <th className="px-4 py-2 font-semibold">Colaborador</th>
-            <th className="px-4 py-2 font-semibold">Área</th>
+            <th className="px-4 py-2 font-semibold">Cliente</th>
+            <th className="px-4 py-2 font-semibold">Barbero</th>
           </tr>
         </thead>
         <tbody>
@@ -45,7 +45,7 @@ function TableDemo() {
             <tr key={row.id} className="border-t border-border/50">
               <td className="px-4 py-1.5 tabular-nums text-text-muted">{row.id}</td>
               <td className="px-4 py-1.5 text-text-primary">{row.name}</td>
-              <td className="px-4 py-1.5 text-text-secondary">{row.area}</td>
+              <td className="px-4 py-1.5 text-text-secondary">{row.barber}</td>
             </tr>
           ))}
         </tbody>

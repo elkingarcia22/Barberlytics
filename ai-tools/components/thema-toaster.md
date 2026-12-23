@@ -49,11 +49,11 @@ Relacionados: alert, button, alert-dialog
 Cada tipo trae su icono semántico y un borde teñido muy leve; el fondo es siempre el del popover.
 
 ```tsx
-toast("Recordatorio enviado");
-toast.success("Cambios guardados");
-toast.info("Hay una versión nueva de la plantilla");
-toast.warning("El ciclo cierra en 2 días");
-toast.error("No se pudo enviar la evaluación");
+toast("Recordatorio enviado", { description: "Santiago Pérez lo recibirá por SMS." });
+toast.success("Cita agendada", { description: "Mateo Rojas · jueves 10:00 a. m. con Daniela." });
+toast.info("Hay una versión nueva de la reserva");
+toast.warning("La caja cierra en 15 minutos");
+toast.error("No se pudo cobrar", { description: "La tarjeta fue rechazada. Prueba otro medio." });
 ```
 
 ### Con acción y descripción
@@ -61,8 +61,8 @@ toast.error("No se pudo enviar la evaluación");
 Una acción para deshacer o ir al detalle; la descripción aporta el dato concreto.
 
 ```tsx
-toast("Objetivo archivado", {
-  description: "\"Recuperar a 20 clientes que se están yendo\" pasó a la lista de archivados.",
+toast("Cita cancelada", {
+  description: "Andrés Gómez, mañana a las 10:30",
   action: { label: "Deshacer", onClick: () => restore() },
 });
 ```
@@ -72,9 +72,9 @@ toast("Objetivo archivado", {
 Un toast de carga se actualiza en sitio pasando su `id` a la siguiente llamada.
 
 ```tsx
-const id = toast.loading("Exportando reporte…", { description: "Puede tardar unos segundos." });
+const id = toast.loading("Exportando la nómina…", { description: "Puede tardar unos segundos." });
 // …cuando termina:
-toast.success("Reporte listo", { id, description: "Se descargó reporte-ciclo-2026.xlsx" });
+toast.success("Nómina lista", { id, description: "Se descargó nomina-diciembre.xlsx" });
 ```
 
 ### Con promesa

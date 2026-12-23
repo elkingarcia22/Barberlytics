@@ -41,7 +41,7 @@ Es otra pieza si:
 
 ## Guías
 
-- Sí: Di en el trigger qué se va a mostrar («Ver más detalles», «3 pendientes más»), no solo «Más».
+- Sí: Di en el trigger qué se va a mostrar («Ver más detalles», «2 servicios más»), no solo «Más».
 - Sí: Gira la flecha con el estado para que se entienda que se puede volver a plegar.
 - Sí: Deja fuera del contenido lo imprescindible: el título, el primer ítem, el contador.
 - No: No escondas dentro campos obligatorios de un formulario sin indicarlo.
@@ -60,10 +60,10 @@ const [open, setOpen] = React.useState(false);
 
 <Collapsible open={open} onOpenChange={setOpen} className="rounded-xl border bg-surface">
   <div className="flex items-center justify-between px-4 py-3">
-    <span>Ana Lucía Torres</span>
+    <span>Corte y barba</span>
     <CollapsibleTrigger asChild>
       <Button variant="ghost" size="sm">
-        {open ? "Ver menos" : "Ver más detalles"}
+        {open ? "Ver menos detalles" : "Ver más detalles"}
         <ChevronDown data-icon="inline-end" className={open ? "rotate-180" : ""} />
       </Button>
     </CollapsibleTrigger>
@@ -83,7 +83,7 @@ El primer ítem queda fuera de CollapsibleContent para que siempre se vea; el tr
   <div className="flex items-center justify-between rounded-lg border px-3 py-2">
     <span>{first}</span>
     <CollapsibleTrigger asChild>
-      <Button variant="ghost" size="icon-sm" aria-label="Mostrar pendientes"><ChevronsUpDown /></Button>
+      <Button variant="ghost" size="icon-sm" aria-label="Ver 2 servicios más"><ChevronsUpDown /></Button>
     </CollapsibleTrigger>
   </div>
   <CollapsibleContent className="flex flex-col gap-2 pt-2">

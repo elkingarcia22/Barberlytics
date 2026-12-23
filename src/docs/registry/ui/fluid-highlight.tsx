@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import { defineEntry, definePlayground } from "../types";
 import { fluidHighlightVisual } from "./visuals/brandVisuals";
 
-const OPTIONS = ["Todos los equipos", "Ventas LATAM", "Producto", "Operaciones", "Soporte"] as const;
+const OPTIONS = ["Todos los barberos", "Mateo Vargas", "Daniela Osorio", "Camilo Restrepo", "Emilio Rojas"] as const;
 
 const ITEM_CLASS =
   "relative z-[1] flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm outline-none transition-colors [&_svg]:size-4";
@@ -19,7 +19,7 @@ const ITEM_CLASS =
 /** Lista custom: el foco real del DOM marca el ítem activo (estrategia de Select). */
 function FocusList() {
   return (
-    <div className="relative w-64 rounded-xl bg-popover p-2 ring-1 ring-foreground/10 shadow-drawer" role="listbox" aria-label="Equipos">
+    <div className="relative w-64 rounded-xl bg-popover p-2 ring-1 ring-foreground/10 shadow-drawer" role="listbox" aria-label="Barberos">
       <FluidHighlight />
       {OPTIONS.map((option) => (
         <button key={option} type="button" role="option" aria-selected={false} data-radix-collection-item="" className={ITEM_CLASS}>

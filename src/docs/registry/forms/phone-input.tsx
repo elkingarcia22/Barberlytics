@@ -6,25 +6,25 @@ import { phoneInputVisual } from "./visuals/selectVisuals";
 
 const DEFAULT_COUNTRIES = ["CO", "MX", "AR", "ES", "US"] as const;
 
-function CandidatePhoneDemo() {
+function ClientPhoneDemo() {
   const [phone, setPhone] = React.useState("");
   return (
     <div className="w-full space-y-2">
-      <PhoneInput value={phone} onValueChange={setPhone} defaultCountry="CO" aria-label="Teléfono del candidato" />
+      <PhoneInput value={phone} onValueChange={setPhone} defaultCountry="CO" aria-label="Celular del cliente" />
       <p className="text-xs text-text-muted">Valor emitido: {phone || "(vacío)"}</p>
     </div>
   );
 }
 
-function CandidatePhoneFieldDemo() {
+function ClientPhoneFieldDemo() {
   const [phone, setPhone] = React.useState("+57300");
   const digits = phone.replace(/^\+\d{1,3}/, "");
   const incomplete = digits.length > 0 && digits.length < 10;
   return (
     <Field
-      label="Teléfono de contacto"
-      description="Lo usamos para confirmar la entrevista por WhatsApp."
-      error={incomplete ? "Verifica el número: faltan dígitos." : undefined}
+      label="Celular"
+      description="Para confirmar la cita por SMS."
+      error={incomplete ? "Faltan dígitos: son 10." : undefined}
     >
       <PhoneInput value={phone} onValueChange={setPhone} defaultCountry="CO" />
     </Field>
@@ -56,7 +56,7 @@ export const phoneInputEntry = defineEntry({
           placeholder={placeholder || undefined}
           required={required}
           disabled={disabled}
-          aria-label="Teléfono"
+          aria-label="Celular"
         />
       </div>
     ),
@@ -69,21 +69,21 @@ export const phoneInputEntry = defineEntry({
       ]
         .filter(Boolean)
         .join(" ");
-      return `<PhoneInput aria-label="Teléfono" ${attrs} />`.replace(/\s+/g, " ").trim();
+      return `<PhoneInput aria-label="Celular" ${attrs} />`.replace(/\s+/g, " ").trim();
     },
   }),
   examples: [
     {
       id: "candidate",
-      title: "Teléfono de contacto de un candidato",
+      title: "Celular del cliente",
       description: "Controlado: `onValueChange` entrega el número en E.164, listo para guardar tal cual.",
       layout: "start",
       code: `const [phone, setPhone] = React.useState("");
 
-<PhoneInput value={phone} onValueChange={setPhone} defaultCountry="CO" aria-label="Teléfono del candidato" />`,
+<PhoneInput value={phone} onValueChange={setPhone} defaultCountry="CO" aria-label="Celular del cliente" />`,
       render: () => (
         <div className="w-full max-w-sm">
-          <CandidatePhoneDemo />
+          <ClientPhoneDemo />
         </div>
       ),
     },
@@ -93,15 +93,15 @@ export const phoneInputEntry = defineEntry({
       description: "El error se calcula sobre el número nacional; `Field` inyecta la descripción y el error por `aria-describedby`.",
       layout: "start",
       code: `<Field
-  label="Teléfono de contacto"
-  description="Lo usamos para confirmar la entrevista por WhatsApp."
-  error={incompleto ? "Verifica el número: faltan dígitos." : undefined}
+  label="Celular"
+  description="Para confirmar la cita por SMS."
+  error={incompleto ? "Faltan dígitos: son 10." : undefined}
 >
   <PhoneInput value={phone} onValueChange={setPhone} defaultCountry="CO" />
 </Field>`,
       render: () => (
         <div className="w-full max-w-sm">
-          <CandidatePhoneFieldDemo />
+          <ClientPhoneFieldDemo />
         </div>
       ),
     },
@@ -110,22 +110,22 @@ export const phoneInputEntry = defineEntry({
       title: "Otro país por defecto",
       description: "`defaultCountry` fija el prefijo inicial cuando el campo empieza vacío; la persona puede cambiarlo desde el selector.",
       layout: "start",
-      code: `<PhoneInput defaultCountry="MX" aria-label="Teléfono" />`,
+      code: `<PhoneInput defaultCountry="MX" aria-label="Celular" />`,
       render: () => (
         <div className="w-full max-w-sm">
-          <PhoneInput defaultCountry="MX" aria-label="Teléfono" />
+          <PhoneInput defaultCountry="MX" aria-label="Celular" />
         </div>
       ),
     },
     {
       id: "readonly-summary",
-      title: "Deshabilitado, en un resumen de perfil",
+      title: "Deshabilitado, en un resumen",
       description: "`disabled` con un valor ya cargado, para mostrar el dato guardado sin permitir edición.",
       layout: "start",
-      code: `<PhoneInput value="+573001234567" disabled aria-label="Teléfono registrado" />`,
+      code: `<PhoneInput value="+573001234567" disabled aria-label="Celular registrado" />`,
       render: () => (
         <div className="w-full max-w-sm">
-          <PhoneInput value="+573001234567" disabled aria-label="Teléfono registrado" />
+          <PhoneInput value="+573001234567" disabled aria-label="Celular registrado" />
         </div>
       ),
     },

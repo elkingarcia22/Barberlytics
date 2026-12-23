@@ -42,7 +42,7 @@ Trampas:
 
 - Sí: Úsalo arriba de una pantalla para todo lo que hay por atender en ella: un solo elemento, no una franja por motivo.
 - Sí: Ordena los temas por urgencia: lo que cuesta dinero o clientes hoy, primero.
-- Sí: Dale a cada caso su acción principal (recordar, asignar, cobrar, agendar); si no la tiene, basta con `onView`.
+- Sí: Dale a cada caso su acción principal (llamar, escribir, cobrar, agendar); si no la tiene, basta con `onView`.
 - Sí: Pon en `action` del tema lo que se hace con todos a la vez (ir a la cola, recordar a todos).
 - No: No abras otro panel encima desde un caso: la acción y «Ver el caso» ya cierran el suyo.
 
@@ -63,5 +63,5 @@ Con `defaultOpen` arranca desplegado. Los temas salen en el orden en que se pasa
 Con un solo tema, la frase «1 tema por atender» dice poco. `title` pone la de la pantalla, como hace Transacciones con las cuentas sin cobrar.
 
 ```tsx
-<AttentionCenter title="4 cuentas de días anteriores sin cobrar ($ 182.000)" topics={[unpaid]} … />
+<AttentionCenter label="Por cobrar" title="1 cuenta sin cobrar ($45.000)" topics={[unpaid]} calmTitle="Todo cobrado" calmDetail="No quedan cuentas abiertas." />
 ```

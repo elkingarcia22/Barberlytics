@@ -98,7 +98,7 @@ const [mode, setMode] = React.useState<ShellMode>("${mode}");
       id: "navigation",
       title: "Acordeones y drill",
       description:
-        "«Desempeño» se abre en el sitio; «Aprendizaje» tiene hijos con nietos y cada uno abre un panel con botón de volver. Plegado, el nodo activo se señala en el icono de su módulo y los rótulos pasan a tooltips.",
+        "«Clientes» se abre en el sitio; «Dinero» tiene hijos con nietos y cada uno abre un panel con botón de volver. Plegado, el nodo activo se señala en el icono de su módulo y los rótulos pasan a tooltips.",
       layout: "stretch",
       code: `<AppSidebar
   collapsed={collapsed}
@@ -138,9 +138,9 @@ const [mode, setMode] = React.useState<ShellMode>("${mode}");
       code: `<ShellConfigContext.Provider
   value={resolveShellConfig({
     promo: {
-      title: "El LMS que trabaja por ti",
-      description: "Conoce nuestro nuevo sistema inteligente para crear contenido.",
-      cta: "Conocer más",
+      title: "Reserva en línea",
+      description: "Que tus clientes agenden solos desde Instagram.",
+      cta: "Activarla",
     },
   })}
 >
@@ -151,9 +151,9 @@ const [mode, setMode] = React.useState<ShellMode>("${mode}");
           height={480}
           config={{
             promo: {
-              title: "El LMS que trabaja por ti",
-              description: "Conoce nuestro nuevo sistema inteligente para crear contenido.",
-              cta: "Conocer más",
+              title: "Reserva en línea",
+              description: "Que tus clientes agenden solos desde Instagram.",
+              cta: "Activarla",
             },
           }}
         />
@@ -168,7 +168,7 @@ const [mode, setMode] = React.useState<ShellMode>("${mode}");
     { name: "onToggleCollapse", type: "() => void", description: "Al pulsar el botón de plegar (solo visible desde `lg`)." },
     { name: "onOpenFeedback", type: "() => void", description: "Al pulsar «Comentarios» en el pie." },
     { name: "onCloseMobile", type: "() => void", description: "Tras cualquier selección, para cerrar el cajón móvil." },
-    { name: "onNavigateHome", type: "() => void", description: "Al aterrizar en «Objetivos», el nodo que significa «volver a la lista»." },
+    { name: "onNavigateHome", type: "() => void", description: "Al aterrizar en el nodo `objetivos` (aquí, «Inicio»), que significa «volver a la lista»." },
     { name: "config.promo", type: "ShellPromo | null", default: "null", description: "Tarjeta promocional del sidebar en modo Workspace. Apagada por defecto: no sale sola, se enciende a propósito pasando el objeto." },
   ],
   guidelines: {

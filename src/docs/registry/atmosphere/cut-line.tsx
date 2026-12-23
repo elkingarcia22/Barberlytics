@@ -44,7 +44,7 @@ export const cutLineEntry = defineEntry({
       title: "Entre dos secciones",
       description: "Ocupa el ancho de su contenedor; el padding lateral lo pone la página, como con cualquier separador.",
       layout: "stretch",
-      code: `<Section id="programa">…</Section>
+      code: `<Section id="papeles">…</Section>
 <CutLine />
 <Section id="camino">…</Section>`,
       render: () => (

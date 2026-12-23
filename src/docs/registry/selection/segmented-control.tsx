@@ -20,13 +20,13 @@ const PERIODS: SelectionOption[] = [
   { value: "7d", label: "7 días" },
   { value: "30d", label: "30 días" },
   { value: "90d", label: "90 días" },
-  { value: "custom", label: "Personalizado", icon: Calendar, disabled: true },
+  { value: "custom", label: "Elegir", icon: Calendar, disabled: true },
 ];
 
 const STATUSES: SelectionOption[] = [
   { value: "all", label: "Todos" },
   { value: "active", label: "Activos" },
-  { value: "archived", label: "Archivados" },
+  { value: "off", label: "Fuera" },
 ];
 
 function PlaygroundDemo({ variant, size, fullWidth, disabled, withIcons }: { variant: "solid" | "outline" | "underline"; size: "sm" | "md"; fullWidth: boolean; disabled: boolean; withIcons: boolean }) {
@@ -58,7 +58,7 @@ function UnderlineDemo() {
   const [value, setValue] = React.useState<string | undefined>("all");
   return (
     <div className="w-full max-w-md">
-      <SegmentedControl options={STATUSES} value={value} onChange={setValue} variant="underline" fullWidth label="Estado" description="Filtra la tabla de programas." />
+      <SegmentedControl options={STATUSES} value={value} onChange={setValue} variant="underline" fullWidth label="Estado" description="Filtra la lista de servicios." />
     </div>
   );
 }
@@ -129,7 +129,7 @@ export const segmentedControlEntry = defineEntry({
     { value: "7d", label: "7 días" },
     { value: "30d", label: "30 días" },
     { value: "90d", label: "90 días" },
-    { value: "custom", label: "Personalizado", icon: Calendar, disabled: true },
+    { value: "custom", label: "Elegir", icon: Calendar, disabled: true },
   ]}
   value={value}
   onChange={setValue}
@@ -144,11 +144,11 @@ export const segmentedControlEntry = defineEntry({
   variant="underline"
   fullWidth
   label="Estado"
-  description="Filtra la tabla de programas."
+  description="Filtra la lista de servicios."
   options={[
     { value: "all", label: "Todos" },
     { value: "active", label: "Activos" },
-    { value: "archived", label: "Archivados" },
+    { value: "off", label: "Fuera" },
   ]}
   value={value}
   onChange={setValue}

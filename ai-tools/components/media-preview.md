@@ -53,9 +53,9 @@ Sin `src` se muestra el icono grande según `kind` y el texto de sin vista previ
 
 ```tsx
 <MediaPreview
-  item={{ id: "doc", title: "Documento", kind: "document", metadata: "PDF · 2.1 MB" }}
-  title="Política de teletrabajo 2026"
-  description="Versión aprobada por el comité. Aplica a todas las sucursales."
+  item={{ id: "doc", title: "Contrato del local", kind: "document", metadata: "PDF · 2,1 MB" }}
+  title="Contrato del local 2026"
+  description="Firmado con el arrendador. Vence en diciembre de 2027."
 />
 ```
 
@@ -88,7 +88,7 @@ El componente no trae contenedor propio, así que encaja en modales y drawers si
   </DialogTrigger>
   <DialogContent className="sm:max-w-2xl">
     <DialogHeader>
-      <DialogTitle>Detalle del recurso</DialogTitle>
+      <DialogTitle>Detalle del corte</DialogTitle>
     </DialogHeader>
     <MediaPreview item={item} actions={<Button size="sm"><Download /> Descargar</Button>} />
   </DialogContent>

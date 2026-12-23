@@ -5,9 +5,9 @@ import { defineEntry, definePlayground } from "../types";
 import { accordionVisual } from "./visuals/structureVisuals";
 
 const FAQ = [
-  { id: "plans", question: "¿Puedo cambiar de plan más adelante?", answer: "Sí. El cambio se aplica al instante y el cobro se prorratea en la siguiente factura." },
-  { id: "seats", question: "¿Cómo se cuentan los asientos?", answer: "Cada usuario activo del mes cuenta como un asiento; los invitados en pausa no se facturan." },
-  { id: "support", question: "¿Qué incluye el soporte?", answer: "Chat en horario laboral y respuesta en menos de 24 horas para incidencias críticas." },
+  { id: "cancel", question: "¿Puedo cancelar?", answer: "Hasta 2 horas antes de la cita." },
+  { id: "late", question: "¿Y si llego tarde?", answer: "Te esperamos 10 minutos." },
+  { id: "payment", question: "¿Cómo pago?", answer: "Efectivo, tarjeta o transferencia." },
 ] as const;
 
 function FaqItems() {
@@ -24,15 +24,15 @@ function FaqItems() {
 }
 
 function ControlledAccordion() {
-  const [open, setOpen] = React.useState<string[]>(["plans"]);
+  const [open, setOpen] = React.useState<string[]>(["cancel"]);
   return (
     <div className="w-full space-y-3">
       <div className="flex gap-2">
         <Button size="sm" variant="outline" onClick={() => setOpen(FAQ.map((item) => item.id))}>
-          Expandir todo
+          Abrir todo
         </Button>
         <Button size="sm" variant="ghost" onClick={() => setOpen([])}>
-          Colapsar todo
+          Cerrar todo
         </Button>
       </div>
       <Accordion type="multiple" value={open} onValueChange={setOpen}>
@@ -61,11 +61,11 @@ export const accordionEntry = defineEntry({
     layout: "stretch",
     render: ({ type, collapsible, disabled }) =>
       type === "multiple" ? (
-        <Accordion type="multiple" disabled={disabled} defaultValue={["plans"]}>
+        <Accordion type="multiple" disabled={disabled} defaultValue={["cancel"]}>
           <FaqItems />
         </Accordion>
       ) : (
-        <Accordion type="single" collapsible={collapsible} disabled={disabled} defaultValue="plans">
+        <Accordion type="single" collapsible={collapsible} disabled={disabled} defaultValue="cancel">
           <FaqItems />
         </Accordion>
       ),
@@ -74,17 +74,17 @@ export const accordionEntry = defineEntry({
         `type="${type}"`,
         type === "single" && collapsible ? "collapsible" : "",
         disabled ? "disabled" : "",
-        type === "multiple" ? 'defaultValue={["plans"]}' : 'defaultValue="plans"',
+        type === "multiple" ? 'defaultValue={["cancel"]}' : 'defaultValue="cancel"',
       ]
         .filter(Boolean)
         .join(" ");
       return `<Accordion ${attrs}>
-  <AccordionItem value="plans">
-    <AccordionTrigger>¿Puedo cambiar de plan más adelante?</AccordionTrigger>
-    <AccordionContent>Sí. El cambio se aplica al instante…</AccordionContent>
+  <AccordionItem value="cancel">
+    <AccordionTrigger>¿Puedo cancelar?</AccordionTrigger>
+    <AccordionContent>Hasta 2 horas antes de la cita.</AccordionContent>
   </AccordionItem>
-  <AccordionItem value="seats">…</AccordionItem>
-  <AccordionItem value="support">…</AccordionItem>
+  <AccordionItem value="late">…</AccordionItem>
+  <AccordionItem value="payment">…</AccordionItem>
 </Accordion>`;
     },
   }),
@@ -94,18 +94,18 @@ export const accordionEntry = defineEntry({
       title: "Una sección a la vez",
       description: "`type=\"single\"` con `collapsible` permite cerrar la sección abierta.",
       layout: "stretch",
-      code: `<Accordion type="single" collapsible defaultValue="plans">
-  <AccordionItem value="plans">
-    <AccordionTrigger>¿Puedo cambiar de plan más adelante?</AccordionTrigger>
-    <AccordionContent>Sí. El cambio se aplica al instante y el cobro se prorratea.</AccordionContent>
+      code: `<Accordion type="single" collapsible defaultValue="payment">
+  <AccordionItem value="cancel">
+    <AccordionTrigger>¿Puedo cancelar?</AccordionTrigger>
+    <AccordionContent>Hasta 2 horas antes de la cita.</AccordionContent>
   </AccordionItem>
-  <AccordionItem value="seats">
-    <AccordionTrigger>¿Cómo se cuentan los asientos?</AccordionTrigger>
-    <AccordionContent>Cada usuario activo del mes cuenta como un asiento.</AccordionContent>
+  <AccordionItem value="payment">
+    <AccordionTrigger>¿Cómo pago?</AccordionTrigger>
+    <AccordionContent>Efectivo, tarjeta o transferencia.</AccordionContent>
   </AccordionItem>
 </Accordion>`,
       render: () => (
-        <Accordion type="single" collapsible defaultValue="plans">
+        <Accordion type="single" collapsible defaultValue="payment">
           <FaqItems />
         </Accordion>
       ),
@@ -115,13 +115,13 @@ export const accordionEntry = defineEntry({
       title: "Varias abiertas",
       description: "Con `type=\"multiple\"` cada sección se abre y cierra de forma independiente.",
       layout: "stretch",
-      code: `<Accordion type="multiple" defaultValue={["plans", "support"]}>
-  <AccordionItem value="plans">…</AccordionItem>
-  <AccordionItem value="seats">…</AccordionItem>
-  <AccordionItem value="support">…</AccordionItem>
+      code: `<Accordion type="multiple" defaultValue={["cancel", "payment"]}>
+  <AccordionItem value="cancel">…</AccordionItem>
+  <AccordionItem value="late">…</AccordionItem>
+  <AccordionItem value="payment">…</AccordionItem>
 </Accordion>`,
       render: () => (
-        <Accordion type="multiple" defaultValue={["plans", "support"]}>
+        <Accordion type="multiple" defaultValue={["cancel", "payment"]}>
           <FaqItems />
         </Accordion>
       ),
@@ -129,12 +129,12 @@ export const accordionEntry = defineEntry({
     {
       id: "controlled",
       title: "Controlado",
-      description: "El estado vive fuera: útil para botones de «expandir todo» o para sincronizar con la URL.",
+      description: "El estado vive fuera: útil para botones de «abrir todo» o para sincronizar con la URL.",
       layout: "stretch",
-      code: `const [open, setOpen] = React.useState<string[]>(["plans"]);
+      code: `const [open, setOpen] = React.useState<string[]>(["cancel"]);
 
-<Button size="sm" variant="outline" onClick={() => setOpen(["plans", "seats", "support"])}>Expandir todo</Button>
-<Button size="sm" variant="ghost" onClick={() => setOpen([])}>Colapsar todo</Button>
+<Button size="sm" variant="outline" onClick={() => setOpen(["cancel", "late", "payment"])}>Abrir todo</Button>
+<Button size="sm" variant="ghost" onClick={() => setOpen([])}>Cerrar todo</Button>
 
 <Accordion type="multiple" value={open} onValueChange={setOpen}>
   …

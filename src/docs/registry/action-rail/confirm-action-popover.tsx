@@ -44,8 +44,8 @@ function ConfirmButtonDemo({
           blockedReason={blocked ? "Selecciona al menos una fila" : null}
           open={open}
           onOpenChange={setOpen}
-          title="¿Borrar las encuestas marcadas?"
-          description="Se borran sus respuestas y no se pueden recuperar."
+          title="¿Borrar las citas marcadas?"
+          description="Salen de la agenda y no se pueden recuperar."
           confirmLabel="Eliminar"
           confirmTone={confirmTone}
           onConfirm={() => {
@@ -73,11 +73,11 @@ function TableConfirmDemo() {
           icon={<Trash2 className={RAIL_ICON} strokeWidth={2} />}
           label="Eliminar"
           tone="danger"
-          blockedReason={count === 0 ? "Marca al menos una encuesta" : null}
+          blockedReason={count === 0 ? "Marca al menos una cita" : null}
           open={open}
           onOpenChange={setOpen}
-          title={count === 1 ? "¿Borrar 1 encuesta?" : `¿Borrar ${count} encuestas?`}
-          description="Se borran sus respuestas y no se pueden recuperar."
+          title={count === 1 ? "¿Borrar 1 cita?" : `¿Borrar ${count} citas?`}
+          description="Salen de la agenda y no se pueden recuperar."
           confirmLabel="Eliminar"
           confirmTone="destructive"
           onConfirm={() => {
@@ -105,8 +105,8 @@ function DrawerTriggerDemo() {
         <ConfirmActionPopover
           open={open}
           onOpenChange={setOpen}
-          title="¿Publicar la encuesta?"
-          description="Los participantes recibirán la invitación de inmediato."
+          title="¿Publicar el horario?"
+          description="Los barberos lo verán en su app al instante."
           confirmLabel="Publicar"
           tone="primary"
           onConfirm={() => {
@@ -120,7 +120,7 @@ function DrawerTriggerDemo() {
           }
         />
       </RailBar>
-      <p className="text-xs text-text-muted">{sent ? "Encuesta publicada" : "Borrador sin publicar"}</p>
+      <p className="text-xs text-text-muted">{sent ? "Horario publicado" : "Borrador sin publicar"}</p>
     </div>
   );
 }
@@ -158,8 +158,8 @@ export const confirmActionPopoverEntry = defineEntry({
         blocked ? 'blockedReason="Selecciona al menos una fila"' : "",
         "open={open}",
         "onOpenChange={setOpen}",
-        'title="¿Eliminar las encuestas marcadas?"',
-        'description="Se borran sus respuestas y no se pueden recuperar."',
+        'title="¿Borrar las citas marcadas?"',
+        'description="Salen de la agenda y no se pueden recuperar."',
         'confirmLabel="Eliminar"',
         `confirmTone="${confirmTone}"`,
         "onConfirm={remove}",
@@ -178,11 +178,11 @@ export const confirmActionPopoverEntry = defineEntry({
   icon={<Trash2 />}
   label="Eliminar"
   tone="danger"
-  blockedReason={count === 0 ? "Marca al menos una encuesta" : null}
+  blockedReason={count === 0 ? "Marca al menos una cita" : null}
   open={open}
   onOpenChange={setOpen}
-  title={\`¿Eliminar \${count} encuestas?\`}
-  description="Se borran sus respuestas y no se pueden recuperar."
+  title={\`¿Borrar \${count} citas?\`}
+  description="Salen de la agenda y no se pueden recuperar."
   confirmLabel="Eliminar"
   confirmTone="destructive"
   onConfirm={() => { removeSelected(); setOpen(false); }}
@@ -196,8 +196,8 @@ export const confirmActionPopoverEntry = defineEntry({
       code: `<ConfirmActionPopover
   open={open}
   onOpenChange={setOpen}
-  title="¿Publicar la encuesta?"
-  description="Los participantes recibirán la invitación de inmediato."
+  title="¿Publicar el horario?"
+  description="Los barberos lo verán en su app al instante."
   confirmLabel="Publicar"
   tone="primary"
   onConfirm={publish}
@@ -233,7 +233,7 @@ export const confirmActionPopoverEntry = defineEntry({
   guidelines: {
     do: [
       "Pregunta solo cuando la acción es irreversible o afecta a varias filas; para el resto, actúa y ofrece deshacer.",
-      "Pon el número de filas en el título: «¿Borrar 3 encuestas?» dice más que «¿Estás seguro?».",
+      "Pon el número de filas en el título: «¿Borrar 3 citas?» dice más que «¿Estás seguro?».",
       "Cierra el popover en `onConfirm`; el componente no lo cierra por ti.",
     ],
     dont: [

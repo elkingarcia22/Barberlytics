@@ -21,27 +21,27 @@ function BasicDemo() {
   const [value, setValue] = React.useState<Pair>([20, 80]);
   return (
     <div className="w-80 space-y-3">
-      <RangeSlider value={value} onChange={setValue} label="Porcentaje de avance" />
+      <RangeSlider value={value} onChange={setValue} label="Ocupación" />
       <ValueReadout value={`${value[0]} – ${value[1]}`} />
     </div>
   );
 }
 
 function CurrencyDemo() {
-  const [value, setValue] = React.useState<Pair>([2_000_000, 6_500_000]);
+  const [value, setValue] = React.useState<Pair>([30_000, 60_000]);
   return (
     <div className="w-80 space-y-3">
-      <RangeSlider value={value} onChange={setValue} label="Rango salarial" min={1_000_000} max={10_000_000} step={250_000} valueFormatter={(v) => currency.format(v)} description="Paso de 250.000 COP." />
+      <RangeSlider value={value} onChange={setValue} label="Precio del servicio" min={10_000} max={100_000} step={5_000} valueFormatter={(v) => currency.format(v)} description="Paso de $ 5.000." />
       <ValueReadout value={`${value[0]} – ${value[1]}`} />
     </div>
   );
 }
 
 function StepDemo() {
-  const [value, setValue] = React.useState<Pair>([18, 45]);
+  const [value, setValue] = React.useState<Pair>([30, 60]);
   return (
     <div className="w-80 space-y-3">
-      <RangeSlider value={value} onChange={setValue} label="Edad" min={18} max={65} step={1} valueFormatter={(v) => `${v} años`} />
+      <RangeSlider value={value} onChange={setValue} label="Duración" min={15} max={90} step={5} valueFormatter={(v) => `${v} min`} />
       <ValueReadout value={`${value[0]} – ${value[1]}`} />
     </div>
   );
@@ -69,7 +69,7 @@ export const rangeSliderEntry = defineEntry({
   tags: ["controlado", "slider", "radix"],
   playground: definePlayground({
     controls: {
-      label: { type: "text", default: "Porcentaje de avance" },
+      label: { type: "text", default: "Ocupación" },
       min: { type: "number", default: 0, min: -1000, max: 1000 },
       max: { type: "number", default: 100, min: -1000, max: 10000 },
       step: { type: "number", default: 1, min: 1, max: 100 },
@@ -105,7 +105,7 @@ export const rangeSliderEntry = defineEntry({
       description: "Arrastra cualquiera de los dos manejadores; `onChange` recibe la tupla ordenada.",
       code: `const [value, setValue] = React.useState<[number, number]>([20, 80])
 
-<RangeSlider value={value} onChange={setValue} label="Porcentaje de avance" />`,
+<RangeSlider value={value} onChange={setValue} label="Ocupación" />`,
       render: () => <BasicDemo />,
     },
     {
@@ -117,10 +117,10 @@ export const rangeSliderEntry = defineEntry({
 <RangeSlider
   value={value}
   onChange={setValue}
-  label="Rango salarial"
-  min={1_000_000}
-  max={10_000_000}
-  step={250_000}
+  label="Precio del servicio"
+  min={10_000}
+  max={100_000}
+  step={5_000}
   valueFormatter={(v) => currency.format(v)}
 />`,
       render: () => <CurrencyDemo />,
@@ -128,7 +128,7 @@ export const rangeSliderEntry = defineEntry({
     {
       id: "step",
       title: "Con límites y unidad",
-      code: `<RangeSlider value={value} onChange={setValue} label="Edad" min={18} max={65} valueFormatter={(v) => \`\${v} años\`} />`,
+      code: `<RangeSlider value={value} onChange={setValue} label="Duración" min={15} max={90} step={5} valueFormatter={(v) => \`\${v} min\`} />`,
       render: () => <StepDemo />,
     },
     {
@@ -155,7 +155,7 @@ export const rangeSliderEntry = defineEntry({
     { name: "className", type: "string", description: "Clases extra para el contenedor." },
   ],
   guidelines: {
-    do: ["Úsalo para acotar filtros numéricos continuos (salario, edad, porcentaje).", "Formatea con unidad o moneda para que el rango se lea sin contexto adicional.", "Mantén `value` dentro de `[min, max]` al cambiar los límites desde fuera."],
+    do: ["Úsalo para acotar filtros numéricos continuos (precio, duración, ocupación).", "Formatea con unidad o moneda para que el rango se lea sin contexto adicional.", "Mantén `value` dentro de `[min, max]` al cambiar los límites desde fuera."],
     dont: ["No lo uses para fechas: existen los pickers de rango.", "No lo uses en el teléfono: dos manijas juntas no se aciertan con el pulgar. Ofrece tramos ya hechos.", "No lo uses cuando el usuario necesita escribir un valor exacto; ofrece inputs numéricos junto al slider."],
   },
   visual: rangeSliderVisual,

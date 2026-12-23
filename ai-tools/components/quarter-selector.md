@@ -25,7 +25,7 @@ import { QuarterSelector } from "@/components/date"
 
 ## Guías
 
-- Sí: Úsalo en objetivos, OKR y reportes trimestrales.
+- Sí: Úsalo en metas y reportes trimestrales.
 - Sí: Traduce el trimestre a fechas reales con `getQuarterFromDate` y `formatQuarter` para mantener una sola fuente de verdad.
 - No: No lo uses para rangos arbitrarios: usa DateRangePicker.
 - No: No dejes `minYear`/`maxYear` en sus valores por defecto (1900–2100) en pantallas de producto.

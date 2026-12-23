@@ -1,5 +1,5 @@
 import * as React from "react";
-import { FileText } from "@/icons/glyphs/FileText";
+import { CalendarDays } from "@/icons/glyphs/CalendarDays";
 import { LayoutDashboard } from "@/icons/glyphs/LayoutDashboard";
 import { Settings } from "@/icons/glyphs/Settings";
 import { Share2 } from "@/icons/glyphs/Share2";
@@ -16,15 +16,15 @@ const SIDES = ["right", "left", "bottom", "top"] as const;
 type Side = (typeof SIDES)[number];
 
 function EditSheet() {
-  const [name, setName] = React.useState("Clima Q3");
+  const [name, setName] = React.useState("Corte clásico");
   return (
     <Sheet>
       <SheetTrigger asChild>
-        <Button variant="outline">Editar encuesta</Button>
+        <Button variant="outline">Editar servicio</Button>
       </SheetTrigger>
       <SheetContent side="right">
         <SheetHeader>
-          <SheetTitle>Editar encuesta</SheetTitle>
+          <SheetTitle>Editar servicio</SheetTitle>
           <SheetDescription>Los cambios se aplican al guardar.</SheetDescription>
         </SheetHeader>
         <div className="grid gap-4 px-4">
@@ -33,8 +33,8 @@ function EditSheet() {
             <Input id="sheet-name" value={name} onChange={(event) => setName(event.target.value)} />
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="sheet-owner">Responsable</Label>
-            <Input id="sheet-owner" defaultValue="Ana Suárez" />
+            <Label htmlFor="sheet-price">Precio</Label>
+            <Input id="sheet-price" inputMode="decimal" defaultValue="38.000" />
           </div>
         </div>
         <SheetFooter className="flex-row justify-end">
@@ -52,8 +52,8 @@ function EditSheet() {
 
 const NAV = [
   { icon: LayoutDashboard, label: "Resumen" },
-  { icon: FileText, label: "Encuestas" },
-  { icon: Users, label: "Personas" },
+  { icon: CalendarDays, label: "Agenda" },
+  { icon: Users, label: "Clientes" },
   { icon: Settings, label: "Ajustes" },
 ];
 
@@ -89,18 +89,18 @@ function ActionsSheet() {
       </SheetTrigger>
       <SheetContent side="bottom" showCloseButton={false}>
         <SheetHeader>
-          <SheetTitle>Clima Q3</SheetTitle>
-          <SheetDescription>¿Qué quieres hacer con esta encuesta?</SheetDescription>
+          <SheetTitle>Corte clásico</SheetTitle>
+          <SheetDescription>¿Qué quieres hacer con este servicio?</SheetDescription>
         </SheetHeader>
         <div className="grid gap-2 px-4 pb-4 sm:grid-cols-2">
           <SheetClose asChild>
             <Button variant="outline" className="justify-start">
-              <Share2 /> Compartir resultados
+              <Share2 /> Compartir
             </Button>
           </SheetClose>
           <SheetClose asChild>
             <Button variant="outline" className="justify-start text-destructive">
-              <Trash2 /> Eliminar
+              <Trash2 /> Borrar
             </Button>
           </SheetClose>
         </div>
@@ -163,10 +163,10 @@ export const sheetEntry = defineEntry({
       title: "Formulario de edición (right)",
       description: "El caso más común: header, campos y un footer con las acciones al fondo (`mt-auto`).",
       code: `<Sheet>
-  <SheetTrigger asChild><Button variant="outline">Editar encuesta</Button></SheetTrigger>
+  <SheetTrigger asChild><Button variant="outline">Editar servicio</Button></SheetTrigger>
   <SheetContent side="right">
     <SheetHeader>
-      <SheetTitle>Editar encuesta</SheetTitle>
+      <SheetTitle>Editar servicio</SheetTitle>
       <SheetDescription>Los cambios se aplican al guardar.</SheetDescription>
     </SheetHeader>
     <div className="grid gap-4 px-4">
@@ -207,12 +207,12 @@ export const sheetEntry = defineEntry({
       description: "Con `h-auto` el panel inferior mide lo que su contenido; sin botón de cerrar, se cierra tocando el velo.",
       code: `<SheetContent side="bottom" showCloseButton={false}>
   <SheetHeader>
-    <SheetTitle>Clima Q3</SheetTitle>
-    <SheetDescription>¿Qué quieres hacer con esta encuesta?</SheetDescription>
+    <SheetTitle>Corte clásico</SheetTitle>
+    <SheetDescription>¿Qué quieres hacer con este servicio?</SheetDescription>
   </SheetHeader>
   <div className="grid gap-2 px-4 pb-4 sm:grid-cols-2">
-    <SheetClose asChild><Button variant="outline"><Share2 /> Compartir resultados</Button></SheetClose>
-    <SheetClose asChild><Button variant="outline" className="text-destructive"><Trash2 /> Eliminar</Button></SheetClose>
+    <SheetClose asChild><Button variant="outline"><Share2 /> Compartir</Button></SheetClose>
+    <SheetClose asChild><Button variant="outline" className="text-destructive"><Trash2 /> Borrar</Button></SheetClose>
   </div>
 </SheetContent>`,
       render: () => <ActionsSheet />,

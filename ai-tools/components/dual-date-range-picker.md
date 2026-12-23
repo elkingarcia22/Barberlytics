@@ -1,6 +1,6 @@
 # DualDateRangePicker
 
-Dos campos (inicio y cierre) que comparten un calendario de dos meses con pasos guiados, previsualización al pasar el ratón y confirmación explícita con Aplicar. Pensado para crear campañas o programas donde ambos extremos son obligatorios.
+Dos campos (inicio y cierre) que comparten un calendario de dos meses con pasos guiados, previsualización al pasar el ratón y confirmación explícita con Aplicar. Pensado para crear campañas o promociones donde ambos extremos son obligatorios.
 
 Familia: Fechas y rangos · Doc: `/docs#/components/dual-date-range-picker` · Fuente: `src/components/date/DualDateRangePicker.tsx`
 

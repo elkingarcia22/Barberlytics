@@ -3,8 +3,13 @@ import { Separator } from "@/components/ui/separator";
 import { defineEntry, definePlayground } from "../types";
 import { scrollAreaVisual } from "./visuals/structureVisuals";
 
-const VERSIONS = Array.from({ length: 30 }, (_, index) => `v1.${29 - index}.0`);
-const COURSES = ["Liderazgo", "Conversaciones claras", "Datos para RR. HH.", "Comunicación", "Gestión del tiempo", "Onboarding", "Bienestar", "Negociación"];
+// De 8:00 a. m. a 10:30 p. m., cada 30 minutos.
+const SLOTS = Array.from({ length: 30 }, (_, index) => {
+  const minutes = 8 * 60 + index * 30;
+  const hour = Math.floor(minutes / 60);
+  return `${hour % 12 || 12}:${String(minutes % 60).padStart(2, "0")} ${hour < 12 ? "a. m." : "p. m."}`;
+});
+const SERVICES = ["Corte clásico", "Fade", "Corte niño", "Arreglo de barba", "Afeitado clásico", "Corte + barba", "Diseño de cejas", "Lavado"];
 
 const CLIENTS = [
   "Andrés Rojas", "Camilo Duarte", "Felipe Arango", "Julián Pardo", "Mateo Salazar", "Santiago Mejía", "Nicolás Vélez",
@@ -84,10 +89,10 @@ export const scrollAreaEntry = defineEntry({
       description: "Fija la altura en el ScrollArea; el viewport hereda el radio del borde.",
       code: `<ScrollArea className="h-64 w-56 rounded-xl border border-border/60 bg-surface">
   <div className="p-3">
-    <h4 className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-muted">Versiones</h4>
-    {versions.map((version) => (
-      <React.Fragment key={version}>
-        <div className="py-1.5 text-sm">{version}</div>
+    <h4 className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-muted">Horas libres</h4>
+    {slots.map((slot) => (
+      <React.Fragment key={slot}>
+        <div className="py-1.5 text-sm">{slot}</div>
         <Separator />
       </React.Fragment>
     ))}
@@ -96,10 +101,10 @@ export const scrollAreaEntry = defineEntry({
       render: () => (
         <ScrollArea className="h-64 w-56 rounded-xl border border-border/60 bg-surface">
           <div className="p-3">
-            <h4 className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-muted">Versiones</h4>
-            {VERSIONS.map((version) => (
-              <div key={version}>
-                <div className="py-1.5 text-sm text-text-primary">{version}</div>
+            <h4 className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-muted">Horas libres</h4>
+            {SLOTS.map((slot) => (
+              <div key={slot}>
+                <div className="py-1.5 text-sm text-text-primary">{slot}</div>
                 <Separator />
               </div>
             ))}
@@ -113,10 +118,10 @@ export const scrollAreaEntry = defineEntry({
       description: "Añade un `ScrollBar orientation=\"horizontal\"` y deja que el contenido desborde en ancho.",
       code: `<ScrollArea className="w-full whitespace-nowrap rounded-xl border border-border/60 bg-surface">
   <div className="flex w-max gap-3 p-3">
-    {courses.map((course) => (
-      <figure key={course} className="w-40 shrink-0 rounded-lg border border-border/60 bg-background p-3">
+    {services.map((service) => (
+      <figure key={service} className="w-40 shrink-0 rounded-lg border border-border/60 bg-background p-3">
         <div className="mb-2 h-20 rounded-md bg-primary/10" />
-        <figcaption className="text-sm font-medium">{course}</figcaption>
+        <figcaption className="text-sm font-medium">{service}</figcaption>
       </figure>
     ))}
   </div>
@@ -126,10 +131,10 @@ export const scrollAreaEntry = defineEntry({
       render: () => (
         <ScrollArea className="w-full whitespace-nowrap rounded-xl border border-border/60 bg-surface">
           <div className="flex w-max gap-3 p-3">
-            {COURSES.map((course) => (
-              <figure key={course} className="w-40 shrink-0 rounded-lg border border-border/60 bg-background p-3">
+            {SERVICES.map((service) => (
+              <figure key={service} className="w-40 shrink-0 rounded-lg border border-border/60 bg-background p-3">
                 <div className="mb-2 h-20 rounded-md bg-primary/10" />
-                <figcaption className="text-sm font-medium text-text-primary">{course}</figcaption>
+                <figcaption className="text-sm font-medium text-text-primary">{service}</figcaption>
               </figure>
             ))}
           </div>
@@ -140,7 +145,7 @@ export const scrollAreaEntry = defineEntry({
     {
       id: "text",
       title: "Texto largo",
-      description: "Para términos, descripciones o logs dentro de un diálogo.",
+      description: "Para términos, descripciones o notas largas dentro de un diálogo.",
       code: `<ScrollArea className="h-40 w-full max-w-md rounded-xl border border-border/60 bg-surface p-4 text-sm leading-relaxed">
   <p>…</p>
 </ScrollArea>`,
@@ -148,7 +153,7 @@ export const scrollAreaEntry = defineEntry({
         <ScrollArea className="h-40 w-full max-w-md rounded-xl border border-border/60 bg-surface p-4 text-sm leading-relaxed text-text-secondary">
           {Array.from({ length: 6 }, (_, index) => (
             <p key={index} className="mb-3 last:mb-0">
-              Las respuestas se guardan de forma anónima. Ningún administrador puede ver quién respondió qué; solo se muestran agregados cuando un segmento reúne al menos cinco personas. Párrafo {index + 1}.
+              Puedes cancelar la cita sin costo hasta 2 horas antes. Si llegas más de 10 minutos tarde, puede que pase el siguiente turno. Párrafo {index + 1}.
             </p>
           ))}
         </ScrollArea>

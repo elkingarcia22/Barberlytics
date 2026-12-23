@@ -1,24 +1,16 @@
 import * as React from "react";
-import { Armchair } from "@/icons/glyphs/Armchair";
-import { ConciergeBell } from "@/icons/glyphs/ConciergeBell";
-import { Crown } from "@/icons/glyphs/Crown";
-import { Scissors } from "@/icons/glyphs/Scissors";
-import { ShieldCheck } from "@/icons/glyphs/ShieldCheck";
 import { AccountMenu } from "@/components/app-shell";
-import { COMPANIES, COMPANY_MENU_LINKS, CURRENT_USER, USER_ROLES, type Company } from "@/components/app-shell/appShellData";
+import type { Company } from "@/components/app-shell/appShellData";
 import type { ShellWorkspaceLabels } from "@/components/app-shell";
 import { defineEntry, definePlayground } from "../types";
+import { COMPANIES, COMPANY_MENU_LINKS, CURRENT_USER, USER_ROLES } from "./shopShell";
 import { accountMenuVisual } from "./visuals/menuVisuals";
 
-/**
- * Sucursales: ni logo propio, ni licencias que enseñar. Con nombre de estado
- * a propósito —son los más largos que se van a ver— para que el ejemplo
- * enseñe el peor caso y no uno cómodo.
- */
+/** Sucursales: ni logo propio, ni licencias que enseñar. La dirección y las sillas dicen cuál es cuál. */
 const BRANCHES: readonly Company[] = [
-  { id: "ma", name: "Massachusetts", initial: "MA", meta: "88 Newbury St, Boston · 6 sillas" },
-  { id: "nc", name: "North Carolina", initial: "NC", meta: "210 W Trade St, Charlotte · 4 sillas" },
-  { id: "ri", name: "Rhode Island", initial: "RI", meta: "134 Thayer St, Providence · 5 sillas" },
+  { id: "chapinero", name: "Chapinero", initial: "C", meta: "Cra. 13 n.º 63-20 · 6 sillas" },
+  { id: "usaquen", name: "Usaquén", initial: "U", meta: "Cl. 119 n.º 6-14 · 4 sillas" },
+  { id: "cedritos", name: "Cedritos", initial: "C", meta: "Cl. 140 n.º 11-45 · 5 sillas" },
 ];
 
 const BRANCH_LABELS: ShellWorkspaceLabels = {
@@ -27,19 +19,11 @@ const BRANCH_LABELS: ShellWorkspaceLabels = {
   list: "Tus sucursales",
 };
 
-const BARBER_ROLES = [
-  { id: "owner", label: "Owner", description: "Todas las sucursales y sus números.", icon: Crown },
-  { id: "admin", label: "Administrador", description: "Su sucursal: agenda, equipo y caja.", icon: ShieldCheck },
-  { id: "recepcion", label: "Recepción", description: "La agenda del día y los cobros.", icon: ConciergeBell },
-  { id: "barbero-comision", label: "Barbero de comisión", description: "Sus citas y la comisión de cada servicio.", icon: Scissors },
-  { id: "barbero-renta", label: "Barbero de renta", description: "Sus citas y la renta de su silla.", icon: Armchair },
-] as const;
-
 /** El menú con su estado: sucursal y rol cambian desde el mismo sitio. */
 function AccountMenuDemo({
   withUser = true,
   companies = BRANCHES,
-  roles = BARBER_ROLES,
+  roles = USER_ROLES,
   labels = BRANCH_LABELS,
   links = [] as readonly string[],
   showUsage = false,
@@ -116,7 +100,7 @@ export const accountMenuEntry = defineEntry({
         companies={space === "empresas" ? COMPANIES : BRANCHES}
         labels={space === "empresas" ? undefined : BRANCH_LABELS}
         links={space === "empresas" ? COMPANY_MENU_LINKS : []}
-        roles={space === "empresas" ? USER_ROLES : BARBER_ROLES}
+        roles={USER_ROLES}
         withRoles={withRoles}
         showUsage={showUsage}
       />
@@ -175,9 +159,9 @@ export const accountMenuEntry = defineEntry({
     },
     {
       id: "empresas",
-      title: "Empresas con consumo",
+      title: "Varias barberías con consumo",
       description:
-        "El mismo componente en un SaaS multiempresa: `labels` se lee «Empresa» y `enlaces` trae los atajos de administración. `showUsage` enseña licencias y créditos como anillos de proporción.",
+        "Una cuenta con varias barberías: `labels` se lee «Empresa» y `links` trae los atajos de administración. `showUsage` enseña licencias y créditos como anillos de proporción.",
       layout: "stretch",
       code: `<AccountMenu
   user={user}

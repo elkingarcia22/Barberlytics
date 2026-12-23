@@ -61,13 +61,13 @@ Relacionados: radio-group, command, dropdown-menu, input, label
 ### Controlado con Label
 
 ```tsx
-const [area, setArea] = React.useState("Personas");
+const [barber, setBarber] = React.useState("daniela");
 
-<Label htmlFor="area">Área</Label>
-<Select value={area} onValueChange={setArea}>
-  <SelectTrigger id="area"><SelectValue placeholder="Elige un área" /></SelectTrigger>
+<Label htmlFor="barber">Barbero</Label>
+<Select value={barber} onValueChange={setBarber}>
+  <SelectTrigger id="barber"><SelectValue placeholder="Elige un barbero" /></SelectTrigger>
   <SelectContent>
-    {areas.map((item) => <SelectItem key={item} value={item}>{item}</SelectItem>)}
+    {barbers.map((item) => <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}
   </SelectContent>
 </Select>
 ```
@@ -77,19 +77,18 @@ const [area, setArea] = React.useState("Personas");
 SelectLabel titula cada grupo; SelectSeparator dibuja la línea entre ellos.
 
 ```tsx
-<Select defaultValue="bogota">
+<Select defaultValue="camilo">
   <SelectTrigger className="w-64"><SelectValue /></SelectTrigger>
   <SelectContent>
     <SelectGroup>
-      <SelectLabel>Colombia</SelectLabel>
-      <SelectItem value="bogota">Bogotá</SelectItem>
-      <SelectItem value="medellin">Medellín</SelectItem>
+      <SelectLabel>Sucursal Norte</SelectLabel>
+      <SelectItem value="daniela">Daniela Osorio</SelectItem>
+      <SelectItem value="camilo">Camilo Vargas</SelectItem>
     </SelectGroup>
     <SelectSeparator />
     <SelectGroup>
-      <SelectLabel>México</SelectLabel>
-      <SelectItem value="cdmx">Ciudad de México</SelectItem>
-      <SelectItem value="gdl">Guadalajara</SelectItem>
+      <SelectLabel>Sucursal Centro</SelectLabel>
+      <SelectItem value="mateo">Mateo Ruiz</SelectItem>
     </SelectGroup>
   </SelectContent>
 </Select>
@@ -101,11 +100,11 @@ SelectLabel titula cada grupo; SelectSeparator dibuja la línea entre ellos.
 
 ```tsx
 <Select>
-  <SelectTrigger className="w-64"><SelectValue placeholder="Plantilla" /></SelectTrigger>
+  <SelectTrigger className="w-64"><SelectValue placeholder="Elige un mensaje" /></SelectTrigger>
   <SelectContent position="popper">
-    <SelectItem value="pulse">Pulso semanal</SelectItem>
-    <SelectItem value="climate">Clima organizacional</SelectItem>
-    <SelectItem value="exit" disabled>Salida (próximamente)</SelectItem>
+    <SelectItem value="reminder">Recordatorio</SelectItem>
+    <SelectItem value="comeback">Te extrañamos</SelectItem>
+    <SelectItem value="birthday" disabled>Cumpleaños</SelectItem>
   </SelectContent>
 </Select>
 ```

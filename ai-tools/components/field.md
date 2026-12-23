@@ -50,8 +50,8 @@ Relacionados: input, textarea, label, form-section, single-select
 El hijo recibe el id de la etiqueta y el aria-describedby de la descripción sin configurar nada.
 
 ```tsx
-<Field label="Nombre del equipo" description="Aparece en los reportes y en la sidebar.">
-  <Input placeholder="Ej. Producto LATAM" />
+<Field label="Nombre de la sucursal" description="Aparece en la reserva y en los recibos.">
+  <Input placeholder="Centro" />
 </Field>
 ```
 
@@ -60,14 +60,14 @@ El hijo recibe el id de la etiqueta y el aria-describedby de la descripción sin
 Cuando hay error, la descripción se oculta y el mensaje toma su lugar. Edita el correo para verlo.
 
 ```tsx
-const [value, setValue] = React.useState("ana@thema");
+const [value, setValue] = React.useState("andres@correo");
 const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
 <Field
-  label="Correo corporativo"
+  label="Correo del cliente"
   required
-  description="Usaremos este correo para enviarte las invitaciones."
-  error={isValid ? undefined : "Escribe un correo válido, por ejemplo ana@empresa.com"}
+  description="Le mandamos el recibo aquí."
+  error={isValid ? undefined : "Escribe un correo completo, como andres@correo.com."}
 >
   <Input type="email" value={value} onChange={(e) => setValue(e.target.value)} />
 </Field>
@@ -76,8 +76,8 @@ const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 ### Con Textarea y deshabilitado
 
 ```tsx
-<Field label="Objetivo del programa" disabled description="Solo un administrador puede editar este campo.">
-  <Textarea defaultValue="Fortalecer las habilidades de liderazgo del equipo comercial." />
+<Field label="Política de cancelación" disabled description="Solo el dueño puede editarla.">
+  <Textarea defaultValue="Cancela con 24 horas y te devolvemos el anticipo." />
 </Field>
 ```
 
@@ -88,9 +88,9 @@ FieldLabel, FieldDescription y FieldError sirven para layouts que Field no cubre
 ```tsx
 <div className="flex items-start justify-between gap-6 rounded-xl border border-border/60 bg-surface p-4">
   <div className="space-y-1">
-    <FieldLabel htmlFor="notify">Notificaciones semanales</FieldLabel>
-    <FieldDescription>Resumen de avances cada lunes a las 8:00.</FieldDescription>
-    {!enabled && <FieldError>Sin notificaciones no recibirás recordatorios.</FieldError>}
+    <FieldLabel htmlFor="notify">Resumen semanal</FieldLabel>
+    <FieldDescription>Las ventas de la semana, cada lunes a las 8.</FieldDescription>
+    {!enabled && <FieldError>Sin el resumen, revisa las ventas en Métricas.</FieldError>}
   </div>
   <Switch id="notify" checked={enabled} onCheckedChange={setEnabled} />
 </div>

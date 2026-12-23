@@ -19,7 +19,7 @@ export function useDocsChat(overrides: Partial<ChatContextValue> = {}, seed?: re
     () => ({
       store,
       backend,
-      user: { name: "Mateo Ruiz" },
+      user: { name: "Mateo Vargas" },
       lang: "es-CO",
       suggestions: ["Clientes nuevos esta semana", "¿Quiénes no vinieron?", "Huecos libres el sábado", "Mensaje a los que no vuelven"],
       connectors: [

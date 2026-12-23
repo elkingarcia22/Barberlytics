@@ -50,12 +50,12 @@ Cabecera compacta con icono y un valor grande en el cuerpo.
 ```tsx
 <Card className="w-64">
   <CardHeader className="flex-row items-center justify-between space-y-0 pb-2">
-    <CardDescription>Usuarios activos</CardDescription>
+    <CardDescription>Clientes activos</CardDescription>
     <Users className="size-4 text-text-muted" />
   </CardHeader>
   <CardContent>
     <p className="text-3xl font-bold">1.284</p>
-    <p className="mt-1 flex items-center gap-1 text-xs text-success"><TrendingUp className="size-3" /> +12% vs. mes anterior</p>
+    <p className="mt-1 flex items-center gap-1 text-xs text-success"><TrendingUp className="size-3" /> +12 % frente al mes anterior</p>
   </CardContent>
 </Card>
 ```
@@ -67,13 +67,13 @@ Label + Input dentro del cuerpo y las acciones en el pie.
 ```tsx
 <Card className="w-full max-w-sm">
   <CardHeader>
-    <CardTitle>Crear equipo</CardTitle>
-    <CardDescription>Podrás invitar miembros después.</CardDescription>
+    <CardTitle>Crear sucursal</CardTitle>
+    <CardDescription>Podrás invitar personas después.</CardDescription>
   </CardHeader>
   <CardContent className="space-y-3">
     <div className="space-y-1.5">
-      <Label htmlFor="team-name">Nombre</Label>
-      <Input id="team-name" placeholder="Ventas LATAM" />
+      <Label htmlFor="branch-name">Nombre</Label>
+      <Input id="branch-name" placeholder="Sucursal Norte" />
     </div>
   </CardContent>
   <CardFooter className="justify-end gap-2">
@@ -88,7 +88,7 @@ Label + Input dentro del cuerpo y las acciones en el pie.
 La tarjeta actúa como control: `role="button"`, foco visible y anillo cuando está elegida.
 
 ```tsx
-const [selected, setSelected] = React.useState("growth");
+const [selected, setSelected] = React.useState("cabina");
 
 {PLANS.map((plan) => (
   <Card

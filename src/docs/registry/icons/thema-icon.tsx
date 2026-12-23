@@ -98,8 +98,8 @@ export const themaIconEntry = defineEntry({
 
 {/* Significativo: el icono es la única señal */}
 <span className="inline-flex items-center gap-2">
-  <ThemaIcon name="success" tone="positive" size="sm" decorative={false} label="Encuesta publicada" />
-  Clima 2026
+  <ThemaIcon name="success" tone="positive" size="sm" decorative={false} label="Cita confirmada" />
+  10:30 · Andrés Gómez
 </span>`,
       render: () => (
         <div className="flex flex-wrap items-center gap-6">
@@ -107,8 +107,8 @@ export const themaIconEntry = defineEntry({
             <ThemaIcon name="download" size="sm" /> Exportar
           </Button>
           <span className="inline-flex items-center gap-2 text-sm text-text-primary">
-            <ThemaIcon name="success" tone="positive" size="sm" decorative={false} label="Encuesta publicada" />
-            Clima 2026
+            <ThemaIcon name="success" tone="positive" size="sm" decorative={false} label="Cita confirmada" />
+            10:30 · Andrés Gómez
           </span>
         </div>
       ),

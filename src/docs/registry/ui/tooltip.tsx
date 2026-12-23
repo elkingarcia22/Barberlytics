@@ -24,7 +24,7 @@ function Kbd({ children }: { children: React.ReactNode }) {
 const ACTIONS = [
   { label: "Editar", icon: Pencil },
   { label: "Duplicar", icon: Copy },
-  { label: "Eliminar", icon: Trash2 },
+  { label: "Borrar", icon: Trash2 },
 ];
 
 function IconActions() {
@@ -50,9 +50,9 @@ function ControlledTooltip() {
     <div className="flex items-center gap-3">
       <Tooltip open={open} onOpenChange={setOpen}>
         <TooltipTrigger asChild>
-          <Button variant="outline">Publicar</Button>
+          <Button variant="outline">Enviar recordatorios</Button>
         </TooltipTrigger>
-        <TooltipContent>Se enviará a 412 personas</TooltipContent>
+        <TooltipContent>Se enviará a 14 clientes</TooltipContent>
       </Tooltip>
       <Button size="sm" variant="ghost" onClick={() => setOpen((value) => !value)}>
         {open ? "Ocultar" : "Mostrar"} desde fuera
@@ -141,7 +141,7 @@ export const tooltipEntry = defineEntry({
       <Button disabled>Exportar</Button>
     </span>
   </TooltipTrigger>
-  <TooltipContent>Disponible cuando cierre la encuesta</TooltipContent>
+  <TooltipContent>Disponible cuando cierres la caja</TooltipContent>
 </Tooltip>`,
       render: () => (
         <Tooltip>
@@ -150,7 +150,7 @@ export const tooltipEntry = defineEntry({
               <Button disabled>Exportar</Button>
             </span>
           </TooltipTrigger>
-          <TooltipContent>Disponible cuando cierre la encuesta</TooltipContent>
+          <TooltipContent>Disponible cuando cierres la caja</TooltipContent>
         </Tooltip>
       ),
     },
@@ -161,8 +161,8 @@ export const tooltipEntry = defineEntry({
       code: `const [open, setOpen] = React.useState(false);
 
 <Tooltip open={open} onOpenChange={setOpen}>
-  <TooltipTrigger asChild><Button variant="outline">Publicar</Button></TooltipTrigger>
-  <TooltipContent>Se enviará a 412 personas</TooltipContent>
+  <TooltipTrigger asChild><Button variant="outline">Enviar recordatorios</Button></TooltipTrigger>
+  <TooltipContent>Se enviará a 14 clientes</TooltipContent>
 </Tooltip>`,
       render: () => <ControlledTooltip />,
     },

@@ -27,7 +27,7 @@ import { RangeSlider } from "@/components/range"
 
 ## Guías
 
-- Sí: Úsalo para acotar filtros numéricos continuos (salario, edad, porcentaje).
+- Sí: Úsalo para acotar filtros numéricos continuos (precio, duración, ocupación).
 - Sí: Formatea con unidad o moneda para que el rango se lea sin contexto adicional.
 - Sí: Mantén `value` dentro de `[min, max]` al cambiar los límites desde fuera.
 - No: No lo uses para fechas: existen los pickers de rango.
@@ -45,7 +45,7 @@ Arrastra cualquiera de los dos manejadores; `onChange` recibe la tupla ordenada.
 ```tsx
 const [value, setValue] = React.useState<[number, number]>([20, 80])
 
-<RangeSlider value={value} onChange={setValue} label="Porcentaje de avance" />
+<RangeSlider value={value} onChange={setValue} label="Ocupación" />
 ```
 
 ### Con formateador
@@ -58,10 +58,10 @@ const currency = new Intl.NumberFormat("es-CO", { style: "currency", currency: "
 <RangeSlider
   value={value}
   onChange={setValue}
-  label="Rango salarial"
-  min={1_000_000}
-  max={10_000_000}
-  step={250_000}
+  label="Precio del servicio"
+  min={10_000}
+  max={100_000}
+  step={5_000}
   valueFormatter={(v) => currency.format(v)}
 />
 ```
@@ -69,7 +69,7 @@ const currency = new Intl.NumberFormat("es-CO", { style: "currency", currency: "
 ### Con límites y unidad
 
 ```tsx
-<RangeSlider value={value} onChange={setValue} label="Edad" min={18} max={65} valueFormatter={(v) => `${v} años`} />
+<RangeSlider value={value} onChange={setValue} label="Duración" min={15} max={90} step={5} valueFormatter={(v) => `${v} min`} />
 ```
 
 ### Sin valores, error y deshabilitado

@@ -51,7 +51,7 @@ Los tiles se apilan con space-y-2; el consumidor pone el role=radiogroup.
 ```tsx
 const [value, setValue] = React.useState<string>("team");
 
-<div className="space-y-2" role="radiogroup" aria-label="Visibilidad">
+<div className="space-y-2" role="radiogroup" aria-label="Quién la ve">
   {options.map((option) => (
     <OptionTile key={option.value} option={option} selected={value === option.value} onSelect={setValue} />
   ))}

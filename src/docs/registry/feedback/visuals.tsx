@@ -161,7 +161,7 @@ export const attentionStripVisual: DocVisual = {
 
 /* ── AttentionCenter ───────────────────────────────────────────────────────────────────── */
 
-const TOPICS: readonly AttentionTopic[] = [
+export const ATTENTION_TOPICS: readonly AttentionTopic[] = [
   {
     id: "drifting",
     icon: glyph("trendDown"),
@@ -200,14 +200,14 @@ export const attentionCenterVisual: DocVisual = {
     layout: "wide",
     lead: "Cerrado dice cuánto y qué es lo más urgente; abierto ordena los temas por prioridad.",
     items: [
-      { id: "closed", label: "Cerrado", note: "La frase de arriba: temas, casos y el más urgente.", code: "<AttentionCenter label=\"…\" topics={topics} calmTitle=\"Todo al día\" calmDetail=\"…\" />", render: () => <AttentionCenter className="w-full" {...CENTER_PROPS} topics={TOPICS} /> },
-      { id: "open", label: "Abierto", note: "defaultOpen: el acordeón con los temas del más urgente al menos.", code: "<AttentionCenter defaultOpen topics={topics} … />", render: () => <AttentionCenter className="w-full" {...CENTER_PROPS} topics={TOPICS.slice(0, 2)} defaultOpen /> },
+      { id: "closed", label: "Cerrado", note: "La frase de arriba: temas, casos y el más urgente.", code: "<AttentionCenter label=\"…\" topics={topics} calmTitle=\"Todo al día\" calmDetail=\"…\" />", render: () => <AttentionCenter className="w-full" {...CENTER_PROPS} topics={ATTENTION_TOPICS} /> },
+      { id: "open", label: "Abierto", note: "defaultOpen: el acordeón con los temas del más urgente al menos.", code: "<AttentionCenter defaultOpen topics={topics} … />", render: () => <AttentionCenter className="w-full" {...CENTER_PROPS} topics={ATTENTION_TOPICS.slice(0, 2)} defaultOpen /> },
       { id: "calm", label: "En calma", note: "Sin casos: tono positivo y la frase de calma, sin acordeón.", code: "<AttentionCenter topics={[]} calmTitle=\"Todo al día\" calmDetail=\"No hay clientes por atender.\" />", render: () => <AttentionCenter className="w-full" {...CENTER_PROPS} topics={[]} /> },
     ],
   },
   anatomy: {
     lead: "Un solo elemento con filete, resumen y temas; cada tema abre su panel de casos.",
-    render: () => <AttentionCenter className="w-full max-w-xl" {...CENTER_PROPS} topics={TOPICS.slice(0, 3)} defaultOpen />,
+    render: () => <AttentionCenter className="w-full max-w-xl" {...CENTER_PROPS} topics={ATTENTION_TOPICS.slice(0, 3)} defaultOpen />,
     marks: [
       "El filete y el disco del icono, en el tono del tema más urgente.",
       "El resumen: cuántos temas, cuántos casos y cuál pesa más. Es el botón que abre (aria-expanded).",
@@ -224,9 +224,9 @@ export const attentionCenterVisual: DocVisual = {
   states: {
     lead: "Se recorren solos.",
     items: [
-      { id: "closed", label: "Cerrado", note: "Lo de siempre al entrar a la pantalla.", render: () => <AttentionCenter className="w-full max-w-xl" {...CENTER_PROPS} topics={TOPICS} /> },
-      { id: "open", label: "Abierto", note: "Cuatro temas y «ver más» para el resto.", render: () => <AttentionCenter className="w-full max-w-xl" {...CENTER_PROPS} topics={TOPICS} defaultOpen /> },
-      { id: "few", label: "Pocos temas", note: "Con visible bastan los que hay: no sale «ver más».", render: () => <AttentionCenter className="w-full max-w-xl" {...CENTER_PROPS} topics={TOPICS.slice(0, 2)} defaultOpen /> },
+      { id: "closed", label: "Cerrado", note: "Lo de siempre al entrar a la pantalla.", render: () => <AttentionCenter className="w-full max-w-xl" {...CENTER_PROPS} topics={ATTENTION_TOPICS} /> },
+      { id: "open", label: "Abierto", note: "Cuatro temas y «ver más» para el resto.", render: () => <AttentionCenter className="w-full max-w-xl" {...CENTER_PROPS} topics={ATTENTION_TOPICS} defaultOpen /> },
+      { id: "few", label: "Pocos temas", note: "Con visible bastan los que hay: no sale «ver más».", render: () => <AttentionCenter className="w-full max-w-xl" {...CENTER_PROPS} topics={ATTENTION_TOPICS.slice(0, 2)} defaultOpen /> },
       { id: "calm", label: "En calma", note: "Nada que atender: lo dice en positivo.", render: () => <AttentionCenter className="w-full max-w-xl" {...CENTER_PROPS} topics={[]} /> },
     ],
   },
@@ -239,15 +239,15 @@ export const attentionCenterVisual: DocVisual = {
           <p className="text-lg font-bold text-text-primary">Clientes</p>
           <p className="text-sm text-text-secondary">412 clientes · 38 nuevos este mes</p>
         </div>
-        <AttentionCenter {...CENTER_PROPS} topics={TOPICS} />
+        <AttentionCenter {...CENTER_PROPS} topics={ATTENTION_TOPICS} />
       </div>
     ),
   },
   rules: [
     {
       title: "El orden es la prioridad",
-      bad: { note: "Lo neutro primero: el resumen destaca «sin celular» y no a quien se va.", render: () => <AttentionCenter className="w-[320px]" {...CENTER_PROPS} topics={[TOPICS[3], TOPICS[2], TOPICS[0]]} defaultOpen /> },
-      good: { note: "Lo que cuesta clientes hoy, arriba; lo de fondo, al final.", render: () => <AttentionCenter className="w-[320px]" {...CENTER_PROPS} topics={[TOPICS[0], TOPICS[2], TOPICS[3]]} defaultOpen /> },
+      bad: { note: "Lo neutro primero: el resumen destaca «sin celular» y no a quien se va.", render: () => <AttentionCenter className="w-[320px]" {...CENTER_PROPS} topics={[ATTENTION_TOPICS[3], ATTENTION_TOPICS[2], ATTENTION_TOPICS[0]]} defaultOpen /> },
+      good: { note: "Lo que cuesta clientes hoy, arriba; lo de fondo, al final.", render: () => <AttentionCenter className="w-[320px]" {...CENTER_PROPS} topics={[ATTENTION_TOPICS[0], ATTENTION_TOPICS[2], ATTENTION_TOPICS[3]]} defaultOpen /> },
     },
     {
       title: "La calma se dice en positivo",

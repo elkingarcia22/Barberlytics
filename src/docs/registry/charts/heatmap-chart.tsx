@@ -1,28 +1,27 @@
 import { HeatmapChart, type HeatmapDatum } from "@/components/charts";
 import { defineEntry, definePlayground } from "../types";
 import { PRESET_HEADER_PROPS, PRESET_STATE_PROPS } from "./preset-props";
-import { DIAS, EQUIPOS, PRESET_STATES, presetStateAttrs, presetStateProps } from "./_shared";
+import { DIAS, PRESET_STATES, presetStateAttrs, presetStateProps } from "./_shared";
 import { ThemedChart } from "./themed";
 import { heatmapChartVisual } from "./visuals/presetVisuals";
 
-const FRANJAS = ["06–09", "09–12", "12–15", "15–18", "18–21"];
-const ACTIVIDAD: readonly number[][] = [
-  // Lun  Mar  Mié  Jue  Vie  Sáb  Dom   (una fila por franja)
-  [18, 22, 20, 24, 15, 4, 2],
-  [64, 71, 68, 75, 58, 12, 6],
-  [52, 58, 55, 61, 44, 9, 5],
-  [70, 77, 74, 82, 49, 8, 4],
-  [31, 35, 33, 38, 22, 6, 3],
+const FRANJAS = ["8–10", "10–12", "12–2", "2–4", "4–6"];
+const CITAS_POR_FRANJA: readonly number[][] = [
+  // Lun Mar Mié Jue Vie Sáb   (una fila por franja; el domingo no se abre)
+  [3, 2, 4, 5, 7, 11],
+  [5, 4, 6, 7, 9, 14],
+  [3, 4, 3, 4, 6, 12],
+  [4, 3, 5, 6, 10, 13],
+  [6, 5, 8, 9, 15, 10],
 ];
 
-const COMPETENCIAS = ["Liderazgo", "Comunicación", "Datos", "Ventas", "Idiomas"];
-const NIVEL: readonly number[][] = [
-  // Producto Diseño Backend Datos Soporte   (una fila por competencia)
-  [72, 65, 58, 61, 54],
-  [80, 84, 55, 62, 88],
-  [68, 45, 76, 92, 40],
-  [52, 38, 30, 44, 71],
-  [61, 70, 49, 57, 66],
+const BARBEROS = ["Andrés", "Mateo", "Julián", "Daniela"];
+const OCUPACION: readonly number[][] = [
+  // Lun Mar Mié Jue Vie Sáb   (una fila por barbero)
+  [58, 52, 66, 74, 91, 98],
+  [49, 55, 61, 70, 84, 95],
+  [38, 41, 52, 57, 73, 88],
+  [22, 30, 35, 44, 60, 79],
 ];
 
 /** Convierte una matriz `[fila][columna]` al formato `{ x, y, value }` del preset. */
@@ -30,14 +29,16 @@ function toHeatmap(xLabels: readonly string[], yLabels: readonly string[], matri
   return yLabels.flatMap((y, row) => xLabels.map((x, column) => ({ x, y, value: matrix[row]?.[column] ?? 0 })));
 }
 
-const ACTIVIDAD_DATA = toHeatmap(DIAS, FRANJAS, ACTIVIDAD);
-const NIVEL_DATA = toHeatmap(EQUIPOS, COMPETENCIAS, NIVEL);
-const ERROR_MESSAGE = "No se pudo agregar la actividad por franja.";
+const DIAS_ABIERTOS = DIAS.slice(0, 6);
+const CITAS_DATA = toHeatmap(DIAS_ABIERTOS, FRANJAS, CITAS_POR_FRANJA);
+const OCUPACION_DATA = toHeatmap(DIAS_ABIERTOS, BARBEROS, OCUPACION);
+const ERROR_MESSAGE = "No se pudieron sumar las citas por franja.";
 
-const ACTIVIDAD_SNIPPET = `const dias = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
-const franjas = ["06–09", "09–12", "12–15", "15–18", "18–21"];
-const actividad = franjas.flatMap((franja, fila) =>
-  dias.map((dia, columna) => ({ x: dia, y: franja, value: sesiones[fila][columna] }))
+const CITAS_SNIPPET = `const dias = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+const franjas = ["8–10", "10–12", "12–2", "2–4", "4–6"];
+// El domingo no se abre: sus casillas quedan vacías.
+const citas = franjas.flatMap((franja, fila) =>
+  dias.slice(0, 6).map((dia, columna) => ({ x: dia, y: franja, value: citasPorFranja[fila][columna] }))
 );`;
 
 export const heatmapChartEntry = defineEntry({
@@ -45,7 +46,7 @@ export const heatmapChartEntry = defineEntry({
   name: "HeatmapChart",
   group: "charts",
   description:
-    "Preset de mapa de calor sobre ChartCard para cruzar dos dimensiones. Por ejemplo, día por franja horaria o equipo por competencia. La escala de cinco niveles va de --color-positive a --color-negative. Se resuelve de los tokens al construir la option, así que en esta doc se remonta al cambiar de tema.",
+    "Preset de mapa de calor sobre ChartCard para cruzar dos dimensiones. Por ejemplo, día por franja horaria o barbero por día. La escala de cinco niveles va de --color-positive a --color-negative. Se resuelve de los tokens al construir la option, así que en esta doc se remonta al cambiar de tema.",
   importPath: 'import { HeatmapChart } from "@/components/charts"',
   sourcePath: "src/components/charts/HeatmapChart.tsx",
   status: "stable",
@@ -60,12 +61,12 @@ export const heatmapChartEntry = defineEntry({
     render: ({ height, fixedScale, state }) => (
       <ThemedChart>
         <HeatmapChart
-          title="Actividad por día y franja horaria"
-          description="Sesiones iniciadas, promedio de las últimas 4 semanas"
+          title="Citas por día y franja"
+          description="Promedio de las últimas 4 semanas"
           xLabels={[...DIAS]}
           yLabels={FRANJAS}
-          data={ACTIVIDAD_DATA}
-          seriesName="Sesiones"
+          data={CITAS_DATA}
+          seriesName="Citas"
           height={height}
           min={fixedScale ? 0 : undefined}
           max={fixedScale ? 100 : undefined}
@@ -73,45 +74,45 @@ export const heatmapChartEntry = defineEntry({
         />
       </ThemedChart>
     ),
-    code: ({ height, fixedScale, state }) => `${ACTIVIDAD_SNIPPET}
+    code: ({ height, fixedScale, state }) => `${CITAS_SNIPPET}
 
 <HeatmapChart
-  title="Actividad por día y franja horaria"
-  description="Sesiones iniciadas, promedio de las últimas 4 semanas"
+  title="Citas por día y franja"
+  description="Promedio de las últimas 4 semanas"
   xLabels={dias}
   yLabels={franjas}
-  data={actividad}
-  seriesName="Sesiones"
+  data={citas}
+  seriesName="Citas"
   height={${height}}${fixedScale ? "\n  min={0}\n  max={100}" : ""}${presetStateAttrs(state, ERROR_MESSAGE)}
 />`,
   }),
   examples: [
     {
       id: "activity",
-      title: "Actividad por día y franja",
+      title: "Citas por día y franja",
       description: "Siete columnas por cinco filas. Sin `min` ni `max` la escala se ajusta al rango de los datos.",
       layout: "stretch",
       frameClassName: "min-h-[360px]",
-      code: `${ACTIVIDAD_SNIPPET}
+      code: `${CITAS_SNIPPET}
 
 <HeatmapChart
-  title="Actividad por día y franja horaria"
-  description="Sesiones iniciadas, promedio de las últimas 4 semanas"
+  title="Citas por día y franja"
+  description="Promedio de las últimas 4 semanas"
   xLabels={dias}
   yLabels={franjas}
-  data={actividad}
-  seriesName="Sesiones"
+  data={citas}
+  seriesName="Citas"
   height={320}
 />`,
       render: () => (
         <ThemedChart>
           <HeatmapChart
-            title="Actividad por día y franja horaria"
-            description="Sesiones iniciadas, promedio de las últimas 4 semanas"
+            title="Citas por día y franja"
+            description="Promedio de las últimas 4 semanas"
             xLabels={[...DIAS]}
             yLabels={FRANJAS}
-            data={ACTIVIDAD_DATA}
-            seriesName="Sesiones"
+            data={CITAS_DATA}
+            seriesName="Citas"
             height={320}
           />
         </ThemedChart>
@@ -119,20 +120,20 @@ export const heatmapChartEntry = defineEntry({
     },
     {
       id: "fixed-scale",
-      title: "Escala fija por competencia",
+      title: "Escala fija por barbero",
       description: "Con `min={0}` y `max={100}` dos mapas de distintos periodos se comparan con la misma leyenda de color.",
       layout: "stretch",
       frameClassName: "min-h-[360px]",
-      code: `const equipos = ["Producto", "Diseño", "Backend", "Datos", "Soporte"];
-const competencias = ["Liderazgo", "Comunicación", "Datos", "Ventas", "Idiomas"];
+      code: `const dias = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+const barberos = ["Andrés", "Mateo", "Julián", "Daniela"];
 
 <HeatmapChart
-  title="Nivel promedio por competencia"
-  description="Resultado de la última evaluación, escala 0–100"
-  xLabels={equipos}
-  yLabels={competencias}
-  data={nivelPorCompetencia}
-  seriesName="Nivel"
+  title="Ocupación por barbero"
+  description="Semana del 14 de diciembre, de 0 a 100 %"
+  xLabels={dias}
+  yLabels={barberos}
+  data={ocupacionPorBarbero}
+  seriesName="Ocupación"
   min={0}
   max={100}
   height={320}
@@ -140,12 +141,12 @@ const competencias = ["Liderazgo", "Comunicación", "Datos", "Ventas", "Idiomas"
       render: () => (
         <ThemedChart>
           <HeatmapChart
-            title="Nivel promedio por competencia"
-            description="Resultado de la última evaluación, escala 0–100"
-            xLabels={[...EQUIPOS]}
-            yLabels={COMPETENCIAS}
-            data={NIVEL_DATA}
-            seriesName="Nivel"
+            title="Ocupación por barbero"
+            description="Semana del 14 de diciembre, de 0 a 100 %"
+            xLabels={[...DIAS]}
+            yLabels={BARBEROS}
+            data={OCUPACION_DATA}
+            seriesName="Ocupación"
             min={0}
             max={100}
             height={320}
@@ -160,26 +161,26 @@ const competencias = ["Liderazgo", "Comunicación", "Datos", "Ventas", "Idiomas"
       layout: "stretch",
       frameClassName: "min-h-[360px]",
       code: `<HeatmapChart
-  title="Actividad por día y franja horaria"
+  title="Citas por día y franja"
   xLabels={dias}
   yLabels={franjas}
-  data={actividad}
-  seriesName="Sesiones"
+  data={citas}
+  seriesName="Citas"
   height={300}
-  summary="El pico es jueves de 15 a 18 con 82 sesiones; el mínimo, domingo de 06 a 09 con 2."
-  footer="Más intenso, más actividad. Promedio de las últimas 4 semanas."
+  summary="El viernes de 4 a 6 es lo más lleno; el martes de 8 a 10, lo más vacío."
+  footer="Más intenso, más citas. Promedio de las últimas 4 semanas."
 />`,
       render: () => (
         <ThemedChart>
           <HeatmapChart
-            title="Actividad por día y franja horaria"
+            title="Citas por día y franja"
             xLabels={[...DIAS]}
             yLabels={FRANJAS}
-            data={ACTIVIDAD_DATA}
-            seriesName="Sesiones"
+            data={CITAS_DATA}
+            seriesName="Citas"
             height={300}
-            summary="El pico es jueves de 15 a 18 con 82 sesiones; el mínimo, domingo de 06 a 09 con 2."
-            footer="Más intenso, más actividad. Promedio de las últimas 4 semanas."
+            summary="El viernes de 4 a 6 es lo más lleno; el martes de 8 a 10, lo más vacío."
+            footer="Más intenso, más citas. Promedio de las últimas 4 semanas."
           />
         </ThemedChart>
       ),

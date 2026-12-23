@@ -13,11 +13,11 @@ function ValidatedEmail() {
   const isValid = value === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
   return (
     <div className="w-full max-w-sm space-y-1.5">
-      <Label htmlFor="input-email">Correo corporativo</Label>
+      <Label htmlFor="input-email">Correo</Label>
       <Input
         id="input-email"
         type="email"
-        placeholder="nombre@empresa.com"
+        placeholder="nombre@correo.com"
         value={value}
         onChange={(event) => setValue(event.target.value)}
         aria-invalid={!isValid}
@@ -25,7 +25,7 @@ function ValidatedEmail() {
         className={isValid ? undefined : "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20"}
       />
       <p id="input-email-hint" className={`text-xs ${isValid ? "text-text-muted" : "text-destructive"}`}>
-        {isValid ? "Usaremos este correo para las notificaciones." : "Introduce un correo válido."}
+        {isValid ? "Ahí llega el recibo." : "Escribe el correo completo: nombre@correo.com"}
       </p>
     </div>
   );
@@ -43,12 +43,12 @@ function SearchForm() {
       }}
     >
       <div className="flex gap-2">
-        <Input type="search" placeholder="Buscar cursos…" value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Buscar cursos" />
+        <Input type="search" placeholder="Buscar servicio" value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Buscar servicio" />
         <Button type="submit" size="lg" className="h-10">
           <Search /> Buscar
         </Button>
       </div>
-      {submitted !== null && <p className="text-xs text-text-muted">Buscando «{submitted || "todo"}»…</p>}
+      {submitted !== null && <p className="text-xs text-text-muted">Buscando «{submitted || "todos"}»…</p>}
     </form>
   );
 }
@@ -67,7 +67,7 @@ export const inputEntry = defineEntry({
     controls: {
       type: { type: "select", options: TYPES, default: "text" },
       placeholder: { type: "text", default: "Escribe aquí…" },
-      label: { type: "text", label: "Etiqueta", default: "Nombre del curso" },
+      label: { type: "text", label: "Etiqueta", default: "Nombre del cliente" },
       disabled: { type: "boolean", default: false },
     },
     render: ({ type, placeholder, label, disabled }) => (
@@ -79,8 +79,8 @@ export const inputEntry = defineEntry({
     code: ({ type, placeholder, label, disabled }) => {
       const attrs = [type !== "text" ? `type="${type}"` : "", placeholder ? `placeholder="${placeholder}"` : "", disabled ? "disabled" : ""].filter(Boolean).join(" ");
       return `<div className="space-y-1.5">
-  <Label htmlFor="course">${label}</Label>
-  <Input id="course"${attrs ? ` ${attrs}` : ""} />
+  <Label htmlFor="name">${label}</Label>
+  <Input id="name"${attrs ? ` ${attrs}` : ""} />
 </div>`;
     },
   }),
@@ -92,7 +92,7 @@ export const inputEntry = defineEntry({
       code: `const [value, setValue] = React.useState("");
 const isValid = value === "" || EMAIL_RE.test(value);
 
-<Label htmlFor="email">Correo corporativo</Label>
+<Label htmlFor="email">Correo</Label>
 <Input
   id="email"
   type="email"
@@ -110,7 +110,7 @@ const isValid = value === "" || EMAIL_RE.test(value);
       title: "Con botón",
       description: "Input y Button en una fila; el botón se iguala a 40px con `className=\"h-10\"`.",
       code: `<form className="flex gap-2" onSubmit={onSearch}>
-  <Input type="search" placeholder="Buscar cursos…" aria-label="Buscar cursos" />
+  <Input type="search" placeholder="Buscar servicio" aria-label="Buscar servicio" />
   <Button type="submit" className="h-10"><Search /> Buscar</Button>
 </form>`,
       render: () => <SearchForm />,
@@ -120,13 +120,13 @@ const isValid = value === "" || EMAIL_RE.test(value);
       title: "Tipos nativos",
       description: "El navegador aporta teclado, validación y selector según el `type`.",
       layout: "stretch",
-      code: `<Input type="number" placeholder="Cupos" min={1} />
+      code: `<Input type="number" placeholder="Duración (min)" min={1} />
 <Input type="date" />
 <Input type="password" placeholder="Contraseña" />
 <Input type="file" />`,
       render: () => (
         <div className="grid w-full gap-3 sm:grid-cols-2">
-          <Input type="number" placeholder="Cupos" min={1} aria-label="Cupos" />
+          <Input type="number" placeholder="Duración (min)" min={1} aria-label="Duración en minutos" />
           <Input type="date" aria-label="Fecha" />
           <Input type="password" placeholder="Contraseña" aria-label="Contraseña" />
           <Input type="file" aria-label="Archivo" />
@@ -136,12 +136,12 @@ const isValid = value === "" || EMAIL_RE.test(value);
     {
       id: "disabled",
       title: "Deshabilitado y solo lectura",
-      code: `<Input disabled placeholder="Deshabilitado" />
-<Input readOnly value="Solo lectura" />`,
+      code: `<Input disabled placeholder="Se crea al guardar" />
+<Input readOnly value="Centro" />`,
       render: () => (
         <div className="flex w-full max-w-md gap-3">
-          <Input disabled placeholder="Deshabilitado" aria-label="Deshabilitado" />
-          <Input readOnly value="Solo lectura" aria-label="Solo lectura" />
+          <Input disabled placeholder="Se crea al guardar" aria-label="Código" />
+          <Input readOnly value="Centro" aria-label="Sucursal" />
         </div>
       ),
     },

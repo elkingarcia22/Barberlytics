@@ -105,7 +105,7 @@ const [attachments, setAttachments] = React.useState(files);
     <EmptyState
       icon="file"
       title="Aún no hay soportes"
-      description="Adjunta al menos un documento para poder enviarlo."
+      description="Adjunta la factura para guardar el gasto."
       action={<Button size="sm">Adjuntar</Button>}
     />
   }
@@ -115,7 +115,7 @@ const [attachments, setAttachments] = React.useState(files);
           <AttachmentList files={[]} />
           <AttachmentList
             files={[]}
-            emptyState={<EmptyState icon="file" title="Aún no hay soportes" description="Adjunta al menos un documento para poder enviarlo." action={<Button size="sm">Adjuntar</Button>} />}
+            emptyState={<EmptyState icon="file" title="Aún no hay soportes" description="Adjunta la factura para guardar el gasto." action={<Button size="sm">Adjuntar</Button>} />}
           />
         </div>
       ),

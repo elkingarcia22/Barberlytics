@@ -79,7 +79,7 @@ const submit = async (event: React.FormEvent) => {
     <form onSubmit={submit} className="contents">
       <DialogHeader>
         <DialogTitle>Editar perfil</DialogTitle>
-        <DialogDescription>Los cambios se verán en toda la plataforma.</DialogDescription>
+        <DialogDescription>Los cambios se verán en toda la barbería.</DialogDescription>
       </DialogHeader>
       <Label htmlFor="name">Nombre completo</Label>
       <Input id="name" value={name} onChange={(event) => setName(event.target.value)} autoFocus />
@@ -103,13 +103,13 @@ Sin pie ni acciones: la persona cierra con la X, Escape o clic fuera.
   </DialogTrigger>
   <DialogContent>
     <DialogHeader>
-      <DialogTitle>Plan Growth</DialogTitle>
-      <DialogDescription>Facturación mensual por colaborador activo.</DialogDescription>
+      <DialogTitle>Plan Cabina</DialogTitle>
+      <DialogDescription>Se paga cada mes, por barbero activo.</DialogDescription>
     </DialogHeader>
     <ul className="list-disc space-y-1 pl-5 text-text-secondary">
-      <li>Catálogo completo de cursos</li>
-      <li>Rutas de aprendizaje ilimitadas</li>
-      <li>Reportes de progreso por equipo</li>
+      <li>Agenda y reserva online</li>
+      <li>Clientes sin límite</li>
+      <li>Reportes por barbero</li>
     </ul>
   </DialogContent>
 </Dialog>

@@ -85,8 +85,8 @@ const [visible, setVisible] = React.useState(false);
 ```tsx
 <InputGroup>
   <InputGroupAddon><InputGroupText><Link2 /> https://</InputGroupText></InputGroupAddon>
-  <InputGroupInput placeholder="mi-empresa" />
-  <InputGroupAddon align="inline-end"><InputGroupText>.thema.co</InputGroupText></InputGroupAddon>
+  <InputGroupInput placeholder="mi-barberia" />
+  <InputGroupAddon align="inline-end"><InputGroupText>.barberlytics.com</InputGroupText></InputGroupAddon>
 </InputGroup>
 ```
 

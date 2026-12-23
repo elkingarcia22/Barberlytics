@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Filter } from "@/icons/glyphs/Filter";
-import { Target } from "@/icons/glyphs/Target";
+import { Wallet } from "@/icons/glyphs/Wallet";
 import { Users } from "@/icons/glyphs/Users";
 import { DrawerSection, DrawerShell } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
@@ -32,13 +32,13 @@ function PlaygroundDemo({ side, size, showCloseButton, withActions }: { side: Si
       side={side}
       size={size}
       showCloseButton={showCloseButton}
-      title="Editar objetivo"
-      description="Los cambios se guardan al confirmar."
+      title="Editar servicio"
+      description="Los cambios se aplican al guardar."
       actions={withActions ? (<><Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button><Button onClick={() => setOpen(false)}>Guardar</Button></>) : undefined}
     >
       <div className="space-y-4">
-        <Field label="Nombre" defaultValue="Reducir el tiempo de onboarding" />
-        <Field label="Responsable" defaultValue="Elena Martínez" />
+        <Field label="Nombre" defaultValue="Corte clásico" />
+        <Field label="Precio" defaultValue="$ 35.000" />
       </div>
     </DrawerShell>
   );
@@ -52,18 +52,18 @@ function FormDemo() {
       <DrawerShell
         open={open}
         onOpenChange={setOpen}
-        trigger={<Button>Nuevo objetivo</Button>}
-        title="Nuevo objetivo"
-        description="Define qué se quiere lograr y quién responde por ello."
-        actions={<><Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button><Button onClick={() => { setSaved(new Date().toLocaleTimeString()); setOpen(false); }}>Crear objetivo</Button></>}
+        trigger={<Button>Nuevo cliente</Button>}
+        title="Nuevo cliente"
+        description="Con el celular ya puede reservar."
+        actions={<><Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button><Button onClick={() => { setSaved(new Date().toLocaleTimeString()); setOpen(false); }}>Crear cliente</Button></>}
       >
         <div className="space-y-4">
-          <Field label="Nombre" />
-          <Field label="Responsable" defaultValue="Elena Martínez" />
-          <Field label="Fecha límite" defaultValue="30/06/2026" />
+          <Field label="Nombre" defaultValue="Andrés Gómez" />
+          <Field label="Celular" defaultValue="300 123 4567" />
+          <Field label="Barbero" defaultValue="Mateo Vargas" />
         </div>
       </DrawerShell>
-      {saved && <p className="text-[12px] text-text-muted">Objetivo creado a las {saved}</p>}
+      {saved && <p className="text-[12px] text-text-muted">Cliente creado a las {saved}</p>}
     </div>
   );
 }
@@ -76,17 +76,17 @@ function SectionsDemo() {
       onOpenChange={setOpen}
       trigger={<Button variant="outline">Ver detalle</Button>}
       size="lg"
-      title="Reducir el tiempo de onboarding"
-      description="Objetivo del equipo de People · 2026-Q2"
+      title="Comisión de Mateo"
+      description="Semana del 9 al 15 de diciembre"
       className="bg-surface-subtle"
       actions={<Button onClick={() => setOpen(false)}>Cerrar</Button>}
     >
       <div className="space-y-3">
-        <DrawerSection icon={Target} tone="brand" title="Resultado clave" hint="Cómo sabremos que se cumplió.">
-          <p className="text-[13px] text-text-secondary">De 30 a 20 días con satisfacción ≥ 4,5.</p>
+        <DrawerSection icon={Wallet} tone="brand" title="Lo que gana" hint="El 40 % de lo que cobra.">
+          <p className="text-[13px] text-text-secondary">$ 1.240.000 esta semana.</p>
         </DrawerSection>
-        <DrawerSection icon={Users} tone="neutral" title="Equipo" hint="Quién participa." badge="3">
-          <p className="text-[13px] text-text-secondary">Elena Martínez, Carlos Ruiz y Ana Torres.</p>
+        <DrawerSection icon={Users} tone="neutral" title="Clientes" hint="A quién atendió." badge="31">
+          <p className="text-[13px] text-text-secondary">9 nuevos y 22 que volvieron.</p>
         </DrawerSection>
       </div>
     </DrawerShell>
@@ -96,7 +96,7 @@ function SectionsDemo() {
 function BottomDemo() {
   const [open, setOpen] = React.useState(false);
   const [sort, setSort] = React.useState("Más recientes");
-  const options = ["Más recientes", "Alfabético", "Mayor avance"];
+  const options = ["Más recientes", "Alfabético", "Los que más gastan"];
   return (
     <div className="flex flex-col items-center gap-3">
       <DrawerShell open={open} onOpenChange={setOpen} trigger={<Button variant="outline"><Filter /> Ordenar: {sort}</Button>} side="bottom" title="Ordenar por">
@@ -141,8 +141,8 @@ export const drawerShellEntry = defineEntry({
         side !== "right" ? `side="${side}"` : "",
         size !== "md" ? `size="${size}"` : "",
         !showCloseButton ? "showCloseButton={false}" : "",
-        'title="Editar objetivo"',
-        'description="Los cambios se guardan al confirmar."',
+        'title="Editar servicio"',
+        'description="Los cambios se aplican al guardar."',
         withActions ? "actions={<><Button variant=\"outline\" onClick={() => setOpen(false)}>Cancelar</Button><Button onClick={save}>Guardar</Button></>}" : "",
       ].filter(Boolean);
       return `const [open, setOpen] = React.useState(false);\n\n<DrawerShell\n  ${attrs.join("\n  ")}\n>\n  <form>…</form>\n</DrawerShell>`;
@@ -158,12 +158,12 @@ export const drawerShellEntry = defineEntry({
 <DrawerShell
   open={open}
   onOpenChange={setOpen}
-  trigger={<Button>Nuevo objetivo</Button>}
-  title="Nuevo objetivo"
-  description="Define qué se quiere lograr y quién responde por ello."
+  trigger={<Button>Nuevo cliente</Button>}
+  title="Nuevo cliente"
+  description="Con el celular ya puede reservar."
   actions={<>
     <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
-    <Button onClick={() => { create(); setOpen(false); }}>Crear objetivo</Button>
+    <Button onClick={() => { create(); setOpen(false); }}>Crear cliente</Button>
   </>}
 >
   <Field label="Nombre" />
@@ -177,7 +177,7 @@ export const drawerShellEntry = defineEntry({
       description: "Un drawer de detalle: fondo sutil y tarjetas apiladas, cada una con su tono.",
       code: `<DrawerShell open={open} onOpenChange={setOpen} trigger={<Button variant="outline">Ver detalle</Button>} size="lg" title="…" className="bg-surface-subtle">
   <div className="space-y-3">
-    <DrawerSection icon={Target} tone="brand" title="Resultado clave" hint="…">…</DrawerSection>
+    <DrawerSection icon={Wallet} tone="brand" title="Lo que gana" hint="…">…</DrawerSection>
     <DrawerSection icon={Users} tone="neutral" title="Equipo" hint="…" badge="3">…</DrawerSection>
   </div>
 </DrawerShell>`,

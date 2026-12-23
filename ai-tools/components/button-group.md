@@ -73,10 +73,10 @@ Dos o tres acciones del mismo peso, con `outline`: el solape de bordes hace el t
 Cualquier hijo entra en el grupo: aquí un `<span>` con borde propio entre dos botones de icono.
 
 ```tsx
-<ButtonGroup aria-label="Cupos del curso">
-  <Button variant="outline" size="icon" aria-label="Quitar un cupo" onClick={() => setSeats((n) => n - 1)}><Minus /></Button>
-  <span className="flex min-w-12 items-center justify-center border border-border bg-surface text-sm tabular-nums">{seats}</span>
-  <Button variant="outline" size="icon" aria-label="Añadir un cupo" onClick={() => setSeats((n) => n + 1)}><Plus /></Button>
+<ButtonGroup aria-label="Personas en la cita">
+  <Button variant="outline" size="icon" aria-label="Quitar una persona" onClick={() => setPeople((n) => n - 1)}><Minus /></Button>
+  <span className="flex min-w-12 items-center justify-center border border-border bg-surface text-sm tabular-nums">{people}</span>
+  <Button variant="outline" size="icon" aria-label="Añadir una persona" onClick={() => setPeople((n) => n + 1)}><Plus /></Button>
 </ButtonGroup>
 ```
 

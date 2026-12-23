@@ -49,9 +49,9 @@ Relacionados: badge, hover-card, card
 24, 32 y 40px. El fallback ajusta su tipografía automáticamente.
 
 ```tsx
-<Avatar size="sm"><AvatarImage src="…" alt="Ana" /><AvatarFallback>AT</AvatarFallback></Avatar>
-<Avatar><AvatarImage src="…" alt="Ana" /><AvatarFallback>AT</AvatarFallback></Avatar>
-<Avatar size="lg"><AvatarImage src="…" alt="Ana" /><AvatarFallback>AT</AvatarFallback></Avatar>
+<Avatar size="sm"><AvatarImage src="…" alt="Mateo" /><AvatarFallback>MR</AvatarFallback></Avatar>
+<Avatar><AvatarImage src="…" alt="Mateo" /><AvatarFallback>MR</AvatarFallback></Avatar>
+<Avatar size="lg"><AvatarImage src="…" alt="Mateo" /><AvatarFallback>MR</AvatarFallback></Avatar>
 ```
 
 ### Iniciales de respaldo
@@ -60,11 +60,11 @@ Sin `src` (o si la imagen falla) se muestran las iniciales; `delayMs` evita el p
 
 ```tsx
 <Avatar>
-  <AvatarFallback>MG</AvatarFallback>
+  <AvatarFallback>JM</AvatarFallback>
 </Avatar>
 <Avatar>
-  <AvatarImage src="/ruta-rota.png" alt="Carlos Ruiz" />
-  <AvatarFallback delayMs={300}>CR</AvatarFallback>
+  <AvatarImage src="/ruta-rota.png" alt="Hernán Moreno" />
+  <AvatarFallback delayMs={300}>HM</AvatarFallback>
 </Avatar>
 ```
 
@@ -76,8 +76,8 @@ Sin `src` (o si la imagen falla) se muestran las iniciales; `delayMs` evita el p
 const [online, setOnline] = React.useState(true);
 
 <Avatar size="lg">
-  <AvatarImage src="…" alt="Ana Torres" />
-  <AvatarFallback>AT</AvatarFallback>
+  <AvatarImage src="…" alt="Mateo Ruiz" />
+  <AvatarFallback>MR</AvatarFallback>
   <AvatarBadge className={online ? "bg-success" : "bg-muted-foreground"} />
 </Avatar>
 ```
@@ -88,15 +88,15 @@ const [online, setOnline] = React.useState(true);
 
 ```tsx
 <AvatarGroup>
-  <Avatar><AvatarImage src="…" /><AvatarFallback>AT</AvatarFallback></Avatar>
-  <Avatar><AvatarImage src="…" /><AvatarFallback>LP</AvatarFallback></Avatar>
-  <Avatar><AvatarFallback>MG</AvatarFallback></Avatar>
+  <Avatar><AvatarImage src="…" /><AvatarFallback>MR</AvatarFallback></Avatar>
+  <Avatar><AvatarImage src="…" /><AvatarFallback>DO</AvatarFallback></Avatar>
+  <Avatar><AvatarFallback>JM</AvatarFallback></Avatar>
   <AvatarGroupCount>+8</AvatarGroupCount>
 </AvatarGroup>
 
 <AvatarGroup>
-  <Avatar size="sm"><AvatarFallback>AT</AvatarFallback></Avatar>
-  <Avatar size="sm"><AvatarFallback>LP</AvatarFallback></Avatar>
+  <Avatar size="sm"><AvatarFallback>MR</AvatarFallback></Avatar>
+  <Avatar size="sm"><AvatarFallback>DO</AvatarFallback></Avatar>
   <AvatarGroupCount><Plus /></AvatarGroupCount>
 </AvatarGroup>
 ```

@@ -36,7 +36,7 @@ Los hijos van al bloque derecho. La campana lleva su propio contador y se limpia
 ```tsx
 const [unread, setUnread] = React.useState(4);
 
-<ThemaProductHeader title="Aprendizaje" logo={<ThemaLogo />}>
+<ThemaProductHeader title="Calendario" logo={<ThemaLogo />}>
   <Button variant="ghost" size="icon" aria-label="Buscar"><Search /></Button>
   <Button variant="ghost" size="icon" className="relative" onClick={() => setUnread(0)}>
     <Bell />
@@ -51,7 +51,7 @@ const [unread, setUnread] = React.useState(4);
 Sin `logo` aparece la marca del cliente de ejemplo; en producción pásale siempre la real.
 
 ```tsx
-<ThemaProductHeader title="Encuestas">
+<ThemaProductHeader title="Fidelización">
   <Button size="sm" variant="outline">Exportar</Button>
 </ThemaProductHeader>
 ```

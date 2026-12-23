@@ -64,7 +64,7 @@ Reglas:
 - [Textarea](/vaho/components/textarea.md): Campo de texto multilínea con el mismo borde, radio y anillo de foco que Input, y 120px de alto mínimo.
 - [ThemaLogo](/vaho/components/thema-logo.md): El isotipo anterior del sistema, de cuando se llamaba Thema.
 - [Toaster / toast()](/vaho/components/sonner.md): El Toaster de Sonner afinado con los tokens Vaho: iconos por tipo y bordes tintados.
-- [Toggle](/vaho/components/toggle.md): Botón de dos estados que se ve activo o inactivo en el acto: negrita, fijar, mostrar u ocultar.
+- [Toggle](/vaho/components/toggle.md): Botón de dos estados que se ve activo o inactivo en el acto: fijar una cita, avisar, mostrar u ocultar.
 - [ToggleGroup](/vaho/components/toggle-group.md): Conjunto de Toggle pegados que comparten variante y tamaño por contexto.
 - [Tooltip](/vaho/components/tooltip.md): Etiqueta flotante de Radix en fondo oscuro con flecha, que aparece tras 200ms al pasar el cursor o enfocar.
 
@@ -85,7 +85,7 @@ Reglas:
 - [MultiSelect](/vaho/components/multi-select.md): Un combobox controlado para elegir varias opciones, que muestra lo elegido como chips removibles dentro del trigger.
 - [NumberField](/vaho/components/number-field.md): Campo numérico con botones de − y +.
 - [PhoneInput](/vaho/components/phone-input.md): Teléfono con selector de país y prefijo.
-- [Rating](/vaho/components/rating.md): Puntuación con estrellas para encuestas de satisfacción y evaluaciones.
+- [Rating](/vaho/components/rating.md): Puntuación con estrellas para calificar una visita y mostrar promedios.
 - [SearchableSelect](/vaho/components/searchable-select.md): Un select de una sola opción con búsqueda integrada en el popover, filtrada por cmdk.
 - [Settings](/vaho/components/settings.md): Las filas de una configuración: el nombre y su explicación a la izquierda, el control a la derecha.
 - [SingleSelect](/vaho/components/single-select.md): El select de una opción con el mismo trigger y lista que MultiSelect: fondo muted, filas redondeadas y check a la derecha.
@@ -159,7 +159,7 @@ Reglas:
 - [ProgressRing](/vaho/components/progress-ring.md): Avance en un anillo: lo conseguido en color pleno y, opcional, lo que suma la acción en curso en un tono más suave.
 - [RowActionsMenu](/vaho/components/row-actions-menu.md): El botón de acciones de una fila: lo que se puede hacer con ese registro sin pasar por marcarlo.
 - [RowContextMenu](/vaho/components/row-context-menu.md): El clic derecho sobre un registro, sea una fila de tabla o una tarjeta de la agenda.
-- [Sortable](/vaho/components/sortable.md): Lista que se reordena arrastrando: las lecciones de un plan de formación, las preguntas de una encuesta, los pasos de un proceso.
+- [Sortable](/vaho/components/sortable.md): Lista que se reordena arrastrando: el orden de los servicios en la reserva, el equipo, los pasos de un servicio.
 - [StatusBadge](/vaho/components/status-badge.md): Un `Badge` con vocabulario de estado: cada valor trae su variante de color y su etiqueta en español por defecto.
 - [StatusBadge (animado)](/vaho/components/status-badge-animated.md): La píldora de estado con transición: al cambiar `state`, el icono entra con un resorte y el texto se desliza, así el ojo ve que algo pasó y…
 - [Tabla configurable](/vaho/components/table-config.md): El kit para que una tabla recuerde cómo quiere verla cada persona.
@@ -175,7 +175,7 @@ Reglas:
 - [DatePicker](/vaho/components/date-picker.md): Selector de una sola fecha que combina Popover y Calendar en un campo con etiqueta, ayuda y error.
 - [DateRangePicker](/vaho/components/date-range-picker.md): Selector de rango en un solo campo: abre un calendario de dos meses y cierra al completar inicio y fin.
 - [DualDateRangePicker](/vaho/components/dual-date-range-picker.md): Dos campos (inicio y cierre) que comparten un calendario de dos meses con pasos guiados, previsualización al pasar el ratón y confirmación…
-- [EventCalendar](/vaho/components/event-calendar.md): La agenda del producto en una rejilla: sesiones de formación, entrevistas de una vacante y fechas de cierre de encuestas, en vista de mes,…
+- [EventCalendar](/vaho/components/event-calendar.md): La agenda del producto en una rejilla: citas, turnos y cierres del local, en vista de mes, semana o día.
 - [MonthPicker](/vaho/components/month-picker.md): Selector de mes y año con una cuadrícula de doce meses y navegación por año.
 - [PeriodNavigator](/vaho/components/period-navigator.md): La barra de tiempo de un tablero: el grano (día, semana, mes), el periodo que se está mirando y las flechas para moverlo.
 - [PeriodSelector](/vaho/components/period-selector.md): Select de periodos predefinidos (hoy, últimos 7 días, este mes…) con etiqueta, ayuda y error.
@@ -206,21 +206,21 @@ Reglas:
 
 ## Componentes: Gráficos
 
-- [AreaChart](/vaho/components/area-chart.md): Preset de área sobre ChartCard para tendencias donde importa el volumen acumulado: cursos completados en el año, minutos de aprendizaje por…
-- [BarChart](/vaho/components/bar-chart.md): Preset de barras sobre ChartCard para comparar magnitudes entre categorías: áreas, equipos, cursos.
+- [AreaChart](/vaho/components/area-chart.md): Preset de área sobre ChartCard para tendencias donde importa el volumen acumulado: citas atendidas en el año, ingresos de la semana.
+- [BarChart](/vaho/components/bar-chart.md): Preset de barras sobre ChartCard para comparar magnitudes entre categorías: días, barberos, servicios.
 - [BarList](/vaho/components/bar-list.md): Un ranking: qué se vendió más, de dónde salió el ingreso, qué servicio se pidió.
 - [ChartCard](/vaho/components/chart-card.md): La Card pensada para alojar un gráfico: encabezado con eyebrow, título, descripción, acciones y un slot de filtros, y debajo un ChartShell…
 - [ChartLegend](/vaho/components/chart-legend.md): La leyenda que también es el control de la gráfica: color, nombre y cifra de cada parte.
 - [ChartShell](/vaho/components/chart-shell.md): El contenedor estructural de todo gráfico: gestiona los cuatro estados (datos, cargando, vacío y error), anuncia el lienzo como region role…
 - [CompositionDonut](/vaho/components/composition-donut.md): El reparto de un total en pocas partes como panel de tablero: un anillo mudo con el total escrito en el centro y una leyenda al lado con ca…
 - [DistributionBar](/vaho/components/distribution-bar.md): Un total repartido en pocos tramos contiguos —mañana, tarde y noche; con cita, sin cita— como una sola barra donde cada tramo ocupa lo que…
-- [DonutChart](/vaho/components/donut-chart.md): Preset de dona o pastel sobre ChartCard para composiciones parte-todo: estado de los objetivos, modalidad de los cursos, distribución por s…
+- [DonutChart](/vaho/components/donut-chart.md): Preset de dona o pastel sobre ChartCard para composiciones parte-todo: formas de pago, canal de la reserva, ventas por sucursal.
 - [EChart](/vaho/components/echart.md): El wrapper base de Apache ECharts: inicializa la instancia una sola vez, la redimensiona con ResizeObserver y la destruye al desmontar.
 - [HeatmapChart](/vaho/components/heatmap-chart.md): Preset de mapa de calor sobre ChartCard para cruzar dos dimensiones.
 - [HeatmapExplorer](/vaho/components/heatmap-explorer.md): El marco de un mapa de calor que se explora: título y conteo; los controles de la pantalla (ver por, filtros) en la cabecera; «Personalizar…
 - [HeatmapMatrix](/vaho/components/heatmap-matrix.md): Matriz de calor en tabla: filas jerárquicas y desplegables contra columnas, con la primera columna fija al hacer scroll horizontal.
 - [KpiCard](/vaho/components/kpi-card.md): Tarjeta de indicador para dashboards: título, valor grande siempre en texto, delta coloreado por tendencia y un sparkline opcional como con…
-- [LineChart](/vaho/components/line-chart.md): Preset de línea sobre ChartCard para series temporales y tendencias: usuarios activos por mes, NPS por semana, avance de un indicador.
+- [LineChart](/vaho/components/line-chart.md): Preset de línea sobre ChartCard para series temporales y tendencias: clientes activos por mes, citas por semana, ocupación de la sucursal.
 - [MetricCard](/vaho/components/metric-card.md): La tarjeta con la que se arma una fila de indicadores.
 - [SegmentDonut](/vaho/components/segment-donut.md): Un anillo en SVG partido en porciones, con el color que diga quien lo usa.
 - [SparklineChart](/vaho/components/sparkline-chart.md): Línea ultracompacta sin ejes, leyenda ni cuadrícula, pensada para acompañar un número.

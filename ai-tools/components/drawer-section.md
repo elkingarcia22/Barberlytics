@@ -49,13 +49,13 @@ Relacionados: drawer-shell, modal-shell, button
 La acción opera sobre el contenido y vive en la cabecera; el badge cuenta lo que hay dentro.
 
 ```tsx
-const [options, setOptions] = React.useState(["Muy en desacuerdo", "En desacuerdo", "De acuerdo"]);
+const [options, setOptions] = React.useState(["Corte clásico", "Arreglo de barba", "Diseño de cejas"]);
 
 <DrawerSection
-  icon={ListChecks}
+  icon={Scissors}
   tone="brand"
-  title="Opciones de respuesta"
-  hint="Lo que la persona puede elegir al contestar."
+  title="Servicios de la cita"
+  hint="Lo que se le hace hoy."
   badge={String(options.length)}
   action={<Button size="xs" variant="outline" onClick={add}><Plus /> Agregar</Button>}
 >
@@ -72,7 +72,7 @@ La cabecera entera es el disparador; el chevron indica el estado. Para contenido
   icon={Sparkles}
   tone="ai"
   title="Sugerencias de Clipper"
-  hint="Tres redacciones alternativas para el objetivo."
+  hint="Tres mensajes para que vuelva."
   collapsible
 >
   <ul>…</ul>
@@ -88,11 +88,11 @@ La cabecera entera es el disparador; el chevron indica el estado. Para contenido
   <DrawerSection
     icon={Users}
     tone="neutral"
-    title="Participantes"
+    title="Clientes de hoy"
     hint="Desplázate: la cabecera se queda arriba."
     badge="14"
     stickyHeader
-    action={<Button size="xs" variant="outline"><Plus /> Invitar</Button>}
+    action={<Button size="xs" variant="outline"><Plus /> Agregar</Button>}
   >
     <ul>…</ul>
   </DrawerSection>

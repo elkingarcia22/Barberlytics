@@ -68,8 +68,8 @@ Por defecto el icono es decorativo (`aria-hidden`). Si transmite significado por
 
 {/* Significativo: el icono es la única señal */}
 <span className="inline-flex items-center gap-2">
-  <ThemaIcon name="success" tone="positive" size="sm" decorative={false} label="Encuesta publicada" />
-  Clima 2026
+  <ThemaIcon name="success" tone="positive" size="sm" decorative={false} label="Cita confirmada" />
+  10:30 · Andrés Gómez
 </span>
 ```
 

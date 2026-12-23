@@ -10,26 +10,26 @@ import { popoverVisual } from "./visuals/overlayVisuals";
 const SIDES = ["top", "right", "bottom", "left"] as const;
 const ALIGNS = ["start", "center", "end"] as const;
 
-function DimensionsPopover() {
-  const [width, setWidth] = React.useState("320");
-  const [height, setHeight] = React.useState("180");
+function ServicePopover() {
+  const [duration, setDuration] = React.useState("45");
+  const [price, setPrice] = React.useState("45.000");
   return (
     <Popover>
       <PopoverTrigger asChild>
         <Button variant="outline">
-          <Settings2 /> Dimensiones
+          <Settings2 /> Duración y precio
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-64 gap-3">
         <PopoverHeader>
-          <PopoverTitle>Dimensiones</PopoverTitle>
-          <PopoverDescription>Tamaño del bloque en píxeles.</PopoverDescription>
+          <PopoverTitle>Corte + barba</PopoverTitle>
+          <PopoverDescription>Cambia lo que dura y lo que cuesta.</PopoverDescription>
         </PopoverHeader>
         <div className="grid grid-cols-[64px_1fr] items-center gap-2">
-          <Label htmlFor="pop-width">Ancho</Label>
-          <Input id="pop-width" className="h-8" value={width} onChange={(event) => setWidth(event.target.value)} />
-          <Label htmlFor="pop-height">Alto</Label>
-          <Input id="pop-height" className="h-8" value={height} onChange={(event) => setHeight(event.target.value)} />
+          <Label htmlFor="pop-duration">Minutos</Label>
+          <Input id="pop-duration" className="h-8" value={duration} onChange={(event) => setDuration(event.target.value)} />
+          <Label htmlFor="pop-price">Precio</Label>
+          <Input id="pop-price" className="h-8" value={price} onChange={(event) => setPrice(event.target.value)} />
         </div>
       </PopoverContent>
     </Popover>
@@ -42,12 +42,12 @@ function ControlledPopover() {
     <div className="flex items-center gap-3">
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
-          <Button variant="outline">Archivar encuesta</Button>
+          <Button variant="outline">Archivar servicio</Button>
         </PopoverTrigger>
         <PopoverContent align="start">
           <PopoverHeader>
-            <PopoverTitle>¿Archivar "Clima Q3"?</PopoverTitle>
-            <PopoverDescription>Dejará de recibir respuestas. Podrás restaurarla.</PopoverDescription>
+            <PopoverTitle>Archivar servicio</PopoverTitle>
+            <PopoverDescription>Deja de salir en la reserva. Las citas hechas no cambian.</PopoverDescription>
           </PopoverHeader>
           <div className="flex justify-end gap-2">
             <Button size="sm" variant="ghost" onClick={() => setOpen(false)}>
@@ -68,17 +68,17 @@ function DetailPopover() {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="link">$46.000</Button>
+        <Button variant="link">$ 52.000</Button>
       </PopoverTrigger>
       <PopoverContent side="right" align="start" className="w-56">
         <PopoverHeader>
-          <PopoverTitle>Cómo sale el total</PopoverTitle>
+          <PopoverTitle>Cómo sale el cobro</PopoverTitle>
         </PopoverHeader>
         <dl className="grid grid-cols-[1fr_auto] gap-y-1 text-sm tabular-nums">
-          <dt className="text-text-secondary">Corte clásico</dt>
-          <dd>$26.000</dd>
-          <dt className="text-text-secondary">Barba</dt>
-          <dd>$20.000</dd>
+          <dt className="text-text-secondary">Corte + barba</dt>
+          <dd>$ 45.000</dd>
+          <dt className="text-text-secondary">Propina</dt>
+          <dd>$ 7.000</dd>
         </dl>
       </PopoverContent>
     </Popover>
@@ -141,22 +141,22 @@ export const popoverEntry = defineEntry({
       description: "Encabezado más un par de campos; el ancho se ajusta con `className`.",
       code: `<Popover>
   <PopoverTrigger asChild>
-    <Button variant="outline"><Settings2 /> Dimensiones</Button>
+    <Button variant="outline"><Settings2 /> Duración y precio</Button>
   </PopoverTrigger>
   <PopoverContent className="w-64 gap-3">
     <PopoverHeader>
-      <PopoverTitle>Dimensiones</PopoverTitle>
-      <PopoverDescription>Tamaño del bloque en píxeles.</PopoverDescription>
+      <PopoverTitle>Corte + barba</PopoverTitle>
+      <PopoverDescription>Cambia lo que dura y lo que cuesta.</PopoverDescription>
     </PopoverHeader>
     <div className="grid grid-cols-[64px_1fr] items-center gap-2">
-      <Label htmlFor="width">Ancho</Label>
-      <Input id="width" className="h-8" value={width} onChange={(e) => setWidth(e.target.value)} />
-      <Label htmlFor="height">Alto</Label>
-      <Input id="height" className="h-8" value={height} onChange={(e) => setHeight(e.target.value)} />
+      <Label htmlFor="duration">Minutos</Label>
+      <Input id="duration" className="h-8" value={duration} onChange={(e) => setDuration(e.target.value)} />
+      <Label htmlFor="price">Precio</Label>
+      <Input id="price" className="h-8" value={price} onChange={(e) => setPrice(e.target.value)} />
     </div>
   </PopoverContent>
 </Popover>`,
-      render: () => <DimensionsPopover />,
+      render: () => <ServicePopover />,
     },
     {
       id: "controlled",
@@ -165,11 +165,11 @@ export const popoverEntry = defineEntry({
       code: `const [open, setOpen] = React.useState(false);
 
 <Popover open={open} onOpenChange={setOpen}>
-  <PopoverTrigger asChild><Button variant="outline">Archivar encuesta</Button></PopoverTrigger>
+  <PopoverTrigger asChild><Button variant="outline">Archivar servicio</Button></PopoverTrigger>
   <PopoverContent align="start">
     <PopoverHeader>
-      <PopoverTitle>¿Archivar "Clima Q3"?</PopoverTitle>
-      <PopoverDescription>Dejará de recibir respuestas. Podrás restaurarla.</PopoverDescription>
+      <PopoverTitle>Archivar servicio</PopoverTitle>
+      <PopoverDescription>Deja de salir en la reserva. Las citas hechas no cambian.</PopoverDescription>
     </PopoverHeader>
     <div className="flex justify-end gap-2">
       <Button size="sm" variant="ghost" onClick={() => setOpen(false)}>Cancelar</Button>
@@ -184,12 +184,12 @@ export const popoverEntry = defineEntry({
       title: "El detalle de una cifra",
       description: "Se abre al tocar, así que sirve en el celular; un tooltip no. Con `side=\"right\"` no tapa la fila de abajo.",
       code: `<Popover>
-  <PopoverTrigger asChild><Button variant="link">$46.000</Button></PopoverTrigger>
+  <PopoverTrigger asChild><Button variant="link">$ 52.000</Button></PopoverTrigger>
   <PopoverContent side="right" align="start" className="w-56">
-    <PopoverHeader><PopoverTitle>Cómo sale el total</PopoverTitle></PopoverHeader>
+    <PopoverHeader><PopoverTitle>Cómo sale el cobro</PopoverTitle></PopoverHeader>
     <dl className="grid grid-cols-[1fr_auto] gap-y-1 text-sm tabular-nums">
-      <dt>Corte clásico</dt><dd>$26.000</dd>
-      <dt>Barba</dt><dd>$20.000</dd>
+      <dt>Corte + barba</dt><dd>$ 45.000</dd>
+      <dt>Propina</dt><dd>$ 7.000</dd>
     </dl>
   </PopoverContent>
 </Popover>`,

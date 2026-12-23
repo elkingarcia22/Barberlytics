@@ -69,6 +69,6 @@ Malla de color y anillo degradado al seleccionar. Reservada a la superficie de I
 ```tsx
 <MagicCard variant="ai" isSelected={selected} onClick={toggle} contentClassName="flex-col gap-1.5">
   <span className="flex items-center gap-2 text-sm font-semibold"><Sparkles className="size-4" /> Generar con Clipper</span>
-  <span className="text-xs text-text-secondary">Escribe la campaña a partir de tu objetivo.</span>
+  <span className="text-xs text-text-secondary">Escribe la campaña a partir de tu meta.</span>
 </MagicCard>
 ```

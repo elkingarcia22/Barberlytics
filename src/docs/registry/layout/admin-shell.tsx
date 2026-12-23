@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
 import { DemoButton, DemoLongContent, DemoStats, ShellFrame } from "./layoutDemo";
+import { SHOP_SHELL } from "./shopShell";
 import { adminShellVisual } from "./visuals/shellVisuals";
 
 const ICON = "h-[20px] w-[20px]";
@@ -16,7 +17,7 @@ const ICON = "h-[20px] w-[20px]";
 function DashboardDemo({ scrollContent = true, showFooter }: { scrollContent?: boolean; showFooter?: boolean }) {
   return (
     <ShellFrame height={560}>
-      <AdminShell scrollContent={scrollContent} showFooter={showFooter}>
+      <AdminShell config={SHOP_SHELL} scrollContent={scrollContent} showFooter={showFooter}>
         <div className="flex h-full flex-col gap-3 overflow-y-auto pt-1">
           <DemoStats />
           <DemoLongContent rows={4} />
@@ -31,14 +32,14 @@ function AppScreenDemo() {
   const [homeClicks, setHomeClicks] = React.useState(0);
   return (
     <ShellFrame height={560}>
-      <AdminShell scrollContent={false} onNavigateHome={() => setHomeClicks((value) => value + 1)}>
+      <AdminShell config={SHOP_SHELL} scrollContent={false} onNavigateHome={() => setHomeClicks((value) => value + 1)}>
         <ShellHeaderSlot>
           <span className="truncate text-sm font-semibold text-text-primary">Agenda de diciembre 2026</span>
           <Badge variant="secondary">Borrador</Badge>
         </ShellHeaderSlot>
         <div className="flex h-full flex-col rounded-2xl border border-border/60 bg-surface shadow-card">
           <div className="border-b border-border/60 px-4 py-3 text-[13px] text-text-secondary">
-            Esta columna hace su propio scroll. Pulsa «Objetivos» en el sidebar: onNavigateHome se ha disparado {homeClicks} {homeClicks === 1 ? "vez" : "veces"}.
+            Esta columna hace su propio scroll. Pulsa «Inicio» en el sidebar: onNavigateHome se ha disparado {homeClicks} {homeClicks === 1 ? "vez" : "veces"}.
           </div>
           <div className="flex-1 overflow-y-auto p-4">
             <DemoLongContent rows={5} />
@@ -65,7 +66,7 @@ function SidePanelDemo() {
   const [open, setOpen] = React.useState(false);
   return (
     <ShellFrame height={480}>
-      <AdminShell scrollContent={false} showFooter={false}>
+      <AdminShell config={SHOP_SHELL} scrollContent={false} showFooter={false}>
         <div className="flex h-full flex-col gap-3 rounded-2xl border border-border/60 bg-surface p-4 shadow-card">
           <Button className="self-start" variant={open ? "outline" : "default"} onClick={() => setOpen((value) => !value)}>
             {open ? "Cerrar panel" : "Abrir panel lateral"}
@@ -164,7 +165,7 @@ export const adminShellEntry = defineEntry({
     { name: "config.contentWidth", type: '"narrow" | "normal" | "wide" | "full"', default: '"normal"', description: "Ancho máximo de la columna de contenido, con los tres anchos del sistema: 720px para formularios, 1140px por defecto y 1600px para tableros densos. `full` deja el lienzo entero. Lo pone el marco una vez; ninguna pantalla vuelve a fijar su ancho." },
     { name: "scrollContent", type: "boolean", default: "true", description: "El shell hace scroll del contenido y muestra el pie. Las pantallas tipo app pasan `false` y gestionan su scroll." },
     { name: "showFooter", type: "boolean", default: "scrollContent || modo agente", description: "Fuerza el pie legal aunque `scrollContent` sea false." },
-    { name: "onNavigateHome", type: "() => void", description: "Se dispara al pulsar «Objetivos» en el sidebar: la vuelta a la lista." },
+    { name: "onNavigateHome", type: "() => void", description: "Se dispara al pulsar el nodo `objetivos` del sidebar (aquí, «Inicio»): la vuelta a la lista." },
     { name: "ShellHeaderSlot", type: "{ children }", description: "Portala junto al toggle del header: identidad viva de la pantalla (nombre, estado, autosave)." },
     { name: "ShellRailSlot", type: "{ children }", description: "Portala al ancla inferior centrada del `main`, fuera del scroller; para ActionRailShell." },
     { name: "ShellAgentPanelSlot", type: "{ children }", description: "Portala al ancla lateral, hermana de la columna de contenido; el hijo trae su ancho." },

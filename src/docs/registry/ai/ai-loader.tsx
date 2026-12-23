@@ -29,7 +29,7 @@ function ProgressCard() {
       <AILoader
         variant="card"
         status={done ? "complete" : "generating"}
-        description={done ? "Puedes revisar el borrador." : "Redactando las preguntas de la sección 2"}
+        description={done ? "Puedes revisar el borrador." : "Redactando el mensaje para Andrés"}
         progress={progress}
       />
       <Button
@@ -62,7 +62,7 @@ export const aiLoaderEntry = defineEntry({
       variant: { type: "select", options: VARIANTS, default: "block" },
       status: { type: "select", options: STATUSES, default: "thinking" },
       label: { type: "text", default: "", placeholder: "Texto por defecto del estado" },
-      description: { type: "text", label: "Descripción (card)", default: "Cruzando respuestas con el histórico" },
+      description: { type: "text", label: "Descripción (card)", default: "Cruzando citas y ventas" },
       withProgress: { type: "boolean", label: "Con progreso (card)", default: false },
       progress: { type: "number", default: 45, min: 0, max: 100, step: 5 },
     },
@@ -97,12 +97,12 @@ export const aiLoaderEntry = defineEntry({
       layout: "stretch",
       code: `<AILoader variant="inline" />
 <AILoader />
-<AILoader variant="card" status="generating" description="Redactando el resumen ejecutivo" />`,
+<AILoader variant="card" status="generating" description="Redactando el resumen del día" />`,
       render: () => (
         <div className="mx-auto flex w-full max-w-md flex-col gap-4">
           <AILoader variant="inline" />
           <AILoader />
-          <AILoader variant="card" status="generating" description="Redactando el resumen ejecutivo" />
+          <AILoader variant="card" status="generating" description="Redactando el resumen del día" />
         </div>
       ),
     },
@@ -117,7 +117,7 @@ export const aiLoaderEntry = defineEntry({
 <AILoader
   variant="card"
   status={progress >= 100 ? "complete" : "generating"}
-  description="Redactando las preguntas de la sección 2"
+  description="Redactando el mensaje para Andrés"
   progress={progress}
 />`,
       render: () => <ProgressCard />,

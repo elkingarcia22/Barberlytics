@@ -38,7 +38,7 @@ function PasswordField() {
 }
 
 function SearchField() {
-  const [query, setQuery] = React.useState("liderazgo");
+  const [query, setQuery] = React.useState("fade");
   return (
     <InputGroup className="w-full max-w-sm">
       <InputGroupAddon>
@@ -86,12 +86,12 @@ export const inputGroupEntry = defineEntry({
     controls: {
       align: { type: "select", label: "Posición del addon", options: ALIGNS, default: "inline-start" },
       kind: { type: "select", label: "Tipo de addon", options: ["icon", "text", "button"], default: "icon" },
-      placeholder: { type: "text", default: "nombre@empresa.com" },
+      placeholder: { type: "text", default: "nombre@correo.com" },
       disabled: { type: "boolean", default: false },
     },
     render: ({ align, kind, placeholder, disabled }) => {
       const addon =
-        kind === "icon" ? <Mail /> : kind === "text" ? <InputGroupText>@thema.co</InputGroupText> : <InputGroupButton variant="outline">Verificar</InputGroupButton>;
+        kind === "icon" ? <Mail /> : kind === "text" ? <InputGroupText>@correo.com</InputGroupText> : <InputGroupButton variant="outline">Verificar</InputGroupButton>;
       return (
         <InputGroup className="w-full max-w-sm">
           <InputGroupInput placeholder={placeholder} disabled={disabled} aria-label="Correo" />
@@ -100,7 +100,7 @@ export const inputGroupEntry = defineEntry({
       );
     },
     code: ({ align, kind, placeholder, disabled }) => {
-      const addon = kind === "icon" ? "<Mail />" : kind === "text" ? "<InputGroupText>@thema.co</InputGroupText>" : '<InputGroupButton variant="outline">Verificar</InputGroupButton>';
+      const addon = kind === "icon" ? "<Mail />" : kind === "text" ? "<InputGroupText>@correo.com</InputGroupText>" : '<InputGroupButton variant="outline">Verificar</InputGroupButton>';
       const alignAttr = align !== "inline-start" ? ` align="${align}"` : "";
       return `<InputGroup>
   <InputGroupInput placeholder="${placeholder}"${disabled ? " disabled" : ""} />
@@ -147,8 +147,8 @@ export const inputGroupEntry = defineEntry({
       description: "`InputGroupText` para unidades, dominios o protocolos.",
       code: `<InputGroup>
   <InputGroupAddon><InputGroupText><Link2 /> https://</InputGroupText></InputGroupAddon>
-  <InputGroupInput placeholder="mi-empresa" />
-  <InputGroupAddon align="inline-end"><InputGroupText>.thema.co</InputGroupText></InputGroupAddon>
+  <InputGroupInput placeholder="mi-barberia" />
+  <InputGroupAddon align="inline-end"><InputGroupText>.barberlytics.com</InputGroupText></InputGroupAddon>
 </InputGroup>`,
       render: () => (
         <InputGroup className="w-full max-w-sm">
@@ -157,9 +157,9 @@ export const inputGroupEntry = defineEntry({
               <Link2 /> https://
             </InputGroupText>
           </InputGroupAddon>
-          <InputGroupInput placeholder="mi-empresa" aria-label="Subdominio" />
+          <InputGroupInput placeholder="mi-barberia" aria-label="Subdominio" />
           <InputGroupAddon align="inline-end">
-            <InputGroupText>.thema.co</InputGroupText>
+            <InputGroupText>.barberlytics.com</InputGroupText>
           </InputGroupAddon>
         </InputGroup>
       ),

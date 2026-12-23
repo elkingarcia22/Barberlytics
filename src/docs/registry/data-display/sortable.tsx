@@ -4,38 +4,38 @@ import { defineEntry, definePlayground } from "../types";
 import { sortableRecipe } from "../recipes/listRecipes";
 import { sortableVisual } from "./visuals/listVisuals";
 
-interface Lesson {
+interface Service {
   id: string;
   label: string;
 }
 
-const LESSONS: Lesson[] = [
-  { id: "feedback", label: "Conversaciones claras" },
-  { id: "delegacion", label: "Delegación" },
-  { id: "1-1", label: "1:1 que funcionan" },
-  { id: "comunicacion", label: "Comunicación asertiva" },
-  { id: "cambio", label: "Gestión del cambio" },
-  { id: "coaching", label: "Coaching de equipos" },
+const SERVICES: Service[] = [
+  { id: "corte", label: "Corte clásico" },
+  { id: "barba", label: "Arreglo de barba" },
+  { id: "combo", label: "Corte y barba" },
+  { id: "cejas", label: "Perfilado de cejas" },
+  { id: "afeitado", label: "Afeitado clásico" },
+  { id: "nino", label: "Corte niño" },
 ];
 
-const SURVEY_QUESTIONS = [
-  { id: "q1", label: "¿Qué tan satisfecho estás con tu líder directo?", type: "Escala 1-5" },
-  { id: "q2", label: "¿Recomendarías la empresa a un amigo?", type: "Sí/No" },
-  { id: "q3", label: "¿Qué cambiarías del último trimestre?", type: "Texto libre" },
+const TEAM_ORDER = [
+  { id: "q1", label: "Mateo Vargas", type: "Sucursal Centro" },
+  { id: "q2", label: "Daniela Osorio", type: "Sucursal Centro" },
+  { id: "q3", label: "Camilo Restrepo", type: "Sucursal Norte" },
 ];
 
-const ONBOARDING_STEPS = [
-  { id: "bienvenida", label: "Bienvenida" },
-  { id: "documentos", label: "Documentos" },
-  { id: "equipo", label: "Conoce al equipo" },
-  { id: "capacitacion", label: "Capacitación inicial" },
+const SERVICE_STEPS = [
+  { id: "lavado", label: "Lavado" },
+  { id: "corte", label: "Corte" },
+  { id: "barba", label: "Barba" },
+  { id: "peinado", label: "Peinado" },
 ];
 
 function PlaygroundDemo({ handle, orientation, count }: { handle: boolean; orientation: SortableOrientation; count: number }) {
-  // `count` cambia la cantidad de lecciones; el `key` en el llamador (más
+  // `count` cambia la cantidad de servicios; el `key` en el llamador (más
   // abajo) remonta el componente para reiniciar el estado en vez de
   // sincronizarlo con un efecto.
-  const [items, setItems] = React.useState(() => LESSONS.slice(0, count));
+  const [items, setItems] = React.useState(() => SERVICES.slice(0, count));
 
   return (
     <Sortable
@@ -50,8 +50,8 @@ function PlaygroundDemo({ handle, orientation, count }: { handle: boolean; orien
   );
 }
 
-function TrainingPlan() {
-  const [items, setItems] = React.useState(LESSONS);
+function ServiceOrder() {
+  const [items, setItems] = React.useState(SERVICES);
   return (
     <Sortable
       items={items}
@@ -63,8 +63,8 @@ function TrainingPlan() {
   );
 }
 
-function SurveyBuilder() {
-  const [items, setItems] = React.useState(SURVEY_QUESTIONS);
+function TeamOrder() {
+  const [items, setItems] = React.useState(TEAM_ORDER);
   return (
     <Sortable
       items={items}
@@ -82,8 +82,8 @@ function SurveyBuilder() {
   );
 }
 
-function OnboardingSteps() {
-  const [items, setItems] = React.useState(ONBOARDING_STEPS);
+function ServiceSteps() {
+  const [items, setItems] = React.useState(SERVICE_STEPS);
   return (
     <Sortable
       items={items}
@@ -95,11 +95,11 @@ function OnboardingSteps() {
   );
 }
 
-function LessonsCompound() {
+function StepsCompound() {
   const [items, setItems] = React.useState([
-    { id: "feedback", label: "Conversaciones claras", duration: "45 min" },
-    { id: "delegacion", label: "Delegación", duration: "30 min" },
-    { id: "1-1", label: "1:1 que funcionan", duration: "1 h" },
+    { id: "lavado", label: "Lavado", duration: "5 min" },
+    { id: "corte", label: "Corte", duration: "25 min" },
+    { id: "barba", label: "Arreglo de barba", duration: "15 min" },
   ]);
 
   return (
@@ -121,7 +121,7 @@ export const sortableEntry = defineEntry({
   name: "Sortable",
   group: "data-display",
   description:
-    "Lista que se reordena arrastrando: las lecciones de un plan de formación, las preguntas de una encuesta, los pasos de un proceso. El ratón y el teclado (Espacio levanta, flechas mueve, Espacio suelta, Escape cancela) comparten el mismo motor. Cada cambio se anuncia en una región `aria-live`.",
+    "Lista que se reordena arrastrando: el orden de los servicios en la reserva, el equipo, los pasos de un servicio. El ratón y el teclado (Espacio levanta, flechas mueve, Espacio suelta, Escape cancela) comparten el mismo motor. Cada cambio se anuncia en una región `aria-live`.",
   importPath: 'import { Sortable, SortableItem } from "@/components/data-display/Sortable"',
   sourcePath: "src/components/data-display/Sortable.tsx",
   status: "stable",
@@ -130,7 +130,7 @@ export const sortableEntry = defineEntry({
     controls: {
       handle: { type: "boolean", label: "Con agarre", default: true },
       orientation: { type: "select", options: ["vertical", "horizontal"], default: "vertical" },
-      count: { type: "number", label: "Lecciones", default: 4, min: 3, max: 6, step: 1 },
+      count: { type: "number", label: "Servicios", default: 4, min: 3, max: 6, step: 1 },
     },
     layout: "start",
     render: ({ handle, orientation, count }) => (
@@ -139,7 +139,7 @@ export const sortableEntry = defineEntry({
     code: ({ handle, orientation, count }) => {
       const attrs = [!handle ? "handle={false}" : "", orientation !== "vertical" ? `orientation="${orientation}"` : ""].filter(Boolean);
       const attrsBlock = attrs.length ? `${attrs.join("\n  ")}\n  ` : "";
-      return `const [items, setItems] = React.useState(lessons.slice(0, ${count}));
+      return `const [items, setItems] = React.useState(services.slice(0, ${count}));
 
 <Sortable
   items={items}
@@ -152,14 +152,14 @@ export const sortableEntry = defineEntry({
   examples: [
     {
       id: "training-plan",
-      title: "Lecciones de un plan de formación",
-      description: "Tab hasta el agarre, Espacio para levantar la lección, flechas para moverla y Espacio otra vez para soltarla. Escape la devuelve a su posición original.",
+      title: "Orden de los servicios",
+      description: "Tab hasta el agarre, Espacio para levantar el servicio, flechas para moverlo y Espacio otra vez para soltarlo. Escape lo devuelve a su posición original.",
       layout: "start",
       frameClassName: "min-h-[280px] items-start",
-      code: `const [items, setItems] = React.useState(lessons);
+      code: `const [items, setItems] = React.useState(services);
 
 <Sortable items={items} getId={(item) => item.id} onReorder={setItems} renderItem={(item) => <span>{item.label}</span>} />`,
-      render: () => <TrainingPlan />,
+      render: () => <ServiceOrder />,
     },
     {
       id: "no-handle",
@@ -173,16 +173,16 @@ export const sortableEntry = defineEntry({
     <span>{item.type}</span>
   </div>
 )} />`,
-      render: () => <SurveyBuilder />,
+      render: () => <TeamOrder />,
     },
     {
       id: "horizontal",
       title: "Orientación horizontal",
-      description: "`orientation=\"horizontal\"` cambia qué flechas mueven el elemento levantado: ← y → en vez de ↑ y ↓. Sirve para pasos de un proceso mostrados como chips.",
+      description: "`orientation=\"horizontal\"` cambia qué flechas mueven el elemento levantado: ← y → en vez de ↑ y ↓. Sirve para los pasos de un servicio mostrados como chips.",
       layout: "start",
       frameClassName: "min-h-[120px] items-start",
       code: `<Sortable items={steps} getId={(item) => item.id} onReorder={setSteps} orientation="horizontal" renderItem={(item) => <span>{item.label}</span>} />`,
-      render: () => <OnboardingSteps />,
+      render: () => <ServiceSteps />,
     },
     {
       id: "compound",
@@ -198,7 +198,7 @@ export const sortableEntry = defineEntry({
     </SortableItem>
   ))}
 </Sortable>`,
-      render: () => <LessonsCompound />,
+      render: () => <StepsCompound />,
     },
   ],
   recipes: [sortableRecipe],
@@ -206,7 +206,7 @@ export const sortableEntry = defineEntry({
     { name: "items", type: "T[]", description: "La lista en su orden actual. `Sortable` es un componente controlado: nunca la muta." },
     { name: "getId", type: "(item: T) => string", description: "Identificador estable de cada elemento." },
     { name: "onReorder", type: "(items: T[]) => void", description: "Recibe la lista completa ya reordenada, como copia nueva." },
-    { name: "getLabel", type: "(item: T) => string", description: "Texto para los anuncios («Lección 3 movida a…»). Sin él se usa `label`, `title` o `name` del propio item." },
+    { name: "getLabel", type: "(item: T) => string", description: "Texto para los anuncios («Fade movido a…»). Sin él se usa `label`, `title` o `name` del propio item." },
     { name: "renderItem", type: "(item: T, state: SortableItemState) => React.ReactNode", description: "Compone cada fila; alternativa a pasar `SortableItem` como children." },
     { name: "children", type: "React.ReactNode", description: "Composición manual con `SortableItem`, en el mismo orden que `items`." },
     { name: "handle", type: "boolean", default: "true", description: "Agarre dedicado con `GripVertical`. En `false` toda la fila arrastra." },
@@ -217,7 +217,7 @@ export const sortableEntry = defineEntry({
     { name: "SortableItemState.isLifted", type: "boolean", description: "Se levantó con teclado y las flechas lo mueven." },
   ],
   choose: {
-    when: ["El orden importa y lo decide la persona: pasos, servicios destacados, preguntas."],
+    when: ["El orden importa y lo decide la persona: pasos, servicios destacados."],
     instead: [
       { need: "Además cambian de etapa", use: "kanban" },
       { need: "El orden sale de un dato", use: "data-list-block" },

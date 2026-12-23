@@ -1,6 +1,6 @@
 # DonutChart
 
-Preset de dona o pastel sobre ChartCard para composiciones parte-todo: estado de los objetivos, modalidad de los cursos, distribución por sede. Funciona mejor con dos a ocho categorías y usa la paleta semántica del tema; se remonta al cambiar de tema en esta docs.
+Preset de dona o pastel sobre ChartCard para composiciones parte-todo: formas de pago, canal de la reserva, ventas por sucursal. Funciona mejor con dos a ocho categorías y usa la paleta semántica del tema; se remonta al cambiar de tema en esta docs.
 
 Familia: Gráficos · Doc: `/docs#/components/donut-chart` · Fuente: `src/components/charts/DonutChart.tsx`
 
@@ -63,18 +63,18 @@ Relacionados: bar-chart, chart-card, echart, card
 La variante por defecto. Cuatro categorías toman los cuatro primeros colores del tema: brand, positive, warning y negative.
 
 ```tsx
-const estadoObjetivos = [
-  { label: "Cumplidos", value: 46 },
-  { label: "En progreso", value: 31 },
-  { label: "En riesgo", value: 12 },
-  { label: "Sin iniciar", value: 11 },
+const formasDePago = [
+  { label: "Tarjeta", value: 46 },
+  { label: "Efectivo", value: 31 },
+  { label: "Transferencia", value: 18 },
+  { label: "Saldo a favor", value: 5 },
 ];
 
 <DonutChart
-  title="Estado de los objetivos"
-  description="Ciclo de desempeño Q3 2026"
-  data={estadoObjetivos}
-  seriesName="Objetivos"
+  title="Formas de pago"
+  description="Cuentas de diciembre"
+  data={formasDePago}
+  seriesName="Pagos"
   height={280}
 />
 ```
@@ -84,16 +84,16 @@ const estadoObjetivos = [
 Con `variant="pie"` el radio interior es cero. Reserva esta forma para muy pocas categorías.
 
 ```tsx
-const modalidad = [
-  { label: "Virtual", value: 58 },
-  { label: "Presencial", value: 24 },
-  { label: "Híbrido", value: 18 },
+const canales = [
+  { label: "Reserva en línea", value: 58 },
+  { label: "Por teléfono", value: 27 },
+  { label: "Sin cita", value: 15 },
 ];
 
 <DonutChart
-  title="Cursos por modalidad"
-  data={modalidad}
-  seriesName="Cursos"
+  title="Cómo se agendaron"
+  data={canales}
+  seriesName="Citas"
   height={260}
   variant="pie"
 />
@@ -105,12 +105,12 @@ El summary enumera los porcentajes para que la composición sea legible sin ver 
 
 ```tsx
 <DonutChart
-  title="Estado de los objetivos"
-  data={estadoObjetivos}
-  seriesName="Objetivos"
+  title="Formas de pago"
+  data={formasDePago}
+  seriesName="Pagos"
   height={260}
   actions={<Button variant="ghost" size="icon-sm" aria-label="Descargar"><Download /></Button>}
-  summary="Cumplidos 46 %, en progreso 31 %, en riesgo 12 %, sin iniciar 11 %."
-  footer="Porcentaje sobre 214 objetivos activos"
+  summary="Tarjeta 46 %, efectivo 31 %, transferencia 18 %, saldo a favor 5 %."
+  footer="Porcentaje sobre 412 cuentas cobradas"
 />
 ```

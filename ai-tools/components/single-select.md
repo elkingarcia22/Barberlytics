@@ -53,17 +53,17 @@ Relacionados: multi-select, searchable-select, select, field
 ### Controlado
 
 ```tsx
-const [value, setValue] = React.useState<string>("intermediate");
+const [value, setValue] = React.useState<string>("centro");
 
 <SingleSelect
   options={[
-    { value: "basic", label: "Básico" },
-    { value: "intermediate", label: "Intermedio" },
-    { value: "advanced", label: "Avanzado" },
+    { value: "centro", label: "Centro" },
+    { value: "norte", label: "Norte" },
+    { value: "chapinero", label: "Chapinero" },
   ]}
   value={value}
   onValueChange={setValue}
-  placeholder="Nivel del curso"
+  aria-label="Sucursal"
 />
 ```
 
@@ -72,16 +72,16 @@ const [value, setValue] = React.useState<string>("intermediate");
 La descripción del Field cambia según la opción elegida.
 
 ```tsx
-<Field label="Plan de la organización" description={plan?.description ?? "Define cuántos colaboradores puedes invitar."}>
+<Field label="Barbero" description={barber?.description}>
   <SingleSelect
     options={[
-      { value: "starter", label: "Starter", description: "Hasta 50 colaboradores" },
-      { value: "growth", label: "Growth", description: "Hasta 500 colaboradores" },
-      { value: "legacy", label: "Plan legado", description: "Ya no disponible", disabled: true },
+      { value: "daniela", label: "Daniela Osorio", description: "Libre a las 3:30 p. m." },
+      { value: "julian", label: "Julián Mejía", description: "Libre a las 4:00 p. m." },
+      { value: "santiago", label: "Santiago Ríos", description: "Sin huecos hoy", disabled: true },
     ]}
     value={value}
     onValueChange={setValue}
-    placeholder="Elige un plan"
+    placeholder="Elige un barbero"
   />
 </Field>
 ```
@@ -89,5 +89,5 @@ La descripción del Field cambia según la opción elegida.
 ### Deshabilitado
 
 ```tsx
-<SingleSelect options={levels} value="advanced" disabled />
+<SingleSelect options={branches} value="norte" disabled />
 ```

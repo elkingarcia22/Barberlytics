@@ -19,7 +19,7 @@ import { AppSidebar } from "@/components/app-shell/AppSidebar"
 | `onToggleCollapse` | `() => void` |  | Al pulsar el botón de plegar (solo visible desde `lg`). |
 | `onOpenFeedback` | `() => void` |  | Al pulsar «Comentarios» en el pie. |
 | `onCloseMobile` | `() => void` |  | Tras cualquier selección, para cerrar el cajón móvil. |
-| `onNavigateHome` | `() => void` |  | Al aterrizar en «Objetivos», el nodo que significa «volver a la lista». |
+| `onNavigateHome` | `() => void` |  | Al aterrizar en el nodo `objetivos` (aquí, «Inicio»), que significa «volver a la lista». |
 | `config.promo` | `ShellPromo \| null` | `null` | Tarjeta promocional del sidebar en modo Workspace. Apagada por defecto: no sale sola, se enciende a propósito pasando el objeto. |
 
 ## Guías
@@ -37,7 +37,7 @@ Relacionados: admin-shell, app-header
 
 ### Acordeones y drill
 
-«Desempeño» se abre en el sitio; «Aprendizaje» tiene hijos con nietos y cada uno abre un panel con botón de volver. Plegado, el nodo activo se señala en el icono de su módulo y los rótulos pasan a tooltips.
+«Clientes» se abre en el sitio; «Dinero» tiene hijos con nietos y cada uno abre un panel con botón de volver. Plegado, el nodo activo se señala en el icono de su módulo y los rótulos pasan a tooltips.
 
 ```tsx
 <AppSidebar
@@ -76,9 +76,9 @@ Apagada por defecto: no sale sola. La enciende una pantalla a propósito pasando
 <ShellConfigContext.Provider
   value={resolveShellConfig({
     promo: {
-      title: "El LMS que trabaja por ti",
-      description: "Conoce nuestro nuevo sistema inteligente para crear contenido.",
-      cta: "Conocer más",
+      title: "Reserva en línea",
+      description: "Que tus clientes agenden solos desde Instagram.",
+      cta: "Activarla",
     },
   })}
 >

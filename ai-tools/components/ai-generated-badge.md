@@ -29,14 +29,14 @@ Relacionados: ai-spark-glyph, badge, tooltip
 
 ### En la línea del rótulo
 
-Va junto al rótulo en versalitas («OBJETIVO 1»), no junto al título, para leerse como metadato y no como parte del contenido. Pasa el cursor para ver el tooltip.
+Va junto al rótulo en versalitas («MENSAJE 1»), no junto al título, para leerse como metadato y no como parte del contenido. Pasa el cursor para ver el tooltip.
 
 ```tsx
 <div className="flex items-center gap-1.5">
-  <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-text-muted">Objetivo 1</span>
+  <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-text-muted">Mensaje 1</span>
   <AiGeneratedBadge />
 </div>
-<p className="text-sm">Aumentar la retención del equipo comercial un 10% este semestre.</p>
+<p className="text-sm">Hola Andrés, te guardamos el sábado a las 9.</p>
 ```
 
 ### Varias instancias

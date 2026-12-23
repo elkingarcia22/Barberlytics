@@ -9,13 +9,13 @@ import { tableHeaderControlsVisual } from "./visuals/tableVisuals";
 interface Person {
   id: number;
   name: string;
-  area: string;
-  score: number;
+  barber: string;
+  visits: number;
 }
 
-const AREAS = ["Producto", "Ventas", "Tecnología", "Finanzas"] as const;
-const NAMES = ["Renata Méndez", "Carlos Rojas", "Ana Torres", "Diego Salazar", "Valentina Ruiz", "Mateo Herrera", "Antonia Castro", "Julián Peña"];
-const PEOPLE: Person[] = NAMES.map((name, index) => ({ id: index + 1, name, area: AREAS[index % AREAS.length], score: 55 + ((index * 17) % 45) }));
+const BARBERS = ["Mateo", "Daniela", "Camilo", "Emilio"] as const;
+const NAMES = ["Andrés Gómez", "Carlos Pérez", "Santiago Pérez", "Julián Ríos", "Felipe Cano", "Samuel Ruiz", "Hernán Moreno", "Nicolás Duarte"];
+const PEOPLE: Person[] = NAMES.map((name, index) => ({ id: index + 1, name, barber: BARBERS[index % BARBERS.length], visits: 2 + ((index * 7) % 19) }));
 const PAGE_SIZE = 4;
 const formatCount = (value: number) => value.toLocaleString("es-CO");
 
@@ -64,8 +64,8 @@ function SelectionDemo() {
                 formatCount={formatCount}
               />
             </TableHead>
-            <TableHead>Colaborador</TableHead>
-            <TableHead>Área</TableHead>
+            <TableHead>Cliente</TableHead>
+            <TableHead>Barbero</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -75,7 +75,7 @@ function SelectionDemo() {
                 <Checkbox checked={selected.has(person.id)} onCheckedChange={() => toggle(person.id)} aria-label={`Seleccionar a ${person.name}`} />
               </TableCell>
               <TableCell className="font-medium">{person.name}</TableCell>
-              <TableCell>{person.area}</TableCell>
+              <TableCell>{person.barber}</TableCell>
             </TableRow>
           ))}
         </TableBody>
@@ -85,14 +85,14 @@ function SelectionDemo() {
 }
 
 function FilterSortDemo() {
-  const [areas, setAreas] = React.useState<ReadonlySet<string>>(new Set());
-  const [sort, setSort] = React.useState<{ key: "area" | "score"; dir: 1 | -1 } | null>(null);
-  const toggleArea = (area: string) => setAreas((current) => (current.has(area) ? new Set([...current].filter((value) => value !== area)) : new Set([...current, area])));
-  const sortBy = (key: "area" | "score") => setSort((current) => (current?.key === key ? { key, dir: current.dir === 1 ? -1 : 1 } : { key, dir: 1 }));
+  const [barbers, setBarbers] = React.useState<ReadonlySet<string>>(new Set());
+  const [sort, setSort] = React.useState<{ key: "barber" | "visits"; dir: 1 | -1 } | null>(null);
+  const toggleBarber = (barber: string) => setBarbers((current) => (current.has(barber) ? new Set([...current].filter((value) => value !== barber)) : new Set([...current, barber])));
+  const sortBy = (key: "barber" | "visits") => setSort((current) => (current?.key === key ? { key, dir: current.dir === 1 ? -1 : 1 } : { key, dir: 1 }));
 
-  const rows = PEOPLE.filter((person) => areas.size === 0 || areas.has(person.area)).sort((a, b) => {
+  const rows = PEOPLE.filter((person) => barbers.size === 0 || barbers.has(person.barber)).sort((a, b) => {
     if (!sort) return 0;
-    const diff = sort.key === "score" ? a.score - b.score : a.area.localeCompare(b.area);
+    const diff = sort.key === "visits" ? a.visits - b.visits : a.barber.localeCompare(b.barber);
     return diff * sort.dir;
   });
 
@@ -100,12 +100,12 @@ function FilterSortDemo() {
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Colaborador</TableHead>
+          <TableHead>Cliente</TableHead>
           <TableHead>
-            <FilterSortHeader label="Área" options={AREAS} selected={areas} onToggleFilter={toggleArea} onClearFilter={() => setAreas(new Set())} sortActive={sort?.key === "area"} onSort={() => sortBy("area")} />
+            <FilterSortHeader label="Barbero" options={BARBERS} selected={barbers} onToggleFilter={toggleBarber} onClearFilter={() => setBarbers(new Set())} sortActive={sort?.key === "barber"} onSort={() => sortBy("barber")} />
           </TableHead>
           <TableHead>
-            <SortOnlyHeader label="Puntaje" align="right" sortActive={sort?.key === "score"} onSort={() => sortBy("score")} />
+            <SortOnlyHeader label="Visitas" align="right" sortActive={sort?.key === "visits"} onSort={() => sortBy("visits")} />
           </TableHead>
         </TableRow>
       </TableHeader>
@@ -113,8 +113,8 @@ function FilterSortDemo() {
         {rows.map((person) => (
           <TableRow key={person.id}>
             <TableCell className="font-medium">{person.name}</TableCell>
-            <TableCell>{person.area}</TableCell>
-            <TableCell className="text-right tabular-nums">{person.score}</TableCell>
+            <TableCell>{person.barber}</TableCell>
+            <TableCell className="text-right tabular-nums">{person.visits}</TableCell>
           </TableRow>
         ))}
       </TableBody>
@@ -198,7 +198,7 @@ export const tableHeaderControlsEntry = defineEntry({
   name: "TableHeaderControls",
   group: "data-display",
   description:
-    "Los controles que viven en los encabezados de toda tabla seleccionable. Son el menú de selección masiva, el encabezado que ordena y filtra por valores, y el que solo ordena. Una sola copia para que la lista de encuestas y la de participación se comporten igual.",
+    "Los controles que viven en los encabezados de toda tabla seleccionable. Son el menú de selección masiva, el encabezado que ordena y filtra por valores, y el que solo ordena. Una sola copia para que la lista de citas y la de clientes se comporten igual.",
   importPath: 'import { SelectionHeaderMenu, FilterSortHeader, SortOnlyHeader } from "@/components/data-display/TableHeaderControls"',
   sourcePath: "src/components/data-display/TableHeaderControls.tsx",
   status: "stable",
@@ -262,15 +262,15 @@ export const tableHeaderControlsEntry = defineEntry({
       description: "`FilterSortHeader` para columnas con un conjunto de valores; `SortOnlyHeader` para cifras y fechas, donde filtrar por valor exacto no tiene sentido.",
       layout: "stretch",
       code: `<FilterSortHeader
-  label="Área"
-  options={AREAS}
-  selected={areas}
-  onToggleFilter={toggleArea}
-  onClearFilter={() => setAreas(new Set())}
-  sortActive={sort?.key === "area"}
-  onSort={() => sortBy("area")}
+  label="Barbero"
+  options={BARBERS}
+  selected={barbers}
+  onToggleFilter={toggleBarber}
+  onClearFilter={() => setBarbers(new Set())}
+  sortActive={sort?.key === "barber"}
+  onSort={() => sortBy("barber")}
 />
-<SortOnlyHeader label="Puntaje" align="right" sortActive={sort?.key === "score"} onSort={() => sortBy("score")} />`,
+<SortOnlyHeader label="Visitas" align="right" sortActive={sort?.key === "visits"} onSort={() => sortBy("visits")} />`,
       render: () => <FilterSortDemo />,
     },
     {
@@ -308,7 +308,7 @@ export const tableHeaderControlsEntry = defineEntry({
     { name: "sortActive / onSort", type: "boolean / () => void", description: "Si esta columna manda el orden y qué hacer al pulsar." },
     { name: "align", type: '"left" | "right"', default: '"left"', description: "Alineación del encabezado; a la derecha en columnas numéricas." },
     { name: "sortDirection", type: '"asc" | "desc"', description: "Hacia dónde ordena la columna activa: la flecha apunta arriba o abajo en vez de la doble." },
-    { name: "labelStyle", type: '"caps" | "inherit"', default: '"caps"', description: "`caps` en versalitas (encuestas); `inherit` toma el estilo de los demás encabezados de la tabla (`DataListBlock`)." },
+    { name: "labelStyle", type: '"caps" | "inherit"', default: '"caps"', description: "`caps` en versalitas; `inherit` toma el estilo de los demás encabezados de la tabla (`DataListBlock`)." },
     { name: "SelectionHeaderMenu.formatCount", type: "(n: number) => string", description: "Cómo se escriben los conteos del menú." },
   ],
   choose: {
@@ -320,7 +320,7 @@ export const tableHeaderControlsEntry = defineEntry({
     pitfalls: ["El menú de selección ya es un botón: una casilla real dentro sería un botón dentro de otro."],
   },
   guidelines: {
-    do: ["Filtra dentro de la columna lo que es un valor de esa columna (condición, sede); deja en la barra de filtros lo que no tiene columna (origen, restricción).", "Alinea `align` del menú con la casilla de las filas; si no, la columna se lee como dos.", "Usa `SortOnlyHeader` en cifras, porcentajes y fechas.", "Recalcula los `show*` desde el estado real: el menú solo ofrece lo que tiene sentido."],
+    do: ["Filtra dentro de la columna lo que es un valor de esa columna (condición, sucursal); deja en la barra de filtros lo que no tiene columna (origen, restricción).", "Alinea `align` del menú con la casilla de las filas; si no, la columna se lee como dos.", "Usa `SortOnlyHeader` en cifras, porcentajes y fechas.", "Recalcula los `show*` desde el estado real: el menú solo ofrece lo que tiene sentido."],
     dont: ["No ofrezcas «esta página» en scroll infinito; pasa `paged={false}`."],
   },
   related: ["table", "table-config", "checkbox", "dropdown-menu"],

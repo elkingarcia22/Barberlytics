@@ -32,7 +32,7 @@ export const headingEntry = defineEntry({
       level: { type: "select", label: "Nivel", options: LEVELS, default: "2" },
       weight: { type: "select", label: "Peso", options: WEIGHTS, default: "semibold" },
       tone: { type: "select", label: "Tono", options: TONES, default: "default" },
-      text: { type: "text", label: "Texto", default: "Evaluación de desempeño 2026" },
+      text: { type: "text", label: "Texto", default: "Cierre de caja de diciembre" },
     },
     render: ({ level, weight, tone, text }) => (
       <div className={tone === "inverse" ? "rounded-xl bg-surface-inverse px-6 py-4" : undefined}>
@@ -64,7 +64,7 @@ export const headingEntry = defineEntry({
         <Card className="w-full divide-y divide-border/50">
           {SCALE.map((item) => (
             <div key={item.level} className="grid items-baseline gap-inline px-card py-4 sm:grid-cols-[1fr_auto]">
-              <Heading level={item.level}>Configuración de objetivos</Heading>
+              <Heading level={item.level}>Configuración de la agenda</Heading>
               <span className="text-right">
                 <Text as="span" variant="code">
                   level={"{"}
@@ -85,15 +85,15 @@ export const headingEntry = defineEntry({
       title: "Cabecera de página",
       description: "Nivel 2 para el título y un `Text variant=\"lead\"` debajo. Es la pareja que abre cualquier pantalla del producto.",
       layout: "start",
-      code: `<Heading level={2}>Encuestas de clima</Heading>
+      code: `<Heading level={2}>Encuestas</Heading>
 <Text variant="lead" className="mt-2 max-w-xl">
-  Mide cómo se siente el equipo y detecta a tiempo lo que hay que cambiar.
+  Mira cómo salió cada cliente y responde a tiempo a quien no quedó contento.
 </Text>`,
       render: () => (
         <div>
-          <Heading level={2}>Encuestas de clima</Heading>
+          <Heading level={2}>Encuestas</Heading>
           <Text variant="lead" className="mt-2 max-w-xl">
-            Mide cómo se siente el equipo y detecta a tiempo lo que hay que cambiar.
+            Mira cómo salió cada cliente y responde a tiempo a quien no quedó contento.
           </Text>
         </div>
       ),
@@ -103,29 +103,29 @@ export const headingEntry = defineEntry({
       title: "Jerarquía dentro de una card",
       description: "La card entra en nivel 4 y sus bloques bajan al 5 y al 6, sin saltarse ninguno. Los lectores de pantalla navegan por esa escalera.",
       code: `<Card className="p-card">
-  <Heading level={4}>Ciclo Q3</Heading>
-  <Text variant="muted" className="mt-1">Del 1 de julio al 30 de septiembre</Text>
+  <Heading level={4}>Cierre de diciembre</Heading>
+  <Text variant="muted" className="mt-1">Del 1 al 31 de diciembre</Text>
 
-  <Heading level={5} className="mt-5">Participantes</Heading>
-  <Text className="mt-1">142 personas en 6 equipos.</Text>
+  <Heading level={5} className="mt-5">Equipo</Heading>
+  <Text className="mt-1">8 barberos en 2 sucursales.</Text>
 
-  <Heading level={6} className="mt-4">Evaluadores</Heading>
-  <Text className="mt-1">Líder directo y dos pares.</Text>
+  <Heading level={6} className="mt-4">Comisiones</Heading>
+  <Text className="mt-1">Se pagan el 5 de enero.</Text>
 </Card>`,
       render: () => (
         <Card className="w-full max-w-md p-card">
-          <Heading level={4}>Ciclo Q3</Heading>
+          <Heading level={4}>Cierre de diciembre</Heading>
           <Text variant="muted" className="mt-1">
-            Del 1 de julio al 30 de septiembre
+            Del 1 al 31 de diciembre
           </Text>
           <Heading level={5} className="mt-5">
-            Participantes
+            Equipo
           </Heading>
-          <Text className="mt-1">142 personas en 6 equipos.</Text>
+          <Text className="mt-1">8 barberos en 2 sucursales.</Text>
           <Heading level={6} className="mt-4">
-            Evaluadores
+            Comisiones
           </Heading>
-          <Text className="mt-1">Líder directo y dos pares.</Text>
+          <Text className="mt-1">Se pagan el 5 de enero.</Text>
         </Card>
       ),
     },
@@ -135,14 +135,14 @@ export const headingEntry = defineEntry({
       description: "`truncate` deja una sola línea con elipsis. El contenedor tiene que acotar el ancho (`min-w-0` dentro de un flex).",
       code: `<div className="flex w-72 items-center gap-3">
   <Heading level={5} truncate className="min-w-0 flex-1">
-    Plan de desarrollo individual de María Fernanda Restrepo Gómez
+    Corte, barba y afeitado con toalla caliente
   </Heading>
   <Badge>Activo</Badge>
 </div>`,
       render: () => (
         <div className="flex w-72 items-center gap-3 rounded-lg border border-border/60 bg-surface px-4 py-3">
           <Heading level={5} truncate className="min-w-0 flex-1">
-            Plan de desarrollo individual de María Fernanda Restrepo Gómez
+            Corte, barba y afeitado con toalla caliente
           </Heading>
           <Text as="span" variant="small" tone="positive">
             Activo

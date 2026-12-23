@@ -1,16 +1,6 @@
 import { api } from "@/lib/api";
-import { appointmentSchema, type Appointment, type RefundItem } from "@/features/calendar/types";
-import { transactionsResponseSchema, unpaidAccountsSchema, type TransactionsParams, type TransactionsResponse, type UnpaidAccounts } from "./types";
-
-export interface RefundInput {
-  amount: number;
-  reason: string;
-  to: "cash" | "card";
-  /** Devolverle lo que pagó con lo suyo (saldo, sesión, cortesía). */
-  returnWallet?: boolean;
-  /** Las líneas que se devuelven (los productos vuelven al inventario). Sin ellas, es solo un monto. */
-  items?: RefundItem[];
-}
+import { appointmentSchema, type Appointment } from "@/features/calendar/types";
+import { transactionsResponseSchema, unpaidAccountsSchema, type RefundInput, type TransactionsParams, type TransactionsResponse, type UnpaidAccounts } from "./types";
 
 /** Contrato de transacciones; ver docs/API_CONTRACT.md. */
 export const transactionsApi = {

@@ -1,3 +1,4 @@
+import { denominationsOf } from "@/features/transactions/denominations";
 import { format, isThisYear } from "date-fns";
 import { es } from "date-fns/locale";
 
@@ -35,6 +36,12 @@ export function rhythmText(days: number | null): string {
 
 export function moneyText(value: number, currency = "USD"): string {
   return new Intl.NumberFormat("es-CO", { style: "currency", currency, maximumFractionDigits: value % 1 === 0 ? 0 : 2 }).format(value);
+}
+
+/** El símbolo y los decimales de un campo de dinero. En pesos colombianos no hay centavos que contar; en dólares, sí. */
+export function moneyFieldOf(currency = "USD") {
+  const smallest = denominationsOf(currency)?.at(-1)?.value ?? 0;
+  return { prefix: moneyText(0, currency).replace(/[\d.,\s]/g, ""), precision: smallest >= 1 ? 0 : 2 };
 }
 
 const CONDITION_LOOK: Readonly<Record<BookConditionKind, Pick<StatusStyle, "variant" | "icon">>> = {

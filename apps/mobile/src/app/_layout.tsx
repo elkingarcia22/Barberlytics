@@ -74,6 +74,12 @@ function RootStack() {
         <Stack.Screen name="cita/bloquear" options={sheetScreenOptions({ detents: ["full"] })} />
         <Stack.Screen name="cita/[id]/editar" options={sheetScreenOptions({ detents: ["full"] })} />
         <Stack.Screen name="cita/[id]/cobrar" options={sheetScreenOptions({ detents: ["full"] })} />
+        <Stack.Screen name="cobros/vender" options={sheetScreenOptions({ detents: ["full"] })} />
+        <Stack.Screen name="meta" options={sheetScreenOptions({ detents: ["full"] })} />
+        <Stack.Screen name="reclamo" options={sheetScreenOptions({ detents: ["full"] })} />
+        <Stack.Screen name="cobros/movimiento" options={sheetScreenOptions({ detents: ["full"] })} />
+        <Stack.Screen name="cobros/cierre" options={sheetScreenOptions({ detents: ["full"] })} />
+        <Stack.Screen name="cobros/[id]/devolver" options={sheetScreenOptions({ detents: ["full"] })} />
       </Stack.Protected>
       <Stack.Screen name="piezas/index" options={{ title: "Piezas de Vaho" }} />
       <Stack.Screen name="piezas/[id]" options={{ title: "Pieza" }} />

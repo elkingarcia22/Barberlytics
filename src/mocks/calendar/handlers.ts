@@ -767,13 +767,13 @@ export const calendarHandlers = [
     const amount = round2(Number(input.amount));
     const reason = text(input.reason);
     const to = text(input.to);
-    // Lo que se puede devolver: lo que vale la cuenta más la propina, menos lo ya devuelto (igual que en Transacciones).
+    // Lo que se puede devolver: lo que vale la cuenta más el recargo y la propina, menos lo ya devuelto (igual que en Transacciones).
     const bill = appointmentAccount(existing);
     // Lo que pagó con lo suyo (saldo, paquete, cortesía) no vuelve en dinero: vuelve a lo suyo, una vez, con `returnWallet`.
     const wallet = existing.payment.wallet;
     const walletBack = (existing.refunds ?? []).some((item) => item.wallet);
     const returnWallet = input.returnWallet === true;
-    const refundable = round2(Math.max(0, bill.total + existing.payment.tip - bill.refunded - walletOfPaymentTotal(wallet)));
+    const refundable = round2(Math.max(0, bill.total + (existing.payment.surcharge ?? 0) + existing.payment.tip - bill.refunded - walletOfPaymentTotal(wallet)));
     const fields: Record<string, string[]> = {};
     if (returnWallet && (!wallet || walletBack)) fields.returnWallet = ["No hay nada a su favor por devolver."];
     // Devolver solo lo suyo, sin dinero, también vale.

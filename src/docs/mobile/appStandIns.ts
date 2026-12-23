@@ -37,6 +37,16 @@ export const APP_STAND_INS: Readonly<Record<string, readonly AppStandIn[]>> = {
   "workspace-menu": [{ label: "La cuenta", text: "La cuenta tiene su propia pantalla.", piece: "account-menu", scene: "casos.default" }],
   echart: [{ label: "La gráfica de la app", text: "La gráfica la dibuja la app: toca o arrastra para leer un punto.", piece: "area-chart", scene: "tipos.daily" }],
   table: [{ label: "La lista", text: "La tabla se lee como lista: cada fila trae lo que importa.", piece: "data-list-block", scene: "tipos.read-only" }],
+  "table-config": [{ label: "Los filtros", text: "No hay columnas que configurar: cada criterio y el orden están en «Filtros».", piece: "filter-panel", scene: "estados.open" }],
+  "heatmap-explorer": [{ label: "El mapa de calor", text: "El mapa entero, a lo ancho: toca una celda y arriba dice cuál es y cuánto vale.", piece: "heatmap-chart", scene: "tipos.auto" }],
+  "heatmap-matrix": [{ label: "El mapa de calor", text: "Sin niveles que desplegar: un mapa a lo ancho que se lee tocando.", piece: "heatmap-chart", scene: "tipos.auto" }],
+  kanban: [{ label: "La lista con filtros", text: "Las columnas pasan a ser filtros: se ve un estado a la vez y la tarjeta se mueve desde su menú.", piece: "data-list-block", scene: "tipos.full" }],
+  tree: [{ label: "Un nivel a la vez", text: "Cada nivel es una lista. Tocar una fila abre el siguiente.", piece: "list-item", scene: "tipos.group" }],
+  resizable: [{ label: "Una detrás de otra", text: "No hay dos paneles: la lista ocupa la pantalla y el detalle se abre encima.", piece: "detail-drawer", scene: "casos.single" }],
+  "import-csv-panel": [{ label: "Elegir el archivo", text: "Importar una tabla se hace en el computador. En la app se adjuntan archivos sueltos.", piece: "file-upload", scene: "casos.single" }],
+  header: [{ label: "La cabecera de la pantalla", text: "El título y sus acciones van en la cabecera; buscar está en la lupa.", piece: "page-header", scene: "tipos.actions" }],
+  "agent-view": [{ label: "Clipper", text: "La conversación ocupa la pantalla y se entra por la pestaña del centro.", piece: "chat-screen", scene: "tipos.conversation" }],
+  "ai-agent-drawer": [{ label: "Clipper", text: "La conversación ocupa la pantalla y se entra por la pestaña del centro.", piece: "chat-screen", scene: "tipos.conversation" }],
   pagination: [{ label: "La lista que sigue", text: "La lista pide más al llegar al final.", piece: "data-list-block", scene: "casos.server" }],
 };
 

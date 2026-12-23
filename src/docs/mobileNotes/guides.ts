@@ -70,6 +70,8 @@ export const GUIDE_NOTES: Readonly<Record<string, PageMobileNotes>> = {
       { id: "teclado", title: "El teclado de cada campo", web: "`inputMode` y `type`.", app: "También el botón de retorno: «Siguiente» entre campos y el verbo en el último.", piece: "input", scene: "tipos.tel" },
       { id: "pie", title: "Guardar a la mano", web: "En el pie del cajón.", app: "El pie sube con el teclado: el botón nunca queda debajo.", piece: "keyboard-footer", webPiece: "action-footer" },
       { id: "elegir", title: "Elegir de una lista", web: "Se despliega bajo el campo.", app: "Hasta siete opciones, un menú. Desde ocho, una pantalla con buscador.", piece: "select", scene: "tipos.simple" },
+      { id: "archivo", title: "Fotos y archivos", web: "Se arrastran a una zona. Bajo 1024 px, la zona dice «Toca para elegir».", app: "Un botón que ofrece cámara, fotos o archivos.", piece: "file-upload", scene: "casos.single", webPiece: "upload-zone" },
+      { id: "nombre-archivo", title: "El nombre de un archivo", web: "Se corta por el medio: la extensión siempre se ve.", app: "También por el medio. El nombre entero sale al abrir el archivo.", piece: "file-preview", scene: "tipos.row" },
       { id: "fecha", title: "Fecha y hora", web: "El calendario de Vaho; bajo 1024 px, el del navegador.", app: "La fecha es del sistema. La hora es la lista de Vaho: sabe cuáles están ocupadas.", piece: "time-picker", scene: "tipos.taken" },
       { id: "error", title: "Al fallar", web: "El error bajo su campo.", app: "Igual, y el foco va al primero. El lector dice cuántos faltan.", piece: "field", scene: "estados.error" },
       { id: "codigo", title: "Código de acceso", web: "Se pega o se escribe.", app: "El teclado ofrece el que llegó por mensaje.", piece: "input-otp", scene: "tipos.six" },
@@ -97,10 +99,13 @@ export const GUIDE_NOTES: Readonly<Record<string, PageMobileNotes>> = {
   tableros: {
     lead: "Una columna: dos cifras por fila, una gráfica a lo ancho y el dedo para leerla.",
     items: [
-      { id: "cifras", title: "Las cifras", web: "De dos a cuatro por fila.", app: "Dos, si son cortas. Con letra grande, una.", piece: "metric-row", scene: "tipos.four" },
+      { id: "cifras", title: "Las cifras", web: "De dos a cuatro por fila; bajo 1024 px, dos.", app: "Dos, si son cortas. Con letra grande, una.", piece: "metric-row", scene: "tipos.four" },
       { id: "leer", title: "Leer una gráfica", web: "Pasar el puntero abre un globo.", app: "Arrastrar el dedo cambia la línea fija de arriba: el dedo no tapa la cifra.", piece: "area-chart", scene: "tipos.daily" },
       { id: "alto", title: "El tamaño", web: "300 px de alto.", app: "200 puntos y cuatro rótulos. Una por fila.", piece: "chart-card", scene: "tipos.title" },
       { id: "comparar", title: "Comparar partes", web: "Dona con su leyenda al lado.", app: "La leyenda baja y se toca: marca su parte.", piece: "composition-donut", scene: "tipos.card" },
+      { id: "nombres", title: "Los nombres largos", web: "Al lado de la barra; bajo 1024 px, encima.", app: "Encima de la barra y enteros. Nada se corta para que quepa el dibujo.", piece: "bar-list", scene: "tipos.card" },
+      { id: "se-abre", title: "Saber qué se abre", web: "El fondo cambia al pasar el puntero.", app: "Una flecha en la fila o en la tarjeta. Sin flecha, solo se lee.", piece: "bar-list", scene: "estados.clickable" },
+      { id: "ayuda", title: "La ayuda de una cifra", web: "Un globo en el «?». Con el dedo, un toque lo abre.", app: "Tocar la «i» abre un aviso con qué mide.", piece: "metric-card", scene: "casos.pulso" },
       { id: "periodo", title: "El periodo", web: "En la cabecera del tablero.", app: "Arriba. También cambia deslizando el contenido de lado.", piece: "period-navigator", scene: "tipos.week" },
     ],
   },

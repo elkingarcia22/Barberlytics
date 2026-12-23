@@ -103,7 +103,15 @@ html [data-compact-sheet="page"] {
   padding-left: 3rem;
 }
 
-/* El dedo necesita 44 px aunque el botón se vea más chico. */
+/*
+ * El dedo necesita 44 px aunque el botón se vea más chico. Esa zona cuelga del botón: sin posición propia (un cierre con
+ * `asChild` no la trae) se mide contra la hoja, la cubre entera y cualquier toque cierra. Con `:where` no pesa nada, así
+ * que el cierre que ya va en la esquina (`absolute`) sigue ahí.
+ */
+:where([data-compact-sheet]) :where([data-slot="sheet-close"], [data-slot="dialog-close"], [data-slot="sheet-header"] > [data-slot="button"]) {
+  position: relative;
+}
+
 [data-compact-sheet] :is([data-slot="sheet-close"], [data-slot="dialog-close"], [data-slot="sheet-header"] > [data-slot="button"])::after {
   position: absolute;
   inset: 50% auto auto 50%;

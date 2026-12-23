@@ -61,6 +61,8 @@ Es otra pieza si:
 Trampas:
 
 - Bajo 1024 px es una hoja al alto de su contenido, pegada abajo. Se cierra deslizando la cabecera.
+- Con `size="full"`, bajo 1024 px es una pantalla de borde a borde con «Volver». No le pongas tu propio alto ni ancho.
+- El «atrás» del teléfono la cierra, como Escape. No agregues entradas al historial para lograrlo.
 
 ## Guías
 

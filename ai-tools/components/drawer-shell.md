@@ -69,6 +69,7 @@ Trampas:
 
 - Bajo 1024 px es una hoja. Di con `compactAs` qué es: `full` si se llena, `page` si solo se mira.
 - Bajo 1024 px, otro cajón abierto desde este lo reemplaza y trae «Volver». La alerta y el menú sí salen encima: duran un toque.
+- El «atrás» del teléfono cierra la ventana de encima, con la pregunta de `confirmDiscard` si hay algo escrito. Ya viene puesto: no agregues entradas al historial.
 - Al abrir, el foco va a lo primero enfocable: si es un buscador, en el celular sube el teclado. Se cambia con `onOpenAutoFocus`.
 - Dentro de un marco (la reserva, un widget) se abre en la ventana si no lo envuelves en `PortalContainerProvider`.
 

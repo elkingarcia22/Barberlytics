@@ -107,6 +107,8 @@ Vista, filtros, ausencias, búsqueda, bloquear un rato y ajustes van en la hoja.
 - Lo que se llena es una hoja; lo que se mira, una pantalla. Los avisos van en el cuerpo, no en el pie.
 - En un formulario se ven todas las opciones (nada escondido en una tira) y nada se arrastra con precisión: − y +, o tramos.
 - Todo se cierra deslizando, menos con cambios sin guardar: ahí pregunta.
+- El «atrás» del teléfono cierra la ventana de encima, una por vez, también en la web (`src/components/ui/back-button.tsx`). Nunca
+  se logra metiendo entradas en el historial: chocan con el enrutador y con los cajones que viven en la dirección.
 
 ## 6 · Se da por bueno cuando
 

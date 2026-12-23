@@ -1,7 +1,8 @@
 import * as React from "react"
 import { Popover as PopoverPrimitive } from "radix-ui"
 
-import { CompactSheetHeader, CompactSheetMember, dismissTopLayer, focusSheetNotField, labelOfTrigger } from "@/components/ui/compact-sheet"
+import { dismissTopLayer } from "@/components/ui/back-button"
+import { CompactSheetHeader, CompactSheetMember, focusSheetNotField, labelOfTrigger } from "@/components/ui/compact-sheet"
 import { cn } from "@/lib/utils"
 import { useCompactViewport } from "@/lib/viewport"
 

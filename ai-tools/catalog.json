@@ -1,5 +1,5 @@
 {
-  "sourceHash": "294879589f33f7f5",
+  "sourceHash": "4435fb2f2807369f",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -19824,6 +19824,7 @@
         "pitfalls": [
           "Bajo 1024 px es una hoja. Di con `compactAs` qué es: `full` si se llena, `page` si solo se mira.",
           "Bajo 1024 px, otro cajón abierto desde este lo reemplaza y trae «Volver». La alerta y el menú sí salen encima: duran un toque.",
+          "El «atrás» del teléfono cierra la ventana de encima, con la pregunta de `confirmDiscard` si hay algo escrito. Ya viene puesto: no agregues entradas al historial.",
           "Al abrir, el foco va a lo primero enfocable: si es un buscador, en el celular sube el teclado. Se cambia con `onOpenAutoFocus`.",
           "Dentro de un marco (la reserva, un widget) se abre en la ventana si no lo envuelves en `PortalContainerProvider`."
         ]
@@ -20013,7 +20014,9 @@
           }
         ],
         "pitfalls": [
-          "Bajo 1024 px es una hoja al alto de su contenido, pegada abajo. Se cierra deslizando la cabecera."
+          "Bajo 1024 px es una hoja al alto de su contenido, pegada abajo. Se cierra deslizando la cabecera.",
+          "Con `size=\"full\"`, bajo 1024 px es una pantalla de borde a borde con «Volver». No le pongas tu propio alto ni ancho.",
+          "El «atrás» del teléfono la cierra, como Escape. No agregues entradas al historial para lograrlo."
         ]
       },
       "guidelines": {
@@ -20137,7 +20140,8 @@
           }
         ],
         "pitfalls": [
-          "Las flechas siguen `ids`: pásalos filtrados y ordenados como se ven, o saltará a registros que no están en pantalla."
+          "Las flechas siguen `ids`: pásalos filtrados y ordenados como se ven, o saltará a registros que no están en pantalla.",
+          "Bajo 1024 px es una pantalla: «Volver» y el «atrás» del teléfono regresan a la lista."
         ]
       },
       "guidelines": {
@@ -29869,6 +29873,32 @@
             {
               "id": "thema-tabs",
               "name": "ThemaTabs"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "El «atrás» del teléfono la cierra",
+          "body": "En la web, cierra la ventana de encima, una por vez, y pregunta si hay algo escrito. El historial no cambia.",
+          "pieces": [
+            {
+              "id": "drawer-shell",
+              "name": "DrawerShell"
+            },
+            {
+              "id": "modal-shell",
+              "name": "ModalShell"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "`size=\"full\"` ocupa la pantalla del teléfono",
+          "body": "Salía corrida media pantalla y casi en blanco. También arregla `RecordModal` y el mapa ampliado.",
+          "pieces": [
+            {
+              "id": "modal-shell",
+              "name": "ModalShell"
             }
           ]
         },

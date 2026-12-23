@@ -92,6 +92,14 @@ describe("ModalShell below 1024 px", () => {
     render(<ModalShell open onOpenChange={() => {}} title="Informe" size="full">x</ModalShell>)
     expect(document.querySelector('[data-slot="sheet-grip"]')).toBeNull()
   })
+
+  it("covers the screen at full size instead of keeping the centered offset", () => {
+    mockViewport(true)
+    render(<ModalShell open onOpenChange={() => {}} title="Informe" size="full">x</ModalShell>)
+    expect(sheet()?.dataset.compactSheet).toBe("page")
+    expect(sheet()).toHaveClass("translate-x-0", "translate-y-0")
+    expect(sheet()).not.toHaveClass("-translate-x-1/2")
+  })
 })
 
 describe("what a compact window promises", () => {

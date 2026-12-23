@@ -33,6 +33,7 @@ Es otra pieza si:
 Trampas:
 
 - Las flechas siguen `ids`: pásalos filtrados y ordenados como se ven, o saltará a registros que no están en pantalla.
+- Bajo 1024 px es una pantalla: «Volver» y el «atrás» del teléfono regresan a la lista.
 
 ## Guías
 

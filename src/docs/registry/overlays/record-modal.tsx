@@ -152,7 +152,7 @@ const person = people.find((p) => p.id === openId);
       { need: "Es crear o editar algo corto", use: "drawer-shell" },
       { need: "Hay que ver la lista mientras tanto", use: "side-panel-shell" },
     ],
-    pitfalls: ["Las flechas siguen `ids`: pásalos filtrados y ordenados como se ven, o saltará a registros que no están en pantalla."],
+    pitfalls: ["Las flechas siguen `ids`: pásalos filtrados y ordenados como se ven, o saltará a registros que no están en pantalla.", "Bajo 1024 px es una pantalla: «Volver» y el «atrás» del teléfono regresan a la lista."],
   },
   guidelines: {
     do: [

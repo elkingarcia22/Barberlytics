@@ -201,7 +201,7 @@ const [draft, setDraft] = React.useState(name);
       { need: "Es la ficha completa de un registro", use: "record-modal" },
       { need: "Depende de un botón y cabe junto a él", use: "popover" },
     ],
-    pitfalls: ["Bajo 1024 px es una hoja al alto de su contenido, pegada abajo. Se cierra deslizando la cabecera."],
+    pitfalls: ["Bajo 1024 px es una hoja al alto de su contenido, pegada abajo. Se cierra deslizando la cabecera.", "Con `size=\"full\"`, bajo 1024 px es una pantalla de borde a borde con «Volver». No le pongas tu propio alto ni ancho.", "El «atrás» del teléfono la cierra, como Escape. No agregues entradas al historial para lograrlo."],
   },
   guidelines: {
     do: ["Úsalo para tareas de uno o dos campos; si crece, pásate a `DrawerShell`.", "Pon `autoFocus` en el primer campo cuando el modal es de edición.", "Siempre un título: es lo que anuncia el lector de pantalla.", "Dentro de un `PortalContainerProvider` el modal se centra en ese contenedor, no en la ventana (ver `DrawerShell`)."],

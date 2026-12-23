@@ -5,6 +5,7 @@ import { Dialog as DialogPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 import { useT } from "@/i18n"
+import { BackCloses } from "@/components/ui/back-button"
 import { COMPACT_DIALOG_CLASS, CompactSheetMember, focusSheetNotField } from "@/components/ui/compact-sheet"
 import { SheetGrip } from "@/components/ui/sheet-grip"
 import { useCompactViewport } from "@/lib/viewport"
@@ -87,7 +88,7 @@ function DialogContent({
         onOpenAutoFocus={onOpenAutoFocus ?? (shape === "sheet" ? focusSheetNotField : undefined)}
         {...props}
       >
-        {shape && <CompactSheetMember />}
+        {shape ? <CompactSheetMember /> : compact && !("data-compact-sheet" in props) && <BackCloses />}
         {shape === "sheet" && (
           <>
             <SheetGrip onDismiss={() => gripCloseRef.current?.click()} />

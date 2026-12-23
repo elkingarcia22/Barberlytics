@@ -1,5 +1,6 @@
 import * as React from "react"
 
+import { closeOnBack } from "@/components/ui/back-button"
 import { Button } from "@/components/ui/button"
 import { SheetGrip } from "@/components/ui/sheet-grip"
 import { useT } from "@/i18n"
@@ -66,9 +67,11 @@ function join(sheet: HTMLElement): () => void {
   // Al cerrarse sigue montada mientras sale: la de debajo vuelve desde ya, no al final.
   const observer = new MutationObserver(syncCovered)
   observer.observe(sheet, { attributes: true, attributeFilter: ["data-state"] })
+  const releaseBack = closeOnBack(sheet)
   syncCovered()
   return () => {
     observer.disconnect()
+    releaseBack()
     members.delete(sheet)
     syncCovered()
     if (members.size > 0) return
@@ -98,11 +101,6 @@ export function CompactSheetMember({ onNested }: { onNested?: (nested: boolean) 
     return join(sheet)
   }, [])
   return <span ref={ref} hidden />
-}
-
-/** Cierra la ventana de encima igual que la tecla Escape. Los menús y los globos no traen botón de cierre propio. */
-export function dismissTopLayer() {
-  document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }))
 }
 
 /**

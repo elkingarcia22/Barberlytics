@@ -104,7 +104,8 @@ export function ModalShell({
     <Dialog open={open} onOpenChange={compact ? guard : onOpenChange}>
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
       <DialogContent 
-        className={cn(sizeClasses[size], compactSheet && COMPACT_DIALOG_CLASS, className)}
+        // También en `full`: sin esta clase conserva el corrimiento de la ventana centrada y sale media pantalla arriba.
+        className={cn(sizeClasses[size], compact && COMPACT_DIALOG_CLASS, className)}
         // En `full` la X va en la cabecera, junto a sus controles, con el mismo tamaño y estilo que ellos.
         showCloseButton={showCloseButton && !isFull && !compact}
         data-compact-sheet={compact ? (isFull ? "page" : "step") : undefined}

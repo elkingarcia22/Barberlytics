@@ -8,6 +8,8 @@
 - Se ve que se elige — La casilla sin marcar se ve siempre con el dedo o bajo 1024 px. Antes solo salía al pasar el puntero. [CheckboxCardGroup]
 - En pantalla chica, «Paso 2 de 4» y una barra — Los círculos en fila se cortaban. En vertical sigue igual. [Stepper]
 - En pantalla chica la tira se desliza — Con contadores, los nombres se montaban unos sobre otros. [ThemaTabs]
+- El «atrás» del teléfono la cierra — En la web, cierra la ventana de encima, una por vez, y pregunta si hay algo escrito. El historial no cambia. [DrawerShell, ModalShell]
+- `size="full"` ocupa la pantalla del teléfono — Salía corrida media pantalla y casi en blanco. También arregla `RecordModal` y el mapa ampliado. [ModalShell]
 - El globo se abre con un toque — Con hint, tocar la insignia lo enseña. Dentro de una fila manda la fila. [StatusBadge]
 - A un solo lado en el teléfono — align="alternate" pasa a la izquierda bajo 1024 px: las fechas se salían de la pantalla. [Timeline]
 - «Toca para elegir» en el teléfono — Bajo 1024 px no se arrastra: idleText no sale y manda tapText. [UploadZone]

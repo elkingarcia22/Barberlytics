@@ -2,6 +2,8 @@ import * as React from "react"
 import { AlertDialog as AlertDialogPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
+import { useCompactViewport } from "@/lib/viewport"
+import { BackCloses } from "@/components/ui/back-button"
 import { usePortalContainer } from "@/components/ui/portal-container"
 import { Button } from "@/components/ui/button"
 
@@ -47,10 +49,12 @@ function AlertDialogOverlay({
 function AlertDialogContent({
   className,
   size = "default",
+  children,
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Content> & {
   size?: "default" | "sm"
 }) {
+  const compact = useCompactViewport()
   return (
     <AlertDialogPortal>
       <AlertDialogOverlay />
@@ -62,7 +66,10 @@ function AlertDialogContent({
           className
         )}
         {...props}
-      />
+      >
+        {compact && <BackCloses />}
+        {children}
+      </AlertDialogPrimitive.Content>
     </AlertDialogPortal>
   )
 }

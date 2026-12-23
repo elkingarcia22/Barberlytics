@@ -100,3 +100,82 @@ test("arrastrar la cabecera hacia abajo cierra la hoja", async ({ page }) => {
   await page.mouse.up();
   await expect(sheet).toBeHidden();
 });
+
+/** `ModalShell size="full"` y lo que se arma con ella: tapa la pantalla de borde a borde, con su contenido a la vista. */
+for (const { name, path, open, content } of [
+  { name: "la ficha de un registro", path: "/docs#/components/record-modal", open: (page: Page) => page.locator("main button", { hasText: "Andrés Gil" }).first(), content: "p" },
+  { name: "el mapa ampliado", path: "/docs#/components/heatmap-explorer", open: (page: Page) => page.getByTestId("heatmap-expand").first(), content: '[data-testid="heatmap-fullscreen"]' },
+]) {
+  test(`a pantalla completa, ${name} ocupa la pantalla y se ve`, async ({ page }) => {
+    await page.goto(path);
+    await open(page).click();
+    const screen = page.locator('[data-compact-sheet="page"]');
+    await expect.poll(async () => {
+      const box = await screen.boundingBox();
+      return box && [box.x, box.y, box.width, box.height].map(Math.round);
+    }).toEqual([0, 0, 375, 812]);
+    await expect(screen.locator(content).first()).toBeInViewport();
+    await page.screenshot({ path: test.info().outputPath("pantalla.png") });
+    await screen.getByRole("button", { name: "Volver" }).click();
+    await expect(screen).toBeHidden();
+  });
+}
+
+/**
+ * El «atrás» del teléfono. Playwright no lo tiene: se imita con lo que hace el navegador, avisar solo por `CloseWatcher`.
+ * La tecla Escape de verdad se frena antes de llegar a la página; la que manda la ventana sí pasa.
+ */
+async function withBackButton(page: Page) {
+  await page.addInitScript(() => window.addEventListener("keydown", (event) => event.isTrusted && event.key === "Escape" && event.stopImmediatePropagation(), true));
+  return () => page.keyboard.press("Escape");
+}
+
+test("«atrás» cierra la hoja de acciones y no cambia de pantalla ni de historial", async ({ page }) => {
+  const back = await withBackButton(page);
+  await page.goto("/servicios");
+  const before = await page.evaluate(() => history.length);
+  await page.getByRole("button", { name: /^Acciones de / }).first().click();
+  await expect(page.locator('[data-compact-sheet="menu"]')).toBeVisible();
+  await back();
+  await expect(page.locator('[data-compact-sheet="menu"]')).toBeHidden();
+  await expect(page).toHaveURL(/\/servicios$/);
+  expect(await page.evaluate(() => history.length)).toBe(before);
+});
+
+test("«atrás» en un formulario pregunta antes de perder lo escrito, también dos veces seguidas", async ({ page }) => {
+  const back = await withBackButton(page);
+  await page.goto("/configuracion/cupones");
+  await page.getByRole("button", { name: "Crear cupón" }).click();
+  const form = page.getByRole("dialog", { name: "Crear cupón" });
+  await form.getByRole("textbox").first().fill("VERANO");
+  const ask = page.getByRole("alertdialog");
+  await back();
+  // Lista del todo: durante unos milisegundos Radix todavía tiene al formulario por la ventana de encima.
+  await expect(ask).toHaveCSS("pointer-events", "auto");
+  // Sin tocar nada en medio: se va la pregunta y el formulario sigue con lo escrito.
+  await back();
+  await expect(ask).toBeHidden();
+  await expect(form.getByRole("textbox").first()).toHaveValue("VERANO");
+  await back();
+  await expect(ask).toBeVisible();
+  await page.getByRole("button", { name: "Descartar" }).click();
+  await expect(form).toBeHidden();
+  await expect(page).toHaveURL(/\/configuracion\/cupones$/);
+});
+
+test("«atrás» en un cajón que vive en la dirección lo cierra; el siguiente vuelve a la pantalla de antes", async ({ page }) => {
+  const back = await withBackButton(page);
+  await page.goto("/servicios");
+  await page.getByRole("button", { name: "Clientes" }).last().click();
+  await expect(page).toHaveURL(/\/clientes/);
+  await page.getByRole("list").getByRole("button").filter({ hasNotText: /^$/ }).first().click();
+  const peek = page.locator('[data-compact-sheet="page"], [data-compact-sheet="step"]').first();
+  await expect(peek).toBeVisible();
+  const open = page.url();
+  await back();
+  await expect(peek).toBeHidden();
+  expect(page.url()).not.toBe(open);
+  await expect(page).toHaveURL(/\/clientes/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/servicios$/);
+});

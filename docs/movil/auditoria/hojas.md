@@ -204,8 +204,8 @@ Las 37 fichas se abrieron a 375 px, en «Web» y en «Móvil»: ninguna se sale 
 | `confirm-dialog` | Se usa igual: alerta | Los dos botones se partían en dos líneas | Dos botones iguales en una línea; se apilan solo si el texto no cabe. «Seguir editando» pasó a «Seguir aquí» para caber a 320 px | hecho |
 | `drawer-section` | Se usa igual | Nada | Nada | no hacía falta |
 | `drawer-shell` | Se transforma: hoja, formulario completo o pantalla | Pie en dos filas y tapado por el teclado; cerraba sin preguntar | `compactAs`, `compactCancelLabel`, `confirmDiscard` y `compactBack`; el pie sube con el teclado | hecho |
-| `modal-shell` | Se transforma: hoja al alto | Ventana con márgenes y pie en dos filas | Hoja con cabecera fija y un solo principal | hecho |
-| `record-modal` | Se transforma: pantalla | Nada: ya ocupaba la pantalla | Nada | no hacía falta |
+| `modal-shell` | Se transforma: hoja al alto; `full`, pantalla | Ventana con márgenes y pie en dos filas. `full` salía corrida media pantalla | Hoja con cabecera fija y un solo principal; `full` tapa la pantalla | hecho, con prueba |
+| `record-modal` | Se transforma: pantalla | Salía corrida media pantalla: hereda de `modal-shell` | Tapa la pantalla; también el mapa ampliado (`heatmap-explorer`) | hecho, con prueba |
 | `side-panel-shell` | Se transforma: hoja o pantalla | No dejaba elegir pantalla ni pedía confirmar | Las mismas opciones que `DrawerShell` | hecho |
 | `template-catalog-drawer` | Se transforma: pantalla de galería | Nada | Nada | no hacía falta |
 | `truncation-tooltip` | No va: no hay puntero | «Móvil» enseñaba la de la web | Campos puso el texto entero, vivo | hecho |
@@ -236,3 +236,11 @@ Las 37 fichas se abrieron a 375 px, en «Web» y en «Móvil»: ninguna se sale 
 | `action-tile` | Se usa igual | Nada | Nada | no hacía falta |
 | `icon-tile` | Se usa igual | Nada | Nada | no hacía falta |
 | `tag` | Se usa igual | Nada | Nada | no hacía falta |
+
+## El «atrás» del teléfono en la web
+
+- Cierra la ventana de encima, una por vez, en todas las hojas, las alertas y los visores. Vive en `src/components/ui/back-button.tsx`.
+- El navegador avisa con `CloseWatcher` y la ventana responde como a Escape: pregunta si hay algo escrito y no se cierra si está guardando.
+- El historial no se toca, así que los cajones que viven en la dirección (`/clientes?ver=…`) y volver de pantalla siguen igual.
+- Lo traen Chrome y Samsung desde la 126, Firefox desde la 149 y Safari desde la 27.3. En uno más viejo, «atrás» sale de la pantalla, como antes.
+- Probado imitando el aviso del navegador en Chromium. Falta un teléfono Android de verdad.

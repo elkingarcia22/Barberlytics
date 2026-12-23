@@ -153,22 +153,24 @@ void drift(vec3 color, float strength) {
 
 /** Bruma lateral. El vapor sube por la derecha, detrás de la muestra; la izquierda queda limpia. */
 export const VAPOR_SIDE = `${MIST}
-/** Una estela: entra ancha por la derecha y se afina, ondulando, hacia el titulo. */
-void trail() {
+/**
+ * El humo de la portada con el claro corrido: rodea el titulo, que va a la izquierda a media altura,
+ * y se carga hacia la derecha. El unico hueco es el del titulo.
+ */
+void besideTitle() {
   vec2 p = centered();
-  float n = fbm(p * vec2(1.3, 2.4) + vec2(time * 0.05, -time * 0.03)) - 0.5;
-  float x = frame.x + n * 0.35;
-  float lane = frame.y - 0.52 - 0.1 * sin(x * 5.5 + time * 0.12) + n * 0.4;
-  float thick = 0.05 + 0.2 * smoothstep(0.25, 0.7, x) * (1.0 - 0.5 * smoothstep(0.75, 1.0, x));
-  float shape = exp(-lane * lane / (thick * thick)) * smoothstep(0.12, 0.72, x) * (1.0 - smoothstep(0.62, 0.98, x));
+  float n = fbm(p * 2.2 + vec2(time * 0.04, -time * 0.03)) - 0.5;
+  float weight = mix(0.5, 1.0, smoothstep(0.1, 0.65, frame.x + n * 0.3));
+  float clear = smoothstep(0.55, 1.75, length((frame - vec2(0.2, 0.5)) / vec2(0.23, 0.2)) + n * 0.5);
   float f; vec2 r;
-  float body = mist(stir(p, 1.2) * vec2(0.8, 1.9) + vec2(time * 0.05, -time * 0.015), time * 0.07, f, r);
-  drift(steamColor(f, r), shape * (0.12 + 0.88 * body * body) * 0.65);
+  float body = mist(stir(p, 1.2) + vec2(time * 0.03, -time * 0.015), time * 0.09, f, r);
+  float reach = smoothstep(0.0, 0.95, dispersion());
+  drift(steamColor(f, r), reach * weight * clear * (0.1 + 0.9 * body * body) * 0.6);
 }
 
 void main() {
   if (dissolve > 0.5) {
-    trail();
+    besideTitle();
     return;
   }
   vec2 p = centered();

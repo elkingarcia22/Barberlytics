@@ -37,8 +37,8 @@ En la app ya existe (`apps/mobile/src/vaho/overlays/ActionSheetProvider.tsx`), i
   inferior, `rounded-t-2xl` y «Cancelar» aparte abajo.
 - **Al tocar.** Un toque elige y cierra. Tocar fuera, deslizar o «atrás» de Android cancelan. Si hay
   destructiva, vibra «aviso» al abrir.
-- **Estados.** Abierta, con título, con mensaje, con destructiva y con opción apagada. Hoy la apagada se
-  quita; debería verse atenuada con su motivo en `message`.
+- **Estados.** Abierta, con título, con mensaje, con destructiva y con opción apagada. La apagada se ve
+  atenuada y no responde; su motivo va en `message`.
 - **Disposición.** Desde abajo, a lo ancho, con «Cancelar» al final. En iPad, globo anclado al botón.
 - **Lector.** Web: hoy `menu` con `menuitem`. App: cada fila es un botón con su verbo; la destructiva se
   dice con la palabra, no con el rojo.
@@ -52,7 +52,7 @@ la tiene. Hasta que exista `compact="action-sheet"`, la web chica usa el menú a
 
 ## Fallos vistos
 
-- App: las opciones con `disabled` desaparecen en lugar de verse apagadas, y no hay iPad con ancla.
+- App: no hay iPad con ancla.
 - App en Android: no pinta «Cancelar»; se cierra con atrás o tocando fuera. Es lo de Material, pero
   difiere de la decisión de la ola A («Cancelar abajo»).
 - App: el háptico tras elegir debería ser el del resultado (ola A); hoy solo vibra al abrir con

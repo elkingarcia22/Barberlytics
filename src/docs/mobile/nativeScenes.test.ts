@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { codeExamples, entrySamples } from "../components/entryCases";
 import { ALL_ENTRIES } from "../registry";
 import { nativeDemoId } from "./nativePreview";
-import { NATIVE_SCENES, nativeSceneItems, type NativeSampleSection } from "./nativeScenes";
+import { NATIVE_SCENES, nativeInAction, nativeSceneItems, type NativeSampleSection } from "./nativeScenes";
 
 const SECTIONS: readonly NativeSampleSection[] = ["tipos", "casos", "estados", "tamanos", "anatomia"];
 /** La ficha del Botón es una página aparte y pide sus escenas por nombre. */
@@ -68,5 +68,22 @@ describe("las muestras de la app en la ficha", () => {
     const web = entrySamples(ALL_ENTRIES.find((entry) => entry.id === "card")!).estados;
     expect(nativeSceneItems("card", "estados", web)?.map((item) => item.label)).toEqual(["Reposo", "Elegida"]);
     expect(nativeSceneItems("no-existe", "tipos", [])).toBeUndefined();
+  });
+});
+
+describe("«En acción» en la vista Móvil", () => {
+  it("prefiere un ejemplo entero y salta los que la app no tiene", () => {
+    expect(nativeInAction("dropdown-menu")?.scene).toBe("ejemplos.basic");
+  });
+
+  /** Sus muestras de la app están por hacer: mientras, la vista Móvil oculta «En acción» en vez de enseñar la de la web. */
+  const WITHOUT_SCENES = ["dialog", "sheet", "drawer-shell", "modal-shell", "side-panel-shell", "drawer-action-rail", "app-header"];
+
+  it("solo se queda sin «En acción» lo que aún no tiene escenas en la app", () => {
+    const missing = ALL_ENTRIES.filter((entry) => {
+      const piece = nativeDemoId(entry.id);
+      return entry.visual?.inAction && piece && !nativeInAction(piece);
+    }).map((entry) => entry.id);
+    expect(missing.sort()).toEqual([...WITHOUT_SCENES].sort());
   });
 });

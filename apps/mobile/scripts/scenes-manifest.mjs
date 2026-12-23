@@ -21,6 +21,15 @@ const WHOLE_CODE = new Set(["ejemplos", "datos"]);
 /** Las fotos de muestra son dibujos largos: el código las nombra y avisa de que van las de quien copia. */
 const SAMPLE_PHOTO = /_PHOTO$/;
 
+/** La hoja ya abierta (`SheetPhone`) es solo para verla en la ficha: lo que se copia es la pieza que la abre. */
+function openedBy(piece, code) {
+  if (!code.startsWith("<SheetPhone")) return code;
+  const props = code.replace(/^<SheetPhone/, "").replace(/\s*\/>$/, "");
+  const onSelect = props.includes("\n") ? "\n  onSelect={onSelect}" : " onSelect={onSelect}";
+  if (piece === "context-menu") return `<ContextMenu${props}${onSelect}\n>\n  <ListItem title="Andrés Gómez" onPress={openAppointment} />\n</ContextMenu>`;
+  return `<Menu${props}${onSelect}${props.includes("\n") ? "\n" : " "}/>`;
+}
+
 /** Quita la sangría común: la primera línea ya viene sin ella. */
 function dedent(text) {
   const [first, ...rest] = text.split("\n");
@@ -107,7 +116,7 @@ export function readScenes(path) {
           // Una receta va dentro de su marco («Que falle»): lo que se copia es el componente de `source`.
           const hasSource = all.some(([key]) => key === "source");
           const fields = all.filter(([key]) => key !== "render" || !(hasSource || WITHOUT_CODE.has(section)));
-          return { id, ...Object.fromEntries(fields.map(([key, value]) => (key === "render" || key === "source" ? ["code", withoutHeader(WHOLE_CODE.has(section) ? wholeCodeOf(value) : codeOf(value))] : [key, valueOf(value, where)]))) };
+          return { id, ...Object.fromEntries(fields.map(([key, value]) => (key === "render" || key === "source" ? ["code", openedBy(piece, withoutHeader(WHOLE_CODE.has(section) ? wholeCodeOf(value) : codeOf(value)))] : [key, valueOf(value, where)]))) };
         }),
       ]),
     ),

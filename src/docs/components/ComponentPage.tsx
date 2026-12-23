@@ -30,7 +30,7 @@ import { diffSectionFor, MOBILE_LOOK_CLASS, usePlatformView } from "../mobile/pl
 import { NativePlayground } from "../mobile/NativePlayground";
 import { nativeDemoId } from "../mobile/nativePreview";
 import { nativeLead } from "../mobile/nativeScenes";
-import { nativeExamples, nativeRecipes, nativeSections } from "../mobile/nativeSections";
+import { nativeExamples, nativeRecipes, nativeSections, nativeInActionSection } from "../mobile/nativeSections";
 import { codeExamples, pendingExamples } from "./entryCases";
 
 /**
@@ -153,8 +153,12 @@ function useEntryGroups(entry: DocEntry): DosGroup[] {
   const shown = view === "movil" && info && isPointerOnly(entry.id)
     ? [{ id: "pruebalo", title: "En su lugar", lead: "En el teléfono no hay cursor ni atajos: esto es lo que se ve allí.", content: <StandInCases entry={entry} /> }, ...uso.filter((section) => section.id === "cuando")]
     : uso;
+  // «En acción» también es la de la app; si la app no tiene con qué enseñarla, no se pone la de la web.
+  const inAction = view === "movil" && demo ? nativeInActionSection(entry, demo) : undefined;
   const looked = view === "movil" && info
-    ? shown.map((section) =>
+    ? shown.filter((section) => section.id !== "en-accion" || !demo || inAction).map((section) =>
+        section.id === "en-accion" && inAction
+          ? { ...section, ...inAction } :
         real[section.id]
           ? { ...section, title: section.id === "pruebalo" ? "Pruébalo" : section.title, lead: (demo && nativeLead(demo, section.id)) ?? section.lead, content: real[section.id] }
           : { ...section, content: <div className={MOBILE_LOOK_CLASS}>{section.content}</div> }

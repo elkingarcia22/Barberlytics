@@ -13,7 +13,8 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
     show({
       title,
       options: props.options.map((o) => ({
-        label: o.value === props.value ? `${o.label} ✓` : o.label,
+        label: o.label,
+        checked: o.value === props.value,
         disabled: o.disabled,
         onPress: () => choose(o.value),
       })),

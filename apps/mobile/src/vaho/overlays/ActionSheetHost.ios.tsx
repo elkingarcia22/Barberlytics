@@ -3,19 +3,20 @@ import { ActionSheetIOS } from "react-native";
 
 import { haptic } from "~/vaho/haptics/haptics";
 import { useVahoTheme } from "~/vaho/theme";
-import { DEFAULT_CANCEL_LABEL, type ActionSheetRequest } from "./actionSheetTypes";
+import { DEFAULT_CANCEL_LABEL, plainLabel, type ActionSheetRequest } from "./actionSheetTypes";
 
 /** iOS: la hoja de acciones del sistema (UIAlertController), con el color del tema. */
 export function useNativeActionSheet(): (request: ActionSheetRequest) => void {
   const { theme } = useVahoTheme();
   return React.useCallback(
     (request: ActionSheetRequest) => {
-      const options = request.options.filter((option) => !option.disabled);
-      const labels = [...options.map((option) => option.label), request.cancelLabel ?? DEFAULT_CANCEL_LABEL];
+      const { options } = request;
+      const labels = [...options.map(plainLabel), request.cancelLabel ?? DEFAULT_CANCEL_LABEL];
       const destructive = options.map((option, index) => (option.destructive ? index : -1)).filter((index) => index >= 0);
+      const disabled = options.map((option, index) => (option.disabled ? index : -1)).filter((index) => index >= 0);
       if (destructive.length) haptic("warning");
       ActionSheetIOS.showActionSheetWithOptions(
-        { title: request.title, message: request.message, options: labels, cancelButtonIndex: labels.length - 1, destructiveButtonIndex: destructive, tintColor: theme.colors.primary },
+        { title: request.title, message: request.message, options: labels, cancelButtonIndex: labels.length - 1, destructiveButtonIndex: destructive, disabledButtonIndices: disabled, tintColor: theme.colors.primary },
         (index) => options[index]?.onPress(),
       );
     },

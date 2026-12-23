@@ -10,12 +10,11 @@ import { ListItem, ListSection } from "~/vaho/lists";
 import { Carousel } from "~/vaho/media";
 import { ThemaTabs } from "~/vaho/navigation";
 import { ContextMenu, Menu, type MenuItem } from "~/vaho/overlays";
-import { ActionSheetHost } from "~/vaho/overlays/ActionSheetHost";
-import { itemLabel } from "~/vaho/overlays/menuTypes";
 import { BarberlyticsLogo, Button } from "~/vaho/primitives";
 import { Checkbox, RadioGroup, Select, Switch, Toggle, ToggleGroup, type SelectOption } from "~/vaho/selection";
 import { Text } from "~/vaho/typography";
 
+import { SheetPhone } from "../SheetPhone";
 import { defineScenes } from "./types";
 
 const noop = () => undefined;
@@ -76,20 +75,6 @@ const PORTRAIT = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
 )}`;
 
 /* ---------- Piezas de las muestras ---------- */
-
-/** Lo que ocupa la hoja: título, «Cancelar» y sus márgenes, más cada opción. */
-const SHEET_BASE = 136;
-const SHEET_ROW = 60;
-
-/** La hoja de opciones ya abierta, con lo mismo que le pasan `Menu`, `ContextMenu` y `Select`. */
-function OpenSheet({ title, items }: { title: string; items: readonly MenuItem[] }) {
-  const options = items.map((item) => ({ label: item.children ? `${item.label}…` : itemLabel(item), destructive: item.destructive, onPress: noop }));
-  return (
-    <View className="overflow-hidden rounded-2xl" style={{ height: SHEET_BASE + SHEET_ROW * options.length }}>
-      <ActionSheetHost request={{ title, options }} onClose={noop} />
-    </View>
-  );
-}
 
 function Work({ name }: { name: string }) {
   return (
@@ -286,12 +271,12 @@ export const UI_PARTS = defineScenes({
           { mark: "El «⋯»: abre el menú; accessibilityLabel dice de qué es.", at: "Acciones de la cita" },
           { mark: "title: de qué es el menú. En iPhone no sale.", at: "Cita de Andrés" },
           { mark: "La opción: una fila de 48 que se toca entera.", at: "Reagendar ^1" },
-          { mark: "Con children, los puntos suspensivos: abre una segunda hoja con sus opciones.", at: "Avisar… ^1" },
+          { mark: "Con children, la flecha: abre una segunda hoja con sus opciones.", at: "Avisar ^1" },
           { mark: "destructive: en rojo y la última.", at: "Cancelar la cita ^1" },
           { mark: "«Cancelar»: cierra la hoja sin hacer nada.", at: "Cancelar ^1" },
         ],
         render: () => (
-          <View className="gap-stack">
+          <SheetPhone title="Cita de Andrés" items={APPOINTMENT_ACTIONS}>
             <ListSection>
               <ListItem
                 leading={<Avatar name="Andrés Gómez" />}
@@ -300,8 +285,7 @@ export const UI_PARTS = defineScenes({
                 actions={<Menu title="Cita de Andrés" accessibilityLabel="Acciones de la cita" items={APPOINTMENT_ACTIONS} onSelect={noop} />}
               />
             </ListSection>
-            <OpenSheet title="Cita de Andrés" items={APPOINTMENT_ACTIONS} />
-          </View>
+          </SheetPhone>
         ),
       },
     },
@@ -446,13 +430,12 @@ export const UI_PARTS = defineScenes({
           { mark: "El valor: la opción elegida o el texto que invita a elegir.", at: "Mateo Ruiz" },
           { mark: "La flecha: dice que abre una lista. No gira.", at: "css:[role=combobox] svg" },
           { mark: "La hoja: hasta siete opciones de solo texto. Con más, se abre una pantalla.", at: "Daniela Osorio ^2" },
-          { mark: "La elegida: lleva el visto junto al nombre.", at: "Mateo Ruiz ✓ ^1" },
+          { mark: "La elegida: lleva el visto a la derecha.", at: "Mateo Ruiz ^1" },
         ],
         render: () => (
-          <View className="gap-stack">
+          <SheetPhone title="Barbero" items={[{ id: "daniela", label: "Daniela Osorio" }, { id: "mateo", label: "Mateo Ruiz", checked: true }, { id: "camilo", label: "Camilo Rojas" }]}>
             <Field label="Barbero"><Select options={BARBERS} value="mateo" /></Field>
-            <OpenSheet title="Barbero" items={[{ id: "daniela", label: "Daniela Osorio" }, { id: "mateo", label: "Mateo Ruiz", checked: true }, { id: "camilo", label: "Camilo Rojas" }]} />
-          </View>
+          </SheetPhone>
         ),
       },
     },
@@ -613,7 +596,7 @@ export const UI_PARTS = defineScenes({
           { mark: "Cada acción: una fila de 48. Tiene que estar también en otro sitio a la vista.", at: "Cobrar ^1" },
         ],
         render: () => (
-          <View className="gap-stack">
+          <SheetPhone title="Cita de Andrés" items={PRESS_ACTIONS}>
             <View testID="cita">
               <ListSection>
                 <ContextMenu title="Cita de Andrés" items={PRESS_ACTIONS} onSelect={noop}>
@@ -621,8 +604,7 @@ export const UI_PARTS = defineScenes({
                 </ContextMenu>
               </ListSection>
             </View>
-            <OpenSheet title="Cita de Andrés" items={PRESS_ACTIONS} />
-          </View>
+          </SheetPhone>
         ),
       },
     },

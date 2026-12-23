@@ -21,16 +21,17 @@ import { routeToHash } from "../router";
 import { SHOWCASE_COMPONENT_IDS, SHOWCASE_GROUP_LABEL, useShowcaseMode } from "../showcase";
 import { mobileInfo } from "../mobile/mobilePlatform";
 import { EntryHeaderActions } from "./EntryHeaderActions";
-import { PlatformCompare, type PlatformAspect } from "../mobile/PlatformCompare";
+import { isPointerOnly } from "../mobile/appStandIns";
+import { StandInCases } from "../mobile/AppStandInSamples";
+import { compareAspects } from "../mobile/compareAspects";
+import { PlatformCompare } from "../mobile/PlatformCompare";
 import { PlatformDiff, PlatformImport, PlatformViewBar, PlatformViewProvider } from "../mobile/PlatformView";
 import { diffSectionFor, MOBILE_LOOK_CLASS, usePlatformView } from "../mobile/platformViewState";
-import { NativePiece } from "../mobile/NativePiece";
 import { NativePlayground } from "../mobile/NativePlayground";
 import { nativeDemoId } from "../mobile/nativePreview";
 import { nativeLead } from "../mobile/nativeScenes";
 import { nativeExamples, nativeRecipes, nativeSections } from "../mobile/nativeSections";
 import { codeExamples, pendingExamples } from "./entryCases";
-import { needsFullWidth } from "../mobile/wideCompare";
 
 /**
  * La ficha de cualquier componente del registro, con el molde del diseño nuevo (el de Botón y
@@ -106,34 +107,6 @@ function aiBrief(entry: DocEntry, description: string): string {
   return lines.join("\n");
 }
 
-/** Cada lado pinta su propia copia: un `render` con estado no se comparte entre los dos. */
-function LivePiece({ render }: { render: () => React.ReactNode }) {
-  return <>{render()}</>;
-}
-
-/** Cuántos ejemplos entran al comparador Web ↔ App: los primeros, que son los que más se usan. */
-const COMPARE_EXAMPLES = 4;
-
-/** La pieza misma a los dos lados: el «Pruébalo» (del lado de la app, la pieza real) y los primeros ejemplos. */
-function compareAspects(entry: DocEntry): PlatformAspect[] {
-  const playgroundRender = entry.playground?.render ?? (() => null);
-  const playgroundControls = entry.playground?.controls ?? {};
-  const demo = nativeDemoId(entry.id);
-  const real = demo ? <NativePiece id={demo} name={entry.name} /> : undefined;
-  const fromPlayground: PlatformAspect[] = entry.playground
-    ? [{ id: "pruebalo", label: "La pieza", measure: true, wide: needsFullWidth(entry.id), web: <LivePiece render={() => playgroundRender(defaultValues(playgroundControls) as never)} />, app: real ?? <LivePiece render={() => playgroundRender(defaultValues(playgroundControls) as never)} /> }]
-    : [];
-  const fromExamples = entry.examples.slice(0, COMPARE_EXAMPLES - fromPlayground.length).map((example, index) => ({
-    id: example.id,
-    label: example.title,
-    measure: true,
-    wide: needsFullWidth(entry.id, example.id),
-    web: <LivePiece render={example.render} />,
-    app: !entry.playground && index === 0 && real ? real : <LivePiece render={example.render} />,
-  }));
-  return [...fromPlayground, ...fromExamples];
-}
-
 function useEntryGroups(entry: DocEntry): DosGroup[] {
   const tr = useLocalizer();
   const showcase = useShowcaseMode();
@@ -176,13 +149,17 @@ function useEntryGroups(entry: DocEntry): DosGroup[] {
   const demo = info && nativeDemoId(entry.id);
   // Tipos, Anatomía, Tamaños, Casos y Estados: las muestras de la app, en las mismas tarjetas.
   const real: Readonly<Record<string, React.ReactNode>> = view === "movil" && demo ? { pruebalo: <NativePlayground id={demo} name={entry.name} />, ...nativeSections(demo) } : {};
+  // Lo que vive del cursor no se enseña con el dedo: en su sitio va lo que hace la app.
+  const shown = view === "movil" && info && isPointerOnly(entry.id)
+    ? [{ id: "pruebalo", title: "En su lugar", lead: "En el teléfono no hay cursor ni atajos: esto es lo que se ve allí.", content: <StandInCases entry={entry} /> }, ...uso.filter((section) => section.id === "cuando")]
+    : uso;
   const looked = view === "movil" && info
-    ? uso.map((section) =>
+    ? shown.map((section) =>
         real[section.id]
           ? { ...section, title: section.id === "pruebalo" ? "Pruébalo" : section.title, lead: (demo && nativeLead(demo, section.id)) ?? section.lead, content: real[section.id] }
           : { ...section, content: <div className={MOBILE_LOOK_CLASS}>{section.content}</div> }
       )
-    : uso;
+    : shown;
   // «Diferencias con la web / con la app», detrás de «Estados» (o al final de «Uso» si no hay).
   const diff = info
     ? [

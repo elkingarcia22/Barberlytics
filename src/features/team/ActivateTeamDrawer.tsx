@@ -8,6 +8,7 @@ import { SegmentedControl } from "@/components/selection";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { Switch } from "@/components/ui/switch";
 import { Text } from "@/components/typography";
+import { useCompactViewport } from "@/lib/viewport";
 import { useAccess } from "@/features/access";
 import { useOpenKey } from "@/features/calendar/calendarFormat";
 import { managesRole, seesManagers } from "./teamAccess";
@@ -33,6 +34,7 @@ export function ActivateTeamDrawer(props: ActivateTeamDrawerProps) {
 }
 
 function ActivatePanel({ open, onOpenChange, branchId }: ActivateTeamDrawerProps) {
+  const compact = useCompactViewport();
   const t = useAppT();
   // Solo se encienden o apagan los roles que quien mira gestiona; los gerentes, con su casilla.
   const access = useAccess();
@@ -94,7 +96,8 @@ function ActivatePanel({ open, onOpenChange, branchId }: ActivateTeamDrawerProps
                     leading={<MemberAvatar member={member} />}
                     title={memberName(member)}
                     description={others.length > 0 ? t("teamActivate.alsoIn", { branches: others.join(", ") }) : t("teamActivate.onlyHere")}
-                    meta={<RoleBadge role={member.role} />}
+                    // En el teléfono el rol ya lo dice el filtro de arriba y aquí partía el nombre.
+                    meta={compact ? undefined : <RoleBadge role={member.role} />}
                     actions={<Switch aria-label={`${memberName(member)} · ${branchName(branchId)}`} checked={active.has(member.id)} disabled={!managesRole(access, member.role)} onCheckedChange={(checked) => toggle(member.id, checked)} />}
                   />
                 );

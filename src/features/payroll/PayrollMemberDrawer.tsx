@@ -7,6 +7,8 @@ import { useLocale } from "@/i18n";
 import { DrawerShell } from "@/components/overlays";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useCompactViewport } from "@/lib/viewport";
+import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Text } from "@/components/typography";
 import { MemberGoalEditor } from "./barber/MemberGoalEditor";
@@ -44,6 +46,7 @@ const DATE_TIME: Intl.DateTimeFormatOptions = { day: "2-digit", month: "short", 
  */
 export function PayrollMemberDrawer({ member, onClose, formatMoney, showRulesLink = true, adjustments, period, onDispute }: PayrollMemberDrawerProps) {
   const t = useAppT();
+  const compact = useCompactViewport();
   const navigate = useNavigate();
   const { formatDate } = useLocale();
 
@@ -119,6 +122,36 @@ export function PayrollMemberDrawer({ member, onClose, formatMoney, showRulesLin
             <Text variant="label">{t("payroll.detail.linesCount", { count: member.lines.length })}</Text>
             {member.lines.length === 0 ? (
               <Text variant="muted">{t("payroll.detail.noLines")}</Text>
+            ) : compact ? (
+              <ListItemGroup>
+                {member.lines.map((line) => (
+                  <ListItem
+                    key={line.appointmentId}
+                    title={line.client}
+                    description={
+                      <span className="flex flex-col whitespace-normal">
+                        <span>{line.service}</span>
+                        <span className="tabular-nums">{`${formatDate(new Date(line.date), DATE_TIME)} · ${t(RULE_KEYS[line.rule])}${line.rate === null ? "" : ` · ${line.rate}%`}`}</span>
+                        {line.collectedBy && <span>{t(line.collectedBy === "shop" ? "payroll.rent.collectedShop" : "payroll.rent.collectedBarber")}</span>}
+                        {line.tip > 0 && <span className="tabular-nums">{`${t("payroll.column.tips")}: ${formatMoney(line.tip)}`}</span>}
+                      </span>
+                    }
+                    meta={
+                      <span className="flex flex-col items-end tabular-nums">
+                        <span className="font-medium text-text-primary">{member.payout === "rent" ? (line.deduction > 0 ? `−${formatMoney(line.deduction)}` : "—") : formatMoney(line.commission)}</span>
+                        <span className="text-xs">{t("payroll.line.ofSale", { amount: formatMoney(line.sale) })}</span>
+                      </span>
+                    }
+                    actions={
+                      onDispute ? (
+                        <Button size="icon" variant="ghost" onClick={() => onDispute(line)} aria-label={t("payroll.dispute.lineAria", { client: line.client })} data-testid="pay-line-dispute">
+                          <MessageCircleWarning />
+                        </Button>
+                      ) : undefined
+                    }
+                  />
+                ))}
+              </ListItemGroup>
             ) : (
               <div className="overflow-x-auto rounded-xl border border-border/60">
                 <Table>

@@ -94,6 +94,7 @@ export function PayrollAdjustments({ member, period, locked, canManage, formatMo
           <SegmentedControl
             size="sm"
             variant="outline"
+            className="max-lg:[&_button]:px-1.5"
             value={kind}
             onChange={(value) => setKind(value as AdjustmentKind)}
             options={adjustmentKindSchema.options.map((value) => ({ value, label: t(ADJUSTMENT_KEYS[value]) }))}

@@ -167,8 +167,8 @@ function DocumentForm<T extends object>({ section, schema, validate, toBody, chi
       {children({ draft, saved, set, errors })}
       {dirty && (
         <div className="sticky bottom-4 z-sticky flex items-center justify-between gap-3 rounded-xl border border-border bg-surface/95 p-3 shadow-card backdrop-blur">
-          <Text variant="muted">{t("cfg.unsaved")}</Text>
-          <div className="flex gap-2">
+          <Text variant="muted" className="max-lg:sr-only">{t("cfg.unsaved")}</Text>
+          <div className="flex gap-2 max-lg:w-full max-lg:[&>button]:h-11 max-lg:[&>button]:flex-1">
             <Button type="button" variant="outline" onClick={reset} disabled={save.isPending}>
               <RotateCcw /> {t("cfg.discard")}
             </Button>

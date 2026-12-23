@@ -273,10 +273,11 @@ function TransactionsHome({ accounts, showTotals, filters, fetching, canRefund, 
         renderListItem={(row, state) => (
           <ListItem
             title={row.client?.name ?? t("transactions.counterSale")}
-            // En pantalla chica, lo justo para reconocerla: si se mira un día, el día ya está arriba.
-            description={(compact ? [formatDate(new Date(row.date), filters.granularity === "day" ? TIME : DATE_TIME), describeLines(row, t)] : [formatDate(new Date(row.date), DATE_TIME), row.client ? maskPhone(row.client.phone) : null, describeLines(row, t)]).filter(Boolean).join(" · ")}
+            // En pantalla chica, lo justo para reconocerla: si se mira un día, el día ya está arriba; con insignia, solo la hora, que no se corte.
+            description={(compact ? [formatDate(new Date(row.date), filters.granularity === "day" ? TIME : DATE_TIME), row.status === "paid" ? describeLines(row, t) : null] : [formatDate(new Date(row.date), DATE_TIME), row.client ? maskPhone(row.client.phone) : null, describeLines(row, t)]).filter(Boolean).join(" · ")}
             meta={<span className="font-medium tabular-nums text-text-primary">{formatMoney(row.total)}</span>}
-            badge={<AccountStatusBadge status={row.status} />}
+            // Casi todas están pagadas: en el teléfono la insignia sale solo en la que pide algo o cambió.
+            badge={compact && row.status === "paid" ? undefined : <AccountStatusBadge status={row.status} />}
             actions={state.detailToggle}
             onClick={() => openAccount(row.id)}
           />

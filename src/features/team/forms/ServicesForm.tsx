@@ -16,6 +16,7 @@ import { overrideFor } from "../teamUtils";
 import type { ServiceOverride } from "../types";
 import { useCurrencyInput } from "@/features/branches";
 import { InfoCard } from "@/components/layout";
+import { useCompactViewport } from "@/lib/viewport";
 
 /**
  * La pestaña Servicios: qué hace esta persona y, por servicio, sus valores
@@ -32,6 +33,15 @@ export interface ServicesFormProps {
 
 const EMPTY_OVERRIDE = (serviceId: string, offered: boolean): ServiceOverride => ({ serviceId, offered, price: null, newClientPrice: null, loyaltyPrice: null, durationMin: null, splitCommission: null, extraCommission: null });
 
+const FIELD_KEYS = {
+  price: "teamMember.services.price",
+  newClientPrice: "teamMember.services.newClientPrice",
+  loyaltyPrice: "teamMember.services.loyaltyPrice",
+  durationMin: "teamMember.services.duration",
+  splitCommission: "teamMember.services.splitCommission",
+  extraCommission: "teamMember.services.extraCommission",
+} as const;
+const MONEY_FIELDS: readonly string[] = ["price", "newClientPrice", "loyaltyPrice"];
 const OVERRIDE_FIELDS = ["price", "newClientPrice", "loyaltyPrice", "durationMin", "splitCommission", "extraCommission"] as const;
 type OverrideField = (typeof OVERRIDE_FIELDS)[number];
 
@@ -132,14 +142,36 @@ function OverrideNumber({ label, catalog, value, onChange, prefix, suffix, step 
 
 export function ServicesView({ services, value, formatMoney }: { services: readonly Service[]; value: readonly ServiceOverride[]; formatMoney: (value: number) => string }) {
   const t = useAppT();
+  const compact = useCompactViewport();
   const offered = services.filter((service) => overrideFor(value, service.id).offered);
   const cell = (field: OverrideField, override: ServiceOverride, money = true) => {
     const raw = override[field];
     if (raw === null) return <span className="text-text-muted">--</span>;
     return money ? formatMoney(raw) : field === "durationMin" ? `${raw} min` : `${raw}%`;
   };
+  /** Lo que esta persona cambia frente al catálogo, escrito: «Precio US$ 30 · Tiempo 40 min». */
+  const ownValues = (override: ServiceOverride) => OVERRIDE_FIELDS.filter((field) => override[field] !== null);
   return (
     <InfoCard title={t("teamMember.services.title")} description={t("teamMember.services.hint")} actions={<Badge variant="neutral">{t("teamMember.services.offered", { count: offered.length, total: services.length })}</Badge>}>
+      {compact ? (
+        <ListItemGroup plain>
+          {offered.map((service) => {
+            const override = overrideFor(value, service.id);
+            const own = ownValues(override);
+            return (
+              <ListItem
+                key={service.id}
+                title={service.name}
+                description={
+                  <span className="flex flex-col whitespace-normal tabular-nums">
+                    {own.length === 0 ? <span>{t("teamMember.services.usesCatalog")}</span> : own.map((field) => <span key={field}>{t(FIELD_KEYS[field])}: {cell(field, override, MONEY_FIELDS.includes(field))}</span>)}
+                  </span>
+                }
+              />
+            );
+          })}
+        </ListItemGroup>
+      ) : (
       <div className="overflow-x-auto">
         <Table>
           <TableHeader>
@@ -179,6 +211,7 @@ export function ServicesView({ services, value, formatMoney }: { services: reado
           </TableBody>
         </Table>
       </div>
+      )}
     </InfoCard>
   );
 }

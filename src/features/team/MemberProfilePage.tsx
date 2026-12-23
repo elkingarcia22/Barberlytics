@@ -293,7 +293,7 @@ function TabEditor({ tab, selfService, member, levels, services, formatMoney, sa
   return (
     <div className="space-y-4" data-testid="member-editor">
       <MemberTabForm tab={tab} draft={draft} onChange={setDraft} levels={levels} services={services} errors={errors} formatMoney={formatMoney} selfService={selfService} />
-      <div className="sticky bottom-4 z-sticky flex justify-end gap-2 rounded-xl border border-border bg-surface/95 p-3 shadow-card backdrop-blur">
+      <div className="sticky bottom-4 z-sticky flex justify-end gap-2 rounded-xl border border-border bg-surface/95 p-3 shadow-card backdrop-blur max-lg:[&>button]:h-11 max-lg:[&>button]:flex-1">
         <Button variant="outline" onClick={onCancel} disabled={saving}>
           <X /> {t("teamMember.action.cancel")}
         </Button>

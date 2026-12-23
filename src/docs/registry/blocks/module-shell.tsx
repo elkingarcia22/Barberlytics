@@ -1,4 +1,5 @@
-import { ModuleShell } from "@/components/blocks";
+import { ModuleShell, PageActions } from "@/components/blocks";
+import { ThemaIcon } from "@/icons";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { defineEntry, definePlayground } from "../types";
 import { noop, PageFrame } from "./visuals/faces";
@@ -63,6 +64,47 @@ export const moduleShellEntry = defineEntry({
       render: () => <ModuleScene />,
     },
     {
+      id: "page-actions",
+      title: "Sus acciones, también en el teléfono",
+      description: "PageActions recibe una lista. En escritorio son botones; por debajo de 1024 px, la principal es el botón redondo y el resto va en el «⋯».",
+      layout: "stretch",
+      code: `<ModuleShell
+  title="Horas de trabajo"
+  phoneDescription={false}
+  back
+  actions={
+    <PageActions
+      actions={[
+        { id: "copy", label: "Copiar semana anterior", icon: <ThemaIcon name="copy" />, onSelect: copiar },
+        { id: "new", label: "Nuevo horario", icon: <ThemaIcon name="plus" />, primary: true, onSelect: crear },
+      ]}
+    />
+  }
+>
+  <Pantalla />
+</ModuleShell>`,
+      render: () => (
+        <PageFrame>
+          <ModuleShell
+            breadcrumbs={["Equipo", "Horas de trabajo"]}
+            title="Horas de trabajo"
+            description="Quién trabaja cada día."
+            phoneDescription={false}
+            actions={
+              <PageActions
+                actions={[
+                  { id: "copy", label: "Copiar semana anterior", icon: <ThemaIcon name="copy" />, onSelect: noop },
+                  { id: "new", label: "Nuevo horario", icon: <ThemaIcon name="plus" />, primary: true, onSelect: noop },
+                ]}
+              />
+            }
+          >
+            {ROWS}
+          </ModuleShell>
+        </PageFrame>
+      ),
+    },
+    {
       id: "loading",
       title: "Mientras llega el nombre",
       description: "Sin título solo salen las migas. Al llegar los datos entra la cabecera completa.",
@@ -81,6 +123,8 @@ export const moduleShellEntry = defineEntry({
     },
   ],
   props: [
+    { name: "phoneDescription", type: "string | false", description: "La línea por debajo de 1024 px: otra más corta o ninguna (`false`). Sin ella, la misma." },
+    { name: "back", type: "boolean", description: "En el teléfono, «Atrás» hacia la miga anterior. Sale solo si no hay pestañas; una pantalla de adentro que sí las tiene lo pide." },
     { name: "breadcrumbs", type: "BreadcrumbItem[]", description: "El camino hasta aquí. Un texto es donde se está; `{ label, onClick }` lleva a ese nivel." },
     { name: "title", type: "ReactNode", description: "El nombre del módulo o del registro. Sin él no hay cabecera, solo migas." },
     { name: "description", type: "string", description: "Una línea: para qué sirve o cómo va." },
@@ -93,6 +137,8 @@ export const moduleShellEntry = defineEntry({
     { name: "forbidden", type: "string", description: "Por qué no se puede ver. Sustituye a las pestañas y al contenido." },
     { name: "className", type: "string", description: "Clases del contenedor." },
     { name: "children", type: "ReactNode", description: "La pantalla de la pestaña abierta." },
+    { name: "PageActions.actions", type: "{ id, label, icon, onSelect, primary?, quiet?, textOnly?, disabled?, blockedReason?, testId? }[]", description: "Las acciones de la pantalla. La `primary` es el botón lleno y, en el teléfono, el redondo; las demás van al «⋯»." },
+    { name: "PageActions.isBlocked", type: "boolean", default: "false", description: "Un panel tomó la pantalla: en el teléfono se recogen el botón redondo y el «⋯»." },
   ],
   choose: {
     when: ["Una pantalla del producto, sola o con hermanas en pestañas.", "La ficha de un registro que ocupa la página entera."],
@@ -104,7 +150,7 @@ export const moduleShellEntry = defineEntry({
     pitfalls: ["No navega: `onTabChange` dice qué se tocó y quien lo monta cambia la ruta.", "Las migas salen en la cabecera de la aplicación. Fuera del marco (una prueba suelta) no se ven."],
   },
   guidelines: {
-    do: ["Pasa los filtros comunes de una pestaña a otra al navegar.", "Haz un componente por módulo (`Customers2Shell`) que fije migas, título y pestañas."],
+    do: ["Pasa las acciones con `PageActions`: sueltas, en el teléfono se apilan bajo el título.", "Pasa los filtros comunes de una pestaña a otra al navegar.", "Haz un componente por módulo (`Customers2Shell`) que fije migas, título y pestañas."],
     dont: ["No pongas más de cinco pestañas: revisa si dos son la misma pantalla con otro filtro."],
   },
   visual: moduleShellVisual,

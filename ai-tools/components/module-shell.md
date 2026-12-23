@@ -10,8 +10,12 @@ import { ModuleShell } from "@/components/blocks"
 
 ## Props
 
+### `ModuleShell`
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
+| `phoneDescription` | `string \| false` |  | La línea por debajo de 1024 px: otra más corta o ninguna (`false`). Sin ella, la misma. |
+| `back` | `boolean` |  | En el teléfono, «Atrás» hacia la miga anterior. Sale solo si no hay pestañas; una pantalla de adentro que sí las tiene lo pide. |
 | `breadcrumbs` | `BreadcrumbItem[]` |  | El camino hasta aquí. Un texto es donde se está; `{ label, onClick }` lleva a ese nivel. |
 | `title` | `ReactNode` |  | El nombre del módulo o del registro. Sin él no hay cabecera, solo migas. |
 | `description` | `string` |  | Una línea: para qué sirve o cómo va. |
@@ -24,6 +28,13 @@ import { ModuleShell } from "@/components/blocks"
 | `forbidden` | `string` |  | Por qué no se puede ver. Sustituye a las pestañas y al contenido. |
 | `className` | `string` |  | Clases del contenedor. |
 | `children` | `ReactNode` |  | La pantalla de la pestaña abierta. |
+
+### `PageActions`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `actions` | `{ id, label, icon, onSelect, primary?, quiet?, textOnly?, disabled?, blockedReason?, testId? }[]` |  | Las acciones de la pantalla. La `primary` es el botón lleno y, en el teléfono, el redondo; las demás van al «⋯». |
+| `isBlocked` | `boolean` | `false` | Un panel tomó la pantalla: en el teléfono se recogen el botón redondo y el «⋯». |
 
 ## Cuándo usarlo
 
@@ -43,6 +54,7 @@ Trampas:
 
 ## Guías
 
+- Sí: Pasa las acciones con `PageActions`: sueltas, en el teléfono se apilan bajo el título.
 - Sí: Pasa los filtros comunes de una pestaña a otra al navegar.
 - Sí: Haz un componente por módulo (`Customers2Shell`) que fije migas, título y pestañas.
 - No: No pongas más de cinco pestañas: revisa si dos son la misma pantalla con otro filtro.
@@ -64,6 +76,28 @@ Cambia de pestaña. La acción solo está donde sirve.
   tab={tab}
   onTabChange={(id) => navigate(RUTAS[id])}
   actions={tab === "lista" && <Button>Crear cliente</Button>}
+>
+  <Pantalla />
+</ModuleShell>
+```
+
+### Sus acciones, también en el teléfono
+
+PageActions recibe una lista. En escritorio son botones; por debajo de 1024 px, la principal es el botón redondo y el resto va en el «⋯».
+
+```tsx
+<ModuleShell
+  title="Horas de trabajo"
+  phoneDescription={false}
+  back
+  actions={
+    <PageActions
+      actions={[
+        { id: "copy", label: "Copiar semana anterior", icon: <ThemaIcon name="copy" />, onSelect: copiar },
+        { id: "new", label: "Nuevo horario", icon: <ThemaIcon name="plus" />, primary: true, onSelect: crear },
+      ]}
+    />
+  }
 >
   <Pantalla />
 </ModuleShell>

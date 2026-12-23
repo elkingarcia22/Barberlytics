@@ -183,7 +183,7 @@ function ListBody<T extends { id: string }, D extends object>({ list, schema, ic
                   key={item.id}
                   leading={row.leading}
                   title={label}
-                  description={row.description}
+                  description={row.description ? <span className="max-lg:whitespace-normal">{row.description}</span> : undefined}
                   // Con dos botones al lado, en un teléfono la cifra le quita sitio al nombre: baja con el estado.
                   meta={compact ? undefined : row.meta}
                   badge={

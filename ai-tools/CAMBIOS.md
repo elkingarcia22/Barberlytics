@@ -3,6 +3,8 @@
 ## 2026-12-23
 
 - **Rompe** · El humo se dispersa, sin recuadro — `fade="edges"` es el valor por defecto: el humo se deshace en jirones antes del borde y se mezcla con lo que haya detrás. Qué hacer: Si lo usas de fondo a pantalla completa, añade `fade="none"`. En lo demás, quita el borde, el fondo y el `overflow-hidden` del contenedor. [Vapor]
+- Llega `phoneDescription` — En el teléfono, la descripción puede ser otra o no salir. [PageHeader]
+- La pantalla, distinta en el teléfono — Llegan `PageActions`, `phoneDescription` y `back`: por debajo de 1024 px hay un botón redondo, un «⋯» y «Atrás», y la línea bajo el título solo sale si dice algo. El escritorio no cambia. [ModuleShell]
 
 ## 2026-12-22
 

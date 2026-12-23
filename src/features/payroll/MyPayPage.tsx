@@ -16,6 +16,7 @@ import { EmptyState, LoadingRegion, SkeletonMetricRow, SkeletonTable, SkeletonTe
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { useCompactViewport } from "@/lib/viewport";
 import { useAccess } from "@/features/access";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { useBranchId } from "@/features/team/teamUtils";
@@ -174,6 +175,7 @@ function MyPayLoading() {
 }
 
 function MyPayHome({ data, memberId, filters, fetching }: MyPayHomeProps) {
+  const compact = useCompactViewport();
   const branchId = useBranchId();
   const [dispute, setDispute] = React.useState<DisputeTarget | null>(null);
   const t = useAppT();
@@ -196,8 +198,10 @@ function MyPayHome({ data, memberId, filters, fetching }: MyPayHomeProps) {
     <div className={cn("flex min-h-0 flex-1 flex-col", fetching && "opacity-80 transition-opacity motion-reduce:transition-none")}>
       <div className="mb-section shrink-0 space-y-stack">
         <MyPayStatus run={data.run ?? null} member={member} formatMoney={formatMoney} />
-        <PayNarrative member={member} formatMoney={formatMoney} />
-        <MetricRow label={t("payroll.mine.summaryAria")} items={(isRent ? rentNumbers : commissionNumbers)(t, member, formatMoney)} />
+        {!compact && <PayNarrative member={member} formatMoney={formatMoney} />}
+        <MetricRow label={t("payroll.mine.summaryAria")} items={isRent && compact ? netFirst(rentNumbers(t, member, formatMoney)) : (isRent ? rentNumbers : commissionNumbers)(t, member, formatMoney)} />
+        {/* En el teléfono, primero la cifra y después su explicación. */}
+        {compact && <PayNarrative member={member} formatMoney={formatMoney} />}
         {isRent && (member.balance ?? member.net) < 0 && (
           <Alert variant="warning" data-testid="my-pay-owes">
             <HandCoins />
@@ -273,6 +277,9 @@ function commissionNumbers(t: T, member: PayrollMember, formatMoney: FormatMoney
     { label: t("payroll.column.tips"), value: formatMoney(member.tips), caption: t("payroll.mine.tipsCaption"), tone: "brand", icon: "users" },
   ];
 }
+
+/** En el teléfono las cifras van una debajo de otra: la primera es la que se viene a ver, cuánto queda o cuánto se debe. */
+const netFirst = (items: MetricRowItem[]): MetricRowItem[] => [...items.slice(-1), ...items.slice(0, -1)];
 
 /** Renta: lo que vendió, lo que le paga a la barbería y lo que le queda (o debe). */
 function rentNumbers(t: T, member: PayrollMember, formatMoney: FormatMoney): MetricRowItem[] {

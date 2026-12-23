@@ -392,7 +392,7 @@ function ServiceTeam({ service, branchId, formatMoney, canEdit }: TeamProps) {
       </ListItemGroup>
 
       {dirty && (
-        <div className="sticky bottom-4 z-sticky flex justify-end gap-2 rounded-xl border border-border bg-surface/95 p-3 shadow-card backdrop-blur">
+        <div className="sticky bottom-4 z-sticky flex justify-end gap-2 rounded-xl border border-border bg-surface/95 p-3 shadow-card backdrop-blur max-lg:[&>button]:h-11 max-lg:[&>button]:flex-1">
           <Button variant="outline" onClick={() => setDraft(null)} disabled={save.isPending}>
             <X /> {t("common.cancel")}
           </Button>

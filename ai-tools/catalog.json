@@ -1,5 +1,5 @@
 {
-  "sourceHash": "8da498a0d14442d6",
+  "sourceHash": "cf56e5271116d4d6",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -5312,6 +5312,18 @@
       ],
       "props": [
         {
+          "name": "phoneDescription",
+          "type": "string | false",
+          "default": null,
+          "description": "La línea por debajo de 1024 px: otra más corta o ninguna (`false`). Sin ella, la misma."
+        },
+        {
+          "name": "back",
+          "type": "boolean",
+          "default": null,
+          "description": "En el teléfono, «Atrás» hacia la miga anterior. Sale solo si no hay pestañas; una pantalla de adentro que sí las tiene lo pide."
+        },
+        {
           "name": "breadcrumbs",
           "type": "BreadcrumbItem[]",
           "default": null,
@@ -5382,6 +5394,18 @@
           "type": "ReactNode",
           "default": null,
           "description": "La pantalla de la pestaña abierta."
+        },
+        {
+          "name": "PageActions.actions",
+          "type": "{ id, label, icon, onSelect, primary?, quiet?, textOnly?, disabled?, blockedReason?, testId? }[]",
+          "default": null,
+          "description": "Las acciones de la pantalla. La `primary` es el botón lleno y, en el teléfono, el redondo; las demás van al «⋯»."
+        },
+        {
+          "name": "PageActions.isBlocked",
+          "type": "boolean",
+          "default": "false",
+          "description": "Un panel tomó la pantalla: en el teléfono se recogen el botón redondo y el «⋯»."
         }
       ],
       "choose": {
@@ -5410,6 +5434,7 @@
       },
       "guidelines": {
         "do": [
+          "Pasa las acciones con `PageActions`: sueltas, en el teléfono se apilan bajo el título.",
           "Pasa los filtros comunes de una pestaña a otra al navegar.",
           "Haz un componente por módulo (`Customers2Shell`) que fije migas, título y pestañas."
         ],
@@ -5429,6 +5454,12 @@
           "title": "Un módulo con tres pantallas",
           "description": "Cambia de pestaña. La acción solo está donde sirve.",
           "code": "<ModuleShell\n  breadcrumbs={[\"Clientes\"]}\n  title=\"Clientes\"\n  description=\"Quién viene, quién dejó de venir y a quién llamar.\"\n  tabs={TABS}\n  tab={tab}\n  onTabChange={(id) => navigate(RUTAS[id])}\n  actions={tab === \"lista\" && <Button>Crear cliente</Button>}\n>\n  <Pantalla />\n</ModuleShell>"
+        },
+        {
+          "id": "page-actions",
+          "title": "Sus acciones, también en el teléfono",
+          "description": "PageActions recibe una lista. En escritorio son botones; por debajo de 1024 px, la principal es el botón redondo y el resto va en el «⋯».",
+          "code": "<ModuleShell\n  title=\"Horas de trabajo\"\n  phoneDescription={false}\n  back\n  actions={\n    <PageActions\n      actions={[\n        { id: \"copy\", label: \"Copiar semana anterior\", icon: <ThemaIcon name=\"copy\" />, onSelect: copiar },\n        { id: \"new\", label: \"Nuevo horario\", icon: <ThemaIcon name=\"plus\" />, primary: true, onSelect: crear },\n      ]}\n    />\n  }\n>\n  <Pantalla />\n</ModuleShell>"
         },
         {
           "id": "loading",
@@ -28630,6 +28661,12 @@
           "description": "Subtítulo en color muted bajo el título. En escritorio va en una línea y lo que no cabe sale en un tooltip; por debajo de 1024px salta de línea y se lee entera."
         },
         {
+          "name": "phoneDescription",
+          "type": "string | false",
+          "default": null,
+          "description": "La descripción por debajo de 1024px: otra más corta o ninguna (`false`). Sin ella, la misma."
+        },
+        {
           "name": "breadcrumbs",
           "type": "React.ReactNode",
           "default": null,
@@ -29658,6 +29695,28 @@
             {
               "id": "vapor",
               "name": "Vapor"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Llega `phoneDescription`",
+          "body": "En el teléfono, la descripción puede ser otra o no salir.",
+          "pieces": [
+            {
+              "id": "page-header",
+              "name": "PageHeader"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "La pantalla, distinta en el teléfono",
+          "body": "Llegan `PageActions`, `phoneDescription` y `back`: por debajo de 1024 px hay un botón redondo, un «⋯» y «Atrás», y la línea bajo el título solo sale si dice algo. El escritorio no cambia.",
+          "pieces": [
+            {
+              "id": "module-shell",
+              "name": "ModuleShell"
             }
           ]
         }

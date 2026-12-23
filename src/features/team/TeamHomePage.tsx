@@ -29,7 +29,7 @@ import { describeError } from "@/lib/api";
 import { ShellRailSlot } from "@/components/app-shell";
 import { DataListBlock, DataListViews, FilterTiles, MetricRow, ModuleShell } from "@/components/blocks";
 import type { TableActionsPlacement } from "@/components/data-display/table-config";
-import { ListItem } from "@/components/data-display/ListItem";
+import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { StatusBadge } from "@/components/data-display/StatusBadge";
 import { TableShell } from "@/components/data-display/TableShell";
 import { useLocale } from "@/i18n";
@@ -455,7 +455,7 @@ export function TeamHomePage() {
               }
               title={row.name}
               // En el teléfono, quién es y dónde: la última vez que entró está en su ficha.
-              description={`${t(ROLE_BY_ID[row.role].labelKey)} · ${branchName(row.branchId)}${
+              description={`${t(compact ? ROLE_BY_ID[row.role].shortKey : ROLE_BY_ID[row.role].labelKey)} · ${branchName(row.branchId)}${
                 compact || row.lastActiveOffset === null ? "" : ` · ${formatRowDate(row.lastActiveOffset, current.intl)}`
               }`}
               meta={
@@ -476,6 +476,22 @@ export function TeamHomePage() {
         <TableShell title={t("team.shifts.title")} description={t("team.shifts.description")} loading={homeLoading} loadingRows={4} loadingAvatar={false}
           actions={<DataListViews views={teamViews} value={tab} onChange={setTab} label={t("team.listTitle")} />}
         >
+          {compact ? (
+            snapshot.openShifts.length === 0 ? (
+              <p className="py-6 text-center text-sm text-text-muted">{t("team.shifts.empty")}</p>
+            ) : (
+              <ListItemGroup>
+                {snapshot.openShifts.map((shift) => (
+                  <ListItem
+                    key={shift.id}
+                    title={<span className="tabular-nums">{`${formatRowDate(shift.dayOffset, current.intl)} · ${shift.slot}`}</span>}
+                    description={`${branchName(shift.branchId)} · ${t("team.chair", { number: shift.chair })} · ${t(shift.reasonKey)}`}
+                    onClick={() => navigate("/usuarios/ausencias?vista=turnos")}
+                  />
+                ))}
+              </ListItemGroup>
+            )
+          ) : (
           <Table>
             <TableHeader>
               <TableRow>
@@ -512,6 +528,7 @@ export function TeamHomePage() {
               ))}
             </TableBody>
           </Table>
+          )}
         </TableShell>
       )}
 

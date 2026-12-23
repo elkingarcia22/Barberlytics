@@ -2,11 +2,16 @@
 
 ## 2026-12-22
 
+- **Rompe** · Una sola acción, sin abanico — El botón hace la acción principal. Las demás pasan al «⋯» de la cabecera y la selección tiene su barra. Qué hacer: Marca con `primary` la acción principal de cada pantalla: sin ella no hay botón. [ActionFab]
+- **Rompe** · Otra cabecera en pantalla chica — Por debajo de 1024 px queda en «Atrás», título, avatar y «⋯». Lo que salió está en la hoja del avatar. Qué hacer: `onToggleSidebar` y `onOpenNews` ya no existen en AppHeader: quítalas. [AppHeader]
 - El punto separa los miles — «25.000» se lee como veinticinco mil. Antes se guardaba 25. La coma sigue siendo el decimal. [NumberField]
 - Pegar un número con prefijo — «+57 300 123 4567» entra completo y, si trae otro prefijo, cambia el país. Antes el prefijo ocupaba el lugar de los últimos dígitos. [PhoneInput]
 - Admite un motor propio y llena la pantalla en el teléfono — Con `engine`, la búsqueda responde preguntas, enseña la frase donde aparece lo buscado y corrige lo mal escrito. Por debajo de 1024 px ocupa la pantalla entera y se cierra con «Cancelar». [GlobalSearch]
+- Clipper, al centro — Cada rol lleva a Clipper en la pestaña del medio, con un punto si hay una respuesta sin leer. La etiqueta sube a 11 px. [ThemaMobileTabBar]
 - Año a mano y fecha opcional — pickYear elige mes y año de una lista, clearable quita la fecha y Field ya lo puede envolver. Abre en el mes de la fecha guardada. [DatePicker]
 - Cabe en una tarjeta — Baja a una segunda línea cuando le falta sitio, también dentro de una tarjeta estrecha en una pantalla grande. [PeriodNavigator]
+- En pantalla chica, un botón y una hoja — La principal es el botón redondo de abajo y las demás van al «⋯» de la cabecera, por grupos. `group` y `value` dicen dónde sale cada una. [DataListActionRail]
+- Clipper en el menú de abajo — En pantalla chica, Clipper es la pestaña del centro y ya no hay botones suyos sueltos. `config.mobileTabs` admite `onSelect` y `dot`. [AdminShell]
 
 ## 2026-12-21
 

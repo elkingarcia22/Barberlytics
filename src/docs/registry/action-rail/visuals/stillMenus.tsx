@@ -2,7 +2,6 @@ import { Ellipsis } from "@/icons/glyphs/Ellipsis";
 import * as React from "react";
 import { ThemaIcon, type IconName } from "@/icons";
 import { cn } from "@/lib/utils";
-import { railIcon } from "./shared";
 
 /**
  * Lo que abren las piezas de la barra, pintado abierto y quieto para la Anatomía: el popover de verdad

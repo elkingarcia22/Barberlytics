@@ -12,8 +12,8 @@ import { PageHeader } from "@/components/utility"
 
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
-| `title` | `React.ReactNode` |  | Título de la página (h1). Acepta nodos para añadir badges o iconos. |
-| `description` | `string` |  | Subtítulo en color muted bajo el título. Siempre en una línea: si no cabe se corta con «…» y el texto completo sale en un tooltip. |
+| `title` | `React.ReactNode` |  | Título de la página (h1). Acepta nodos para añadir badges o iconos. Por debajo de 1024px, dentro del marco, un título de texto sube a la cabecera. |
+| `description` | `string` |  | Subtítulo en color muted bajo el título. En escritorio va en una línea y lo que no cabe sale en un tooltip; por debajo de 1024px salta de línea y se lee entera. |
 | `breadcrumbs` | `React.ReactNode` |  | Fila superior de navegación contextual. |
 | `actions` | `React.ReactNode` |  | Acciones alineadas a la derecha; en móvil pasan debajo del título. |
 | `meta` | `React.ReactNode` |  | Fila inferior de metadatos con gap de 16px y texto en 14px muted. |
@@ -25,7 +25,7 @@ import { PageHeader } from "@/components/utility"
 - Sí: Un solo PageHeader por pantalla, con una sola acción primaria.
 - Sí: Usa los breadcrumbs cuando la página está a dos o más niveles de profundidad.
 - Sí: Reserva `meta` para datos que cambian (contadores, fechas, estado).
-- Sí: Escribe una descripción corta: va en una sola línea y lo que no cabe solo se lee en el tooltip.
+- Sí: Escribe una descripción corta: en escritorio va en una sola línea y lo que no cabe solo se lee en el tooltip.
 - No: No lo uses dentro de drawers o tarjetas: para secciones internas está SectionHeader.
 - No: No pongas más de tres acciones; agrupa el resto en un menú.
 

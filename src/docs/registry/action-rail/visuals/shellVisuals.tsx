@@ -312,8 +312,9 @@ export const dataListActionRailVisual: DocVisual = {
 /* ── ActionFab ─────────────────────────────────────────────────────────────────────────── */
 
 function FabTile({ selectedCount, actions = clientActions(NOOP) }: { selectedCount: number; actions?: readonly RailActionSpec[] }) {
+  // Marcada es una barra a lo ancho del teléfono: se dibuja a 320 px y se reduce para que quepa en la muestra.
   return (
-    <div className="w-[200px]">
+    <div className={selectedCount > 0 ? "w-[320px]" : "w-[200px]"} style={selectedCount > 0 ? { zoom: 0.62 } : undefined}>
       <ActionFab actions={actions} selectedCount={selectedCount} onClearSelection={NOOP} />
     </div>
   );

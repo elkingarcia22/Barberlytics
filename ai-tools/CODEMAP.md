@@ -470,8 +470,8 @@ Router, providers, layout, navegación y páginas de error.
 
 ### layouts
 
-- **AgentButton.tsx** — El agente de IA en la cabecera de todas las pantallas: un botón del mismo tamaño que las demás acciones, con… · `AgentButton` · piezas: AiSparkGlyph, Button, useRailVisible · usa: @/app/i18n
-- **AppLayout.tsx** · `AppLayout` · piezas: AdminShell, AiSparkGlyph, BARBERLYTICS_DEFAULT_LOGO, ChatPanel, ChatProvider, ChatScreen, ChatVoiceMode, ClipperIcon, CommentsToggle, PageHeaderExtrasProvider, PersonalizationMenu, RailAgentProvider · usa: @/features/access, @/features/auth, @/features/branches, @/features/branding, @/features/calendar, @/features/clipper, @/features/comments, @/features/feedback, @/features/legal, @/features/personalization, @/features/settings, @/features/team, @/help/HelpGuidesDrawer, @/help/content, @/i18n, @/i18n/localized, @/icons/glyphs, @/icons/iconTypes, @/lib/api, @/lib/chat, @/themes
+- **AgentButton.tsx** — El agente de IA en la cabecera de todas las pantallas: un botón del mismo tamaño que las demás acciones, con… · `AgentButton` · piezas: AiSparkGlyph, Button, useRailVisible · usa: @/app/i18n, @/lib/viewport
+- **AppLayout.tsx** · `AppLayout` · piezas: AccountSheetRow, AdminShell, AiSparkGlyph, BARBERLYTICS_DEFAULT_LOGO, ChatPanel, ChatProvider, ChatScreen, ChatVoiceMode, ClipperIcon, CommentsToggle, PageHeaderExtrasProvider, PersonalizationMenu, RailAgentProvider, useComments · usa: @/features/access, @/features/auth, @/features/branches, @/features/branding, @/features/calendar, @/features/clipper, @/features/comments, @/features/feedback, @/features/legal, @/features/personalization, @/features/settings, @/features/team, @/help/HelpGuidesDrawer, @/help/content, @/i18n, @/i18n/localized, @/icons, @/icons/glyphs, @/icons/iconTypes, @/lib/api, @/lib/chat, @/themes
 
 - **lazyPages.ts** — Cada pantalla se carga en diferido: el primer render solo trae el shell. · `DashboardPage`, `CalendarPage`, `CampaignsPage`, `CampaignPage`, `BookPage`, `FollowUpsPage`, `RetentionPage`, `BarbersPage`, `RetentionRedirect`, `LoyaltySummaryPage`, `LoyaltyMomentsPage`, `SatisfactionPage`, `BookProfilePage`, `ServicesPage`, `ServiceProfilePage`, `ServiceOrderPage`, `ProductsPage`, `ProductProfilePage`, `TransactionsPage`, `ExpensesPage`, `PayrollPage`, `MyPayPage`, `MyPortfolioPage`, `MemberProfilePage`, `MemberWizardPage`, `WorkHoursPage`, `LevelsPage`, `BarberOrderPage`, `LineupPage`, `AbsencesPage`, `MetricsPage`, `TeamHomePage`, `DocsApp`, `BookingPage`, `LegalPage`, `TurnBoardPage`, `KioskPage`, `ConfirmAppointmentPage`, `DepositPayPage`, `HelpApp`, `SettingsPage`, `SettingsSectionPage`, `SectionPlaceholderPage`, `PayslipPage`, `IncomeCertificatePage`
 - **navigation.ts** — El árbol con los rótulos ya traducidos. · `buildAppNavigation`, `APP_NAVIGATION`, `findActiveNavId`, `showsLegalFooter` · usa: @/features/access, @/icons
@@ -1339,7 +1339,7 @@ Una carpeta por dominio: pantalla, tipos, api, queries.
 
 ### personalization
 
-- **PersonalizationPanel.tsx** — Personalización en un panel lateral que empuja la página: lo que se cambia se ve al momento en la pantalla de… · `PersonalizationPanelProps`, `PersonalizationPanel` · piezas: Button, DEFAULT_SCREEN_ACTIONS_PLACEMENT, PanelFooter, SegmentedGroup, SidePanelShell, useActionsPlacement · usa: @/i18n, @/themes
+- **PersonalizationPanel.tsx** — Personalización en un panel lateral que empuja la página: lo que se cambia se ve al momento en la pantalla de… · `PersonalizationPanelProps`, `PersonalizationPanel` · piezas: Button, DEFAULT_SCREEN_ACTIONS_PLACEMENT, PanelFooter, SegmentedGroup, SidePanelShell, useActionsPlacementPreference · usa: @/i18n, @/themes
 
 ### products
 
@@ -1480,7 +1480,7 @@ Una carpeta por dominio: pantalla, tipos, api, queries.
 
 ### team/operations
 
-- **ClockInButton.tsx** — Fichar desde la cabecera: «Marcar entrada» y, ya en turno, «Salida» con la hora de entrada. · `ClockInButton` · piezas: Button · usa: @/app/i18n, @/features/access, @/i18n, @/icons/glyphs, @/lib/api
+- **ClockInButton.tsx** — Fichar en pantalla chica: una fila en la hoja de la cuenta. · `ClockInRow`, `ClockInButton` · piezas: AccountSheetRow, Button · usa: @/app/i18n, @/features/access, @/i18n, @/icons/glyphs, @/lib/api
 - **LevelRules.tsx** — Las reglas de un nivel: su factor de precio y lo que hace falta para llegar. · `LevelRulesDialog`, `LevelChecks`, `LevelReadiness` · piezas: Badge, Button, Checkbox, Field, FormDrawer, InfoCard, LoadingRegion, NumberField, SkeletonList, Text · usa: @/app/i18n, @/i18n, @/icons/glyphs, @/lib/api
 - **MyLevelCard.tsx** — Su nivel y lo que le falta para el siguiente, con lo que lleva en 90 días. · `MyLevelCard` · piezas: InfoCard, InfoCardSkeleton, Skeleton, Text · usa: @/app/i18n
 - **PayoutChangeCard.tsx** — Cambiar la forma de pago —comisión, salario o renta— desde una fecha, sin recrear a la persona. · `PayoutChangeCard` · piezas: Button, Field, InfoCard, Input, LoadingRegion, NumberField, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SkeletonForm, StatusBadge, Text · usa: @/app/i18n, @/features/branches, @/i18n, @/icons/glyphs, @/lib/api

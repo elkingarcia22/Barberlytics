@@ -574,7 +574,7 @@ export const LAYOUT_SCENES = defineScenes({
   "action-fab": {
     tipos: {
       primary: { note: "La acción principal de la pantalla: un botón redondo, igual en iPhone y Android.", render: () => <View className="h-24"><ActionFab label="Nueva cita" onPress={noop} /></View> },
-      count: { skip: "En la app el botón solo crea: con filas marcadas lo sustituye la barra de abajo." },
+      count: { skip: "Con filas marcadas lo sustituye la barra de abajo, que en la app es otra pieza: SelectionToolbar." },
       only: { label: "Con otro icono", note: "El icono dice qué crea y el lector de pantalla lee su nombre. Al tocarlo lo hace: no hay abanico.", render: () => <View className="h-24"><ActionFab label="Nuevo cliente" icon="userAdd" onPress={noop} /></View> },
     },
     casos: {
@@ -583,7 +583,7 @@ export const LAYOUT_SCENES = defineScenes({
     estados: {
       idle: { note: "Con sombra: es lo único que flota en la pantalla.", render: () => <View className="h-24"><ActionFab label="Nueva cita" onPress={noop} /></View> },
       count: { skip: "En la app no cuenta lo marcado: el número va en el título de la pantalla." },
-      only: { label: "No se puede ahora", note: "Sigue a la vista. Al tocarlo, un aviso dice por qué.", render: () => <View className="h-24"><ActionFab label="Nueva cita" blockedReason="Sin conexión. Crear una cita necesita internet." onPress={noop} /></View> },
+      blocked: { label: "No se puede ahora", note: "Sigue a la vista. Al tocarlo, un aviso dice por qué.", render: () => <View className="h-24"><ActionFab label="Nueva cita" blockedReason="Sin conexión. Crear una cita necesita internet." onPress={noop} /></View> },
     },
   },
   "rail-button": {

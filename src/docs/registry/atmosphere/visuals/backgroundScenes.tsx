@@ -168,15 +168,14 @@ const CLIENTS = [
 export function VaporInAction() {
   return (
     <div className="w-full max-w-2xl overflow-hidden rounded-3xl border border-border/60 bg-background shadow-premium">
-      <div className="relative isolate overflow-hidden border-b border-border/60">
+      <div className="relative isolate">
         <Vapor shape="side" className="-z-10" />
-        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-background via-background/70 to-transparent" />
         <div className="relative flex flex-col gap-1 p-6">
           <Heading level={3}>Clientes</Heading>
           <Text variant="muted">Quién viene, con quién y cada cuánto.</Text>
         </div>
       </div>
-      <ul className="flex flex-col divide-y divide-border/60">
+      <ul className="flex flex-col divide-y divide-border/60 border-t border-border/60">
         {CLIENTS.map((client) => (
           <li key={client.name} className="flex items-center gap-3 px-6 py-3">
             <Avatar size="sm"><AvatarFallback>{client.initials}</AvatarFallback></Avatar>

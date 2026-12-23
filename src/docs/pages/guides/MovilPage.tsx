@@ -35,6 +35,8 @@ const GROUPS: DosGroup[] = [
               "Pon una sola fila de control bajo la cabecera: la fecha, las pestañas o los filtros rápidos.",
               "Separa 8 lo que va junto, 16 los bloques y 32 las secciones.",
               "Pon el margen una vez, en la pantalla. La pieza no trae el suyo.",
+              "Deja que el nombre ocupe hasta dos líneas: la insignia baja y solo se corta el detalle.",
+              "Acorta un rótulo si no cabe, y que el lector de pantalla lo diga entero.",
             ]}
             donts={[
               "No cortes el título para que quepan los botones.",
@@ -84,13 +86,17 @@ const GROUPS: DosGroup[] = [
           <Guidelines
             does={[
               "Deja un solo botón principal por hoja, en una línea. Si no cabe, acorta el texto.",
+              "Abre una hoja para llenar algo y una pantalla para mirarlo.",
               "Reemplaza el primer paso por el segundo, con «Atrás».",
+              "Pon el aviso en el cuerpo de la hoja, no entre los botones del pie.",
+              "Enseña todas las opciones de un formulario, en varias líneas si hace falta.",
               "Deja cerrar deslizando. Con cambios sin guardar, pregunta antes.",
               "Pon «Cancelar» a la izquierda en la app y a la derecha en la web, donde la izquierda es de «Volver».",
             ]}
             donts={[
               "No abras una hoja sobre otra. Solo la hoja de acciones y la alerta salen encima: duran un toque.",
-              "No uses una hoja para ver un detalle largo: es una pantalla.",
+              "No pidas arrastrar con precisión: una cantidad se pone con − y +, o con tramos ya hechos.",
+              "No escondas opciones de un formulario en una tira que se desliza.",
             ]}
           />
         ),

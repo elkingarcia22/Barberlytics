@@ -37,7 +37,7 @@ export function VahoAtmosphere() {
         <SegmentedControl ariaLabel="Forma del vaho" value={shape} onChange={(value) => setShape(value as VaporShape)} options={SHAPES.map(({ value, label }) => ({ value, label }))} />
         <p className="text-sm text-text-secondary">{current.note}</p>
       </div>
-      <div className="relative isolate flex h-[340px] items-center justify-center overflow-hidden rounded-3xl border border-border/60 bg-background">
+      <div className="relative isolate flex h-[340px] items-center justify-center">
         <Vapor key={shape} shape={shape} veil={shape === "full" ? "soft" : "none"} className="absolute inset-0 -z-10" />
         <VahoLogo variant="wordmark" height={64} />
       </div>
@@ -49,13 +49,13 @@ export function VahoAtmosphere() {
 const SURFACES = [
   { title: "Vidrio", note: "Tarjeta translúcida sobre el vaho: se ve el humo detrás, desenfocado.", node: <div className="rounded-2xl border border-border/60 bg-card/60 p-5 shadow-card backdrop-blur-md"><VahoLogo variant="wordmark" height={30} /></div> },
   { title: "Grano", note: "Una textura de ruido: el fondo deja de ser plano.", node: <div className="relative isolate overflow-hidden rounded-2xl bg-card p-5"><Grain scope="container" /><VahoLogo variant="wordmark" height={30} /></div> },
-  { title: "Halo", note: "Un resplandor del primario desde abajo, donde nace la V.", node: <div className="rounded-2xl bg-[radial-gradient(ellipse_at_bottom,hsl(var(--primary)/0.35),transparent_70%)] p-5"><VahoLogo variant="wordmark" height={30} /></div> },
+  { title: "Halo", note: "Un resplandor del primario detrás de la marca, sin borde.", node: <div className="rounded-2xl bg-[radial-gradient(closest-side,hsl(var(--primary)/0.35),transparent)] px-10 py-8"><VahoLogo variant="wordmark" height={30} /></div> },
 ];
 
 export function VahoSurfaces() {
   return (
-    <div className="relative isolate overflow-hidden rounded-3xl border border-border/60 p-6">
-      <Vapor shape="fog" className="absolute inset-0 -z-10" />
+    <div className="relative isolate py-6">
+      <Vapor shape="veil" className="absolute -inset-y-10 inset-x-0 -z-10" />
       <div className="grid gap-4 md:grid-cols-3">
         {SURFACES.map((surface) => (
           <div key={surface.title} className="flex flex-col gap-3">

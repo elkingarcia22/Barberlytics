@@ -10,6 +10,8 @@ import { BACKDROP_FRAGMENTS } from "./backdrops";
 export const SHADER_PRELUDE = `
 precision highp float;
 varying vec2 uv;
+/** El sitio real en el lienzo (0–1). uv es el de la forma, que con los bordes deshechos va encogida. */
+varying vec2 frame;
 uniform vec2 canvasSize;
 uniform float time;
 uniform vec2 pointer;
@@ -21,6 +23,8 @@ uniform vec3 colorC;
 uniform vec3 colorBase;
 uniform vec3 colorInk;
 uniform float dark;
+/** 1 si el humo se dispersa antes de llegar al borde del contenedor. */
+uniform float dissolve;
 
 vec2 centered() {
   vec2 p = uv - 0.5;
@@ -60,9 +64,29 @@ vec3 brand(float t) {
   return t < 0.5 ? mix(colorA, colorC, t * 2.0) : mix(colorC, colorB, t * 2.0 - 1.0);
 }
 
+/**
+ * Cuánto queda del humo según lo cerca que está el borde. El ruido muerde la orilla para que se
+ * deshilache en jirones: una máscara lisa se leería como un marco borroso. En el borde es siempre 0.
+ */
+float dispersion() {
+  vec2 q = abs(frame - 0.5) * 2.0;
+  float r = length(q);
+  vec2 p = frame - 0.5;
+  p.x *= canvasSize.x / canvasSize.y;
+  float ragged = fbm(p * 2.6 + vec2(time * 0.03, -time * 0.05)) - 0.5;
+  float side = max(q.x, q.y);
+  float wisps = (1.0 - smoothstep(0.1, 1.15, r + ragged * 1.5)) * (1.0 - smoothstep(0.45, 1.0, side + ragged * 0.7));
+  return wisps * (1.0 - smoothstep(0.8, 1.0, side));
+}
+
 void finish(vec3 color) {
+  float alpha = 1.0;
+  if (dissolve > 0.5) {
+    // Donde no hay humo no se pinta nada: ni siquiera el color del fondo, que dibujaría la caja.
+    alpha = dispersion() * smoothstep(0.0, 0.03, length(color - colorBase));
+  }
   color += (hash(gl_FragCoord.xy + fract(time)) - 0.5) / 128.0;
-  gl_FragColor = vec4(color, 1.0);
+  gl_FragColor = vec4(color, alpha);
 }
 `;
 

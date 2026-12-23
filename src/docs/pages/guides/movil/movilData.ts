@@ -122,6 +122,8 @@ Clipper: pestaña del centro del menú de abajo, para todos los roles. No va en 
 Hojas y ventanas
 ${lines(SHEET_PATTERNS)}
 Un solo botón principal por hoja. Nunca una hoja sobre otra: el segundo paso reemplaza al primero. La hoja de acciones y la alerta sí salen encima.
+Lo que se llena es una hoja; lo que se mira, una pantalla. Los avisos van en el cuerpo, no en el pie. En un formulario se ven todas las opciones y nada se arrastra con precisión.
+En una fila, el nombre ocupa hasta dos líneas y la insignia baja.
 
 Antes de entregar
 ${READY_CHECKS.map((check) => `- ${check.title}. ${check.detail}`).join("\n")}`;

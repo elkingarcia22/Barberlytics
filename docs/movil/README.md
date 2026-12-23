@@ -3,6 +3,9 @@
 Investigación: `docs/MOVIL_INVESTIGACION.md` · Plan: `docs/MOVIL_PLAN.md` ·
 Matriz: `docs/movil/MATRIZ.md` (`npm run movil:matriz`) · App: `apps/mobile`.
 
+**Antes de tocar nada de móvil: `docs/movil/REGLAS.md`** (qué pieza va, márgenes, cabecera, Clipper y hojas). Auditoría en
+curso: `docs/movil/auditoria/`.
+
 ## Balance del 22 dic 2026: qué falta para desarrollar pantallas
 
 De las 222 piezas que van a la app (206 del catálogo y 16 solo de móvil), **188 están hechas**, todas en

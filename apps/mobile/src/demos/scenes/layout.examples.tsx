@@ -591,7 +591,7 @@ export const LAYOUT_EXAMPLES = defineScenes({
   "dropdown-menu": {
     ejemplos: {
       basic: {
-        note: "El menú se cierra al elegir y llama a `onSelect` con el id. Una opción con `disabled` no sale: Corte clásico tiene citas y no se puede borrar.",
+        note: "El menú se cierra al elegir y llama a `onSelect` con el id. Una opción con `disabled` se ve atenuada: Corte clásico tiene citas y no se puede borrar.",
         render: () => <ServiceActions />,
       },
       "sub-items": {

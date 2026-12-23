@@ -2,12 +2,12 @@ import * as React from "react";
 
 import { codeExamples, entrySamples } from "../components/entryCases";
 import { FitOverflow } from "../components/FitToBox";
-import { CasesGrid, SizesRuler, StatesCycler, VariantsGallery } from "../components/EntryVisuals";
+import { CasesGrid, InActionStage, SizesRuler, StatesCycler, VariantsGallery } from "../components/EntryVisuals";
 import { findEntry } from "../registry";
 import type { DocEntry, DocRecipe, DocVisual, DocVisualItem } from "../registry/types";
 import { NativeScene } from "./NativeScene";
 import { NativeAnatomy } from "./NativeAnatomy";
-import { NATIVE_SCENES, nativeAnatomy, nativeSceneItems, type NativeSceneItem, type NativeSampleSection, type NativeSceneInfo } from "./nativeScenes";
+import { NATIVE_SCENES, nativeAnatomy, nativeInAction, nativeSceneItems, type NativeSceneItem, type NativeSampleSection, type NativeSceneInfo } from "./nativeScenes";
 
 type Layout = NonNullable<DocVisual["variants"]>["layout"];
 
@@ -46,6 +46,12 @@ export function nativeRecipes(entry: DocEntry, piece: string): readonly DocRecip
   const inApp = new Map(scenes.map((scene) => [scene.id, toRecipe(scene)]));
   const extra = piece === entry.id ? [...inApp.values()].filter(({ id }) => !web.some((recipe) => recipe.id === id)) : [];
   return [...web.map((recipe) => inApp.get(recipe.id) ?? recipe), ...extra];
+}
+
+/** «En acción» con la pieza de la app puesta en un caso real. `undefined` si la app no tiene con qué enseñarlo. */
+export function nativeInActionSection(entry: DocEntry, piece: string): { lead: string; content: React.ReactNode } | undefined {
+  const scene = nativeInAction(piece);
+  return scene && { lead: "La pieza puesta en una pantalla de la app. Tócala: responde de verdad.", content: <InActionStage render={() => <NativeScene piece={piece} scene={scene.scene} hug={scene.hug} title={`${entry.name} en acción`} />} /> };
 }
 
 /**

@@ -1,8 +1,9 @@
 import * as React from "react";
-import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
+import { Animated, Pressable, StyleSheet, View } from "react-native";
 
 import { BACKDROP_ID } from "~/embed/embed";
 
+import { ActionSheetPanel } from "./ActionSheetPanel";
 import { DEFAULT_CANCEL_LABEL, type ActionSheetRequest } from "./actionSheetTypes";
 import { usePresence } from "./usePresence";
 
@@ -29,28 +30,7 @@ export function ActionSheetHost({ request: current, onClose }: { request: Action
         onLayout={({ nativeEvent }) => setHeight(nativeEvent.layout.height)}
         style={{ transform: [{ translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [height, 0] }) }] }}
       >
-        <View className="gap-2 rounded-t-3xl bg-surface p-card pb-10">
-          {request.title ? <Text className="px-2 pb-1 text-center font-body-semibold text-[13px] text-text-muted">{request.title}</Text> : null}
-          {request.message ? <Text className="px-2 pb-2 text-center font-body text-[13px] text-text-muted">{request.message}</Text> : null}
-          {request.options
-            .filter((option) => !option.disabled)
-            .map((option) => (
-              <Pressable
-                key={option.label}
-                accessibilityRole="button"
-                className="min-h-[48px] justify-center rounded-xl px-4 active:bg-muted"
-                onPress={() => {
-                  onClose();
-                  option.onPress();
-                }}
-              >
-                <Text className={option.destructive ? "font-body-medium text-[17px] text-destructive" : "font-body-medium text-[17px] text-text-primary"}>{option.label}</Text>
-              </Pressable>
-            ))}
-          <Pressable accessibilityRole="button" className="mt-1 min-h-[48px] items-center justify-center rounded-xl bg-muted" onPress={onClose}>
-            <Text className="font-body-semibold text-[17px] text-text-primary">{request.cancelLabel ?? DEFAULT_CANCEL_LABEL}</Text>
-          </Pressable>
-        </View>
+        <ActionSheetPanel request={request} onClose={onClose} />
       </Animated.View>
     </View>
   );

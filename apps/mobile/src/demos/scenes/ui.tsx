@@ -14,13 +14,12 @@ import { ListItem, ListSection } from "~/vaho/lists";
 import { Carousel } from "~/vaho/media";
 import { ThemaTabs } from "~/vaho/navigation";
 import { confirm, ContextMenu, Menu, type MenuItem } from "~/vaho/overlays";
-import { ActionSheetHost } from "~/vaho/overlays/ActionSheetHost";
-import { itemLabel } from "~/vaho/overlays/menuTypes";
 import { BarberlyticsLogo, Button } from "~/vaho/primitives";
 import { CardSelection, Checkbox, RadioGroup, SegmentedControl, Select, Switch, Toggle, ToggleGroup, type SelectOption } from "~/vaho/selection";
 import { useVahoTheme } from "~/vaho/theme";
 import { Text } from "~/vaho/typography";
 
+import { SheetPhone } from "../SheetPhone";
 import { defineScenes } from "./types";
 
 const noop = () => undefined;
@@ -125,23 +124,6 @@ const APPOINTMENT_ACTIONS: readonly MenuItem[] = [
 /* ---------- Muestras con estado ---------- */
 
 /** El menú ya abierto: la hoja de la app con las mismas opciones que recibe `Menu`. */
-/** Lo que ocupa la hoja: título, «Cancelar» y sus márgenes, más cada opción. */
-const SHEET_BASE = 136;
-const SHEET_ROW = 60;
-
-function OpenMenu({ title, items }: { title: string; items: readonly MenuItem[] }) {
-  const options = items.map((item) => ({
-    label: item.children ? `${item.label}…` : itemLabel(item),
-    destructive: item.destructive,
-    disabled: item.disabled,
-    onPress: noop,
-  }));
-  return (
-    <View className="overflow-hidden rounded-2xl" style={{ height: SHEET_BASE + SHEET_ROW * options.filter((option) => !option.disabled).length }}>
-      <ActionSheetHost request={{ title, options }} onClose={noop} />
-    </View>
-  );
-}
 
 function ControlledSections() {
   const [open, setOpen] = React.useState<readonly string[]>(["horario"]);
@@ -797,7 +779,7 @@ export const UI_SCENES = defineScenes({
       sm: { skip: "La alerta del sistema tiene un solo tamaño." },
     },
     casos: {
-      confirm: { hug: true, note: "Abre la alerta del sistema, con el verbo en rojo. Aquí sale la del navegador.", render: () => <ConfirmDelete /> },
+      confirm: { hug: true, note: "Abre la alerta del sistema, en el centro y con el verbo en rojo.", render: () => <ConfirmDelete /> },
       "media-sm": { skip: "La alerta del sistema no lleva icono ni cambia de tamaño." },
       async: { hug: true, label: "Confirmar y esperar", note: "La alerta se cierra al confirmar; la espera se ve en el botón.", render: () => <ConfirmThenWait /> },
     },
@@ -931,7 +913,7 @@ export const UI_SCENES = defineScenes({
       actions: {
         note: "Las opciones suben en una hoja. Un submenú abre otra; la destructiva va al final.",
         render: () => (
-          <OpenMenu
+          <SheetPhone
             title="Cita de Andrés"
             items={[
               { id: "reschedule", label: "Reagendar" },
@@ -944,7 +926,7 @@ export const UI_SCENES = defineScenes({
       checkbox: {
         note: "Varias a la vez: qué datos ver. Las que están puestas llevan la marca.",
         render: () => (
-          <OpenMenu
+          <SheetPhone
             title="Mostrar en la lista"
             items={[
               { id: "phone", label: "Celular", checked: true },
@@ -956,7 +938,7 @@ export const UI_SCENES = defineScenes({
       },
       radio: {
         render: () => (
-          <OpenMenu
+          <SheetPhone
             title="Ordenar por"
             items={[
               { id: "recent", label: "Más recientes", checked: true },
@@ -973,11 +955,11 @@ export const UI_SCENES = defineScenes({
       radio: { label: "Opción única", note: "Una sola activa; la fila dice cuál es.", render: () => <SortMenu /> },
     },
     estados: {
-      "menu-rest": { render: () => <OpenMenu title="Cita de Andrés" items={[{ id: "reschedule", label: "Reagendar" }, { id: "charge", label: "Cobrar" }, { id: "note", label: "Agregar nota" }]} /> },
+      "menu-rest": { render: () => <SheetPhone title="Cita de Andrés" items={[{ id: "reschedule", label: "Reagendar" }, { id: "charge", label: "Cobrar" }, { id: "note", label: "Agregar nota" }]} /> },
       "menu-focus": { skip: "Con el dedo no hay foco: la opción responde al tocarla." },
       "menu-disabled": {
-        note: "Reagendar no sale en una cita ya cobrada: la hoja solo trae lo que se puede hacer.",
-        render: () => <OpenMenu title="Cita cobrada" items={[{ id: "reschedule", label: "Reagendar", disabled: true }, { id: "receipt", label: "Enviar recibo" }, { id: "note", label: "Agregar nota" }]} />,
+        note: "Una cita ya cobrada no se reagenda: la opción se ve atenuada y no responde.",
+        render: () => <SheetPhone title="Cita cobrada" items={[{ id: "reschedule", label: "Reagendar", disabled: true }, { id: "receipt", label: "Enviar recibo" }, { id: "note", label: "Agregar nota" }]} />,
       },
     },
   },
@@ -1217,7 +1199,7 @@ export const UI_SCENES = defineScenes({
     casos: {
       controlled: { label: "Controlado con etiqueta", note: "La etiqueta de Field es también el título del menú.", render: () => <BarberSelect /> },
       groups: { label: "Con grupos", note: "Toca el campo: la lista abre en su pantalla, con un título por sucursal.", render: () => <BranchSelect /> },
-      popper: { label: "Con una opción que no aplica", note: "En la hoja, la opción deshabilitada no sale. La ayuda dice por qué.", render: () => <TemplateSelect /> },
+      popper: { label: "Con una opción que no aplica", note: "En la hoja, la opción deshabilitada se ve atenuada. La ayuda dice por qué.", render: () => <TemplateSelect /> },
     },
     estados: {
       empty: { note: "El texto invita a elegir.", render: () => <Field label="Barbero"><Select options={BARBERS} value={null} placeholder="Elige un barbero" /></Field> },
@@ -1460,7 +1442,7 @@ export const UI_SCENES = defineScenes({
       actions: {
         note: "Lo que se hace con ese hueco. Sale al mantenerlo pulsado.",
         render: () => (
-          <OpenMenu
+          <SheetPhone
             title="Hoy, 11:30"
             items={[
               { id: "new", label: "Nueva cita aquí" },
@@ -1472,7 +1454,7 @@ export const UI_SCENES = defineScenes({
       },
       checkbox: {
         render: () => (
-          <OpenMenu
+          <SheetPhone
             title="Hoy, 11:30"
             items={[
               { id: "new", label: "Nueva cita aquí" },
@@ -1485,7 +1467,7 @@ export const UI_SCENES = defineScenes({
     casos: {
       "collaborator-row": { label: "Mantener pulsada una cita", note: "Es un atajo: las mismas acciones están también en la ficha.", render: () => <AppointmentPress /> },
       "columns-density": { label: "Con marcas", note: "Una opción que se pone y se quita, y dos de las que vale una sola.", render: () => <AgendaPress /> },
-      "inset-and-disabled": { label: "Con una acción que no aplica", note: "Reagendar no sale en la hoja de una cita ya cobrada.", render: () => <PaidAppointmentPress /> },
+      "inset-and-disabled": { label: "Con una acción que no aplica", note: "En una cita ya cobrada, Reagendar se ve atenuada y no responde.", render: () => <PaidAppointmentPress /> },
     },
   },
   toggle: {

@@ -1,9 +1,10 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { nativeDemoId } from "../../mobile/nativePreview";
 import { findEntry } from "../../registry";
 import { MISTAKES, OFFLINE_ACTIONS, blockedReason, connectionText } from "./usabilityData";
-import { LAYERS, MOMENTS } from "./usageData";
+import { AGENDA_LAYERS, anchorOf, PHONE_EDGE_SRC } from "./agendaLayers";
+import { LAYERS } from "./usageData";
 import { PERSON_SETTINGS, READER_STOPS } from "./accessibilityData";
 import { LARGE_TEXT_SCALE, TEXT_CAPS, TOUCH, cappedScale, missingPerSide, reachOf } from "./mobileData";
 
@@ -47,11 +48,22 @@ describe("lo que se cuenta es lo que hace la app", () => {
 });
 
 describe("las piezas de muestra existen", () => {
-  it.each([...MOMENTS, ...MISTAKES])("$title", ({ piece }) => {
+  it.each(MISTAKES)("$title", ({ piece }) => {
     expect(nativeDemoId(piece)).toBe(piece);
   });
   it.each(LAYERS)("$name", ({ piece }) => {
     expect(findEntry(piece)).toBeDefined();
+  });
+});
+
+describe("el celular por capas", () => {
+  it("cada capa tiene su imagen", () => {
+    expect([PHONE_EDGE_SRC, ...AGENDA_LAYERS.map(({ src }) => src)].filter((src) => !existsSync(`public${src}`))).toEqual([]);
+  });
+  it("los nombres no se montan al desarmarse", () => {
+    const heights = AGENDA_LAYERS.map((layer) => anchorOf(layer).y).sort((a, b) => a - b);
+    const gaps = heights.slice(1).map((y, index) => y - heights[index]);
+    expect(Math.min(...gaps)).toBeGreaterThan(45);
   });
 });
 

@@ -1,5 +1,5 @@
 import { useActionSheet } from "./ActionSheetProvider";
-import { itemLabel, type MenuItem } from "./menuTypes";
+import type { MenuItem } from "./menuTypes";
 
 /**
  * Android y web: abre una lista de `MenuItem` en la hoja de acciones. Un submenú abre una segunda
@@ -11,7 +11,9 @@ export function useMenuSheet(onSelect: (id: string) => void): (items: readonly M
     show({
       title: heading,
       options: list.map((item) => ({
-        label: item.children?.length ? `${item.label}…` : itemLabel(item),
+        label: item.label,
+        checked: item.checked,
+        opens: Boolean(item.children?.length),
         destructive: item.destructive,
         disabled: item.disabled,
         onPress: () => (item.children?.length ? open(item.children, item.label) : onSelect(item.id)),

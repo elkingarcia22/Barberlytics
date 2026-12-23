@@ -27,6 +27,22 @@ describe("Vapor", () => {
     expect(container.querySelector(".bg-brand-gradient")).not.toBeNull();
   });
 
+  test("por defecto se dispersa en los bordes; `none` llena el contenedor", () => {
+    const { container, rerender } = render(
+      <ThemeProvider>
+        <Vapor veil="soft" />
+      </ThemeProvider>
+    );
+    const flatVeil = () => container.querySelector('[class*="bg-background/50"]');
+    expect(flatVeil()).toBeNull();
+    rerender(
+      <ThemeProvider>
+        <Vapor veil="soft" fade="none" />
+      </ThemeProvider>
+    );
+    expect(flatVeil()).not.toBeNull();
+  });
+
   test("cada forma tiene su shader; las de vapor llevan el núcleo del humo", () => {
     for (const fragment of Object.values(VAPOR_FRAGMENTS)) {
       expect(fragment).toContain("void main()");

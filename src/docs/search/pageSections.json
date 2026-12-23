@@ -2070,7 +2070,8 @@
     "lead": "El sistema de diseño tiene nombre y marca propios. Así entra.",
     "text": [
      "El sistema de diseño de Barberlytics: los tokens, los componentes, los patrones y esta doc. Lo que se construye con él sube a la pantalla como el vaho al espejo.",
-     "Ver la entrada otra vez"
+     "Ver la entrada otra vez",
+     "radial-gradient(closest-side, black 50%, transparent)"
     ]
    },
    {
@@ -2259,6 +2260,7 @@
      "A mano",
      "Cuánto ha cuajado el humo",
      "Solo una vez, al aparecer. Nunca en bucle. Con «reducir movimiento» la marca sale ya entera, y donde no cabe el humo (un logo pequeño) basta el recorte de abajo arriba de",
+     "radial-gradient(closest-side, black 50%, transparent)",
      "El humo cuaja",
      "Una nube sin forma se va juntando hasta ser la V, en el centro. Es un shader: no mueve la página.",
      "Sale el nombre",
@@ -2354,7 +2356,7 @@
     "text": [
      "Tarjeta translúcida sobre el vaho: se ve el humo detrás, desenfocado.",
      "Una textura de ruido: el fondo deja de ser plano.",
-     "Un resplandor del primario desde abajo, donde nace la V."
+     "Un resplandor del primario detrás de la marca, sin borde."
     ]
    },
    {

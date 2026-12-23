@@ -376,7 +376,7 @@ export function VahoHero() {
   const { phase, take, onFormed, replay } = useHomeIntro({ once: false, skippable: false });
   return (
     <VahoIntroStage phase={phase} take={take} onFormed={onFormed} mark={128} className="min-h-[400px] sm:p-10">
-      <p className="max-w-xl text-pretty text-lg text-text-secondary">
+      <p className="max-w-xl text-pretty text-lg text-text-primary">
         El sistema de diseño de Barberlytics: los tokens, los componentes, los patrones y esta doc. Lo que se construye con él sube a la pantalla como el vaho al espejo.
       </p>
       <Button variant="outline" size="sm" onClick={replay}>

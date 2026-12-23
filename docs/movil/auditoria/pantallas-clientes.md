@@ -30,6 +30,7 @@ Ninguna pantalla se sale por los lados, ni a 320.
 | Seguimiento con barbero | Ver los míos | Tres renglones de aviso de solo lectura antes de la lista | El aviso baja al final | hecho |
 | Por barbero (1803) | Comparar al equipo | Cifras primero y una tabla cortada por la derecha | Primero lo urgente, luego las cifras en una línea y una fila por barbero que abre su cartera | hecho |
 | Métricas › Clientela (4289), Hoy (2219), Nuevos (1666), Camino (1274) | Ver una sola respuesta | Pestañas, fichas de sección y tres o cuatro selectores apilados | La vista se elige en un selector, junto a «Filtros». Una línea dice sucursal, periodo y corte. Clientela va por partes. Miden 1326, 1935, 1426 y 1034 | hecho |
+| Métricas › Nuevos: tendencia | Ver si mejora mes a mes | La leyenda, en dos líneas, pisaba los meses | El eje le deja sitio y los meses van cortos | hecho |
 | Métricas › Nuevos: tabla de cohortes | Ver si vuelven los que llegaron cada mes | Cinco columnas: había que deslizar de lado para llegar a «Siguen viniendo» | El mes va encima de sus cuatro porcentajes, que ocupan todo el ancho, miden 44 px y abren a esas personas. Se compara hacia abajo. Sin «Personalizar» ni pantalla completa: ya no queda nada fuera | hecho |
 | Métricas › Seguimiento (1926) | Ver si llamar sirve | Cuatro selectores apilados | El mismo selector y los cuatro filtros en la hoja | hecho |
 | Mi cartera, con barbero (1966) | Ver mi clientela | Cuatro cifras apiladas y una descripción de tres renglones | Las cuatro cifras son filas que abren a esas personas; sin descripción | hecho |
@@ -91,6 +92,8 @@ Revisada en el código; no se abrió en un teléfono ni en el simulador.
 - La hoja del menú «⋯» de la ficha repite «Acciones»: una vez como título y otra encima del primer grupo.
 - `SettingsSwitch` deja el interruptor debajo de su texto en el teléfono; en una fila se lee mejor a la derecha.
 - Al cancelar WhatsApp o Etiquetar en la lista se pierden los clientes marcados, también en computador.
+- Métricas › Barberos: la tabla «Detalle por barbero» se desliza de lado; repite lo que ya dicen las barras de arriba.
+- `SegmentDonut` con más de cuatro partes repite colores y corta los nombres («Cómo llegaron»).
 - `MetricSummary` baja la cifra a 14 px por debajo de 360 px: «US$ 9.451» se partía en dos líneas.
 - `DashboardSection` esconde su título dentro de `DashboardParts`: es el único cambio en una pieza que ya existía.
 

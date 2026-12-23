@@ -21,12 +21,15 @@ import { useUrlState } from "@/lib/useUrlState";
 import { InfoCard } from "@/components/layout";
 
 const MONTH: Intl.DateTimeFormatOptions = { month: "short", year: "numeric" };
+const MONTH_COMPACT: Intl.DateTimeFormatOptions = { month: "short" };
 const DATE: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
 const ACTIVE_COLUMN = "active";
 /** `?forma=tendencia`: las cohortes como líneas en el tiempo en vez del mapa de calor. */
 const SHAPE_PARAM = "forma";
 const TREND = "tendencia";
 const TREND_HEIGHT = 320;
+/** En el teléfono la leyenda ocupa dos líneas: el eje le deja ese sitio. */
+const TREND_LEGEND = { wide: 40, compact: 68 } as const;
 /** Una cohorte madura de menos clientes que esto se lee como señal, no como conclusión. */
 const SMALL_MATURE = 20;
 
@@ -215,6 +218,7 @@ function CohortExplorer({ report, onOpen }: { report: RetentionReport; onOpen: O
 function CohortTrend({ report, toggle }: { report: RetentionReport; toggle: React.ReactNode }) {
   const t = useAppT();
   const { formatDate, formatNumber } = useLocale();
+  const compact = useCompactViewport();
   const groups = React.useMemo(() => [...cohortGroupsOf(report, "month")].sort((a, b) => a.id.localeCompare(b.id)), [report]);
   const rate = (returned: number, total: number) => (total === 0 ? null : Math.round((returned / total) * 1000) / 10);
   const series = [
@@ -229,9 +233,9 @@ function CohortTrend({ report, toggle }: { report: RetentionReport; toggle: Reac
   ];
   const option = {
     legend: { bottom: 0 },
-    grid: { left: 8, right: 16, top: 16, bottom: 40, containLabel: true },
+    grid: { left: 8, right: 16, top: 16, bottom: compact ? TREND_LEGEND.compact : TREND_LEGEND.wide, containLabel: true },
     tooltip: { trigger: "axis" as const, valueFormatter: (value: unknown) => (typeof value === "number" ? `${formatNumber(value)} %` : "—") },
-    xAxis: { type: "category" as const, data: groups.map((group) => formatDate(new Date(`${group.id}-15T12:00:00`), MONTH)) },
+    xAxis: { type: "category" as const, data: groups.map((group) => formatDate(new Date(`${group.id}-15T12:00:00`), compact ? MONTH_COMPACT : MONTH)) },
     yAxis: { type: "value" as const, min: 0, max: 100, axisLabel: { formatter: "{value} %" } },
     series: series.map((line) => ({ ...line, type: "line" as const, smooth: false, symbol: "circle", symbolSize: 6, connectNulls: false })),
   };

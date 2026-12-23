@@ -17,7 +17,8 @@ export function SegmentedControl({ options, value, onChange, accessibilityLabel,
   const { theme } = useVahoTheme();
   const raised = theme.mode === "dark" ? "bg-text-primary/20" : "bg-card shadow-sm";
   // Con cifras o con cuatro opciones, cada segmento toma lo que pide su texto; si no, partes iguales.
-  const share = options.length > 3 || options.some((option) => option.count !== undefined) ? "shrink grow" : "flex-1";
+  const sharesByContent = options.length > 3 || options.some((option) => option.count !== undefined);
+  const share = cn(sharesByContent ? "shrink grow" : "flex-1");
   return (
     <View role="tablist" accessibilityLabel={accessibilityLabel} className={cn("w-full flex-row rounded-lg bg-tab-track p-1", disabled && "opacity-50")}>
       {options.map((option, index) => {

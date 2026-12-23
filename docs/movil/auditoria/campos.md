@@ -84,8 +84,8 @@ lector de pantalla y que el código del SMS se rellene solo. La letra al 130 % s
 | `color-picker` | Se transforma (la pinta el sistema) | Nada | — | no hacía falta |
 | `condition-builder` | La reemplaza otra: `filter-panel`. Las condiciones se arman en la web; en el teléfono se filtra desde una hoja. | La vista «Móvil» enseñaba la web | Enseña viva la que la reemplaza | hecho |
 | `field` | Se usa igual. No se toca: envuelve al campo | El error en rojo no llegaba a 4,5 de contraste | Corregido en `Text` | hecho |
-| `filter-bar` | Se transforma | Las fichas de los ejemplos salían corridas 16. A 320, en las filas con insignia se corta «300 100 4000 · hace 1 día» | Fichas alineadas. La fila es de `list-item`, que lleva el chat de listas | pendiente: la fila cortada a 320 es de `list-item` |
-| `filter-panel` | Se transforma | Igual que `filter-bar` | Igual que `filter-bar` | pendiente: la fila cortada a 320 es de `list-item` |
+| `filter-bar` | Se transforma | Las fichas de los ejemplos salían corridas 16. A 320, en las filas con insignia se corta «300 100 4000 · hace 1 día» | Fichas alineadas. La fila es de `list-item`, que lleva el chat de listas | pendiente (listas): la insignia ya baja y cabe; a 320 la demo aún corta «300 100 4000 · hace 1…» porque junta teléfono y última visita en una línea (`apps/mobile/src/demos/lists.tsx`, `DataListDemo`) |
+| `filter-panel` | Se transforma | Igual que `filter-bar` | Igual que `filter-bar` | pendiente (listas): la insignia ya baja y cabe; a 320 la demo aún corta «300 100 4000 · hace 1…» porque junta teléfono y última visita en una línea (`apps/mobile/src/demos/lists.tsx`, `DataListDemo`) |
 | `form-section` | Se transforma | Nada | — | no hacía falta |
 | `input-otp` | Se usa igual. Un solo campo por dentro: el código del SMS entra de un toque | A 320 la primera casilla quedaba cortada | Las casillas se encogen de 44 a 38 y caben las seis | hecho |
 | `multi-select` | Se transforma | Nada | — | no hacía falta |

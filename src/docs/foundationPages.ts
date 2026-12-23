@@ -100,7 +100,7 @@ export const FOUNDATION_PAGES: readonly FoundationPage[] = [
   {
     id: "mobile",
     label: { es: "Móvil", en: "Mobile" },
-    description: { es: "Vaho en iOS y Android: una app para todos los roles y la web en pantalla chica.", en: "Vaho on iOS and Android: one app for every role, and the web on small screens." },
+    description: { es: "Cómo se usa la app en el teléfono: partes, usabilidad y accesibilidad.", en: "How the app is used on a phone: parts, usability and accessibility." },
     icon: Smartphone,
   },
   {

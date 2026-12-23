@@ -6,21 +6,29 @@ import { routeToHash } from "../router";
 import { A11yChecklist, type A11yCheck } from "./dos/contrastKit";
 import { DosCompare, type DosCase } from "./dos/DosCompare";
 import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "./dos/DosDocLayout";
-import { ClassExplorer } from "./mobile/ClassExplorer";
+import { KeyboardLab } from "./mobile/KeyboardLab";
 import { LargeTextLab } from "./mobile/LargeTextLab";
-import { PRINCIPLES } from "./mobile/mobileData";
+import { LayerPicker } from "./mobile/LayerPicker";
+import { LightLab } from "./mobile/LightLab";
+import { OfflineLab } from "./mobile/OfflineLab";
 import { PageMap } from "./mobile/PageMap";
 import { PieceMap } from "./mobile/PieceMap";
+import { PieceTour } from "./mobile/PieceTour";
+import { ReaderLab } from "./mobile/ReaderLab";
 import { RoleTabs } from "./mobile/RoleTabs";
+import { ScreenAnatomy } from "./mobile/ScreenAnatomy";
+import { SettingsLab } from "./mobile/SettingsLab";
 import { ThumbZone } from "./mobile/ThumbZone";
 import { TouchLab } from "./mobile/TouchLab";
-import { TransformExplorer } from "./mobile/TransformExplorer";
+import { MISTAKES } from "./mobile/usabilityData";
+import { MOMENTS } from "./mobile/usageData";
+import { WaitLab } from "./mobile/WaitLab";
 import { WidthLab } from "./mobile/WidthLab";
 
 /**
- * Fundamentos › Móvil: cómo se extiende Vaho a iOS y Android sin dejar de ser Vaho. Se aprende
- * tocando: piezas vivas de la web y de la app, el dedo, el pulgar, el ancho y la letra. El plan
- * entero está en docs/MOVIL_PLAN.md; los gestos tienen su propia página.
+ * Fundamentos › Móvil: cómo se usa la app en el teléfono y qué la hace fácil para todas las personas.
+ * Se aprende tocando: piezas vivas de la app, el dedo, el teclado, la señal, el lector y la luz. Lo que
+ * cambia entre la web y la app no va aquí: vive en cada ficha y en Paridad. El plan está en docs/MOVIL_PLAN.md.
  */
 
 const TOKENS_CODE = `// apps/mobile lee los tokens de la web; no hay copia.
@@ -49,31 +57,23 @@ import { useCompactViewport, COMPACT_MAX_WIDTH } from "@/lib/viewport";
 // aunque se vea más chico: un ::after invisible en globals.css. No hay que
 // hacer nada en la pieza.`;
 
-const SUMMARY = `Vaho en móvil (iOS, Android y web por debajo de 1024 px)
-- Mismos tokens que la web; la app los lee, no los copia.
+const SUMMARY = `La app de Vaho en el teléfono (iPhone y Android)
+Uso
+- Una tarea por pantalla. Arriba, lo que toca ahora; la acción principal, abajo y a lo ancho.
+- Ir a otro sitio: pantalla. Hacer algo y volver: hoja. Varias acciones: menú. Sin vuelta atrás: alerta. Ya pasó: aviso.
+- De cuatro a cinco pestañas según el rol; lo demás, en «Más».
+Usabilidad
 - Lo que se toca: 44 pt en iPhone, 48 dp en Android. Si se dibuja menor, hitSlop.
-- Modal y cajón: hoja de abajo. Tabla: lista de filas. Fecha, menú y alerta: del sistema.
-- La acción principal, abajo y a lo ancho; una sola en la cabecera y el resto en el «⋯».
-- Todo gesto tiene su botón. La letra crece con el teléfono; el cuerpo, sin tope.
-- De cuatro a cinco pestañas según el rol; lo demás, en «Más».`;
-
-function Principles() {
-  return (
-    <ul className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
-      {PRINCIPLES.map((item) => (
-        <li key={item.title} className="flex gap-4">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-            <ThemaIcon name={item.icon} />
-          </span>
-          <span>
-            <span className="block font-heading text-lg font-bold text-text-primary">{item.title}</span>
-            <span className="mt-1 block text-[15px] leading-relaxed text-text-secondary">{item.body}</span>
-          </span>
-        </li>
-      ))}
-    </ul>
-  );
-}
+- Tocar antes que escribir; si se escribe, el teclado de ese dato.
+- Menos de 1 s, sin indicador; hasta 10 s, el botón dice qué hace; más, avance y permiso para irse.
+- Sin conexión: lo que solo suma espera; cobrar y mover citas se apagan con el motivo.
+- Si se puede deshacer, se hace y se ofrece «Deshacer». Si no, se pregunta antes.
+Accesibilidad
+- Cada fila se oye en una frase; sus botones van como acciones.
+- La letra crece con el teléfono; el cuerpo, sin tope.
+- La hora, el nombre y la cifra, en el texto principal: se leen a pleno sol.
+- El estado se dice con texto, nunca solo con color.
+- Todo gesto tiene su botón.`;
 
 /* ── Qué hacer y qué no ─────────────────────────────────────────────────────────────────── */
 
@@ -142,6 +142,11 @@ const CHECKS: readonly A11yCheck[] = [
   { id: "tacto", title: "Todo se toca con 44 o más", detail: "Lo pequeño lleva su blanco invisible y no se monta con el del vecino.", code: "hitSlop" },
   { id: "letra", title: "Se lee con la letra más grande", detail: "Nada se corta ni se sale; las filas crecen y lo que iba al lado baja.", code: "maxFontSizeMultiplier" },
   { id: "lector", title: "El lector lo cuenta en orden", detail: "Cada fila se oye en una frase y sus acciones están aparte.", code: "accessibilityActions" },
+  { id: "nombre", title: "Todo botón de icono tiene nombre", detail: "Dice lo que hace, «Nueva cita», y no lo que se ve, «Más».", code: "accessibilityLabel" },
+  { id: "cambios", title: "Lo que cambia se anuncia", detail: "Guardado, error, sin conexión: también se oye, una sola vez.", code: "announceForAccessibility" },
+  { id: "error", title: "Un error lleva al campo", detail: "El foco va al primero que falla y su texto dice cómo arreglarlo.", code: "FormFocusScope" },
+  { id: "color", title: "Nada se dice solo con color", detail: "Míralo en escala de grises: el estado se tiene que entender.", code: "StatusBadge" },
+  { id: "contraste", title: "Se lee en la calle", detail: "4,5 a 1 como mínimo. Lo importante, en el texto principal.", code: "WCAG 1.4.3" },
   { id: "gesto", title: "Hay un botón para cada gesto", detail: "Deslizar, mantener o arrastrar nunca son la única manera.", code: "RowActionMenu" },
   { id: "movimiento", title: "Respeta «Reducir movimiento»", detail: "Se va el recorrido; el resultado se ve igual.", code: "useReducedMotion" },
   { id: "bordes", title: "Nada queda bajo la cámara", detail: "Ni bajo la barra de inicio, ni detrás del teclado.", code: "useSafeAreaInsets" },
@@ -149,12 +154,12 @@ const CHECKS: readonly A11yCheck[] = [
 
 const GROUPS: DosGroup[] = [
   {
-    id: "idea",
-    label: "La idea",
+    id: "uso",
+    label: "Cómo se usa",
     sections: [
-      { id: "transforma", title: "Una pieza, dos formas", lead: "La misma pieza en la web y en la app. Las dos funcionan: úsalas.", content: <TransformExplorer /> },
-      { id: "principios", title: "Es el mismo Vaho", lead: "Vaho llega a iPhone y Android con React Native y Expo. No es otro sistema: es este, en el teléfono.", content: <Principles /> },
-      { id: "clases", title: "Cinco maneras de llegar", lead: "Cada pieza tiene una. El ancho de cada franja es cuántas piezas la usan.", content: <ClassExplorer /> },
+      { id: "momentos", aliases: ["principios"], title: "Un día con la app", lead: "En la barbería el teléfono se mira de pie, con prisa y con una mano. Elige un momento y prueba la pieza.", content: <PieceTour label="Momentos del día" stops={MOMENTS} /> },
+      { id: "partes", title: "Las partes de una pantalla", lead: "Cada cosa tiene su sitio, y siempre es el mismo. Así se usa sin pensar.", content: <ScreenAnatomy /> },
+      { id: "que-se-abre", aliases: ["transforma", "clases"], title: "Qué se abre y cuándo", lead: "Empieza por lo que necesita la persona. Cuanto menos tape, antes vuelve a lo suyo.", content: <LayerPicker /> },
     ],
   },
   {
@@ -164,7 +169,6 @@ const GROUPS: DosGroup[] = [
       { id: "dedo", aliases: ["tacto"], title: "El tamaño del dedo", lead: "Lo que se ve puede ser pequeño. Lo que se toca, no.", content: <TouchLab /> },
       { id: "pulgar", title: "Hasta dónde llega el pulgar", lead: "Casi siempre se usa con una mano. Lo importante va donde no hay que estirarse.", content: <ThumbZone /> },
       { id: "roles", title: "Pestañas para cada rol", lead: "El menú lateral se vuelve de cuatro a cinco pestañas, con lo que esa persona hace cada día.", content: <RoleTabs /> },
-      { id: "ancho", title: "La web también se adapta", lead: "Por debajo de 1024 px, la web decide lo mismo que la app. Mueve el ancho y mira qué cambia.", content: <WidthLab /> },
       {
         id: "gestos",
         title: "Los gestos y el movimiento",
@@ -182,6 +186,27 @@ const GROUPS: DosGroup[] = [
           </a>
         ),
       },
+    ],
+  },
+  {
+    id: "usabilidad",
+    label: "Usabilidad",
+    sections: [
+      { id: "teclado", title: "Escribir lo menos posible", lead: "Cada dato abre su teclado, y lo que el teléfono ya sabe lo pone él.", content: <KeyboardLab /> },
+      { id: "espera", title: "Que nunca parezca colgada", lead: "Lo que se ve depende de cuánto dura la espera.", content: <WaitLab /> },
+      { id: "sin-conexion", title: "Cuando se va la señal", lead: "Usa los botones sin señal, enciende la conexión y mira qué pasa con lo pendiente.", content: <OfflineLab /> },
+      { id: "errores", title: "Equivocarse sale barato", lead: "El dedo se va, la hoja se baja sola. Lo que importa es poder volver.", content: <PieceTour label="Tipos de error" stops={MISTAKES} /> },
+    ],
+  },
+  {
+    id: "accesibilidad",
+    label: "Accesibilidad",
+    sections: [
+      { id: "lector", title: "Usarla sin verla", lead: "El lector va parada por parada. Recorre la misma pantalla armada de dos maneras.", content: <ReaderLab /> },
+      { id: "letra-grande", title: "La letra de cada persona", lead: "Quien la necesita grande ya la puso en su teléfono. La app la respeta.", content: <LargeTextLab /> },
+      { id: "luz", title: "Leerla a pleno sol", lead: "El reflejo se come el contraste. Lo que ya era tenue es lo primero que se pierde.", content: <LightLab /> },
+      { id: "ajustes", title: "Lo que la persona ya eligió", lead: "Los ajustes del teléfono valen en la app sin configurar nada. Enciéndelos y mira la pantalla.", content: <SettingsLab /> },
+      { id: "antes-de-entregar", title: "Antes de entregar", lead: "Repásalo en un teléfono, con el lector encendido y la letra al máximo.", content: <A11yChecklist checks={CHECKS} readyNote="Lista para probar en un teléfono de verdad." /> },
     ],
   },
   {
@@ -209,9 +234,9 @@ const GROUPS: DosGroup[] = [
               "Di qué falta cuando no hay conexión y deja ver lo ya cargado.",
             ]}
             donts={[
-              "No copies un archivo de la web a la app: léelo de `src/` o súmalo a `mobile-shared.json`.",
+              "No pidas escribir lo que se puede tocar: una hora, un servicio, una cantidad.",
               "No abras un modal centrado: sube una hoja.",
-              "No preguntes por el ancho en una pantalla: la pieza ya se adapta por dentro.",
+              "No dejes nada importante solo en un gesto, un color o una vibración.",
               "No pongas la atmósfera de marca detrás de los datos del día.",
             ]}
           />
@@ -220,20 +245,23 @@ const GROUPS: DosGroup[] = [
     ],
   },
   {
-    id: "accesibilidad",
-    label: "Accesibilidad",
-    sections: [
-      { id: "letra-grande", title: "La letra de cada persona", lead: "Quien la necesita grande ya la puso en su teléfono. La app la respeta.", content: <LargeTextLab /> },
-      { id: "antes-de-entregar", title: "Antes de entregar", content: <A11yChecklist checks={CHECKS} readyNote="Lista para probar en un teléfono de verdad." /> },
-    ],
-  },
-  {
     id: "codigo",
     label: "Código",
     sections: [
       { id: "tokens", title: "Los tokens", lead: "La app lee el CSS de la web convertido a JSON y lo resuelve por tema y modo.", content: <CodeCard code={TOKENS_CODE} language="tsx" /> },
       { id: "compartido", title: "Lo que se comparte", lead: "Solo archivos sin interfaz. Lo visual se escribe para cada plataforma.", content: <CodeCard code={SHARED_CODE} language="tsx" /> },
-      { id: "pantalla-chica", title: "La web en pantalla chica", lead: "El corte se decide en un solo sitio.", content: <CodeCard code={COMPACT_CODE} language="tsx" /> },
+      {
+        id: "ancho",
+        aliases: ["pantalla-chica"],
+        title: "La web en pantalla chica",
+        lead: "Por debajo de 1024 px, la web decide lo mismo que la app. El corte vive en un solo sitio.",
+        content: (
+          <div className="flex flex-col gap-4">
+            <WidthLab />
+            <CodeCard code={COMPACT_CODE} language="tsx" />
+          </div>
+        ),
+      },
     ],
   },
 ];
@@ -242,8 +270,8 @@ export function MobileFoundationPage() {
   return (
     <DosDocLayout
       title="Móvil"
-      lead="Vaho en iPhone, en Android y en la web en pantalla chica: qué se queda igual, qué cambia de forma y por qué."
-      chips={<DosChip>iPhone · Android · web chica</DosChip>}
+      lead="Cómo se usa la app en el teléfono: con una mano, con prisa, a veces sin señal, y para todas las personas."
+      chips={<DosChip>iPhone · Android</DosChip>}
       actions={<CopyAction text={SUMMARY} label="Copiar resumen" />}
       groups={GROUPS}
     />

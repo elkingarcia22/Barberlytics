@@ -1,55 +1,15 @@
-import type { IconName } from "@/icons";
 import type { TeamRole } from "@/features/team/types";
 import type { Clase } from "../../mobile/mobilePlatform";
 
 /** Los datos de Fundamentos › Móvil. `mobileData.test.ts` compara los números con el código de la app. */
 
-export interface Principle {
-  icon: IconName;
-  title: string;
-  body: string;
-}
-
-export const PRINCIPLES: readonly Principle[] = [
-  { icon: "users", title: "Una sola app", body: "Dueños, recepción y barberos usan la misma. Cambia lo que cada rol puede ver y hacer, como en la web." },
-  { icon: "layers", title: "Los mismos fundamentos", body: "Color, letra, esquinas, espacio y tiempos salen de los archivos de la web. Un tema nuevo llega a las dos." },
-  { icon: "phone", title: "Del sistema donde importa", body: "Pestañas, hojas, menús y fechas son los del teléfono: la gente ya sabe usarlos y respetan sus ajustes." },
-  { icon: "compass", title: "Una decisión, dos lugares", body: "Lo que hace una pieza en la app lo hace también la web por debajo de 1024 px." },
-];
-
-export interface ClassInfo {
-  clase: Clase;
-  body: string;
-  /** Piezas de muestra, las más conocidas. */
-  sample: readonly string[];
-  tone: string;
-}
-
-export const CLASSES: readonly ClassInfo[] = [
-  { clase: "igual", body: "Se ve y se comporta igual en los dos sitios. En la app se escribe con React Native.", sample: ["badge", "avatar", "metric-card", "progress-ring"], tone: "bg-success" },
-  { clase: "transforma", body: "La misma intención con otra forma: el modal es una hoja que sube y la tabla, una lista.", sample: ["dialog", "data-list-block", "select", "filter-panel"], tone: "bg-primary" },
-  { clase: "nativa", body: "La pinta el teléfono y Vaho le pone su tema: fecha, menú, alerta y pestañas.", sample: ["date-picker", "dropdown-menu", "confirm-dialog", "switch"], tone: "bg-info" },
-  { clase: "movil", body: "Nace para el teléfono: deslizar una fila, la cámara, el widget, la vibración.", sample: ["swipe-row", "camera-capture", "home-widget", "haptics"], tone: "bg-ai-gradient-start" },
-  { clase: "web", body: "En un teléfono no hace falta. En la web chica se esconde o se resume.", sample: ["table", "tooltip", "command", "app-sidebar"], tone: "bg-border-strong" },
-];
-
-/** Una pieza que cambia de forma: qué ficha pinta la web y cuál la app. */
-export interface Transformation {
-  id: string;
-  label: string;
-  web: { piece: string; name: string };
-  app: { piece: string; name: string };
-  why: string;
-}
-
-export const TRANSFORMATIONS: readonly Transformation[] = [
-  { id: "tabla", label: "Tabla", web: { piece: "table", name: "Columnas" }, app: { piece: "list-item", name: "Filas de dos líneas" }, why: "En 375 puntos no caben cinco columnas. Queda lo que sirve para reconocer la fila y, a la derecha, la cifra." },
-  { id: "ventana", label: "Ventana", web: { piece: "dialog", name: "Modal centrado" }, app: { piece: "bottom-sheet", name: "Hoja que sube" }, why: "El centro de la pantalla queda lejos del pulgar. La hoja trae los botones a la mano y se cierra tirando de ella." },
-  { id: "elegir", label: "Lista de opciones", web: { piece: "select", name: "Desplegable" }, app: { piece: "select", name: "Menú o pantalla" }, why: "Hasta siete opciones, un menú. Desde ocho, una pantalla con buscador: con el teclado abierto, un desplegable no cabe." },
-  { id: "fecha", label: "Fecha", web: { piece: "date-picker", name: "Calendario de Vaho" }, app: { piece: "date-picker", name: "El del teléfono" }, why: "La gente lo usa en todas sus apps y ya viene con su idioma, su letra y su lector." },
-  { id: "filtros", label: "Filtros", web: { piece: "filter-panel", name: "Panel junto al botón" }, app: { piece: "filter-panel", name: "Hoja con el resultado" }, why: "La hoja tapa la lista. Por eso el pie dice cuántos quedan antes de cerrarla." },
-  { id: "pestanas", label: "Pestañas", web: { piece: "thema-tabs", name: "Tira bajo el título" }, app: { piece: "thema-tabs", name: "Segmentado o tira" }, why: "Si los nombres caben, el control del sistema. Si no, una tira que se desliza, sin cortar palabras." },
-  { id: "grafica", label: "Gráfica", web: { piece: "area-chart", name: "Globo al pasar" }, app: { piece: "area-chart", name: "Línea fija arriba" }, why: "El dedo taparía el globo. La cifra sale arriba y cambia mientras lo mueves." },
+/** El color de cada manera de llegar a la app, en el mapa de piezas. */
+export const CLASSES: readonly { clase: Clase; tone: string }[] = [
+  { clase: "igual", tone: "bg-success" },
+  { clase: "transforma", tone: "bg-primary" },
+  { clase: "nativa", tone: "bg-info" },
+  { clase: "movil", tone: "bg-ai-gradient-start" },
+  { clase: "web", tone: "bg-border-strong" },
 ];
 
 /* ── El dedo ────────────────────────────────────────────────────────────────────────────── */

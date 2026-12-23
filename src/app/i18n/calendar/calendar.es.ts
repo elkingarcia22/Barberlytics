@@ -730,6 +730,8 @@ export const calendarEs = {
   "calendar.compact.filtersChip": "{count} filtro",
   "calendar.compact.filtersChip_plural": "{count} filtros",
   "calendar.compact.pending": "{count} por aprobar",
+  "calendar.compact.bookGap": "Agendar · {time}, {name}",
+  "calendar.compact.addTimeOff": "Agregar",
   "calendar.compact.done": "Listo",
   "calendar.compact.closed": "Nadie trabaja",
   "calendar.compact.full": "{percent} % ocupado",

@@ -5,6 +5,7 @@ import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, Sele
 import { MetricCard } from "@/components/charts";
 import { Text } from "@/components/typography";
 import { MonthOccupancyGrid, type MonthOccupancyDay } from "@/components/scheduling";
+import { cn } from "@/lib/utils";
 import { QueryBoundary } from "@/lib/query";
 import { PersonAvatar } from "./calendarShared";
 import { monthKey, teamIds } from "./calendarModel";
@@ -80,7 +81,7 @@ export function CalendarMonthView({ branchId, date, team, barbers, onTeamChange,
           const days: MonthOccupancyDay[] = month.days.map((day) => {
             const at = parseISO(day.date);
             const weight = day.occupancy === null ? null : dayWeightOf(rhythm, at);
-            return { date: at, occupancy: day.occupancy, count: day.count, marker: weight && weight.level !== "normal" ? <DayWeightBadge weight={weight} booked={day.count} compact /> : undefined };
+            return { date: at, occupancy: day.occupancy, count: day.count, marker: weight && weight.level !== "normal" ? <DayWeightBadge weight={weight} booked={day.count} compact={!compact} bare={compact} className={compact ? cn("mt-1.5 [&_svg]:size-3", weight.level === "heavy" ? "text-warning" : "text-info") : undefined} /> : undefined };
           });
           const working = month.days.filter((day) => day.occupancy !== null);
           const total = month.days.reduce((sum, day) => sum + day.count, 0);

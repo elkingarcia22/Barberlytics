@@ -730,6 +730,8 @@ export const calendarEn = {
   "calendar.compact.filtersChip": "{count} filter",
   "calendar.compact.filtersChip_plural": "{count} filters",
   "calendar.compact.pending": "{count} to approve",
+  "calendar.compact.bookGap": "Book · {time}, {name}",
+  "calendar.compact.addTimeOff": "Add",
   "calendar.compact.done": "Done",
   "calendar.compact.closed": "Nobody works",
   "calendar.compact.full": "{percent}% booked",

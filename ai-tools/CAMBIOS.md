@@ -4,7 +4,8 @@
 
 - **Rompe** · El humo se dispersa, sin recuadro — `fade="edges"` es el valor por defecto: el humo se deshace en jirones antes del borde y se mezcla con lo que haya detrás. Qué hacer: Si lo usas de fondo a pantalla completa, añade `fade="none"`. En lo demás, quita el borde, el fondo y el `overflow-hidden` del contenedor. [Vapor]
 - Tamaño para el dedo — size="touch": 44 px y el periodo al centro, para la fila de control de una pantalla en el teléfono. [PeriodStepper]
-- De borde a borde en el teléfono — edgeToEdge quita la caja, estrecha la columna de horas y deja el alto del botón redondo. En la app, deslizar pasa de día (onDayStep) y la persona se elige en la tira. [ResourceDayGrid]
+- De borde a borde en el teléfono — edgeToEdge quita la caja, estrecha la columna de horas y deja el alto del botón redondo. En la app, deslizar pasa de día (onDayStep) y la persona se elige en la tira. Con la letra del sistema más grande, la franja crece con ella. [ResourceDayGrid]
+- Cabe a 320 px — En una celda estrecha quedan el día y cuánto está lleno. Las citas van en el panel del día y en el nombre del botón. [MonthOccupancyGrid]
 
 ## 2026-12-22
 

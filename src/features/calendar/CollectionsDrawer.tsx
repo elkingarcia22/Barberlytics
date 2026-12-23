@@ -13,7 +13,9 @@ import { Button } from "@/components/ui/button";
 import { QueryBoundary } from "@/lib/query";
 import { AppointmentStatusBadge, ClientAvatar } from "./calendarShared";
 import { useOpenKey } from "./calendarFormat";
-import { appointmentRange, findBarber, findClient, isUnpaid, servicesOf, servicesPrice, type ModelContext } from "./calendarModel";
+import { formatClock } from "@/components/scheduling";
+import { useCompactViewport } from "@/components/action-rail";
+import { appointmentRange, appointmentStart, findBarber, findClient, isUnpaid, servicesOf, servicesPrice, type ModelContext } from "./calendarModel";
 import { useDayQuery } from "./queries";
 import { FULL_CALENDAR_ACCESS, scopeDay } from "./calendarAccess";
 import { PanelQuestion } from "./appointmentPanel/bookingStyle";
@@ -46,6 +48,7 @@ export function CollectionsDrawer(props: CollectionsDrawerProps) {
 }
 
 function CollectionsPanel({ open, onOpenChange, branchId, ctx, initialDate, onOpenAppointment, onPay }: CollectionsDrawerProps) {
+  const compact = useCompactViewport();
   const t = useAppT();
   const { locale } = useLocale();
   const [date, setDate] = React.useState(initialDate);
@@ -116,9 +119,9 @@ function CollectionsPanel({ open, onOpenChange, branchId, ctx, initialDate, onOp
                             key={appointment.id}
                             leading={<ClientAvatar client={client?.type === "walkin" ? undefined : client} name={name} />}
                             title={name}
-                            description={`${appointmentRange(appointment, ctx.intl)} · ${services.map((service) => service.name).join(" + ")}${barber ? ` · ${barber.name}` : ""}`}
+                            description={`${compact ? `${ctx.formatMoney(amountOf(appointment))} · ${formatClock(appointmentStart(appointment), ctx.intl)}` : appointmentRange(appointment, ctx.intl)} · ${services.map((service) => service.name).join(" + ")}${barber ? ` · ${barber.name}` : ""}`}
                             badge={<AppointmentStatusBadge status={appointment.status} />}
-                            meta={<span className="font-semibold">{ctx.formatMoney(amountOf(appointment))}</span>}
+                            meta={compact ? undefined : <span className="font-semibold">{ctx.formatMoney(amountOf(appointment))}</span>}
                             actions={
                               onPay && isUnpaid(appointment) ? (
                                 <Button size="xs" variant="outline" onClick={() => onPay(appointment)} aria-label={`${t("calendar.step.pay")}: ${name}`} data-testid={`collections-pay-${appointment.id}`}>

@@ -3,6 +3,7 @@ import { CalendarPlus } from "@/icons/glyphs/CalendarPlus";
 import { ListOrdered } from "@/icons/glyphs/ListOrdered";
 import { Send } from "@/icons/glyphs/Send";
 import { useAppT } from "@/app/i18n";
+import { useCompactViewport } from "@/components/action-rail";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { EmptyState } from "@/components/feedback";
 import { Badge } from "@/components/ui/badge";
@@ -47,6 +48,7 @@ type GroupBy = "barber" | "time";
 
 export function GapsDrawer({ open, onOpenChange, ctx, date, day, waitlist, onOpenWaitlist, onBook, onOffer }: GapsDrawerProps) {
   const t = useAppT();
+  const compact = useCompactViewport();
   const [min, setMin] = React.useState<number>(30);
   const [groupBy, setGroupBy] = React.useState<GroupBy>("barber");
 
@@ -78,7 +80,7 @@ export function GapsDrawer({ open, onOpenChange, ctx, date, day, waitlist, onOpe
         title: summary.count > 0 ? t("calendar.gaps.free", { time: durationLabel(summary.minutes) }) : t("calendar.gaps.empty"),
         lead: summary.count > 0 ? [t("calendar.gaps.count", { count: summary.count }), showTotals ? t("calendar.gaps.potential", { amount: ctx.formatMoney(summary.potential) }) : null].filter(Boolean).join(" · ") : t("calendar.gaps.emptyHint"),
       }}
-      action={next && { label: t("calendar.gaps.bookNext", { time: formatClock(next.start, ctx.intl), name: next.barber.name.split(" ")[0] }), icon: <CalendarPlus />, onClick: () => onBook(next), testId: "calendar-gaps-book-next" }}
+      action={next && { label: t(compact ? "calendar.compact.bookGap" : "calendar.gaps.bookNext", { time: formatClock(next.start, ctx.intl), name: next.barber.name.split(" ")[0] }), icon: <CalendarPlus />, onClick: () => onBook(next), testId: "calendar-gaps-book-next" }}
     >
       <PanelQuestion title={t("calendar.gaps.which")}>
         {/* Los dos controles en una línea: desde cuántos minutos cuenta un hueco (un selector, no cuatro chips) y cómo agruparlos. */}
@@ -100,6 +102,7 @@ export function GapsDrawer({ open, onOpenChange, ctx, date, day, waitlist, onOpe
           </Select>
           <SegmentedControl
             className="w-auto shrink-0 max-lg:w-full"
+            fullWidth={compact}
             size="sm"
             ariaLabel={t("calendar.gaps.byBarber")}
             options={[
@@ -140,6 +143,7 @@ export function GapsDrawer({ open, onOpenChange, ctx, date, day, waitlist, onOpe
                     key={gap.id}
                     size="sm"
                     data-testid={`calendar-gap-${gap.id}`}
+                    onClick={compact ? () => onBook(gap) : undefined}
                     leading={groupBy === "time" ? <PersonAvatar name={gap.barber.name} avatarUrl={gap.barber.avatarUrl} size="sm" /> : undefined}
                     title={
                       <span className="flex flex-wrap items-center gap-2 tabular-nums">
@@ -156,9 +160,10 @@ export function GapsDrawer({ open, onOpenChange, ctx, date, day, waitlist, onOpe
                             <Send /> {t("calendar.gaps.offer", { name: client.name.split(" ")[0] })}
                           </Button>
                         )}
-                        <Button size="xs" variant="outline" onClick={() => onBook(gap)} aria-label={`${t("calendar.gaps.book")}: ${gap.barber.name}, ${formatClockRange(gap.start, gap.end, ctx.intl)}`}>
+                        {/* En el teléfono se agenda tocando la fila. */}
+                        {!compact && <Button size="xs" variant="outline" onClick={() => onBook(gap)} aria-label={`${t("calendar.gaps.book")}: ${gap.barber.name}, ${formatClockRange(gap.start, gap.end, ctx.intl)}`}>
                           <CalendarPlus /> {t("calendar.gaps.book")}
-                        </Button>
+                        </Button>}
                       </span>
                     }
                   />

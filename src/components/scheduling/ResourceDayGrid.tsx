@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useRootFontScale } from "@/hooks/useRootFontScale";
 import { isSameDay } from "date-fns";
 import { ChevronDown } from "@/icons/glyphs/ChevronDown";
 import { ChevronLeft } from "@/icons/glyphs/ChevronLeft";
@@ -168,7 +169,7 @@ export function ResourceDayGrid({
   startHour = DEFAULT_START_HOUR,
   endHour = DEFAULT_END_HOUR,
   slotMinutes: step = DEFAULT_SLOT_MINUTES,
-  slotHeight = SLOT_HEIGHT_PX,
+  slotHeight: baseSlotHeight = SLOT_HEIGHT_PX,
   now,
   onSlotClick,
   onEventClick,
@@ -185,6 +186,10 @@ export function ResourceDayGrid({
   edgeToEdge = false,
   className,
 }: ResourceDayGridProps) {
+  // En el teléfono la franja crece con la letra: si no, con la letra grande la cita se corta a media línea.
+  const fontScale = useRootFontScale();
+  const contentScale = edgeToEdge ? fontScale : 1;
+  const slotHeight = baseSlotHeight * contentScale;
   const GUTTER = edgeToEdge ? GUTTER_EDGE : GUTTER_DEFAULT;
   const t = useT();
   const { current } = useLocale();
@@ -375,6 +380,7 @@ export function ResourceDayGrid({
                 events={eventsForResource(events, dayOf(resource), resource.id)}
                 slots={slots}
                 slotHeight={slotHeight}
+                contentScale={contentScale}
                 step={step}
                 dayStart={dayStart}
                 dayEnd={dayEnd}
@@ -515,6 +521,8 @@ interface ResourceColumnProps {
   events: ScheduleEvent[];
   slots: number[];
   slotHeight: number;
+  /** Cuánto creció la franja con la letra: la tarjeta reparte su texto como si midiera lo normal. */
+  contentScale: number;
   step: number;
   dayStart: number;
   dayEnd: number;
@@ -532,7 +540,7 @@ interface ResourceColumnProps {
   eventActions?: (event: ScheduleEvent) => readonly RowAction[];
 }
 
-function ResourceColumn({ date, resource, events, slots, slotHeight, step, dayStart, dayEnd, nowMarker, drawNowLine = false, intl, preview, bind, canResize, canMove, onSlotClick, onOpen, eventActions }: ResourceColumnProps) {
+function ResourceColumn({ date, resource, events, slots, slotHeight, contentScale, step, dayStart, dayEnd, nowMarker, drawNowLine = false, intl, preview, bind, canResize, canMove, onSlotClick, onOpen, eventActions }: ResourceColumnProps) {
   const t = useT();
   const placed = React.useMemo(() => layoutEvents(events, dayStart, dayEnd), [events, dayStart, dayEnd]);
   const total = dayEnd - dayStart;
@@ -593,7 +601,7 @@ function ResourceColumn({ date, resource, events, slots, slotHeight, step, daySt
               key={event.id}
               event={event}
               minutes={eventMinutes({ ...event, start, end })}
-              heightPx={(eventMinutes({ ...event, start, end }) / step) * slotHeight}
+              heightPx={(eventMinutes({ ...event, start, end }) / step) * (slotHeight / contentScale)}
               timeLabel={formatClockRange(start, end, intl)}
               onOpen={onOpen}
               dragging={Boolean(dragged) && dragged?.resourceId === resource.id}

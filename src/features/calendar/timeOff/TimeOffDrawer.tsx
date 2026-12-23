@@ -15,6 +15,7 @@ import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { EmptyState } from "@/components/feedback";
 import { Chip } from "@/components/ai-interaction";
 import { SegmentedControl } from "@/components/selection";
+import { useCompactViewport } from "@/components/action-rail";
 import { Text } from "@/components/typography";
 import { TaskCard } from "@/components/blocks";
 import { Button } from "@/components/ui/button";
@@ -86,6 +87,7 @@ const KIND_ICON = { vacation: Palmtree, sick: Stethoscope, personal: UserRound }
 const KINDS: readonly Kind[] = ["all", "vacation", "sick", "personal", "block"];
 
 export function TimeOffDrawer({ open, onOpenChange, ctx, branchId, focus = null, onOpenAppointment, onShowInCalendar, onDecided, date, day, canBlock = true, onPreview }: TimeOffDrawerProps) {
+  const compact = useCompactViewport();
   const t = useAppT();
   const { locale } = useLocale();
   const dateLocale = calendarLocale(locale);
@@ -125,7 +127,7 @@ export function TimeOffDrawer({ open, onOpenChange, ctx, branchId, focus = null,
   const body = () => {
     if (adding) {
       return (
-        <PanelSubpage title={t(adding.block ? "calendar.block.editTitle" : "calendar.timeOff.addTitle")} onBack={() => setAdding(null)}>
+        <PanelSubpage title={t(adding.block ? "calendar.block.editTitle" : compact ? "calendar.compact.addTimeOff" : "calendar.timeOff.addTitle")} onBack={() => setAdding(null)}>
           <AddTimeOff key={adding.block?.id ?? `${adding.kind ?? ""}-${adding.barberId ?? ""}`} preset={adding} ctx={ctx} branchId={branchId} date={date} day={day} canBlock={canBlock} onDone={() => setAdding(null)} onPreview={onPreview} />
         </PanelSubpage>
       );
@@ -216,8 +218,8 @@ function AbsenceRow({ absence, ctx, range, onOpen }: { absence: Absence; ctx: Mo
       leading={<PersonAvatar name={absence.memberName} avatarUrl={barber?.avatarUrl} />}
       title={`${absence.memberName} · ${t(ABSENCE_KIND_KEYS[absence.kind])}`}
       description={
-        <span className="flex items-center gap-1.5">
-          <Icon className="size-3.5" aria-hidden />
+        <span className="flex items-center gap-1.5 max-lg:flex-wrap max-lg:whitespace-normal">
+          <Icon className="size-3.5 max-lg:hidden" aria-hidden />
           <span className="first-letter:uppercase">{range}</span>
           {absence.affected.length > 0 && <span className="text-warning">· {t("calendar.timeOff.bookedShort", { count: absence.affected.length })}</span>}
         </span>
@@ -237,7 +239,7 @@ function BlockRow({ block, ctx, range, onOpen }: { block: TimeBlock; ctx: ModelC
       onClick={onOpen}
       leading={<IconTile size="sm" shape="circle" tone="neutral" icon={<CalendarX2 />} />}
       title={`${barber?.name ?? ""} · ${t(BLOCK_CATEGORY_KEYS[block.category])}`}
-      description={<span className="first-letter:uppercase">{`${range} · ${block.startTime}–${block.endTime}`}</span>}
+      description={<span className="first-letter:uppercase max-lg:whitespace-normal">{`${range} · ${block.startTime}–${block.endTime}`}</span>}
       badge={<TimeOffStatusBadge status={block.status === "pending" ? "pending" : "approved"} />}
       data-testid="time-off-block-row"
     />
@@ -250,6 +252,7 @@ function BlockRow({ block, ctx, range, onOpen }: { block: TimeBlock; ctx: ModelC
  */
 function AddTimeOff({ preset, ctx, branchId, date, day, canBlock, onDone, onPreview }: { preset: TimeOffAdd; ctx: ModelContext; branchId: string; date: Date; day?: CalendarDay; canBlock: boolean; onDone: () => void; onPreview?: (preview: TimeOffPreview | null) => void }) {
   const t = useAppT();
+  const compact = useCompactViewport();
   const [kind, setKind] = React.useState<AddKind>(preset.block ? "block" : (preset.kind ?? "vacation"));
   const kinds: AddKind[] = ["vacation", "sick", "personal", ...(canBlock ? (["block"] as const) : [])];
   const ownId = ctx.access?.ownBarberId ?? null;
@@ -264,7 +267,14 @@ function AddTimeOff({ preset, ctx, branchId, date, day, canBlock, onDone, onPrev
       }}
     >
       {/* Editando un bloqueo ya no se cambia de tipo. */}
-      {!preset.block && <SegmentedControl fullWidth size="sm" value={kind} onChange={(value) => setKind(value as AddKind)} options={kinds.map((item) => ({ value: item, label: item === "block" ? t("calendar.timeOff.kindBlock") : t(ABSENCE_KIND_KEYS[item]) }))} ariaLabel={t("calendar.timeOff.what")} />}
+      {!preset.block && compact && (
+        <div role="group" aria-label={t("calendar.timeOff.what")} className="flex flex-wrap gap-2">
+          {kinds.map((item) => (
+            <Chip key={item} label={item === "block" ? t("calendar.timeOff.kindBlock") : t(ABSENCE_KIND_KEYS[item])} selected={kind === item} tone={kind === item ? "primary" : "default"} onClick={() => setKind(item)} />
+          ))}
+        </div>
+      )}
+      {!preset.block && !compact && <SegmentedControl fullWidth size="sm" value={kind} onChange={(value) => setKind(value as AddKind)} options={kinds.map((item) => ({ value: item, label: item === "block" ? t("calendar.timeOff.kindBlock") : t(ABSENCE_KIND_KEYS[item]) }))} ariaLabel={t("calendar.timeOff.what")} />}
       {kind === "block" ? (
         <BlockForm barbers={ctx.catalog.barbers} initialBarberId={barberId} date={date} day={day} ownOnly={Boolean(ownId)} block={preset.block ?? null} onDone={onDone} onPreview={onPreview} />
       ) : (

@@ -2,6 +2,7 @@
 
 La agenda en el teléfono, en la web por debajo de 1024 px y en la app, con cinco roles (dueño, administración, recepción,
 barbero por comisión y barbero en renta) a 375 y 320 px. En el escritorio no cambia nada.
+Comprobado también a 430 px y con la letra al 130 % a 320 px. En la app, la letra grande se simuló en el navegador.
 
 Decisiones tomadas aquí, para no volver a discutirlas:
 
@@ -29,11 +30,17 @@ Decisiones tomadas aquí, para no volver a discutirlas:
 | Filtros | Se llenan: hoja | Globo pegado a un botón | Hoja con «Listo» | hecho |
 | Buscar citas | Escribir y abrir una | Globo que tapaba el teclado | Ventana a todo el alto, con el campo fijo arriba | hecho |
 | Ajustes de la vista | Se cambian una vez | Globo de 320 px | Hoja | hecho |
-| Crear cita, cobrar, venta, ausencia nueva y bloqueo | Se llenan: hoja completa | Suben como hoja, con ✕ en vez de «Cancelar» arriba | Nada: esa forma la trae `compactAs` | pendiente: `movil-hojas` aún no está en `main` |
+| Crear cita, cobrar, venta, ausencia nueva y bloqueo | Se llenan: hoja completa | Suben como hoja, con ✕ en vez de «Cancelar» arriba | Nada: esa forma la trae `compactAs` | pendiente: llega con `movil-hojas` |
 | Ficha de la cita, panel del día, cobros, lista de espera y horario | Se miran: pantalla con «Atrás» | Son hojas | Nada: es `compactAs="page"` | pendiente: `movil-hojas` aún no está en `main` |
 | Panel del día, pie | Abrir el día o agendar | Los dos botones pegados al borde | Margen de 16 | hecho |
 | Huecos del día, controles | Elegir desde cuántos minutos | «Desde 30…» cortado | Uno debajo del otro, a lo ancho | hecho |
 | Filas de cobros, lista de espera, ausencias y panel del día | Una fila, un toque | El estado competía con el nombre | El estado va en `badge` | hecho |
+| Rejilla con la letra al 130 % | Leer la cita entera | La franja medía lo mismo y cortaba el servicio a media línea | La franja crece con la letra (`useRootFontScale`) | hecho |
+| Semana a 320 px y al 130 % | Saber qué día está lleno | «38 citas» en dos líneas y el porcentaje cortado | La barra baja a su renglón y el texto ocupa el ancho | hecho |
+| Mes a 320 px y al 130 % | Lo mismo, a un mes | Porcentajes pegados, el icono encima del número y «No trabaja» cortado | Quedan el día y el porcentaje; las citas, en el panel del día | hecho |
+| Lista de cobros a 320 px | Cobrar a quien falta | «Sebasti án…» entre el valor y el botón | El valor pasa a la segunda línea | hecho |
+| Huecos del día a 320 px | Agendar un hueco | El botón de abajo se salía y la hora se partía | Botón corto; se agenda tocando la fila | hecho |
+| Ausencias y bloqueos a 320 px | Elegir qué se agrega | «VacacionesIncapacidad» pegados, título y fechas cortados | Chips en dos filas, título corto y fechas enteras | hecho |
 
 ## App
 
@@ -48,6 +55,10 @@ Decisiones tomadas aquí, para no volver a discutirlas:
 | Ficha, «Vienen juntos» | Tocar abre la otra cita | Filas sueltas dentro de una tarjeta | Un solo bloque (`ListSection`) | hecho |
 | Ficha de la cita | Se mira: pantalla | Nada: ya es pantalla con «Atrás» | Se deja | no hacía falta |
 | Crear, editar, cobrar y bloquear | Se llenan: hoja | Nada: ya son hojas con «Cancelar» y un botón | Se deja | no hacía falta |
+| Bloquear, hora de fin | Elegir hasta cuándo | La primera opción era la misma hora de inicio y daba error | Empieza 15 minutos después, con prueba | hecho |
+| Ficha a 320 px, pie | Hacer lo que toca | «Cobrar US$ 72,25» aplastaba «Sentar» | El valor solo va cuando cobrar es el botón principal | hecho |
+| `ResourceDayGrid` con la letra al 130 % | Ver y atender | Las horas y el nombre acababan en «…» | La columna de horas crece con la letra y el horario baja de línea | hecho |
+| `DayStrip` en crear cita | Elegir el día | El primer día quedaba pegado al borde | `inset`: cae en el margen de 16 | hecho |
 | «Hora de fin» (`agenda.spec.ts`) | Elegir una hora | La prueba buscaba «1:30 p. m.» sin exigir el texto exacto y tocaba «11:30 p. m.»: después no quedaban horas | La pantalla está bien. `movil-campos` ya lo corrigió en la prueba, en `main` | pendiente: llega al traer `main` a esta rama |
 | Semana, mes, buscar una cita y ajustes | Se usan alguna vez al día | No existen en la app | Nada | pendiente: son pantallas nuevas, no un arreglo de esta |
 | Ausencias, lista de espera y panel del día | Aprobar o avisar | No existen en la app | Nada | pendiente: son pantallas nuevas |

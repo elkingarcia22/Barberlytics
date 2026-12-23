@@ -1,5 +1,5 @@
 {
-  "sourceHash": "3845a25a5c4e099e",
+  "sourceHash": "ea91966cd2e70924",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -29699,11 +29699,22 @@
         {
           "kind": "change",
           "title": "De borde a borde en el teléfono",
-          "body": "edgeToEdge quita la caja, estrecha la columna de horas y deja el alto del botón redondo. En la app, deslizar pasa de día (onDayStep) y la persona se elige en la tira.",
+          "body": "edgeToEdge quita la caja, estrecha la columna de horas y deja el alto del botón redondo. En la app, deslizar pasa de día (onDayStep) y la persona se elige en la tira. Con la letra del sistema más grande, la franja crece con ella.",
           "pieces": [
             {
               "id": "resource-day-grid",
               "name": "ResourceDayGrid"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Cabe a 320 px",
+          "body": "En una celda estrecha quedan el día y cuánto está lleno. Las citas van en el panel del día y en el nombre del botón.",
+          "pieces": [
+            {
+              "id": "month-occupancy-grid",
+              "name": "MonthOccupancyGrid"
             }
           ]
         }

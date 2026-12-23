@@ -215,7 +215,7 @@ export const ScheduleEventCard = React.forwardRef<HTMLDivElement, ScheduleEventC
         size="xs"
         variant="outline"
         // Cede ante el nombre y el estado: en una columna estrecha su texto termina en «…» en vez de cortarse.
-        className="pointer-events-auto ml-auto h-5 min-w-0 shrink bg-surface px-1.5"
+        className="pointer-events-auto ml-auto h-5 min-w-0 shrink bg-surface px-1.5 max-md:shrink-0"
         onPointerDown={(nativeEvent) => nativeEvent.stopPropagation()}
         onClick={(nativeEvent) => {
           nativeEvent.stopPropagation();

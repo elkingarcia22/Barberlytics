@@ -46,9 +46,15 @@ export function CompactWeek({ days, today, onSelectDay }: { days: readonly Compa
                 </Text>
               </span>
             }
-            title={<span className="flex items-center gap-1.5">{percent === null ? t("calendar.compact.closed") : t("calendar.meta.appointments", { count: day.count })}{percent !== null && <DayWeightBadge weight={day.weight} booked={day.count} bare />}<span className="sr-only">{capitalize(formatDate(day.date, { weekday: "long", day: "numeric", month: "long" }))}</span></span>}
-            description={percent === null ? undefined : [t("calendar.compact.full", { percent }), day.expected].filter(Boolean).join(" · ")}
-            meta={percent === null ? undefined : <Progress value={percent} color={(day.load ?? 0) >= FULL_LOAD ? "warning" : "primary"} className="h-1.5 w-16" aria-hidden="true" />}
+            title={<span className="flex items-center gap-1.5 whitespace-nowrap">{percent === null ? t("calendar.compact.closed") : t("calendar.meta.appointments", { count: day.count })}{percent !== null && <DayWeightBadge weight={day.weight} booked={day.count} bare />}<span className="sr-only">{capitalize(formatDate(day.date, { weekday: "long", day: "numeric", month: "long" }))}</span></span>}
+            description={
+              percent === null ? undefined : (
+                <span className="flex flex-col gap-1.5 whitespace-normal">
+                  {[t("calendar.compact.full", { percent }), day.expected].filter(Boolean).join(" · ")}
+                  <Progress value={percent} color={(day.load ?? 0) >= FULL_LOAD ? "warning" : "primary"} className="h-1.5 w-full" aria-hidden="true" />
+                </span>
+              )
+            }
           />
         );
       })}

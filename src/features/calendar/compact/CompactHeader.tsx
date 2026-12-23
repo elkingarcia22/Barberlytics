@@ -42,7 +42,7 @@ export function CompactHeader({ date, isToday, view, onDateChange, dateBadge, ba
   const dateLocale = calendarLocale(locale);
   const labels = stepLabels(view);
   const byDay = view === "day" || view === "agenda";
-  const label = byDay ? (isToday ? `${t("date.today")}, ${format(date, "d MMM", { locale: dateLocale })}` : capitalize(format(date, "EEE d MMM", { locale: dateLocale }))) : periodLabel(date, view, dateLocale);
+  const label = byDay ? (isToday ? `${t("date.today")}, ${format(date, "d MMM", { locale: dateLocale })}` : capitalize(format(date, "EEE d MMM", { locale: dateLocale }))) : view === "month" && date.getFullYear() === new Date().getFullYear() ? capitalize(format(date, "LLLL", { locale: dateLocale })) : periodLabel(date, view, dateLocale);
   const everyone = team === "working" || team === "all";
   const stripRef = React.useRef<HTMLDivElement>(null);
   const hasStrip = barbers.length > 1;

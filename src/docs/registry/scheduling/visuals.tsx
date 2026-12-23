@@ -518,6 +518,7 @@ export const monthOccupancyGridVisual: DocVisual = {
   ],
   history: [
     MOLD_HISTORY,
+    { date: "23 dic 2026", title: "Cabe a 320 px", body: "En una celda estrecha quedan el día y cuánto está lleno. Las citas van en el panel del día y en el nombre del botón." },
     { date: "18 dic 2026", title: "Cabe en un teléfono", body: "Por debajo de 480 px de ancho la celda aprovecha todo su espacio y centra las cifras: «No trabaja» ya no se sale del borde." },
     { date: "19 oct 2026", title: "Marcas por día", body: "marker para «día pesado» o «día suave» según el historial." },
     { date: "29 sep 2026", title: "Nace MonthOccupancyGrid", body: "La ocupación del mes de un barbero, día por día." },
@@ -653,7 +654,7 @@ export const resourceDayGridVisual: DocVisual = {
   ],
   history: [
     MOLD_HISTORY,
-    { date: "23 dic 2026", title: "De borde a borde en el teléfono", body: "edgeToEdge quita la caja, estrecha la columna de horas y deja el alto del botón redondo. En la app, deslizar pasa de día (onDayStep) y la persona se elige en la tira." },
+    { date: "23 dic 2026", title: "De borde a borde en el teléfono", body: "edgeToEdge quita la caja, estrecha la columna de horas y deja el alto del botón redondo. En la app, deslizar pasa de día (onDayStep) y la persona se elige en la tira. Con la letra del sistema más grande, la franja crece con ella." },
     { date: "18 dic 2026", title: "El puntero avisa", body: "Tijeras en el espacio libre, mano abierta solo en lo que se mueve, prohibido donde no cabe; una propuesta que abre cita lleva las tijeras con `intent`." },
     { date: "22 oct 2026", title: "Semana de un barbero", body: "resource.date: cada columna un día; se arrastra y estira igual." },
     { date: "20 oct 2026", title: "La última columna se estira", body: "Cuando todas las columnas tienen ancho fijo, la última ocupa lo que sobra." },

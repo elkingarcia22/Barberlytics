@@ -124,7 +124,7 @@ const GROUPS: DosGroup[] = [
     id: "gestos",
     label: "Los gestos",
     sections: [
-      { id: "todos", title: "Todo lo que hace el dedo", lead: "Elige un gesto y pruébalo: la pieza es la de la app, viva.", content: <GestureGallery /> },
+      { id: "todos", title: "Todo lo que hace el dedo", lead: "Elige un gesto: primero lo hace el dedo y luego tú. Las distancias son las de la app.", content: <GestureGallery /> },
       { id: "cuanto", title: "Cuánto hay que mover", lead: "Las marcas son las de la app. Arrastra, suelta y mira qué pasaría.", content: <ThresholdLab /> },
       { id: "quien-gana", title: "Quién se queda con el dedo", lead: "La página y la pieza quieren el mismo dedo. Decide hacia dónde se movió primero.", content: <ArenaLab /> },
     ],

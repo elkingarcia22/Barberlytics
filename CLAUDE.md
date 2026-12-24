@@ -84,7 +84,8 @@ Las páginas de guía viven en `docs/guidePages.ts` + `pages/guides/`.
 **El buscador de la doc** (`src/docs/search/`) lee hasta el último párrafo: las fichas y las notas de móvil
 salen de sus datos; el texto de las páginas, de `pageSections.json` (`npm run docs:index`; una prueba falla si
 está viejo). Cuando una búsqueda razonable no encuentra algo, suma el sinónimo o el nombre corriente en
-`concepts.ts`; `answers.ts` es solo para respuestas repartidas entre varias páginas. El motor es genérico y
+`concepts.ts` (`PIECE_NAMES` y `PAGE_NAMES` dicen qué sale primero); el código y los ejemplos de lo que no va solo se
+encuentran pegados tal cual (`verbatim`); `answers.ts` es solo para respuestas repartidas entre varias páginas. El motor es genérico y
 vive en `src/lib/search/textSearch.ts`.
 **Lo de móvil** de un fundamento o una guía va en `src/docs/mobileNotes/` y sale solo como sección «En
 móvil»: cada nota enseña la pieza viva en la web y en la app (`piece` + `scene`) o, si habla de una medida o un

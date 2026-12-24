@@ -2,17 +2,19 @@ import { iconRegistry } from "@/icons";
 import { SOURCE_LOCALE, resolveLocalized, type Localized, type LocaleId } from "@/i18n";
 import type { TextDoc } from "@/lib/search/textSearch";
 import tokensCss from "@/styles/tokens.css?raw";
+import { FONT_OPTIONS } from "@/themes/fonts";
 import { THEME_PRESETS } from "@/themes/presets";
 import { FOUNDATION_PAGES } from "../foundationPages";
 import { GUIDE_PAGES, GUIDE_SECTIONS } from "../guidePages";
 import { FOUNDATION_NOTES, FULLY_MOBILE_PAGES, GUIDE_NOTES, MOBILE_SECTION_ID, type PageMobileNotes } from "../mobileNotes";
 import { GESTURES } from "../pages/gestures/gesturesData";
 import { VOICES } from "../pages/voice/voiceData";
-import { ALL_ENTRIES } from "../registry";
+import { ALL_ENTRIES, DOC_GROUPS, entriesByGroup } from "../registry";
 import type { DocsRoute } from "../router";
 import { KNOWN_ANSWERS } from "./answers";
-import type { Facet } from "./concepts";
+import { PAGE_KEYWORDS, type Facet } from "./concepts";
 import { MOBILE_ONLY_GROUP, MOBILE_ONLY_PIECES, asEntry } from "../mobileOnly";
+import { RETIRED } from "../changes/changes";
 import { componentDocs } from "./componentDocuments";
 import pageSections from "./pageSections.json";
 
@@ -50,7 +52,7 @@ function pageDocs(kind: PageKind, page: PageInfo, parent: string, area: SearchAr
   const sections: readonly Section[] = pageSections.find((item) => item.kind === kind && item.id === page.id)?.sections ?? [];
   const description = tr(page.description);
   return [
-    { ...base, id: `${kind}:${page.id}`, facet: "pagina", title: label, keywords: page.id, body: description, path: [parent], route: { kind, id: page.id }, passages: [description], weight: 1.35 },
+    { ...base, id: `${kind}:${page.id}`, facet: "pagina", title: label, keywords: `${page.id} ${PAGE_KEYWORDS[page.id] ?? ""}`, body: description, path: [parent], route: { kind, id: page.id }, passages: [description], weight: 1.35 },
     ...sections.map((section): DocsDoc => ({
       ...base,
       id: `${kind}:${page.id}/${section.id}`,
@@ -59,6 +61,7 @@ function pageDocs(kind: PageKind, page: PageInfo, parent: string, area: SearchAr
       context: label,
       keywords: section.id.replaceAll("-", " "),
       body: `${section.lead} ${section.text.join(" ")}`,
+      verbatim: section.verbatim,
       path: [parent, label],
       route: { kind, id: page.id, section: section.id },
       passages: section.lead ? [section.lead, ...section.text] : section.text,
@@ -129,6 +132,24 @@ function wordDocs(): DocsDoc[] {
   ];
 }
 
+const fontDocs = (): DocsDoc[] =>
+  FONT_OPTIONS.map((font) => ({ id: `font:${font.id}`, area: "referencia", facet: "palabra", title: font.name, context: "Letra", body: font.description, verbatim: font.family, path: ["Letra"], page: "fonts", route: { kind: "foundation", id: "typography", section: "parejas" }, passages: [font.description], weight: 0.7 }));
+
+/** Lo que ya no existe se busca por su nombre viejo: la página dice qué usar. */
+const retiredDocs = (): DocsDoc[] =>
+  RETIRED.map((item, index) => ({ id: `retired:${index}`, area: "referencia", facet: "cambio", title: item.title.replaceAll("`", ""), keywords: "retirado breaking cambio", body: `${item.body} ${item.action}`, path: ["Cambios", item.date], page: `retired:${index}`, route: { kind: "guide", id: "cambios" }, passages: [`${item.body} ${item.action}`], weight: 0.8 }));
+
+/** Las familias del menú: se abren en su primera ficha. */
+const familyDocs = (tr: (value: Localized) => string): DocsDoc[] =>
+  DOC_GROUPS.filter((group) => entriesByGroup(group.id).length > 0).map((group): DocsDoc => {
+    const names = entriesByGroup(group.id).map((entry) => entry.name).join(", ");
+    return { id: `group:${group.id}`, area: "componentes", facet: "pagina", title: tr(group.label), keywords: `familia ${group.id}`, body: tr(group.description), path: ["Familia"], page: `group:${group.id}`, route: { kind: "group", id: group.id }, passages: [`${tr(group.description)} ${names}.`], weight: 0.9 };
+  });
+
+/** El ejemplo completo de las piezas que solo tiene la app. */
+const mobileOnlyExamples = (): DocsDoc[] =>
+  MOBILE_ONLY_PIECES.map((piece) => ({ id: `component:${piece.id}/ejemplo`, area: "movil", facet: "ejemplo", title: `Ejemplo de ${piece.name}`, context: piece.name, verbatim: piece.example, path: [piece.name, "Ejemplo"], page: `component:${piece.id}`, route: { kind: "component", id: piece.id, section: "ejemplos" }, passages: ["Completo, para copiar y partir de ahí."], mobile: true, weight: 0.8 }));
+
 /** Todo lo que se puede encontrar en la doc, hasta el último párrafo de cada sección. */
 export function buildDocsDocuments(locale: LocaleId = SOURCE_LOCALE): DocsDoc[] {
   const tr = (value: Localized): string => resolveLocalized(value, locale);
@@ -141,9 +162,13 @@ export function buildDocsDocuments(locale: LocaleId = SOURCE_LOCALE): DocsDoc[] 
     ...gestureDocs(),
     ...ALL_ENTRIES.flatMap((entry) => componentDocs(entry, tr)),
     ...MOBILE_ONLY_PIECES.flatMap((piece) => componentDocs(asEntry(piece), tr, MOBILE_ONLY_GROUP.label)),
+    ...mobileOnlyExamples(),
+    ...familyDocs(tr),
     ...tokenDocs(),
     ...iconDocs(),
     ...themeDocs(),
+    ...fontDocs(),
+    ...retiredDocs(),
     ...wordDocs(),
   ];
 }

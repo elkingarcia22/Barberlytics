@@ -230,3 +230,13 @@ describe("con un motor propio", () => {
     expect(screen.getByText("Nada con «nada».")).toBeTruthy();
   });
 });
+
+test("con un motor propio, una respuesta sin lista también se enseña", async () => {
+  const source = { id: "a", title: "Foco", onSelect: vi.fn() };
+  renderWithProviders(<GlobalSearch engine={{ search: () => ({ answer: { title: "Foco visible", text: "El anillo se ve al tabular.", source }, groups: [] }), find: () => undefined }} />);
+  await userEvent.click(screen.getByRole("button"));
+  await userEvent.type(screen.getByRole("combobox"), "foco visible");
+  expect(await screen.findByText("El anillo se ve al tabular.")).toBeInTheDocument();
+  expect(screen.queryByText(/^Nada con/)).not.toBeInTheDocument();
+  expect(screen.getByText("1 resultado")).toBeInTheDocument();
+});

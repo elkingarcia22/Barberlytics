@@ -10,6 +10,7 @@
 - El interruptor, a la derecha en el teléfono — Al apilarse la fila, el interruptor se queda junto a su nombre. Los demás controles bajan. [Settings]
 - Se ve que se elige — La marca vacía se ve siempre con el dedo o bajo 1024 px. Antes solo salía al pasar el puntero. [SelectableCard]
 - Se ve que se elige — La casilla sin marcar se ve siempre con el dedo o bajo 1024 px. Antes solo salía al pasar el puntero. [CheckboxCardGroup]
+- Una respuesta sola también se enseña — Con `engine`, si lo único que hay es la respuesta directa, sale en su tarjeta y cuenta como resultado. Antes decía «Nada». [GlobalSearch]
 - En pantalla chica, «Paso 2 de 4» y una barra — Los círculos en fila se cortaban. En vertical sigue igual. [Stepper]
 - En pantalla chica la tira se desliza — Con contadores, los nombres se montaban unos sobre otros. [ThemaTabs]
 - El «atrás» del teléfono la cierra — En la web, cierra la ventana de encima, una por vez, y pregunta si hay algo escrito. El historial no cambia. [DrawerShell, ModalShell]

@@ -13,14 +13,19 @@ export function useSearchEngine(engine: SearchEngine | undefined, active: boolea
   React.useEffect(() => {
     if (!engine?.load || !active || loaded === engine) return;
     let isCurrent = true;
-    void engine.load().then(() => {
-      if (isCurrent) setLoaded(engine);
-    });
+    engine.load().then(
+      () => {
+        if (isCurrent) setLoaded(engine);
+      },
+      // Si no llegó (sin conexión, versión nueva), se vuelve a pedir al abrir otra vez.
+      () => undefined
+    );
     return () => {
       isCurrent = false;
     };
   }, [engine, active, loaded]);
   const deferred = React.useDeferredValue(query);
   const outcome = React.useMemo(() => (engine && isReady && active && deferred ? engine.search(deferred) : NOTHING), [engine, isReady, active, deferred]);
-  return { outcome, isReady };
+  // Con la primera letra el valor diferido aún está vacío: sigue preparando, no es «nada».
+  return { outcome, isReady: isReady && !(query && !deferred) };
 }

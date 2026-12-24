@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { login } from "./helpers";
 
 /**
  * El panel del Agente IA se apoya en dos cosas que ya se rompieron una vez:
@@ -12,6 +13,9 @@ import { expect, test } from "@playwright/test";
  *
  * En los dos casos el síntoma era el mismo: en oscuro desaparecía la gradación
  * que sí se veía en claro. Esta prueba mira el resultado, no las clases.
+ *
+ * Se mira en la aplicación y no en la ficha de la doc: allí el panel va dentro de una tarjeta,
+ * y lo que va dentro de una superficie de vidrio no pone color propio (`atmosphere.css`, regla 1).
  */
 for (const mode of ["dark", "light"] as const) {
   test(`el panel del agente conserva superficie y gradación en ${mode}`, async ({ page }) => {
@@ -19,12 +23,10 @@ for (const mode of ["dark", "light"] as const) {
       localStorage.setItem("thema-theme", JSON.stringify({ preset: "premium", mode: m, radius: "md", density: "normal" }));
     }, mode);
     await page.setViewportSize({ width: 1440, height: 1000 });
-    await page.goto("/docs#/components/ai-agent-drawer");
-    // La doc se compila a demanda en desarrollo y pesa: la primera carga tarda más de 5 s.
-    await expect(page.getByRole("heading", { name: "AiAgentDrawer", level: 1 })).toBeVisible({ timeout: 30_000 });
-    await page.getByRole("button", { name: "Abrir Agente IA" }).first().click();
+    await login(page);
+    await page.getByRole("button", { name: "Clipper" }).first().click();
 
-    const panel = page.locator(".ai-mesh-agent").first();
+    const panel = page.getByTestId("chat-panel");
     await expect(panel).toBeVisible();
     const style = await panel.evaluate((el) => {
       const cs = getComputedStyle(el);

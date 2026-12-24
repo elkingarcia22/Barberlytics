@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { es } from "../src/i18n/messages/es";
 import { collapseMenu, login } from "./helpers";
 
 /**
@@ -10,6 +11,8 @@ import { collapseMenu, login } from "./helpers";
  */
 /** Lo que tarda el paquete de la doc en compilarse y montar la cabecera. */
 const DOCS_BOOT_TIMEOUT = 30_000;
+/** Sale del mismo texto que pinta la doc: si se reescribe, la prueba no se queda con el viejo. */
+const SEARCH_PLACEHOLDER = es["docs.searchPlaceholder"];
 
 test.describe("shell de la documentación", () => {
   test.beforeEach(async ({ page }) => {
@@ -88,7 +91,7 @@ test.describe("shell de la documentación", () => {
 
   test("la búsqueda del header abre la paleta del sistema y navega", async ({ page }) => {
     await page.getByRole("button", { name: /Buscar en el sistema/i }).click();
-    const input = page.getByPlaceholder("Busca un componente o un fundamento");
+    const input = page.getByRole("dialog").getByPlaceholder(SEARCH_PLACEHOLDER);
     await expect(input).toBeVisible();
     await input.fill("espaciado");
     await page.getByRole("option", { name: /Espaciado/i }).first().click();
@@ -119,6 +122,6 @@ test.describe("shell de la documentación", () => {
 
   test("⌘K abre la misma paleta", async ({ page }) => {
     await page.locator("body").press("ControlOrMeta+k");
-    await expect(page.getByPlaceholder("Busca un componente o un fundamento")).toBeVisible();
+    await expect(page.getByRole("dialog").getByPlaceholder(SEARCH_PLACEHOLDER)).toBeVisible();
   });
 });

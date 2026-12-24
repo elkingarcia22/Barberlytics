@@ -1,7 +1,11 @@
 import * as React from "react";
 
-/** Dentro de una fila o un botón manda el toque de fuera: abre la fila, no el globo. */
+/**
+ * Dentro de una fila o un botón manda el toque de fuera: abre la fila, no el globo. Salvo que el disparador sea un
+ * botón de verdad (la «i» de una `MetricCard` que se abre): ese toque es suyo.
+ */
 const isInsideControl = (node: Element): boolean =>
+  !node.matches("button") &&
   Boolean(node.parentElement?.closest("a, button, [role=button], [role=link], [role=option], [role=checkbox]"));
 
 export interface TapTooltip {

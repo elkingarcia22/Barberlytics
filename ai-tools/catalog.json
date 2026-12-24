@@ -1,5 +1,5 @@
 {
-  "sourceHash": "deb2bd12c6ac608b",
+  "sourceHash": "e67bf433ae5ea354",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -30429,7 +30429,7 @@
         {
           "kind": "change",
           "title": "La ayuda se abre con un toque",
-          "body": "El rótulo ocupa hasta dos líneas y el «?» responde al dedo. En la app, la tarjeta que se abre lleva una flecha.",
+          "body": "El rótulo ocupa hasta dos líneas y el «?» responde al dedo, también en una tarjeta que se abre. En la app, la tarjeta que se abre lleva una flecha.",
           "pieces": [
             {
               "id": "metric-card",

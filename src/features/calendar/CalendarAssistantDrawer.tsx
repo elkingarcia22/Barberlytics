@@ -1,6 +1,7 @@
 import * as React from "react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
+import { useCompactViewport } from "@/components/action-rail";
 import { AgendaWindow } from "./compact/AgendaWindow";
 import { LoadingRegion, SkeletonList, EmptyState } from "@/components/feedback";
 import { AIInsightCard, AIPanel, type AIInsightType } from "@/components/ai";
@@ -48,6 +49,7 @@ export function CalendarAssistantDrawer(props: CalendarAssistantDrawerProps) {
 function AssistantPanel({ open, onOpenChange, ctx, branchId, date, day, lines, onFocus, onBarber, onSchedule, onBook }: CalendarAssistantDrawerProps) {
   const t = useAppT();
   const { formatDate } = useLocale();
+  const compact = useCompactViewport();
   const waitlist = useWaitlistQuery(branchId, null, open);
   const [text, setText] = React.useState("");
 
@@ -74,7 +76,7 @@ function AssistantPanel({ open, onOpenChange, ctx, branchId, date, day, lines, o
             <Textarea value={text} onChange={(event) => setText(event.target.value)} rows={2} placeholder={t("calendar.assistant.placeholder")} data-testid="calendar-assistant-text" />
           </Field>
           <div className="flex justify-end" data-testid="calendar-assistant-book">
-            <AIButton variant="primary" size="sm" disabled={understood.length === 0} onClick={book}>
+            <AIButton variant="primary" size={compact ? "md" : "sm"} disabled={understood.length === 0} onClick={book}>
               {t("calendar.assistant.book")}
             </AIButton>
           </div>

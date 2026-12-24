@@ -145,6 +145,29 @@ describe("las ventanas de la agenda en el teléfono", () => {
     expect(await screen.findByTestId("time-off", undefined, wait)).toBeInTheDocument();
   });
 
+  test("la lista de espera apunta a alguien en su página, y el siguiente empieza en blanco", async () => {
+    const user = userEvent.setup();
+    mount();
+    await strip();
+    await user.click(screen.getByTestId("screen-menu"));
+    await user.click(await screen.findByText(/^Huecos/));
+    await user.click(await screen.findByTestId("calendar-gaps-waitlist", undefined, wait));
+    const pick = async (placeholder: string) => {
+      await user.click(await screen.findByText(placeholder));
+      await user.click((await screen.findAllByRole("option"))[0]);
+    };
+
+    await user.click(await screen.findByTestId("waitlist-add", undefined, wait));
+    expect(await screen.findByRole("heading", { name: "Añadir cliente" })).toBeInTheDocument();
+    await pick("Elige el cliente");
+    await pick("Elige el servicio");
+    await user.click(screen.getByTestId("waitlist-confirm"));
+
+    await user.click(await screen.findByTestId("waitlist-add", undefined, wait));
+    expect(await screen.findByText("Elige el cliente")).toBeInTheDocument();
+    expect(screen.getByTestId("waitlist-confirm")).toBeDisabled();
+  });
+
   test("con algo elegido, cancelar «Crear bloqueo» pregunta; sin tocar nada, cierra", async () => {
     const user = userEvent.setup();
     mount();

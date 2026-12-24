@@ -32,7 +32,7 @@ describe("operación en el teléfono", () => {
   useCompactViewportInTests();
 
   test("Transacciones: los filtros no están a la vista, van dentro de «Filtros»", async () => {
-    show("/transacciones?desde=2026-09-22&hasta=2026-09-22");
+    show("/transacciones?fecha=2026-09-22");
     const open = await screen.findByRole("button", { name: /^Filtros/ }, { timeout: 5000 });
     expect(screen.queryByRole("combobox", { name: /barbero/i })).toBeNull();
     await userEvent.setup().click(open);
@@ -63,14 +63,17 @@ describe("operación en el teléfono", () => {
   });
 
   test("Una cuenta es una pantalla con «Volver», no una hoja", async () => {
-    show("/transacciones?desde=2026-09-22&hasta=2026-09-22");
-    // La primera cuenta, esté como esté: de noche la demo ya no tiene ninguna «Por cobrar».
-    const row = await waitFor(() => {
-      const found = document.querySelector<HTMLElement>("[data-slot=list-item-trigger]");
-      if (!found) throw new Error("La lista de cuentas aún no llega");
-      return found;
-    }, { timeout: 5000 });
-    await userEvent.setup().click(row);
+    show("/transacciones?fecha=2026-09-22");
+    // Un día pasado y cerrado: sus cuentas no cambian con la hora a la que corre la prueba.
+    const row = await waitFor(
+      () => {
+        const first = document.querySelector<HTMLElement>("[data-slot=list-item]");
+        expect(first).toHaveTextContent(/US\$/);
+        return first!;
+      },
+      { timeout: 5000 }
+    );
+    await userEvent.setup().click(row.matches("button") ? row : (within(row).queryAllByRole("button")[0] ?? row));
     expect(await screen.findByRole("dialog")).toHaveAttribute("data-compact-sheet", "page");
   });
 

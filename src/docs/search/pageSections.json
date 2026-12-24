@@ -517,7 +517,7 @@
      "Agendar, en el botón redondo",
      "Va en el «⋯»",
      "Se usa alguna vez al día.",
-     "Día, semana o mes",
+     "Día, lista del día, semana o mes",
      "Filtros y ausencias",
      "Buscar una cita",
      "Bloquear un rato",
@@ -641,10 +641,46 @@
      "Pon el aviso en el cuerpo de la hoja, no entre los botones del pie.",
      "Enseña todas las opciones de un formulario, en varias líneas si hace falta.",
      "Deja cerrar deslizando. Con cambios sin guardar, pregunta antes.",
+     "Sube un paso con cada «atrás» del teléfono: del cobro a la cita, y de la cita a la agenda.",
+     "Conserva las filas marcadas si la persona cancela.",
      "Pon «Cancelar» a la izquierda en la app y a la derecha en la web, donde la izquierda es de «Volver».",
      "No abras una hoja sobre otra. Solo la hoja de acciones y la alerta salen encima: duran un toque.",
      "No pidas arrastrar con precisión: una cantidad se pone con − y +, o con tramos ya hechos.",
-     "No escondas opciones de un formulario en una tira que se desliza."
+     "No escondas opciones de un formulario en una tira que se desliza.",
+     "No dejes que «atrás» cierre una ventana mientras guarda."
+    ]
+   },
+   {
+    "id": "leer-datos",
+    "title": "Cifras y gráficas",
+    "lead": "",
+    "text": [
+     "Sin puntero no hay nada que descubrir: lo que se puede tocar se ve, y lo que importa está escrito.",
+     "Lo que se abre lleva flecha",
+     "El fondo cambia al pasar el puntero.",
+     "Una flecha al final de la fila o de la tarjeta. Sin flecha, solo se lee.",
+     "La explicación de una cifra",
+     "Un globo al pasar por la «i».",
+     "Se abre con un toque. Dentro de una fila que se toca manda la fila, y la explicación va en su detalle.",
+     "Cuando no cabe todo",
+     "El nombre al lado de su barra.",
+     "Cede el dibujo, no el nombre: el nombre pasa encima y se lee entero.",
+     "Un reparto de muchas partes",
+     "La leyenda al lado del anillo, en dos columnas.",
+     "La leyenda baja y va en una sola columna: una parte por fila, con su cifra a la derecha."
+    ]
+   },
+   {
+    "id": "reglas-datos",
+    "title": "Haz y evita",
+    "lead": "",
+    "text": [
+     "Di lo que se hace con el dedo: «Toca para elegir una foto».",
+     "Pasa una tabla a filas: quién es, la cifra principal a la derecha y las demás debajo.",
+     "Escribe la cifra además de dibujarla.",
+     "No enseñes atajos de teclado ni digas «arrastra aquí».",
+     "No dejes una tabla que se desliza de lado.",
+     "No repitas un color en dos partes del mismo reparto."
     ]
    },
    {

@@ -76,6 +76,19 @@ describe("Pantallas de clientes en el teléfono", () => {
   );
 
   test(
+    "Métricas › Barberos: el detalle son filas con sus cifras, no una tabla que se desliza",
+    async () => {
+      show("/metricas?tab=barbers");
+      const list = await screen.findByTestId("barbers-detail-list", {}, LOAD);
+      expect(screen.queryByRole("table")).not.toBeInTheDocument();
+      const rows = within(list).getAllByRole("listitem");
+      expect(rows.length).toBeGreaterThan(1);
+      expect(rows[0]).toHaveTextContent(/Ocupación/);
+    },
+    PAGE_TIMEOUT,
+  );
+
+  test(
     "Clientes › Métricas: la vista se elige en un selector y quitar los filtros los quita todos de una vez",
     async () => {
       show("/clientes/metricas?barbero=brb_01&meses=3");

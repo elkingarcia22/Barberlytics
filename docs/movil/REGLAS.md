@@ -56,13 +56,13 @@ Cada pieza cae en una de cuatro, y su ficha lo dice:
 |---|---|
 | Un botón principal y varios secundarios | Principal en el botón redondo de abajo; el resto en «⋯» |
 | Varios selectores de filtro | Un botón «Filtros» con su cifra; una hoja con todos |
-| Selector de vista (día, semana, mes) | Grupo «Ver» de la hoja |
+| Selector de vista (día, lista del día, semana, mes) | Grupo «Ver» de la hoja |
 | Buscador fijo | Lupa, o campo que aparece al bajar la lista |
 | Selector de personas o recursos | Tira deslizable, o una línea «Todo el equipo ⌄» que abre la hoja |
 | Botón de menú lateral | No va: ya está la pestaña «Más» |
 
 **Ejemplo, la agenda.** La web tiene 28 controles arriba. En el teléfono: «Hoy, 22 dic ⌄», el «⋯» y la tira de barberos.
-Vista, filtros, ausencias, búsqueda, bloquear un rato y ajustes van en la hoja. Se cambia de día deslizando.
+La vista (día, lista del día, semana o mes), filtros, ausencias, búsqueda, bloquear un rato y ajustes van en la hoja. Se cambia de día deslizando.
 
 ## 4 · Clipper y la acción principal
 
@@ -107,10 +107,21 @@ Vista, filtros, ausencias, búsqueda, bloquear un rato y ajustes van en la hoja.
 - Lo que se llena es una hoja; lo que se mira, una pantalla. Los avisos van en el cuerpo, no en el pie.
 - En un formulario se ven todas las opciones (nada escondido en una tira) y nada se arrastra con precisión: − y +, o tramos.
 - Todo se cierra deslizando, menos con cambios sin guardar: ahí pregunta.
+- Cancelar no deshace lo que ya se había elegido: las filas marcadas siguen marcadas.
+- «Atrás» sube un paso cada vez (del cobro a la cita, de la cita a la agenda) y no cierra nada mientras se guarda.
 - El «atrás» del teléfono cierra la ventana de encima, una por vez, también en la web (`src/components/ui/back-button.tsx`). Nunca
   se logra metiendo entradas en el historial: chocan con el enrutador y con los cajones que viven en la dirección.
 
-## 6 · Se da por bueno cuando
+## 6 · Datos y gráficas
+
+- **Lo que se abre lleva flecha.** Sin puntero no hay otra forma de saberlo. Sin flecha, solo se lee.
+- **Un globo se abre con un toque.** Dentro de una fila que se toca manda la fila, y la explicación va en su detalle.
+- **Si algo no cabe, cede el dibujo y no el nombre:** el nombre pasa encima de su barra.
+- Un reparto de más de cuatro partes lleva la leyenda debajo, una por fila, y ningún color se repite.
+- Una tabla pasa a filas: quién es, la cifra principal a la derecha y las demás debajo. Nada se desliza de lado.
+- Con el dedo no salen atajos de teclado ni «arrastra»: «Toca para elegir».
+
+## 7 · Se da por bueno cuando
 
 1. A 320, 375 y 430 px nada se sale, se corta ni se tapa; con la letra al 130 % tampoco.
 2. Antes del contenido hay como máximo cinco cosas que se tocan (sin contar los chips de una tira).

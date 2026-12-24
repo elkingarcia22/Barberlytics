@@ -39,8 +39,9 @@ export function MarketingDashboard({ data }: { data: MetricsMarketing }) {
 
   return (
     <div className="flex flex-col space-y-section">
-      <section aria-label={t("metrics.pulseAria")} className="grid gap-stack md:grid-cols-3">
+      <section aria-label={t("metrics.pulseAria")} className="grid grid-cols-2 gap-stack max-lg:gap-3 lg:grid-cols-3">
         <MetricCard
+          className="max-lg:col-span-2"
           label={t("metrics.marketing.online")}
           value={format.percent(data.kpis.onlineBookings.value)}
           delta={online?.value}
@@ -51,6 +52,7 @@ export function MarketingDashboard({ data }: { data: MetricsMarketing }) {
           icon="phone"
         />
         <MetricCard
+          half
           label={t("metrics.marketing.bestChannel")}
           value={data.kpis.bestChannel ?? <span className="text-text-muted">—</span>}
           caption={data.kpis.bestChannel ? t("metrics.marketing.bestChannelCaption") : t("metrics.marketing.noChannel")}
@@ -59,6 +61,7 @@ export function MarketingDashboard({ data }: { data: MetricsMarketing }) {
           icon="award"
         />
         <MetricCard
+          half
           label={t("metrics.marketing.campaignBookings")}
           value={format.count(data.kpis.campaignBookings.value)}
           delta={campaigns?.value}

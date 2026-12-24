@@ -41,8 +41,9 @@ export function MetricsPulse({ data }: MetricsPulseProps) {
   const cancellation = format.delta(kpis.cancellationRate, "pp");
 
   return (
-    <section aria-label={t("metrics.pulseAria")} className="grid gap-stack md:grid-cols-2 xl:grid-cols-4">
+    <section aria-label={t("metrics.pulseAria")} className="grid grid-cols-2 gap-stack max-lg:gap-3 xl:grid-cols-4">
       <MetricCard
+          half
         label={t("metrics.kpi.sales")}
         value={format.moneyRound(kpis.sales.value)}
         delta={sales?.value}
@@ -55,6 +56,7 @@ export function MetricsPulse({ data }: MetricsPulseProps) {
         chart={<SparklineChart data={trendSeries} height={48} rolling={TREND_ROLLING} trend={sales && sales.value < 0 ? "negative" : "positive"} ariaLabel={t("metrics.trend.title")} />}
       />
       <MetricCard
+          half
         label={t("metrics.kpi.ticket")}
         value={format.money(kpis.averageTicket.value)}
         delta={ticket?.value}
@@ -65,6 +67,7 @@ export function MetricsPulse({ data }: MetricsPulseProps) {
         icon="award"
       />
       <MetricCard
+          half
         label={t("metrics.kpi.appointments")}
         value={format.count(appointments.total)}
         delta={bookings?.value}
@@ -76,6 +79,7 @@ export function MetricsPulse({ data }: MetricsPulseProps) {
         chart={<MetricRing value={completionShare} color={palette.brand} label={`${completionShare}%`} ariaLabel={`${completionShare} % ${t("metrics.status.completed")}`} />}
       />
       <MetricCard
+          half
         label={t("metrics.kpi.cancellation")}
         value={format.percent(kpis.cancellationRate.value)}
         delta={cancellation?.value}

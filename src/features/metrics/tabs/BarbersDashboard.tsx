@@ -1,9 +1,14 @@
-import { BarList, MetricCard } from "@/components/charts";
+import { BarList, MetricCard, PanelHeading } from "@/components/charts";
+import { ListItem, ListItemGroup } from "@/components/data-display";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { TableShell } from "@/components/data-display/TableShell";
 import { useAppT } from "@/app/i18n";
+import { useCompactViewport } from "@/lib/viewport";
 import { useMetricsFormatters } from "../metricsFormat";
 import type { MetricsBarbers } from "../types";
+
+/** A partir de aquí la cancelación se pinta en rojo. */
+const HIGH_CANCELLATION = 25;
 
 /**
  * Barberos: lo que ganó el equipo y cómo se reparte, con la ocupación, la
@@ -20,12 +25,16 @@ export function BarbersDashboard({ data, own = false }: { data: MetricsBarbers; 
   const loyalty = format.delta(data.kpis.loyalty, "pp");
   const occupancy = format.delta(data.kpis.avgOccupancy, "pp");
   const ticket = format.delta(data.kpis.avgTicket);
+  const compact = useCompactViewport();
+  const tableTitle = t(own ? "metrics.barbers.ownTable" : "metrics.barbers.table");
+  const tableHint = t(own ? "metrics.barbers.ownTableHint" : "metrics.barbers.tableHint");
   const active = data.barbers.filter((row) => row.services > 0);
 
   return (
     <div className="flex flex-col space-y-section">
-      <section aria-label={t("metrics.pulseAria")} className="grid gap-stack md:grid-cols-2 xl:grid-cols-4">
+      <section aria-label={t("metrics.pulseAria")} className="grid grid-cols-2 gap-stack max-lg:gap-3 xl:grid-cols-4">
         <MetricCard
+          half
           label={t(own ? "metrics.barbers.ownNet" : "metrics.barbers.totalNet")}
           value={format.moneyRound(data.kpis.totalNet.value)}
           delta={net?.value}
@@ -36,6 +45,7 @@ export function BarbersDashboard({ data, own = false }: { data: MetricsBarbers; 
           icon="analytics"
         />
         <MetricCard
+          half
           label={t("metrics.barbers.loyalty")}
           value={format.percent(data.kpis.loyalty.value)}
           delta={loyalty?.value}
@@ -46,6 +56,7 @@ export function BarbersDashboard({ data, own = false }: { data: MetricsBarbers; 
           icon="award"
         />
         <MetricCard
+          half
           label={t(own ? "metrics.barbers.ownOccupancy" : "metrics.barbers.occupancy")}
           value={format.percent(data.kpis.avgOccupancy.value)}
           delta={occupancy?.value}
@@ -56,6 +67,7 @@ export function BarbersDashboard({ data, own = false }: { data: MetricsBarbers; 
           icon="calendar"
         />
         <MetricCard
+          half
           label={t("metrics.barbers.ticket")}
           value={format.money(data.kpis.avgTicket.value)}
           delta={ticket?.value}
@@ -87,34 +99,78 @@ export function BarbersDashboard({ data, own = false }: { data: MetricsBarbers; 
         </div>
       )}
 
-      <TableShell title={t(own ? "metrics.barbers.ownTable" : "metrics.barbers.table")} description={t(own ? "metrics.barbers.ownTableHint" : "metrics.barbers.tableHint")}>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t("metrics.barbers.colName")}</TableHead>
-              <TableHead className="text-right">{t("metrics.barbers.colNet")}</TableHead>
-              <TableHead className="text-right">{t("metrics.barbers.colServices")}</TableHead>
-              <TableHead className="text-right">{t("metrics.barbers.colOccupancy")}</TableHead>
-              <TableHead className="text-right">{t("metrics.barbers.colCancellation")}</TableHead>
-              <TableHead className="text-right">{t("metrics.barbers.colTips")}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
+      {compact ? (
+        <section aria-label={tableTitle} className="flex flex-col gap-3" data-testid="barbers-detail-list">
+          <PanelHeading title={tableTitle} description={tableHint} />
+          <ListItemGroup>
             {data.barbers.map((row) => (
-              <TableRow key={row.id}>
-                <TableCell className="font-medium text-text-primary">{row.name}</TableCell>
-                <TableCell className="text-right tabular-nums">{format.money(row.net)}</TableCell>
-                <TableCell className="text-right tabular-nums">{format.count(row.services)}</TableCell>
-                <TableCell className="text-right tabular-nums">{format.percent(row.occupancy)}</TableCell>
-                <TableCell className={row.cancellationRate >= 25 ? "text-right tabular-nums text-status-negative" : "text-right tabular-nums"}>
-                  {format.percent(row.cancellationRate)}
-                </TableCell>
-                <TableCell className="text-right tabular-nums">{format.percent(row.tipsRate)}</TableCell>
-              </TableRow>
+              <BarberRow key={row.id} row={row} />
             ))}
-          </TableBody>
-        </Table>
-      </TableShell>
+          </ListItemGroup>
+        </section>
+      ) : (
+        <TableShell title={tableTitle} description={tableHint}>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("metrics.barbers.colName")}</TableHead>
+                <TableHead className="text-right">{t("metrics.barbers.colNet")}</TableHead>
+                <TableHead className="text-right">{t("metrics.barbers.colServices")}</TableHead>
+                <TableHead className="text-right">{t("metrics.barbers.colOccupancy")}</TableHead>
+                <TableHead className="text-right">{t("metrics.barbers.colCancellation")}</TableHead>
+                <TableHead className="text-right">{t("metrics.barbers.colTips")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {data.barbers.map((row) => (
+                <TableRow key={row.id}>
+                  <TableCell className="font-medium text-text-primary">{row.name}</TableCell>
+                  <TableCell className="text-right tabular-nums">{format.money(row.net)}</TableCell>
+                  <TableCell className="text-right tabular-nums">{format.count(row.services)}</TableCell>
+                  <TableCell className="text-right tabular-nums">{format.percent(row.occupancy)}</TableCell>
+                  <TableCell className={row.cancellationRate >= HIGH_CANCELLATION ? "text-right tabular-nums text-status-negative" : "text-right tabular-nums"}>
+                    {format.percent(row.cancellationRate)}
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">{format.percent(row.tipsRate)}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableShell>
+      )}
     </div>
+  );
+}
+
+/** Una persona en el teléfono: quién es, lo que ganó y sus otras cuatro cifras en dos parejas que siempre caben. */
+function BarberRow({ row }: { row: MetricsBarbers["barbers"][number] }) {
+  const t = useAppT();
+  const format = useMetricsFormatters();
+  const facts = [
+    { label: t("metrics.barbers.colServices"), value: format.count(row.services) },
+    { label: t("metrics.barbers.colOccupancy"), value: format.percent(row.occupancy) },
+    { label: t("metrics.barbers.colCancellation"), value: format.percent(row.cancellationRate), bad: row.cancellationRate >= HIGH_CANCELLATION },
+    { label: t("metrics.barbers.colTips"), value: format.percent(row.tipsRate) },
+  ];
+  return (
+    <ListItem
+      // El neto va en el renglón del nombre, no en `meta`: así las otras cifras usan el ancho entero y no se parten.
+      title={
+        <span className="flex items-baseline justify-between gap-3">
+          <span className="min-w-0">{row.name}</span>
+          <span className="shrink-0 font-semibold tabular-nums">{format.money(row.net)}</span>
+        </span>
+      }
+      description={
+        <span className="grid w-screen max-w-full grid-cols-2 gap-x-8 gap-y-1.5 pt-0.5">
+          {facts.map((fact) => (
+            <span key={fact.label} className="flex min-w-0 justify-between gap-2">
+              <span>{fact.label}</span>
+              <span className={fact.bad ? "font-semibold tabular-nums text-status-negative" : "font-semibold tabular-nums text-text-primary"}>{fact.value}</span>
+            </span>
+          ))}
+        </span>
+      }
+    />
   );
 }

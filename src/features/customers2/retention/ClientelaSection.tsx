@@ -317,7 +317,8 @@ function ClientelaSplit({ numbers, open }: { numbers: Numbers; open: Open }) {
       <CompositionDonut
         className="lg:col-span-3"
         title={t("book.met.source.title")}
-        slices={numbers.sources.map((source) => ({ id: source.id, label: sourceLabel(source.id), value: source.ids.length }))}
+        // «Sin dato» no es un origen: en gris, y así ninguno de los otros repite color.
+        slices={numbers.sources.map((source) => ({ id: source.id, label: sourceLabel(source.id), value: source.ids.length, tone: source.id === UNKNOWN_SOURCE ? ("neutral" as const) : undefined }))}
         center={center}
         showShare
         size={120}

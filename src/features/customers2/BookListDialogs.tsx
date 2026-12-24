@@ -27,6 +27,8 @@ export type BookListDialog =
 interface BookListDialogsProps {
   dialog: BookListDialog | null;
   onClose: () => void;
+  /** Algo se hizo con los marcados (se envió, se etiquetó, se borró). Cancelar no lo llama: siguen marcados. */
+  onDone: () => void;
   branchId: string;
 }
 
@@ -34,7 +36,7 @@ interface BookListDialogsProps {
  * Las ventanas de la lista de «Clientes 2»: importar, solicitudes de datos, WhatsApp a varios, etiquetar, anotar,
  * bloquear y borrar. Son las de Clientes —el mismo cliente, el mismo servidor—; al cerrarlas se refresca Clientes 2.
  */
-export function BookListDialogs({ dialog, onClose, branchId }: BookListDialogsProps) {
+export function BookListDialogs({ dialog, onClose, onDone, branchId }: BookListDialogsProps) {
   const t = useAppT();
   const queryClient = useQueryClient();
   const perms = useCustomerPermissions();
@@ -52,8 +54,8 @@ export function BookListDialogs({ dialog, onClose, branchId }: BookListDialogsPr
     <>
       <CustomerImportDrawer open={dialog?.kind === "import"} onOpenChange={(open) => !open && close()} branchId={branchId} />
       {perms.canLogPrivacy && <PrivacyRequestsDrawer open={dialog?.kind === "privacy"} onOpenChange={(open) => !open && close()} canClose={perms.canManagePrivacy} />}
-      {dialog?.kind === "whatsapp" && <CustomerBulkWhatsAppDialog open onOpenChange={(open) => !open && close()} customers={[...dialog.customers]} purpose="free" />}
-      {dialog?.kind === "tag" && <CustomerTagDialog ids={dialog.ids} onClose={close} />}
+      {dialog?.kind === "whatsapp" && <CustomerBulkWhatsAppDialog open onOpenChange={(open) => !open && close()} customers={[...dialog.customers]} purpose="free" onSent={onDone} />}
+      {dialog?.kind === "tag" && <CustomerTagDialog ids={dialog.ids} onClose={close} onDone={onDone} />}
       <CustomerNoteDrawer open={dialog?.kind === "note"} onOpenChange={(open) => !open && close()} customerId={dialog?.kind === "note" ? dialog.row.id : null} customerName={dialog?.kind === "note" ? dialog.row.name : ""} />
 
       <ConfirmDialog
@@ -91,6 +93,7 @@ export function BookListDialogs({ dialog, onClose, branchId }: BookListDialogsPr
           deleteCustomer.mutate(row.id, {
             onSuccess: () => {
               toast.success(t("customers.delete.done"), { description: row.name });
+              onDone();
               close();
             },
             onError,

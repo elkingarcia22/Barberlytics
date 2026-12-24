@@ -263,4 +263,11 @@ La regla de `globals.css` busca `data-slot="button"`. Un `Button` dentro de un d
 - De 32 a 36 px: `ScreenHeaderActions`, `DataListViews`, `CalendarSearch`, `CalendarViewOptions`, `CalendarToolbar`, `TeamPicker`, `AddMenu`,
   `LanguageSelector`, `ThemeSelector` y los campos que abren una lista o un calendario, si no crecen con su propia clase.
 
+**Medido en el cierre** (23 dic 2026, trece pantallas a 375 px, con el dedo): la «i» de `MetricCard` ya se toca en unos 44 px.
+Lo que se quedaba corto a la vista eran las pestañas de `DashboardParts` (36), ya corregidas. Los de arriba que no salen en esas
+trece pantallas siguen sin medir.
+
+**Propuesto a ingeniería:** en `vite.config.ts`, `server.watch.ignored` con `path.resolve(__dirname, ".claude/worktrees/**")`, para
+que lo que guarda otra sesión no recargue el 5195. El archivo está protegido y no se tocó.
+
 Antes de cambiar la regla hay que medir las barras con botones pegados: la zona de uno puede tapar la del vecino.

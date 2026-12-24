@@ -4,7 +4,7 @@ import { A11yChecklist } from "../dos/contrastKit";
 import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "../dos/DosDocLayout";
 import { RoleTabs } from "../mobile/RoleTabs";
 import { AgendaSplit, NotOnPhone } from "./movil/MovilBits";
-import { ACTION_PATTERNS, FATES, HEADER_PATTERNS, MOVIL_SUMMARY, READY_CHECKS, SHEET_PATTERNS, SPACE_PATTERNS } from "./movil/movilData";
+import { ACTION_PATTERNS, DATA_PATTERNS, FATES, HEADER_PATTERNS, MOVIL_SUMMARY, READY_CHECKS, SHEET_PATTERNS, SPACE_PATTERNS } from "./movil/movilData";
 
 /**
  * Patrones › De la web al teléfono: qué se decide al llevar una pantalla al teléfono. Cómo se usa la app (dedo,
@@ -91,13 +91,33 @@ const GROUPS: DosGroup[] = [
               "Pon el aviso en el cuerpo de la hoja, no entre los botones del pie.",
               "Enseña todas las opciones de un formulario, en varias líneas si hace falta.",
               "Deja cerrar deslizando. Con cambios sin guardar, pregunta antes.",
+              "Sube un paso con cada «atrás» del teléfono: del cobro a la cita, y de la cita a la agenda.",
+              "Conserva las filas marcadas si la persona cancela.",
               "Pon «Cancelar» a la izquierda en la app y a la derecha en la web, donde la izquierda es de «Volver».",
             ]}
             donts={[
               "No abras una hoja sobre otra. Solo la hoja de acciones y la alerta salen encima: duran un toque.",
               "No pidas arrastrar con precisión: una cantidad se pone con − y +, o con tramos ya hechos.",
               "No escondas opciones de un formulario en una tira que se desliza.",
+              "No dejes que «atrás» cierre una ventana mientras guarda.",
             ]}
+          />
+        ),
+      },
+    ],
+  },
+  {
+    id: "datos",
+    label: "Datos",
+    sections: [
+      { id: "leer-datos", aliases: ["graficas"], title: "Cifras y gráficas", lead: DATA_PATTERNS.lead, content: <MobileNotesSection notes={DATA_PATTERNS} /> },
+      {
+        id: "reglas-datos",
+        title: "Haz y evita",
+        content: (
+          <Guidelines
+            does={["Di lo que se hace con el dedo: «Toca para elegir una foto».", "Pasa una tabla a filas: quién es, la cifra principal a la derecha y las demás debajo.", "Escribe la cifra además de dibujarla."]}
+            donts={["No enseñes atajos de teclado ni digas «arrastra aquí».", "No dejes una tabla que se desliza de lado.", "No repitas un color en dos partes del mismo reparto."]}
           />
         ),
       },

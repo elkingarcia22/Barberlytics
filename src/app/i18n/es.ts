@@ -552,6 +552,7 @@ export const appEs = {
   "metrics.insights.capacity": "Ocupación por día y hora",
   "metrics.insights.capacityHint": "Porcentaje de sillas con cita en cada franja, promedio de los últimos tres meses",
   "metrics.insights.capacityDay": "Día",
+  "metrics.insights.capacitySeries": "Ocupación (%)",
   "metrics.insights.suggestions": "Sugerencias",
   "metrics.insights.suggestionsHint": "Calculadas con reglas sobre tus datos de los últimos tres meses; no son predicciones de un modelo.",
   "metrics.insights.group.clients": "Clientes",

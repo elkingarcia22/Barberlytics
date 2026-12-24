@@ -54,7 +54,8 @@ export function DashboardPartTabs({ parts, defaultPart, part, onPartChange, clas
   const current = shown.find((item) => item.id === (part ?? picked ?? defaultPart)) ?? shown[0]
   return (
     <div className={cn("flex min-w-0 flex-col gap-stack", className)} data-slot="dashboard-parts" data-testid={testId}>
-      <ThemaTabs scrollable className="mb-0" tabs={shown.map(({ id, label }) => ({ id, label }))} activeTabId={current.id} onTabChange={pick} />
+      {/* La tira recorta la zona de toque invisible de las pestañas: con el dedo crecen de verdad. */}
+      <ThemaTabs scrollable className="mb-0 pointer-coarse:[&_[role=tab]]:h-11" tabs={shown.map(({ id, label }) => ({ id, label }))} activeTabId={current.id} onTabChange={pick} />
       <DashboardPartContext.Provider value>{current.content}</DashboardPartContext.Provider>
     </div>
   )

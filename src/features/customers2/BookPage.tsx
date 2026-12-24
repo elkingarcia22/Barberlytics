@@ -488,10 +488,8 @@ function BookHome({ data }: { data: BookResponse }) {
       <BookListDialogs
         dialog={dialog}
         branchId={branchId}
-        onClose={() => {
-          setDialog(null);
-          setSelected(new Set());
-        }}
+        onClose={() => setDialog(null)}
+        onDone={() => setSelected(new Set())}
       />
       {campaigning && <CampaignDrawer onClose={() => setCampaigning(false)} initialSelected={[...selected]} initialCriteria={{ ...filters, followUp: null }} />}
       <BookProfilePeek ids={sorted.map((row) => row.id)} openId={peekId} onOpenChange={openPeek} />

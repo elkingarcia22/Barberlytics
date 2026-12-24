@@ -34,8 +34,9 @@ export function CustomersDashboard({ data }: { data: MetricsCustomers }) {
 
   return (
     <div className="flex flex-col space-y-section">
-      <section aria-label={t("metrics.pulseAria")} className="grid gap-stack md:grid-cols-2 xl:grid-cols-4">
+      <section aria-label={t("metrics.pulseAria")} className="grid grid-cols-2 gap-stack max-lg:gap-3 xl:grid-cols-4">
         <MetricCard
+          half
           label={t("metrics.customers.retention")}
           value={format.percent(data.kpis.retentionRate.value)}
           delta={retention?.value}
@@ -46,6 +47,7 @@ export function CustomersDashboard({ data }: { data: MetricsCustomers }) {
           icon="refresh"
         />
         <MetricCard
+          half
           label={t("metrics.customers.incomePerClient")}
           value={format.money(data.kpis.avgIncomePerClient.value)}
           delta={income?.value}
@@ -56,6 +58,7 @@ export function CustomersDashboard({ data }: { data: MetricsCustomers }) {
           icon="users"
         />
         <MetricCard
+          half
           label={t("metrics.customers.online")}
           value={format.percent(data.kpis.onlineBookings.value)}
           delta={online?.value}
@@ -66,6 +69,7 @@ export function CustomersDashboard({ data }: { data: MetricsCustomers }) {
           icon="phone"
         />
         <MetricCard
+          half
           label={t("metrics.customers.walkIn")}
           value={format.percent(data.kpis.walkInRate.value)}
           delta={walkIn?.value}

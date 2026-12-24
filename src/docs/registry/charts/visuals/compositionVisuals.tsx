@@ -417,7 +417,7 @@ export const compositionDonutVisual: DocVisual = {
     { id: "empty", title: "Un vacío que diga el periodo", detail: "emptyLabel concreto.", code: 'emptyLabel="Sin citas en diciembre"' },
     { id: "parts", title: "De dos a seis partes", detail: "Con más, BarList.", code: "slices.length <= 6" },
   ],
-  history: [MOLD_HISTORY, { date: "25 nov 2026", title: "Anillo continuo", body: "Tramos pegados y leyenda en dos líneas." }, { date: "30 sep 2026", title: "Nace CompositionDonut", body: "El reparto con su tarjeta para la pantalla de Métricas." }],
+  history: [{ date: "23 dic 2026", title: "Muchas partes en el teléfono", body: "Bajo 1024 px, con más de cuatro partes la leyenda va debajo y en una columna: los nombres se leen enteros. Del quinto color en adelante ya no se repite el primero." }, MOLD_HISTORY, { date: "25 nov 2026", title: "Anillo continuo", body: "Tramos pegados y leyenda en dos líneas." }, { date: "30 sep 2026", title: "Nace CompositionDonut", body: "El reparto con su tarjeta para la pantalla de Métricas." }],
 };
 
 /* ── BarList ───────────────────────────────────────────────────────────────────────────── */

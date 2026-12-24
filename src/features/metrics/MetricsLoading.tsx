@@ -26,10 +26,12 @@ interface CardSpec {
 function MetricRow({ cards, className }: { cards: readonly CardSpec[]; className: string }) {
   const t = useAppT();
   return (
-    <div className={cn("grid gap-stack", className)}>
-      {cards.map((card) => (
-        <MetricCard key={card.labelKey} className={card.className} label={t(card.labelKey)} value={null} tone={card.tone ?? "brand"} icon={card.icon} loading />
-      ))}
+    <div className={cn("grid grid-cols-2 gap-stack max-lg:gap-3", className)}>
+      {cards.map((card, index) => {
+        // Como al llegar el dato: de dos en dos en el teléfono y, si son impares, la primera a lo ancho.
+        const isWide = cards.length % 2 === 1 && index === 0;
+        return <MetricCard key={card.labelKey} half={!isWide} className={cn(isWide && "max-lg:col-span-2", card.className)} label={t(card.labelKey)} value={null} tone={card.tone ?? "brand"} icon={card.icon} loading />;
+      })}
     </div>
   );
 }
@@ -89,7 +91,7 @@ function BusinessLoading() {
   return (
     <>
       <MetricRow
-        className="md:grid-cols-2 xl:grid-cols-4"
+        className="xl:grid-cols-4"
         cards={[
           { labelKey: "metrics.kpi.sales", icon: "analytics" },
           { labelKey: "metrics.kpi.ticket", icon: "award" },
@@ -118,7 +120,7 @@ function CustomersLoading() {
   return (
     <>
       <MetricRow
-        className="md:grid-cols-2 xl:grid-cols-4"
+        className="xl:grid-cols-4"
         cards={[
           { labelKey: "metrics.customers.retention", icon: "refresh" },
           { labelKey: "metrics.customers.incomePerClient", icon: "users" },
@@ -143,7 +145,7 @@ function BarbersLoading({ own }: { own: boolean }) {
   return (
     <>
       <MetricRow
-        className="md:grid-cols-2 xl:grid-cols-4"
+        className="xl:grid-cols-4"
         cards={[
           { labelKey: own ? "metrics.barbers.ownNet" : "metrics.barbers.totalNet", icon: "analytics" },
           { labelKey: "metrics.barbers.loyalty", icon: "award" },
@@ -172,7 +174,7 @@ function MarketingLoading() {
   return (
     <>
       <MetricRow
-        className="md:grid-cols-3"
+        className="lg:grid-cols-3"
         cards={[
           { labelKey: "metrics.marketing.online", icon: "phone" },
           { labelKey: "metrics.marketing.bestChannel", icon: "award" },

@@ -32,6 +32,7 @@
 - La ayuda se abre con un toque — El rótulo ocupa hasta dos líneas y el «?» responde al dedo. En la app, la tarjeta que se abre lleva una flecha. [MetricCard]
 - Carga y rótulos en el teléfono — Al cargar se ve la silueta de un mapa. Los nombres largos de columna se inclinan en pantalla chica. [HeatmapChart]
 - Se lee con el dedo — Tocar una celda abre su globo. En el teléfono, los nombres saltan de línea y las celdas miden 44. [HeatmapMatrix]
+- Muchas partes en el teléfono — Bajo 1024 px, con más de cuatro partes la leyenda va debajo y en una columna: los nombres se leen enteros. Del quinto color en adelante ya no se repite el primero. [CompositionDonut]
 - Nombres enteros en el teléfono — Bajo 1024 px el nombre va encima de su barra, sin cortarse. En la app, la fila que se abre lleva una flecha. [BarList]
 - La barra se toca en la app — Tocar un tramo destaca su fila en la leyenda. La barra crece al entrar. [DistributionBar]
 - Zona de toque de 44 — Con el dedo, el chip entero responde en 44 px. Los tonos tienen más contraste. [Chip]

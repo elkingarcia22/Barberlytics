@@ -67,7 +67,7 @@ export const ACTION_PATTERNS: PageMobileNotes = {
 /** El caso completo: a dónde va cada control de la cabecera del calendario de la web. */
 export const AGENDA_SPLIT: readonly { id: string; title: string; note: string; items: readonly string[] }[] = [
   { id: "vista", title: "Se queda a la vista", note: "Lo que se usa entre un cliente y otro.", items: ["El día, que abre el calendario", "La tira de barberos", "Agendar, en el botón redondo"] },
-  { id: "hoja", title: "Va en el «⋯»", note: "Se usa alguna vez al día.", items: ["Día, semana o mes", "Filtros y ausencias", "Buscar una cita", "Bloquear un rato", "Ajustes de la agenda"] },
+  { id: "hoja", title: "Va en el «⋯»", note: "Se usa alguna vez al día.", items: ["Día, lista del día, semana o mes", "Filtros y ausencias", "Buscar una cita", "Bloquear un rato", "Ajustes de la agenda"] },
   { id: "gesto", title: "Se hace con el dedo", note: "Siempre hay también un botón.", items: ["Deslizar para cambiar de día", "Jalar para actualizar", "Mantener para mover una cita"] },
 ];
 
@@ -85,6 +85,18 @@ export const SHEET_PATTERNS: PageMobileNotes = {
   ],
 };
 
+/* ── Datos ─────────────────────────────────────────────────────────────────────────────── */
+
+export const DATA_PATTERNS: PageMobileNotes = {
+  lead: "Sin puntero no hay nada que descubrir: lo que se puede tocar se ve, y lo que importa está escrito.",
+  items: [
+    { id: "flecha", title: "Lo que se abre lleva flecha", web: "El fondo cambia al pasar el puntero.", app: "Una flecha al final de la fila o de la tarjeta. Sin flecha, solo se lee.", piece: "chart-legend", scene: "anatomia.pieza" },
+    { id: "globo", title: "La explicación de una cifra", web: "Un globo al pasar por la «i».", app: "Se abre con un toque. Dentro de una fila que se toca manda la fila, y la explicación va en su detalle.", piece: "metric-card", scene: "anatomia.pieza" },
+    { id: "cede", title: "Cuando no cabe todo", web: "El nombre al lado de su barra.", app: "Cede el dibujo, no el nombre: el nombre pasa encima y se lee entero.", piece: "bar-list", scene: "tipos.card" },
+    { id: "reparto", title: "Un reparto de muchas partes", web: "La leyenda al lado del anillo, en dos columnas.", app: "La leyenda baja y va en una sola columna: una parte por fila, con su cifra a la derecha.", piece: "composition-donut", scene: "anatomia.pieza" },
+  ],
+};
+
 /* ── Antes de entregar ─────────────────────────────────────────────────────────────────── */
 
 export const READY_CHECKS: readonly A11yCheck[] = [
@@ -97,7 +109,7 @@ export const READY_CHECKS: readonly A11yCheck[] = [
 ];
 
 /** Todos los temas con pieza viva; la prueba comprueba que cada una exista. */
-export const MOVIL_NOTES: readonly PageMobileNotes[] = [FATES, HEADER_PATTERNS, SPACE_PATTERNS, ACTION_PATTERNS, SHEET_PATTERNS];
+export const MOVIL_NOTES: readonly PageMobileNotes[] = [FATES, HEADER_PATTERNS, SPACE_PATTERNS, ACTION_PATTERNS, SHEET_PATTERNS, DATA_PATTERNS];
 
 const lines = (notes: PageMobileNotes) => notes.items.map((item) => `- ${item.title}. Web: ${item.web} Teléfono: ${item.app}`).join("\n");
 
@@ -124,6 +136,12 @@ ${lines(SHEET_PATTERNS)}
 Un solo botón principal por hoja. Nunca una hoja sobre otra: el segundo paso reemplaza al primero. La hoja de acciones y la alerta sí salen encima.
 Lo que se llena es una hoja; lo que se mira, una pantalla. Los avisos van en el cuerpo, no en el pie. En un formulario se ven todas las opciones y nada se arrastra con precisión.
 En una fila, el nombre ocupa hasta dos líneas y la insignia baja.
+El «atrás» del teléfono sube un paso cada vez, y no cierra nada mientras se guarda.
+
+Datos y gráficas
+${lines(DATA_PATTERNS)}
+Con el dedo no salen atajos de teclado ni instrucciones de puntero: «Toca para elegir», no «arrastra aquí».
+Cancelar no deshace lo que la persona ya había elegido: las filas marcadas siguen marcadas.
 
 Antes de entregar
 ${READY_CHECKS.map((check) => `- ${check.title}. ${check.detail}`).join("\n")}`;

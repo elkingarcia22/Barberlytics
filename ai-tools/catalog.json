@@ -1,5 +1,5 @@
 {
-  "sourceHash": "151590b87e7981e3",
+  "sourceHash": "744e4625868254cd",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -30456,6 +30456,17 @@
             {
               "id": "heatmap-matrix",
               "name": "HeatmapMatrix"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Muchas partes en el teléfono",
+          "body": "Bajo 1024 px, con más de cuatro partes la leyenda va debajo y en una columna: los nombres se leen enteros. Del quinto color en adelante ya no se repite el primero.",
+          "pieces": [
+            {
+              "id": "composition-donut",
+              "name": "CompositionDonut"
             }
           ]
         },

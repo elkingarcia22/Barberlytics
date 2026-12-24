@@ -27,6 +27,8 @@ export interface CustomerBulkWhatsAppDialogProps {
   barberName?: string | null;
   /** Un hueco libre para ofrecer («el jue 23 a las 10:00»): se suma al mensaje de volver. */
   slotText?: string | null;
+  /** Se le escribió a alguien; cerrar sin escribir no lo llama. */
+  onSent?: () => void;
 }
 
 const BLOCK_KEYS: Readonly<Record<SendBlock, AppMessageKey>> = {
@@ -49,7 +51,7 @@ const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? name;
  * mes) y un botón por cliente que abre su chat con el mensaje listo y lo anota en su historial. Uno por uno:
  * el navegador no deja abrir muchas pestañas a la vez y así nadie recibe un mensaje sin que alguien lo mande.
  */
-export function CustomerBulkWhatsAppDialog({ open, onOpenChange, customers, purpose: initialPurpose = "thanks", barberName = null, slotText = null }: CustomerBulkWhatsAppDialogProps) {
+export function CustomerBulkWhatsAppDialog({ open, onOpenChange, customers, purpose: initialPurpose = "thanks", barberName = null, slotText = null, onSent }: CustomerBulkWhatsAppDialogProps) {
   const t = useAppT();
   const [purpose, setPurpose] = React.useState<MessagePurpose>(initialPurpose);
   const template = (next: MessagePurpose) => {
@@ -82,7 +84,10 @@ export function CustomerBulkWhatsAppDialog({ open, onOpenChange, customers, purp
     log.mutate(
       { id: item.id, purpose, body: text },
       {
-        onSuccess: () => setSent((current) => new Set(current).add(item.id)),
+        onSuccess: () => {
+          setSent((current) => new Set(current).add(item.id));
+          onSent?.();
+        },
         onError: (error) => toast.error(describeError(error).title, { description: describeError(error).description }),
       }
     );

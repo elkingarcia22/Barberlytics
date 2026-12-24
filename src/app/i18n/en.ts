@@ -527,6 +527,7 @@ export const appEn: AppMessageCatalog = {
   "metrics.insights.capacity": "Occupancy by day and hour",
   "metrics.insights.capacityHint": "Share of chairs booked in each slot, averaged over the last three months",
   "metrics.insights.capacityDay": "Day",
+  "metrics.insights.capacitySeries": "Occupancy (%)",
   "metrics.insights.suggestions": "Suggestions",
   "metrics.insights.suggestionsHint": "Calculated with rules on your data from the last three months; they aren't predictions from a model.",
   "metrics.insights.group.clients": "Clients",

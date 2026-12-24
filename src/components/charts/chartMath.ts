@@ -13,6 +13,10 @@ export const GOLD_MIX: readonly { with: "white" | "black" | "surface" | null; am
   { with: "white", amount: 52 },
   { with: "black", amount: 58 },
   { with: "surface", amount: 32 },
+  // Del quinto en adelante, para repartos de muchas partes: sin ellos, la quinta repetía el color de la primera.
+  { with: "white", amount: 76 },
+  { with: "black", amount: 34 },
+  { with: "black", amount: 80 },
 ]
 
 /** Cuánto de la marca lleva cada nivel de un mapa de calor (0–100), de menos a más. */

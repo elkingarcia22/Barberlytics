@@ -1,5 +1,6 @@
 import * as React from "react"
 import { Card } from "@/components/ui/card"
+import { useCompactViewport } from "@/lib/viewport"
 import { cn } from "@/lib/utils"
 import { EChart } from "./EChart"
 import { useChartClick } from "./useChartClick"
@@ -45,7 +46,7 @@ export interface CompositionDonutProps {
    * Dónde va la leyenda. `auto` (por defecto): al lado del anillo y, si la tarjeta es más alta que eso (la estira
    * una gráfica vecina), debajo, para no dejar vacío el resto del alto. `side`: siempre al lado. `stacked`: siempre
    * debajo; el anillo arriba, centrado, y una fila por parte (nombre a la izquierda, valor y porcentaje a la
-   * derecha) pegada al fondo de la tarjeta.
+   * derecha) pegada al fondo de la tarjeta. En el teléfono, con más de cuatro partes va siempre debajo y en una columna.
    */
   layout?: "auto" | "side" | "stacked"
   /**
@@ -181,7 +182,9 @@ export function CompositionDonut({
 
   const Root = variant === "card" ? Card : "section"
   const [bodyRef, autoStacked] = useStackedFits(layout === "auto" && !isEmpty, stackedHeight(size, slices.length))
-  const stacked = layout === "stacked" || autoStacked
+  // En el teléfono, más de cuatro partes al lado del anillo cortaban los nombres: van debajo, una por fila.
+  const phoneList = useCompactViewport() && slices.length > LEGEND_ONE_COLUMN_MAX
+  const stacked = layout === "stacked" || autoStacked || phoneList
   const shareOf = (slice: CompositionSlice) => Math.round((slice.value / total) * 100)
   /** Una parte en dos líneas —nombre arriba, valor y porcentaje abajo—: la leyenda al lado y la cuadrícula de abajo. */
   const compactItem = (slice: CompositionSlice, index: number) => (
@@ -243,7 +246,7 @@ export function CompositionDonut({
 
         {isEmpty ? (
           <p className="text-sm text-text-muted">{emptyLabel}</p>
-        ) : stacked && slices.length > STACKED_LIST_MAX ? (
+        ) : stacked && !phoneList && slices.length > STACKED_LIST_MAX ? (
           /* Con muchas partes, debajo en dos columnas: en filas a lo ancho no cabían en el alto de la tarjeta. */
           <ul className="mt-auto grid w-full grid-cols-2 gap-x-3 gap-y-2" aria-hidden={onSliceClick ? undefined : true}>
             {slices.map((slice, index) => (

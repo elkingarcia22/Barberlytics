@@ -7,11 +7,12 @@ import { Users } from "@/icons/glyphs/Users";
 import { UserX } from "@/icons/glyphs/UserX";
 import { Wrench } from "@/icons/glyphs/Wrench";
 import { useNavigate } from "react-router";
-import { HeatmapMatrix, MetricCard, MetricDial, PanelHeading, type HeatmapColumn, type HeatmapRow } from "@/components/charts";
+import { HeatmapChart, HeatmapMatrix, MetricCard, MetricDial, PanelHeading, type HeatmapColumn, type HeatmapRow } from "@/components/charts";
 import { AIInsightCard } from "@/components/ai";
 import { AttentionCenter } from "@/components/feedback";
 import { Card } from "@/components/ui/card";
 import { useAppT } from "@/app/i18n";
+import { useCompactViewport } from "@/lib/viewport";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { useMetricsFormatters } from "../metricsFormat";
 import type { MetricsInsights, SuggestionGroup } from "../types";
@@ -46,6 +47,10 @@ const RISKS: readonly { id: "churned" | "atRisk" | "overdue"; labelKey: AppMessa
   { id: "overdue", labelKey: "metrics.insights.overdue", hintKey: "metrics.insights.overdueHint", icon: Users, tone: "brand" },
 ];
 
+/** En el teléfono la ocupación va con los días arriba y una hora por renglón: con las horas arriba había que deslizarla. */
+const HOUR_ROW_HEIGHT = 32;
+const shortDay = (day: string): string => day.slice(0, 3);
+
 /**
  * IA: un diagnóstico de los últimos tres meses. La salud del negocio en un
  * medidor con sus cuatro lecturas, los clientes en riesgo como avisos que
@@ -56,6 +61,7 @@ export function InsightsDashboard({ data }: { data: MetricsInsights }) {
   const t = useAppT();
   const format = useMetricsFormatters();
   const navigate = useNavigate();
+  const compact = useCompactViewport();
 
   const columns: HeatmapColumn[] = React.useMemo(
     () => data.capacity.hours.map((hour) => ({ id: String(hour), label: `${String(hour).padStart(2, "0")}:00` })),
@@ -73,9 +79,9 @@ export function InsightsDashboard({ data }: { data: MetricsInsights }) {
 
   return (
     <div className="flex flex-col space-y-section">
-      <div className="grid gap-stack xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-stack max-lg:gap-3 xl:grid-cols-4">
         <MetricCard
-          className="lg:col-span-2"
+          className="col-span-2"
           label={t("metrics.insights.health")}
           value={`${data.health.score}`}
           caption={t("metrics.insights.healthCaption")}
@@ -84,10 +90,10 @@ export function InsightsDashboard({ data }: { data: MetricsInsights }) {
           icon="dashboard"
           chart={<MetricDial value={data.health.score} ariaLabel={`${data.health.score} / 100`} />}
         />
-        <MetricCard label={t("metrics.insights.completion")} value={format.percent(data.health.completionRate)} tone={data.health.completionRate >= 70 ? "brand" : "negative"} icon="check" />
-        <MetricCard label={t("metrics.insights.retention")} value={format.percent(data.health.retentionRate)} tone="brand" icon="refresh" />
-        <MetricCard label={t("metrics.insights.noShow")} value={format.percent(data.health.noShowRate)} tone={data.health.noShowRate > 3 ? "negative" : "brand"} icon="warning" />
-        <MetricCard label={t("metrics.insights.ticket")} value={format.money(data.health.avgTicket)} tone="brand" icon="analytics" />
+        <MetricCard half label={t("metrics.insights.completion")} value={format.percent(data.health.completionRate)} tone={data.health.completionRate >= 70 ? "brand" : "negative"} icon="check" />
+        <MetricCard half label={t("metrics.insights.retention")} value={format.percent(data.health.retentionRate)} tone="brand" icon="refresh" />
+        <MetricCard half label={t("metrics.insights.noShow")} value={format.percent(data.health.noShowRate)} tone={data.health.noShowRate > 3 ? "negative" : "brand"} icon="warning" />
+        <MetricCard half label={t("metrics.insights.ticket")} value={format.money(data.health.avgTicket)} tone="brand" icon="analytics" />
       </div>
 
       <AttentionCenter
@@ -107,10 +113,24 @@ export function InsightsDashboard({ data }: { data: MetricsInsights }) {
         data-testid="insights-attention"
       />
 
-      <Card className="flex flex-col gap-stack p-card">
-        <PanelHeading title={t("metrics.insights.capacity")} description={t("metrics.insights.capacityHint")} />
-        <HeatmapMatrix rowHeaderLabel={t("metrics.insights.capacityDay")} columns={columns} rows={rows} legend />
-      </Card>
+      {compact ? (
+        <HeatmapChart
+          title={t("metrics.insights.capacity")}
+          description={t("metrics.insights.capacityHint")}
+          xLabels={rows.map((row) => shortDay(row.label))}
+          yLabels={columns.map((column) => column.label).reverse()}
+          data={rows.flatMap((row) => columns.flatMap((column) => (row.values[column.id] == null ? [] : [{ x: shortDay(row.label), y: column.label, value: row.values[column.id]! }])))}
+          seriesName={t("metrics.insights.capacitySeries")}
+          min={0}
+          max={100}
+          height={columns.length * HOUR_ROW_HEIGHT}
+        />
+      ) : (
+        <Card className="flex flex-col gap-stack p-card">
+          <PanelHeading title={t("metrics.insights.capacity")} description={t("metrics.insights.capacityHint")} />
+          <HeatmapMatrix rowHeaderLabel={t("metrics.insights.capacityDay")} columns={columns} rows={rows} legend />
+        </Card>
+      )}
 
       <section aria-labelledby="metrics-suggestions" className="flex flex-col gap-stack">
         <div className="flex flex-wrap items-center gap-inline">

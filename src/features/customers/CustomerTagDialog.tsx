@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { useBulkTags, useTagCatalog } from "./loyalty";
 
 /** Poner o quitar una etiqueta a los clientes marcados, de una vez. */
-export function CustomerTagDialog({ ids, onClose }: { ids: readonly string[]; onClose: () => void }) {
+export function CustomerTagDialog({ ids, onClose, onDone }: { ids: readonly string[]; onClose: () => void; /** Se guardó; cancelar no lo llama. */ onDone?: () => void }) {
   const t = useAppT();
   const bulk = useBulkTags();
   const catalog = useTagCatalog();
@@ -22,6 +22,7 @@ export function CustomerTagDialog({ ids, onClose }: { ids: readonly string[]; on
     bulk.mutate(mode === "add" ? { ids, add: [value] } : { ids, remove: [value] }, {
       onSuccess: (result) => {
         toast.success(t(mode === "add" ? "customers.tags.bulkAdded" : "customers.tags.bulkRemoved", { tag: value, count: result.updated }));
+        onDone?.();
         onClose();
       },
       onError: (error) => toast.error(describeError(error).description),

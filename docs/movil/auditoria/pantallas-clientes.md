@@ -88,12 +88,13 @@ Revisada en el código; no se abrió en un teléfono ni en el simulador.
 
 - `ModuleShell` quita «Atrás» cuando la pantalla tiene dos o más pestañas. Una ficha con pestañas se queda sin salida:
   en la campaña se resolvió poniendo las pestañas dentro.
-- El botón «⋮» de las filas mide 28 px.
+- El botón «⋮» de las filas mide 28 px. **Hecho** (Hojas): se toca en 44.
 - La hoja del menú «⋯» de la ficha repite «Acciones»: una vez como título y otra encima del primer grupo.
 - `SettingsSwitch` deja el interruptor debajo de su texto en el teléfono; en una fila se lee mejor a la derecha.
-- Al cancelar WhatsApp o Etiquetar en la lista se pierden los clientes marcados, también en computador.
+- Al cancelar WhatsApp o Etiquetar en la lista se pierden los clientes marcados, también en computador. **Hecho** en el cierre: solo se sueltan cuando algo se hizo.
 - Métricas › Barberos: la tabla «Detalle por barbero» se desliza de lado; repite lo que ya dicen las barras de arriba.
-- `SegmentDonut` con más de cuatro partes repite colores y corta los nombres («Cómo llegaron»).
+  **Hecho** en el cierre: son filas. La ocupación por hora tampoco se desliza ya, y las cifras van de dos en dos.
+- La dona de «Cómo llegaron» (`CompositionDonut`) repetía colores y cortaba nombres. **Hecho** en el cierre: la leyenda va debajo y hay siete tonos.
 - `MetricSummary` baja la cifra a 14 px por debajo de 360 px: «US$ 9.451» se partía en dos líneas.
 - `DashboardSection` esconde su título dentro de `DashboardParts`: es el único cambio en una pieza que ya existía.
 

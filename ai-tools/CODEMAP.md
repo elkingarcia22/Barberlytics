@@ -1325,9 +1325,9 @@ Una carpeta por dominio: pantalla, tipos, api, queries.
 
 ### metrics/tabs
 
-- **BarbersDashboard.tsx** — Barberos: lo que ganó el equipo y cómo se reparte, con la ocupación, la cancelación y las propinas de cada un… · `BarbersDashboard` · piezas: BarList, MetricCard, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableShell · usa: @/app/i18n
+- **BarbersDashboard.tsx** — Barberos: lo que ganó el equipo y cómo se reparte, con la ocupación, la cancelación y las propinas de cada un… · `BarbersDashboard` · piezas: BarList, ListItem, ListItemGroup, MetricCard, PanelHeading, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableShell · usa: @/app/i18n, @/lib/viewport
 - **CustomersDashboard.tsx** — Clientes: cuántos vuelven, cuánto deja cada uno, por dónde reservan y qué tipo de cliente llena la agenda. · `CustomersDashboard` · piezas: BarList, CompositionDonut, DistributionBar, MetricCard · usa: @/app/i18n
-- **InsightsDashboard.tsx** — IA: un diagnóstico de los últimos tres meses. · `InsightsDashboard` · piezas: AIInsightCard, AttentionCenter, Card, ClipperIcon, HeatmapMatrix, MetricCard, MetricDial, PanelHeading · usa: @/app/i18n, @/icons/glyphs
+- **InsightsDashboard.tsx** — IA: un diagnóstico de los últimos tres meses. · `InsightsDashboard` · piezas: AIInsightCard, AttentionCenter, Card, ClipperIcon, HeatmapChart, HeatmapMatrix, MetricCard, MetricDial, PanelHeading · usa: @/app/i18n, @/icons/glyphs, @/lib/viewport
 - **MarketingDashboard.tsx** — Marketing: por dónde llegan las reservas en línea (el `utm_source` con que se reservó cada cita), cuánto conv… · `MarketingDashboard` · piezas: BarList, EmptyState, MetricCard · usa: @/app/i18n
 
 ### narrative

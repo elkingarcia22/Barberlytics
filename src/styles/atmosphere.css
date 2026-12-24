@@ -706,6 +706,12 @@ html:not(.dark) [data-backdrop] .schedule-card-fill {
   border-color: var(--glass-edge);
   box-shadow: var(--glass-shine), var(--shadow-card, 0 0 0 0 transparent);
 }
+/* En oscuro el resplandor aclara el fondo justo bajo la cabecera, y su texto secundario perdía
+   contraste (3:1 en Platino y Cian). Se acerca al texto principal para pasar AA en todos los temas;
+   sigue siendo el segundo por tamaño y peso. */
+.dark [data-backdrop] :is(.ai-mesh-agent, .side-panel-glow).bg-surface > header :is(.text-text-secondary, .text-text-muted, .text-muted-foreground) {
+  color: color-mix(in srgb, var(--color-text-primary) 45%, var(--color-text-secondary));
+}
 
 /* Dentro de lo que flota, los grupos (una tarjeta de opciones, una lista con borde) conservan
    un tinte muy leve para seguir leyéndose como grupo, sin volver a tapar el vidrio. */

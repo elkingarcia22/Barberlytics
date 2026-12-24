@@ -257,7 +257,7 @@ Las 37 fichas se abrieron a 375 px, en «Web» y en «Móvil»: ninguna se sale 
 La regla de `globals.css` busca `data-slot="button"`. Un `Button` dentro de un disparador con `asChild` (`SheetTrigger`, `PopoverTrigger`,
 `DropdownMenuTrigger`, `TooltipTrigger`) pierde ese nombre y se queda sin la zona. El «⋮» de las filas ya lleva `tap-target`. Faltan:
 
-- A la vista: la «i» de `MetricCard` (14 px), en Métricas, Gastos, Nómina, Productos, Servicios y Equipo. No es un `Button`: necesita su propio arreglo.
+- La «i» de `MetricCard` no falta: ya tenía sus 44 px. Lo que fallaba era otra cosa: en una tarjeta que se abre (`onOpen`), tocarla no hacía nada. Corregido en `useTapTooltip`.
 - De 28 px: `ActionFooter` (`ActionMenu`), `CommentsPanel` (dos), `HeatmapExplorer`, `TableConfigButton`, `DataListHeader` (dos), `DemoHints`,
   `StageParts`, `AppointmentMessages`, `BookProfilePeek` y `RetentionPage`.
 - De 32 a 36 px: `ScreenHeaderActions`, `DataListViews`, `CalendarSearch`, `CalendarViewOptions`, `CalendarToolbar`, `TeamPicker`, `AddMenu`,

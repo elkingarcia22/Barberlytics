@@ -310,5 +310,5 @@ export const metricCardVisual: DocVisual = {
     { id: "tone", title: "Un tono que signifique", detail: "brand por defecto; positive/negative solo si la métrica lo es.", code: 'tone="negative"' },
     { id: "loading", title: "loading en vez de ocultar", detail: "La tarjeta conserva título e icono mientras llega la cifra.", code: "loading={isPending}" },
   ],
-  history: [MOLD_HISTORY, { date: "23 dic 2026", title: "La ayuda se abre con un toque", body: "El rótulo ocupa hasta dos líneas y el «?» responde al dedo. En la app, la tarjeta que se abre lleva una flecha." }, { date: "16 dic 2026", title: "Estado de carga", body: "loading conserva título e icono y pone skeleton en el número." }, { date: "22 sep 2026", title: "Nace MetricCard", body: "La tarjeta de las filas de indicadores, con DeltaPill y gráficos pequeños." }],
+  history: [MOLD_HISTORY, { date: "23 dic 2026", title: "La ayuda se abre con un toque", body: "El rótulo ocupa hasta dos líneas y el «?» responde al dedo, también en una tarjeta que se abre. En la app, la tarjeta que se abre lleva una flecha." }, { date: "16 dic 2026", title: "Estado de carga", body: "loading conserva título e icono y pone skeleton en el número." }, { date: "22 sep 2026", title: "Nace MetricCard", body: "La tarjeta de las filas de indicadores, con DeltaPill y gráficos pequeños." }],
 };

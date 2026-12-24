@@ -30,7 +30,7 @@
 - Barras acostadas en el teléfono — Con nombres largos, las columnas se acuestan bajo 1024 px: cada nombre se lee entero. [BarChart]
 - Leyenda abajo en el teléfono — Los rótulos alrededor no cabían: bajo 1024 px pasan a la leyenda, con su porcentaje. [DonutChart]
 - Se lee al tocarla en la app — Dentro de una MetricCard que no se abre, tocar la línea escribe el dato de ese punto. Suelta, con onPointChange. [SparklineChart]
-- La ayuda se abre con un toque — El rótulo ocupa hasta dos líneas y el «?» responde al dedo. En la app, la tarjeta que se abre lleva una flecha. [MetricCard]
+- La ayuda se abre con un toque — El rótulo ocupa hasta dos líneas y el «?» responde al dedo, también en una tarjeta que se abre. En la app, la tarjeta que se abre lleva una flecha. [MetricCard]
 - Carga y rótulos en el teléfono — Al cargar se ve la silueta de un mapa. Los nombres largos de columna se inclinan en pantalla chica. [HeatmapChart]
 - Se lee con el dedo — Tocar una celda abre su globo. En el teléfono, los nombres saltan de línea y las celdas miden 44. [HeatmapMatrix]
 - Muchas partes en el teléfono — Bajo 1024 px, con más de cuatro partes la leyenda va debajo y en una columna: los nombres se leen enteros. Del quinto color en adelante ya no se repite el primero. [CompositionDonut]

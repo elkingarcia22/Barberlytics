@@ -1,5 +1,5 @@
-import { describe, expect, test } from "vitest"
-import { render, screen } from "@testing-library/react"
+import { describe, expect, test, vi } from "vitest"
+import { fireEvent, render, screen } from "@testing-library/react"
 import { MetricCard } from "./MetricCard"
 import { DELTA_FLAT_THRESHOLD, DeltaPill } from "./DeltaPill"
 
@@ -54,6 +54,16 @@ describe("MetricCard", () => {
   test("hint monta un disparador accesible con el tooltip", () => {
     render(<MetricCard label="Avance promedio" value="72 %" hint="Promedio de los ciclos iniciados." />)
     expect(screen.getByRole("button", { name: "Qué mide Avance promedio" })).toBeTruthy()
+  })
+
+  test("en una tarjeta que se abre, tocar la «i» con el dedo cuenta qué mide y no abre el detalle", () => {
+    const onOpen = vi.fn()
+    render(<MetricCard label="Por atender" value="12" hint="Reseñas sin responder." onOpen={onOpen} />)
+    const info = screen.getByRole("button", { name: "Qué mide Por atender" })
+    fireEvent.pointerDown(info, { pointerType: "touch" })
+    fireEvent.click(info)
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Reseñas sin responder.")
+    expect(onOpen).not.toHaveBeenCalled()
   })
 
   /**

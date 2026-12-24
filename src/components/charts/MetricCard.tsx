@@ -225,7 +225,7 @@ function MetricHint({ label, hint }: { label: string; hint: string }) {
             <ThemaIcon name="info" size="xs" className="size-3.5 text-current" />
           </button>
         </TooltipTrigger>
-        <TooltipContent className="max-w-xs">{hint}</TooltipContent>
+        <TooltipContent collisionPadding={16} className="max-w-xs">{hint}</TooltipContent>
       </Tooltip>
     </TooltipProvider>
   )

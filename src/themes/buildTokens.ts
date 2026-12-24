@@ -268,8 +268,10 @@ function neutralScale(preset: ThemePreset, mode: ResolvedMode) {
     border: at(scaled(0.36), l(29, 18)),
     borderStrong: at(scaled(0.22), l(35, 26)),
     textPrimary: at(sat(6, 3), l(93, 92)),
-    textSecondary: at(sat(6, 3), 64),
-    textMuted: at(sat(6, 3), 46),
+    // El tenue da 4,5:1 sobre cada fondo oscuro donde vive, `surfaceMuted` incluida (a 46 % daba 2,8:1);
+    // el secundario sube con él para que sigan siendo tres niveles.
+    textSecondary: at(sat(6, 3), l(72, 68)),
+    textMuted: at(sat(6, 3), l(61, 56)),
   };
 }
 

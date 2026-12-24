@@ -98,7 +98,8 @@ export function PeriodStepper({ label, caption, badge, onStep, previousLabel, ne
       className={cn(
         "flex items-center",
         variant === "chip" && "gap-0.5 rounded-lg border border-border/60 bg-surface p-0.5",
-        isToolbar && "gap-1",
+        // Con el dedo, separados: a 4 px la zona de toque de un botón tapa la del vecino y no llega a 44 px.
+        isToolbar && "gap-1 pointer-coarse:gap-3",
         variant === "spread" && "w-full justify-between gap-2",
         isTouch && "min-w-0 flex-1 gap-0"
       )}
@@ -114,7 +115,7 @@ export function PeriodStepper({ label, caption, badge, onStep, previousLabel, ne
   )
 
   return (
-    <div className={cn("flex items-center", isToolbar ? "gap-1" : "gap-inline", className)} data-testid={testId}>
+    <div className={cn("flex items-center", isToolbar ? "gap-1 pointer-coarse:gap-3" : "gap-inline", className)} data-testid={testId}>
       {steps}
       {today && (
         <Button type="button" variant="outline" size={isToolbar ? "default" : "sm"} className={cn(isTouch && "h-11 shrink-0 px-3")} onClick={today.onSelect} data-testid={today.testId}>

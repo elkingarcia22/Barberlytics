@@ -8,7 +8,8 @@ El teléfono y el computador van en la misma red wifi.
 
 1. En una terminal, el servidor de demo: `cd apps/mobile && nvm use && npm run api`
 2. En otra, la app: `cd apps/mobile && nvm use && npx expo start`
-3. En el teléfono, instala **Expo Go** y escanea el código.
+3. En el teléfono, instala **Expo Go**, de la SDK 58 (la misma de la app). En iPhone, escanea el código con la cámara; en
+   Android, desde Expo Go. Si dice que la versión no es compatible, la de Android está en https://expo.dev/go.
 4. Entra con el celular 3001234567 y el código 246810.
 
 Con Expo Go se mira casi todo. **La voz, los avisos, Face ID, los widgets y los atajos del icono piden la app instalada**:

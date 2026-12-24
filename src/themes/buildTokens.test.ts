@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { AI_DARK_INK, buildFontTokens, buildRadiusTokens, buildSpacingTokens, buildThemeTokens, DENSITY_FACTORS, RADIUS_FACTORS, themeToCss } from "./buildTokens";
-import { contrastRatio, hexToHsl } from "./color";
+import { contrastRatio, hexToHsl, hslToHex } from "./color";
 import { DEFAULT_THEME_ID, findPreset, THEME_PRESETS } from "./presets";
 
 const thema = findPreset("thema");
@@ -82,6 +82,23 @@ describe("light text contrast", () => {
     for (const background of BACKGROUNDS) expect(contrastRatio(muted, tokens[background])).toBeGreaterThanOrEqual(4.5);
     expect(hexToHsl(muted).l).toBeGreaterThan(hexToHsl(tokens["--color-text-secondary"]).l);
     expect(hexToHsl(tokens["--color-text-secondary"]).l).toBeGreaterThan(hexToHsl(tokens["--color-text-primary"]).l);
+  });
+});
+
+describe("dark text contrast", () => {
+  // La misma regla que en claro, también sobre los menús (`--popover`, en canales).
+  const BACKGROUNDS = ["--color-bg-app", "--color-surface", "--color-surface-muted", "--color-surface-subtle", "--color-tab-track"];
+  const popover = (channels: string) => {
+    const [h, s, l] = channels.split(" ").map(Number.parseFloat);
+    return hslToHex({ h, s, l });
+  };
+
+  test.each(THEME_PRESETS.map((preset) => [preset.id, preset] as const))("%s: el texto tenue pasa 4,5:1 y sigue más suave que el secundario", (_id, preset) => {
+    const tokens = buildThemeTokens(preset, "dark");
+    const muted = tokens["--color-text-muted"];
+    for (const background of [...BACKGROUNDS.map((name) => tokens[name]), popover(tokens["--popover"])]) expect(contrastRatio(muted, background)).toBeGreaterThanOrEqual(4.5);
+    expect(hexToHsl(muted).l).toBeLessThan(hexToHsl(tokens["--color-text-secondary"]).l);
+    expect(hexToHsl(tokens["--color-text-secondary"]).l).toBeLessThan(hexToHsl(tokens["--color-text-primary"]).l);
   });
 });
 

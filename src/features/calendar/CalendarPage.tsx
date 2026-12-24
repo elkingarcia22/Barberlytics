@@ -521,6 +521,7 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
             search: () => setSearchOpen(true),
             filters: isDayView ? { count: filterCount, open: () => setFiltersOpen(true) } : undefined,
             viewOptions: isDayView ? () => setViewOptionsOpen(true) : undefined,
+            assistant: () => openPanel({ kind: "assistant" }),
             block: can.canCreateBlock ? () => openPanel({ kind: "timeOff", focus: { type: "add", kind: "block", barberId: teamIds(team).length === 1 ? team : null } }) : undefined,
           })
         : []),

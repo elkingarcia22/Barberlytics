@@ -92,9 +92,18 @@ describe("la agenda en el teléfono", () => {
     await user.click(await screen.findByTestId("screen-menu"));
     const sheet = await screen.findByRole("dialog");
     expect(within(sheet).getByRole("button", { name: "Día" })).toHaveAttribute("aria-pressed", "true");
-    for (const name of ["Lista del día", "Semana", "Mes", "Filtros", "Buscar citas", "Crear bloqueo", "Ajustes de la vista"]) {
+    for (const name of ["Lista del día", "Semana", "Mes", "Filtros", "Buscar citas", "Asistente del día", "Crear bloqueo", "Ajustes de la vista"]) {
       expect(within(sheet).getByRole("button", { name: new RegExp(`^${name}`) })).toBeInTheDocument();
     }
+  });
+
+  test("«Asistente del día» se abre desde el «⋯»", async () => {
+    const user = userEvent.setup();
+    mount();
+    await strip();
+    await user.click(await screen.findByTestId("screen-menu"));
+    await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Asistente del día" }));
+    expect(await screen.findByRole("dialog", { name: "Asistente del día" }, { timeout: 5000 })).toBeInTheDocument();
   });
 
   test("un filtro puesto se ve delante de la tira y se quita desde ahí", async () => {

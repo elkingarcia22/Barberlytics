@@ -1,5 +1,5 @@
 {
-  "sourceHash": "ed0a6e88dcbb4eca",
+  "sourceHash": "50429d669d21554c",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -30117,6 +30117,22 @@
     }
   ],
   "changes": [
+    {
+      "iso": "2026-12-24",
+      "changes": [
+        {
+          "kind": "change",
+          "title": "Separados con el dedo",
+          "body": "En `toolbar`, las flechas, la fecha y «Hoy» se separan en pantallas táctiles: cada uno responde en 44 px sin tapar al vecino.",
+          "pieces": [
+            {
+              "id": "period-stepper",
+              "name": "PeriodStepper"
+            }
+          ]
+        }
+      ]
+    },
     {
       "iso": "2026-12-23",
       "changes": [

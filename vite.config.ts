@@ -44,6 +44,9 @@ const serverFunctions = serverFunctionsInDev(
 export default defineConfig({
   // vahoPublic: las fichas del sistema en Markdown (/llms.txt, /vaho/…), para las IA que llegan de fuera.
   plugins: [react(), serverFunctions, vahoPublic(__dirname)],
+  // Las copias de otras sesiones viven dentro del repo: sin esto, lo que guarda una recarga el 5195. La ruta es la
+  // de esta carpeta y no un comodín: con `**/.claude/worktrees/**`, un servidor arrancado desde una copia no vería sus propios cambios.
+  server: { watch: { ignored: [path.resolve(__dirname, ".claude/worktrees/**")] } },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

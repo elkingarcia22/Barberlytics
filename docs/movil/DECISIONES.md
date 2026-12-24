@@ -340,8 +340,8 @@ Ninguna frena el trabajo de hoy: cada una tiene una opción por defecto en su in
 - **El pelo de la reserva ya está construido**, aunque la reserva del cliente todavía es web.
 - **Necesita un teléfono:** el halo bajo la cabecera de vidrio de iOS 26, el grano en una pantalla OLED, y los haces
   y el pelo en un Android sencillo.
-- **Por decidir:** en oscuro, el texto tenue queda entre 3,7 y 4,3 de contraste en los diez temas, por debajo de
-  4,5. Pasa sin halo y viene de los tokens, que aprueba ingeniería.
+- **El texto tenue en oscuro se aclaró** (24 dic 2026): quedaba entre 3,7 y 4,3 de contraste y ahora pasa de 4,5 en los diez
+  temas, también sobre tarjetas y menús. El secundario subió con él. Sale de `buildTokens`, así que vale para la web y la app.
 - **Un arreglo para ingeniería:** los colores de pelo pasaron de `HairBurst.tsx` a `hairStrands.ts`, para que la app
   los use. La excepción de `scripts/check-design-system.mjs` nombra el archivo viejo y salen dos avisos.
 

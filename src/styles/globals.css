@@ -270,8 +270,8 @@
     --color-warning-light: #7a4415;
 
     --color-text-primary: #edeeef;    /* thema-fg-1-high dark */
-    --color-text-secondary: #9aa0aa;  /* thema fg-1-medium dark, paso intermedio */
-    --color-text-muted: #6b7480;      /* reducido para hint/placeholder */
+    --color-text-secondary: #b3b6bc;  /* los de buildTokens en oscuro: tres niveles de texto */
+    --color-text-muted: #9699a2;      /* 4,5:1 sobre cada fondo oscuro */
     --color-text-inverse: #303a47;
     --color-bg-app: #0c1120;          /* Deep Navy Base (Kept for Harmony) */
     --color-surface: #161e2f;         /* Elevated Card Surface (Kept for Harmony) */
@@ -310,7 +310,7 @@
     /* #0f172a — superficie muted */
     --muted: 222 47% 11%;
     /* #8d9299 — texto secundario/placeholder */
-    --muted-foreground: 220 4% 57%;
+    --muted-foreground: 220 6% 72%;
 
     /* #2a3449 — hover/active */
     --accent: 222 47% 20%;

@@ -219,7 +219,7 @@ export const adminShellVisual: DocVisual = {
 function AdminScene() {
   const [open, setOpen] = React.useState(false);
   return (
-    <ShellFrame height={520}>
+    <ShellFrame wholeShell height={520}>
       <AdminShell config={BARBER_SHELL} scrollContent={false} showFooter={false}>
         <ShellHeaderSlot>
           <span className="truncate text-sm font-semibold text-text-primary">Agenda de hoy</span>

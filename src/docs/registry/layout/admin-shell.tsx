@@ -15,7 +15,7 @@ const ICON = "h-[20px] w-[20px]";
 /** Un dashboard: el shell hace scroll del contenido y muestra el pie legal. */
 function DashboardDemo({ scrollContent = true, showFooter }: { scrollContent?: boolean; showFooter?: boolean }) {
   return (
-    <ShellFrame height={560}>
+    <ShellFrame wholeShell height={560}>
       <AdminShell scrollContent={scrollContent} showFooter={showFooter}>
         <div className="flex h-full flex-col gap-3 overflow-y-auto pt-1">
           <DemoStats />
@@ -30,7 +30,7 @@ function DashboardDemo({ scrollContent = true, showFooter }: { scrollContent?: b
 function AppScreenDemo() {
   const [homeClicks, setHomeClicks] = React.useState(0);
   return (
-    <ShellFrame height={560}>
+    <ShellFrame wholeShell height={560}>
       <AdminShell scrollContent={false} onNavigateHome={() => setHomeClicks((value) => value + 1)}>
         <ShellHeaderSlot>
           <span className="truncate text-sm font-semibold text-text-primary">Agenda de diciembre 2026</span>
@@ -64,7 +64,7 @@ function AppScreenDemo() {
 function SidePanelDemo() {
   const [open, setOpen] = React.useState(false);
   return (
-    <ShellFrame height={480}>
+    <ShellFrame wholeShell={1280} height={480}>
       <AdminShell scrollContent={false} showFooter={false}>
         <div className="flex h-full flex-col gap-3 rounded-2xl border border-border/60 bg-surface p-4 shadow-card">
           <Button className="self-start" variant={open ? "outline" : "default"} onClick={() => setOpen((value) => !value)}>

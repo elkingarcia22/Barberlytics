@@ -94,7 +94,8 @@ interface ScreenProps {
 function CommentedScreen({ threads = THREADS, open = true, panel = false, modeButton = false, shortcuts = false, height = "h-[340px]" }: ScreenProps) {
   return (
     <CommentsProvider currentUser={ME} defaultThreads={threads} defaultOpen={open} shortcuts={shortcuts}>
-      <div className={`flex w-full overflow-hidden rounded-2xl border border-border/60 bg-background ${height}`}>
+      {/* En el celular el panel es `fixed`: con `transform-gpu` ocupa el marco y no la ventana. */}
+      <div className={`flex w-full transform-gpu overflow-hidden rounded-2xl border border-border/60 bg-background ${height}`}>
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-border/60 px-3">
             <span className="text-xs font-semibold text-text-primary">Calendario</span>
@@ -107,7 +108,7 @@ function CommentedScreen({ threads = THREADS, open = true, panel = false, modeBu
             <AgendaSurface />
           </CommentLayer>
         </div>
-        {panel && <CommentsPanel />}
+        {panel && <CommentsPanel className="max-w-full max-md:!bg-background" />}
       </div>
     </CommentsProvider>
   );

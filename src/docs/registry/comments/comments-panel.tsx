@@ -55,7 +55,8 @@ const SEED_THREADS: CommentThread[] = [
 function CommentsDemo() {
   return (
     <CommentsProvider currentUser={DEMO_USER} defaultThreads={SEED_THREADS} defaultOpen>
-      <div className="flex h-[480px] w-full overflow-hidden rounded-xl border border-border bg-background">
+      {/* En el celular el panel es `fixed`: con `transform-gpu` ocupa el marco y no la ventana. */}
+      <div className="flex h-[480px] w-full transform-gpu overflow-hidden rounded-xl border border-border bg-background">
         <div className="flex flex-1 flex-col overflow-hidden">
           <header className="flex h-12 items-center justify-between border-b border-border bg-surface px-4">
             <Text weight="semibold">Pantalla de prueba</Text>
@@ -73,7 +74,7 @@ function CommentsDemo() {
             </Card>
           </CommentLayer>
         </div>
-        <CommentsPanel />
+        <CommentsPanel className="max-w-full max-md:!bg-background" />
       </div>
     </CommentsProvider>
   );

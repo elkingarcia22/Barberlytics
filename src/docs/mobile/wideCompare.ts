@@ -27,6 +27,8 @@ export const WIDE_PIECES: ReadonlySet<string> = new Set([
   "thema-product-header",
   "dashboard-section",
   "metric-row",
+  // La pantalla con su panel de 384 px al lado.
+  "comments-panel",
   "filter-bar",
   "filter-tiles",
   // Sus rótulos van alrededor del anillo: a media columna se montan.
@@ -34,7 +36,7 @@ export const WIDE_PIECES: ReadonlySet<string> = new Set([
 ]);
 
 /** Ejemplos sueltos: varias piezas en fila, o la pieza dentro de una pantalla entera. */
-export const WIDE_EXAMPLES: ReadonlySet<string> = new Set(["metric-card/pulso", "composition-donut/tres-repartos", "chat-panel/panel", "comments-panel/full-workflow"]);
+export const WIDE_EXAMPLES: ReadonlySet<string> = new Set(["metric-card/pulso", "composition-donut/tres-repartos", "chat-panel/panel"]);
 
 export function needsFullWidth(entryId: string, exampleId?: string): boolean {
   return WIDE_PIECES.has(entryId) || (exampleId !== undefined && WIDE_EXAMPLES.has(`${entryId}/${exampleId}`));

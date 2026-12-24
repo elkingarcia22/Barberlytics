@@ -1,6 +1,34 @@
 import * as React from "react";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { cn } from "@/lib/utils";
 import { ShellConfigContext, resolveShellConfig, type ShellConfigOverrides } from "@/components/app-shell";
+
+/** Lo mínimo para que la aplicación entera quepa sin cortar la cabecera ni la barra flotante. */
+const SHELL_MIN_WIDTH = { desktop: 1100, phone: 375 } as const;
+
+/**
+ * Cuánto encoger la aplicación para que quepa en el marco. Sus cortes miran la ventana, no el marco: en una
+ * ventana de escritorio pinta el menú y la cabecera completos aunque el marco mida 800 px, y se salían por la
+ * derecha.
+ */
+function useShellScale(wholeShell: boolean | number): readonly [React.RefObject<HTMLDivElement | null>, number] {
+  const enabled = wholeShell !== false;
+  const frame = React.useRef<HTMLDivElement>(null);
+  const isDesktop = useMediaQuery("(min-width: 1024px)");
+  const [width, setWidth] = React.useState(0);
+  React.useLayoutEffect(() => {
+    const node = frame.current;
+    if (!enabled || !node) return;
+    const measure = () => setWidth(node.clientWidth);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [enabled]);
+  const desktopWidth = typeof wholeShell === "number" ? wholeShell : SHELL_MIN_WIDTH.desktop;
+  const minWidth = isDesktop ? desktopWidth : SHELL_MIN_WIDTH.phone;
+  return [frame, enabled && width > 0 ? Math.min(1, width / minWidth) : 1];
+}
 
 /**
  * Marco acotado para los shells de pantalla completa. Fija la altura y fuerza
@@ -22,21 +50,32 @@ export function ShellFrame({
   className,
   height = 520,
   config,
+  wholeShell = false,
 }: {
   children: React.ReactNode;
   className?: string;
   height?: number;
   /** Lo que la demo quiera cambiar; el resto son los datos de demostración de `appShellData.ts`. */
   config?: ShellConfigOverrides;
+  /** La demo es la aplicación entera: se pinta al ancho de una pantalla de verdad y se encoge hasta caber. Un número
+   *  pide más ancho en escritorio, para la que además abre un panel lateral. */
+  wholeShell?: boolean | number;
 }) {
   const value = React.useMemo(() => resolveShellConfig(config), [config]);
+  const [frame, scale] = useShellScale(wholeShell);
   return (
     <ShellConfigContext.Provider value={value}>
       <div
-        className={cn("relative w-full overflow-hidden rounded-xl border border-border/60 bg-background [&>*]:!h-full", className)}
+        ref={frame}
+        className={cn("relative w-full overflow-hidden rounded-xl border border-border/60 bg-background", className)}
         style={{ height, transform: "translateZ(0)" }}
       >
-        {children}
+        <div
+          className="h-full origin-top-left [&>*]:!h-full"
+          style={scale < 1 ? { width: `${100 / scale}%`, height: `${100 / scale}%`, transform: `scale(${scale})` } : undefined}
+        >
+          {children}
+        </div>
       </div>
     </ShellConfigContext.Provider>
   );

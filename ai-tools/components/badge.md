@@ -81,7 +81,7 @@ Con `asChild` el badge envuelve un `<a>` real y activa sus estados hover.
 Un botón interno con `aria-label` convierte el badge en un chip de filtro.
 
 ```tsx
-const [active, setActive] = React.useState(["Diseño", "Liderazgo", "Datos"]);
+const [active, setActive] = React.useState(["Fade", "Barba", "Cejas"]);
 
 {active.map((filter) => (
   <Badge key={filter} variant="secondary" className="pr-1">

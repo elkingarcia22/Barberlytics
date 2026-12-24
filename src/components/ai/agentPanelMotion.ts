@@ -2,7 +2,7 @@
  * El gesto de abrir el Agente IA, en un solo sitio.
  *
  * Abrir el panel mueve tres cosas a la vez: el panel entra por la derecha, el
- * cajón de objetivos se corre para dejarle sitio y el velo se recorta hasta
+ * cajón abierto se corre para dejarle sitio y el velo se recorta hasta
  * donde ese sitio empieza. Si cada una lleva su propia duración o su propia
  * curva se leen como tres animaciones sueltas —una empuja, otra se arrastra y
  * otra salta— en vez de como una sola cosa abriéndose.
@@ -26,8 +26,11 @@ import type * as React from "react";
  * parecía montado encima del contenido en vez de al lado. Con el tope en
  * proporción, el panel cede cuando no hay sitio y los dos siguen cabiendo.
  * De 890 px de ventana en adelante son los 400 de siempre.
+ *
+ * Dentro de un marco más chico que la ventana (una muestra de la doc), el
+ * marco dice su medida con `--agent-panel-width`.
  */
-export const AGENT_PANEL_WIDTH = "min(400px, 45vw)";
+export const AGENT_PANEL_WIDTH = "var(--agent-panel-width, min(400px, 45vw))";
 
 /**
  * El aire que queda a la izquierda del cajón cuando el panel está abierto,

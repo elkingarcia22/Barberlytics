@@ -47,7 +47,7 @@ const placeholder = (label: string) =>
   </svg>`);
 
 const items: MediaItem[] = [
-  { id: "liderazgo", title: "Liderazgo situacional", src: placeholder("Liderazgo"), kind: "video", badge: "Nuevo", metadata: "12 lecciones" },
+  { id: "fade", title: "Corte degradado bajo", src: placeholder("Fade"), kind: "image", badge: "Nuevo", metadata: "12 dic · Mateo Vargas" },
   // …
 ];
 
@@ -97,10 +97,10 @@ Cuando un ítem no trae `src`, se muestra el icono según `kind`.
 
 ```tsx
 const items: MediaItem[] = [
-  { id: "img", title: "Imagen sin miniatura", kind: "image", metadata: "PNG" },
-  { id: "vid", title: "Video sin miniatura", kind: "video", metadata: "MP4" },
-  { id: "doc", title: "Documento", kind: "document", metadata: "PDF" },
-  { id: "oth", title: "Otro recurso", kind: "other", metadata: "ZIP" },
+  { id: "img", title: "Fachada de la sucursal", kind: "image", metadata: "PNG" },
+  { id: "vid", title: "Recorrido del local", kind: "video", metadata: "MP4" },
+  { id: "doc", title: "Contrato del local", kind: "document", metadata: "PDF" },
+  { id: "oth", title: "Fotos de cortes", kind: "other", metadata: "ZIP" },
 ];
 
 <ImageGrid items={items} columns={4} />

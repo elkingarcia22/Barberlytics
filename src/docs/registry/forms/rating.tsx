@@ -6,15 +6,15 @@ import { ratingVisual } from "./visuals/inputVisuals";
 const SIZES = ["sm", "default", "lg"] as const;
 const TONES = ["warning", "primary"] as const;
 
-function RateSessionDemo() {
+function RateVisitDemo() {
   const [value, setValue] = React.useState(0);
   return (
     <Field
-      label="Califica esta sesión de formación"
-      description="Se guarda al soltar; una estrella basta para enviar la nota."
-      error={value > 0 && value < 2 ? "¿Seguro? Cuéntanos qué falló en los comentarios." : undefined}
+      label="¿Cómo te fue con Daniela?"
+      description="Se guarda al tocar; una estrella basta."
+      error={value > 0 && value < 2 ? "Cuéntanos qué pasó en los comentarios." : undefined}
     >
-      <Rating value={value} onValueChange={setValue} allowHalf label="Calificación de la sesión" />
+      <Rating value={value} onValueChange={setValue} allowHalf label="Tu calificación" />
     </Field>
   );
 }
@@ -24,7 +24,7 @@ export const ratingEntry = defineEntry({
   name: "Rating",
   group: "forms",
   description:
-    "Puntuación con estrellas para encuestas de satisfacción y evaluaciones. Editable es un radiogroup con una sola parada de tabulación y flechas; de solo lectura es un dato (`role=\"img\"`), no un control, así que úsalo así en tablas y resúmenes.",
+    "Puntuación con estrellas para calificar una visita y mostrar promedios. Editable es un radiogroup con una sola parada de tabulación y flechas; de solo lectura es un dato (`role=\"img\"`), no un control, así que úsalo así en tablas y resúmenes.",
   importPath: 'import { Rating } from "@/components/forms"',
   sourcePath: "src/components/forms/Rating.tsx",
   status: "stable",
@@ -62,28 +62,28 @@ export const ratingEntry = defineEntry({
   examples: [
     {
       id: "satisfaction",
-      title: "Satisfacción de una sesión de formación",
+      title: "Satisfacción con una visita",
       description: "De solo lectura, con `showValue` para leer «4,2 de 5» sin contar estrellas a ojo.",
-      code: `<Rating value={4.2} allowHalf readOnly showValue label="Satisfacción con la sesión" />`,
-      render: () => <Rating value={4.2} allowHalf readOnly showValue label="Satisfacción con la sesión" />,
+      code: `<Rating value={4.2} allowHalf readOnly showValue label="Satisfacción con la visita" />`,
+      render: () => <Rating value={4.2} allowHalf readOnly showValue label="Satisfacción con la visita" />,
     },
     {
       id: "performance-row",
-      title: "Evaluación de desempeño en una fila de tabla",
+      title: "Calificación de un barbero en una fila",
       description: "Tamaño `sm` de solo lectura, alineado con el resto de la fila; no lleva `showValue` porque el número ya está en la columna de al lado.",
       code: `<div className="flex items-center justify-between gap-4 rounded-lg border border-border bg-surface px-3 py-2 text-sm">
-  <span className="text-text-primary">Renata Gómez · Líder de equipo</span>
+  <span className="text-text-primary">Daniela Osorio · Barbera</span>
   <div className="flex items-center gap-3">
-    <Rating value={3} size="sm" tone="primary" readOnly label="Evaluación de desempeño" />
-    <span className="tabular-nums text-text-secondary">3,0</span>
+    <Rating value={4.8} size="sm" tone="primary" allowHalf readOnly label="Calificación de Daniela" />
+    <span className="tabular-nums text-text-secondary">4,8</span>
   </div>
 </div>`,
       render: () => (
         <div className="flex w-full items-center justify-between gap-4 rounded-lg border border-border bg-surface px-3 py-2 text-sm">
-          <span className="text-text-primary">Renata Gómez · Líder de equipo</span>
+          <span className="text-text-primary">Daniela Osorio · Barbera</span>
           <div className="flex items-center gap-3">
-            <Rating value={3} size="sm" tone="primary" readOnly label="Evaluación de desempeño" />
-            <span className="tabular-nums text-text-secondary">3,0</span>
+            <Rating value={4.8} size="sm" tone="primary" allowHalf readOnly label="Calificación de Daniela" />
+            <span className="tabular-nums text-text-secondary">4,8</span>
           </div>
         </div>
       ),
@@ -92,22 +92,22 @@ export const ratingEntry = defineEntry({
     {
       id: "average",
       title: "Promedio general con media estrella",
-      description: "Tamaño `lg` para un dato destacado, como el resumen de una escuela o un programa completo.",
-      code: `<Rating value={4.6} allowHalf readOnly showValue size="lg" label="Promedio del programa" />`,
-      render: () => <Rating value={4.6} allowHalf readOnly showValue size="lg" label="Promedio del programa" />,
+      description: "Tamaño `lg` para un dato destacado, como el promedio de una sucursal.",
+      code: `<Rating value={4.6} allowHalf readOnly showValue size="lg" label="Promedio de la sucursal" />`,
+      render: () => <Rating value={4.6} allowHalf readOnly showValue size="lg" label="Promedio de la sucursal" />,
     },
     {
       id: "editable",
-      title: "Calificar una sesión (editable)",
+      title: "Calificar una visita (editable)",
       description: "Controlado con `Field`: la nota se emite en cada clic o con las flechas del teclado sobre el radiogroup.",
       code: `const [value, setValue] = React.useState(0);
 
-<Field label="Califica esta sesión de formación">
-  <Rating value={value} onValueChange={setValue} allowHalf label="Calificación de la sesión" />
+<Field label="¿Cómo te fue con Daniela?">
+  <Rating value={value} onValueChange={setValue} allowHalf label="Tu calificación" />
 </Field>`,
       render: () => (
         <div className="w-full max-w-sm">
-          <RateSessionDemo />
+          <RateVisitDemo />
         </div>
       ),
       layout: "start",
@@ -140,9 +140,9 @@ export const ratingEntry = defineEntry({
   },
   guidelines: {
     do: [
-      "Usa `readOnly` para mostrar un dato ya calculado (promedios, evaluaciones cerradas): no es un botón.",
+      "Usa `readOnly` para mostrar un dato ya calculado (promedios, calificaciones cerradas): no es un botón.",
       "Pon `allowHalf` solo si el dato realmente tiene precisión de 0,5; si no, el radiogroup ofrece pasos que no existen en tus datos.",
-      "Da un `label` descriptivo («Satisfacción con la sesión», no «Rating») para que el lector de pantalla anuncie algo útil.",
+      "Da un `label` descriptivo («Satisfacción con la visita», no «Rating») para que el lector de pantalla anuncie algo útil.",
     ],
     dont: [
       "No mezcles tamaños de Rating en la misma tabla o listado.",

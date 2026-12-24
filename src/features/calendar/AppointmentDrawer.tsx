@@ -2,7 +2,7 @@ import { format } from "date-fns";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { calendarLocale } from "@/components/date/calendarLocale";
-import { SidePanelShell } from "@/components/overlays";
+import { AgendaWindow } from "./compact/AgendaWindow";
 import { formatClock } from "@/components/scheduling";
 import { IconTile } from "@/components/utility/IconTile";
 import { ThemaIcon } from "@/icons";
@@ -62,12 +62,12 @@ function AppointmentPanel(props: AppointmentDrawerProps & { appointment: Appoint
   const time = t("calendar.panel.header.time", { from: formatClock(start, ctx.intl), to: formatClock(appointmentEnd(appointment), ctx.intl), duration: durationLabel(appointment.durationMin) });
 
   return (
-    <SidePanelShell open={open} onOpenChange={onOpenChange} size="lg" title={day} description={time} leading={<IconTile size="lg" shape="circle" tone="neutral" icon={<ThemaIcon name="calendar" />} />}
+    <AgendaWindow as="page" open={open} onOpenChange={onOpenChange} size="lg" title={day} description={time} leading={<IconTile size="lg" shape="circle" tone="neutral" icon={<ThemaIcon name="calendar" />} />}
       headerActions={<PanelHeaderActions model={model} ctx={ctx} historyOpen={pages.page === "history"} onOpenHistory={() => (pages.page === "history" ? pages.back() : pages.open("history"))} />}
     >
       <div className="space-y-5" data-testid="appointment-drawer">
         <AppointmentPanelBody pages={pages} model={model} ctx={ctx} onPatch={onPatch} onOpenClient={onOpenClient} linked={props.linked} linkCandidates={props.linkCandidates} onSelectAppointment={props.onSelectAppointment} onUnlink={props.onUnlink} onLink={props.onLink} onShowLinked={props.onShowLinked} />
       </div>
-    </SidePanelShell>
+    </AgendaWindow>
   );
 }

@@ -7,7 +7,8 @@ import { Trash2 } from "@/icons/glyphs/Trash2";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { ConfirmDialog, DrawerSection, SidePanelShell } from "@/components/overlays";
+import { ConfirmDialog, DrawerSection, } from "@/components/overlays";
+import { AgendaWindow } from "./compact/AgendaWindow";
 import { Field, SearchableSelect } from "@/components/forms";
 import { DatePicker, TimePicker } from "@/components/date";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
@@ -90,7 +91,7 @@ function WaitlistPanel({ open, onOpenChange, branchId, ctx, date, day, onSchedul
   };
 
   return (
-    <SidePanelShell open={open} onOpenChange={onOpenChange} size="lg" title={t("calendar.waitlist.title")} description={t("calendar.waitlist.hint")}>
+    <AgendaWindow as="page" open={open} onOpenChange={onOpenChange} size="lg" title={t("calendar.waitlist.title")} description={t("calendar.waitlist.hint")}>
       <div className="space-y-3" data-testid="waitlist-drawer">
         <DrawerSection
           icon={ListOrdered}
@@ -171,7 +172,7 @@ function WaitlistPanel({ open, onOpenChange, branchId, ctx, date, day, onSchedul
                         leading={<ClientAvatar client={client} name={name} />}
                         title={name}
                         description={`${service?.name ?? ""} · ${barber?.name ?? t("calendar.waitlist.anyBarber")} · ${entry.slots.map((slot) => `${formatDate(new Date(`${slot.date}T00:00:00`), { day: "numeric", month: "short" })} ${clockLabel(slot.time, ctx.intl)}`).join(", ")}`}
-                        meta={match ? <Badge variant="secondary">{t("calendar.waitlist.match", { time: formatClock(match.start, ctx.intl), barber: match.barber.name.split(" ")[0] })}</Badge> : undefined}
+                        badge={match ? <Badge variant="secondary">{t("calendar.waitlist.match", { time: formatClock(match.start, ctx.intl), barber: match.barber.name.split(" ")[0] })}</Badge> : undefined}
                         actions={
                           <>
                             {match ? (
@@ -209,6 +210,6 @@ function WaitlistPanel({ open, onOpenChange, branchId, ctx, date, day, onSchedul
         loading={remove.isPending}
         onConfirm={() => removing && remove.mutate(removing.id, { onSettled: () => setRemoving(null) })}
       />
-    </SidePanelShell>
+    </AgendaWindow>
   );
 }

@@ -72,7 +72,7 @@ export function ShellDemo({
       />
       <Popover open={createOpen} onOpenChange={setCreateOpen}>
         <PopoverTrigger asChild>
-          <RailPrimaryAction icon={<Plus className="size-4" strokeWidth={2.5} />} label="Crear encuesta" />
+          <RailPrimaryAction icon={<Plus className="size-4" strokeWidth={2.5} />} label="Nueva cita" />
         </PopoverTrigger>
         <PopoverContent
           side={popoutSide}
@@ -84,13 +84,13 @@ export function ShellDemo({
           <RailCreateOption
             icon={<FileText className={ICON} strokeWidth={2} />}
             title="Desde cero"
-            description="Una encuesta en blanco, pregunta a pregunta."
+            description="Una cita en blanco, paso a paso."
             onClick={() => setCreateOpen(false)}
           />
           <RailCreateOption
             icon={<Sparkles className={ICON} strokeWidth={2} />}
             title="Con IA"
-            description="Describe el objetivo y la IA propone las preguntas."
+            description="Di para quién es y la IA propone la hora."
             onClick={() => setCreateOpen(false)}
           />
         </PopoverContent>
@@ -131,7 +131,7 @@ export function RailOrientationKnob({ orientation }: { orientation: RailOrientat
 export function BlockedShellDemo() {
   const [panelOpen, setPanelOpen] = React.useState(false);
   return (
-    <div className="space-y-3">
+    <div className="w-full space-y-3">
       <button
         type="button"
         onClick={() => setPanelOpen((value) => !value)}

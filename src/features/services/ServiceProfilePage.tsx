@@ -164,6 +164,7 @@ function ServiceProfile({ service, categories, items, branchId }: ServiceProfile
   return (
     <ModuleShell
       breadcrumbs={crumbs(service.name)}
+      back
       leading={<ServiceGlyph kind={service.kind} size="xl" imageUrl={service.imageUrl} />}
       title={
         <span className="flex flex-wrap items-center gap-2">
@@ -174,7 +175,7 @@ function ServiceProfile({ service, categories, items, branchId }: ServiceProfile
       }
       description={[t(service.kind === "combo" ? "services.kind.combo" : "services.kind.service"), categoryName(categories, service.categoryId), formatDuration(service.durationMin), formatMoney(service.branchPrice ?? service.price)].join(" · ")}
       actions={
-        <Button variant="ghost" size="sm" onClick={() => navigate("/servicios")}>
+        <Button variant="ghost" size="sm" className="max-lg:hidden" onClick={() => navigate("/servicios")}>
           <ArrowLeft /> {t("services.profile.back")}
         </Button>
       }
@@ -391,7 +392,7 @@ function ServiceTeam({ service, branchId, formatMoney, canEdit }: TeamProps) {
       </ListItemGroup>
 
       {dirty && (
-        <div className="sticky bottom-4 z-sticky flex justify-end gap-2 rounded-xl border border-border bg-surface/95 p-3 shadow-card backdrop-blur">
+        <div className="sticky bottom-4 z-sticky flex justify-end gap-2 rounded-xl border border-border bg-surface/95 p-3 shadow-card backdrop-blur max-lg:[&>button]:h-11 max-lg:[&>button]:flex-1">
           <Button variant="outline" onClick={() => setDraft(null)} disabled={save.isPending}>
             <X /> {t("common.cancel")}
           </Button>

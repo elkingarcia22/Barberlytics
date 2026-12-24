@@ -1,6 +1,7 @@
 import * as React from "react";
 
 import { blockClashes, findBarber } from "@/features/calendar/calendarModel";
+import { minutesToTime } from "@/components/date/timeUtils";
 import { parseClock } from "@/components/scheduling/scheduleUtils";
 import { BLOCK_CATEGORY_KEYS, blockCategorySchema, type BlockCategory } from "@/features/calendar/types";
 import { parseISO } from "date-fns";
@@ -20,6 +21,9 @@ import { agendaNotice } from "./agendaNotice";
 import { useAgendaDay } from "./useAgendaDay";
 
 const STEP_MINUTES = 15;
+const LAST_MINUTE = 24 * 60 - 1;
+/** La primera hora de fin que vale: un paso después del inicio, sin salirse del día. */
+const firstEnd = (from: string) => minutesToTime(Math.min(parseClock(from) + STEP_MINUTES, LAST_MINUTE));
 const CATEGORIES = blockCategorySchema.options.map((value) => ({ value, label: t(BLOCK_CATEGORY_KEYS[value]) }));
 
 /** Un rato en el que el barbero no atiende: un almuerzo, una reunión. Los que se repiten se crean en la web. */
@@ -75,7 +79,7 @@ export function BlockSheet({ date: initialDate, barberId: initialBarber }: { dat
       </Field>
       <DatePicker label={t("calendar.detail.edit.date")} value={parseISO(date)} onChange={(next) => next && setDate(dayKey(next))} />
       <TimePicker label={t("calendar.block.startTime")} value={from} onChange={setFrom} step={STEP_MINUTES} required />
-      <TimePicker label="Hora de fin" value={to} onChange={setTo} step={STEP_MINUTES} min={from ?? undefined} error={isBackwards ? "Tiene que ser después de la hora de inicio." : undefined} required />
+      <TimePicker label="Hora de fin" value={to} onChange={setTo} step={STEP_MINUTES} min={from ? firstEnd(from) : undefined} error={isBackwards ? "Tiene que ser después de la hora de inicio." : undefined} required />
       {/* Sin las citas de ese día no se sabe si el bloqueo cae encima de una. */}
       {error ? (
         <Alert

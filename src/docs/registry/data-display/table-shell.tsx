@@ -12,17 +12,26 @@ import { tableShellVisual } from "./visuals/tableVisuals";
 
 interface Person {
   name: string;
-  area: string;
-  progress: number;
+  detail: string;
+  value: string;
   status: "active" | "pending" | "completed";
+  label: string;
 }
 
 const PEOPLE: Person[] = [
-  { name: "Renata Méndez", area: "Producto", progress: 82, status: "active" },
-  { name: "Carlos Rojas", area: "Ventas", progress: 100, status: "completed" },
-  { name: "Ana Torres", area: "Tecnología", progress: 45, status: "pending" },
-  { name: "Diego Salazar", area: "Finanzas", progress: 67, status: "active" },
-  { name: "Valentina Ruiz", area: "Marketing", progress: 30, status: "pending" },
+  { name: "Santiago Pérez", detail: "10:00 · Corte y barba · Mateo", value: "$45.000", status: "completed", label: "Cobrada" },
+  { name: "Mateo Rojas", detail: "10:45 · Fade · Camilo", value: "$35.000", status: "active", label: "En la silla" },
+  { name: "Andrés Gómez", detail: "11:30 · Corte clásico · Daniela", value: "$30.000", status: "pending", label: "Sin confirmar" },
+  { name: "Julián Torres", detail: "12:15 · Arreglo de barba · Mateo", value: "$30.000", status: "pending", label: "Sin confirmar" },
+  { name: "Felipe Castro", detail: "1:00 · Corte niño · Emilio", value: "$25.000", status: "pending", label: "Sin confirmar" },
+];
+
+const TEAM_HEAD = { who: "Barbero", detail: "Sucursal", value: "Citas hoy" };
+const TEAM: Person[] = [
+  { name: "Daniela Osorio", detail: "Sucursal Centro", value: "8", status: "active", label: "En turno" },
+  { name: "Julián Restrepo", detail: "Sucursal Centro", value: "6", status: "active", label: "En turno" },
+  { name: "Camilo Henao", detail: "Sucursal Norte", value: "7", status: "pending", label: "Entra a las 2" },
+  { name: "Santiago Ríos", detail: "Sucursal Norte", value: "5", status: "completed", label: "Terminó" },
 ];
 
 const MANY_PEOPLE: Person[] = Array.from({ length: 24 }, (_, index) => ({
@@ -36,10 +45,10 @@ function PeopleRows({ rows }: { rows: Person[] }) {
       {rows.map((person) => (
         <TableRow key={person.name}>
           <TableCell className="font-medium">{person.name}</TableCell>
-          <TableCell>{person.area}</TableCell>
-          <TableCell className="text-right tabular-nums">{person.progress}%</TableCell>
+          <TableCell>{person.detail}</TableCell>
+          <TableCell className="text-right tabular-nums">{person.value}</TableCell>
           <TableCell>
-            <StatusBadge status={person.status} />
+            <StatusBadge status={person.status} label={person.label} />
           </TableCell>
         </TableRow>
       ))}
@@ -47,22 +56,22 @@ function PeopleRows({ rows }: { rows: Person[] }) {
   );
 }
 
-function PeopleHead() {
+function PeopleHead({ who = "Cliente", detail = "Cita", value = "Valor" }: { who?: string; detail?: string; value?: string }) {
   return (
     <TableRow>
-      <TableHead>Colaborador</TableHead>
-      <TableHead>Área</TableHead>
-      <TableHead className="text-right">Avance</TableHead>
+      <TableHead>{who}</TableHead>
+      <TableHead>{detail}</TableHead>
+      <TableHead className="text-right">{value}</TableHead>
       <TableHead>Estado</TableHead>
     </TableRow>
   );
 }
 
-function PeopleTable({ rows = PEOPLE }: { rows?: Person[] }) {
+function PeopleTable({ rows = PEOPLE, head }: { rows?: Person[]; head?: React.ComponentProps<typeof PeopleHead> }) {
   return (
     <Table>
       <TableHeader>
-        <PeopleHead />
+        <PeopleHead {...head} />
       </TableHeader>
       <TableBody>
         <PeopleRows rows={rows} />
@@ -73,18 +82,18 @@ function PeopleTable({ rows = PEOPLE }: { rows?: Person[] }) {
 
 function FilterableShellDemo() {
   const [query, setQuery] = React.useState("");
-  const rows = PEOPLE.filter((person) => person.name.toLowerCase().includes(query.trim().toLowerCase()));
+  const rows = TEAM.filter((person) => person.name.toLowerCase().includes(query.trim().toLowerCase()));
   return (
     <TableShell
-      title="Colaboradores"
-      description={`${rows.length} de ${PEOPLE.length}`}
+      title="Equipo"
+      description={`${rows.length} de ${TEAM.length}`}
       empty={rows.length === 0}
       emptyState={
-        <EmptyState icon="search" title="Nadie coincide" description={`No hay colaboradores que contengan "${query}".`} className="border-none bg-transparent shadow-none" action={<Button variant="outline" size="sm" onClick={() => setQuery("")}>Limpiar</Button>} />
+        <EmptyState icon="search" title="Nadie coincide" description={`Ningún barbero se llama «${query}».`} className="border-none bg-transparent shadow-none" action={<Button variant="outline" size="sm" onClick={() => setQuery("")}>Limpiar</Button>} />
       }
-      actions={<Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar…" className="h-8 w-44" />}
+      actions={<Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar en el equipo" className="h-8 w-44" />}
     >
-      <PeopleTable rows={rows} />
+      <PeopleTable rows={rows} head={TEAM_HEAD} />
     </TableShell>
   );
 }
@@ -101,8 +110,8 @@ export const tableShellEntry = defineEntry({
   tags: ["card", "empty-state"],
   playground: definePlayground({
     controls: {
-      title: { type: "text", default: "Colaboradores" },
-      description: { type: "text", default: "Avance del ciclo 2026-H1" },
+      title: { type: "text", default: "Citas de hoy" },
+      description: { type: "text", default: "Sucursal Centro · 5 citas" },
       withActions: { type: "boolean", label: "Con acciones", default: true },
       empty: { type: "boolean", label: "Vacía", default: false },
     },
@@ -140,14 +149,14 @@ export const tableShellEntry = defineEntry({
       title: "Con búsqueda y vacío propio",
       description: "`empty` se calcula desde los datos filtrados; `emptyState` reemplaza el mensaje por defecto con uno que deshace el filtro.",
       layout: "stretch",
-      code: `const rows = PEOPLE.filter((person) => person.name.toLowerCase().includes(query.toLowerCase()));
+      code: `const rows = TEAM.filter((person) => person.name.toLowerCase().includes(query.toLowerCase()));
 
 <TableShell
-  title="Colaboradores"
-  description={\`\${rows.length} de \${PEOPLE.length}\`}
+  title="Equipo"
+  description={\`\${rows.length} de \${TEAM.length}\`}
   empty={rows.length === 0}
   emptyState={<EmptyState icon="search" title="Nadie coincide" className="border-none bg-transparent shadow-none" action={<Button variant="outline" size="sm" onClick={() => setQuery("")}>Limpiar</Button>} />}
-  actions={<Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar…" className="h-8 w-44" />}
+  actions={<Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar en el equipo" className="h-8 w-44" />}
 >
   <Table>…</Table>
 </TableShell>`,
@@ -158,11 +167,11 @@ export const tableShellEntry = defineEntry({
       title: "Vacío por defecto",
       description: "Sin `emptyState`, el shell pinta un `EmptyState` genérico con el icono de base de datos.",
       layout: "stretch",
-      code: `<TableShell title="Objetivos" empty>
+      code: `<TableShell title="Citas de mañana" empty>
   <Table>…</Table>
 </TableShell>`,
       render: () => (
-        <TableShell title="Objetivos" empty>
+        <TableShell title="Citas de mañana" empty>
           <PeopleTable />
         </TableShell>
       ),

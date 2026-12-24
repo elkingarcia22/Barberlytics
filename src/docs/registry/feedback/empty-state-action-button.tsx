@@ -33,7 +33,7 @@ export const emptyStateActionButtonEntry = defineEntry({
   tags: ["button"],
   playground: definePlayground({
     controls: {
-      label: { type: "text", default: "Crear objetivo" },
+      label: { type: "text", default: "Crear servicio" },
       withIcon: { type: "boolean", label: "Con icono", default: true },
       disabled: { type: "boolean", default: false },
     },
@@ -54,22 +54,22 @@ export const emptyStateActionButtonEntry = defineEntry({
       description: "Dos botones con el mismo peso visual dentro de `EmptyState`.",
       layout: "stretch",
       code: `<EmptyState
-  title="Aún no hay competencias"
-  description="Crea la primera o importa tu catálogo."
+  title="Aún no hay servicios"
+  description="Crea el primero o importa el catálogo de otra sucursal."
   action={
     <div className="flex flex-wrap justify-center gap-2">
-      <EmptyStateActionButton icon={<Plus className="size-4" />}>Crear competencia</EmptyStateActionButton>
+      <EmptyStateActionButton icon={<Plus className="size-4" />}>Crear servicio</EmptyStateActionButton>
       <EmptyStateActionButton icon={<Upload className="size-4" />}>Importar catálogo</EmptyStateActionButton>
     </div>
   }
 />`,
       render: () => (
         <EmptyState
-          title="Aún no hay competencias"
-          description="Crea la primera o importa tu catálogo."
+          title="Aún no hay servicios"
+          description="Crea el primero o importa el catálogo de otra sucursal."
           action={
             <div className="flex flex-wrap justify-center gap-2">
-              <EmptyStateActionButton icon={<Plus className="size-4" />}>Crear competencia</EmptyStateActionButton>
+              <EmptyStateActionButton icon={<Plus className="size-4" />}>Crear servicio</EmptyStateActionButton>
               <EmptyStateActionButton icon={<Upload className="size-4" />}>Importar catálogo</EmptyStateActionButton>
             </div>
           }
@@ -94,8 +94,8 @@ export const emptyStateActionButtonEntry = defineEntry({
     {
       id: "plain",
       title: "Sin icono",
-      code: `<EmptyStateActionButton>Ver ejemplos</EmptyStateActionButton>`,
-      render: () => <EmptyStateActionButton>Ver ejemplos</EmptyStateActionButton>,
+      code: `<EmptyStateActionButton>Ver plantillas</EmptyStateActionButton>`,
+      render: () => <EmptyStateActionButton>Ver plantillas</EmptyStateActionButton>,
     },
   ],
   props: [

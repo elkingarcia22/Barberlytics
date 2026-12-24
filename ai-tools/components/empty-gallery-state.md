@@ -19,7 +19,7 @@ import { EmptyGalleryState } from "@/components/media"
 
 ## Guías
 
-- Sí: Adapta título y descripción al contexto (curso, actividad, filtros) en lugar de dejar el genérico.
+- Sí: Adapta título y descripción al contexto (barbero, sucursal, filtros) en lugar de dejar el genérico.
 - Sí: Ofrece siempre una acción cuando la persona puede resolver el vacío.
 - No: No lo uses fuera de colecciones multimedia: EmptyState es el genérico.
 - No: No lo apiles con otro mensaje de aviso; ya explica por qué no hay nada.
@@ -42,9 +42,9 @@ La acción que llena la colección; normalmente la misma que en la cabecera de l
 
 ```tsx
 <EmptyGalleryState
-  title="Aún no hay evidencias"
-  description="Sube fotos o documentos para respaldar el cierre de esta actividad."
-  action={<Button size="sm"><Upload /> Subir evidencias</Button>}
+  title="Aún no hay fotos del corte"
+  description="Guarda cómo quedó para repetirlo en la próxima cita."
+  action={<Button size="sm"><Upload /> Subir fotos</Button>}
 />
 ```
 
@@ -54,13 +54,13 @@ Cuando el vacío viene de un filtro, la acción correcta es limpiarlo, no subir.
 
 ```tsx
 <Gallery
-  title="Recursos de Ventas"
+  title="Trabajos de Mateo"
   items={filtered}
   emptyState={
     <EmptyGalleryState
-      title="Ningún recurso coincide"
-      description="Prueba con otro tipo o quita los filtros activos."
-      action={<Button size="sm" variant="outline"><FolderOpen /> Quitar filtros</Button>}
+      title="Ninguna foto coincide"
+      description="Prueba con otro barbero o quita el filtro."
+      action={<Button size="sm" variant="outline"><FolderOpen /> Quitar filtro</Button>}
     />
   }
 />

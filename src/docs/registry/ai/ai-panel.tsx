@@ -20,18 +20,18 @@ function RefreshablePanel() {
   }, [loading]);
   return (
     <AIPanel
-      title="Insights del trimestre"
-      description={`Generación ${generation} · basada en 1.240 respuestas`}
+      title="Hallazgos del mes"
+      description={`Generación ${generation} · con 412 citas de diciembre`}
       loading={loading}
       actions={
         <Button variant="outline" size="sm" onClick={() => setLoading(true)} disabled={loading}>
           <RefreshCw className={loading ? "animate-spin" : undefined} /> Regenerar
         </Button>
       }
-      footer={<p className="text-xs text-text-muted">La IA puede cometer errores; verifica antes de actuar.</p>}
+      footer={<p className="text-xs text-text-muted">Clipper puede equivocarse. Revisa antes de actuar.</p>}
     >
-      <AIInsightCard type="insight" title="El eNPS sube 6 puntos en equipos híbridos" evidence="+6 vs Q2" impact="Retención" />
-      <AIInsightCard type="risk" title="Soporte reporta carga alta tres meses seguidos" confidence="medium" evidence="72% sobre umbral" impact="Rotación" />
+      <AIInsightCard type="insight" title="Mateo tiene la clientela más fiel" evidence="8 de cada 10 volvieron en un mes" impact="Retención" />
+      <AIInsightCard type="risk" title="18 clientes frecuentes se pasaron de su fecha" confidence="medium" evidence="Ritmo de las últimas 6 visitas" impact="Ingresos" />
     </AIPanel>
   );
 }
@@ -49,7 +49,7 @@ export const aiPanelEntry = defineEntry({
   playground: definePlayground({
     controls: {
       title: { type: "text", default: "Insights de Clipper" },
-      description: { type: "text", default: "Basados en las respuestas de la última semana" },
+      description: { type: "text", default: "Con las citas de la última semana" },
       loading: { type: "boolean", label: "Cargando", default: false },
       empty: { type: "boolean", label: "Vacío", default: false },
       withActions: { type: "boolean", label: "Con acciones", default: true },
@@ -65,8 +65,8 @@ export const aiPanelEntry = defineEntry({
         actions={withActions ? <Button variant="outline" size="sm">Regenerar</Button> : undefined}
         footer={withFooter ? <p className="text-xs text-text-muted">Actualizado hace 2 minutos.</p> : undefined}
       >
-        <AIInsightCard type="insight" title="La participación creció un 12%" evidence="+12% vs mes anterior" impact="Representatividad" />
-        <AIInsightCard type="recommendation" title="Enviar recordatorio a Operaciones" confidence="medium" />
+        <AIInsightCard type="insight" title="La ocupación creció 6 puntos" evidence="82 % frente a 76 %" impact="Ingresos" />
+        <AIInsightCard type="recommendation" title="Abre una silla más el viernes por la tarde" confidence="medium" />
       </AIPanel>
     ),
     code: ({ title, description, loading, empty, withActions, withFooter }) => {
@@ -80,8 +80,8 @@ export const aiPanelEntry = defineEntry({
       ].filter(Boolean);
       const open = attrs.length ? `<AIPanel\n  ${attrs.join("\n  ")}\n>` : "<AIPanel>";
       return `${open}
-  <AIInsightCard type="insight" title="La participación creció un 12%" evidence="+12% vs mes anterior" impact="Representatividad" />
-  <AIInsightCard type="recommendation" title="Enviar recordatorio a Operaciones" confidence="medium" />
+  <AIInsightCard type="insight" title="La ocupación creció 6 puntos" evidence="82 % frente a 76 %" impact="Ingresos" />
+  <AIInsightCard type="recommendation" title="Abre una silla más el viernes por la tarde" confidence="medium" />
 </AIPanel>`;
     },
   }),
@@ -95,14 +95,14 @@ export const aiPanelEntry = defineEntry({
       code: `const [loading, setLoading] = React.useState(false);
 
 <AIPanel
-  title="Insights del trimestre"
-  description="Basada en 1.240 respuestas"
+  title="Hallazgos del mes"
+  description="Con 412 citas de diciembre"
   loading={loading}
   actions={<Button variant="outline" size="sm" onClick={() => setLoading(true)}><RefreshCw /> Regenerar</Button>}
-  footer={<p className="text-xs text-text-muted">La IA puede cometer errores; verifica antes de actuar.</p>}
+  footer={<p className="text-xs text-text-muted">Clipper puede equivocarse. Revisa antes de actuar.</p>}
 >
-  <AIInsightCard type="insight" title="El eNPS sube 6 puntos en equipos híbridos" evidence="+6 vs Q2" impact="Retención" />
-  <AIInsightCard type="risk" title="Soporte reporta carga alta tres meses seguidos" confidence="medium" />
+  <AIInsightCard type="insight" title="Mateo tiene la clientela más fiel" evidence="8 de cada 10 volvieron en un mes" impact="Retención" />
+  <AIInsightCard type="risk" title="18 clientes frecuentes se pasaron de su fecha" confidence="medium" />
 </AIPanel>`,
       render: () => <RefreshablePanel />,
     },

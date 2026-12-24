@@ -47,7 +47,7 @@ function EditProfileDialog() {
           <form onSubmit={submit} className="contents">
             <DialogHeader>
               <DialogTitle>Editar perfil</DialogTitle>
-              <DialogDescription>Los cambios se verán en toda la plataforma.</DialogDescription>
+              <DialogDescription>Los cambios se verán en toda la barbería.</DialogDescription>
             </DialogHeader>
             <div className="space-y-1.5">
               <Label htmlFor="dialog-name">Nombre completo</Label>
@@ -83,7 +83,7 @@ export const dialogEntry = defineEntry({
   tags: ["radix"],
   playground: definePlayground({
     controls: {
-      title: { type: "text", label: "Título", default: "Compartir curso" },
+      title: { type: "text", label: "Título", default: "Compartir la reserva" },
       showCloseButton: { type: "boolean", label: "Botón X", default: true },
       withFooter: { type: "boolean", label: "Con pie", default: true },
       footerClose: { type: "boolean", label: "Botón «Close» en el pie", default: false },
@@ -98,11 +98,11 @@ export const dialogEntry = defineEntry({
         <DialogContent showCloseButton={showCloseButton}>
           <DialogHeader>
             <DialogTitle>{title}</DialogTitle>
-            <DialogDescription>Cualquiera con el enlace podrá ver el contenido.</DialogDescription>
+            <DialogDescription>Con este enlace, tus clientes reservan sin llamar.</DialogDescription>
           </DialogHeader>
           <div className="space-y-1.5">
             <Label htmlFor="pg-dialog-link">Enlace</Label>
-            <Input id="pg-dialog-link" readOnly value="https://app.thema.co/c/liderazgo-101" />
+            <Input id="pg-dialog-link" readOnly value="https://dash.barberlytics.com/reservar/centro" />
           </div>
           {withFooter && (
             <DialogFooter showCloseButton={footerClose}>
@@ -119,10 +119,10 @@ export const dialogEntry = defineEntry({
   <DialogContent${showCloseButton ? "" : " showCloseButton={false}"}>
     <DialogHeader>
       <DialogTitle>${title}</DialogTitle>
-      <DialogDescription>Cualquiera con el enlace podrá ver el contenido.</DialogDescription>
+      <DialogDescription>Con este enlace, tus clientes reservan sin llamar.</DialogDescription>
     </DialogHeader>
     <Label htmlFor="link">Enlace</Label>
-    <Input id="link" readOnly value="https://app.thema.co/c/liderazgo-101" />${
+    <Input id="link" readOnly value="https://dash.barberlytics.com/reservar/centro" />${
       withFooter ? `\n    <DialogFooter${footerClose ? " showCloseButton" : ""}>\n      <Button>Copiar enlace</Button>\n    </DialogFooter>` : ""
     }
   </DialogContent>
@@ -149,7 +149,7 @@ const submit = async (event: React.FormEvent) => {
     <form onSubmit={submit} className="contents">
       <DialogHeader>
         <DialogTitle>Editar perfil</DialogTitle>
-        <DialogDescription>Los cambios se verán en toda la plataforma.</DialogDescription>
+        <DialogDescription>Los cambios se verán en toda la barbería.</DialogDescription>
       </DialogHeader>
       <Label htmlFor="name">Nombre completo</Label>
       <Input id="name" value={name} onChange={(event) => setName(event.target.value)} autoFocus />
@@ -172,13 +172,13 @@ const submit = async (event: React.FormEvent) => {
   </DialogTrigger>
   <DialogContent>
     <DialogHeader>
-      <DialogTitle>Plan Growth</DialogTitle>
-      <DialogDescription>Facturación mensual por colaborador activo.</DialogDescription>
+      <DialogTitle>Plan Cabina</DialogTitle>
+      <DialogDescription>Se paga cada mes, por barbero activo.</DialogDescription>
     </DialogHeader>
     <ul className="list-disc space-y-1 pl-5 text-text-secondary">
-      <li>Catálogo completo de cursos</li>
-      <li>Rutas de aprendizaje ilimitadas</li>
-      <li>Reportes de progreso por equipo</li>
+      <li>Agenda y reserva online</li>
+      <li>Clientes sin límite</li>
+      <li>Reportes por barbero</li>
     </ul>
   </DialogContent>
 </Dialog>`,
@@ -189,13 +189,13 @@ const submit = async (event: React.FormEvent) => {
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Plan Growth</DialogTitle>
-              <DialogDescription>Facturación mensual por colaborador activo.</DialogDescription>
+              <DialogTitle>Plan Cabina</DialogTitle>
+              <DialogDescription>Se paga cada mes, por barbero activo.</DialogDescription>
             </DialogHeader>
             <ul className="list-disc space-y-1 pl-5 text-text-secondary">
-              <li>Catálogo completo de cursos</li>
-              <li>Rutas de aprendizaje ilimitadas</li>
-              <li>Reportes de progreso por equipo</li>
+              <li>Agenda y reserva online</li>
+              <li>Clientes sin límite</li>
+              <li>Reportes por barbero</li>
             </ul>
           </DialogContent>
         </Dialog>
@@ -217,7 +217,7 @@ const submit = async (event: React.FormEvent) => {
               <DialogDescription>Un diálogo de 672px para tablas o contenido en columnas.</DialogDescription>
             </DialogHeader>
             <div className="grid gap-3 sm:grid-cols-3">
-              {["Starter", "Growth", "Enterprise"].map((plan) => (
+              {["Silla", "Cabina", "Cadena"].map((plan) => (
                 <div key={plan} className="rounded-lg border border-border/60 p-3">
                   <p className="text-sm font-semibold text-text-primary">{plan}</p>
                   <p className="text-xs text-text-muted">Detalle del plan</p>

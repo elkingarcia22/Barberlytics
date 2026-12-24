@@ -55,7 +55,7 @@ const [value, setValue] = React.useState({ year: now.getFullYear(), month: now.g
 <MonthPicker
   value={value}
   onChange={setValue}
-  label="Periodo contable"
+  label="Mes de nómina"
   minYear={now.getFullYear() - 2}
   maxYear={now.getFullYear()}
 />

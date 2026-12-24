@@ -51,7 +51,7 @@ Relacionados: checkbox, switch, select, label, magic-card
 `value` + `onValueChange`; cada ítem se asocia a su Label por id.
 
 ```tsx
-const [value, setValue] = React.useState("biweekly");
+const [value, setValue] = React.useState("sms");
 
 <RadioGroup value={value} onValueChange={setValue}>
   {options.map((option) => (
@@ -86,14 +86,14 @@ El Label envuelve toda la fila, así la tarjeta completa es clicable.
 ### Opción deshabilitada
 
 ```tsx
-<RadioGroup defaultValue="es">
+<RadioGroup defaultValue="cash">
   <div className="flex items-center gap-2">
-    <RadioGroupItem id="es" value="es" />
-    <Label htmlFor="es">Español</Label>
+    <RadioGroupItem id="cash" value="cash" />
+    <Label htmlFor="cash">Efectivo</Label>
   </div>
   <div className="flex items-center gap-2">
-    <RadioGroupItem id="pt" value="pt" disabled />
-    <Label htmlFor="pt">Portugués (próximamente)</Label>
+    <RadioGroupItem id="online" value="online" disabled />
+    <Label htmlFor="online">En línea (conecta tu cuenta)</Label>
   </div>
 </RadioGroup>
 ```

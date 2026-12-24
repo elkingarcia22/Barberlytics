@@ -5,6 +5,12 @@ import type { AppMessageKey } from "@/app/i18n/types";
 import { NumberField } from "@/components/forms";
 import { ThemaTabs } from "@/components/navigation";
 import { Button } from "@/components/ui/button";
+import { useCompactViewport } from "@/lib/viewport";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { PageActions } from "@/components/blocks";
+import { Bell } from "@/icons/glyphs/Bell";
+import { BellOff } from "@/icons/glyphs/BellOff";
+import { SettingsReadOnlyContext } from "../settingsReadOnly";
 import { Switch } from "@/components/ui/switch";
 import { Text } from "@/components/typography";
 import { ThemaIcon } from "@/icons/ThemaIcon";
@@ -35,6 +41,8 @@ const keysOf = (audience: NotificationAudience, groups: readonly NotificationGro
  */
 export function NotificationSettings() {
   const t = useAppT();
+  const compact = useCompactViewport();
+  const readOnly = React.useContext(SettingsReadOnlyContext);
   const [searchParams, setSearchParams] = useSearchParams();
   const param = searchParams.get("para");
   const audience: NotificationAudience = AUDIENCES.find((item) => item === param) ?? "owner";
@@ -58,6 +66,21 @@ export function NotificationSettings() {
         const setAll = (value: boolean) => set("toggles", { ...draft.toggles, ...Object.fromEntries(keys.map((key) => [key, value])) });
         return (
           <>
+            {/* Seis destinatarios no caben en una tira: en el teléfono se eligen de una lista. */}
+            {compact ? (
+              <Select value={audience} onValueChange={pickAudience}>
+                <SelectTrigger aria-label={t("cfg.notify.audience")} data-testid="notify-audience">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {AUDIENCES.map((item) => (
+                    <SelectItem key={item} value={item}>
+                      {t(AUDIENCE_KEYS[item])}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            ) : (
             <ThemaTabs
               className="mb-0"
               variant="page"
@@ -66,11 +89,20 @@ export function NotificationSettings() {
               activeTabId={audience}
               onTabChange={pickAudience}
             />
+            )}
             <div className="flex flex-wrap items-center justify-between gap-3">
               <Text variant="muted" data-testid="notify-count">
                 {t("cfg.notify.count", { on, total: keys.length })}
               </Text>
-              <div className="flex gap-2">
+              {compact && !readOnly && (
+                <PageActions
+                  actions={[
+                    { id: "all-on", label: t("cfg.notify.allOn"), icon: <Bell />, disabled: on === keys.length, onSelect: () => setAll(true) },
+                    { id: "all-off", label: t("cfg.notify.allOff"), icon: <BellOff />, disabled: on === 0, onSelect: () => setAll(false) },
+                  ]}
+                />
+              )}
+              <div className="flex gap-2 max-lg:hidden">
                 <Button type="button" size="sm" variant="outline" onClick={() => setAll(true)} disabled={on === keys.length}>
                   {t("cfg.notify.allOn")}
                 </Button>
@@ -85,7 +117,7 @@ export function NotificationSettings() {
                 <ul className="divide-y divide-border/60">
                   {group.events.map((item) => (
                     <li key={item.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3 first:pt-0 last:pb-0">
-                      <span className="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-sm text-text-primary">
+                      <span className="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-sm max-lg:basis-full text-text-primary">
                         {t(item.labelKey)}
                         {item.threshold && (
                           <span className="w-28">
@@ -101,7 +133,7 @@ export function NotificationSettings() {
                           </span>
                         )}
                       </span>
-                      <span className="flex shrink-0 items-center gap-4">
+                      <span className="flex shrink-0 items-center gap-4 max-lg:min-h-11 max-lg:gap-6">
                         {item.channels.map((channel) => (
                           <ChannelSwitch key={channel} label={t(CHANNEL_KEYS[channel])} checked={isOn(draft.toggles, toggleKey(audience, item.id, channel))} onCheckedChange={(checked) => set("toggles", { ...draft.toggles, [toggleKey(audience, item.id, channel)]: checked })} />
                         ))}

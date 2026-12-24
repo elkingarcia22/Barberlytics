@@ -63,9 +63,9 @@ Con `active` el botón se pinta encendido: el aviso además es un filtro puesto.
 const [active, setActive] = React.useState<string | null>(null);
 const toggle = (id: string) => setActive((current) => (current === id ? null : id));
 
-<AttentionStrip label="Avisos del ciclo" icon={AlertTriangle} title="14 colaboradores reclaman atención" detail="Pulsa un motivo para filtrar la lista">
-  <AttentionAction icon={Clock} label="Sin evaluar" hint="Aún no han recibido ninguna evaluación en este ciclo." value={9} tone="warning" active={active === "pending"} onClick={() => toggle("pending")} />
-  <AttentionAction icon={UserX} label="Sin líder" hint="No tienen un líder asignado que pueda evaluarlos." value={5} tone="negative" active={active === "no-leader"} onClick={() => toggle("no-leader")} />
+<AttentionStrip label="Citas por atender" icon={AlertTriangle} title="6 citas piden atención" detail="Toca un motivo para filtrar la agenda">
+  <AttentionAction icon={Clock} label="Sin confirmar" hint="No respondieron el recordatorio." value={4} tone="warning" active={active === "unconfirmed"} onClick={() => toggle("unconfirmed")} />
+  <AttentionAction icon={Banknote} label="Sin cobrar" hint="La cuenta sigue abierta." value={2} tone="negative" active={active === "unpaid"} onClick={() => toggle("unpaid")} />
 </AttentionStrip>
 ```
 
@@ -74,10 +74,10 @@ const toggle = (id: string) => setActive((current) => (current === id ? null : i
 El tono cambia solo el filete y el disco del icono; la superficie es la misma que la de las tarjetas.
 
 ```tsx
-<AttentionStrip label="Todo al día" icon={CheckCircle2} tone="positive" title="Todo al día" detail="No hay pendientes en este ciclo" />
-<AttentionStrip label="Novedad" icon={Info} tone="brand" title="Nueva plantilla disponible" detail="Puedes aplicarla al próximo ciclo" />
-<AttentionStrip label="Cierre" icon={AlertTriangle} tone="negative" title="El ciclo cierra en 2 días" detail="Quedan 31 evaluaciones sin enviar" />
-<AttentionStrip label="Archivado" icon={Clock} tone="neutral" title="Ciclo archivado" detail="Solo lectura" />
+<AttentionStrip label="Todo al día" icon={CheckCircle2} tone="positive" title="Todo al día" detail="No queda nada por confirmar" />
+<AttentionStrip label="Novedad" icon={Info} tone="brand" title="Ya puedes vender paquetes" detail="Ármalos desde Servicios" />
+<AttentionStrip label="Cierre" icon={AlertTriangle} tone="negative" title="La caja de ayer sigue abierta" detail="Faltan $120.000 por cuadrar" />
+<AttentionStrip label="Cerrado" icon={Clock} tone="neutral" title="El 25 no se abre" detail="La reserva en línea está cerrada" />
 ```
 
 ### Tono por acción
@@ -85,9 +85,9 @@ El tono cambia solo el filete y el disco del icono; la superficie es la misma qu
 Cada `AttentionAction` colorea su propio icono según el motivo; la cifra se formatea con separador de miles.
 
 ```tsx
-<AttentionStrip label="Resumen" icon={BellRing} tone="brand" title="1.240 avisos en la organización" detail="Agrupados por motivo">
-  <AttentionAction icon={CheckCircle2} label="Completados" hint="Evaluaciones enviadas y cerradas." value={1024} tone="positive" onClick={goCompleted} />
-  <AttentionAction icon={Clock} label="Pendientes" hint="Evaluaciones sin enviar." value={198} tone="warning" onClick={goPending} />
-  <AttentionAction icon={UserX} label="Bloqueados" hint="Sin líder o sin plantilla asignada." value={18} tone="negative" onClick={goBlocked} />
+<AttentionStrip label="Recordatorios" icon={BellRing} tone="brand" title="1.240 recordatorios este mes" detail="Agrupados por resultado">
+  <AttentionAction icon={CheckCircle2} label="Confirmados" hint="Respondieron que vienen." value={1024} tone="positive" onClick={goConfirmed} />
+  <AttentionAction icon={Clock} label="Sin respuesta" hint="Les llegó y no respondieron." value={198} tone="warning" onClick={goUnanswered} />
+  <AttentionAction icon={UserX} label="No llegaron" hint="El número no es válido." value={18} tone="negative" onClick={goFailed} />
 </AttentionStrip>
 ```

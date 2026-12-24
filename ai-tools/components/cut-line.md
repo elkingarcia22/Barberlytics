@@ -30,7 +30,7 @@ Relacionados: separator, reveal, marquee
 Ocupa el ancho de su contenedor; el padding lateral lo pone la página, como con cualquier separador.
 
 ```tsx
-<Section id="programa">…</Section>
+<Section id="papeles">…</Section>
 <CutLine />
 <Section id="camino">…</Section>
 ```

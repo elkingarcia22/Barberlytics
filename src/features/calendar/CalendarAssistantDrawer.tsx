@@ -1,7 +1,7 @@
 import * as React from "react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { SidePanelShell } from "@/components/overlays";
+import { AgendaWindow } from "./compact/AgendaWindow";
 import { LoadingRegion, SkeletonList, EmptyState } from "@/components/feedback";
 import { AIInsightCard, AIPanel, type AIInsightType } from "@/components/ai";
 import { AIButton } from "@/components/ai-interaction";
@@ -67,7 +67,7 @@ function AssistantPanel({ open, onOpenChange, ctx, branchId, date, day, lines, o
   };
 
   return (
-    <SidePanelShell open={open} onOpenChange={onOpenChange} size="lg" title={t("calendar.assistant.title")} description={t("calendar.assistant.hint")}>
+    <AgendaWindow as="page" open={open} onOpenChange={onOpenChange} size="lg" title={t("calendar.assistant.title")} description={t("calendar.assistant.hint")}>
       <div className="space-y-4" data-testid="calendar-assistant">
         <AIPanel title={t("calendar.assistant.bookTitle")} description={t("calendar.assistant.bookHint")}>
           <Field label={t("calendar.assistant.bookLabel")} description={understood.length > 0 ? t("calendar.assistant.understood", { parts: understood.join(" · ") }) : t("calendar.assistant.example")}>
@@ -136,6 +136,6 @@ function AssistantPanel({ open, onOpenChange, ctx, branchId, date, day, lines, o
           })}
         </AIPanel>
       </div>
-    </SidePanelShell>
+    </AgendaWindow>
   );
 }

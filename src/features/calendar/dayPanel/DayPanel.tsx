@@ -4,7 +4,7 @@ import { CalendarDays } from "@/icons/glyphs/CalendarDays";
 import { CalendarPlus } from "@/icons/glyphs/CalendarPlus";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { SidePanelShell } from "@/components/overlays";
+import { AgendaWindow } from "../compact/AgendaWindow";
 import { SkeletonFor } from "@/components/feedback";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
@@ -59,7 +59,8 @@ export function DayPanel({ open, onOpenChange, date, branchId, ctx, ...handlers 
   const label = date ? formatDate(date, { weekday: "long", day: "numeric", month: "long" }) : "";
   const title = capitalize(label);
   return (
-    <SidePanelShell
+    <AgendaWindow
+      as="page"
       open={open}
       onOpenChange={onOpenChange}
       size="lg"
@@ -67,7 +68,7 @@ export function DayPanel({ open, onOpenChange, date, branchId, ctx, ...handlers 
       description={t("calendar.dayPanel.hint")}
       footer={
         date && (
-          <div className="flex gap-2">
+          <div className="flex gap-2 max-lg:flex-wrap max-lg:border-t max-lg:border-border/60 max-lg:p-4">
             {handlers.onBook && (
               <Button variant="outline" className="flex-1" onClick={() => handlers.onBook?.(date)} data-testid="day-panel-book">
                 <CalendarPlus /> {t("calendar.dayPanel.book")}
@@ -81,7 +82,7 @@ export function DayPanel({ open, onOpenChange, date, branchId, ctx, ...handlers 
       }
     >
       {date && <DayPanelBody key={format(date, "yyyy-MM-dd")} date={date} branchId={branchId} ctx={ctx} {...handlers} />}
-    </SidePanelShell>
+    </AgendaWindow>
   );
 }
 

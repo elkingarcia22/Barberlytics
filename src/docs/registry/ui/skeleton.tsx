@@ -42,10 +42,10 @@ function LoadThenShow() {
         <ProfileSkeleton />
       ) : (
         <div className="flex items-center gap-3">
-          <span className="flex size-10 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">AS</span>
+          <span className="flex size-10 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">AG</span>
           <div className="flex flex-col">
-            <span className="text-sm font-medium text-text-primary">Ana Suárez</span>
-            <span className="text-xs text-text-secondary">People Lead · Bogotá</span>
+            <span className="text-sm font-medium text-text-primary">Andrés Gómez</span>
+            <span className="text-xs text-text-secondary">Vino hace 18 días</span>
           </div>
         </div>
       )}
@@ -165,7 +165,7 @@ export const skeletonEntry = defineEntry({
       id: "swap",
       title: "Sustitución por contenido",
       description: "El esqueleto y el contenido comparten dimensiones, así el cambio no mueve nada.",
-      code: `{isLoading ? <ProfileSkeleton /> : <ProfileRow user={user} />}`,
+      code: `{isLoading ? <ProfileSkeleton /> : <ClientRow client={client} />}`,
       render: () => <LoadThenShow />,
     },
   ],

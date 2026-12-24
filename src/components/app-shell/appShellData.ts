@@ -1,12 +1,17 @@
 import type * as React from "react";
-import { Home } from "@/icons/glyphs/Home";
-import { UserSearch } from "@/icons/glyphs/UserSearch";
-import { GraduationCap } from "@/icons/glyphs/GraduationCap";
-import { Gauge } from "@/icons/glyphs/Gauge";
-import { Activity } from "@/icons/glyphs/Activity";
-import { ClipboardList } from "@/icons/glyphs/ClipboardList";
-import { Megaphone } from "@/icons/glyphs/Megaphone";
+import { iconComponent } from "@/icons";
+import { Armchair } from "@/icons/glyphs/Armchair";
+import { ConciergeBell } from "@/icons/glyphs/ConciergeBell";
+import { Crown } from "@/icons/glyphs/Crown";
+import { Scissors } from "@/icons/glyphs/Scissors";
+import { ShieldCheck } from "@/icons/glyphs/ShieldCheck";
 import type { GlyphIcon } from "@/icons/glyphs";
+
+/**
+ * Los datos de demostración del marco: una barbería con su menú, sus cuentas, sus avisos y su búsqueda.
+ * Son los valores por defecto de `ShellConfig` y los que usan las muestras de la doc; la app real
+ * inyecta los suyos.
+ */
 
 /** Third-level leaf (inside a drilled panel). */
 export interface NavLeaf {
@@ -50,76 +55,74 @@ export interface NavGroup {
 
 export type NavEntry = NavRoot | NavGroup;
 
+/** Menú de demostración; la app real inyecta el suyo vía `ShellConfig.navigation`. */
 export const NAV_TREE: readonly NavEntry[] = [
-  { kind: "item", id: "inicio", label: "Inicio", icon: Home },
+  // El marco trata el id `objetivos` como la vuelta al inicio (`onNavigateHome`) y es su nodo activo por defecto.
+  { kind: "item", id: "objetivos", label: "Inicio", icon: iconComponent("barbershop") },
+  { kind: "item", id: "calendario", label: "Calendario", icon: iconComponent("appointment") },
 
-  { kind: "group", label: "Productos" },
+  { kind: "group", label: "Negocio" },
   {
     kind: "item",
-    id: "seleccion",
-    label: "Selección",
-    icon: UserSearch,
-    badge: "Nuevo",
+    id: "clientes",
+    label: "Clientes",
+    icon: iconComponent("users"),
     children: [
-      { id: "seldash", label: "Dashboard" },
-      { id: "vacantes", label: "Vacantes" },
-      { id: "plantillas", label: "Plantillas" },
-      { id: "creditos", label: "Créditos" },
+      { id: "clientes-lista", label: "Lista" },
+      { id: "seguimiento", label: "Seguimiento" },
+      { id: "retencion", label: "Retención" },
+      { id: "fidelizacion", label: "Fidelización" },
     ],
   },
   {
     kind: "item",
-    id: "aprendizaje",
-    label: "Aprendizaje",
-    icon: GraduationCap,
+    id: "catalogo",
+    label: "Catálogo",
+    icon: iconComponent("scissors"),
     children: [
-      {
-        id: "lms",
-        label: "LMS Creator",
-        description: "Crea y organiza tus cursos",
-        children: [
-          { id: "contenidos", label: "Contenidos" },
-          { id: "categorias", label: "Categorías" },
-          { id: "universidad", label: "Universidad corporativa" },
-          { id: "lmsai", label: "LMS AI" },
-        ],
-      },
-      {
-        id: "planes",
-        label: "Planes de Formación",
-        children: [
-          { id: "planesactivos", label: "Planes" },
-          { id: "grupos", label: "Grupos" },
-        ],
-      },
-      {
-        id: "certificados",
-        label: "Certificados",
-        children: [
-          { id: "certdescarga", label: "Descarga" },
-          { id: "certconfig", label: "Configuración" },
-        ],
-      },
-      { id: "reportes", label: "Reportes" },
+      { id: "servicios", label: "Servicios" },
+      { id: "productos", label: "Productos" },
     ],
   },
   {
     kind: "item",
-    id: "desempeno",
-    label: "Desempeño",
-    icon: Gauge,
+    id: "dinero",
+    label: "Dinero",
+    icon: iconComponent("cashRegister"),
     children: [
-      { id: "eval360", label: "Evaluaciones 360" },
-      { id: "objetivos", label: "Objetivos" },
-      { id: "matriztalento", label: "Matriz de talento" },
-      { id: "encuestas", label: "Encuestas" },
+      {
+        id: "transacciones",
+        label: "Transacciones",
+        description: "Lo cobrado y lo que falta",
+        children: [
+          { id: "cobros-hoy", label: "Cobros de hoy" },
+          { id: "por-cobrar", label: "Por cobrar" },
+        ],
+      },
+      {
+        id: "gastos",
+        label: "Gastos",
+        children: [
+          { id: "gastos-fijos", label: "Fijos" },
+          { id: "gastos-variables", label: "Variables" },
+        ],
+      },
+      {
+        id: "nomina",
+        label: "Nómina",
+        children: [
+          { id: "nomina-semana", label: "Esta semana" },
+          { id: "nomina-historial", label: "Historial" },
+        ],
+      },
     ],
   },
-  { kind: "item", id: "diagnostico", label: "Diagnóstico", icon: Activity },
+  { kind: "item", id: "equipo", label: "Equipo", icon: iconComponent("mustache") },
+  { kind: "item", id: "metricas", label: "Métricas", icon: iconComponent("analytics") },
 
-  { kind: "group", label: "Herramientas" },
-  { kind: "item", id: "tareas", label: "Tareas", icon: ClipboardList },
-  { kind: "item", id: "avisos", label: "Avisos", icon: Megaphone },
+  { kind: "group", label: "Atención" },
+  { kind: "item", id: "frontdesk", label: "Front Desk", icon: iconComponent("barberChair") },
+  { kind: "item", id: "reserva", label: "Reserva en línea", icon: iconComponent("calendarAdd"), badge: "Nuevo" },
 ];
 
 /** Un registro del producto tal y como lo lista la búsqueda general. */
@@ -138,18 +141,18 @@ export interface SearchRecord {
  * notificaciones (ver docs/API_CONTRACT.md).
  */
 export const SEARCH_RECORDS: readonly SearchRecord[] = [
-  { id: "vac-analista", title: "Analista de datos", meta: ["vacante", "Entrevistas", "12 candidatos"] },
-  { id: "cand-andres", title: "Andrés Malo", meta: ["candidato", "Analista de datos"] },
-  { id: "vac-disenador", title: "Diseñador de producto", meta: ["vacante", "Publicada", "34 candidatos"] },
-  { id: "curso-onboarding", title: "Onboarding comercial", meta: ["ruta", "4 semanas", "48 inscritos"] },
-  { id: "enc-clima", title: "Encuesta de clima 2026", meta: ["encuesta", "En curso", "87 % de participación"] },
-  { id: "ciclo-q3", title: "Objetivos Q3", meta: ["ciclo", "142 colaboradores"] },
+  { id: "cliente-santiago", title: "Santiago Pérez", meta: ["cliente", "14 visitas", "Chapinero"] },
+  { id: "cliente-andres", title: "Andrés Gómez", meta: ["cliente", "Viene cada 3 semanas"] },
+  { id: "barbero-mateo", title: "Mateo Vargas", meta: ["barbero", "6 citas hoy"] },
+  { id: "cita-julian", title: "Julián Ríos · Fade", meta: ["cita", "Sáb 10:30 a. m.", "Con Mateo"] },
+  { id: "servicio-barba", title: "Corte + barba", meta: ["servicio", "60 min", "$ 60.000"] },
+  { id: "producto-cera", title: "Cera mate", meta: ["producto", "$ 18.000"] },
 ];
 
 /** Un destino de la navegación, con su ruta legible y su ruta de app. */
 export interface NavigationPath {
   id: string;
-  /** `["Selección", "Vacantes"]` se lee «Selección › Vacantes». */
+  /** `["Clientes", "Seguimiento"]` se lee «Clientes › Seguimiento». */
   path: readonly string[];
   route?: string;
 }
@@ -208,18 +211,19 @@ export interface Company {
   credits?: readonly [number, number];
 }
 
+/** Varias barberías en una sola cuenta: `licenses` son cupos de barbero y `credits`, los de Clipper. */
 export const COMPANIES: readonly Company[] = [
-  { id: "google", name: "Google", initial: "G", bg: "#FFFFFF", isGoogle: true, plan: "Empresa", licenses: [940, 1000], credits: [25000, 45000] },
-  { id: "alpha", name: "Alpha Logística", initial: "AL", bg: "#2E6BFF", plan: "Crecimiento", licenses: [128, 150], credits: [4200, 10000] },
-  { id: "beta", name: "Beta Retail", initial: "BR", bg: "#7A5AF8", plan: "Empresa", licenses: [312, 400], credits: [18500, 20000] },
-  { id: "omega", name: "Omega Salud", initial: "OS", bg: "#E0457B", plan: "Esencial", licenses: [76, 100], credits: [1900, 5000] },
+  { id: "poste", name: "Barbería El Poste", initial: "EP", bg: "#2E6BFF", plan: "Empresa", licenses: [28, 30], credits: [25000, 45000] },
+  { id: "navaja", name: "La Navaja", initial: "LN", bg: "#7A5AF8", plan: "Crecimiento", licenses: [8, 10], credits: [4200, 10000] },
+  { id: "corte", name: "El Corte", initial: "EC", bg: "#E0457B", plan: "Empresa", licenses: [12, 15], credits: [18500, 20000] },
+  { id: "filo", name: "Filo y Estilo", initial: "FE", bg: "#0F766E", plan: "Esencial", licenses: [4, 5], credits: [1900, 5000] },
 ];
 
 export const COMPANY_MENU_LINKS: readonly string[] = [
-  "Equipo y permisos",
+  "Equipo",
   "Personalización",
-  "Organigrama",
-  "Datos de empresa",
+  "Sucursales",
+  "Datos de la barbería",
   "Roles y permisos",
 ];
 
@@ -253,23 +257,23 @@ export const SETTINGS_GROUPS: readonly SettingsGroup[] = [
     id: "cuenta",
     label: "Configuración de la cuenta",
     items: [
-      { id: "datos-empresa", label: "Datos de empresa", description: "Nombre, identificación y zona horaria." },
+      { id: "datos-barberia", label: "Datos de la barbería", description: "Nombre, identificación y zona horaria." },
       { id: "facturacion", label: "Facturación", description: "Tu plan, tus facturas y los datos de cobro." },
-      { id: "personalizacion", label: "Personalización", description: "Marca, colores y correos del producto." },
+      { id: "personalizacion", label: "Personalización", description: "Marca, colores y correos a tus clientes." },
     ],
   },
   {
     id: "equipo",
     label: "Equipo",
     items: [
-      { id: "permisos", label: "Permisos", description: "Qué puede hacer cada rol dentro de la plataforma." },
-      { id: "organigrama", label: "Organigrama", description: "Cómo se ordenan las áreas y quién reporta a quién." },
+      { id: "permisos", label: "Permisos", description: "Qué puede hacer cada rol." },
+      { id: "horarios", label: "Horario de trabajo", description: "Los turnos de cada barbero y los festivos." },
     ],
   },
   {
     id: "notificaciones",
     label: "Notificaciones",
-    items: [{ id: "centro-notificaciones", label: "Centro de notificaciones", description: "Qué avisos se envían y a quién." }],
+    items: [{ id: "recordatorios", label: "Recordatorios", description: "Qué avisos se envían y a quién." }],
   },
 ];
 
@@ -288,14 +292,14 @@ export interface NotificationItem {
 }
 
 export const NOTIFICATIONS: readonly NotificationItem[] = [
-  { title: "Evaluaciones vencidas", description: "27 colaboradores no han completado su evaluación de desempeño.", date: "Hoy, 9:12 a.m." },
-  { title: "Nuevo reporte disponible", description: "El reporte mensual de formación de junio ya está listo para descargar.", date: "Ayer, 4:30 p.m." },
-  { title: "Onboarding completado", description: "12 nuevos colaboradores finalizaron su ruta de onboarding.", date: "14 jul, 11:05 a.m." },
-  { title: "Licencias por renovar", description: "Tu plan renueva en 15 días. Revisa las licencias activas.", date: "12 jul, 8:00 a.m." },
-  { title: "Encuesta de clima cerrada", description: "La encuesta de clima laboral Q2 cerró con 87% de participación.", date: "11 jul, 5:20 p.m." },
-  { title: "Nuevo contenido asignado", description: "Se asignó la ruta \"Liderazgo ágil\" a 45 colaboradores de Ventas.", date: "10 jul, 10:15 a.m." },
-  { title: "Recordatorio de 1:1", description: "Tienes 3 sesiones de comentarios pendientes por agendar esta semana.", date: "9 jul, 9:00 a.m." },
-  { title: "Actualización de la plataforma", description: "Nuevas funciones de reportes con IA disponibles en tu plan.", date: "8 jul, 7:45 a.m." },
+  { title: "Citas sin confirmar", description: "7 citas de mañana todavía no confirman.", date: "Hoy, 9:12 a. m." },
+  { title: "Caja sin cerrar", description: "La caja de ayer en Usaquén quedó abierta con $ 410.000.", date: "Ayer, 8:30 p. m." },
+  { title: "Reseña nueva", description: "Andrés Gómez calificó su visita con 5 de 5.", date: "14 dic, 11:05 a. m." },
+  { title: "Nómina por aprobar", description: "La semana del 8 al 14 de diciembre está lista.", date: "14 dic, 8:00 a. m." },
+  { title: "Producto por agotarse", description: "Quedan 2 unidades de cera mate en Chapinero.", date: "13 dic, 5:20 p. m." },
+  { title: "Reserva en línea", description: "Julián Ríos agendó fade con Mateo para el sábado.", date: "12 dic, 10:15 a. m." },
+  { title: "Ausencia pendiente", description: "Daniela Osorio pidió libre el viernes.", date: "11 dic, 9:00 a. m." },
+  { title: "Cumpleaños de la semana", description: "4 clientes cumplen años. Envíales su saludo.", date: "10 dic, 7:45 a. m." },
 ];
 
 export interface NewsItem {
@@ -305,11 +309,11 @@ export interface NewsItem {
 }
 
 export const NEWS_ITEMS: readonly NewsItem[] = [
-  { title: "Nuevo Home operativo", description: "Tu Home ahora es un centro de mando: métricas clave, quick actions y lo que necesita tu atención, todo en un solo lugar.", isNew: true },
-  { title: "Agente IA de Barberlytics", description: "Pregúntale al agente sobre pendientes, participación o evaluaciones sin salir del Home. Actívalo desde el tab \"Agente IA\" en el sidebar.", isNew: true },
-  { title: "Alertas de vencimiento", description: "Recibe avisos automáticos cuando una evaluación, encuesta o assessment esté por vencer, antes de que se convierta en un pendiente oculto." },
-  { title: "Modo oscuro", description: "Actívalo en Personalización, dentro del menú de la marca. Tu preferencia se mantiene en toda la plataforma." },
-  { title: "Exportar reportes a Excel", description: "Los paneles de participación y evaluaciones ahora se pueden exportar directamente en formato .xlsx para compartir con liderazgo." },
+  { title: "Reserva en línea", description: "Tus clientes agendan solos, con su barbero y su hora.", isNew: true },
+  { title: "Clipper en tu agenda", description: "Pregúntale por huecos, ventas o clientes que no vuelven sin salir de la pantalla.", isNew: true },
+  { title: "Recordatorios de cita", description: "Envía un mensaje el día anterior y baja las inasistencias." },
+  { title: "Modo oscuro", description: "Actívalo en Personalización, dentro del menú de la marca." },
+  { title: "Exportar la nómina", description: "Descarga la semana de cada barbero en .xlsx." },
 ];
 
 export interface ChatHistoryItem {
@@ -328,38 +332,38 @@ export const CHAT_HISTORY: readonly ChatHistoryGroup[] = [
   {
     label: "Hoy",
     items: [
-      { id: "evaluaciones", title: "Evaluaciones pendientes por equipo", status: "unread" },
-      { id: "participacion", title: "Participación de Ventas Bogotá" },
+      { id: "huecos", title: "Huecos libres de mañana", status: "unread" },
+      { id: "ventas", title: "Ventas de la semana por barbero" },
     ],
   },
   {
     label: "Ayer",
     items: [
-      { id: "clima", title: "Resumen encuesta de clima laboral" },
-      { id: "onboarding", title: "Plan de onboarding para operarios" },
+      { id: "ausentes", title: "Clientes que no vuelven" },
+      { id: "martes", title: "Mensaje para llenar el martes" },
     ],
   },
   {
     label: "Últimos 7 días",
     items: [
-      { id: "rotacion", title: "Riesgo de rotación Q3" },
-      { id: "cursos", title: "Cursos con baja satisfacción" },
-      { id: "matriz", title: "Matriz de talento de liderazgo" },
+      { id: "gastos", title: "Gastos de noviembre" },
+      { id: "resenas", title: "Reseñas de Usaquén" },
+      { id: "nomina", title: "Comisiones de la semana" },
     ],
   },
 ];
 
 export const AGENT_SUGGESTIONS: readonly string[] = [
-  "Analiza la participación en aprendizaje por equipo.",
-  "Identifica colaboradores con evaluaciones vencidas.",
-  "Resume los resultados de la última encuesta de clima.",
-  "Detecta señales de riesgo de rotación en mi empresa.",
+  "¿Qué clientes no vuelven desde hace más de 45 días?",
+  "Resume las ventas de la semana por barbero.",
+  "¿Qué huecos quedan mañana en Chapinero?",
+  "Prepara un mensaje para los que faltaron este mes.",
 ];
 
 /**
  * Un rol que la persona puede asumir. No es un permiso: es la vista de la
  * plataforma que se está mirando. Quien administra necesita ver lo que ve un
- * líder o un colaborador sin cerrar sesión ni pedir una cuenta de prueba.
+ * barbero o recepción sin cerrar sesión ni pedir una cuenta de prueba.
  */
 export interface UserRoleOption {
   id: string;
@@ -375,18 +379,18 @@ export interface UserRoleOption {
 
 /** Roles de demostración; la app real inyecta los suyos vía `ShellConfig.roles`. */
 export const USER_ROLES: readonly UserRoleOption[] = [
-  { id: "admin", label: "Administrador", description: "Toda la empresa: productos, personas y facturación." },
-  { id: "reclutador", label: "Reclutador", description: "Vacantes, candidatos y plantillas de Selección." },
-  { id: "lider", label: "Líder de equipo", description: "El avance y los pendientes de su equipo." },
-  { id: "colaborador", label: "Colaborador", description: "La vista de aprendizaje de cualquier persona." },
+  { id: "owner", label: "Dueño", description: "Todas las sucursales y sus números.", icon: Crown },
+  { id: "admin", label: "Administrador", description: "Su sucursal: agenda, equipo y caja.", icon: ShieldCheck },
+  { id: "recepcion", label: "Recepción", description: "La agenda del día y los cobros.", icon: ConciergeBell },
+  { id: "barbero-comision", label: "Barbero de comisión", description: "Sus citas y la comisión de cada servicio.", icon: Scissors },
+  { id: "barbero-renta", label: "Barbero de renta", description: "Sus citas y la renta de su silla.", icon: Armchair },
 ];
 
 /** Persona de demostración; la app real inyecta la suya vía `ShellConfig.user`. */
 export const CURRENT_USER = {
-  name: "Carolina Vargas",
-  email: "carolina.vargas@ejemplo.com",
-  role: "Administrador",
-  avatarUrl: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=150&h=150",
+  name: "Camilo Restrepo",
+  email: "camilo.restrepo@ejemplo.com",
+  role: "Dueño",
 };
 
 /** Shared AI gradient used by the shell (segmented thumb, agent send button, ad icon). */

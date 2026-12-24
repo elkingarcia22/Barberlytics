@@ -26,7 +26,7 @@ import { ConfirmActionPopover, RailConfirmButton, railButtonClass } from "@/comp
 ## Guías
 
 - Sí: Pregunta solo cuando la acción es irreversible o afecta a varias filas; para el resto, actúa y ofrece deshacer.
-- Sí: Pon el número de filas en el título: «¿Borrar 3 encuestas?» dice más que «¿Estás seguro?».
+- Sí: Pon el número de filas en el título: «¿Borrar 3 citas?» dice más que «¿Estás seguro?».
 - Sí: Cierra el popover en `onConfirm`; el componente no lo cierra por ti.
 - No: No envuelvas el `trigger` en un Tooltip propio: usa la prop `tooltip`, o el popover nunca abrirá.
 - No: No uses `confirmTone="primary"` para borrar: el color anuncia la gravedad.
@@ -45,11 +45,11 @@ El motivo de bloqueo cambia con la selección y el título cuenta las filas: la 
   icon={<Trash2 />}
   label="Eliminar"
   tone="danger"
-  blockedReason={count === 0 ? "Marca al menos una encuesta" : null}
+  blockedReason={count === 0 ? "Marca al menos una cita" : null}
   open={open}
   onOpenChange={setOpen}
-  title={`¿Eliminar ${count} encuestas?`}
-  description="Se borran sus respuestas y no se pueden recuperar."
+  title={`¿Borrar ${count} citas?`}
+  description="Salen de la agenda y no se pueden recuperar."
   confirmLabel="Eliminar"
   confirmTone="destructive"
   onConfirm={() => { removeSelected(); setOpen(false); }}
@@ -64,8 +64,8 @@ Para un botón con rótulo (el pie de un drawer) usa ConfirmActionPopover direct
 <ConfirmActionPopover
   open={open}
   onOpenChange={setOpen}
-  title="¿Publicar la encuesta?"
-  description="Los participantes recibirán la invitación de inmediato."
+  title="¿Publicar el horario?"
+  description="Los barberos lo verán en su app al instante."
   confirmLabel="Publicar"
   tone="primary"
   onConfirm={publish}

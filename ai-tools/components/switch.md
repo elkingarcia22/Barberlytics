@@ -48,7 +48,7 @@ El Label con `htmlFor` hace que el texto también conmute el interruptor.
 const [checked, setChecked] = React.useState(true);
 
 <Switch id="notify" checked={checked} onCheckedChange={setChecked} />
-<Label htmlFor="notify">Notificarme por correo</Label>
+<Label htmlFor="notify">Agenda online</Label>
 ```
 
 ### Lista de preferencias

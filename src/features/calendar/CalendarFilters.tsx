@@ -10,6 +10,8 @@ import { PULSE_FOCUSES, type DayPulse, type PulseFocus } from "./pulseModel";
 import type { ClientType } from "./types";
 import { TIME_OFF_KINDS, type TimeOffKind } from "./useCalendarState";
 import { FilterPanel, FilterPanelSwitch } from "@/components/filters";
+import { FilterHostContext, type FilterHost } from "@/components/filters/filterHost";
+import { DrawerShell } from "@/components/overlays";
 
 /**
  * El control de filtros de la agenda: qué citas se miran —en qué estado
@@ -85,9 +87,14 @@ export interface CalendarFiltersProps {
   unconfirmed?: boolean;
   onUnconfirmedChange?: (next: boolean) => void;
   unconfirmedCount?: number;
+  /** En pantalla chica no lleva botón: la hoja se abre desde el «⋯» de la cabecera. */
+  sheet?: { open: boolean; onOpenChange: (open: boolean) => void };
   /** Hoy: ir a mañana con ese filtro puesto («Sin confirmar mañana»), para escribirles a tiempo. */
   onTomorrowUnconfirmed?: () => void;
 }
+
+/** Los campos se pintan dentro de la hoja que ya está abierta; cuántos hay puestos lo sabe la página. */
+const SHEET_HOST: FilterHost = { mode: "inline", report: () => undefined };
 
 const TIME_OFF_LABEL: Record<TimeOffKind, AppMessageKey> = { absences: "calendar.filters.showAbsences", blocks: "calendar.filters.showBlocks" };
 
@@ -102,7 +109,7 @@ const STATUS_LABEL: Record<PulseFocus, AppMessageKey> = {
 
 
 
-export function CalendarFilters({ pulse, focuses, services, serviceIds, resources = [], clientTypeOptions = [], clientTypes = [], onChange, freeOnly = false, onFreeOnlyChange, showLinked = false, onShowLinkedChange, timeOff, onTimeOffChange, unconfirmed = false, onUnconfirmedChange, unconfirmedCount, onTomorrowUnconfirmed }: CalendarFiltersProps) {
+export function CalendarFilters({ pulse, focuses, services, serviceIds, resources = [], clientTypeOptions = [], clientTypes = [], onChange, freeOnly = false, onFreeOnlyChange, showLinked = false, onShowLinkedChange, timeOff, onTimeOffChange, unconfirmed = false, onUnconfirmedChange, unconfirmedCount, onTomorrowUnconfirmed, sheet }: CalendarFiltersProps) {
   const t = useAppT();
   const timeOffSelected = timeOff?.selected.length ?? 0;
   const active = focuses.length + serviceIds.length + clientTypes.length + (freeOnly ? 1 : 0) + (showLinked ? 1 : 0) + (unconfirmed ? 1 : 0) + timeOffSelected;
@@ -117,7 +124,7 @@ export function CalendarFilters({ pulse, focuses, services, serviceIds, resource
     if (timeOffSelected > 0) onTimeOffChange?.([]);
   };
 
-  return (
+  const panel = (
     <FilterPanel
       count={active}
       onClear={clearAll}
@@ -219,6 +226,22 @@ export function CalendarFilters({ pulse, focuses, services, serviceIds, resource
         />
       )}
     </FilterPanel>
+  );
+  if (!sheet) return panel;
+  return (
+    <DrawerShell
+      open={sheet.open}
+      onOpenChange={sheet.onOpenChange}
+      side="bottom"
+      title={t("calendar.filters.button")}
+      actions={
+        <Button className="min-h-12 w-full" onClick={() => sheet.onOpenChange(false)}>
+          {t("calendar.compact.done")}
+        </Button>
+      }
+    >
+      <FilterHostContext.Provider value={SHEET_HOST}>{panel}</FilterHostContext.Provider>
+    </DrawerShell>
   );
 }
 

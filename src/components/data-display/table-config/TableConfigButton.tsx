@@ -41,8 +41,8 @@ import type { TableActionsPlacement, TableRowControl, TableRowsMode, TableView }
 
 /*
  * El nombre de lo que se lista entra en la frase sin artículo —"se cargan más
- * colaboradores"— porque el género lo pone cada tabla: "las encuestas" y "los
- * colaboradores" no comparten plantilla.
+ * clientes"— porque el género lo pone cada tabla: "las citas" y "los
+ * clientes" no comparten plantilla.
  */
 const VIEWS: { id: TableView; label: string; hint: string; icon: typeof Rows3 }[] = [
   { id: "table", label: "Rejilla", hint: "Todas las columnas, para comparar de un vistazo.", icon: Table2 },
@@ -111,7 +111,7 @@ const ROW_CONTROLS: {
 
 export function TableConfigButton({
   config,
-  /** "colaboradores", "ciclos"… para nombrar lo que se está listando. */
+  /** "clientes", "citas"… para nombrar lo que se está listando. */
   noun = "filas",
   /** Falso donde la tabla no ofrece paginación —una lista corta dentro de un panel. */
   showRowsMode = true,

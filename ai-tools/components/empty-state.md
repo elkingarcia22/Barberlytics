@@ -70,7 +70,7 @@ Relacionados: empty-state-action-button, table-shell, card, button
 Cuando no hay nada que hacer aquí, basta con explicar por qué está vacío.
 
 ```tsx
-<EmptyState icon="file" title="Sin evaluaciones recibidas" description="Cuando tu líder envíe la evaluación aparecerá aquí." />
+<EmptyState icon="star" title="Sin reseñas todavía" description="Cuando un cliente opine de su visita, aparece aquí." />
 ```
 
 ### Resultado de búsqueda vacío
@@ -78,15 +78,15 @@ Cuando no hay nada que hacer aquí, basta con explicar por qué está vacío.
 El estado vacío reemplaza la lista y ofrece deshacer el filtro que la dejó sin resultados.
 
 ```tsx
-const [query, setQuery] = React.useState("marketing");
+const [query, setQuery] = React.useState("keratina");
 const matches = items.filter((item) => item.toLowerCase().includes(query.toLowerCase()));
 
 {matches.length === 0 && (
   <EmptyState
     icon="search"
-    title={`Sin resultados para "${query}"`}
-    description="Revisa la ortografía o prueba con otro término."
-    action={<Button variant="outline" size="sm" onClick={() => setQuery("")}>Limpiar búsqueda</Button>}
+    title={`Sin resultados para «${query}»`}
+    description="Revisa cómo está escrito o prueba con otra palabra."
+    action={<Button variant="outline" size="sm" onClick={() => setQuery("")}>Limpiar la búsqueda</Button>}
   />
 )}
 ```
@@ -98,11 +98,11 @@ Dos `EmptyStateActionButton` con el mismo peso: crear a mano o dejar que la IA p
 ```tsx
 <EmptyState
   icon="file"
-  title="Aún no hay objetivos"
-  description="Empieza con uno propio o deja que la IA proponga a partir del rol."
+  title="Aún no hay servicios"
+  description="Crea uno o deja que la IA proponga los más comunes."
   action={
     <div className="flex flex-wrap justify-center gap-2">
-      <EmptyStateActionButton icon={<Plus className="size-4" />}>Crear objetivo</EmptyStateActionButton>
+      <EmptyStateActionButton icon={<Plus className="size-4" />}>Crear servicio</EmptyStateActionButton>
       <EmptyStateActionButton icon={<Sparkles className="size-4" />}>Sugerir con IA</EmptyStateActionButton>
     </div>
   }
@@ -114,5 +114,5 @@ Dos `EmptyStateActionButton` con el mismo peso: crear a mano o dejar que la IA p
 Con `className` se quita el marco cuando el contenedor ya lo pone (es lo que hace TableShell).
 
 ```tsx
-<EmptyState icon="file" title="Sin información" description="No se encontraron registros." className="border-none bg-transparent p-6 shadow-none" />
+<EmptyState title="Sin visitas" description="Este cliente aún no ha venido." className="border-none bg-transparent p-6 shadow-none" />
 ```

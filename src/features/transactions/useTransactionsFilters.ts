@@ -79,6 +79,8 @@ export function useTransactionsFilters() {
     /** Ver una cuenta sin cobrar de otro día: ese día, las por cobrar y la cuenta abierta. */
     showUnpaid: (date: string, id: string) => set({ fecha: date === today ? undefined : date, periodo: undefined, estado: "open", cuenta: id }),
     openAccount: (id: string | null) => set({ cuenta: id ?? undefined }),
+    /** Solo los de la hoja «Filtros»: el estado se elige en sus fichas y se queda. */
+    clearPanel: () => set({ estadoCita: undefined, barbero: undefined, metodo: undefined }),
     clearFilters: () => set({ estado: undefined, estadoCita: undefined, barbero: undefined, metodo: undefined }),
   };
 }

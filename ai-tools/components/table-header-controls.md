@@ -1,6 +1,6 @@
 # TableHeaderControls
 
-Los controles que viven en los encabezados de toda tabla seleccionable. Son el menú de selección masiva, el encabezado que ordena y filtra por valores, y el que solo ordena. Una sola copia para que la lista de encuestas y la de participación se comporten igual.
+Los controles que viven en los encabezados de toda tabla seleccionable. Son el menú de selección masiva, el encabezado que ordena y filtra por valores, y el que solo ordena. Una sola copia para que la lista de citas y la de clientes se comporten igual.
 
 Familia: Datos · Doc: `/docs#/components/table-header-controls` · Fuente: `src/components/data-display/TableHeaderControls.tsx`
 
@@ -30,7 +30,7 @@ import { SelectionHeaderMenu, FilterSortHeader, SortOnlyHeader } from "@/compone
 | `sortActive / onSort` | `boolean / () => void` |  | Si esta columna manda el orden y qué hacer al pulsar. |
 | `align` | `"left" \| "right"` | `"left"` | Alineación del encabezado; a la derecha en columnas numéricas. |
 | `sortDirection` | `"asc" \| "desc"` |  | Hacia dónde ordena la columna activa: la flecha apunta arriba o abajo en vez de la doble. |
-| `labelStyle` | `"caps" \| "inherit"` | `"caps"` | `caps` en versalitas (encuestas); `inherit` toma el estilo de los demás encabezados de la tabla (`DataListBlock`). |
+| `labelStyle` | `"caps" \| "inherit"` | `"caps"` | `caps` en versalitas; `inherit` toma el estilo de los demás encabezados de la tabla (`DataListBlock`). |
 
 ### `FilterSortHeader`
 
@@ -64,7 +64,7 @@ Trampas:
 
 ## Guías
 
-- Sí: Filtra dentro de la columna lo que es un valor de esa columna (condición, sede); deja en la barra de filtros lo que no tiene columna (origen, restricción).
+- Sí: Filtra dentro de la columna lo que es un valor de esa columna (condición, sucursal); deja en la barra de filtros lo que no tiene columna (origen, restricción).
 - Sí: Alinea `align` del menú con la casilla de las filas; si no, la columna se lee como dos.
 - Sí: Usa `SortOnlyHeader` en cifras, porcentajes y fechas.
 - Sí: Recalcula los `show*` desde el estado real: el menú solo ofrece lo que tiene sentido.
@@ -102,15 +102,15 @@ Con `paged` el encabezado es un menú (esta página / todos); en scroll infinito
 
 ```tsx
 <FilterSortHeader
-  label="Área"
-  options={AREAS}
-  selected={areas}
-  onToggleFilter={toggleArea}
-  onClearFilter={() => setAreas(new Set())}
-  sortActive={sort?.key === "area"}
-  onSort={() => sortBy("area")}
+  label="Barbero"
+  options={BARBERS}
+  selected={barbers}
+  onToggleFilter={toggleBarber}
+  onClearFilter={() => setBarbers(new Set())}
+  sortActive={sort?.key === "barber"}
+  onSort={() => sortBy("barber")}
 />
-<SortOnlyHeader label="Puntaje" align="right" sortActive={sort?.key === "score"} onSort={() => sortBy("score")} />
+<SortOnlyHeader label="Visitas" align="right" sortActive={sort?.key === "visits"} onSort={() => sortBy("visits")} />
 ```
 
 ### Solo filtrar, un valor a la vez

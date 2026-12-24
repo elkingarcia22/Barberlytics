@@ -2,6 +2,7 @@ import * as React from "react";
 import { ChevronRight } from "@/icons/glyphs/ChevronRight";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
+import { useCompactViewport } from "@/lib/viewport";
 import { DetailHero } from "@/components/blocks";
 import { EChart } from "@/components/charts";
 import { ListItem, ListItemGroup, StatusBadge } from "@/components/data-display";
@@ -31,6 +32,7 @@ export function ClientBody({ row, onOpenResponse, respondHours }: { row: ClientS
   const t = useAppT();
   const { formatDate, formatNumber } = useLocale();
   const now = React.useMemo(() => new Date(), []);
+  const compact = useCompactViewport();
   const one = (value: number) => formatNumber(value, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const barbers = breakdownOf(row.responses, byBarber);
   const services = breakdownOf(row.responses, byService);
@@ -42,8 +44,8 @@ export function ClientBody({ row, onOpenResponse, respondHours }: { row: ClientS
       <DetailHero
         eyebrow={t("book.sat.client.hero")}
         value={
-          <span className="flex items-center gap-3">
-            <Rating value={Math.round(row.weighted)} readOnly size="lg" label={t("book.sat.clients.weightedAria", { value: one(row.weighted) })} />
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <Rating value={Math.round(row.weighted)} readOnly size={compact ? "sm" : "lg"} label={t("book.sat.clients.weightedAria", { value: one(row.weighted) })} />
             {one(row.weighted)}
           </span>
         }

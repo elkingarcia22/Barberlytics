@@ -78,31 +78,31 @@ Cada filtro activo se convierte en un `ActiveFilter` con su `onRemove`; «Limpia
 
 ```tsx
 const [search, setSearch] = React.useState("");
-const [area, setArea] = React.useState<string>();
-const [states, setStates] = React.useState<string[]>([]);
+const [barber, setBarber] = React.useState<string>();
+const [branches, setBranches] = React.useState<string[]>([]);
 
 const activeFilters: ActiveFilter[] = [
-  ...(area ? [{ id: "area", label: "Área", value: AREA_LABEL[area], onRemove: () => setArea(undefined) }] : []),
-  ...states.map((state) => ({
-    id: `estado-${state}`,
-    label: "Estado",
-    value: STATE_LABEL[state],
-    onRemove: () => setStates((items) => items.filter((item) => item !== state)),
+  ...(barber ? [{ id: "barber", label: "Barbero", value: BARBER_LABEL[barber], onRemove: () => setBarber(undefined) }] : []),
+  ...branches.map((branch) => ({
+    id: `branch-${branch}`,
+    label: "Sucursal",
+    value: BRANCH_LABEL[branch],
+    onRemove: () => setBranches((items) => items.filter((item) => item !== branch)),
   })),
 ];
 
 <FilterBar
   searchValue={search}
   onSearchChange={setSearch}
-  searchPlaceholder="Buscar colaboradores…"
+  searchPlaceholder="Nombre o celular"
   filters={
     <>
-      <SearchableSelect options={AREAS} value={area} onValueChange={setArea} placeholder="Área" className="w-44" />
-      <MultiSelect options={STATES} value={states} onValueChange={setStates} placeholder="Estado" className="w-52" />
+      <SearchableSelect options={BARBERS} value={barber} onValueChange={setBarber} placeholder="Barbero" className="w-44" />
+      <MultiSelect options={BRANCHES} value={branches} onValueChange={setBranches} placeholder="Sucursal" className="w-52" />
     </>
   }
   activeFilters={activeFilters}
-  onClearFilters={() => { setArea(undefined); setStates([]); }}
+  onClearFilters={() => { setBarber(undefined); setBranches([]); }}
 />
 ```
 
@@ -118,7 +118,7 @@ El slot `actions` queda alineado al final de la tarjeta; en móvil baja debajo d
   actions={
     <>
       <Button variant="outline" size="sm"><Download /> Exportar</Button>
-      <Button size="sm"><Plus /> Nuevo</Button>
+      <Button size="sm"><Plus /> Crear cliente</Button>
     </>
   }
   activeFilters={activeFilters}
@@ -132,7 +132,7 @@ Con `variant="inset"` la barra pierde su tarjeta y vive en la cabecera del panel
 
 ```tsx
 <section className="rounded-2xl border border-border/60 bg-surface p-card shadow-card">
-  <h3>Colaboradores</h3>
+  <h3>Clientes</h3>
   <FilterBar variant="inset" searchValue={search} onSearchChange={setSearch} filters={…} activeFilters={activeFilters} onClearFilters={clear} />
   {/* la lista */}
 </section>
@@ -151,5 +151,5 @@ Con `title` los controles van a la derecha y `summary` dice de cuánto salen las
 Sin `activeFilters` ni `onClearFilters` la fila de chips no se renderiza; queda la tarjeta con el campo.
 
 ```tsx
-<FilterBar searchValue={search} onSearchChange={setSearch} searchPlaceholder="Buscar cursos…" />
+<FilterBar searchValue={search} onSearchChange={setSearch} searchPlaceholder="Buscar servicio" />
 ```

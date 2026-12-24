@@ -5,6 +5,8 @@ import { Ban } from "@/icons/glyphs/Ban";
 import { Repeat } from "@/icons/glyphs/Repeat";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
+import { useCompactViewport } from "@/lib/viewport";
+import { ThemaTabs } from "@/components/navigation";
 import { describeError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
 import { useRailConfirm, type RailActionSpec } from "@/components/action-rail";
@@ -120,6 +122,8 @@ function CampaignView({ data, breadcrumbs }: { data: CampaignDetail; breadcrumbs
     ...(launched && retry.length > 0 ? [{ id: "repeat", label: t("campaigns.repeat", { count: retry.length }), icon: <Repeat className="size-5" strokeWidth={2} />, scope: ["screen"], primary: true, onSelect: () => setRepeatFor(retry) } satisfies RailActionSpec] : []),
   ];
   const confirmed = useRailConfirm(actions);
+  const compact = useCompactViewport();
+  const tabs = CAMPAIGN_TABS.map((id) => ({ id, label: t(TAB_KEYS[id]) }));
 
   return (
     <ModuleShell
@@ -131,12 +135,14 @@ function CampaignView({ data, breadcrumbs }: { data: CampaignDetail; breadcrumbs
         </span>
       }
       description={`${phaseDetail(data)} · ${t("campaigns.panel.by", { by: data.by })}`}
-      tabs={CAMPAIGN_TABS.map((id) => ({ id, label: t(TAB_KEYS[id]) }))}
+      // Con pestañas el marco es el de un módulo y quita «Atrás»; una campaña es una ficha: en pantalla chica van dentro.
+      tabs={compact ? [] : tabs}
       tab={tab}
       onTabChange={(id) => goTo(id as CampaignTab)}
     >
       <ScreenActions moreLabel={t("action.more")} actions={confirmed.actions} selectedCount={0} onClearSelection={() => undefined} isBlocked={repeatFor !== null || chart !== null || cancel.isPending} />
       {confirmed.dialog}
+      {compact && <ThemaTabs className="mb-stack" variant="page" fitContent tabs={tabs} activeTabId={tab} onTabChange={(id) => goTo(id as CampaignTab)} />}
       <div className="flex flex-col gap-section pb-section" data-testid="campaign-page">
         {tab === "data" ? (
           <>

@@ -1,22 +1,23 @@
 import { AreaChart, LineChart } from "@/components/charts";
 import { defineEntry, definePlayground } from "../types";
 import { PRESET_HEADER_PROPS, PRESET_STATE_PROPS } from "./preset-props";
-import { MESES, PRESET_STATES, dataSnippet, presetStateAttrs, presetStateProps, toSeries } from "./_shared";
+import { DIAS, MESES, PRESET_STATES, dataSnippet, presetStateAttrs, presetStateProps, toSeries } from "./_shared";
 import { ThemedChart } from "./themed";
 import { areaChartVisual } from "./visuals/presetVisuals";
 
-const COMPLETADOS_ACUMULADOS = toSeries(MESES, [180, 390, 650, 900, 1200, 1540, 1870, 2250, 2670, 3120, 3600, 4120]);
-const MINUTOS_SEMANA = toSeries(["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"], [38, 44, 41, 52, 36, 12, 8]);
-const ERROR_MESSAGE = "No hay conexión con el almacén de datos.";
+const CITAS_DEL_ANIO = toSeries(MESES, [280, 540, 850, 1140, 1470, 1790, 2120, 2450, 2760, 3110, 3460, 3820]);
+/** En miles de pesos; el domingo la sucursal no abre. */
+const INGRESOS_POR_DIA = toSeries(DIAS, [820, 940, 1010, 1180, 1560, 1890, 0]);
+const ERROR_MESSAGE = "No hay conexión con los informes.";
 
-const COMPLETADOS_SNIPPET = dataSnippet("completadosAcumulados", COMPLETADOS_ACUMULADOS);
+const CITAS_SNIPPET = dataSnippet("citasDelAnio", CITAS_DEL_ANIO);
 
 export const areaChartEntry = defineEntry({
   id: "area-chart",
   name: "AreaChart",
   group: "charts",
   description:
-    "Preset de área sobre ChartCard para tendencias donde importa el volumen acumulado: cursos completados en el año, minutos de aprendizaje por semana. Es un LineChart con relleno al 15 % de opacidad, sin degradados; se remonta al cambiar de tema en esta docs.",
+    "Preset de área sobre ChartCard para tendencias donde importa el volumen acumulado: citas atendidas en el año, ingresos de la semana. Es un LineChart con relleno al 15 % de opacidad, sin degradados; se remonta al cambiar de tema en esta docs.",
   importPath: 'import { AreaChart } from "@/components/charts"',
   sourcePath: "src/components/charts/AreaChart.tsx",
   status: "stable",
@@ -24,7 +25,7 @@ export const areaChartEntry = defineEntry({
   playground: definePlayground({
     controls: {
       smooth: { type: "boolean", default: true },
-      seriesName: { type: "text", default: "Completados" },
+      seriesName: { type: "text", default: "Citas" },
       height: { type: "number", label: "height (px)", default: 260, min: 160, max: 420, step: 20 },
       state: { type: "select", label: "Estado", options: PRESET_STATES, default: "datos" },
     },
@@ -32,9 +33,9 @@ export const areaChartEntry = defineEntry({
     render: ({ smooth, seriesName, height, state }) => (
       <ThemedChart>
         <AreaChart
-          title="Cursos completados acumulados"
-          description="Suma progresiva a lo largo del año"
-          data={COMPLETADOS_ACUMULADOS}
+          title="Citas acumuladas"
+          description="Suma de enero a diciembre"
+          data={CITAS_DEL_ANIO}
           seriesName={seriesName}
           height={height}
           smooth={smooth}
@@ -42,12 +43,12 @@ export const areaChartEntry = defineEntry({
         />
       </ThemedChart>
     ),
-    code: ({ smooth, seriesName, height, state }) => `${COMPLETADOS_SNIPPET}
+    code: ({ smooth, seriesName, height, state }) => `${CITAS_SNIPPET}
 
 <AreaChart
-  title="Cursos completados acumulados"
-  description="Suma progresiva a lo largo del año"
-  data={completadosAcumulados}
+  title="Citas acumuladas"
+  description="Suma de enero a diciembre"
+  data={citasDelAnio}
   seriesName="${seriesName}"
   height={${height}}${smooth ? "" : "\n  smooth={false}"}${presetStateAttrs(state, ERROR_MESSAGE)}
 />`,
@@ -59,18 +60,18 @@ export const areaChartEntry = defineEntry({
       description: "El caso típico: una serie que solo crece. El área refuerza la idea de volumen alcanzado.",
       layout: "stretch",
       frameClassName: "min-h-[320px]",
-      code: `${COMPLETADOS_SNIPPET}
+      code: `${CITAS_SNIPPET}
 
 <AreaChart
-  title="Cursos completados acumulados"
-  description="Suma progresiva a lo largo del año"
-  data={completadosAcumulados}
-  seriesName="Completados"
+  title="Citas acumuladas"
+  description="Suma de enero a diciembre"
+  data={citasDelAnio}
+  seriesName="Citas"
   height={260}
 />`,
       render: () => (
         <ThemedChart>
-          <AreaChart title="Cursos completados acumulados" description="Suma progresiva a lo largo del año" data={COMPLETADOS_ACUMULADOS} seriesName="Completados" height={260} />
+          <AreaChart title="Citas acumuladas" description="Suma de enero a diciembre" data={CITAS_DEL_ANIO} seriesName="Citas" height={260} />
         </ThemedChart>
       ),
     },
@@ -80,19 +81,19 @@ export const areaChartEntry = defineEntry({
       description: "Siete mediciones discretas con `smooth={false}`: el área sigue mostrando el volumen, pero los picos quedan donde ocurrieron.",
       layout: "stretch",
       frameClassName: "min-h-[320px]",
-      code: `${dataSnippet("minutosSemana", MINUTOS_SEMANA)}
+      code: `${dataSnippet("ingresosPorDia", INGRESOS_POR_DIA)}
 
 <AreaChart
-  title="Minutos de aprendizaje por día"
-  description="Promedio por colaborador, última semana"
-  data={minutosSemana}
-  seriesName="Minutos"
+  title="Ingresos de la semana"
+  description="Del 14 al 20 de diciembre"
+  data={ingresosPorDia}
+  seriesName="Ingresos"
   height={240}
   smooth={false}
 />`,
       render: () => (
         <ThemedChart>
-          <AreaChart title="Minutos de aprendizaje por día" description="Promedio por colaborador, última semana" data={MINUTOS_SEMANA} seriesName="Minutos" height={240} smooth={false} />
+          <AreaChart title="Ingresos de la semana" description="Del 14 al 20 de diciembre" data={INGRESOS_POR_DIA} seriesName="Ingresos" height={240} smooth={false} />
         </ThemedChart>
       ),
     },
@@ -103,14 +104,14 @@ export const areaChartEntry = defineEntry({
       layout: "stretch",
       frameClassName: "min-h-[320px]",
       code: `<div className="grid gap-4 md:grid-cols-2">
-  <AreaChart title="Como área" data={completadosAcumulados} seriesName="Completados" height={200} />
-  <LineChart title="Como línea" data={completadosAcumulados} seriesName="Completados" height={200} />
+  <AreaChart title="Como área" data={citasDelAnio} seriesName="Citas" height={200} />
+  <LineChart title="Como línea" data={citasDelAnio} seriesName="Citas" height={200} />
 </div>`,
       render: () => (
         <ThemedChart>
           <div className="grid gap-4 md:grid-cols-2">
-            <AreaChart title="Como área" data={COMPLETADOS_ACUMULADOS} seriesName="Completados" height={200} />
-            <LineChart title="Como línea" data={COMPLETADOS_ACUMULADOS} seriesName="Completados" height={200} />
+            <AreaChart title="Como área" data={CITAS_DEL_ANIO} seriesName="Citas" height={200} />
+            <LineChart title="Como línea" data={CITAS_DEL_ANIO} seriesName="Citas" height={200} />
           </div>
         </ThemedChart>
       ),
@@ -124,7 +125,7 @@ export const areaChartEntry = defineEntry({
   ],
   guidelines: {
     do: [
-      "Úsalo para series acumulativas o de volumen (totales, minutos, ingresos).",
+      "Úsalo para series acumulativas o de volumen (totales, citas, ingresos).",
       "Empieza el eje de valores en cero: el área pierde sentido si se recorta.",
       "Mantén una sola serie; con varias, las áreas se tapan entre sí.",
     ],

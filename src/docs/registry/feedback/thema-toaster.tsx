@@ -17,10 +17,10 @@ function fire(kind: ToastKind, title: string, description?: string) {
 
 function LoadingToastDemo() {
   const [toastId, setToastId] = React.useState<string | number | null>(null);
-  const start = () => setToastId(toast.loading("Exportando reporte…", { description: "Puede tardar unos segundos." }));
+  const start = () => setToastId(toast.loading("Exportando la nómina…", { description: "Puede tardar unos segundos." }));
   const finish = () => {
     if (toastId === null) return;
-    toast.success("Reporte listo", { id: toastId, description: "Se descargó reporte-ciclo-2026.xlsx" });
+    toast.success("Nómina lista", { id: toastId, description: "Se descargó nomina-diciembre.xlsx" });
     setToastId(null);
   };
   return (
@@ -48,8 +48,8 @@ export const themaToasterEntry = defineEntry({
   playground: definePlayground({
     controls: {
       kind: { type: "select", label: "Tipo", options: KINDS, default: "success" },
-      title: { type: "text", default: "Cambios guardados" },
-      description: { type: "text", default: "Objetivo actualizado." },
+      title: { type: "text", default: "Cita agendada" },
+      description: { type: "text", default: "Carlos Rojas · mañana a las 10:30 con Mateo." },
     },
     render: ({ kind, title, description }) => (
       <Button onClick={() => fire(kind as ToastKind, title, description || undefined)}>
@@ -70,18 +70,18 @@ export const themaToasterEntry = defineEntry({
       id: "kinds",
       title: "Tipos",
       description: "Cada tipo trae su icono semántico y un borde teñido muy leve; el fondo es siempre el del popover.",
-      code: `toast("Recordatorio enviado");
-toast.success("Cambios guardados");
-toast.info("Hay una versión nueva de la plantilla");
-toast.warning("El ciclo cierra en 2 días");
-toast.error("No se pudo enviar la evaluación");`,
+      code: `toast("Recordatorio enviado", { description: "Santiago Pérez lo recibirá por SMS." });
+toast.success("Cita agendada", { description: "Mateo Rojas · jueves 10:00 a. m. con Daniela." });
+toast.info("Hay una versión nueva de la reserva");
+toast.warning("La caja cierra en 15 minutos");
+toast.error("No se pudo cobrar", { description: "La tarjeta fue rechazada. Prueba otro medio." });`,
       render: () => (
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" onClick={() => toast("Recordatorio enviado")}>Normal</Button>
-          <Button variant="outline" onClick={() => toast.success("Cambios guardados")}>Éxito</Button>
-          <Button variant="outline" onClick={() => toast.info("Hay una versión nueva de la plantilla")}>Info</Button>
-          <Button variant="outline" onClick={() => toast.warning("El ciclo cierra en 2 días")}>Aviso</Button>
-          <Button variant="outline" onClick={() => toast.error("No se pudo enviar la evaluación")}>Error</Button>
+          <Button variant="outline" onClick={() => toast("Recordatorio enviado", { description: "Santiago Pérez lo recibirá por SMS." })}>Normal</Button>
+          <Button variant="outline" onClick={() => toast.success("Cita agendada", { description: "Mateo Rojas · jueves 10:00 a. m. con Daniela." })}>Éxito</Button>
+          <Button variant="outline" onClick={() => toast.info("Hay una versión nueva de la reserva")}>Info</Button>
+          <Button variant="outline" onClick={() => toast.warning("La caja cierra en 15 minutos")}>Aviso</Button>
+          <Button variant="outline" onClick={() => toast.error("No se pudo cobrar", { description: "La tarjeta fue rechazada. Prueba otro medio." })}>Error</Button>
         </div>
       ),
     },
@@ -89,21 +89,21 @@ toast.error("No se pudo enviar la evaluación");`,
       id: "with-action",
       title: "Con acción y descripción",
       description: "Una acción para deshacer o ir al detalle; la descripción aporta el dato concreto.",
-      code: `toast("Objetivo archivado", {
-  description: "\\"Recuperar a 20 clientes que se están yendo\\" pasó a la lista de archivados.",
+      code: `toast("Cita cancelada", {
+  description: "Andrés Gómez, mañana a las 10:30",
   action: { label: "Deshacer", onClick: () => restore() },
 });`,
       render: () => (
         <Button
           variant="destructive"
           onClick={() =>
-            toast("Objetivo archivado", {
-              description: '"Recuperar a 20 clientes que se están yendo" pasó a la lista de archivados.',
-              action: { label: "Deshacer", onClick: () => toast.success("Objetivo restaurado") },
+            toast("Cita cancelada", {
+              description: "Andrés Gómez, mañana a las 10:30",
+              action: { label: "Deshacer", onClick: () => toast.success("Cita recuperada") },
             })
           }
         >
-          <Trash2 /> Archivar objetivo
+          <Trash2 /> Cancelar la cita
         </Button>
       ),
     },
@@ -111,9 +111,9 @@ toast.error("No se pudo enviar la evaluación");`,
       id: "loading",
       title: "Cargando y resolver",
       description: "Un toast de carga se actualiza en sitio pasando su `id` a la siguiente llamada.",
-      code: `const id = toast.loading("Exportando reporte…", { description: "Puede tardar unos segundos." });
+      code: `const id = toast.loading("Exportando la nómina…", { description: "Puede tardar unos segundos." });
 // …cuando termina:
-toast.success("Reporte listo", { id, description: "Se descargó reporte-ciclo-2026.xlsx" });`,
+toast.success("Nómina lista", { id, description: "Se descargó nomina-diciembre.xlsx" });`,
       render: () => <LoadingToastDemo />,
     },
     {

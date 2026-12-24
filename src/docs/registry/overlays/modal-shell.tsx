@@ -23,14 +23,14 @@ function PlaygroundDemo({ size, showCloseButton, withDescription, withActions }:
       description={withDescription ? "El nombre se muestra en el catálogo de plantillas." : undefined}
       actions={withActions ? (<><Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button><Button onClick={() => setOpen(false)}>Guardar</Button></>) : undefined}
     >
-      <Input defaultValue="Evaluación 360 · Liderazgo" className="h-9" />
+      <Input defaultValue="Recordatorio de cita" className="h-9" />
     </ModalShell>
   );
 }
 
 function RenameDemo() {
   const [open, setOpen] = React.useState(false);
-  const [name, setName] = React.useState("Evaluación 360 · Liderazgo");
+  const [name, setName] = React.useState("Recordatorio de cita");
   const [draft, setDraft] = React.useState(name);
   return (
     <div className="flex flex-col items-center gap-3">
@@ -59,7 +59,7 @@ function ShareDemo() {
       trigger={<Button variant="outline"><Share2 /> Compartir</Button>}
       size="lg"
       title="Compartir reporte"
-      description="Cualquiera con el enlace y acceso a la empresa podrá verlo."
+      description="Lo ve quien tenga el enlace y acceso a la barbería."
       footer={
         <div className="-mx-4 -mb-4 flex items-center justify-between rounded-b-xl border-t bg-muted/40 p-4">
           <Button variant="link" size="sm" className="px-0" onClick={() => setCopied(true)}><Link2 /> {copied ? "Enlace copiado" : "Copiar enlace"}</Button>
@@ -80,7 +80,7 @@ function InfoDemo() {
   return (
     <ModalShell open={open} onOpenChange={setOpen} trigger={<Button variant="ghost">¿Cómo se calcula?</Button>} size="sm" title="Índice de avance">
       <p className="text-[13px] leading-relaxed text-text-secondary">
-        Es el promedio ponderado del cumplimiento de cada resultado clave. Los resultados marcados como «en riesgo» pesan la mitad.
+        Es el promedio de lo que va cumpliendo cada meta. Las que están en riesgo pesan la mitad.
       </p>
     </ModalShell>
   );
@@ -117,7 +117,7 @@ export const modalShellEntry = defineEntry({
         withDescription ? 'description="El nombre se muestra en el catálogo de plantillas."' : "",
         withActions ? "actions={<><Button variant=\"outline\" onClick={() => setOpen(false)}>Cancelar</Button><Button onClick={save}>Guardar</Button></>}" : "",
       ].filter(Boolean);
-      return `const [open, setOpen] = React.useState(false);\n\n<ModalShell\n  ${attrs.join("\n  ")}\n>\n  <Input defaultValue="Evaluación 360 · Liderazgo" />\n</ModalShell>`;
+      return `const [open, setOpen] = React.useState(false);\n\n<ModalShell\n  ${attrs.join("\n  ")}\n>\n  <Input defaultValue="Recordatorio de cita" />\n</ModalShell>`;
     },
   }),
   examples: [
@@ -169,7 +169,7 @@ const [draft, setDraft] = React.useState(name);
       title: "Solo información",
       description: "Sin acciones ni descripción: título, texto y la X para cerrar.",
       code: `<ModalShell open={open} onOpenChange={setOpen} trigger={<Button variant="ghost">¿Cómo se calcula?</Button>} size="sm" title="Índice de avance">
-  <p>Es el promedio ponderado del cumplimiento de cada resultado clave…</p>
+  <p>Es el promedio de lo que va cumpliendo cada meta…</p>
 </ModalShell>`,
       render: () => <InfoDemo />,
     },

@@ -38,7 +38,7 @@ function AppScreenDemo() {
         </ShellHeaderSlot>
         <div className="flex h-full flex-col rounded-2xl border border-border/60 bg-surface shadow-card">
           <div className="border-b border-border/60 px-4 py-3 text-[13px] text-text-secondary">
-            Esta columna hace su propio scroll. Pulsa «Objetivos» en el sidebar: onNavigateHome se ha disparado {homeClicks} {homeClicks === 1 ? "vez" : "veces"}.
+            Esta columna hace su propio scroll. Pulsa «Inicio» en el sidebar: onNavigateHome se ha disparado {homeClicks} {homeClicks === 1 ? "vez" : "veces"}.
           </div>
           <div className="flex-1 overflow-y-auto p-4">
             <DemoLongContent rows={5} />
@@ -164,7 +164,7 @@ export const adminShellEntry = defineEntry({
     { name: "config.contentWidth", type: '"narrow" | "normal" | "wide" | "full"', default: '"normal"', description: "Ancho máximo de la columna de contenido, con los tres anchos del sistema: 720px para formularios, 1140px por defecto y 1600px para tableros densos. `full` deja el lienzo entero. Lo pone el marco una vez; ninguna pantalla vuelve a fijar su ancho." },
     { name: "scrollContent", type: "boolean", default: "true", description: "El shell hace scroll del contenido y muestra el pie. Las pantallas tipo app pasan `false` y gestionan su scroll." },
     { name: "showFooter", type: "boolean", default: "scrollContent || modo agente", description: "Fuerza el pie legal aunque `scrollContent` sea false." },
-    { name: "onNavigateHome", type: "() => void", description: "Se dispara al pulsar «Objetivos» en el sidebar: la vuelta a la lista." },
+    { name: "onNavigateHome", type: "() => void", description: "Se dispara al pulsar el nodo `objetivos` del sidebar (aquí, «Inicio»): la vuelta a la lista." },
     { name: "ShellHeaderSlot", type: "{ children }", description: "Portala junto al toggle del header: identidad viva de la pantalla (nombre, estado, autosave)." },
     { name: "ShellRailSlot", type: "{ children }", description: "Portala al ancla inferior centrada del `main`, fuera del scroller; para ActionRailShell." },
     { name: "ShellAgentPanelSlot", type: "{ children }", description: "Portala al ancla lateral, hermana de la columna de contenido; el hijo trae su ancho." },

@@ -37,8 +37,8 @@ function DuplicateGuardDemo() {
       value={files}
       onChange={setFiles}
       multiple
-      label="Evidencias"
-      idleText="Arrastra las evidencias o haz clic"
+      label="Soportes"
+      idleText="Arrastra las facturas o haz clic"
       description="Cada archivo solo puede cargarse una vez."
       validate={rejectDuplicates}
       className="w-full max-w-xl"
@@ -61,7 +61,7 @@ export const uploadZoneEntry = defineEntry({
   tags: ["controlado", "drag-drop", "ai"],
   playground: definePlayground({
     controls: {
-      label: { type: "text", default: "Material del curso" },
+      label: { type: "text", default: "Fotos de cortes" },
       multiple: { type: "boolean", label: "Múltiple", default: true },
       maxSizeMB: { type: "number", label: "Máx. MB", default: 10, min: 1, max: 100 },
       isAI: { type: "boolean", label: "Estilo IA", default: false },
@@ -121,8 +121,8 @@ const rejectDuplicates = (incoming: File[]) => {
   value={files}
   onChange={setFiles}
   multiple
-  label="Evidencias"
-  idleText="Arrastra las evidencias o haz clic"
+  label="Soportes"
+  idleText="Arrastra las facturas o haz clic"
   description="Cada archivo solo puede cargarse una vez."
   validate={rejectDuplicates}
 />`,
@@ -139,21 +139,21 @@ const rejectDuplicates = (incoming: File[]) => {
   isAI
   multiple
   accept=".pdf,.docx"
-  idleText="Sube los documentos para generar el resumen"
-  description="La IA leerá PDF y Word."
+  idleText="Sube las facturas y Clipper llena los gastos"
+  description="Clipper leerá PDF y Word."
 />`,
-      render: () => <UploadZoneDemo isAI multiple accept=".pdf,.docx" idleText="Sube los documentos para generar el resumen" activeText={ACTIVE} description="La IA leerá PDF y Word." />,
+      render: () => <UploadZoneDemo isAI multiple accept=".pdf,.docx" idleText="Sube las facturas y Clipper llena los gastos" activeText={ACTIVE} description="Clipper leerá PDF y Word." />,
     },
     {
       id: "states",
       title: "Error externo y deshabilitada",
       layout: "stretch",
       code: `<UploadZone value={[]} idleText="Arrastra archivos aquí" error="No se pudo conectar con el almacenamiento." />
-<UploadZone value={[]} idleText="Arrastra archivos aquí" description="Carga cerrada para este periodo." disabled />`,
+<UploadZone value={[]} idleText="Arrastra archivos aquí" description="La caja de este mes ya se cerró." disabled />`,
       render: () => (
         <div className="grid w-full gap-4 md:grid-cols-2">
           <UploadZone value={[]} idleText="Arrastra archivos aquí" error="No se pudo conectar con el almacenamiento." />
-          <UploadZone value={[]} idleText="Arrastra archivos aquí" description="Carga cerrada para este periodo." disabled />
+          <UploadZone value={[]} idleText="Arrastra archivos aquí" description="La caja de este mes ya se cerró." disabled />
         </div>
       ),
     },

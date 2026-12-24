@@ -84,7 +84,7 @@ function Spectrum() {
 
 export function AiLab() {
   return (
-    <GlowCard className="grid lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+    <GlowCard className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
       <OrbStage />
       <Spectrum />
     </GlowCard>

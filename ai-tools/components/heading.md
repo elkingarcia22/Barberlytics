@@ -50,9 +50,9 @@ Del 1 al 6. Dentro del producto la página arranca en el nivel 2; el 1 queda par
 Nivel 2 para el título y un `Text variant="lead"` debajo. Es la pareja que abre cualquier pantalla del producto.
 
 ```tsx
-<Heading level={2}>Encuestas de clima</Heading>
+<Heading level={2}>Encuestas</Heading>
 <Text variant="lead" className="mt-2 max-w-xl">
-  Mide cómo se siente el equipo y detecta a tiempo lo que hay que cambiar.
+  Mira cómo salió cada cliente y responde a tiempo a quien no quedó contento.
 </Text>
 ```
 
@@ -62,14 +62,14 @@ La card entra en nivel 4 y sus bloques bajan al 5 y al 6, sin saltarse ninguno. 
 
 ```tsx
 <Card className="p-card">
-  <Heading level={4}>Ciclo Q3</Heading>
-  <Text variant="muted" className="mt-1">Del 1 de julio al 30 de septiembre</Text>
+  <Heading level={4}>Cierre de diciembre</Heading>
+  <Text variant="muted" className="mt-1">Del 1 al 31 de diciembre</Text>
 
-  <Heading level={5} className="mt-5">Participantes</Heading>
-  <Text className="mt-1">142 personas en 6 equipos.</Text>
+  <Heading level={5} className="mt-5">Equipo</Heading>
+  <Text className="mt-1">8 barberos en 2 sucursales.</Text>
 
-  <Heading level={6} className="mt-4">Evaluadores</Heading>
-  <Text className="mt-1">Líder directo y dos pares.</Text>
+  <Heading level={6} className="mt-4">Comisiones</Heading>
+  <Text className="mt-1">Se pagan el 5 de enero.</Text>
 </Card>
 ```
 
@@ -80,7 +80,7 @@ La card entra en nivel 4 y sus bloques bajan al 5 y al 6, sin saltarse ninguno. 
 ```tsx
 <div className="flex w-72 items-center gap-3">
   <Heading level={5} truncate className="min-w-0 flex-1">
-    Plan de desarrollo individual de María Fernanda Restrepo Gómez
+    Corte, barba y afeitado con toalla caliente
   </Heading>
   <Badge>Activo</Badge>
 </div>

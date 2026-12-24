@@ -29,7 +29,7 @@ function NotificationsDemo() {
   const [unread, setUnread] = React.useState(4);
   return (
     <Shell>
-      <ThemaProductHeader title="Aprendizaje" logo={<ThemaLogo />}>
+      <ThemaProductHeader title="Calendario" logo={<ThemaLogo />}>
         <Button variant="ghost" size="icon" aria-label="Buscar">
           <Search />
         </Button>
@@ -52,7 +52,7 @@ function PlaygroundDemo({ title, customLogo, withActions }: { title: string; cus
         {withActions && (
           <>
             <Badge variant="secondary">Beta</Badge>
-            <Button size="sm">Nueva ruta</Button>
+            <Button size="sm">Nueva cita</Button>
             <Avatar />
           </>
         )}
@@ -73,7 +73,7 @@ export const themaProductHeaderEntry = defineEntry({
   tags: ["header", "slot"],
   playground: definePlayground({
     controls: {
-      title: { type: "text", label: "Título", default: "Desempeño" },
+      title: { type: "text", label: "Título", default: "Clientes" },
       customLogo: { type: "boolean", label: "Logo propio", default: true },
       withActions: { type: "boolean", label: "Con acciones", default: true },
     },
@@ -81,7 +81,7 @@ export const themaProductHeaderEntry = defineEntry({
     render: ({ title, customLogo, withActions }) => <PlaygroundDemo title={title} customLogo={customLogo} withActions={withActions} />,
     code: ({ title, customLogo, withActions }) => {
       const open = `<ThemaProductHeader title="${title}"${customLogo ? " logo={<ThemaLogo />}" : ""}>`;
-      const body = withActions ? `\n  <Badge variant="secondary">Beta</Badge>\n  <Button size="sm">Nueva ruta</Button>\n  <Avatar />\n` : "";
+      const body = withActions ? `\n  <Badge variant="secondary">Beta</Badge>\n  <Button size="sm">Nueva cita</Button>\n  <Avatar />\n` : "";
       return `${open}${body}</ThemaProductHeader>`;
     },
   }),
@@ -93,7 +93,7 @@ export const themaProductHeaderEntry = defineEntry({
       layout: "stretch",
       code: `const [unread, setUnread] = React.useState(4);
 
-<ThemaProductHeader title="Aprendizaje" logo={<ThemaLogo />}>
+<ThemaProductHeader title="Calendario" logo={<ThemaLogo />}>
   <Button variant="ghost" size="icon" aria-label="Buscar"><Search /></Button>
   <Button variant="ghost" size="icon" className="relative" onClick={() => setUnread(0)}>
     <Bell />
@@ -108,12 +108,12 @@ export const themaProductHeaderEntry = defineEntry({
       title: "Logo por defecto",
       description: "Sin `logo` aparece la marca del cliente de ejemplo; en producción pásale siempre la real.",
       layout: "stretch",
-      code: `<ThemaProductHeader title="Encuestas">
+      code: `<ThemaProductHeader title="Fidelización">
   <Button size="sm" variant="outline">Exportar</Button>
 </ThemaProductHeader>`,
       render: () => (
         <Shell>
-          <ThemaProductHeader title="Encuestas">
+          <ThemaProductHeader title="Fidelización">
             <Button size="sm" variant="outline">Exportar</Button>
           </ThemaProductHeader>
         </Shell>

@@ -1,7 +1,8 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import { WAVE_BODY_ALPHA, WAVE_EASE, WAVE_LAYERS, WAVE_MOTION, WAVE_PHASE_RATE, WAVE_PULSE, waveY, type VoiceWavesState } from "./waveMath";
 
-export type ChatVoiceWavesState = "listening" | "thinking" | "idle";
+export type ChatVoiceWavesState = VoiceWavesState;
 
 export interface ChatVoiceWavesProps {
   state: ChatVoiceWavesState;
@@ -13,25 +14,7 @@ export interface ChatVoiceWavesProps {
   className?: string;
 }
 
-/** Cuánto se mueven las ondas en cada estado: altura (0–1) y velocidad. */
-const MOTION: Record<ChatVoiceWavesState, { amplitude: number; speed: number }> = {
-  listening: { amplitude: 0.55, speed: 1 },
-  thinking: { amplitude: 0.3, speed: 2.4 },
-  idle: { amplitude: 0.06, speed: 0.35 },
-};
-
-/** Las capas: cada una con su frecuencia, fase, grosor y parada del gradiente. */
-const LAYERS = [
-  { frequency: 1.6, speed: 1.1, scale: 1, width: 2.4, alpha: 0.9, stops: [1, 2, 3] },
-  { frequency: 2.3, speed: -0.8, scale: 0.8, width: 1.8, alpha: 0.7, stops: [2, 3, 5] },
-  { frequency: 1.1, speed: 0.6, scale: 0.65, width: 1.6, alpha: 0.6, stops: [5, 1, 2] },
-  { frequency: 2.9, speed: -1.4, scale: 0.45, width: 1.2, alpha: 0.5, stops: [3, 5, 1] },
-] as const;
-
 const POINTS = 120;
-const PULSE_BOOST = 0.45;
-const PULSE_DECAY = 0.92;
-const EASE = 0.06;
 
 /** Las paradas del gradiente de IA del tema; si alguna falta, se usa la del centro (o el color del texto). */
 function readStops(element: HTMLElement): Record<number, string> {
@@ -55,17 +38,17 @@ function prefersReducedMotion(): boolean {
  */
 export function ChatVoiceWaves({ state, pulse, className }: ChatVoiceWavesProps) {
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
-  const target = React.useRef(MOTION[state]);
+  const target = React.useRef(WAVE_MOTION[state]);
   const boost = React.useRef(0);
 
   React.useEffect(() => {
-    target.current = MOTION[state];
+    target.current = WAVE_MOTION[state];
   }, [state]);
 
   // Cada trozo nuevo de voz levanta las ondas un momento.
   React.useEffect(() => {
     if (pulse === undefined) return;
-    boost.current = Math.min(1, boost.current + PULSE_BOOST);
+    boost.current = Math.min(1, boost.current + WAVE_PULSE.boost);
   }, [pulse]);
 
   React.useEffect(() => {
@@ -96,30 +79,26 @@ export function ChatVoiceWaves({ state, pulse, className }: ChatVoiceWavesProps)
     const draw = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      amplitude += (target.current.amplitude + boost.current * 0.35 - amplitude) * EASE;
-      speed += (target.current.speed - speed) * EASE;
-      boost.current *= PULSE_DECAY;
-      phase += dt * speed * 2.2;
+      amplitude += (target.current.amplitude + boost.current * WAVE_PULSE.weight - amplitude) * WAVE_EASE;
+      speed += (target.current.speed - speed) * WAVE_EASE;
+      boost.current *= WAVE_PULSE.decay;
+      phase += dt * speed * WAVE_PHASE_RATE;
 
       const { width, height } = canvas.getBoundingClientRect();
       const middle = height / 2;
       context.clearRect(0, 0, width, height);
       context.globalCompositeOperation = blend;
 
-      for (const [index, layer] of LAYERS.entries()) {
+      for (const [index, layer] of WAVE_LAYERS.entries()) {
         const gradient = context.createLinearGradient(0, 0, width, 0);
         gradient.addColorStop(0, stops[layer.stops[0]]);
         gradient.addColorStop(0.5, stops[layer.stops[1]]);
         gradient.addColorStop(1, stops[layer.stops[2]]);
-        const peak = middle * 0.9 * amplitude * layer.scale;
 
         const curve = new Path2D();
         for (let point = 0; point <= POINTS; point += 1) {
           const t = point / POINTS;
-          // La envolvente baja los bordes a cero: las ondas nacen y mueren en la línea.
-          const envelope = Math.pow(Math.sin(Math.PI * t), 2);
-          const wobble = Math.sin(phase * 0.7 + index) * 0.25 + 1;
-          const y = middle + Math.sin(t * Math.PI * 2 * layer.frequency + phase * layer.speed + index * 1.3) * peak * envelope * wobble;
+          const y = waveY(layer, index, t, phase, amplitude, height);
           if (point === 0) curve.moveTo(t * width, y);
           else curve.lineTo(t * width, y);
         }
@@ -129,7 +108,7 @@ export function ChatVoiceWaves({ state, pulse, className }: ChatVoiceWavesProps)
         body.lineTo(width, middle);
         body.lineTo(0, middle);
         body.closePath();
-        context.globalAlpha = layer.alpha * 0.18;
+        context.globalAlpha = layer.alpha * WAVE_BODY_ALPHA;
         context.fillStyle = gradient;
         context.fill(body);
         context.globalAlpha = layer.alpha;

@@ -53,7 +53,7 @@ function SimulatedUpload() {
 
   return (
     <div className="w-full max-w-lg space-y-4">
-      <UploadProgress value={value} status={status} label={STATUS_LABEL[status]} description="informe-trimestral.pdf · 1.2 MB" />
+      <UploadProgress value={value} status={status} label={STATUS_LABEL[status]} description="factura-insumos.pdf · 1,2 MB" />
       <div className="flex gap-2">
         <Button size="sm" onClick={start} disabled={isBusy}>
           {status === "success" ? <RotateCcw /> : <Upload />}
@@ -87,7 +87,7 @@ export const uploadProgressEntry = defineEntry({
         value={value}
         status={status as UploadProgressStatus}
         label={label}
-        description="informe-trimestral.pdf · 1.2 MB"
+        description="factura-insumos.pdf · 1,2 MB"
         error="Se perdió la conexión a mitad de la carga."
         showValue={showValue}
         className="w-full max-w-lg"
@@ -98,7 +98,7 @@ export const uploadProgressEntry = defineEntry({
   value={${value}}
   status="${status}"
   label="${label}"
-  description="informe-trimestral.pdf · 1.2 MB"${status === "error" ? '\n  error="Se perdió la conexión a mitad de la carga."' : ""}${showValue ? "" : "\n  showValue={false}"}
+  description="factura-insumos.pdf · 1,2 MB"${status === "error" ? '\n  error="Se perdió la conexión a mitad de la carga."' : ""}${showValue ? "" : "\n  showValue={false}"}
 />`,
   }),
   examples: [
@@ -125,7 +125,7 @@ React.useEffect(() => {
   return () => window.clearInterval(timer);
 }, [status]);
 
-<UploadProgress value={value} status={status} label={STATUS_LABEL[status]} description="informe-trimestral.pdf · 1.2 MB" />
+<UploadProgress value={value} status={status} label={STATUS_LABEL[status]} description="factura-insumos.pdf · 1,2 MB" />
 <Button onClick={() => { setValue(0); setStatus("uploading"); }}>Iniciar carga</Button>`,
       render: () => <SimulatedUpload />,
     },
@@ -137,14 +137,14 @@ React.useEffect(() => {
       code: `<UploadProgress status="idle" value={0} label="En espera" description="Selecciona un archivo" />
 <UploadProgress status="uploading" value={58} label="Cargando archivo…" />
 <UploadProgress status="validating" value={100} label="Validando datos…" />
-<UploadProgress status="success" value={100} label="Carga completada" description="1.240 filas importadas" />
+<UploadProgress status="success" value={100} label="Carga completada" description="310 nuevos · 2 repetidos" />
 <UploadProgress status="error" value={73} label="Falló la carga" error="Se perdió la conexión a mitad de la carga." />`,
       render: () => (
         <div className="w-full max-w-lg space-y-5">
           <UploadProgress status="idle" value={0} label="En espera" description="Selecciona un archivo" />
           <UploadProgress status="uploading" value={58} label="Cargando archivo…" />
           <UploadProgress status="validating" value={100} label="Validando datos…" />
-          <UploadProgress status="success" value={100} label="Carga completada" description="1.240 filas importadas" />
+          <UploadProgress status="success" value={100} label="Carga completada" description="310 nuevos · 2 repetidos" />
           <UploadProgress status="error" value={73} label="Falló la carga" error="Se perdió la conexión a mitad de la carga." />
         </div>
       ),

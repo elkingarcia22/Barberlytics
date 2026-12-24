@@ -46,14 +46,14 @@ Relacionados: field, input, single-select
 
 ## Ejemplos
 
-### Teléfono de contacto de un candidato
+### Celular del cliente
 
 Controlado: `onValueChange` entrega el número en E.164, listo para guardar tal cual.
 
 ```tsx
 const [phone, setPhone] = React.useState("");
 
-<PhoneInput value={phone} onValueChange={setPhone} defaultCountry="CO" aria-label="Teléfono del candidato" />
+<PhoneInput value={phone} onValueChange={setPhone} defaultCountry="CO" aria-label="Celular del cliente" />
 ```
 
 ### Dentro de Field, con error de validación
@@ -62,9 +62,9 @@ El error se calcula sobre el número nacional; `Field` inyecta la descripción y
 
 ```tsx
 <Field
-  label="Teléfono de contacto"
-  description="Lo usamos para confirmar la entrevista por WhatsApp."
-  error={incompleto ? "Verifica el número: faltan dígitos." : undefined}
+  label="Celular"
+  description="Para confirmar la cita por SMS."
+  error={incompleto ? "Faltan dígitos: son 10." : undefined}
 >
   <PhoneInput value={phone} onValueChange={setPhone} defaultCountry="CO" />
 </Field>
@@ -75,13 +75,13 @@ El error se calcula sobre el número nacional; `Field` inyecta la descripción y
 `defaultCountry` fija el prefijo inicial cuando el campo empieza vacío; la persona puede cambiarlo desde el selector.
 
 ```tsx
-<PhoneInput defaultCountry="MX" aria-label="Teléfono" />
+<PhoneInput defaultCountry="MX" aria-label="Celular" />
 ```
 
-### Deshabilitado, en un resumen de perfil
+### Deshabilitado, en un resumen
 
 `disabled` con un valor ya cargado, para mostrar el dato guardado sin permitir edición.
 
 ```tsx
-<PhoneInput value="+573001234567" disabled aria-label="Teléfono registrado" />
+<PhoneInput value="+573001234567" disabled aria-label="Celular registrado" />
 ```

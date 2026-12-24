@@ -10,12 +10,12 @@ import { defineEntry, definePlayground } from "../types";
 import { emptyStateVisual } from "./visuals";
 
 function SearchEmptyDemo() {
-  const [query, setQuery] = React.useState("marketing");
-  const items = ["Ventas", "Producto", "Tecnología", "Finanzas"];
+  const [query, setQuery] = React.useState("keratina");
+  const items = ["Corte clásico", "Arreglo de barba", "Corte niño"];
   const matches = items.filter((item) => item.toLowerCase().includes(query.trim().toLowerCase()));
   return (
     <div className="space-y-3">
-      <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar área…" className="max-w-xs" />
+      <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar un servicio…" aria-label="Buscar un servicio" className="max-w-xs" />
       {matches.length > 0 ? (
         <ul className="space-y-1 text-sm text-text-primary">
           {matches.map((item) => (
@@ -27,11 +27,11 @@ function SearchEmptyDemo() {
       ) : (
         <EmptyState
           icon="search"
-          title={`Sin resultados para "${query}"`}
-          description="Revisa la ortografía o prueba con otro término."
+          title={`Sin resultados para «${query}»`}
+          description="Revisa cómo está escrito o prueba con otra palabra."
           action={
             <Button variant="outline" size="sm" onClick={() => setQuery("")}>
-              Limpiar búsqueda
+              Limpiar la búsqueda
             </Button>
           }
         />
@@ -52,8 +52,8 @@ export const emptyStateEntry = defineEntry({
   tags: ["card"],
   playground: definePlayground({
     controls: {
-      title: { type: "text", default: "Aún no hay objetivos" },
-      description: { type: "text", default: "Crea el primero para empezar a hacer seguimiento del ciclo." },
+      title: { type: "text", default: "Aún no hay servicios" },
+      description: { type: "text", default: "Crea el primero para que salga en la reserva en línea." },
       withIcon: { type: "boolean", label: "Con icono", default: true },
       icon: { type: "select", label: "Icono", options: ["file", "search", "calendar", "users", "task", "layers", "image", "upload", "lock", "help", "rocket"], default: "file" },
       iconTone: { type: "select", label: "Tono", options: ["brand", "violet", "blue", "green", "orange", "rose", "amber", "teal"], default: "brand" },
@@ -69,7 +69,7 @@ export const emptyStateEntry = defineEntry({
         action={
           withAction ? (
             <Button>
-              <Plus /> Crear objetivo
+              <Plus /> Crear servicio
             </Button>
           ) : undefined
         }
@@ -80,7 +80,7 @@ export const emptyStateEntry = defineEntry({
       if (!withAction) return `<EmptyState ${attrs.join(" ")} />`;
       return `<EmptyState
   ${attrs.join("\n  ")}
-  action={<Button><Plus /> Crear objetivo</Button>}
+  action={<Button><Plus /> Crear servicio</Button>}
 />`;
     },
   }),
@@ -114,23 +114,23 @@ export const emptyStateEntry = defineEntry({
       title: "Sin acción",
       description: "Cuando no hay nada que hacer aquí, basta con explicar por qué está vacío.",
       layout: "stretch",
-      code: `<EmptyState icon="file" title="Sin evaluaciones recibidas" description="Cuando tu líder envíe la evaluación aparecerá aquí." />`,
-      render: () => <EmptyState icon="file" title="Sin evaluaciones recibidas" description="Cuando tu líder envíe la evaluación aparecerá aquí." />,
+      code: `<EmptyState icon="star" title="Sin reseñas todavía" description="Cuando un cliente opine de su visita, aparece aquí." />`,
+      render: () => <EmptyState icon="star" title="Sin reseñas todavía" description="Cuando un cliente opine de su visita, aparece aquí." />,
     },
     {
       id: "search",
       title: "Resultado de búsqueda vacío",
       description: "El estado vacío reemplaza la lista y ofrece deshacer el filtro que la dejó sin resultados.",
       layout: "stretch",
-      code: `const [query, setQuery] = React.useState("marketing");
+      code: `const [query, setQuery] = React.useState("keratina");
 const matches = items.filter((item) => item.toLowerCase().includes(query.toLowerCase()));
 
 {matches.length === 0 && (
   <EmptyState
     icon="search"
-    title={\`Sin resultados para "\${query}"\`}
-    description="Revisa la ortografía o prueba con otro término."
-    action={<Button variant="outline" size="sm" onClick={() => setQuery("")}>Limpiar búsqueda</Button>}
+    title={\`Sin resultados para «\${query}»\`}
+    description="Revisa cómo está escrito o prueba con otra palabra."
+    action={<Button variant="outline" size="sm" onClick={() => setQuery("")}>Limpiar la búsqueda</Button>}
   />
 )}`,
       render: () => <SearchEmptyDemo />,
@@ -142,11 +142,11 @@ const matches = items.filter((item) => item.toLowerCase().includes(query.toLower
       layout: "stretch",
       code: `<EmptyState
   icon="file"
-  title="Aún no hay objetivos"
-  description="Empieza con uno propio o deja que la IA proponga a partir del rol."
+  title="Aún no hay servicios"
+  description="Crea uno o deja que la IA proponga los más comunes."
   action={
     <div className="flex flex-wrap justify-center gap-2">
-      <EmptyStateActionButton icon={<Plus className="size-4" />}>Crear objetivo</EmptyStateActionButton>
+      <EmptyStateActionButton icon={<Plus className="size-4" />}>Crear servicio</EmptyStateActionButton>
       <EmptyStateActionButton icon={<Sparkles className="size-4" />}>Sugerir con IA</EmptyStateActionButton>
     </div>
   }
@@ -154,11 +154,11 @@ const matches = items.filter((item) => item.toLowerCase().includes(query.toLower
       render: () => (
         <EmptyState
           icon="file"
-          title="Aún no hay objetivos"
-          description="Empieza con uno propio o deja que la IA proponga a partir del rol."
+          title="Aún no hay servicios"
+          description="Crea uno o deja que la IA proponga los más comunes."
           action={
             <div className="flex flex-wrap justify-center gap-2">
-              <EmptyStateActionButton icon={<Plus className="size-4" />}>Crear objetivo</EmptyStateActionButton>
+              <EmptyStateActionButton icon={<Plus className="size-4" />}>Crear servicio</EmptyStateActionButton>
               <EmptyStateActionButton icon={<Sparkles className="size-4" />}>Sugerir con IA</EmptyStateActionButton>
             </div>
           }
@@ -170,10 +170,10 @@ const matches = items.filter((item) => item.toLowerCase().includes(query.toLower
       title: "Compacto dentro de un panel",
       description: "Con `className` se quita el marco cuando el contenedor ya lo pone (es lo que hace TableShell).",
       layout: "stretch",
-      code: `<EmptyState icon="file" title="Sin información" description="No se encontraron registros." className="border-none bg-transparent p-6 shadow-none" />`,
+      code: `<EmptyState title="Sin visitas" description="Este cliente aún no ha venido." className="border-none bg-transparent p-6 shadow-none" />`,
       render: () => (
         <div className="rounded-xl border border-border/60 bg-surface p-2">
-          <EmptyState icon="file" title="Sin información" description="No se encontraron registros." className="border-none bg-transparent p-6 shadow-none" />
+          <EmptyState title="Sin visitas" description="Este cliente aún no ha venido." className="border-none bg-transparent p-6 shadow-none" />
         </div>
       ),
     },

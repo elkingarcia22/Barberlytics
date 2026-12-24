@@ -160,14 +160,14 @@ claro y a 320 px en oscuro; lo que promete toda ventana queda en `e2e/ventanas-m
 | Panel del día · `calendar/DayPanel` | Se transforma: pantalla | Falta `compactAs="page"` | Hereda la hoja y el pie en una línea | pendiente: es de la Agenda |
 | Ausencias desde la agenda · `calendar/TimeOffDrawer` | Se transforma: hoja completa | Falta `compactAs="full"` y `confirmDiscard` | Hereda la hoja y el pie en una línea | pendiente: es de la Agenda |
 
-### Caja (solo inventario, la lleva otro chat)
+### Caja (la hizo el chat de operación)
 
 | pieza | respuesta de la regla 1 | qué estaba mal | qué se hizo | estado |
 |---|---|---|---|---|
-| Una cuenta · `transactions/AccountDrawer` | Se transforma: detalle a pantalla | Falta `compactAs="page"` | Hereda la hoja y el pie en una línea | pendiente: es de la Caja |
-| Libro de pagos · `transactions/LedgerDrawer` | Se transforma: detalle a pantalla | Falta `compactAs="page"`; la lista no cabe como tabla | Hereda la hoja y el pie en una línea | pendiente: es de la Caja |
-| Devolver un pago · `transactions/RefundDialog` | Se transforma: hoja al alto | Hereda de `FormDrawer` | Hereda la hoja y el pie en una línea | pendiente: es de la Caja |
-| Cierre de caja · `transactions/RegisterCloseDrawer` | Se transforma: hoja completa | Falta `compactAs="full"`, `compactCancelLabel` y `confirmDiscard` | Hereda la hoja y el pie en una línea | pendiente: es de la Caja |
+| Una cuenta · `transactions/AccountDrawer` | Se transforma: detalle a pantalla | Falta `compactAs="page"` | Pantalla con «Volver» y el pie en una línea; lo demás, en «⋯» | hecho |
+| Libro de pagos · `transactions/LedgerDrawer` | Se transforma: detalle a pantalla | Falta `compactAs="page"`; la lista no cabe como tabla | Pantalla con «Volver»; el tipo va escrito bajo el nombre y ya no como insignia | hecho |
+| Devolver un pago · `transactions/RefundDialog` | Se transforma: hoja al alto | Hereda de `FormDrawer` | Hoja con «Cancelar» arriba y el botón rojo abajo; revisada a 375 y 320 | hecho |
+| Cierre de caja · `transactions/RegisterCloseDrawer` | Se transforma: hoja completa | Falta `compactAs="full"`, `compactCancelLabel` y `confirmDiscard` | Hoja completa con «Cerrar el día» fijo abajo; pregunta antes de perder un conteo. Cerrada, solo se mira | hecho |
 
 ## Ventanas de la app
 
@@ -244,7 +244,23 @@ Las 37 fichas se abrieron a 375 px, en «Web» y en «Móvil»: ninguna se sale 
 ## El «atrás» del teléfono en la web
 
 - Cierra la ventana de encima, una por vez, en todas las hojas, las alertas y los visores. Vive en `src/components/ui/back-button.tsx`.
-- El navegador avisa con `CloseWatcher` y la ventana responde como a Escape: pregunta si hay algo escrito y no se cierra si está guardando.
-- El historial no se toca, así que los cajones que viven en la dirección (`/clientes?ver=…`) y volver de pantalla siguen igual.
-- Lo traen Chrome y Samsung desde la 126, Firefox desde la 149 y Safari desde la 27.3. En uno más viejo, «atrás» sale de la pantalla, como antes.
-- Probado imitando el aviso del navegador en Chromium. Falta un teléfono Android de verdad.
+- Con una página de dentro abierta (`compactBack`) vuelve un paso, igual que «Volver»: de «Reagendar» a la cita, no a la agenda.
+- El navegador avisa con `CloseWatcher` y la ventana responde como a Escape: pregunta si hay algo escrito. Si está guardando
+  (`closeDisabled`), no la cierra nada: ni «atrás», ni deslizar, ni tocar fuera.
+- El historial no se toca. Por eso la flecha «atrás» del propio navegador sí cambia de pantalla, y la ventana se va con ella.
+- Vale para el botón y el gesto de Android en Chrome y Samsung desde la 126 y Firefox desde la 149. En uno más viejo, «atrás» sale de la
+  pantalla, como antes. En iPhone no está comprobado: cuenta con que deslizar desde el borde cambie de pantalla.
+- Probado imitando el aviso del navegador en Chromium: unas 150 ventanas de 18 pantallas a 375 px. Falta un teléfono de verdad.
+
+## Los botones que piden 44 px de toque
+
+La regla de `globals.css` busca `data-slot="button"`. Un `Button` dentro de un disparador con `asChild` (`SheetTrigger`, `PopoverTrigger`,
+`DropdownMenuTrigger`, `TooltipTrigger`) pierde ese nombre y se queda sin la zona. El «⋮» de las filas ya lleva `tap-target`. Faltan:
+
+- A la vista: la «i» de `MetricCard` (14 px), en Métricas, Gastos, Nómina, Productos, Servicios y Equipo. No es un `Button`: necesita su propio arreglo.
+- De 28 px: `ActionFooter` (`ActionMenu`), `CommentsPanel` (dos), `HeatmapExplorer`, `TableConfigButton`, `DataListHeader` (dos), `DemoHints`,
+  `StageParts`, `AppointmentMessages`, `BookProfilePeek` y `RetentionPage`.
+- De 32 a 36 px: `ScreenHeaderActions`, `DataListViews`, `CalendarSearch`, `CalendarViewOptions`, `CalendarToolbar`, `TeamPicker`, `AddMenu`,
+  `LanguageSelector`, `ThemeSelector` y los campos que abren una lista o un calendario, si no crecen con su propia clase.
+
+Antes de cambiar la regla hay que medir las barras con botones pegados: la zona de uno puede tapar la del vecino.

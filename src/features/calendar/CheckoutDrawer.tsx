@@ -1,7 +1,9 @@
 import * as React from "react";
 import { useAppT } from "@/app/i18n";
 import { Spinner } from "@/components/feedback/Spinner";
-import { ModalShell, SidePanelShell } from "@/components/overlays";
+import { ModalShell, } from "@/components/overlays";
+import { useCompactViewport } from "@/components/action-rail";
+import { AgendaWindow } from "./compact/AgendaWindow";
 import { Field, NumberField } from "@/components/forms";
 import { Heading, Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
@@ -18,6 +20,7 @@ import { TRACK } from "./appointmentPanel/panelLogic";
 import { Stepper } from "@/components/navigation";
 import { formatClock } from "@/components/scheduling";
 import { useCheckout, type CheckoutController } from "./checkout/useCheckout";
+import { WRAP_BUTTON } from "./compact/wrapButton";
 import { useCurrencyInput } from "@/features/branches";
 import { PanelFooter } from "@/components/overlays";
 import { PanelCard } from "@/components/panel";
@@ -35,6 +38,8 @@ export interface CheckoutDrawerProps {
   appointment: Appointment | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Salir sin cobrar. Sin esto, cierra. */
+  onBack?: () => void;
   ctx: ModelContext;
   onPaid: (appointment: Appointment) => void;
   /** Las otras citas sin cobrar de su visita: salen marcadas para cobrarlas juntas. */
@@ -51,7 +56,7 @@ export function CheckoutDrawer(props: CheckoutDrawerProps) {
   return <CheckoutPanel key={key} {...props} appointment={props.appointment} />;
 }
 
-function CheckoutPanel({ appointment, open, onOpenChange, ctx, onPaid, companions, candidates }: CheckoutDrawerProps & { appointment: Appointment }) {
+function CheckoutPanel({ appointment, open, onOpenChange, onBack, ctx, onPaid, companions, candidates }: CheckoutDrawerProps & { appointment: Appointment }) {
   const t = useAppT();
   const checkout = useCheckout({
     appointment,
@@ -61,6 +66,7 @@ function CheckoutPanel({ appointment, open, onOpenChange, ctx, onPaid, companion
     onPaid,
     onClose: () => onOpenChange(false),
   });
+  const compact = useCompactViewport();
   const [tipOpen, setTipOpen] = React.useState(false);
   // Con propinas en Configuración se preguntan al cobrar; si no, se cobra directo.
   const charge = () => (checkout.tipOptions.length > 0 ? setTipOpen(true) : void checkout.pay(NO_TIP));
@@ -74,15 +80,19 @@ function CheckoutPanel({ appointment, open, onOpenChange, ctx, onPaid, companion
     : null;
 
   return (
-    <SidePanelShell
+    <AgendaWindow
+      as="form"
+      confirmDiscard={checkout.dirty}
+      pending={checkout.paying}
       open={open}
-      onOpenChange={onOpenChange}
+      onOpenChange={(next) => (!next && onBack ? onBack() : onOpenChange(next))}
       size="lg"
       title={checkout.together.length > 0 ? t("calendar.checkout.titleVisit") : t("calendar.checkout.title")}
       description={checkout.client ? `${checkout.client.name} · ${checkout.barber?.name ?? ""}` : undefined}
     >
       <div className="flex flex-col gap-5" data-testid="checkout-drawer">
-        <CheckoutStepper appointment={appointment} ctx={ctx} />
+        {/* En pantalla chica el avance se resume en una línea que diría «Cobrada» antes de cobrar. */}
+        {!compact && <CheckoutStepper appointment={appointment} ctx={ctx} />}
         <PanelCard tone="warning" className="gap-5" testId="checkout-card">
           <div className="flex flex-col gap-1">
             <Heading level={2}>
@@ -100,7 +110,7 @@ function CheckoutPanel({ appointment, open, onOpenChange, ctx, onPaid, companion
           <OrderCard checkout={checkout} ctx={ctx} appointment={appointment} />
           <PanelFooter>
             <div data-testid="checkout-pay-bar">
-              <Button className="w-full" size="lg" onClick={charge} disabled={!checkout.ready || checkout.paying} data-testid="checkout-pay">
+              <Button className={`w-full ${WRAP_BUTTON}`} size="lg" onClick={charge} disabled={!checkout.ready || checkout.paying} data-testid="checkout-pay">
                 {checkout.paying ? <Spinner size="sm" tone="inverse" /> : <ThemaIcon name="lock" />}
                 {checkout.payChoice === "link"
                   ? t("calendar.checkout.link.paid", {
@@ -115,7 +125,7 @@ function CheckoutPanel({ appointment, open, onOpenChange, ctx, onPaid, companion
         </PanelCard>
       </div>
       <TipModal open={tipOpen} onOpenChange={setTipOpen} checkout={checkout} ctx={ctx} />
-    </SidePanelShell>
+    </AgendaWindow>
   );
 }
 
@@ -164,7 +174,7 @@ function TipModal({ open, onOpenChange, checkout, ctx }: { open: boolean; onOpen
         <Button
           type="button"
           size="lg"
-          className="w-full"
+          className={`w-full ${WRAP_BUTTON}`}
           disabled={checkout.paying}
           onClick={() => {
             onOpenChange(false);

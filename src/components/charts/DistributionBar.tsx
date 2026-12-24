@@ -83,7 +83,7 @@ export function DistributionBar({
       <div
         role="img"
         aria-label={ariaLabel ?? `${title ?? ""} ${summary}`.trim()}
-        className="flex h-1.5 w-full overflow-hidden rounded-full"
+        className="pulse-bar-grow flex h-1.5 w-full origin-left overflow-hidden rounded-full"
       >
         {/* El color va por el lugar en la lista completa, como en la leyenda: un tramo en cero no los corre. */}
         {segments

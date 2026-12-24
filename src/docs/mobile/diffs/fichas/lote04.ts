@@ -94,7 +94,7 @@ export const SPECS_LOTE04: PieceSpecs = {
       },
       tocar: {
         web: "Clic en la onda o en el botón pausa y retoma. Escape cierra; «Escribir» vuelve al chat.",
-        app: "Tocar «Hablar» pausa y retoma, con un toque suave. Cerrar con el gesto del sistema o con el botón.",
+        app: "Tocar las ondas o «Hablar» pausa y retoma, con un toque suave. Cerrar con el gesto del sistema o con el botón.",
       },
       estados: {
         web: "Escuchando, pensando, hablando, en pausa y sin micrófono. Firefox no reconoce voz y ofrece «Escribir».",
@@ -102,7 +102,7 @@ export const SPECS_LOTE04: PieceSpecs = {
       },
       disposicion: {
         web: "Capa con `role=\"dialog\"` sobre la página, con un `backdrop` opcional detrás.",
-        app: "Ruta `/voz` a pantalla completa, por encima de las pestañas. El orbe al centro y los controles abajo, al alcance del pulgar.",
+        app: "Ruta `/voz` a pantalla completa, por encima de las pestañas. Las ondas de la voz al centro, las mismas de la web, y los controles abajo, al alcance del pulgar.",
       },
       lector: {
         web: "El titular se lee con `aria-live` y la escucha retoma sola tras cada respuesta.",

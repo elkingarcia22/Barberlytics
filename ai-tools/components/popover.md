@@ -56,18 +56,18 @@ Encabezado más un par de campos; el ancho se ajusta con `className`.
 ```tsx
 <Popover>
   <PopoverTrigger asChild>
-    <Button variant="outline"><Settings2 /> Dimensiones</Button>
+    <Button variant="outline"><Settings2 /> Duración y precio</Button>
   </PopoverTrigger>
   <PopoverContent className="w-64 gap-3">
     <PopoverHeader>
-      <PopoverTitle>Dimensiones</PopoverTitle>
-      <PopoverDescription>Tamaño del bloque en píxeles.</PopoverDescription>
+      <PopoverTitle>Corte + barba</PopoverTitle>
+      <PopoverDescription>Cambia lo que dura y lo que cuesta.</PopoverDescription>
     </PopoverHeader>
     <div className="grid grid-cols-[64px_1fr] items-center gap-2">
-      <Label htmlFor="width">Ancho</Label>
-      <Input id="width" className="h-8" value={width} onChange={(e) => setWidth(e.target.value)} />
-      <Label htmlFor="height">Alto</Label>
-      <Input id="height" className="h-8" value={height} onChange={(e) => setHeight(e.target.value)} />
+      <Label htmlFor="duration">Minutos</Label>
+      <Input id="duration" className="h-8" value={duration} onChange={(e) => setDuration(e.target.value)} />
+      <Label htmlFor="price">Precio</Label>
+      <Input id="price" className="h-8" value={price} onChange={(e) => setPrice(e.target.value)} />
     </div>
   </PopoverContent>
 </Popover>
@@ -81,11 +81,11 @@ Con `open` y `onOpenChange` los botones internos pueden cerrarlo.
 const [open, setOpen] = React.useState(false);
 
 <Popover open={open} onOpenChange={setOpen}>
-  <PopoverTrigger asChild><Button variant="outline">Archivar encuesta</Button></PopoverTrigger>
+  <PopoverTrigger asChild><Button variant="outline">Archivar servicio</Button></PopoverTrigger>
   <PopoverContent align="start">
     <PopoverHeader>
-      <PopoverTitle>¿Archivar "Clima Q3"?</PopoverTitle>
-      <PopoverDescription>Dejará de recibir respuestas. Podrás restaurarla.</PopoverDescription>
+      <PopoverTitle>Archivar servicio</PopoverTitle>
+      <PopoverDescription>Deja de salir en la reserva. Las citas hechas no cambian.</PopoverDescription>
     </PopoverHeader>
     <div className="flex justify-end gap-2">
       <Button size="sm" variant="ghost" onClick={() => setOpen(false)}>Cancelar</Button>
@@ -101,12 +101,12 @@ Se abre al tocar, así que sirve en el celular; un tooltip no. Con `side="right"
 
 ```tsx
 <Popover>
-  <PopoverTrigger asChild><Button variant="link">$46.000</Button></PopoverTrigger>
+  <PopoverTrigger asChild><Button variant="link">$ 52.000</Button></PopoverTrigger>
   <PopoverContent side="right" align="start" className="w-56">
-    <PopoverHeader><PopoverTitle>Cómo sale el total</PopoverTitle></PopoverHeader>
+    <PopoverHeader><PopoverTitle>Cómo sale el cobro</PopoverTitle></PopoverHeader>
     <dl className="grid grid-cols-[1fr_auto] gap-y-1 text-sm tabular-nums">
-      <dt>Corte clásico</dt><dd>$26.000</dd>
-      <dt>Barba</dt><dd>$20.000</dd>
+      <dt>Corte + barba</dt><dd>$ 45.000</dd>
+      <dt>Propina</dt><dd>$ 7.000</dd>
     </dl>
   </PopoverContent>
 </Popover>

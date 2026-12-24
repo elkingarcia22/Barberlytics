@@ -60,7 +60,7 @@ Con `context="custom"` y `customPanel` el drawer solo anima el hueco; el conteni
   open={open}
   onOpenChange={setOpen}
   context="custom"
-  customPanel={<ObjectiveComposer />}
+  customPanel={<MessageComposer />}
 />
 ```
 

@@ -235,6 +235,7 @@ export function WalkInQueueDrawer({ open, onOpenChange, branchId, ctx, canManage
 
   return (
     <TaskPanel
+      compactAs="page"
       open={open}
       onOpenChange={onOpenChange}
       title={t("frontDesk.queue.title")}

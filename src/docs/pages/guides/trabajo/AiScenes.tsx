@@ -67,7 +67,7 @@ export function SkillsPicker() {
               style={{ "--i": i } as React.CSSProperties}
             >
               <span className={cn("flex size-10 items-center justify-center rounded-2xl", isSelected ? "bg-primary text-primary-foreground" : "bg-primary/10 text-primary")}>
-                <ThemaIcon name={item.icon} className="size-5" />
+                <ThemaIcon name={item.icon} className="text-current size-5" />
               </span>
               <span className="text-sm font-semibold text-text-primary">{item.name}</span>
             </button>
@@ -186,7 +186,7 @@ export function HooksTimeline() {
                 i === active && "scale-110"
               )}
             >
-              <ThemaIcon name={item.icon} className="size-4" />
+              <ThemaIcon name={item.icon} className="text-current size-4" />
             </button>
             <span className={cn("text-xs font-medium max-sm:sr-only", i === active ? "text-text-primary" : "text-text-muted")}>{item.when}</span>
           </li>

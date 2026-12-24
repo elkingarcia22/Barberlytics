@@ -590,6 +590,7 @@ export const DATA_EXAMPLES = defineScenes({
     ejemplos: {
       toolbar: { label: "Arriba de una pantalla", note: "Toca la fecha para abrir el calendario. «Hoy» aparece al mirar otro día.", render: () => <AgendaDay /> },
       spread: { label: "En una hoja", render: () => <RescheduleDay /> },
+      touch: { skip: "En la app siempre mide 44 puntos: no hay otro tamaño que elegir." },
     },
   },
   "shift-week-compact": {
@@ -638,7 +639,7 @@ export const DATA_EXAMPLES = defineScenes({
             <Tag label="No vino" tone="danger" />
             <Tag label="Lleva 45 días" tone="warning" />
             <Tag label="Primera visita" tone="info" />
-            <Chip icon={<ClipperOrb size={16} />}>Sugerido por Clipper</Chip>
+            <Chip icon={<ClipperOrb size={16} />} onPress={() => toast("Muestra lo que sugiere Clipper")}>Sugerido por Clipper</Chip>
           </View>
         ),
       },

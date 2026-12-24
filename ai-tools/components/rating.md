@@ -1,6 +1,6 @@
 # Rating
 
-Puntuación con estrellas para encuestas de satisfacción y evaluaciones. Editable es un radiogroup con una sola parada de tabulación y flechas; de solo lectura es un dato (`role="img"`), no un control, así que úsalo así en tablas y resúmenes.
+Puntuación con estrellas para calificar una visita y mostrar promedios. Editable es un radiogroup con una sola parada de tabulación y flechas; de solo lectura es un dato (`role="img"`), no un control, así que úsalo así en tablas y resúmenes.
 
 Familia: Formularios · Doc: `/docs#/components/rating` · Fuente: `src/components/forms/Rating.tsx`
 
@@ -43,9 +43,9 @@ Trampas:
 
 ## Guías
 
-- Sí: Usa `readOnly` para mostrar un dato ya calculado (promedios, evaluaciones cerradas): no es un botón.
+- Sí: Usa `readOnly` para mostrar un dato ya calculado (promedios, calificaciones cerradas): no es un botón.
 - Sí: Pon `allowHalf` solo si el dato realmente tiene precisión de 0,5; si no, el radiogroup ofrece pasos que no existen en tus datos.
-- Sí: Da un `label` descriptivo («Satisfacción con la sesión», no «Rating») para que el lector de pantalla anuncie algo útil.
+- Sí: Da un `label` descriptivo («Satisfacción con la visita», no «Rating») para que el lector de pantalla anuncie algo útil.
 - No: No mezcles tamaños de Rating en la misma tabla o listado.
 - No: No dupliques el número si ya usas `showValue`; una sola fuente de verdad por fila.
 
@@ -53,44 +53,44 @@ Relacionados: field, number-field, badge
 
 ## Ejemplos
 
-### Satisfacción de una sesión de formación
+### Satisfacción con una visita
 
 De solo lectura, con `showValue` para leer «4,2 de 5» sin contar estrellas a ojo.
 
 ```tsx
-<Rating value={4.2} allowHalf readOnly showValue label="Satisfacción con la sesión" />
+<Rating value={4.2} allowHalf readOnly showValue label="Satisfacción con la visita" />
 ```
 
-### Evaluación de desempeño en una fila de tabla
+### Calificación de un barbero en una fila
 
 Tamaño `sm` de solo lectura, alineado con el resto de la fila; no lleva `showValue` porque el número ya está en la columna de al lado.
 
 ```tsx
 <div className="flex items-center justify-between gap-4 rounded-lg border border-border bg-surface px-3 py-2 text-sm">
-  <span className="text-text-primary">Renata Gómez · Líder de equipo</span>
+  <span className="text-text-primary">Daniela Osorio · Barbera</span>
   <div className="flex items-center gap-3">
-    <Rating value={3} size="sm" tone="primary" readOnly label="Evaluación de desempeño" />
-    <span className="tabular-nums text-text-secondary">3,0</span>
+    <Rating value={4.8} size="sm" tone="primary" allowHalf readOnly label="Calificación de Daniela" />
+    <span className="tabular-nums text-text-secondary">4,8</span>
   </div>
 </div>
 ```
 
 ### Promedio general con media estrella
 
-Tamaño `lg` para un dato destacado, como el resumen de una escuela o un programa completo.
+Tamaño `lg` para un dato destacado, como el promedio de una sucursal.
 
 ```tsx
-<Rating value={4.6} allowHalf readOnly showValue size="lg" label="Promedio del programa" />
+<Rating value={4.6} allowHalf readOnly showValue size="lg" label="Promedio de la sucursal" />
 ```
 
-### Calificar una sesión (editable)
+### Calificar una visita (editable)
 
 Controlado con `Field`: la nota se emite en cada clic o con las flechas del teclado sobre el radiogroup.
 
 ```tsx
 const [value, setValue] = React.useState(0);
 
-<Field label="Califica esta sesión de formación">
-  <Rating value={value} onValueChange={setValue} allowHalf label="Calificación de la sesión" />
+<Field label="¿Cómo te fue con Daniela?">
+  <Rating value={value} onValueChange={setValue} allowHalf label="Tu calificación" />
 </Field>
 ```

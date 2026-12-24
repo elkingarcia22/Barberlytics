@@ -94,8 +94,8 @@ const rejectDuplicates = (incoming: File[]) => {
   value={files}
   onChange={setFiles}
   multiple
-  label="Evidencias"
-  idleText="Arrastra las evidencias o haz clic"
+  label="Soportes"
+  idleText="Arrastra las facturas o haz clic"
   description="Cada archivo solo puede cargarse una vez."
   validate={rejectDuplicates}
 />
@@ -112,8 +112,8 @@ Con `isAI` el borde y el barrido de hover usan el gradiente de IA; úsala cuando
   isAI
   multiple
   accept=".pdf,.docx"
-  idleText="Sube los documentos para generar el resumen"
-  description="La IA leerá PDF y Word."
+  idleText="Sube las facturas y Clipper llena los gastos"
+  description="Clipper leerá PDF y Word."
 />
 ```
 
@@ -121,7 +121,7 @@ Con `isAI` el borde y el barrido de hover usan el gradiente de IA; úsala cuando
 
 ```tsx
 <UploadZone value={[]} idleText="Arrastra archivos aquí" error="No se pudo conectar con el almacenamiento." />
-<UploadZone value={[]} idleText="Arrastra archivos aquí" description="Carga cerrada para este periodo." disabled />
+<UploadZone value={[]} idleText="Arrastra archivos aquí" description="La caja de este mes ya se cerró." disabled />
 ```
 
 ## Con datos reales

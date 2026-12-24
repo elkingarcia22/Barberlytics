@@ -25,13 +25,13 @@ import { useTableConfig, TableConfigButton, ConfigurableHeaderCells, Configurabl
 | `config.setActions` | `(placement) => void` |  | Cambia dónde van las acciones. Lo llama el panel («Dónde van las acciones»). |
 | `config.rowControl` | `"checkbox" \| "menu"` | `"checkbox"` | Cómo se actúa sobre un registro. `checkbox` es el modelo de lote: se marcan filas, con su casilla o picando en la fila. Las acciones operan sobre lo marcado. `menu` quita las casillas y le da a cada fila su botón de acciones. Se actúa sobre una sola, sin pasar por seleccionar, y no hay acciones en lote. |
 | `config.setRowControl` | `(control) => void` |  | Cambia el modelo de fila. Lo llama el panel («Cómo se actúa sobre una fila»). |
-| `TableConfigButton` | `{ config; noun?; showRowsMode?; showActionsPlacement?; showRowControl?; className? }` |  | El botón «Configurar» con el popover. `noun` nombra lo listado («colaboradores»); `showRowsMode={false}` esconde el selector de modo, `showActionsPlacement={false}` el de dónde van las acciones y `showRowControl={false}` el del modelo de fila (los dos últimos sobran donde no se opera sobre registros). |
+| `TableConfigButton` | `{ config; noun?; showRowsMode?; showActionsPlacement?; showRowControl?; className? }` |  | El botón «Configurar» con el popover. `noun` nombra lo listado («clientes»); `showRowsMode={false}` esconde el selector de modo, `showActionsPlacement={false}` el de dónde van las acciones y `showRowControl={false}` el del modelo de fila (los dos últimos sobran donde no se opera sobre registros). |
 | `DraggableHeaderCell` | `{ column; drag; pinned?; …th }` |  | Un `TableHead` con tirador de arrastre y guía de destino. Lo usa `ConfigurableHeaderCells`; úsalo directo solo en encabezados a mano. |
 | `useColumnDrag({ axis, onReorder })` | `ColumnDrag` |  | Arrastre nativo, sin librería. `axis: "x"` en el encabezado, `"y"` en la lista del panel. Devuelve `dragHandleProps`, `dropTargetProps` y `dropSideFor`. |
 | `useLazyRows({ total, enabled, step?, resetKey?, remote? })` | `LazyRows` |  | Cuántas filas mostrar (`count`), si faltan (`hasMore`) y el `attachSentinel`. Con `enabled: false` devuelve el total. `resetKey` reinicia al cambiar filtros. Con `remote`, las filas que faltan están en el servidor y bajar las pide. |
 | `LazyRowsSentinel` | `{ lazy; colSpan; noun }` |  | Las últimas filas del `<tbody>`: hasta cuatro esqueletos y un botón «Cargar más» solo para teclado. |
 | `LazyListSentinel` | `{ lazy; noun }` |  | Lo mismo que `LazyRowsSentinel` para una vista de lista, que no tiene `<tbody>`. |
-| `LazyRowsSummary` | `{ lazy; total; noun; className? }` |  | El contador «12 de 48 colaboradores» que sustituye al paginador. |
+| `LazyRowsSummary` | `{ lazy; total; noun; className? }` |  | El contador «12 de 48 clientes» que sustituye al paginador. |
 | `TableBleedBox` | `{ bleed?: string; …div }` | `"-mx-6"` | La caja que saca la tabla al borde de su tarjeta, con regla arriba y abajo y scroll horizontal. |
 
 ### `TableConfig`
@@ -77,24 +77,24 @@ Abre «Configurar» para ocultar, fijar o reordenar columnas («Estado» arranca
 ```tsx
 const COLUMNS: TableColumnSpec[] = [
   { id: "select", label: "Selección", fixed: true },
-  { id: "name", label: "Colaborador" },
-  { id: "area", label: "Área" },
-  { id: "progress", label: "Avance" },
+  { id: "name", label: "Cliente" },
+  { id: "barber", label: "Barbero" },
+  { id: "attendance", label: "Asistencia" },
   { id: "status", label: "Estado", hiddenByDefault: true },
 ];
 
 const CELLS: TableColumnCells<Person> = {
-  name: { head: "Colaborador", cell: (row) => row.name },
-  area: { head: "Área", cell: (row) => row.area },
-  progress: { head: "Avance", headClassName: "text-right", cell: (row) => `${row.progress}%`, cellClassName: "text-right" },
+  name: { head: "Cliente", cell: (row) => row.name },
+  barber: { head: "Barbero", cell: (row) => row.barber },
+  attendance: { head: "Asistencia", headClassName: "text-right", cell: (row) => `${row.attendance} %`, cellClassName: "text-right" },
   status: { head: "Estado", cell: (row) => <StatusBadge status={row.status} /> },
 };
 
-const config = useTableConfig("colaboradores", COLUMNS);
+const config = useTableConfig("clientes", COLUMNS);
 const drag = useColumnDrag({ axis: "x", onReorder: config.moveColumn });
 const lazy = useLazyRows({ total: rows.length, enabled: config.isLazy, step: 25, resetKey: query });
 
-<TableConfigButton config={config} noun="colaboradores" />
+<TableConfigButton config={config} noun="clientes" />
 
 <div className="max-h-[300px] overflow-y-auto">
   <Table>
@@ -111,11 +111,11 @@ const lazy = useLazyRows({ total: rows.length, enabled: config.isLazy, step: 25,
           <ConfigurableRowCells config={config} cells={CELLS} row={row} />
         </TableRow>
       ))}
-      <LazyRowsSentinel lazy={lazy} colSpan={1 + config.columns.length} noun="colaboradores" />
+      <LazyRowsSentinel lazy={lazy} colSpan={1 + config.columns.length} noun="clientes" />
     </TableBody>
   </Table>
 </div>
-<LazyRowsSummary lazy={lazy} total={rows.length} noun="colaboradores" />
+<LazyRowsSummary lazy={lazy} total={rows.length} noun="clientes" />
 ```
 
 ### De lado a lado de la tarjeta
@@ -124,7 +124,7 @@ const lazy = useLazyRows({ total: rows.length, enabled: config.isLazy, step: 25,
 
 ```tsx
 <Card>
-  <CardHeader><CardTitle>Participantes del ciclo</CardTitle></CardHeader>
+  <CardHeader><CardTitle>Asistencia por cliente</CardTitle></CardHeader>
   <CardContent>
     <TableBleedBox>            {/* bleed="-mx-6" por defecto */}
       <Table>…</Table>

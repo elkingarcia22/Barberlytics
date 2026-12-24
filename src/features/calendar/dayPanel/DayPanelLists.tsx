@@ -46,7 +46,7 @@ export function DayAppointments({ appointments, ctx, isToday, onOpen }: { appoin
             description={`${appointmentRange(appointment, ctx.intl)} · ${servicesOf(ctx.catalog, appointment)
               .map((service) => service.name)
               .join(" + ")}${barber ? ` · ${barber.name.split(" ")[0]}` : ""}`}
-            meta={<AppointmentStatusBadge status={appointment.status} />}
+            badge={<AppointmentStatusBadge status={appointment.status} />}
             actions={
               step && ctx.onNextStep ? (
                 <Button
@@ -88,7 +88,7 @@ export function DayClients({ appointments, ctx, onOpenClient }: { appointments: 
             leading={<ClientAvatar client={client} name={name} size="sm" />}
             title={name}
             description={`${appointmentRange(first, ctx.intl)}${visits ? ` · ${visits}` : ""}${extra}`}
-            meta={
+            badge={
               <span className="flex items-center gap-1.5">
                 {allergy && <StatusBadge status="warning" label={t("calendar.dayPanel.client.allergy")} />}
                 {client && <ClientTypeBadge type={client.type} />}
@@ -118,7 +118,7 @@ export function DayBlocks({ blocks, ctx, date, onOpen }: { blocks: readonly Time
             leading={barber ? <PersonAvatar name={barber.name} avatarUrl={barber.avatarUrl} size="sm" /> : <IconTile icon={<CalendarX2 />} size="sm" />}
             title={`${t(BLOCK_CATEGORY_KEYS[block.category])} · ${range}`}
             description={[barber?.name, block.description].filter(Boolean).join(" · ")}
-            meta={block.status === "pending" ? <TimeOffStatusBadge status="pending" /> : undefined}
+            badge={block.status === "pending" ? <TimeOffStatusBadge status="pending" /> : undefined}
           />
         );
       })}
@@ -142,7 +142,7 @@ export function DayAbsences({ absences, onOpen, formatRange }: { absences: reado
             leading={<IconTile icon={<Icon />} size="sm" tone={absence.status === "pending" ? "warning" : "neutral"} />}
             title={`${absence.memberName} · ${t(ABSENCE_KIND_KEYS[absence.kind])}`}
             description={formatRange(absence)}
-            meta={<TimeOffStatusBadge status={absence.status} />}
+            badge={<TimeOffStatusBadge status={absence.status} />}
           />
         );
       })}

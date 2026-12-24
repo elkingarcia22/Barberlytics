@@ -134,5 +134,5 @@ export const taskPanelVisual: DocVisual = {
     { id: "one", title: "Un panel a la vez", detail: "Abrir otro cierra este.", code: "const [panel, setPanel] = useState<Panel | null>(null)" },
     { id: "forms", title: "Los formularios son páginas", detail: "Nunca un modal sobre el panel.", code: "subpage={…}" },
   ],
-  history: [{ date: "18 dic 2026", title: "Nacen TaskPanel y TaskCard", body: "Crear cita, las ventas, huecos, cobros, ausencias, horario y la fila comparten la misma forma." }],
+  history: [{ date: "23 dic 2026", title: "Su forma en el teléfono", body: "compactAs la abre como hoja completa (una venta) o como pantalla (los huecos del día). Con la letra grande, el botón de abajo pasa a dos líneas." }, { date: "18 dic 2026", title: "Nacen TaskPanel y TaskCard", body: "Crear cita, las ventas, huecos, cobros, ausencias, horario y la fila comparten la misma forma." }],
 };

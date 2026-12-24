@@ -177,7 +177,7 @@ export function DrawerShell({
   const sizeClass = sideSizeClasses[effectiveSide][size]
   // El cierre propio de la cabecera: «Cancelar» en un formulario, «Volver» en una página de dentro.
   const ownClose = compact && Boolean(compactBack || compactCancelLabel)
-  const { guard, dialog } = useDiscardGuard(compact && confirmDiscard, onOpenChange)
+  const { guard, dialog } = useDiscardGuard(compact && confirmDiscard, onOpenChange, compact && closeDisabled)
   // Con «Cancelar» al lado del título, la descripción va debajo y a todo el ancho: en una columna se partía en cuatro líneas.
   const wideDescription = compact && Boolean(compactCancelLabel && !compactBack && !leading && description)
   const [footerSlot, setFooterSlot] = usePanelFooterSlot()
@@ -202,6 +202,12 @@ export function DrawerShell({
         aria-describedby={undefined}
         onInteractOutside={onInteractOutside}
         onOpenAutoFocus={onOpenAutoFocus}
+        onEscapeKeyDown={(event) => {
+          // El «atrás» del teléfono hace lo mismo que «Volver»: con una página de dentro abierta, regresa un paso.
+          if (!compact || !compactBack) return
+          event.preventDefault()
+          compactBack()
+        }}
       >
         {(title || description) && (
           <SheetHeader className={cn("border-b bg-muted/30", (leading || headerActions || ownClose) && "flex-row items-center gap-3", wideDescription && "flex-wrap gap-y-1")}>

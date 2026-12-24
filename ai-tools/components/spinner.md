@@ -67,8 +67,8 @@ Tono `primary` junto a un mensaje de estado; el texto visible y el `label` deben
 
 ```tsx
 <div className="flex items-center gap-2 text-sm text-text-secondary">
-  <Spinner size="sm" tone="primary" label="Calculando resultados" />
-  Calculando resultados de la encuesta…
+  <Spinner size="sm" tone="primary" label="Enviando recordatorios" />
+  Enviando recordatorios…
 </div>
 ```
 
@@ -78,7 +78,7 @@ Centrado en el área que se está cargando, con una frase corta debajo. Mantén 
 
 ```tsx
 <div className="flex h-40 flex-col items-center justify-center gap-3 rounded-xl border border-border/60 bg-surface">
-  <Spinner size="lg" tone="primary" label="Cargando el plan de formación" />
-  <span className="text-sm text-text-secondary">Cargando el plan de formación…</span>
+  <Spinner size="lg" tone="primary" label="Cargando la agenda" />
+  <span className="text-sm text-text-secondary">Cargando la agenda…</span>
 </div>
 ```

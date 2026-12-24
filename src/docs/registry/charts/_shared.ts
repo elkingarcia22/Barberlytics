@@ -1,12 +1,11 @@
 /**
  * Datos y helpers que comparten las entradas de los presets de gráficos.
  * Etiquetas realistas en español para que los ejemplos parezcan un dashboard
- * de Thema y no un placeholder.
+ * de una barbería y no un placeholder.
  */
 
 export const MESES = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"] as const;
-export const AREAS = ["Tecnología", "Ventas", "Operaciones", "Talento", "Finanzas", "Marketing"] as const;
-export const EQUIPOS = ["Producto", "Diseño", "Backend", "Datos", "Soporte"] as const;
+export const SERVICIOS = ["Corte clásico", "Corte + barba", "Fade", "Barba", "Cejas"] as const;
 export const DIAS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"] as const;
 
 export interface LabeledDatum {

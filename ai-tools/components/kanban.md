@@ -1,6 +1,6 @@
 # Kanban
 
-Tablero de columnas con tarjetas que cambian de etapa arrastrando. Sirve para el pipeline de una vacante (Nuevos → En revisión → Entrevista → Oferta) o cualquier flujo por estados. Es controlado —`onItemMove` decide el nuevo orden— y comparte el motor de arrastre con `Sortable`, incluido el movimiento por teclado entre columnas.
+Tablero de columnas con tarjetas que cambian de etapa arrastrando. Sirve para las citas del día por etapa (Por confirmar → Confirmada → En la silla → Cobrada) o cualquier flujo por estados. Es controlado —`onItemMove` decide el nuevo orden— y comparte el motor de arrastre con `Sortable`, incluido el movimiento por teclado entre columnas.
 
 Familia: Datos · Doc: `/docs#/components/kanban` · Fuente: `src/components/data-display/Kanban.tsx`
 
@@ -59,25 +59,25 @@ Trampas:
 ## Guías
 
 - Sí: Confirma el movimiento en tu backend antes de repintar; el tablero es controlado y el estado que devuelves es el que se ve.
-- Sí: Pon `limit` solo en las columnas donde el exceso importa de verdad (revisión), no en todas.
+- Sí: Pon `limit` solo en las columnas donde el exceso importa de verdad (las sillas), no en todas.
 - Sí: Prueba el flujo completo con teclado: Espacio levanta, ↑/↓ mueve dentro de la columna, ←/→ cambia de columna.
-- No: No quites el contador de tarjetas por columna: es lo primero que se lee en una revisión de pipeline.
+- No: No quites el contador de tarjetas por columna: es lo primero que se lee al mirar el día.
 - No: No conviertas `renderItem` en un formulario; dispara una acción que abra el detalle en otro lado.
 
 Relacionados: sortable, status-badge, card
 
 ## Ejemplos
 
-### Pipeline de una vacante
+### Citas del día por etapa
 
-Espacio levanta la tarjeta, ↑/↓ la mueve dentro de la columna y ←/→ la pasa a la columna vecina. El contador de «En revisión» se pone en rojo al superar el límite de 3.
+Espacio levanta la tarjeta, ↑/↓ la mueve dentro de la columna y ←/→ la pasa a la columna vecina. El contador de «En la silla» se pone en rojo al superar el límite de 3.
 
 ```tsx
 const columns = [
-  { id: "nuevos", title: "Nuevos" },
-  { id: "revision", title: "En revisión", tone: "primary", limit: 3 },
-  { id: "entrevista", title: "Entrevista", tone: "warning" },
-  { id: "oferta", title: "Oferta", tone: "positive" },
+  { id: "porconfirmar", title: "Por confirmar" },
+  { id: "confirmada", title: "Confirmada", tone: "primary" },
+  { id: "silla", title: "En la silla", tone: "warning", limit: 3 },
+  { id: "cobrada", title: "Cobrada", tone: "positive" },
 ];
 
 <Kanban columns={columns} items={items} onItemMove={(itemId, toColumnId, toIndex) => setItems(moveItem(items, itemId, toColumnId, toIndex))} />
@@ -110,8 +110,8 @@ Al pasar `limit` en una columna, el contador se vuelve `x/y` y aparece un aviso 
 ```tsx
 <Kanban
   columns={[
-    { id: "revision", title: "En revisión", tone: "warning", limit: 2 },
-    { id: "entrevista", title: "Entrevista" },
+    { id: "silla", title: "En la silla", tone: "warning", limit: 2 },
+    { id: "cobrada", title: "Cobrada" },
   ]}
   items={items}
 />
@@ -123,9 +123,9 @@ Sin tarjetas, la columna muestra `emptyColumnLabel` en vez de quedar en blanco.
 
 ```tsx
 <Kanban
-  columns={[{ id: "oferta", title: "Oferta" }]}
+  columns={[{ id: "cobrada", title: "Cobrada" }]}
   items={[]}
-  emptyColumnLabel="Ninguna oferta activa"
+  emptyColumnLabel="Aún no cobras ninguna cita"
 />
 ```
 

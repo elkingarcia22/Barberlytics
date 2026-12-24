@@ -34,7 +34,7 @@ export function Mini({ width, scale, children, className }: { width: number; sca
  */
 export function Zoomed({ width, scale, children }: { width: number; scale: number; children: React.ReactNode }) {
   return (
-    <div className="pointer-events-none shrink-0" style={{ width, zoom: scale }}>
+    <div data-piece-zoom={scale} className="pointer-events-none shrink-0" style={{ width, zoom: scale }}>
       {children}
     </div>
   );

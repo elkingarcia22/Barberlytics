@@ -82,7 +82,7 @@ Grupos, separadores y un `DropdownMenuSub` para acciones anidadas.
     <Button variant="ghost" size="icon" aria-label="Más opciones"><EllipsisVertical /></Button>
   </DropdownMenuTrigger>
   <DropdownMenuContent align="end" className="min-w-56">
-    <DropdownMenuLabel>Ana Torres</DropdownMenuLabel>
+    <DropdownMenuLabel>Mateo Vargas</DropdownMenuLabel>
     <DropdownMenuGroup>
       <DropdownMenuItem><User /> Perfil <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut></DropdownMenuItem>
       <DropdownMenuItem><Settings /> Ajustes <DropdownMenuShortcut>⌘,</DropdownMenuShortcut></DropdownMenuItem>
@@ -106,12 +106,12 @@ Grupos, separadores y un `DropdownMenuSub` para acciones anidadas.
 `DropdownMenuCheckboxItem` mantiene el menú abierto entre cambios; ideal para visibilidad de columnas.
 
 ```tsx
-const [columns, setColumns] = React.useState({ progress: true, manager: false, deadline: true });
+const [columns, setColumns] = React.useState({ celular: true, barbero: false, visita: true });
 
 <DropdownMenuContent className="min-w-48">
   <DropdownMenuLabel>Mostrar columnas</DropdownMenuLabel>
-  <DropdownMenuCheckboxItem checked={columns.progress} onCheckedChange={(on) => setColumns((c) => ({ ...c, progress: on }))}>
-    Progreso
+  <DropdownMenuCheckboxItem checked={columns.celular} onCheckedChange={(on) => setColumns((c) => ({ ...c, celular: on }))}>
+    Celular
   </DropdownMenuCheckboxItem>
   …
 </DropdownMenuContent>
@@ -128,7 +128,7 @@ const [sort, setSort] = React.useState("recent");
   <DropdownMenuRadioGroup value={sort} onValueChange={setSort}>
     <DropdownMenuRadioItem value="recent">Más recientes</DropdownMenuRadioItem>
     <DropdownMenuRadioItem value="name">Nombre</DropdownMenuRadioItem>
-    <DropdownMenuRadioItem value="progress">Progreso</DropdownMenuRadioItem>
+    <DropdownMenuRadioItem value="visits">Más visitas</DropdownMenuRadioItem>
   </DropdownMenuRadioGroup>
 </DropdownMenuContent>
 ```

@@ -12,20 +12,20 @@ import { themaTabsVisual } from "./visuals";
 const VARIANTS = ["view", "page"] as const;
 
 const PAGE_TABS: TabItem[] = [
-  { id: "dashboard", label: "Dashboard", icon: <BarChart3 className="size-4" /> },
-  { id: "reports", label: "Reportes", icon: <FileText className="size-4" /> },
+  { id: "satisfaction", label: "Satisfacción", icon: <BarChart3 className="size-4" /> },
+  { id: "campaigns", label: "Campañas", icon: <FileText className="size-4" /> },
 ];
 
 const STATUS_TABS: TabItem[] = [
-  { id: "pending", label: "Pendientes", icon: <Clock className="size-4" />, badge: 12, badgeTone: "warning" },
-  { id: "approved", label: "Aprobadas", icon: <CheckCircle2 className="size-4" />, badge: 48, badgeTone: "positive" },
-  { id: "rejected", label: "Rechazadas", icon: <XCircle className="size-4" />, badge: 3, badgeTone: "negative" },
+  { id: "pending", label: "Por confirmar", icon: <Clock className="size-4" />, badge: 12, badgeTone: "warning" },
+  { id: "approved", label: "Confirmadas", icon: <CheckCircle2 className="size-4" />, badge: 48, badgeTone: "positive" },
+  { id: "rejected", label: "Canceladas", icon: <XCircle className="size-4" />, badge: 3, badgeTone: "negative" },
 ];
 
 const PLAIN_TABS: TabItem[] = [
   { id: "summary", label: "Resumen" },
-  { id: "detail", label: "Detalle" },
-  { id: "history", label: "Historial" },
+  { id: "visits", label: "Visitas" },
+  { id: "notes", label: "Notas" },
 ];
 
 function TabsDemo({ tabs, variant = "view", fitContent = false }: { tabs: TabItem[]; variant?: "view" | "page"; fitContent?: boolean }) {
@@ -85,7 +85,7 @@ export const themaTabsEntry = defineEntry({
       code: `const [active, setActive] = React.useState("summary");
 
 <ThemaTabs
-  tabs={[{ id: "summary", label: "Resumen" }, { id: "detail", label: "Detalle" }, { id: "history", label: "Historial" }]}
+  tabs={[{ id: "summary", label: "Resumen" }, { id: "visits", label: "Visitas" }, { id: "notes", label: "Notas" }]}
   activeTabId={active}
   onTabChange={setActive}
 />`,
@@ -100,8 +100,8 @@ export const themaTabsEntry = defineEntry({
   variant="page"
   fitContent
   tabs={[
-    { id: "dashboard", label: "Dashboard", icon: <BarChart3 className="size-4" /> },
-    { id: "reports", label: "Reportes", icon: <FileText className="size-4" /> },
+    { id: "satisfaction", label: "Satisfacción", icon: <BarChart3 className="size-4" /> },
+    { id: "campaigns", label: "Campañas", icon: <FileText className="size-4" /> },
   ]}
   activeTabId={active}
   onTabChange={setActive}
@@ -115,9 +115,9 @@ export const themaTabsEntry = defineEntry({
       layout: "stretch",
       code: `<ThemaTabs
   tabs={[
-    { id: "pending", label: "Pendientes", icon: <Clock />, badge: 12, badgeTone: "warning" },
-    { id: "approved", label: "Aprobadas", icon: <CheckCircle2 />, badge: 48, badgeTone: "positive" },
-    { id: "rejected", label: "Rechazadas", icon: <XCircle />, badge: 3, badgeTone: "negative" },
+    { id: "pending", label: "Por confirmar", icon: <Clock />, badge: 12, badgeTone: "warning" },
+    { id: "approved", label: "Confirmadas", icon: <CheckCircle2 />, badge: 48, badgeTone: "positive" },
+    { id: "rejected", label: "Canceladas", icon: <XCircle />, badge: 3, badgeTone: "negative" },
   ]}
   activeTabId={active}
   onTabChange={setActive}

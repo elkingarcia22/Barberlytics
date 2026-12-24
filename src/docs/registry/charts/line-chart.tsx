@@ -5,21 +5,21 @@ import { MESES, PRESET_STATES, dataSnippet, presetStateAttrs, presetStateProps, 
 import { ThemedChart } from "./themed";
 import { lineChartVisual } from "./visuals/presetVisuals";
 
-const USUARIOS_ACTIVOS = toSeries(MESES, [1180, 1240, 1310, 1290, 1420, 1510, 1470, 1590, 1680, 1740, 1810, 1920]);
-const NPS_SEMANAL = toSeries(
+const CLIENTES_ACTIVOS = toSeries(MESES, [410, 438, 452, 447, 481, 512, 498, 540, 579, 601, 634, 668]);
+const CITAS_SEMANALES = toSeries(
   ["Sem 1", "Sem 2", "Sem 3", "Sem 4", "Sem 5", "Sem 6", "Sem 7", "Sem 8"],
-  [42, 45, 41, 48, 52, 50, 55, 58]
+  [142, 150, 138, 156, 168, 161, 172, 184]
 );
-const ERROR_MESSAGE = "El servicio de analítica no respondió a tiempo.";
+const ERROR_MESSAGE = "El informe de clientes no respondió a tiempo.";
 
-const USUARIOS_SNIPPET = dataSnippet("usuariosActivos", USUARIOS_ACTIVOS);
+const CLIENTES_SNIPPET = dataSnippet("clientesActivos", CLIENTES_ACTIVOS);
 
 export const lineChartEntry = defineEntry({
   id: "line-chart",
   name: "LineChart",
   group: "charts",
   description:
-    "Preset de línea sobre ChartCard para series temporales y tendencias: usuarios activos por mes, NPS por semana, avance de un indicador. Suaviza la curva por defecto y marca cada punto con un círculo pequeño; los ejemplos se remontan al cambiar de tema en esta docs.",
+    "Preset de línea sobre ChartCard para series temporales y tendencias: clientes activos por mes, citas por semana, ocupación de la sucursal. Suaviza la curva por defecto y marca cada punto con un círculo pequeño; los ejemplos se remontan al cambiar de tema en esta docs.",
   importPath: 'import { LineChart } from "@/components/charts"',
   sourcePath: "src/components/charts/LineChart.tsx",
   status: "stable",
@@ -27,7 +27,7 @@ export const lineChartEntry = defineEntry({
   playground: definePlayground({
     controls: {
       smooth: { type: "boolean", default: true },
-      seriesName: { type: "text", default: "Usuarios activos" },
+      seriesName: { type: "text", default: "Clientes activos" },
       height: { type: "number", label: "height (px)", default: 260, min: 160, max: 420, step: 20 },
       state: { type: "select", label: "Estado", options: PRESET_STATES, default: "datos" },
     },
@@ -35,9 +35,9 @@ export const lineChartEntry = defineEntry({
     render: ({ smooth, seriesName, height, state }) => (
       <ThemedChart>
         <LineChart
-          title="Usuarios activos mensuales"
-          description="Colaboradores con al menos una sesión en el mes"
-          data={USUARIOS_ACTIVOS}
+          title="Clientes activos por mes"
+          description="Clientes con al menos una visita en el mes"
+          data={CLIENTES_ACTIVOS}
           seriesName={seriesName}
           height={height}
           smooth={smooth}
@@ -45,12 +45,12 @@ export const lineChartEntry = defineEntry({
         />
       </ThemedChart>
     ),
-    code: ({ smooth, seriesName, height, state }) => `${USUARIOS_SNIPPET}
+    code: ({ smooth, seriesName, height, state }) => `${CLIENTES_SNIPPET}
 
 <LineChart
-  title="Usuarios activos mensuales"
-  description="Colaboradores con al menos una sesión en el mes"
-  data={usuariosActivos}
+  title="Clientes activos por mes"
+  description="Clientes con al menos una visita en el mes"
+  data={clientesActivos}
   seriesName="${seriesName}"
   height={${height}}${smooth ? "" : "\n  smooth={false}"}${presetStateAttrs(state, ERROR_MESSAGE)}
 />`,
@@ -62,22 +62,22 @@ export const lineChartEntry = defineEntry({
       description: "Doce puntos, curva suavizada. El tooltip y los ejes salen del tema sin configuración.",
       layout: "stretch",
       frameClassName: "min-h-[320px]",
-      code: `${USUARIOS_SNIPPET}
+      code: `${CLIENTES_SNIPPET}
 
 <LineChart
-  title="Usuarios activos mensuales"
-  description="Colaboradores con al menos una sesión en el mes"
-  data={usuariosActivos}
-  seriesName="Usuarios activos"
+  title="Clientes activos por mes"
+  description="Clientes con al menos una visita en el mes"
+  data={clientesActivos}
+  seriesName="Clientes activos"
   height={260}
 />`,
       render: () => (
         <ThemedChart>
           <LineChart
-            title="Usuarios activos mensuales"
-            description="Colaboradores con al menos una sesión en el mes"
-            data={USUARIOS_ACTIVOS}
-            seriesName="Usuarios activos"
+            title="Clientes activos por mes"
+            description="Clientes con al menos una visita en el mes"
+            data={CLIENTES_ACTIVOS}
+            seriesName="Clientes activos"
             height={260}
           />
         </ThemedChart>
@@ -89,19 +89,19 @@ export const lineChartEntry = defineEntry({
       description: "Con `smooth={false}` los segmentos son rectos: mejor cuando cada punto es una medición discreta y no una curva continua.",
       layout: "stretch",
       frameClassName: "min-h-[320px]",
-      code: `${dataSnippet("npsSemanal", NPS_SEMANAL)}
+      code: `${dataSnippet("citasSemanales", CITAS_SEMANALES)}
 
 <LineChart
-  title="NPS semanal"
-  description="Encuesta de satisfacción al cierre de cada semana"
-  data={npsSemanal}
-  seriesName="NPS"
+  title="Citas por semana"
+  description="Citas atendidas en las últimas 8 semanas"
+  data={citasSemanales}
+  seriesName="Citas"
   height={240}
   smooth={false}
 />`,
       render: () => (
         <ThemedChart>
-          <LineChart title="NPS semanal" description="Encuesta de satisfacción al cierre de cada semana" data={NPS_SEMANAL} seriesName="NPS" height={240} smooth={false} />
+          <LineChart title="Citas por semana" description="Citas atendidas en las últimas 8 semanas" data={CITAS_SEMANALES} seriesName="Citas" height={240} smooth={false} />
         </ThemedChart>
       ),
     },
@@ -112,22 +112,22 @@ export const lineChartEntry = defineEntry({
       layout: "stretch",
       frameClassName: "min-h-[320px]",
       code: `<LineChart
-  title="Usuarios activos mensuales"
-  data={usuariosActivos}
-  seriesName="Usuarios activos"
+  title="Clientes activos por mes"
+  data={clientesActivos}
+  seriesName="Clientes activos"
   height={240}
-  summary="Los clientes activos crecieron de 1.180 en enero a 1.920 en diciembre, un 63 % más."
-  footer="Fuente: analítica de plataforma · actualizado cada 24 horas"
+  summary="Los clientes activos crecieron de 410 en enero a 668 en diciembre, un 63 % más."
+  footer="Fuente: citas cobradas · actualizado cada 24 horas"
 />`,
       render: () => (
         <ThemedChart>
           <LineChart
-            title="Usuarios activos mensuales"
-            data={USUARIOS_ACTIVOS}
-            seriesName="Usuarios activos"
+            title="Clientes activos por mes"
+            data={CLIENTES_ACTIVOS}
+            seriesName="Clientes activos"
             height={240}
-            summary="Los clientes activos crecieron de 1.180 en enero a 1.920 en diciembre, un 63 % más."
-            footer="Fuente: analítica de plataforma · actualizado cada 24 horas"
+            summary="Los clientes activos crecieron de 410 en enero a 668 en diciembre, un 63 % más."
+            footer="Fuente: citas cobradas · actualizado cada 24 horas"
           />
         </ThemedChart>
       ),
@@ -138,12 +138,12 @@ export const lineChartEntry = defineEntry({
       description: "Si `error` tiene valor gana sobre `loading` y `empty`.",
       layout: "stretch",
       code: `<LineChart
-  title="Usuarios activos mensuales"
-  data={usuariosActivos}
+  title="Clientes activos por mes"
+  data={clientesActivos}
   height={180}
-  error="El servicio de analítica no respondió a tiempo."
+  error="El informe de clientes no respondió a tiempo."
 />`,
-      render: () => <LineChart title="Usuarios activos mensuales" data={USUARIOS_ACTIVOS} height={180} error={ERROR_MESSAGE} />,
+      render: () => <LineChart title="Clientes activos por mes" data={CLIENTES_ACTIVOS} height={180} error={ERROR_MESSAGE} />,
     },
   ],
   props: [

@@ -1,8 +1,10 @@
 import * as React from "react";
 import { useAppT } from "@/app/i18n";
+import { useCompactViewport } from "@/lib/viewport";
+import { FilterField, FilterSheetRow } from "../FilterSheetRow";
 import { useLocale } from "@/i18n";
 import { CompositionDonut, HeatmapChart, useChartClick } from "@/components/charts";
-import { DashboardSection } from "@/components/blocks";
+import { DashboardParts, DashboardSection } from "@/components/blocks";
 import type { JourneyEvent, VisitGap } from "../journey";
 import { useShopEscalation } from "../queries";
 import { historyOf } from "../historyModel";
@@ -14,7 +16,7 @@ import { SingleSelect } from "@/components/forms/SingleSelect";
 import { isScoped, scopeDetail, useVisitBranches } from "./metricsScope";
 import { VisitDrawer } from "./JourneyHistory";
 import { JourneyVisitDetail } from "./JourneyVisitDetail";
-import { FilterBar } from "@/components/filters";
+import { FilterBar, FilterPanelSelect } from "@/components/filters";
 import type { DetailSubpage } from "@/components/blocks";
 import type { ProfileStats } from "../profileStats";
 import { PAID_MEANS, PAID_MEANS_KEYS, SOURCE_KEYS, paidMeansOf } from "../visitKeys";
@@ -25,7 +27,7 @@ import { PromoAnswerBadge, ProfileTouches } from "./ProfileTouches";
 import { ProfileSatisfaction } from "./ProfileSatisfaction";
 import { ProfileKpiStrip } from "./ProfileKpiStrip";
 import type { ProfileV2TabProps } from "./ProfileV2Tabs";
-import { PROFILE_SECTIONS } from "./profileActionsModel";
+import { PROFILE_SECTIONS, SECTION_JUMP_EVENT } from "./profileActionsModel";
 import { FieldAction } from "./profileActions";
 import { inSlotOf } from "./metricsLists";
 import { VisitListDrawer, type VisitList } from "./VisitListDrawer";
@@ -38,6 +40,8 @@ const A_MONDAY = new Date(2024, 0, 1, 12);
 const SOURCES = ["online", "internal", "walkin"] as const;
 /** «Todos» en los selectores de barbero y sede. */
 const ALL = "__all";
+/** Qué parte del tablero abre cada ancla de la ficha, en pantalla chica. */
+const PART_OF_SECTION: Readonly<Record<string, string>> = { [PROFILE_SECTIONS.rhythm]: "rhythm", [PROFILE_SECTIONS.satisfaction]: "opinion" };
 
 /**
  * La pestaña Métricas: todas las cifras de la ficha, sobre toda su historia o lo que diga el filtro de arriba (periodo,
@@ -57,6 +61,17 @@ export function ProfileMetrics({ detail: fullDetail, customer, nameOf, showMoney
   const gaps = React.useMemo(() => (scoped ? gapsOf(scopedVisits) : fullGaps), [scoped, scopedVisits, fullGaps]);
   const completed = React.useMemo(() => detail.visits.filter((visit) => visit.status === "completed" && new Date(visit.start) <= now), [detail.visits, now]);
   const months = React.useMemo(() => monthlyOf(completed, filters.range, now), [completed, filters.range, now]);
+
+  const compact = useCompactViewport();
+  const [part, setPart] = React.useState<string | undefined>(undefined);
+  const anchorsRef = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    const anchors = anchorsRef.current;
+    if (!anchors) return;
+    const jump = (event: Event) => setPart(PART_OF_SECTION[(event as CustomEvent<string>).detail]);
+    anchors.addEventListener(SECTION_JUMP_EVENT, jump);
+    return () => anchors.removeEventListener(SECTION_JUMP_EVENT, jump);
+  }, [compact]);
 
   const weekdays = Array.from({ length: 7 }, (_, index) => formatDate(new Date(A_MONDAY.getTime() + index * 86_400_000), WEEKDAY).replace(".", ""));
   const slotLabels = DAY_SLOTS.map((slot) => t(`book.v2.visits.slot.${slot}`));
@@ -109,52 +124,88 @@ export function ProfileMetrics({ detail: fullDetail, customer, nameOf, showMoney
       <DashboardSection title={t("book.v2.metrics.numbersTitle")}>
         <ProfileKpiStrip detail={detail} stats={stats} completed={completed} showMoney={showMoney} formatMoney={formatMoney} now={now} onOpenList={setList} />
       </DashboardSection>
-      <DashboardSection title={t("book.v2.metrics.detailTitle")}>
-        <NumbersMosaic detail={detail} customer={customer} stats={stats} completed={completed} months={months} showMoney={showMoney} formatMoney={formatMoney} now={now} onOpenList={setList} onOpenDetail={setMetricsDetail} />
-      </DashboardSection>
-
-      {/* Cuándo y cómo viene, en un mosaico: el ritmo manda (más ancho), el mapa de días y franjas lo acompaña, y debajo
-          por dónde reserva y con qué paga. */}
-      <DashboardSection id={PROFILE_SECTIONS.rhythm} title={t("book.v2.metrics.rhythmTitle")}>
-        <div className="grid grid-cols-1 gap-stack lg:grid-cols-6">
-          <div className="min-w-0 lg:col-span-4">
-            <GapChart gaps={gaps} rhythm={detail.item.state.rhythmDays} onSelect={openGap} />
-          </div>
-          <div className="min-w-0 lg:col-span-2">
-            <HeatmapChart className="h-full" title={t("book.v2.visits.when")} xLabels={weekdays} yLabels={[...slotLabels].reverse()} data={grid} min={0} seriesName={t("book.v2.visits.visitsSeries")} height={200} empty={empty} onChartReady={onCell} actions={empty ? undefined : <FieldAction label={t("book.act.seeDetail")} onClick={() => setList({ title: t("book.v2.visits.when"), visits: completed })} />} />
-          </div>
-          <CompositionDonut
-            className="lg:col-span-3"
-            title={t("book.v2.visits.sourceLabel")}
-            slices={SOURCES.map((source) => ({ id: source, label: t(SOURCE_KEYS[source]), value: sources.find((row) => row.id === source)?.count ?? 0 })).filter((slice) => slice.value > 0)}
-            center={{ value: formatNumber(completed.length), label: t("book.v2.visits.unit") }}
-            showShare
-            size={120}
-            emptyLabel={t("book.v2.visits.none")}
-            onSliceClick={bySource}
-          />
-          <CompositionDonut
-            className="lg:col-span-3"
-            title={t("book.v2.visits.methodLabel")}
-            slices={methods.map((row) => ({ id: row.id, label: t(PAID_MEANS_KEYS[row.id]), value: row.count }))}
-            center={{ value: formatNumber(completed.length), label: t("book.v2.visits.unit") }}
-            showShare
-            size={120}
-            emptyLabel={t("book.v2.visits.none")}
-            onSliceClick={byMethod}
-          />
+      {/* Un enlace a su ritmo o a su satisfacción abre esa parte: en pantalla chica solo una está montada. */}
+      {compact && (
+        <div ref={anchorsRef} className="-mt-8 h-0">
+          {Object.keys(PART_OF_SECTION).map((id) => (
+            <span key={id} id={id} className="scroll-mt-24" />
+          ))}
         </div>
-      </DashboardSection>
-
-      {/* Lo que calificó en la encuesta: sobre todo lo que guarda, no sobre el filtro (como lo que le mandamos). */}
-      <DashboardSection id={PROFILE_SECTIONS.satisfaction} title={t("book.sat.profile.section")}>
-        <ProfileSatisfaction clientId={fullDetail.item.id} />
-      </DashboardSection>
-
-      {/* Lo que le mandamos —campañas, momentos, seguimientos— y lo que hizo: sobre toda su historia, no sobre el filtro. */}
-      <DashboardSection title={t("book.touches.section")} actions={<PromoAnswerBadge promo={fullDetail.item.promo} />}>
-        <ProfileTouches clientId={fullDetail.item.id} visits={fullDetail.visits} now={now} visitPageOf={visitPageOf} />
-      </DashboardSection>
+      )}
+      <DashboardParts
+        testId="profile-metrics-parts"
+        part={part}
+        onPartChange={setPart}
+        parts={[
+          {
+            id: "detail",
+            label: t("book.v2.metrics.part.detail"),
+            content: (
+              <DashboardSection title={t("book.v2.metrics.detailTitle")}>
+                <NumbersMosaic detail={detail} customer={customer} stats={stats} completed={completed} months={months} showMoney={showMoney} formatMoney={formatMoney} now={now} onOpenList={setList} onOpenDetail={setMetricsDetail} />
+              </DashboardSection>
+            ),
+          },
+          /* Cuándo y cómo viene, en un mosaico: el ritmo manda (más ancho), el mapa de días y franjas lo acompaña, y debajo
+             por dónde reserva y con qué paga. */
+          {
+            id: "rhythm",
+            label: t("book.v2.metrics.part.rhythm"),
+            content: (
+              <DashboardSection id={compact ? undefined : PROFILE_SECTIONS.rhythm} title={t("book.v2.metrics.rhythmTitle")}>
+                <div className="grid grid-cols-1 gap-stack lg:grid-cols-6">
+                  <div className="min-w-0 lg:col-span-4">
+                    <GapChart gaps={gaps} rhythm={detail.item.state.rhythmDays} onSelect={openGap} />
+                  </div>
+                  <div className="min-w-0 lg:col-span-2">
+                    <HeatmapChart className="h-full" title={t("book.v2.visits.when")} xLabels={weekdays} yLabels={[...slotLabels].reverse()} data={grid} min={0} seriesName={t("book.v2.visits.visitsSeries")} height={200} empty={empty} onChartReady={onCell} actions={empty ? undefined : <FieldAction label={t("book.act.seeDetail")} onClick={() => setList({ title: t("book.v2.visits.when"), visits: completed })} />} />
+                  </div>
+                  <CompositionDonut
+                    className="lg:col-span-3"
+                    title={t("book.v2.visits.sourceLabel")}
+                    slices={SOURCES.map((source) => ({ id: source, label: t(SOURCE_KEYS[source]), value: sources.find((row) => row.id === source)?.count ?? 0 })).filter((slice) => slice.value > 0)}
+                    center={{ value: formatNumber(completed.length), label: t("book.v2.visits.unit") }}
+                    showShare
+                    size={120}
+                    emptyLabel={t("book.v2.visits.none")}
+                    onSliceClick={bySource}
+                  />
+                  <CompositionDonut
+                    className="lg:col-span-3"
+                    title={t("book.v2.visits.methodLabel")}
+                    slices={methods.map((row) => ({ id: row.id, label: t(PAID_MEANS_KEYS[row.id]), value: row.count }))}
+                    center={{ value: formatNumber(completed.length), label: t("book.v2.visits.unit") }}
+                    showShare
+                    size={120}
+                    emptyLabel={t("book.v2.visits.none")}
+                    onSliceClick={byMethod}
+                  />
+                </div>
+              </DashboardSection>
+            ),
+          },
+          /* Lo que calificó en la encuesta: sobre todo lo que guarda, no sobre el filtro (como lo que le mandamos). */
+          {
+            id: "opinion",
+            label: t("book.v2.metrics.part.opinion"),
+            content: (
+              <DashboardSection id={compact ? undefined : PROFILE_SECTIONS.satisfaction} title={t("book.sat.profile.section")}>
+                <ProfileSatisfaction clientId={fullDetail.item.id} />
+              </DashboardSection>
+            ),
+          },
+          /* Lo que le mandamos —campañas, momentos, seguimientos— y lo que hizo: sobre toda su historia, no sobre el filtro. */
+          {
+            id: "messages",
+            label: t("book.v2.metrics.part.messages"),
+            content: (
+              <DashboardSection title={t("book.touches.section")} actions={<PromoAnswerBadge promo={fullDetail.item.promo} />}>
+                <ProfileTouches clientId={fullDetail.item.id} visits={fullDetail.visits} now={now} visitPageOf={visitPageOf} />
+              </DashboardSection>
+            ),
+          },
+        ]}
+      />
 
       <MetricsDetailDrawer detail={metricsDetail} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} onOpenList={setList} onClose={() => setMetricsDetail(null)} />
       <VisitListDrawer list={list} barbers={detail.barbers} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} onClose={() => { setList(null); setOpenId(null); }} onOpenVisit={(visit) => setOpenId(visit.id)} visitPage={list && openId ? visitPageOf(openId, () => setOpenId(null)) : null} />
@@ -188,12 +239,38 @@ function MetricsFilters({ detail, filters, onChange, nameOf, shown, total }: { d
     setDraft(null);
     onChange({ range: ALL_TIME, barberId: null, branchId: null, services: [] });
   };
+  const scopedText = shown === null ? undefined : shown === 0 ? t("book.v2.metrics.scopedNone") : t("book.v2.metrics.scoped", { shown: formatNumber(shown), total: formatNumber(total) });
+  const compact = useCompactViewport();
+  if (compact) {
+    return (
+      <FilterSheetRow
+        summary={scopedText ?? t("book.v2.visits.range.all")}
+        count={(filters.range.from ? 1 : 0) + (filters.barberId ? 1 : 0) + (filters.branchId ? 1 : 0) + filters.services.length}
+        onClear={clear}
+        ariaLabel={t("book.v2.metrics.filtersLabel")}
+        testId="metrics-filters"
+      >
+        <FilterField label={t("book.ret.scope.dates")}>
+          <DateRangePicker className="w-full" placeholder={t("book.v2.visits.range.all")} value={shownRange} onChange={pickRange} />
+        </FilterField>
+        {barberIds.length > 1 && (
+          <FilterPanelSelect id="metrics-filter-barber" label={t("book.v2.explorer.barber")} value={filters.barberId} anyLabel={t("book.v2.explorer.allBarbers")} options={barberIds.map((id) => ({ value: id, label: nameOf(id) ?? id }))} onChange={(barberId) => update({ barberId })} searchPlaceholder={t("book.v2.explorer.searchBarber")} />
+        )}
+        {branches.length > 1 && <FilterPanelSelect id="metrics-filter-branch" label={t("book.v2.explorer.branch")} value={filters.branchId} anyLabel={t("book.v2.explorer.allBranches")} options={branches} onChange={(branchId) => update({ branchId })} />}
+        {services.length > 1 && (
+          <FilterField label={t("book.v2.visits.service")}>
+            <MultiSelect className="min-h-10 w-full py-1.5" ariaLabel={t("book.v2.visits.services")} placeholder={t("book.v2.visits.allServices")} options={services.map((name) => ({ value: name, label: name }))} value={[...filters.services]} onValueChange={(next) => update({ services: next })} data-testid="metrics-filter-services" />
+          </FilterField>
+        )}
+      </FilterSheetRow>
+    );
+  }
   return (
     <FilterBar
       title={t("calendar.filters.button")}
       aria-label={t("book.v2.metrics.filtersLabel")}
       data-testid="metrics-filters"
-      summary={shown === null ? undefined : <span data-testid="metrics-scoped">{shown === 0 ? t("book.v2.metrics.scopedNone") : t("book.v2.metrics.scoped", { shown: formatNumber(shown), total: formatNumber(total) })}</span>}
+      summary={scopedText && <span data-testid="metrics-scoped">{scopedText}</span>}
       onClearFilters={shown === null ? undefined : clear}
       clearLabel={t("calendar.filters.clear")}
       clearTestId="metrics-filters-clear"

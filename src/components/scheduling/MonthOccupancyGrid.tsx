@@ -65,7 +65,7 @@ export function MonthOccupancyGrid({ month, days, selected, onSelectDay, today, 
     <div role="grid" aria-label={t("schedule.monthGrid")} className={cn("overflow-hidden rounded-xl border border-border bg-surface [container-type:inline-size] [contain-intrinsic-inline-size:40rem]", className)}>
       <div role="row" className="grid grid-cols-7 border-b border-border bg-surface-subtle">
         {labels.map((label) => (
-          <div key={label} role="columnheader" className="px-2 py-2 text-center text-xs font-semibold text-text-secondary">
+          <div key={label} role="columnheader" className="px-2 py-2 text-center text-xs font-semibold text-text-secondary [@container(max-width:30rem)]:px-0">
             {label}
           </div>
         ))}
@@ -89,10 +89,12 @@ export function MonthOccupancyGrid({ month, days, selected, onSelectDay, today, 
                   disabled={outside}
                   onClick={() => onSelectDay?.(date)}
                   className={cn(
-                    "flex min-h-[6.5rem] w-full flex-col gap-1.5 rounded-lg p-2 text-left",
-                    // En un teléfono la celda mide unos 48 px: sin este ajuste «No trabaja» se salía por el borde.
+                    "flex min-h-[6.5rem] w-full flex-col gap-1.5 rounded-lg p-2 text-left [@container(max-width:30rem)]:min-h-16",
+                    // En un teléfono la celda mide unos 48 px: caben el día y cuánto está lleno. Las citas las dice el panel del día y la
+                    // etiqueta del botón; un día sin jornada va atenuado.
                     "[@container(max-width:30rem)]:items-center [@container(max-width:30rem)]:px-0.5 [@container(max-width:30rem)]:text-center",
                     "transition-colors duration-fast ease-out-expo motion-reduce:transition-none",
+                    !outside && info && percent === null && "[@container(max-width:30rem)]:opacity-50",
                     outside ? "cursor-default opacity-30" : "hover:bg-surface-subtle",
                     isSelected && "bg-primary/10 ring-1 ring-primary/40",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
@@ -101,6 +103,7 @@ export function MonthOccupancyGrid({ month, days, selected, onSelectDay, today, 
                   <span
                     className={cn(
                       "inline-flex size-6 items-center justify-center rounded-full text-xs tabular-nums [@container(max-width:30rem)]:self-start",
+                      !isToday && "[@container(max-width:30rem)]:w-auto [@container(max-width:30rem)]:min-w-5",
                       isToday ? "bg-primary font-semibold text-primary-foreground" : "text-text-secondary"
                     )}
                   >
@@ -108,14 +111,14 @@ export function MonthOccupancyGrid({ month, days, selected, onSelectDay, today, 
                   </span>
                   {!outside && info && (
                     percent === null ? (
-                      <span className="text-xs text-text-muted">{t("schedule.notWorking")}</span>
+                      <span className="text-xs text-text-muted [@container(max-width:30rem)]:hidden">{t("schedule.notWorking")}</span>
                     ) : (
                       <>
-                        <span className={cn("text-lg font-semibold tabular-nums leading-none [@container(max-width:30rem)]:text-sm", percent >= BUSY_FROM * 100 ? "text-warning" : "text-text-primary")}>
+                        <span className={cn("text-lg font-semibold tabular-nums leading-none [@container(max-width:30rem)]:text-xs", percent >= BUSY_FROM * 100 ? "text-warning" : "text-text-primary")}>
                           {formatNumber(percent)}%
                         </span>
                         <Progress value={percent} aria-hidden="true" className="h-1.5" />
-                        <span className="text-xs text-text-muted">{countLabel}</span>
+                        <span className="text-xs text-text-muted [@container(max-width:30rem)]:hidden">{countLabel}</span>
                       </>
                     )
                   )}

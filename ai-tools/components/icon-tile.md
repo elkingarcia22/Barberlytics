@@ -21,7 +21,7 @@ import { IconTile } from "@/components/utility/IconTile"
 
 ## Guías
 
-- Sí: Asocia un tono a un dominio y mantenlo: formación en `positive`, selección en `primary`, IA en `ai`.
+- Sí: Asocia un tono a un dominio y mantenlo: cobros en `positive`, servicios en `primary`, IA en `ai`.
 - Sí: Acompaña siempre la baldosa de un texto; es decorativa (`aria-hidden`).
 - Sí: Usa `lg` en atajos y cabeceras de tarjeta, `md` en filas de lista y `sm` en tablas densas.
 - Sí: Con `src`, deja el icono del tipo de cosa: es lo que se ve si la foto no está.
@@ -38,7 +38,7 @@ Relacionados: list-item, avatar, badge, tag
 Seis tonos semánticos más `ai`, que usa el gradiente de IA del sistema con el glifo en blanco.
 
 ```tsx
-<IconTile icon={<BookOpen />} tone="primary" />
+<IconTile icon={<Scissors />} tone="primary" />
 <IconTile icon={<ClipboardList />} tone="neutral" />
 <IconTile icon={<CheckCircle2 />} tone="positive" />
 <IconTile icon={<XCircle />} tone="negative" />
@@ -76,8 +76,8 @@ Cada atajo lleva una baldosa `lg` con el tono de su dominio; el texto cuelga a l
 <a className="flex items-center gap-3 rounded-xl border border-border/60 bg-surface p-3 hover:bg-surface-subtle">
   <IconTile icon={<UserPlus />} tone="primary" size="lg" />
   <span className="flex flex-col">
-    <span className="text-sm font-medium text-text-primary">Nueva vacante</span>
-    <span className="text-xs text-text-secondary">Publica en 4 pasos</span>
+    <span className="text-sm font-medium text-text-primary">Agregar cliente</span>
+    <span className="text-xs text-text-secondary">Con su celular</span>
   </span>
 </a>
 ```

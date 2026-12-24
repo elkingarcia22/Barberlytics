@@ -33,7 +33,7 @@ const ALIGNS = ["start", "center", "end"] as const;
 const SIDES = ["bottom", "top", "left", "right"] as const;
 
 function ColumnsMenu() {
-  const [columns, setColumns] = React.useState({ progress: true, manager: false, deadline: true });
+  const [columns, setColumns] = React.useState({ celular: true, barbero: false, visita: true });
   const visible = Object.entries(columns)
     .filter(([, on]) => on)
     .map(([key]) => key);
@@ -47,14 +47,14 @@ function ColumnsMenu() {
         </DropdownMenuTrigger>
         <DropdownMenuContent className="min-w-48">
           <DropdownMenuLabel>Mostrar columnas</DropdownMenuLabel>
-          <DropdownMenuCheckboxItem checked={columns.progress} onCheckedChange={(on) => setColumns((c) => ({ ...c, progress: on }))}>
-            Progreso
+          <DropdownMenuCheckboxItem checked={columns.celular} onCheckedChange={(on) => setColumns((c) => ({ ...c, celular: on }))}>
+            Celular
           </DropdownMenuCheckboxItem>
-          <DropdownMenuCheckboxItem checked={columns.manager} onCheckedChange={(on) => setColumns((c) => ({ ...c, manager: on }))}>
-            Manager
+          <DropdownMenuCheckboxItem checked={columns.barbero} onCheckedChange={(on) => setColumns((c) => ({ ...c, barbero: on }))}>
+            Barbero
           </DropdownMenuCheckboxItem>
-          <DropdownMenuCheckboxItem checked={columns.deadline} onCheckedChange={(on) => setColumns((c) => ({ ...c, deadline: on }))}>
-            Fecha límite
+          <DropdownMenuCheckboxItem checked={columns.visita} onCheckedChange={(on) => setColumns((c) => ({ ...c, visita: on }))}>
+            Última visita
           </DropdownMenuCheckboxItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -65,7 +65,7 @@ function ColumnsMenu() {
 
 function SortMenu() {
   const [sort, setSort] = React.useState("recent");
-  const labels: Record<string, string> = { recent: "Más recientes", name: "Nombre", progress: "Progreso" };
+  const labels: Record<string, string> = { recent: "Más recientes", name: "Nombre", visits: "Más visitas" };
   return (
     <div className="flex items-center gap-3">
       <DropdownMenu>
@@ -78,7 +78,7 @@ function SortMenu() {
           <DropdownMenuRadioGroup value={sort} onValueChange={setSort}>
             <DropdownMenuRadioItem value="recent">Más recientes</DropdownMenuRadioItem>
             <DropdownMenuRadioItem value="name">Nombre</DropdownMenuRadioItem>
-            <DropdownMenuRadioItem value="progress">Progreso</DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="visits">Más visitas</DropdownMenuRadioItem>
           </DropdownMenuRadioGroup>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -111,7 +111,7 @@ export const dropdownMenuEntry = defineEntry({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align={align as (typeof ALIGNS)[number]} side={side as (typeof SIDES)[number]} className="min-w-52">
-          <DropdownMenuLabel>Curso</DropdownMenuLabel>
+          <DropdownMenuLabel>Cita</DropdownMenuLabel>
           <DropdownMenuItem>
             <Pencil /> Editar {withShortcuts && <DropdownMenuShortcut>⌘E</DropdownMenuShortcut>}
           </DropdownMenuItem>
@@ -125,7 +125,7 @@ export const dropdownMenuEntry = defineEntry({
             <>
               <DropdownMenuSeparator />
               <DropdownMenuItem variant="destructive">
-                <Trash2 /> Eliminar
+                <Trash2 /> Borrar
               </DropdownMenuItem>
             </>
           )}
@@ -140,11 +140,11 @@ export const dropdownMenuEntry = defineEntry({
     <Button variant="outline">Acciones <ChevronDown /></Button>
   </DropdownMenuTrigger>
   <DropdownMenuContent${attrs ? ` ${attrs}` : ""} className="min-w-52">
-    <DropdownMenuLabel>Curso</DropdownMenuLabel>
+    <DropdownMenuLabel>Cita</DropdownMenuLabel>
     <DropdownMenuItem><Pencil /> Editar${sc("⌘E")}</DropdownMenuItem>
     <DropdownMenuItem><Copy /> Duplicar${sc("⌘D")}</DropdownMenuItem>
     <DropdownMenuItem><Download /> Exportar</DropdownMenuItem>${
-      withDestructive ? '\n    <DropdownMenuSeparator />\n    <DropdownMenuItem variant="destructive"><Trash2 /> Eliminar</DropdownMenuItem>' : ""
+      withDestructive ? '\n    <DropdownMenuSeparator />\n    <DropdownMenuItem variant="destructive"><Trash2 /> Borrar</DropdownMenuItem>' : ""
     }
   </DropdownMenuContent>
 </DropdownMenu>`;
@@ -160,7 +160,7 @@ export const dropdownMenuEntry = defineEntry({
     <Button variant="ghost" size="icon" aria-label="Más opciones"><EllipsisVertical /></Button>
   </DropdownMenuTrigger>
   <DropdownMenuContent align="end" className="min-w-56">
-    <DropdownMenuLabel>Ana Torres</DropdownMenuLabel>
+    <DropdownMenuLabel>Mateo Vargas</DropdownMenuLabel>
     <DropdownMenuGroup>
       <DropdownMenuItem><User /> Perfil <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut></DropdownMenuItem>
       <DropdownMenuItem><Settings /> Ajustes <DropdownMenuShortcut>⌘,</DropdownMenuShortcut></DropdownMenuItem>
@@ -185,7 +185,7 @@ export const dropdownMenuEntry = defineEntry({
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="min-w-56">
-            <DropdownMenuLabel>Ana Torres</DropdownMenuLabel>
+            <DropdownMenuLabel>Mateo Vargas</DropdownMenuLabel>
             <DropdownMenuGroup>
               <DropdownMenuItem>
                 <User /> Perfil <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut>
@@ -216,12 +216,12 @@ export const dropdownMenuEntry = defineEntry({
       id: "checkbox",
       title: "Casillas",
       description: "`DropdownMenuCheckboxItem` mantiene el menú abierto entre cambios; ideal para visibilidad de columnas.",
-      code: `const [columns, setColumns] = React.useState({ progress: true, manager: false, deadline: true });
+      code: `const [columns, setColumns] = React.useState({ celular: true, barbero: false, visita: true });
 
 <DropdownMenuContent className="min-w-48">
   <DropdownMenuLabel>Mostrar columnas</DropdownMenuLabel>
-  <DropdownMenuCheckboxItem checked={columns.progress} onCheckedChange={(on) => setColumns((c) => ({ ...c, progress: on }))}>
-    Progreso
+  <DropdownMenuCheckboxItem checked={columns.celular} onCheckedChange={(on) => setColumns((c) => ({ ...c, celular: on }))}>
+    Celular
   </DropdownMenuCheckboxItem>
   …
 </DropdownMenuContent>`,
@@ -237,7 +237,7 @@ export const dropdownMenuEntry = defineEntry({
   <DropdownMenuRadioGroup value={sort} onValueChange={setSort}>
     <DropdownMenuRadioItem value="recent">Más recientes</DropdownMenuRadioItem>
     <DropdownMenuRadioItem value="name">Nombre</DropdownMenuRadioItem>
-    <DropdownMenuRadioItem value="progress">Progreso</DropdownMenuRadioItem>
+    <DropdownMenuRadioItem value="visits">Más visitas</DropdownMenuRadioItem>
   </DropdownMenuRadioGroup>
 </DropdownMenuContent>`,
       render: () => <SortMenu />,

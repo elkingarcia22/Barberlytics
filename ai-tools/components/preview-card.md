@@ -67,7 +67,7 @@ El pie de acciones detiene la propagación del click, así los botones no dispar
     <>
       <Button size="xs" variant="outline"><Eye /> Ver</Button>
       <Button size="xs" variant="ghost"><Download /> Descargar</Button>
-      <Button size="xs" variant="ghost" className="ml-auto text-destructive" aria-label="Eliminar"><Trash2 /></Button>
+      <Button size="xs" variant="ghost" className="ml-auto text-destructive" aria-label="Borrar"><Trash2 /></Button>
     </>
   }
 />
@@ -78,6 +78,6 @@ El pie de acciones detiene la propagación del click, así los botones no dispar
 Sin `src` se muestra el icono de `kind`. `disabled` baja la opacidad, desatura y bloquea el click.
 
 ```tsx
-<PreviewCard item={{ id: "doc", title: "Documento", kind: "document", metadata: "PDF" }} />
-<PreviewCard item={{ id: "vid", title: "Video sin miniatura", kind: "video" }} disabled />
+<PreviewCard item={{ id: "doc", title: "Contrato del local", kind: "document", metadata: "PDF" }} />
+<PreviewCard item={{ id: "vid", title: "Recorrido del local", kind: "video" }} disabled />
 ```

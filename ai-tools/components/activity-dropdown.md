@@ -39,10 +39,10 @@ Haz clic en la cabecera para abrir y cerrar. Las filas entran escalonadas y el r
 
 ```tsx
 const actividad: ActivityItem[] = [
-  { id: "mensaje", icon: <MessageCircle />, tone: "primary", title: "Mensaje nuevo", description: "Sara Restrepo te escribió sobre el plan de onboarding.", time: "Justo ahora" },
-  { id: "insignia", icon: <Award />, tone: "positive", title: "Insignia conseguida", description: "Completaste «Seguridad en planta» con 92 %.", time: "Hace 2 min" },
-  { id: "sesion", icon: <CalendarClock />, tone: "warning", title: "Sesión en 30 minutos", description: "Inducción operativa · Sala Bogotá 3.", time: "Hace 3 h" },
-  { id: "tarea", icon: <ClipboardCheck />, title: "Tarea asignada", description: "Revisar las 12 postulaciones de Analista de datos.", time: "Ayer" },
+  { id: "reserva", icon: <CalendarPlus />, tone: "primary", title: "Reserva nueva", description: "Carlos Rojas · mañana 10:30 con Mateo.", time: "Justo ahora" },
+  { id: "cobro", icon: <Banknote />, tone: "positive", title: "Cobro registrado", description: "Corte y barba · $45.000 en efectivo.", time: "Hace 8 min" },
+  { id: "tarde", icon: <CalendarClock />, tone: "warning", title: "Llega tarde", description: "Andrés Gómez avisó 15 minutos de retraso.", time: "Hace 20 min" },
+  { id: "ausencia", icon: <UserX />, title: "No vino", description: "Julián Mora · 9:00 con Daniela.", time: "Hace 2 h" },
 ];
 
 <ActivityDropdown items={actividad} />
@@ -64,7 +64,7 @@ Con `onClick` cada fila se vuelve un botón real, navegable con el teclado.
 Con la lista vacía la tarjeta se queda en su cabecera y explica que no hay nada que mirar.
 
 ```tsx
-<ActivityDropdown items={[]} emptyLabel="Cuando pase algo en tu equipo, aparecerá aquí." />
+<ActivityDropdown items={[]} emptyLabel="Cuando pase algo en la barbería, aparecerá aquí." />
 ```
 
 ### Tonos
@@ -72,5 +72,5 @@ Con la lista vacía la tarjeta se queda en su cabecera y explica que no hay nada
 El tono colorea el chip del icono y dice de qué va el aviso: `primary` informa, `positive` celebra, `warning` recuerda y `negative` alerta.
 
 ```tsx
-{ id: "vencido", icon: <TriangleAlert />, tone: "negative", title: "Plan vencido", description: "«Inducción comercial» cerró con 8 personas sin terminar.", time: "Hace 1 h" }
+{ id: "envio", icon: <TriangleAlert />, tone: "negative", title: "Recordatorio sin enviar", description: "El SMS de Felipe Cano no salió.", time: "Hace 1 h" }
 ```

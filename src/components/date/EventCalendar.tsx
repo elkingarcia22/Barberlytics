@@ -35,8 +35,8 @@ export type { CalendarEvent, CalendarView, EventTone } from "./eventCalendarUtil
 /**
  * EVENT CALENDAR
  *
- * El calendario de la agenda: sesiones de formación, entrevistas de una
- * vacante y fechas de cierre de encuestas sobre la misma rejilla. Tres
+ * El calendario de la agenda: citas, ausencias del equipo
+ * y fechas de cierre de caja sobre la misma rejilla. Tres
  * vistas —mes, semana y día— que comparten cabecera, tonos y chips, para que
  * cambiar de escala no cambie el lenguaje de la pantalla.
  *

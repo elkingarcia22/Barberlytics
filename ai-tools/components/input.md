@@ -53,7 +53,7 @@ El padre controla el valor y marca `aria-invalid`; el texto de ayuda cambia de t
 const [value, setValue] = React.useState("");
 const isValid = value === "" || EMAIL_RE.test(value);
 
-<Label htmlFor="email">Correo corporativo</Label>
+<Label htmlFor="email">Correo</Label>
 <Input
   id="email"
   type="email"
@@ -72,7 +72,7 @@ Input y Button en una fila; el botón se iguala a 40px con `className="h-10"`.
 
 ```tsx
 <form className="flex gap-2" onSubmit={onSearch}>
-  <Input type="search" placeholder="Buscar cursos…" aria-label="Buscar cursos" />
+  <Input type="search" placeholder="Buscar servicio" aria-label="Buscar servicio" />
   <Button type="submit" className="h-10"><Search /> Buscar</Button>
 </form>
 ```
@@ -82,7 +82,7 @@ Input y Button en una fila; el botón se iguala a 40px con `className="h-10"`.
 El navegador aporta teclado, validación y selector según el `type`.
 
 ```tsx
-<Input type="number" placeholder="Cupos" min={1} />
+<Input type="number" placeholder="Duración (min)" min={1} />
 <Input type="date" />
 <Input type="password" placeholder="Contraseña" />
 <Input type="file" />
@@ -91,6 +91,6 @@ El navegador aporta teclado, validación y selector según el `type`.
 ### Deshabilitado y solo lectura
 
 ```tsx
-<Input disabled placeholder="Deshabilitado" />
-<Input readOnly value="Solo lectura" />
+<Input disabled placeholder="Se crea al guardar" />
+<Input readOnly value="Centro" />
 ```

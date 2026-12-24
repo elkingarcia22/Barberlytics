@@ -22,15 +22,15 @@ export const separatorEntry = defineEntry({
     render: ({ orientation, decorative }) =>
       orientation === "vertical" ? (
         <div className="flex h-8 items-center gap-4 text-sm text-text-primary">
-          <span>Borradores</span>
+          <span>45 min</span>
           <Separator orientation="vertical" decorative={decorative} />
-          <span>Publicadas</span>
+          <span>Mateo</span>
         </div>
       ) : (
         <div className="w-64 space-y-3 text-sm text-text-primary">
-          <span>Borradores</span>
+          <span>Corte + barba</span>
           <Separator decorative={decorative} />
-          <span>Publicadas</span>
+          <span>Total $ 45.000</span>
         </div>
       ),
     code: ({ orientation, decorative }) => {
@@ -38,14 +38,14 @@ export const separatorEntry = defineEntry({
       const tag = `<Separator${attrs ? ` ${attrs}` : ""} />`;
       return orientation === "vertical"
         ? `<div className="flex h-8 items-center gap-4">
-  <span>Borradores</span>
+  <span>45 min</span>
   ${tag}
-  <span>Publicadas</span>
+  <span>Mateo</span>
 </div>`
         : `<div className="space-y-3">
-  <span>Borradores</span>
+  <span>Corte + barba</span>
   ${tag}
-  <span>Publicadas</span>
+  <span>Total $ 45.000</span>
 </div>`;
     },
   }),
@@ -54,19 +54,19 @@ export const separatorEntry = defineEntry({
       id: "section",
       title: "Entre bloques",
       code: `<div className="space-y-1">
-  <h4 className="text-sm font-semibold">Encuesta de clima</h4>
-  <p className="text-xs text-text-secondary">Cerrada el 12 de marzo · 312 respuestas</p>
+  <h4 className="text-sm font-semibold">Andrés Gómez</h4>
+  <p className="text-xs text-text-secondary">Corte y barba · 10:30</p>
 </div>
 <Separator className="my-4" />
-<p className="text-sm">Los resultados se comparten con líderes de equipo.</p>`,
+<p className="text-sm">Prefiere tijera arriba y degradado bajo.</p>`,
       render: () => (
         <div className="w-80">
           <div className="space-y-1">
-            <h4 className="text-sm font-semibold text-text-primary">Encuesta de clima</h4>
-            <p className="text-xs text-text-secondary">Cerrada el 12 de marzo · 312 respuestas</p>
+            <h4 className="text-sm font-semibold text-text-primary">Andrés Gómez</h4>
+            <p className="text-xs text-text-secondary">Corte y barba · 10:30</p>
           </div>
           <Separator className="my-4" />
-          <p className="text-sm text-text-primary">Los resultados se comparten con líderes de equipo.</p>
+          <p className="text-sm text-text-primary">Prefiere tijera arriba y degradado bajo.</p>
         </div>
       ),
     },
@@ -75,19 +75,19 @@ export const separatorEntry = defineEntry({
       title: "En una fila",
       description: "La vertical usa `self-stretch`: el contenedor debe ser flex con altura.",
       code: `<div className="flex h-5 items-center gap-3 text-sm">
-  <span>Vista previa</span>
+  <span>14 visitas</span>
   <Separator orientation="vertical" />
-  <span>Duplicar</span>
+  <span>2 faltas</span>
   <Separator orientation="vertical" />
-  <span>Archivar</span>
+  <span>Desde 2024</span>
 </div>`,
       render: () => (
         <div className="flex h-5 items-center gap-3 text-sm text-text-primary">
-          <span>Vista previa</span>
+          <span>14 visitas</span>
           <Separator orientation="vertical" />
-          <span>Duplicar</span>
+          <span>2 faltas</span>
           <Separator orientation="vertical" />
-          <span>Archivar</span>
+          <span>Desde 2024</span>
         </div>
       ),
     },

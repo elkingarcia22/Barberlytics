@@ -42,7 +42,7 @@ Relacionados: thema-product-header, page-header, header
 Tres niveles: el último se pinta como texto primario y sin separador.
 
 ```tsx
-<Breadcrumbs items={["Empresa", "Usuarios", "Elena Martínez"]} />
+<Breadcrumbs items={["Clientes", "Lista", "Andrés Gómez"]} />
 ```
 
 ### Con navegación
@@ -52,25 +52,25 @@ Un tramo con `onClick` se vuelve clicable; sin él, se queda como contexto sin d
 ```tsx
 <Breadcrumbs
   items={[
-    { label: "Empresa", onClick: () => navigate("/empresa") },
-    { label: "Usuarios", onClick: () => navigate("/empresa/usuarios") },
-    "Elena Martínez",
+    { label: "Clientes", onClick: () => navigate("/clientes") },
+    { label: "Lista", onClick: () => navigate("/clientes/lista") },
+    "Andrés Gómez",
   ]}
 />
 ```
 
 ### Navegación controlada
 
-El rastro crece al entrar en una carpeta y se recorta con «Volver». El componente solo recibe la lista.
+El rastro crece al entrar en un nivel y se recorta con «Volver». El componente solo recibe la lista.
 
 ```tsx
-const [path, setPath] = React.useState(["Aprendizaje"]);
+const [path, setPath] = React.useState(["Clientes"]);
 
 <Breadcrumbs items={path} />
 <Button variant="ghost" size="xs" onClick={() => setPath((p) => p.slice(0, -1))}>
   <ArrowLeft /> Volver
 </Button>
-<button onClick={() => setPath((p) => [...p, "Catálogo"])}>Catálogo</button>
+<button onClick={() => setPath((p) => [...p, "Lista"])}>Lista</button>
 ```
 
 ### Sobre un encabezado de página
@@ -79,7 +79,7 @@ Va justo encima del título, en el mismo bloque, para no competir con él.
 
 ```tsx
 <header className="space-y-1">
-  <Breadcrumbs items={["Desempeño", "Evaluaciones 360", "Ciclo 2026-Q1"]} />
-  <h1 className="text-xl font-bold text-text-primary">Ciclo 2026-Q1</h1>
+  <Breadcrumbs items={["Dinero", "Nómina", "Semana del 9 al 15"]} />
+  <h1 className="text-xl font-bold text-text-primary">Semana del 9 al 15</h1>
 </header>
 ```

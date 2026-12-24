@@ -13,7 +13,7 @@ function formatTime(date: Date) {
 }
 
 function AutosaveField() {
-  const [value, setValue] = React.useState("Encuesta de clima 2026");
+  const [value, setValue] = React.useState("Prefiere tijera a los lados");
   const [status, setStatus] = React.useState<SaveStatus>("idle");
   const [savedAt, setSavedAt] = React.useState<string>();
   const isFirstRender = React.useRef(true);
@@ -35,12 +35,12 @@ function AutosaveField() {
   return (
     <div className="flex w-full max-w-sm flex-col gap-2">
       <div className="flex items-center justify-between">
-        <label htmlFor="autosave-title" className="text-xs font-medium text-text-secondary">
-          Título de la encuesta
+        <label htmlFor="autosave-note" className="text-xs font-medium text-text-secondary">
+          Nota del cliente
         </label>
         <SaveIndicator status={status} timestamp={savedAt} />
       </div>
-      <Input id="autosave-title" value={value} onChange={(event) => setValue(event.target.value)} />
+      <Input id="autosave-note" value={value} onChange={(event) => setValue(event.target.value)} />
     </div>
   );
 }

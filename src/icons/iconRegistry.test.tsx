@@ -37,10 +37,10 @@ describe("ThemaIcon", () => {
   });
 
   test("no decorativo: role img y aria-label", () => {
-    const { container } = render(<ThemaIcon name="success" decorative={false} label="Encuesta publicada" />);
+    const { container } = render(<ThemaIcon name="success" decorative={false} label="Cita confirmada" />);
     const svg = container.querySelector("svg");
     expect(svg).toHaveAttribute("role", "img");
-    expect(svg).toHaveAttribute("aria-label", "Encuesta publicada");
+    expect(svg).toHaveAttribute("aria-label", "Cita confirmada");
     expect(svg).not.toHaveAttribute("aria-hidden");
   });
 

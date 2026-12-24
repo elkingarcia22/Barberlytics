@@ -1,6 +1,6 @@
 # MultiSelect
 
-Un combobox controlado para elegir varias opciones, que muestra lo elegido como chips removibles dentro del trigger. Úsalo cuando haga falta combinar etiquetas, áreas o habilidades sin abandonar el formulario.
+Un combobox controlado para elegir varias opciones, que muestra lo elegido como chips removibles dentro del trigger. Úsalo cuando haga falta combinar etiquetas, servicios o sucursales sin abandonar el formulario.
 
 Familia: Formularios · Doc: `/docs#/components/multi-select` · Fuente: `src/components/forms/MultiSelect.tsx`
 
@@ -60,9 +60,9 @@ const [value, setValue] = React.useState<string[]>([]);
 
 <MultiSelect
   options={[
-    { value: "leadership", label: "Liderazgo" },
-    { value: "communication", label: "Comunicación" },
-    { value: "data", label: "Análisis de datos" },
+    { value: "cut", label: "Corte clásico" },
+    { value: "beard", label: "Perfilado de barba" },
+    { value: "combo", label: "Corte + barba" },
   ]}
   value={value}
   onValueChange={setValue}
@@ -72,15 +72,15 @@ const [value, setValue] = React.useState<string[]>([]);
 ### Con descripciones y opción deshabilitada
 
 ```tsx
-<Field label="Áreas participantes" description="Finanzas no puede añadirse desde aquí.">
+<Field label="Sucursales del cupón" description="Chapinero no se puede elegir: está cerrada.">
   <MultiSelect
     options={[
-      { value: "sales", label: "Comercial", description: "Equipos de venta y preventa" },
-      { value: "finance", label: "Finanzas", description: "Solo lectura", disabled: true },
+      { value: "centro", label: "Centro", description: "8 barberos" },
+      { value: "chapinero", label: "Chapinero", description: "Cerrada por obras", disabled: true },
     ]}
     value={value}
     onValueChange={setValue}
-    placeholder="Elige una o varias áreas"
+    placeholder="Elige una o varias sucursales"
   />
 </Field>
 ```
@@ -93,8 +93,8 @@ El límite vive en el onValueChange del consumidor; el componente no lo impone.
 const MAX = 2;
 const handleChange = (next: string[]) => setValue(next.slice(0, MAX));
 
-<Field label="Habilidades prioritarias" error={value.length >= MAX ? `Máximo ${MAX} habilidades.` : undefined}>
-  <MultiSelect options={options} value={value} onValueChange={handleChange} placeholder="Hasta dos habilidades" />
+<Field label="Servicios destacados" error={value.length >= MAX ? "Son dos como máximo." : undefined}>
+  <MultiSelect options={options} value={value} onValueChange={handleChange} placeholder="Hasta dos servicios" />
 </Field>
 ```
 

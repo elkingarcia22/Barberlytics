@@ -2,16 +2,19 @@ import * as React from "react";
 import { View } from "react-native";
 
 import { Avatar, Badge } from "~/vaho/data-display";
-import { Skeleton, SkeletonRow } from "~/vaho/feedback";
+import { Skeleton, SkeletonRow, toast } from "~/vaho/feedback";
 import { Field, Input } from "~/vaho/forms";
 import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
 import { ListItem, ListSection } from "~/vaho/lists";
 import { DrawerSection, KeyboardFooter, Menu, type MenuItem } from "~/vaho/overlays";
-import { Button } from "~/vaho/primitives";
+import { Button, VahoPressable } from "~/vaho/primitives";
+import { openSelection } from "~/vaho/selection";
 import { Text } from "~/vaho/typography";
 
+import { Live } from "../Live";
 import { PhoneScreen } from "../PhoneScreen";
 import { PhoneSheet } from "../PhoneSheet";
+import { say } from "../samples";
 import { SheetPhone } from "../SheetPhone";
 import { defineScenes } from "./types";
 
@@ -20,9 +23,12 @@ import { defineScenes } from "./types";
  * regla 5). Cada ficha guarda aquí sus muestras, con sus ids, aunque la pieza de la app sea otra.
  */
 
-const noop = () => undefined;
 
 const CLIENT_MENU: readonly MenuItem[] = [{ id: "edit", label: "Editar" }, { id: "history", label: "Ver historial" }];
+
+const SITES = ["Centro", "Chapinero", "Usaquén"].map((name) => ({ value: name, label: name }));
+/** La sede se elige en su lista. */
+const chooseSite = (value: string, onChange: (next: string) => void) => openSelection({ title: "Sede", mode: "single", options: SITES, value, onChange: (next) => onChange(String(next)) });
 
 function ClientFacts() {
   return (
@@ -87,11 +93,13 @@ function StepFooter({ hint, warning = false, children }: { hint?: string; warnin
 
 function BalanceTool() {
   return (
-    <Button variant="outline" size="icon" aria-label="Usar saldo a favor" onPress={noop}>
+    <Button variant="outline" size="icon" aria-label="Usar saldo a favor" onPress={say("Usa los $ 20.000 a su favor")}>
       <ThemaIcon name="wallet" size="sm" />
     </Button>
   );
 }
+
+const HEADER_MENU: readonly MenuItem[] = [{ id: "alerts", label: "Avisos" }, { id: "news", label: "Novedades" }, { id: "help", label: "Ayuda" }];
 
 /** La cabecera de una pestaña: el título entero, el «⋯» y la cuenta. */
 function TabHeader({ title, badge }: { title: string; badge?: string }) {
@@ -104,10 +112,12 @@ function TabHeader({ title, badge }: { title: string; badge?: string }) {
         {badge ? <Badge variant="secondary">{badge}</Badge> : null}
       </View>
       <Menu
-        items={[{ id: "alerts", label: "Avisos" }, { id: "news", label: "Novedades" }, { id: "help", label: "Ayuda" }]}
-        onSelect={noop}
+        items={HEADER_MENU}
+        onSelect={(id) => toast(`Abre ${HEADER_MENU.find((item) => item.id === id)?.label ?? id}`)}
       />
-      <Avatar name="Julián Torres" size="sm" />
+      <VahoPressable role="button" accessibilityLabel="Tu cuenta" onPress={say("Abre tu cuenta")}>
+        <Avatar name="Julián Torres" size="sm" />
+      </VahoPressable>
     </View>
   );
 }
@@ -146,8 +156,8 @@ export const SHEETS_SCENES = defineScenes({
   sheet: {
     tipos: {
       right: { label: "Una ficha", note: "Lo que en la web sale por la derecha, en el teléfono es una pantalla con «Atrás».", lead: "En el teléfono no hay lados: un detalle es una pantalla y lo demás sube desde abajo.", render: () => <PhoneScreen title="Santiago Pérez"><ClientFacts /></PhoneScreen> },
-      bottom: { label: "Una hoja corta", note: "Sube desde abajo y mide lo que mide su contenido.", render: () => <PhoneSheet title="Elegir barbero"><ListSection><ListItem title="Mateo" description="6 citas" accessory="check" selected onPress={noop} /></ListSection></PhoneSheet> },
-      left: { label: "Filtros", note: "Los filtros también suben desde abajo, con su botón.", render: () => <PhoneSheet title="Filtros" submitLabel="Ver 24 clientes"><ListSection><ListItem title="Sede" meta="Centro" accessory="chevron" onPress={noop} /></ListSection></PhoneSheet> },
+      bottom: { label: "Una hoja corta", note: "Sube desde abajo y mide lo que mide su contenido.", render: () => <PhoneSheet title="Elegir barbero"><ListSection><ListItem title="Mateo" description="6 citas" accessory="check" selected onPress={say("Elegiste a Mateo")} /></ListSection></PhoneSheet> },
+      left: { label: "Filtros", note: "Los filtros también suben desde abajo, con su botón.", render: () => <PhoneSheet title="Filtros" submitLabel="Ver 24 clientes"><ListSection><Live start="Centro">{(value, setValue) => <ListItem title="Sede" meta={value} accessory="chevron" onPress={() => chooseSite(value, setValue)} />}</Live></ListSection></PhoneSheet> },
       top: { skip: "En el teléfono no hay lados: la hoja sube siempre desde abajo." },
     },
     casos: {
@@ -163,15 +173,15 @@ export const SHEETS_SCENES = defineScenes({
           { mark: "La X. Deslizar hacia abajo también cierra.", at: "css:[aria-label=Cerrar]" },
           { mark: "El cuerpo: lo que se consulta o se elige.", at: ["Mateo ^2", "Camilo ^2"] },
         ],
-        render: () => <PhoneSheet title="Elegir barbero"><ListSection><ListItem title="Mateo" description="6 citas" accessory="check" selected onPress={noop} /><ListItem title="Camilo" description="4 citas" onPress={noop} /></ListSection></PhoneSheet>,
+        render: () => <PhoneSheet title="Elegir barbero"><ListSection><Live start="Mateo">{(value, setValue) => <>{[["Mateo", "6 citas"], ["Camilo", "4 citas"]].map(([name = "", detail]) => <ListItem key={name} title={name} description={detail} accessory="check" selected={value === name} onPress={() => setValue(name)} />)}</>}</Live></ListSection></PhoneSheet>,
       },
     },
   },
   "drawer-shell": {
     tipos: {
       right: { label: "Una ficha", note: "Un detalle es una pantalla con «Atrás».", lead: "En el teléfono no sale de un lado: un detalle es una pantalla y lo demás sube desde abajo.", render: () => <PhoneScreen title="Santiago Pérez"><ClientFacts /></PhoneScreen> },
-      bottom: { render: () => <PhoneSheet title="Elegir barbero"><ListSection><ListItem title="Mateo" description="6 citas" accessory="check" selected onPress={noop} /></ListSection></PhoneSheet> },
-      left: { label: "Filtros", note: "Suben desde abajo, con su botón.", render: () => <PhoneSheet title="Filtros" submitLabel="Ver 24 clientes"><ListSection><ListItem title="Sede" meta="Centro" accessory="chevron" onPress={noop} /></ListSection></PhoneSheet> },
+      bottom: { render: () => <PhoneSheet title="Elegir barbero"><ListSection><ListItem title="Mateo" description="6 citas" accessory="check" selected onPress={say("Elegiste a Mateo")} /></ListSection></PhoneSheet> },
+      left: { label: "Filtros", note: "Suben desde abajo, con su botón.", render: () => <PhoneSheet title="Filtros" submitLabel="Ver 24 clientes"><ListSection><Live start="Centro">{(value, setValue) => <ListItem title="Sede" meta={value} accessory="chevron" onPress={() => chooseSite(value, setValue)} />}</Live></ListSection></PhoneSheet> },
       full: { note: "Quién es, sus datos, el siguiente paso abajo y lo demás en el «⋯».", render: () => <PhoneScreen title="Santiago Pérez" action="Agendar otra" menu={CLIENT_MENU}><ClientHead name="Santiago Pérez" detail="Cliente desde marzo" /><ClientFacts /></PhoneScreen> },
     },
     casos: {
@@ -210,7 +220,7 @@ export const SHEETS_SCENES = defineScenes({
     },
     casos: {
       rename: { note: "Un campo y un botón. El borrador se aplica solo al guardar.", render: () => <PhoneSheet title="Renombrar plantilla" description="El nombre se muestra en el catálogo de plantillas." submitLabel="Guardar"><Field label="Nombre"><Input defaultValue="Recordatorio de cita" /></Field></PhoneSheet> },
-      "custom-footer": { label: "Con algo más que hacer", note: "Copiar el enlace va dentro de la hoja; abajo queda un solo botón.", render: () => <PhoneSheet title="Compartir reporte" description="Lo ve quien tenga el enlace y acceso a la barbería." submitLabel="Invitar"><Field label="Correo"><Input inputMode="email" placeholder="ana@correo.com" /></Field><Button variant="outline" onPress={noop}>Copiar enlace</Button></PhoneSheet> },
+      "custom-footer": { label: "Con algo más que hacer", note: "Copiar el enlace va dentro de la hoja; abajo queda un solo botón.", render: () => <PhoneSheet title="Compartir reporte" description="Lo ve quien tenga el enlace y acceso a la barbería." submitLabel="Invitar"><Field label="Correo"><Input inputMode="email" placeholder="ana@correo.com" /></Field><Button variant="outline" onPress={say("Enlace copiado")}>Copiar enlace</Button></PhoneSheet> },
       info: { note: "Título, texto y la X para cerrar.", render: () => <PhoneSheet title="Índice de avance"><Text tone="secondary">Es el promedio de lo que va cumpliendo cada meta. Las que están en riesgo pesan la mitad.</Text></PhoneSheet> },
     },
     tamanos: {
@@ -260,21 +270,21 @@ export const SHEETS_SCENES = defineScenes({
   },
   "drawer-action-rail": {
     tipos: {
-      full: { lead: "En el teléfono, la barra del cajón es el pie de la pantalla: fijo abajo y sobre el teclado.", render: () => <StepFooter hint="Falta elegir cómo paga"><BalanceTool /><Button className="flex-1" onPress={noop}>Cobrar</Button></StepFooter> },
-      minimal: { label: "Solo decidir", note: "Dos salidas, sin pista ni herramientas.", render: () => <StepFooter><Button variant="destructive" className="flex-1" onPress={noop}>Descartar</Button><Button className="flex-1" onPress={noop}>Aplicar</Button></StepFooter> },
+      full: { lead: "En el teléfono, la barra del cajón es el pie de la pantalla: fijo abajo y sobre el teclado.", render: () => <StepFooter hint="Falta elegir cómo paga"><BalanceTool /><Button className="flex-1" onPress={say("Cobro registrado")}>Cobrar</Button></StepFooter> },
+      minimal: { label: "Solo decidir", note: "Dos salidas, sin pista ni herramientas.", render: () => <StepFooter><Button variant="destructive" className="flex-1" onPress={say("Propuesta descartada")}>Descartar</Button><Button className="flex-1" onPress={say("Propuesta aplicada")}>Aplicar</Button></StepFooter> },
       "hint-only": { note: "Mientras no hay nada que hacer, solo la pista.", render: () => <StepFooter hint="Marca a quién avisar" /> },
     },
     casos: {
-      step: { note: "La pista dice qué falta, la herramienta lo arregla y el botón cierra el paso.", render: () => <StepFooter hint="Tiene $ 20.000 a su favor"><BalanceTool /><Button variant="outline" onPress={noop}>Atrás</Button><Button className="flex-1" onPress={noop}>Cobrar</Button></StepFooter> },
-      minimal: { label: "Solo decidir", note: "Una propuesta de la IA solo se acepta o se descarta.", render: () => <StepFooter><Button variant="destructive" className="flex-1" onPress={noop}>Descartar</Button><Button className="flex-1" onPress={noop}>Aplicar</Button></StepFooter> },
-      selection: { label: "Con algo marcado", note: "El botón aparece cuando hay a quién aplicarlo.", render: () => <StepFooter hint="2 marcados"><Button variant="destructive" className="flex-1" onPress={noop}>Quitar de la lista</Button></StepFooter> },
+      step: { note: "La pista dice qué falta, la herramienta lo arregla y el botón cierra el paso.", render: () => <StepFooter hint="Tiene $ 20.000 a su favor"><BalanceTool /><Button variant="outline" onPress={say("Vuelve al paso anterior")}>Atrás</Button><Button className="flex-1" onPress={say("Cobro registrado")}>Cobrar</Button></StepFooter> },
+      minimal: { label: "Solo decidir", note: "Una propuesta de la IA solo se acepta o se descarta.", render: () => <StepFooter><Button variant="destructive" className="flex-1" onPress={say("Propuesta descartada")}>Descartar</Button><Button className="flex-1" onPress={say("Propuesta aplicada")}>Aplicar</Button></StepFooter> },
+      selection: { label: "Con algo marcado", note: "El botón aparece cuando hay a quién aplicarlo.", render: () => <StepFooter hint="2 marcados"><Button variant="destructive" className="flex-1" onPress={say("Quitaste a 2 de la lista")}>Quitar de la lista</Button></StepFooter> },
       buttons: { skip: "En la app el pie usa los botones de siempre (`Button`), no unos propios." },
     },
     estados: {
-      open: { render: () => <StepFooter hint="Falta elegir cómo paga"><BalanceTool /><Button className="flex-1" onPress={noop}>Cobrar</Button></StepFooter> },
-      disabled: { render: () => <StepFooter hint="Falta elegir cómo paga"><Button className="flex-1" disabled onPress={noop}>Cobrar</Button></StepFooter> },
-      warning: { note: "El aviso va en la pista; el botón dice qué hacer.", render: () => <StepFooter hint="La propina supera el 20 %" warning><Button variant="outline" className="flex-1" onPress={noop}>Revisar propina</Button></StepFooter> },
-      blocked: { note: "Está ocupado: el botón gira y no se puede tocar.", render: () => <StepFooter><Button className="flex-1" loading loadingLabel="Cobrando…" onPress={noop}>Cobrar</Button></StepFooter> },
+      open: { render: () => <StepFooter hint="Falta elegir cómo paga"><BalanceTool /><Button className="flex-1" onPress={say("Cobro registrado")}>Cobrar</Button></StepFooter> },
+      disabled: { render: () => <StepFooter hint="Falta elegir cómo paga"><Button className="flex-1" disabled>Cobrar</Button></StepFooter> },
+      warning: { note: "El aviso va en la pista; el botón dice qué hacer.", render: () => <StepFooter hint="La propina supera el 20 %" warning><Button variant="outline" className="flex-1" onPress={say("Abre la propina")}>Revisar propina</Button></StepFooter> },
+      blocked: { note: "Está ocupado: el botón gira y no se puede tocar.", render: () => <StepFooter><Button className="flex-1" loading loadingLabel="Cobrando…">Cobrar</Button></StepFooter> },
     },
     anatomia: {
       pieza: {
@@ -284,7 +294,7 @@ export const SHEETS_SCENES = defineScenes({
           { mark: "La herramienta: arregla el paso. Con su nombre para el lector.", at: "css:[aria-label=\"Usar saldo a favor\"]" },
           { mark: "La acción que lo cierra: una sola, y ocupa lo que queda.", at: "Cobrar" },
         ],
-        render: () => <StepFooter hint="Falta elegir cómo paga"><BalanceTool /><Button className="flex-1" onPress={noop}>Cobrar</Button></StepFooter>,
+        render: () => <StepFooter hint="Falta elegir cómo paga"><BalanceTool /><Button className="flex-1" onPress={say("Cobro registrado")}>Cobrar</Button></StepFooter>,
       },
     },
   },

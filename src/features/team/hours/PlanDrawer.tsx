@@ -5,7 +5,8 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { describeError } from "@/lib/api";
 import { DatePicker } from "@/components/date";
-import { DrawerShell } from "@/components/overlays";
+import { useCompactViewport } from "@/lib/viewport";
+import { DrawerShell, PanelFooter } from "@/components/overlays";
 import { Field } from "@/components/forms";
 import { ThemaTabs } from "@/components/navigation";
 import { SegmentedControl } from "@/components/selection";
@@ -54,18 +55,20 @@ const EMPTY_WEEK: WeekSchedule = Object.fromEntries(WEEKDAYS.map((day) => [day, 
 
 export function PlanDrawer(props: PlanDrawerProps) {
   const t = useAppT();
+  const [dirty, setDirty] = React.useState(false);
   return (
-    <DrawerShell open={props.open} onOpenChange={props.onOpenChange} size="lg" compactAs="full" compactCancelLabel={t("common.cancel")} title={t("hours.plans.new")} description={t("hours.planDrawer.hint")}>
+    <DrawerShell open={props.open} onOpenChange={props.onOpenChange} size="lg" compactAs="full" compactCancelLabel={t("common.cancel")} confirmDiscard={dirty} title={t("hours.plans.new")} description={t("hours.planDrawer.hint")}>
       {/* Se monta al abrir: cada vez empieza de lo que se le pasa. */}
-      {props.open && <PlanForm {...props} />}
+      {props.open && <PlanForm {...props} onDirtyChange={setDirty} />}
     </DrawerShell>
   );
 }
 
-function PlanForm({ onOpenChange, branchId, members, memberIds: initialIds, initialWeeks, initialTemplateName = null, templates, today }: PlanDrawerProps) {
+function PlanForm({ onOpenChange, branchId, members, memberIds: initialIds, initialWeeks, initialTemplateName = null, templates, today, onDirtyChange }: PlanDrawerProps & { onDirtyChange: (dirty: boolean) => void }) {
   const t = useAppT();
   const { locale } = useLocale();
   const create = useCreatePlan();
+  const compact = useCompactViewport();
   const [memberIds, setMemberIds] = React.useState<readonly string[]>(initialIds);
   // Por defecto, desde el lunes que viene: la semana en curso ya está armada.
   const [from, setFrom] = React.useState<Date | null>(addDays(startOfWeek(today, { weekStartsOn: 1 }), 7));
@@ -76,6 +79,12 @@ function PlanForm({ onOpenChange, branchId, members, memberIds: initialIds, init
   const [saveAs, setSaveAs] = React.useState("");
   const [notify, setNotify] = React.useState(true);
   const [tried, setTried] = React.useState(false);
+  const [baseWeeks] = React.useState(weeks);
+  const dirty = weeks !== baseWeeks || memberIds !== initialIds || to !== null || saveAs !== "";
+  React.useEffect(() => {
+    onDirtyChange(dirty);
+    return () => onDirtyChange(false);
+  }, [dirty, onDirtyChange]);
 
   const setCycle = (count: number) => {
     // Crecer copia la última semana; achicar quita las de atrás.
@@ -117,6 +126,12 @@ function PlanForm({ onOpenChange, branchId, members, memberIds: initialIds, init
       }
     );
   };
+
+  const saveButton = (
+    <Button size="lg" className="w-full" disabled={create.isPending} onClick={save} data-testid="plan-save">
+      {t("hours.planDrawer.save")}
+    </Button>
+  );
 
   return (
     <div className="flex flex-col gap-6" data-testid="plan-drawer">
@@ -197,9 +212,7 @@ function PlanForm({ onOpenChange, branchId, members, memberIds: initialIds, init
         <Switch checked={notify} onCheckedChange={setNotify} />
       </label>
 
-      <Button size="lg" className="w-full" disabled={create.isPending} onClick={save} data-testid="plan-save">
-        {t("hours.planDrawer.save")}
-      </Button>
+      {compact ? <PanelFooter>{saveButton}</PanelFooter> : saveButton}
     </div>
   );
 }

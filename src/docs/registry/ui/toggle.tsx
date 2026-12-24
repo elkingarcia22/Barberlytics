@@ -1,10 +1,9 @@
 import * as React from "react";
-import { Bold } from "@/icons/glyphs/Bold";
+import { Bell } from "@/icons/glyphs/Bell";
 import { Eye } from "@/icons/glyphs/Eye";
 import { EyeOff } from "@/icons/glyphs/EyeOff";
-import { Italic } from "@/icons/glyphs/Italic";
 import { Pin } from "@/icons/glyphs/Pin";
-import { Underline } from "@/icons/glyphs/Underline";
+import { Star } from "@/icons/glyphs/Star";
 import { Toggle } from "@/components/ui/toggle";
 import { defineEntry, definePlayground } from "../types";
 import { toggleVisual } from "./visuals/selectionVisuals";
@@ -14,29 +13,29 @@ type Variant = (typeof VARIANTS)[number];
 const SIZES = ["sm", "default", "lg"] as const;
 type Size = (typeof SIZES)[number];
 
-function PinnedCourse() {
+function PinnedAppointment() {
   const [pinned, setPinned] = React.useState(false);
   return (
     <div className="flex w-full max-w-sm items-center justify-between rounded-xl border border-border/60 bg-surface px-4 py-3">
       <div className="flex flex-col">
-        <span className="text-sm font-medium text-text-primary">Liderazgo situacional</span>
-        <span className="text-xs text-text-secondary">{pinned ? "Fijado en tu tablero" : "12 lecciones · 3 h"}</span>
+        <span className="text-sm font-medium text-text-primary">Andrés Gómez · 10:30</span>
+        <span className="text-xs text-text-secondary">{pinned ? "Fijada: no se mueve al reacomodar" : "Se puede mover al reacomodar"}</span>
       </div>
-      <Toggle aria-label="Fijar curso" pressed={pinned} onPressedChange={setPinned} size="sm">
+      <Toggle aria-label="Fijar la cita" pressed={pinned} onPressedChange={setPinned} size="sm">
         <Pin className={pinned ? "fill-current" : undefined} />
       </Toggle>
     </div>
   );
 }
 
-function ShowSalary() {
+function ShowPrice() {
   const [visible, setVisible] = React.useState(false);
   return (
     <div className="flex items-center gap-3">
-      <span className="font-mono text-sm tabular-nums text-text-primary">{visible ? "$ 4.850.000" : "$ •••••••••"}</span>
-      <Toggle variant="outline" size="sm" aria-label="Mostrar salario" pressed={visible} onPressedChange={setVisible}>
+      <span className="font-mono text-sm tabular-nums text-text-primary">{visible ? "$ 45.000" : "$ ••••••"}</span>
+      <Toggle variant="outline" size="sm" aria-label="Ver precios" pressed={visible} onPressedChange={setVisible}>
         {visible ? <EyeOff /> : <Eye />}
-        {visible ? "Ocultar" : "Mostrar"}
+        {visible ? "Ocultar" : "Ver precios"}
       </Toggle>
     </div>
   );
@@ -47,7 +46,7 @@ export const toggleEntry = defineEntry({
   name: "Toggle",
   group: "ui",
   description:
-    "Botón de dos estados que se ve activo o inactivo en el acto: negrita, fijar, mostrar u ocultar. Comparte alturas con Button (28, 32 y 36px) para convivir en la misma barra. Para varias opciones relacionadas, usa ToggleGroup.",
+    "Botón de dos estados que se ve activo o inactivo en el acto: fijar una cita, avisar, mostrar u ocultar. Comparte alturas con Button (28, 32 y 36px) para convivir en la misma barra. Para varias opciones relacionadas, usa ToggleGroup.",
   importPath: 'import { Toggle } from "@/components/ui/toggle"',
   sourcePath: "src/components/ui/toggle.tsx",
   status: "stable",
@@ -58,11 +57,11 @@ export const toggleEntry = defineEntry({
       size: { type: "select", options: SIZES, default: "default" },
       pressed: { type: "boolean", label: "Activado", default: true },
       disabled: { type: "boolean", default: false },
-      label: { type: "text", label: "Texto (vacío = solo icono)", default: "Negrita" },
+      label: { type: "text", label: "Texto (vacío = solo icono)", default: "Fijar" },
     },
     render: ({ variant, size, pressed, disabled, label }) => (
-      <Toggle variant={variant as Variant} size={size as Size} pressed={pressed} disabled={disabled} aria-label="Negrita">
-        <Bold />
+      <Toggle variant={variant as Variant} size={size as Size} pressed={pressed} disabled={disabled} aria-label="Fijar la cita">
+        <Pin />
         {label || null}
       </Toggle>
     ),
@@ -73,67 +72,67 @@ export const toggleEntry = defineEntry({
         `pressed={${pressed}}`,
         "onPressedChange={setPressed}",
         disabled ? "disabled" : "",
-        'aria-label="Negrita"',
+        'aria-label="Fijar la cita"',
       ]
         .filter(Boolean)
         .join(" ");
-      return `<Toggle ${attrs}>\n  <Bold />${label ? `\n  ${label}` : ""}\n</Toggle>`;
+      return `<Toggle ${attrs}>\n  <Pin />${label ? `\n  ${label}` : ""}\n</Toggle>`;
     },
   }),
   examples: [
     {
       id: "formatting",
-      title: "Formato de texto",
-      description: "Tres toggles independientes en la barra de un editor de descripción de vacante; cada uno guarda su propio estado.",
-      code: `<Toggle aria-label="Negrita"><Bold /></Toggle>
-<Toggle aria-label="Cursiva"><Italic /></Toggle>
-<Toggle aria-label="Subrayado"><Underline /></Toggle>`,
+      title: "Varios iconos",
+      description: "Tres toggles independientes sobre una cita; cada uno guarda su propio estado.",
+      code: `<Toggle aria-label="Fijar la cita"><Pin /></Toggle>
+<Toggle aria-label="Avisar al cliente"><Bell /></Toggle>
+<Toggle aria-label="Cliente frecuente"><Star /></Toggle>`,
       render: () => (
         <div className="flex items-center gap-1 rounded-lg border border-border/60 bg-surface p-1">
-          <Toggle aria-label="Negrita" defaultPressed>
-            <Bold />
+          <Toggle aria-label="Fijar la cita" defaultPressed>
+            <Pin />
           </Toggle>
-          <Toggle aria-label="Cursiva">
-            <Italic />
+          <Toggle aria-label="Avisar al cliente">
+            <Bell />
           </Toggle>
-          <Toggle aria-label="Subrayado">
-            <Underline />
+          <Toggle aria-label="Cliente frecuente">
+            <Star />
           </Toggle>
         </div>
       ),
     },
     {
       id: "controlled",
-      title: "Controlado: fijar un curso",
+      title: "Controlado: fijar una cita",
       description: "`pressed` y `onPressedChange` dejan el estado en el padre, que aquí cambia la línea de ayuda de la tarjeta.",
       code: `const [pinned, setPinned] = React.useState(false);
 
-<Toggle aria-label="Fijar curso" size="sm" pressed={pinned} onPressedChange={setPinned}>
+<Toggle aria-label="Fijar la cita" size="sm" pressed={pinned} onPressedChange={setPinned}>
   <Pin className={pinned ? "fill-current" : undefined} />
 </Toggle>`,
-      render: () => <PinnedCourse />,
+      render: () => <PinnedAppointment />,
     },
     {
       id: "outline-with-text",
       title: "Outline con texto",
       description: "La variante `outline` se lee como botón; conviene cuando el toggle va solo y no dentro de una barra.",
-      code: `<Toggle variant="outline" size="sm" aria-label="Mostrar salario" pressed={visible} onPressedChange={setVisible}>
+      code: `<Toggle variant="outline" size="sm" aria-label="Ver precios" pressed={visible} onPressedChange={setVisible}>
   {visible ? <EyeOff /> : <Eye />}
-  {visible ? "Ocultar" : "Mostrar"}
+  {visible ? "Ocultar" : "Ver precios"}
 </Toggle>`,
-      render: () => <ShowSalary />,
+      render: () => <ShowPrice />,
     },
     {
       id: "sizes",
       title: "Tamaños",
-      code: `<Toggle size="sm" aria-label="Negrita"><Bold /></Toggle>
-<Toggle aria-label="Negrita"><Bold /></Toggle>
-<Toggle size="lg" aria-label="Negrita"><Bold /></Toggle>`,
+      code: `<Toggle size="sm" aria-label="Fijar la cita"><Pin /></Toggle>
+<Toggle aria-label="Fijar la cita"><Pin /></Toggle>
+<Toggle size="lg" aria-label="Fijar la cita"><Pin /></Toggle>`,
       render: () => (
         <div className="flex items-center gap-3">
           {SIZES.map((size) => (
-            <Toggle key={size} size={size} variant="outline" aria-label={`Negrita ${size}`} defaultPressed>
-              <Bold />
+            <Toggle key={size} size={size} variant="outline" aria-label={`Fijar la cita (${size})`} defaultPressed>
+              <Pin />
             </Toggle>
           ))}
         </div>
@@ -149,7 +148,7 @@ export const toggleEntry = defineEntry({
     { name: "...props", type: "React.ComponentProps<TogglePrimitive.Root>", description: "Radix expone `aria-pressed` y `data-state=\"on\" | \"off\"`." },
   ],
   choose: {
-    when: ["Un botón que se queda activo en una barra: negrita, fijar."],
+    when: ["Un botón que se queda activo en una barra: fijar, destacar."],
     instead: [
       { need: "Es un ajuste o un sí o no de formulario", use: "switch" },
       { need: "Son varios botones relacionados", use: "toggle-group" },

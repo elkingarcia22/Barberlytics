@@ -7,7 +7,7 @@ import { moveItem } from "@/lib/reorder";
 /**
  * Sortable
  *
- * Lista que se reordena arrastrando: las lecciones de un plan de formación, las
+ * Lista que se reordena arrastrando: los servicios del catálogo, las
  * preguntas de una encuesta, los pasos de un proceso. El arrastre con ratón usa
  * el motor compartido (`useDragReorder` + `moveItem`); el teclado levanta el
  * elemento con Espacio, lo mueve con las flechas y lo suelta con Espacio, y

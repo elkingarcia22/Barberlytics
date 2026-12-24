@@ -19,7 +19,7 @@ export function useDocsChat(overrides: Partial<ChatContextValue> = {}, seed?: re
     () => ({
       store,
       backend,
-      user: { name: "Mateo Ruiz" },
+      user: { name: "Mateo Vargas" },
       lang: "es-CO",
       suggestions: ["Clientes nuevos esta semana", "¿Quiénes no vinieron?", "Huecos libres el sábado", "Mensaje a los que no vuelven"],
       connectors: [
@@ -39,13 +39,19 @@ export function DocsChat({ value, seed, children }: { value?: Partial<ChatContex
   return <ChatProvider value={context}>{children}</ChatProvider>;
 }
 
+/**
+ * En un marco, el panel mide según el marco y no según la ventana: 45 % con sitio para los dos y todo el ancho si no lo hay.
+ * El último término solo gana por debajo de 640 px.
+ */
+export const PANEL_IN_FRAME = { "--agent-panel-width": "min(400px, 100cqw - 28px, max(45cqw, (640px - 100cqw) * 1000))" } as React.CSSProperties;
+
 /** Un ancla como la de AdminShell, para que el panel tenga dónde portarse. */
 export function DocsPanelHost({ children, content }: { children: React.ReactNode; content?: React.ReactNode }) {
   const [host, setHost] = React.useState<HTMLDivElement | null>(null);
   return (
-    <div className="flex h-[560px] w-full gap-2 overflow-hidden rounded-2xl border border-border/60 bg-background p-2">
+    <div style={PANEL_IN_FRAME} className="flex h-[560px] w-full gap-2 overflow-hidden rounded-2xl border border-border/60 bg-background p-2 [container-type:inline-size]">
       <ShellAgentPanelSlotProvider value={host}>
-        <div className="flex min-w-0 flex-1 flex-col gap-3 rounded-2xl border border-border/60 bg-surface p-4 shadow-card">{content}</div>
+        <div className="flex min-w-0 flex-1 flex-col gap-3 overflow-hidden rounded-2xl border border-border/60 bg-surface p-4 shadow-card">{content}</div>
         {children}
       </ShellAgentPanelSlotProvider>
       <div ref={setHost} className="relative flex h-full shrink-0" />

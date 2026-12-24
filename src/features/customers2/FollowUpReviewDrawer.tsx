@@ -1,3 +1,4 @@
+import { useCompactViewport } from "@/lib/viewport";
 import * as React from "react";
 import { MessageCircle } from "@/icons/glyphs/MessageCircle";
 import { Phone } from "@/icons/glyphs/Phone";
@@ -38,6 +39,7 @@ interface FollowUpReviewDrawerProps {
 export function FollowUpReviewDrawer({ items, data, nameOf, onClose, onApproved }: FollowUpReviewDrawerProps) {
   const t = useAppT();
   const { formatDate, locale } = useLocale();
+  const compact = useCompactViewport();
   const approve = useApproveBatch();
   // Los borradores son de esta tanda: si se abre otra, se empieza con la plantilla.
   const [drafted, setDrafted] = React.useState<{ batch: readonly QueueItem[] | null; texts: Readonly<Record<string, string>> }>({ batch: null, texts: {} });
@@ -80,6 +82,19 @@ export function FollowUpReviewDrawer({ items, data, nameOf, onClose, onApproved 
       }
     );
 
+  const draftActions = (
+    <span className="flex flex-wrap gap-1.5">
+      {hasDrafts && (
+        <Button size="xs" variant="ghost" onClick={() => setDrafts({})} data-testid="follow-up-draft-reset">
+          <RotateCcw /> {t("book.fu.draft.reset")}
+        </Button>
+      )}
+      <AIButton size="sm" variant="outline" onClick={() => void draft()} loading={drafting} data-testid="follow-up-draft">
+        {t(hasDrafts ? "book.fu.draft.again" : "book.fu.draft.ai")}
+      </AIButton>
+    </span>
+  );
+
   return (
     <FormDrawer
       open={items !== null}
@@ -106,19 +121,10 @@ export function FollowUpReviewDrawer({ items, data, nameOf, onClose, onApproved 
           title={t("book.fu.review.messages")}
           hint={t("book.fu.review.messagesHint")}
           badge={String(messages.length)}
-          action={
-            <span className="flex flex-wrap gap-1.5">
-              {hasDrafts && (
-                <Button size="xs" variant="ghost" onClick={() => setDrafts({})} data-testid="follow-up-draft-reset">
-                  <RotateCcw /> {t("book.fu.draft.reset")}
-                </Button>
-              )}
-              <AIButton size="sm" variant="outline" onClick={() => void draft()} loading={drafting} data-testid="follow-up-draft">
-                {t(hasDrafts ? "book.fu.draft.again" : "book.fu.draft.ai")}
-              </AIButton>
-            </span>
-          }
+          action={compact ? undefined : draftActions}
         >
+          {/* En el teléfono el botón va en su propia línea: al lado del título aplasta el texto. */}
+          {compact && <div className="mb-3">{draftActions}</div>}
           {hasDrafts && (
             <p className="mb-3 flex items-start gap-1.5 text-xs text-text-muted" data-testid="follow-up-draft-badge">
               <AiGeneratedBadge className="mt-0.5" /> {t("book.fu.draft.badge")}

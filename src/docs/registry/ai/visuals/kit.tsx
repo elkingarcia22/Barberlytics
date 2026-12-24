@@ -60,8 +60,8 @@ export function Thumb({ width, height, scale, children }: { width: number; heigh
     );
   }
   return (
-    <div className="relative shrink-0 overflow-hidden" style={{ width: width * scale, height: height * scale }}>
-      <div className="absolute left-0 top-0 flex" style={{ width, height, transform: `scale(${scale})`, transformOrigin: "top left" }}>
+    <div className="relative shrink-0 overflow-hidden" style={{ width: width * scale, height: grownHeight * scale }}>
+      <div ref={frame} className="absolute left-0 top-0 flex" style={{ width, height: grownHeight, transform: `scale(${scale})`, transformOrigin: "top left" }}>
         {children}
       </div>
     </div>

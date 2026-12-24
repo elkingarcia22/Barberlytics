@@ -44,8 +44,8 @@ Relacionados: input, label, field, form-section
 ```tsx
 <div className="grid gap-2">
   <Label htmlFor="notes">Notas internas</Label>
-  <Textarea id="notes" placeholder="Solo las verá el equipo de People." />
-  <span className="text-xs text-text-muted">Opcional.</span>
+  <Textarea id="notes" placeholder="Lo que conviene recordar" />
+  <span className="text-xs text-text-muted">Solo las ve tu equipo.</span>
 </div>
 ```
 
@@ -82,5 +82,5 @@ Se marca con error solo después del primer `blur`, con `aria-invalid` y el mens
 ### Deshabilitado
 
 ```tsx
-<Textarea disabled defaultValue="La encuesta está cerrada; no se pueden editar las instrucciones." />
+<Textarea disabled defaultValue="La cita ya se cobró: la nota no se puede cambiar." />
 ```

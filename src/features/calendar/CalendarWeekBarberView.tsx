@@ -11,6 +11,8 @@ import { calendarApi } from "./api";
 import { calendarKeys } from "./queries";
 import { appointmentStart, applyDayHours, blockToEvent, isActive, matchesFilters, toEvent, toResource, type AgendaFilters, type ModelContext } from "./calendarModel";
 import { FULL_CALENDAR_ACCESS, scopeDay } from "./calendarAccess";
+import { cn } from "@/lib/utils";
+import { EDGE_TO_EDGE } from "./compact/edgeToEdge";
 import { WEEK_DAYS, weekStartOf } from "./weekModel";
 import type { Appointment, Barber, CalendarDay, TargetDay, TimeBlock } from "./types";
 
@@ -31,6 +33,8 @@ export interface CalendarWeekBarberViewProps {
   now?: Date;
   filters?: AgendaFilters;
   slotHeight?: number;
+  /** Pantalla chica: la rejilla va de borde a borde y hasta abajo, sin caja. */
+  edgeToEdge?: boolean;
   /** Bloqueos que no se pintan (filtros «Vacaciones y ausencias» y «Bloqueos»). */
   hideBlock?: (block: TimeBlock) => boolean;
   onSlotClick: (slot: ScheduleSlot) => void;
@@ -66,7 +70,7 @@ interface WeekDay {
   barber: Barber;
 }
 
-export function CalendarWeekBarberView({ branchId, date, barber, ctx, now, filters = NO_FILTERS, slotHeight, hideBlock, onSlotClick, onOpenAppointment, onOpenBlock, appointmentActions, validateDrop, onDropRejected, onMove, onResize }: CalendarWeekBarberViewProps) {
+export function CalendarWeekBarberView({ branchId, date, barber, ctx, now, filters = NO_FILTERS, slotHeight, edgeToEdge = false, hideBlock, onSlotClick, onOpenAppointment, onOpenBlock, appointmentActions, validateDrop, onDropRejected, onMove, onResize }: CalendarWeekBarberViewProps) {
   const t = useAppT();
   const { formatDate } = useLocale();
   const dates = React.useMemo(() => Array.from({ length: WEEK_DAYS }, (_, index) => addDays(weekStartOf(date), index)), [date]);
@@ -160,7 +164,8 @@ export function CalendarWeekBarberView({ branchId, date, barber, ctx, now, filte
 
   return (
     <ResourceDayGrid
-      className={ctx.card?.vivid ? "schedule-vivid" : undefined}
+      className={cn(ctx.card?.vivid && "schedule-vivid", edgeToEdge && EDGE_TO_EDGE)}
+      edgeToEdge={edgeToEdge}
       date={dates[0]}
       resources={resources}
       events={events}

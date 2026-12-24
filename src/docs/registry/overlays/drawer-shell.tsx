@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Filter } from "@/icons/glyphs/Filter";
-import { Target } from "@/icons/glyphs/Target";
+import { Wallet } from "@/icons/glyphs/Wallet";
 import { Users } from "@/icons/glyphs/Users";
 import { DrawerSection, DrawerShell } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
@@ -32,13 +32,13 @@ function PlaygroundDemo({ side, size, showCloseButton, withActions }: { side: Si
       side={side}
       size={size}
       showCloseButton={showCloseButton}
-      title="Editar objetivo"
-      description="Los cambios se guardan al confirmar."
+      title="Editar servicio"
+      description="Los cambios se aplican al guardar."
       actions={withActions ? (<><Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button><Button onClick={() => setOpen(false)}>Guardar</Button></>) : undefined}
     >
       <div className="space-y-4">
-        <Field label="Nombre" defaultValue="Reducir el tiempo de onboarding" />
-        <Field label="Responsable" defaultValue="Elena Martínez" />
+        <Field label="Nombre" defaultValue="Corte clásico" />
+        <Field label="Precio" defaultValue="$ 35.000" />
       </div>
     </DrawerShell>
   );
@@ -52,18 +52,18 @@ function FormDemo() {
       <DrawerShell
         open={open}
         onOpenChange={setOpen}
-        trigger={<Button>Nuevo objetivo</Button>}
-        title="Nuevo objetivo"
-        description="Define qué se quiere lograr y quién responde por ello."
-        actions={<><Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button><Button onClick={() => { setSaved(new Date().toLocaleTimeString()); setOpen(false); }}>Crear objetivo</Button></>}
+        trigger={<Button>Nuevo cliente</Button>}
+        title="Nuevo cliente"
+        description="Con el celular ya puede reservar."
+        actions={<><Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button><Button onClick={() => { setSaved(new Date().toLocaleTimeString()); setOpen(false); }}>Crear cliente</Button></>}
       >
         <div className="space-y-4">
-          <Field label="Nombre" />
-          <Field label="Responsable" defaultValue="Elena Martínez" />
-          <Field label="Fecha límite" defaultValue="30/06/2026" />
+          <Field label="Nombre" defaultValue="Andrés Gómez" />
+          <Field label="Celular" defaultValue="300 123 4567" />
+          <Field label="Barbero" defaultValue="Mateo Vargas" />
         </div>
       </DrawerShell>
-      {saved && <p className="text-[12px] text-text-muted">Objetivo creado a las {saved}</p>}
+      {saved && <p className="text-[12px] text-text-muted">Cliente creado a las {saved}</p>}
     </div>
   );
 }
@@ -76,17 +76,17 @@ function SectionsDemo() {
       onOpenChange={setOpen}
       trigger={<Button variant="outline">Ver detalle</Button>}
       size="lg"
-      title="Reducir el tiempo de onboarding"
-      description="Objetivo del equipo de People · 2026-Q2"
+      title="Comisión de Mateo"
+      description="Semana del 9 al 15 de diciembre"
       className="bg-surface-subtle"
       actions={<Button onClick={() => setOpen(false)}>Cerrar</Button>}
     >
       <div className="space-y-3">
-        <DrawerSection icon={Target} tone="brand" title="Resultado clave" hint="Cómo sabremos que se cumplió.">
-          <p className="text-[13px] text-text-secondary">De 30 a 20 días con satisfacción ≥ 4,5.</p>
+        <DrawerSection icon={Wallet} tone="brand" title="Lo que gana" hint="El 40 % de lo que cobra.">
+          <p className="text-[13px] text-text-secondary">$ 1.240.000 esta semana.</p>
         </DrawerSection>
-        <DrawerSection icon={Users} tone="neutral" title="Equipo" hint="Quién participa." badge="3">
-          <p className="text-[13px] text-text-secondary">Elena Martínez, Carlos Ruiz y Ana Torres.</p>
+        <DrawerSection icon={Users} tone="neutral" title="Clientes" hint="A quién atendió." badge="31">
+          <p className="text-[13px] text-text-secondary">9 nuevos y 22 que volvieron.</p>
         </DrawerSection>
       </div>
     </DrawerShell>
@@ -96,7 +96,7 @@ function SectionsDemo() {
 function BottomDemo() {
   const [open, setOpen] = React.useState(false);
   const [sort, setSort] = React.useState("Más recientes");
-  const options = ["Más recientes", "Alfabético", "Mayor avance"];
+  const options = ["Más recientes", "Alfabético", "Los que más gastan"];
   return (
     <div className="flex flex-col items-center gap-3">
       <DrawerShell open={open} onOpenChange={setOpen} trigger={<Button variant="outline"><Filter /> Ordenar: {sort}</Button>} side="bottom" title="Ordenar por">
@@ -141,8 +141,8 @@ export const drawerShellEntry = defineEntry({
         side !== "right" ? `side="${side}"` : "",
         size !== "md" ? `size="${size}"` : "",
         !showCloseButton ? "showCloseButton={false}" : "",
-        'title="Editar objetivo"',
-        'description="Los cambios se guardan al confirmar."',
+        'title="Editar servicio"',
+        'description="Los cambios se aplican al guardar."',
         withActions ? "actions={<><Button variant=\"outline\" onClick={() => setOpen(false)}>Cancelar</Button><Button onClick={save}>Guardar</Button></>}" : "",
       ].filter(Boolean);
       return `const [open, setOpen] = React.useState(false);\n\n<DrawerShell\n  ${attrs.join("\n  ")}\n>\n  <form>…</form>\n</DrawerShell>`;
@@ -158,12 +158,12 @@ export const drawerShellEntry = defineEntry({
 <DrawerShell
   open={open}
   onOpenChange={setOpen}
-  trigger={<Button>Nuevo objetivo</Button>}
-  title="Nuevo objetivo"
-  description="Define qué se quiere lograr y quién responde por ello."
+  trigger={<Button>Nuevo cliente</Button>}
+  title="Nuevo cliente"
+  description="Con el celular ya puede reservar."
   actions={<>
     <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
-    <Button onClick={() => { create(); setOpen(false); }}>Crear objetivo</Button>
+    <Button onClick={() => { create(); setOpen(false); }}>Crear cliente</Button>
   </>}
 >
   <Field label="Nombre" />
@@ -177,7 +177,7 @@ export const drawerShellEntry = defineEntry({
       description: "Un drawer de detalle: fondo sutil y tarjetas apiladas, cada una con su tono.",
       code: `<DrawerShell open={open} onOpenChange={setOpen} trigger={<Button variant="outline">Ver detalle</Button>} size="lg" title="…" className="bg-surface-subtle">
   <div className="space-y-3">
-    <DrawerSection icon={Target} tone="brand" title="Resultado clave" hint="…">…</DrawerSection>
+    <DrawerSection icon={Wallet} tone="brand" title="Lo que gana" hint="…">…</DrawerSection>
     <DrawerSection icon={Users} tone="neutral" title="Equipo" hint="…" badge="3">…</DrawerSection>
   </div>
 </DrawerShell>`,
@@ -229,7 +229,7 @@ export const drawerShellEntry = defineEntry({
       { need: "Explica una cifra o una gráfica", use: "detail-drawer" },
       { need: "Es una confirmación", use: "confirm-dialog" },
     ],
-    pitfalls: ["Bajo 1024 px es una hoja. Di con `compactAs` qué es: `full` si se llena, `page` si solo se mira.", "Bajo 1024 px, otro cajón abierto desde este lo reemplaza y trae «Volver». La alerta y el menú sí salen encima: duran un toque.", "El «atrás» del teléfono cierra la ventana de encima, con la pregunta de `confirmDiscard` si hay algo escrito. Ya viene puesto: no agregues entradas al historial.", "Al abrir, el foco va a lo primero enfocable: si es un buscador, en el celular sube el teclado. Se cambia con `onOpenAutoFocus`.", "Dentro de un marco (la reserva, un widget) se abre en la ventana si no lo envuelves en `PortalContainerProvider`."],
+    pitfalls: ["Bajo 1024 px es una hoja. Di con `compactAs` qué es: `full` si se llena, `page` si solo se mira.", "Bajo 1024 px, otro cajón abierto desde este lo reemplaza y trae «Volver». La alerta y el menú sí salen encima: duran un toque.", "El «atrás» del teléfono cierra la ventana de encima, con la pregunta de `confirmDiscard` si hay algo escrito. Con `compactBack` vuelve un paso; con `closeDisabled` no cierra. Ya viene puesto: no agregues entradas al historial.", "Al abrir, el foco va a lo primero enfocable: si es un buscador, en el celular sube el teclado. Se cambia con `onOpenAutoFocus`.", "Dentro de un marco (la reserva, un widget) se abre en la ventana si no lo envuelves en `PortalContainerProvider`."],
   },
   guidelines: {
     do: ["En el teléfono, un solo botón principal en una línea. Si el texto no cabe, acórtalo.", "En el teléfono, un aviso va en el cuerpo, no entre los botones del pie.", "En una lista dentro de la hoja, el nombre se lleva el ancho. La cifra baja a la segunda línea; editar y borrar van en el «⋮».", "Al formulario ponle `compactCancelLabel` y `confirmDiscard`: «Cancelar» queda arriba a la derecha y no se pierde lo escrito.", "Compón el cuerpo con `DrawerSection` para que todos los paneles se lean igual.", "Las acciones van en el pie, en una fila alineada a la derecha. Primero el «⋮» con lo demás, luego las secundarias como `outline` y la primaria al final.", "El cierre es un botón secundario (`secondary`, `icon-sm`) y lo pone el drawer: no lo cambies.", "Usa `lg` o más solo para vistas de detalle con varias columnas."],

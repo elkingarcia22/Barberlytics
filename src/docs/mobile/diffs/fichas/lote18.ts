@@ -132,7 +132,7 @@ export const SPECS_LOTE18: PieceSpecs = {
       },
       tocar: {
         web: "Clic en un hueco agenda; arrastrar mueve o estira con el ratón; clic derecho abre el menú.",
-        app: "Deslizar de lado pasa de persona. Mantener y soltar abre las acciones; mantener y mover arrastra, con háptico cada 15 minutos.",
+        app: "Deslizar de lado pasa de día; la persona se elige en la tira. Mantener y soltar abre las acciones; mantener y mover arrastra, con háptico cada 15 minutos.",
       },
       estados: {
         web: "Sin jornada, ahora, pasado, enlazadas, propuesta, tarde, filtrada, arrastrando y destino rechazado.",

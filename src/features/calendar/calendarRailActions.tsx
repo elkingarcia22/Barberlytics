@@ -50,7 +50,7 @@ export interface CalendarRailFilters {
   linked: CalendarQuickFilter;
 }
 
-export function calendarRailActions(t: (key: AppMessageKey) => string, on: CalendarRailHandlers, filters?: CalendarRailFilters): readonly RailActionSpec[] {
+export function calendarRailActions(t: (key: AppMessageKey, values?: Record<string, string | number>) => string, on: CalendarRailHandlers, filters?: CalendarRailFilters, pendingTimeOff = 0): readonly RailActionSpec[] {
   const quick = (id: string, label: string, icon: RailActionSpec["icon"], filter: CalendarQuickFilter): RailActionSpec => ({
     id,
     label,
@@ -74,8 +74,8 @@ export function calendarRailActions(t: (key: AppMessageKey) => string, on: Calen
     { id: "walk-in-sale", label: t("calendar.action.walkInSale"), icon: <Footprints className="size-5" strokeWidth={2} />, scope: ["screen"], onSelect: on.walkInSale },
     { id: "collections", label: t("calendar.action.collections"), icon: <ListChecks className="size-5" strokeWidth={2} />, scope: ["screen"], onSelect: on.collections },
     { id: "gaps", label: t("calendar.action.gaps"), icon: <CalendarSearch className="size-5" strokeWidth={2} />, scope: ["screen"], overflow: true, onSelect: on.gaps },
-    { id: "time-off", label: t("calendar.action.timeOff"), icon: <Palmtree className="size-5" strokeWidth={2} />, scope: ["screen"], overflow: true, onSelect: on.timeOff },
-    { id: "work-hours", label: t("calendar.action.workHours"), icon: <Clock className="size-5" strokeWidth={2} />, scope: ["screen"], overflow: true, onSelect: on.workHours },
+    { id: "time-off", value: pendingTimeOff > 0 ? t("calendar.compact.pending", { count: pendingTimeOff }) : undefined, label: t("calendar.action.timeOff"), icon: <Palmtree className="size-5" strokeWidth={2} />, scope: ["screen"], overflow: true, onSelect: on.timeOff },
+    { id: "work-hours", group: "settings", label: t("calendar.action.workHours"), icon: <Clock className="size-5" strokeWidth={2} />, scope: ["screen"], overflow: true, onSelect: on.workHours },
     { id: "create", label: t("calendar.action.create"), icon: <CalendarPlus className="size-4" strokeWidth={2.5} />, scope: ["screen"], primary: true, onSelect: on.create },
   ];
 }

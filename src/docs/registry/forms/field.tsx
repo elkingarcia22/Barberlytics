@@ -8,14 +8,14 @@ import { fieldRecipe } from "../recipes/formRecipes";
 import { fieldVisual } from "./visuals/inputVisuals";
 
 function EmailValidationDemo() {
-  const [value, setValue] = React.useState("ana@thema");
+  const [value, setValue] = React.useState("andres@correo");
   const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
   return (
     <Field
-      label="Correo corporativo"
+      label="Correo del cliente"
       required
-      description="Usaremos este correo para enviarte las invitaciones."
-      error={isValid ? undefined : "Escribe un correo válido, por ejemplo ana@empresa.com"}
+      description="Le mandamos el recibo aquí."
+      error={isValid ? undefined : "Escribe un correo completo, como andres@correo.com."}
     >
       <Input type="email" value={value} onChange={(event) => setValue(event.target.value)} />
     </Field>
@@ -27,9 +27,9 @@ function ComposedDemo() {
   return (
     <div className="flex items-start justify-between gap-6 rounded-xl border border-border/60 bg-surface p-4">
       <div className="space-y-1">
-        <FieldLabel htmlFor="notify">Notificaciones semanales</FieldLabel>
-        <FieldDescription>Resumen de avances cada lunes a las 8:00.</FieldDescription>
-        {!enabled && <FieldError>Sin notificaciones no recibirás recordatorios.</FieldError>}
+        <FieldLabel htmlFor="notify">Resumen semanal</FieldLabel>
+        <FieldDescription>Las ventas de la semana, cada lunes a las 8.</FieldDescription>
+        {!enabled && <FieldError>Sin el resumen, revisa las ventas en Métricas.</FieldError>}
       </div>
       <Switch id="notify" checked={enabled} onCheckedChange={setEnabled} />
     </div>
@@ -49,8 +49,8 @@ export const fieldEntry = defineEntry({
   playground: definePlayground({
     layout: "stretch",
     controls: {
-      label: { type: "text", default: "Nombre del programa" },
-      description: { type: "text", label: "Descripción", default: "Visible para todos los colaboradores." },
+      label: { type: "text", default: "Nombre de la sucursal" },
+      description: { type: "text", label: "Descripción", default: "Aparece en la reserva y en los recibos." },
       error: { type: "text", default: "", placeholder: "Mensaje de error" },
       required: { type: "boolean", label: "Requerido", default: true },
       disabled: { type: "boolean", label: "Deshabilitado", default: false },
@@ -79,12 +79,12 @@ export const fieldEntry = defineEntry({
       title: "Etiqueta y descripción",
       description: "El hijo recibe el id de la etiqueta y el aria-describedby de la descripción sin configurar nada.",
       layout: "stretch",
-      code: `<Field label="Nombre del equipo" description="Aparece en los reportes y en la sidebar.">
-  <Input placeholder="Ej. Producto LATAM" />
+      code: `<Field label="Nombre de la sucursal" description="Aparece en la reserva y en los recibos.">
+  <Input placeholder="Centro" />
 </Field>`,
       render: () => (
-        <Field label="Nombre del equipo" description="Aparece en los reportes y en la sidebar.">
-          <Input placeholder="Ej. Producto LATAM" />
+        <Field label="Nombre de la sucursal" description="Aparece en la reserva y en los recibos.">
+          <Input placeholder="Centro" />
         </Field>
       ),
     },
@@ -93,14 +93,14 @@ export const fieldEntry = defineEntry({
       title: "Error en vivo",
       description: "Cuando hay error, la descripción se oculta y el mensaje toma su lugar. Edita el correo para verlo.",
       layout: "stretch",
-      code: `const [value, setValue] = React.useState("ana@thema");
+      code: `const [value, setValue] = React.useState("andres@correo");
 const isValid = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value);
 
 <Field
-  label="Correo corporativo"
+  label="Correo del cliente"
   required
-  description="Usaremos este correo para enviarte las invitaciones."
-  error={isValid ? undefined : "Escribe un correo válido, por ejemplo ana@empresa.com"}
+  description="Le mandamos el recibo aquí."
+  error={isValid ? undefined : "Escribe un correo completo, como andres@correo.com."}
 >
   <Input type="email" value={value} onChange={(e) => setValue(e.target.value)} />
 </Field>`,
@@ -110,12 +110,12 @@ const isValid = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value);
       id: "textarea",
       title: "Con Textarea y deshabilitado",
       layout: "stretch",
-      code: `<Field label="Objetivo del programa" disabled description="Solo un administrador puede editar este campo.">
-  <Textarea defaultValue="Fortalecer las habilidades de liderazgo del equipo comercial." />
+      code: `<Field label="Política de cancelación" disabled description="Solo el dueño puede editarla.">
+  <Textarea defaultValue="Cancela con 24 horas y te devolvemos el anticipo." />
 </Field>`,
       render: () => (
-        <Field label="Objetivo del programa" disabled description="Solo un administrador puede editar este campo.">
-          <Textarea defaultValue="Fortalecer las habilidades de liderazgo del equipo comercial." />
+        <Field label="Política de cancelación" disabled description="Solo el dueño puede editarla.">
+          <Textarea defaultValue="Cancela con 24 horas y te devolvemos el anticipo." />
         </Field>
       ),
     },
@@ -126,9 +126,9 @@ const isValid = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value);
       layout: "stretch",
       code: `<div className="flex items-start justify-between gap-6 rounded-xl border border-border/60 bg-surface p-4">
   <div className="space-y-1">
-    <FieldLabel htmlFor="notify">Notificaciones semanales</FieldLabel>
-    <FieldDescription>Resumen de avances cada lunes a las 8:00.</FieldDescription>
-    {!enabled && <FieldError>Sin notificaciones no recibirás recordatorios.</FieldError>}
+    <FieldLabel htmlFor="notify">Resumen semanal</FieldLabel>
+    <FieldDescription>Las ventas de la semana, cada lunes a las 8.</FieldDescription>
+    {!enabled && <FieldError>Sin el resumen, revisa las ventas en Métricas.</FieldError>}
   </div>
   <Switch id="notify" checked={enabled} onCheckedChange={setEnabled} />
 </div>`,

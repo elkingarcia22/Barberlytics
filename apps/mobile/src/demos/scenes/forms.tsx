@@ -11,6 +11,7 @@ import { ColorPicker, MultiSelect, openSelection, Rating, Select, SelectionScree
 import { Heading, Text } from "~/vaho/typography";
 
 import { Live } from "../Live";
+import { LiveFilters, NOTICE_CHANNELS, NOTICE_HOURS, PickRow, say } from "../samples";
 import { defineScenes } from "./types";
 
 const BARBERS: SelectOption[] = [
@@ -588,34 +589,12 @@ export const FORMS_SCENES = defineScenes({
       card: {
         label: "Buscador y filtros",
         note: "Encima de la lista: se busca escribiendo y lo demás va en la hoja de filtros.",
-        render: () => (
-          <View className="gap-3">
-            <Live start="">{(value, setValue) => <SearchField value={value} onChangeText={setValue} placeholder="Buscar cliente" />}</Live>
-            <FilterSheet count={0} noun="cliente" onClear={() => undefined}>
-              <Field label="Barbero"><Select options={BARBERS} placeholder="Todos los barberos" inSheet /></Field>
-            </FilterSheet>
-          </View>
-        ),
+        render: () => <LiveFilters searchable chips />,
       },
       inset: { skip: "En la app los filtros van siempre en la cabecera de la lista, sin tarjeta." },
       active: {
         note: "Las fichas dicen qué filtra y se quitan una a una. «Limpiar filtros» sale con dos o más.",
-        render: () => (
-          <View className="gap-3">
-            <Live start="">{(value, setValue) => <SearchField value={value} onChangeText={setValue} placeholder="Buscar cliente" />}</Live>
-            <FilterSheet count={2} noun="cliente" onClear={() => undefined}>{null}</FilterSheet>
-            <View className="-mx-4">
-              <FilterChips
-              filters={[
-                { id: "barber", label: "Barbero: Mateo", onRemove: () => undefined },
-                { id: "status", label: "Estado: Sin confirmar", onRemove: () => undefined },
-              ]}
-              onClear={() => undefined}
-              clearLabel="Limpiar filtros"
-              />
-            </View>
-          </View>
-        ),
+        render: () => <LiveFilters searchable chips start={{ barber: "mateo", status: "pending" }} />,
       },
       actions: { skip: "En la app las acciones de la lista van en la cabecera de la pantalla." },
     },
@@ -628,32 +607,12 @@ export const FORMS_SCENES = defineScenes({
     },
     estados: {
       clean: {
-        render: () => (
-          <View className="gap-3">
-            <Live start="">{(value, setValue) => <SearchField value={value} onChangeText={setValue} placeholder="Buscar cliente" />}</Live>
-            <FilterSheet count={0} noun="cliente" onClear={() => undefined}>{null}</FilterSheet>
-          </View>
-        ),
+        render: () => <LiveFilters searchable chips />,
       },
-      search: { render: () => <SearchField value="Andrés" onChangeText={() => undefined} placeholder="Buscar cliente" /> },
+      search: { render: () => <Live start="Andrés">{(value, setValue) => <SearchField value={value} onChangeText={setValue} placeholder="Buscar cliente" />}</Live> },
       filtered: {
         note: "El botón cuenta los criterios y las fichas dicen cuáles son.",
-        render: () => (
-          <View className="gap-3">
-            <Live start="">{(value, setValue) => <SearchField value={value} onChangeText={setValue} placeholder="Buscar cliente" />}</Live>
-            <FilterSheet count={2} noun="cliente" onClear={() => undefined}>{null}</FilterSheet>
-            <View className="-mx-4">
-              <FilterChips
-                filters={[
-                  { id: "barber", label: "Barbero: Mateo", onRemove: () => undefined },
-                  { id: "status", label: "Estado: Sin confirmar", onRemove: () => undefined },
-                ]}
-                onClear={() => undefined}
-                clearLabel="Limpiar filtros"
-              />
-            </View>
-          </View>
-        ),
+        render: () => <LiveFilters searchable chips start={{ barber: "mateo", status: "pending" }} />,
       },
     },
   },
@@ -670,7 +629,7 @@ export const FORMS_SCENES = defineScenes({
       },
       actions: {
         render: () => (
-          <FormSection title="Horario de la sucursal" description="Lo que ve el cliente al reservar." actions={<Button size="sm" variant="outline">Copiar de Norte</Button>}>
+          <FormSection title="Horario de la sucursal" description="Lo que ve el cliente al reservar." actions={<Button size="sm" variant="outline" onPress={say("Horario copiado de Norte")}>Copiar de Norte</Button>}>
             <Field label="Abre"><Input defaultValue="9:00" /></Field>
             <Field label="Cierra"><Input defaultValue="19:00" /></Field>
           </FormSection>
@@ -712,14 +671,14 @@ export const FORMS_SCENES = defineScenes({
         full: true,
         note: "La lista que abre el campo: foto, nombre y celular. Se busca por los dos.",
         render: () => (
-          <SelectionScreen request={{ title: "Cliente", mode: "single", options: CLIENTS, value: "santiago", onChange: () => undefined, searchPlaceholder: "Nombre o celular" }} />
+          <Live<string | readonly string[]> start={"santiago"}>{(value, setValue) => <SelectionScreen request={{ title: "Cliente", mode: "single", options: CLIENTS, value, onChange: setValue, searchPlaceholder: "Nombre o celular" }} />}</Live>
         ),
       },
       services: {
         full: true,
         note: "La lista que abre el campo: duración y precio, agrupados por categoría.",
         render: () => (
-          <SelectionScreen request={{ title: "Servicio", mode: "single", options: CATALOG, value: "combo", onChange: () => undefined, searchPlaceholder: "Buscar servicio" }} />
+          <Live<string | readonly string[]> start={"combo"}>{(value, setValue) => <SelectionScreen request={{ title: "Servicio", mode: "single", options: CATALOG, value, onChange: setValue, searchPlaceholder: "Buscar servicio" }} />}</Live>
         ),
       },
     },
@@ -748,7 +707,7 @@ export const FORMS_SCENES = defineScenes({
     },
     estados: {
       empty: { render: () => <Field label="Barbero"><Select options={BARBERS} /></Field> },
-      picked: { render: () => <Field label="Barbero"><Select options={BARBERS} value="camilo" /></Field> },
+      picked: { render: () => <Field label="Barbero"><Live start="camilo">{(value, setValue) => <Select options={BARBERS} value={value} onValueChange={setValue} />}</Live></Field> },
       error: { render: () => <Field label="Barbero" error="Elige un barbero para continuar."><Select options={BARBERS} /></Field> },
       disabled: { render: () => <Field label="Barbero"><Select disabled options={BARBERS} value="mateo" /></Field> },
     },
@@ -775,9 +734,9 @@ export const FORMS_SCENES = defineScenes({
   },
   "input-otp": {
     tipos: {
-      six: { note: "Una raya en la mitad, como llega en el SMS. El teléfono ofrece el código solo.", render: () => <InputOtp autoFocus={false} value="246" /> },
-      pin: { render: () => <InputOtp autoFocus={false} length={4} mask value="12" aria-label="PIN de la caja" /> },
-      alnum: { render: () => <InputOtp autoFocus={false} type="alphanumeric" value="BX7" aria-label="Código de invitación" /> },
+      six: { note: "Una raya en la mitad, como llega en el SMS. El teléfono ofrece el código solo.", render: () => <Live start="246">{(value, setValue) => <InputOtp autoFocus={false} value={value} onChange={setValue} />}</Live> },
+      pin: { render: () => <Live start="12">{(value, setValue) => <InputOtp autoFocus={false} length={4} mask aria-label="PIN de la caja" value={value} onChange={setValue} />}</Live> },
+      alnum: { render: () => <Live start="BX7">{(value, setValue) => <InputOtp autoFocus={false} type="alphanumeric" aria-label="Código de invitación" value={value} onChange={setValue} />}</Live> },
     },
     casos: {
       login: { label: "Código para entrar", note: "`onComplete` avisa al llenar la última celda: verifica ahí, sin botón de por medio.", render: () => <LoginCode /> },
@@ -786,12 +745,12 @@ export const FORMS_SCENES = defineScenes({
       disabled: { render: () => <InputOtp autoFocus={false} disabled value="482915" /> },
     },
     estados: {
-      empty: { render: () => <InputOtp autoFocus={false} value="" /> },
-      partial: { render: () => <InputOtp autoFocus={false} value="246" /> },
-      full: { render: () => <InputOtp autoFocus={false} value="246810" /> },
+      empty: { render: () => <Live start="">{(value, setValue) => <InputOtp autoFocus={false} value={value} onChange={setValue} />}</Live> },
+      partial: { render: () => <Live start="246">{(value, setValue) => <InputOtp autoFocus={false} value={value} onChange={setValue} />}</Live> },
+      full: { render: () => <Live start="246810">{(value, setValue) => <InputOtp autoFocus={false} value={value} onChange={setValue} />}</Live> },
       error: {
         note: "Al fallar tiembla, vibra y se vacía; el mensaje dice qué hacer.",
-        render: () => <Field label="Código de verificación" error="Ese código no es. Revisa el SMS y escríbelo otra vez."><InputOtp autoFocus={false} value="" /></Field>,
+        render: () => <Field label="Código de verificación" error="Ese código no es. Revisa el SMS y escríbelo otra vez."><Live start="">{(value, setValue) => <InputOtp autoFocus={false} value={value} onChange={setValue} />}</Live></Field>,
       },
       disabled: { render: () => <InputOtp autoFocus={false} disabled value="246810" /> },
     },
@@ -841,9 +800,9 @@ export const FORMS_SCENES = defineScenes({
       "readonly-summary": { label: "Deshabilitado, en un resumen", note: "Para mostrar el número guardado sin dejar editarlo.", render: () => <Field label="Celular registrado" disabled><PhoneInput value="+573001234567" /></Field> },
     },
     estados: {
-      empty: { render: () => <Field label="Celular"><PhoneInput /></Field> },
-      filled: { render: () => <Field label="Celular"><PhoneInput value="+573001234567" /></Field> },
-      error: { render: () => <Field label="Celular" error="Faltan dígitos: son 10."><PhoneInput value="+57300123" /></Field> },
+      empty: { render: () => <Field label="Celular"><Live start="">{(value, setValue) => <PhoneInput value={value} onValueChange={setValue} />}</Live></Field> },
+      filled: { render: () => <Field label="Celular"><Live start="+573001234567">{(value, setValue) => <PhoneInput value={value} onValueChange={setValue} />}</Live></Field> },
+      error: { render: () => <Field label="Celular" error="Faltan dígitos: son 10."><Live start="+57300123">{(value, setValue) => <PhoneInput value={value} onValueChange={setValue} />}</Live></Field> },
       disabled: { render: () => <Field label="Celular" disabled><PhoneInput value="+573001234567" /></Field> },
     },
   },
@@ -864,7 +823,7 @@ export const FORMS_SCENES = defineScenes({
   },
   "filter-panel": {
     tipos: {
-      button: { hug: true, note: "Dice cuántos criterios hay puestos y abre la hoja de filtros.", render: () => <FilterSheet count={2} noun="cliente" onClear={() => undefined}>{null}</FilterSheet> },
+      button: { hug: true, note: "Dice cuántos criterios hay puestos y abre la hoja de filtros.", render: () => <LiveFilters start={{ barber: "mateo", isVip: true }} /> },
       select: {
         label: "Una lista",
         note: "Dentro de la hoja, un criterio de una opción es un `Select` en su `Field`.",
@@ -885,7 +844,7 @@ export const FORMS_SCENES = defineScenes({
           </View>
         ),
       },
-      applied: { label: "FilterChips", note: "Un criterio puesto, fuera de la hoja: dice cuál es y se quita de un toque.", render: () => <View className="-mx-4"><FilterChips filters={[{ id: "barber", label: "Barbero: Mateo", onRemove: () => undefined }, { id: "client", label: "Cliente: VIP", onRemove: () => undefined }]} /></View> },
+      applied: { label: "FilterChips", note: "Un criterio puesto, fuera de la hoja: dice cuál es y se quita de un toque.", render: () => <LiveFilters onlyChips start={{ barber: "mateo", isVip: true }} /> },
     },
     casos: {
       table: { note: "En la cabecera de una lista, debajo de la búsqueda.", render: () => <SearchAndFilter /> },
@@ -893,21 +852,21 @@ export const FORMS_SCENES = defineScenes({
       outside: { note: "Lo puso un enlace o un grupo guardado: se ve igual que los demás.", render: () => <View className="-mx-4"><FilterChips filters={[{ id: "group", label: "Grupo: no han vuelto", onRemove: () => toast("Filtro quitado") }]} /></View> },
     },
     estados: {
-      clean: { hug: true, note: "Sin contador.", render: () => <FilterSheet count={0} noun="cliente" onClear={() => undefined}>{null}</FilterSheet> },
-      one: { hug: true, render: () => <FilterSheet count={1} noun="cliente" onClear={() => undefined}>{null}</FilterSheet> },
+      clean: { hug: true, note: "Sin contador.", render: () => <LiveFilters /> },
+      one: { hug: true, render: () => <LiveFilters start={{ barber: "mateo" }} /> },
       open: {
         note: "Lo que lleva la hoja. El resultado cambia con cada elección; el botón dice cuántos quedan.",
         render: () => (
           <View className="gap-5">
             <Field label="Barbero"><Live start="mateo">{(value, setValue) => <Select options={BARBERS} value={value} onValueChange={setValue} inSheet />}</Live></Field>
             <Live start={true}>{(value, setValue) => <Switch label="Solo VIP" description="Los que más vuelven · 12" checked={value} onCheckedChange={setValue} />}</Live>
-            <Button fullWidth>Ver 12 clientes</Button>
+            <Button fullWidth onPress={say("Cierra la hoja y enseña 12 clientes")}>Ver 12 clientes</Button>
           </View>
         ),
       },
       empty: {
         render: () => (
-          <EmptyState icon="filter" title="Ningún cliente con estos filtros" description="Quita alguno para ver más." action={<Button variant="outline">Quitar los filtros</Button>} />
+          <EmptyState icon="filter" title="Ningún cliente con estos filtros" description="Quita alguno para ver más." action={<Button variant="outline" onPress={say("Filtros quitados")}>Quitar los filtros</Button>} />
         ),
       },
     },
@@ -920,16 +879,16 @@ export const FORMS_SCENES = defineScenes({
         render: () => (
           <SettingsBlock title="Recordatorios" hint="Lo que recibe el cliente antes de su cita.">
             <Live start={true}>{(value, setValue) => <SettingsSwitch label="Avisar un día antes" hint="Con la hora y el barbero." checked={value} onCheckedChange={setValue} />}</Live>
-            <SettingsRow label="Segundo aviso" hint="Horas antes de la cita." value="2" onPress={() => undefined} />
+            <PickRow label="Segundo aviso" hint="Horas antes de la cita." options={NOTICE_HOURS} start="2" />
           </SettingsBlock>
         ),
       },
       card: { skip: "En la app hay un solo molde: la lista agrupada ya lleva su caja." },
       action: {
         render: () => (
-          <SettingsBlock title="Recordatorios" hint="Lo que recibe el cliente antes de su cita." action={<Button size="sm" variant="outline">Probar</Button>}>
+          <SettingsBlock title="Recordatorios" hint="Lo que recibe el cliente antes de su cita." action={<Button size="sm" variant="outline" onPress={say("Te enviamos un SMS de prueba")}>Probar</Button>}>
             <Live start={true}>{(value, setValue) => <SettingsSwitch label="Avisar un día antes" hint="Con la hora y el barbero." checked={value} onCheckedChange={setValue} />}</Live>
-            <SettingsRow label="Segundo aviso" hint="Horas antes de la cita." value="2" onPress={() => undefined} />
+            <PickRow label="Segundo aviso" hint="Horas antes de la cita." options={NOTICE_HOURS} start="2" />
           </SettingsBlock>
         ),
       },
@@ -937,7 +896,7 @@ export const FORMS_SCENES = defineScenes({
         render: () => (
           <SettingsBlock title="Recordatorios" hint="Lo que recibe el cliente antes de su cita." footer="Los cambios valen para las citas nuevas.">
             <Live start={true}>{(value, setValue) => <SettingsSwitch label="Avisar un día antes" checked={value} onCheckedChange={setValue} />}</Live>
-            <SettingsRow label="Segundo aviso" value="2" onPress={() => undefined} />
+            <PickRow label="Segundo aviso" options={NOTICE_HOURS} start="2" />
           </SettingsBlock>
         ),
       },
@@ -961,7 +920,7 @@ export const FORMS_SCENES = defineScenes({
         render: () => (
           <SettingsBlock title="Recordatorios">
             <Live start={true}>{(value, setValue) => <SettingsSwitch label="Avisar un día antes" checked={value} onCheckedChange={setValue} />}</Live>
-            <SettingsRow label="Por dónde" value="SMS" onPress={() => undefined} />
+            <PickRow label="Por dónde" options={NOTICE_CHANNELS} start="sms" />
           </SettingsBlock>
         ),
       },
@@ -970,7 +929,7 @@ export const FORMS_SCENES = defineScenes({
         render: () => (
           <SettingsBlock title="Recordatorios">
             <Live start={false}>{(value, setValue) => <SettingsSwitch label="Avisar un día antes" checked={value} onCheckedChange={setValue} />}</Live>
-            <SettingsRow label="Por dónde" value="SMS" disabled onPress={() => undefined} />
+            <PickRow label="Por dónde" options={NOTICE_CHANNELS} start="sms" disabled />
           </SettingsBlock>
         ),
       },

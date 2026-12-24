@@ -1,8 +1,11 @@
+import { isSameDay } from "date-fns";
 import * as React from "react";
 import { View } from "react-native";
 
+import { shiftPeriod } from "@/components/date/periodRange";
 import { Avatar, Badge, Card, IconTile } from "~/vaho/data-display";
 import { DatePicker, DateRangePicker, PeriodNavigator, PeriodStepper, TimePicker, type DateRange, type PeriodGranularity } from "~/vaho/date";
+import { shortDate, shortWeekday } from "~/vaho/date/dateText";
 import { PanelField } from "~/vaho/panel";
 import { Button } from "~/vaho/primitives";
 import { CardSelection, RadioGroup, SegmentedControl, SelectableRow, SelectionScreen, SelectMark, type CardOption, type SelectOption } from "~/vaho/selection";
@@ -11,6 +14,7 @@ import type { TemplateDefinition } from "~/vaho/templates";
 
 import { Live } from "../Live";
 import { MATEO_PHOTO } from "../photos";
+import { say } from "../samples";
 import { defineScenes } from "./types";
 
 /** Fechas fijas: la muestra es la misma todos los días. */
@@ -19,7 +23,11 @@ const CHRISTMAS = new Date(2026, 11, 25);
 const SEPTEMBER = new Date(2026, 8, 25);
 const WEEK: DateRange = { from: new Date(2026, 11, 7), to: new Date(2026, 11, 13) };
 
-const noop = () => undefined;
+/** «Vie 25 dic». */
+const dayLabel = (date: Date) => {
+  const weekday = shortWeekday(date);
+  return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} ${shortDate(date, date)}`;
+};
 
 const CHANNELS: readonly CardOption[] = [
   { value: "sms", label: "SMS", description: "Llega aunque no tenga internet.", leading: <IconTile icon="smsCode" /> },
@@ -65,7 +73,7 @@ const TEMPLATE: TemplateDefinition = {
     { label: "Descuento si no reserva", weight: 20 },
   ],
 };
-const twoServices = () => ({ label: "Vas sumando", value: "2 servicios" });
+const countServices = (ids: readonly string[]) => ({ label: "Vas sumando", value: ids.length === 1 ? "1 servicio" : `${ids.length} servicios` });
 
 /** Anatomía y tamaños de esta familia; sus muestras están en `selection.tsx`. */
 export const SELECTION_PARTS = defineScenes({
@@ -107,10 +115,14 @@ export const SELECTION_PARTS = defineScenes({
           { mark: "La marca: llena en la elegida.", at: "css:[role=radio] > :last-child" },
         ],
         render: () => (
-          <View accessibilityRole="radiogroup" accessibilityLabel="Quién la ve" className="gap-2">
-            <SelectableRow checked label="El equipo" description="Todos los barberos de la sucursal." leading={<IconTile icon="users" />} onPress={noop} />
-            <SelectableRow checked={false} label="Solo yo" description="Nadie más la ve." leading={<IconTile icon="lock" />} onPress={noop} />
-          </View>
+          <Live start="team">
+            {(value, setValue) => (
+              <View accessibilityRole="radiogroup" accessibilityLabel="Quién la ve" className="gap-2">
+                <SelectableRow checked={value === "team"} label="El equipo" description="Todos los barberos de la sucursal." leading={<IconTile icon="users" />} onPress={() => setValue("team")} />
+                <SelectableRow checked={value === "me"} label="Solo yo" description="Nadie más la ve." leading={<IconTile icon="lock" />} onPress={() => setValue("me")} />
+              </View>
+            )}
+          </Live>
         ),
       },
     },
@@ -158,7 +170,7 @@ export const SELECTION_PARTS = defineScenes({
         ],
         render: () => (
           <View testID="plantilla">
-            <TemplateTile variant="card" template={TEMPLATE} onPress={noop} />
+            <TemplateTile variant="card" template={TEMPLATE} onPress={say("Abre «Clientes que no vuelven»")} />
           </View>
         ),
       },
@@ -174,14 +186,18 @@ export const SELECTION_PARTS = defineScenes({
           { mark: "La fila que la contiene es lo que se toca. El lector lee la fila y salta la marca.", at: "css:[data-testid=elegida] [role=radio]" },
         ],
         render: () => (
-          <View className="gap-2">
-            <View testID="elegida">
-              <SelectableRow checked label="Centro" description="Calle 12 # 5-40" onPress={noop} />
-            </View>
-            <View testID="vacia">
-              <SelectableRow checked={false} label="Norte" description="Carrera 15 # 93-20" onPress={noop} />
-            </View>
-          </View>
+          <Live start="centro">
+            {(value, setValue) => (
+              <View className="gap-2">
+                <View testID="elegida">
+                  <SelectableRow checked={value === "centro"} label="Centro" description="Calle 12 # 5-40" onPress={() => setValue("centro")} />
+                </View>
+                <View testID="vacia">
+                  <SelectableRow checked={value === "norte"} label="Norte" description="Carrera 15 # 93-20" onPress={() => setValue("norte")} />
+                </View>
+              </View>
+            )}
+          </Live>
         ),
       },
     },
@@ -218,20 +234,20 @@ export const SELECTION_PARTS = defineScenes({
           { mark: "`action`: un botón aparte, al lado de la fila.", at: "Ver ficha ^1" },
         ],
         render: () => (
-          <SelectableRow
-            checked
+          <Live start={true}>{(value, setValue) => <SelectableRow
+            checked={value}
             label="Mateo Ruiz"
             description="Libre a las 3:30 p. m."
             leading={<Avatar name="Mateo Ruiz" src={MATEO_PHOTO} />}
-            onPress={noop}
-            action={<Button variant="link" size="sm">Ver ficha</Button>}
-          />
+            onPress={() => setValue(!value)}
+            action={<Button variant="link" size="sm" onPress={say("Abre la ficha de Mateo")}>Ver ficha</Button>}
+          />}</Live>
         ),
       },
     },
     tamanos: {
-      sm: { label: "sm", note: "48 de alto, sin descripción: listas largas", render: () => <SelectableRow size="sm" checked label="Mateo Ruiz" leading={<Avatar name="Mateo Ruiz" src={MATEO_PHOTO} size="sm" />} onPress={noop} /> },
-      default: { note: "56 de alto o más: la de siempre", render: () => <SelectableRow checked label="Mateo Ruiz" description="Libre a las 3:30 p. m." leading={<Avatar name="Mateo Ruiz" src={MATEO_PHOTO} />} onPress={noop} /> },
+      sm: { label: "sm", note: "48 de alto, sin descripción: listas largas", render: () => <Live start={true}>{(value, setValue) => <SelectableRow size="sm" checked={value} label="Mateo Ruiz" leading={<Avatar name="Mateo Ruiz" src={MATEO_PHOTO} size="sm" />} onPress={() => setValue(!value)} />}</Live> },
+      default: { note: "56 de alto o más: la de siempre", render: () => <Live start={true}>{(value, setValue) => <SelectableRow checked={value} label="Mateo Ruiz" description="Libre a las 3:30 p. m." leading={<Avatar name="Mateo Ruiz" src={MATEO_PHOTO} />} onPress={() => setValue(!value)} />}</Live> },
       lg: { skip: "En la app las tallas son dos: la de siempre y `sm`." },
     },
   },
@@ -245,7 +261,7 @@ export const SELECTION_PARTS = defineScenes({
           { mark: "El detalle: una línea más, pequeña.", at: "Su barbero de siempre" },
           { mark: "La flecha apunta a la derecha: entra a otra pantalla, no despliega. Bloqueado, sale un candado.", at: "css:[data-testid=campo] > svg" },
         ],
-        render: () => <PanelField testID="campo" eyebrow="Barbero" value="Mateo Ruiz" detail="Su barbero de siempre" imageUrl={MATEO_PHOTO} round onOpen={noop} />,
+        render: () => <PanelField testID="campo" eyebrow="Barbero" value="Mateo Ruiz" detail="Su barbero de siempre" imageUrl={MATEO_PHOTO} round onOpen={say("Abre la lista de barberos")} />,
       },
     },
   },
@@ -261,9 +277,9 @@ export const SELECTION_PARTS = defineScenes({
           { mark: "«Listo» solo vuelve: ya está todo guardado.", at: "Listo ^1" },
         ],
         render: () => (
-          <SelectionScreen
-            request={{ title: "¿Qué se va a hacer?", description: "Los servicios de la sucursal.", mode: "multiple", options: SERVICE_OPTIONS, value: ["corte", "barba"], onChange: noop, summary: twoServices }}
-          />
+          <Live<readonly string[]> start={["corte", "barba"]}>
+            {(value, setValue) => <SelectionScreen request={{ title: "¿Qué se va a hacer?", description: "Los servicios de la sucursal.", mode: "multiple", options: SERVICE_OPTIONS, value, onChange: (next) => setValue([...next]), summary: countServices }} />}
+          </Live>
         ),
       },
     },
@@ -337,7 +353,7 @@ export const SELECTION_PARTS = defineScenes({
         parts: [
           { mark: "El grano en un `SegmentedControl`: al cambiarlo se conserva la fecha.", at: "css:[role=tablist]" },
           { mark: "El periodo anterior.", at: "Periodo anterior" },
-          { mark: "El periodo escrito. El lector lo anuncia al cambiar.", at: "Septiembre de 2026" },
+          { mark: "El periodo escrito. El lector lo anuncia al cambiar.", at: "Septiembre" },
           { mark: "El siguiente: se apaga cuando el periodo ya incluye hoy (`clampToToday`).", at: "Periodo siguiente" },
           { mark: "«Hoy» vuelve al periodo actual. Solo sale cuando miras otro.", at: "Hoy ^1" },
         ],
@@ -357,15 +373,19 @@ export const SELECTION_PARTS = defineScenes({
           { mark: "«Hoy», para volver de un toque.", at: "Hoy ^1" },
         ],
         render: () => (
-          <PeriodStepper
-            label="Vie 25 dic"
-            badge={<Badge variant="caution">Festivo</Badge>}
-            onStep={noop}
-            previousLabel="Día anterior"
-            nextLabel="Día siguiente"
-            today={{ label: "Hoy", onSelect: noop }}
-            picker={{ selected: CHRISTMAS, onSelect: noop, ariaLabel: "Ir a una fecha" }}
-          />
+          <Live start={CHRISTMAS}>
+            {(date, setDate) => (
+              <PeriodStepper
+                label={dayLabel(date)}
+                badge={isSameDay(date, CHRISTMAS) ? <Badge variant="caution">Festivo</Badge> : undefined}
+                onStep={(direction) => setDate(shiftPeriod(date, "day", direction))}
+                previousLabel="Día anterior"
+                nextLabel="Día siguiente"
+                today={isSameDay(date, TODAY) ? undefined : { label: "Hoy", onSelect: () => setDate(TODAY) }}
+                picker={{ selected: date, onSelect: setDate, ariaLabel: "Ir a una fecha" }}
+              />
+            )}
+          </Live>
         ),
       },
     },

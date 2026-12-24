@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ThemaIcon } from "@/icons/ThemaIcon";
+import { resolveCheckState, toggleBranch } from "./treeSelection";
 
 /**
  * Tree
@@ -44,8 +45,6 @@ export interface TreeProps extends Omit<React.HTMLAttributes<HTMLUListElement>, 
   emptyLabel?: string;
 }
 
-type CheckState = "checked" | "indeterminate" | "unchecked";
-
 interface FlatNode {
   node: TreeNode;
   level: number;
@@ -65,41 +64,6 @@ function flatten(nodes: readonly TreeNode[], expanded: ReadonlySet<string>, leve
     if (!hasChildren || !expanded.has(node.id)) return [row];
     return [row, ...flatten(node.children ?? [], expanded, level + 1, node.id)];
   });
-}
-
-/** Ids del nodo y de toda su descendencia, saltando las ramas deshabilitadas. */
-function collectEnabledIds(node: TreeNode, out: string[] = []): string[] {
-  if (node.disabled) return out;
-  out.push(node.id);
-  for (const child of node.children ?? []) collectEnabledIds(child, out);
-  return out;
-}
-
-/** Un padre está marcado si lo están todos sus hijos activos; a medias, indeterminado. */
-function resolveCheckState(node: TreeNode, selected: ReadonlySet<string>): CheckState {
-  const children = (node.children ?? []).filter((child) => !child.disabled);
-  if (children.length === 0) return selected.has(node.id) ? "checked" : "unchecked";
-
-  const states = children.map((child) => resolveCheckState(child, selected));
-  if (states.every((state) => state === "checked")) return "checked";
-  if (states.every((state) => state === "unchecked")) return selected.has(node.id) ? "indeterminate" : "unchecked";
-  return "indeterminate";
-}
-
-/** Reescribe los ancestros: quedan marcados solo si todos sus hijos activos lo están. */
-function syncAncestors(nodes: readonly TreeNode[], selected: Set<string>): Set<string> {
-  const next = new Set(selected);
-
-  const visit = (node: TreeNode): void => {
-    const children = (node.children ?? []).filter((child) => !child.disabled);
-    if (children.length === 0) return;
-    children.forEach(visit);
-    if (children.every((child) => next.has(child.id))) next.add(node.id);
-    else next.delete(node.id);
-  };
-
-  nodes.forEach(visit);
-  return next;
 }
 
 function useControllableSet(
@@ -165,11 +129,7 @@ export function Tree({
       return;
     }
 
-    const branch = collectEnabledIds(node);
-    const next = new Set(selected);
-    const shouldSelect = resolveCheckState(node, selected) !== "checked";
-    branch.forEach((id) => (shouldSelect ? next.add(id) : next.delete(id)));
-    commitSelected(syncAncestors(nodes, next));
+    commitSelected(toggleBranch(nodes, node, selected));
   };
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLUListElement>) => {

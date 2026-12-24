@@ -26,31 +26,31 @@ function PublishDemo() {
   const [published, setPublished] = React.useState(false);
   return (
     <PageHeader
-      breadcrumbs={<Crumbs items={["Programas", "Onboarding comercial"]} />}
+      breadcrumbs={<Crumbs items={["Servicios", "Corte y barba"]} />}
       title={
         <span className="flex items-center gap-2">
-          Onboarding comercial
+          Corte y barba
           <Badge variant={published ? "default" : "neutral"}>{published ? "Publicado" : "Borrador"}</Badge>
         </span>
       }
-      description="Ruta de 12 lecciones para nuevos ingresos del equipo de ventas."
+      description="45 min · $ 45.000. Lo hacen Daniela y Andrés."
       actions={
         <>
           <Button variant="outline" size="sm">
             Vista previa
           </Button>
           <Button size="sm" onClick={() => setPublished((value) => !value)}>
-            {published ? "Despublicar" : "Publicar"}
+            {published ? "Ocultar" : "Publicar"}
           </Button>
         </>
       }
       meta={
         <>
           <span className="inline-flex items-center gap-1.5">
-            <Users className="size-4" /> 48 inscritos
+            <Users className="size-4" /> 2 barberos
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <CalendarDays className="size-4" /> Actualizado hace 2 días
+            <CalendarDays className="size-4" /> Cambió hace 2 días
           </span>
         </>
       }
@@ -71,8 +71,8 @@ export const pageHeaderEntry = defineEntry({
   playground: definePlayground({
     layout: "stretch",
     controls: {
-      title: { type: "text", label: "Título", default: "Programas" },
-      description: { type: "text", label: "Descripción", default: "Todo el contenido formativo de tu organización." },
+      title: { type: "text", label: "Título", default: "Servicios" },
+      description: { type: "text", label: "Descripción", default: "Lo que se reserva, con su precio y duración." },
       withBreadcrumbs: { type: "boolean", label: "Con breadcrumbs", default: true },
       withActions: { type: "boolean", label: "Con acciones", default: true },
       withMeta: { type: "boolean", label: "Con metadatos", default: false },
@@ -81,24 +81,24 @@ export const pageHeaderEntry = defineEntry({
       <PageHeader
         title={title}
         description={description || undefined}
-        breadcrumbs={withBreadcrumbs ? <Crumbs items={["Inicio", "Programas"]} /> : undefined}
+        breadcrumbs={withBreadcrumbs ? <Crumbs items={["Inicio", "Servicios"]} /> : undefined}
         actions={
           withActions ? (
             <Button size="sm">
-              <Plus /> Nuevo programa
+              <Plus /> Agregar servicio
             </Button>
           ) : undefined
         }
-        meta={withMeta ? <span>24 programas · 3 en borrador</span> : undefined}
+        meta={withMeta ? <span>24 servicios · 3 en borrador</span> : undefined}
       />
     ),
     code: ({ title, description, withBreadcrumbs, withActions, withMeta }) => {
       const lines = [
         `  title="${title}"`,
         description ? `  description="${description}"` : "",
-        withBreadcrumbs ? `  breadcrumbs={<Breadcrumbs items={["Inicio", "Programas"]} />}` : "",
-        withActions ? `  actions={<Button size="sm"><Plus /> Nuevo programa</Button>}` : "",
-        withMeta ? `  meta={<span>24 programas · 3 en borrador</span>}` : "",
+        withBreadcrumbs ? `  breadcrumbs={<Breadcrumbs items={["Inicio", "Servicios"]} />}` : "",
+        withActions ? `  actions={<Button size="sm"><Plus /> Agregar servicio</Button>}` : "",
+        withMeta ? `  meta={<span>24 servicios · 3 en borrador</span>}` : "",
       ].filter(Boolean);
       return `<PageHeader\n${lines.join("\n")}\n/>`;
     },
@@ -110,24 +110,24 @@ export const pageHeaderEntry = defineEntry({
       description: "El título acepta nodos: aquí lleva un Badge que cambia al publicar.",
       layout: "stretch",
       code: `<PageHeader
-  breadcrumbs={<Breadcrumbs items={["Programas", "Onboarding comercial"]} />}
+  breadcrumbs={<Breadcrumbs items={["Servicios", "Corte y barba"]} />}
   title={
     <span className="flex items-center gap-2">
-      Onboarding comercial
+      Corte y barba
       <Badge variant={published ? "default" : "neutral"}>{published ? "Publicado" : "Borrador"}</Badge>
     </span>
   }
-  description="Ruta de 12 lecciones para nuevos ingresos del equipo de ventas."
+  description="45 min · $ 45.000. Lo hacen Daniela y Andrés."
   actions={
     <>
       <Button variant="outline" size="sm">Vista previa</Button>
-      <Button size="sm" onClick={togglePublished}>{published ? "Despublicar" : "Publicar"}</Button>
+      <Button size="sm" onClick={togglePublished}>{published ? "Ocultar" : "Publicar"}</Button>
     </>
   }
   meta={
     <>
-      <span className="inline-flex items-center gap-1.5"><Users className="size-4" /> 48 inscritos</span>
-      <span className="inline-flex items-center gap-1.5"><CalendarDays className="size-4" /> Actualizado hace 2 días</span>
+      <span className="inline-flex items-center gap-1.5"><Users className="size-4" /> 2 barberos</span>
+      <span className="inline-flex items-center gap-1.5"><CalendarDays className="size-4" /> Cambió hace 2 días</span>
     </>
   }
 />`,
@@ -138,13 +138,13 @@ export const pageHeaderEntry = defineEntry({
       title: "Solo título",
       description: "Para listados y pantallas de índice basta con el título y una acción.",
       layout: "stretch",
-      code: `<PageHeader title="Equipos" actions={<Button size="sm"><Plus /> Crear equipo</Button>} />`,
+      code: `<PageHeader title="Citas" actions={<Button size="sm"><Plus /> Nueva cita</Button>} />`,
       render: () => (
         <PageHeader
-          title="Equipos"
+          title="Citas"
           actions={
             <Button size="sm">
-              <Plus /> Crear equipo
+              <Plus /> Nueva cita
             </Button>
           }
         />
@@ -155,24 +155,24 @@ export const pageHeaderEntry = defineEntry({
       title: "Metadatos con Tags",
       layout: "stretch",
       code: `<PageHeader
-  title="Reporte trimestral"
-  description="Avance consolidado por área."
+  title="Cierre de mes"
+  description="Ventas y gastos por sucursal."
   meta={
     <>
-      <Tag label="Q3 2026" />
-      <Tag label="Comercial" tone="info" />
+      <Tag label="Diciembre 2026" />
+      <Tag label="Centro" tone="info" />
       <Tag label="Solo lectura" tone="warning" />
     </>
   }
 />`,
       render: () => (
         <PageHeader
-          title="Reporte trimestral"
-          description="Avance consolidado por área."
+          title="Cierre de mes"
+          description="Ventas y gastos por sucursal."
           meta={
             <>
-              <Tag label="Q3 2026" />
-              <Tag label="Comercial" tone="info" />
+              <Tag label="Diciembre 2026" />
+              <Tag label="Centro" tone="info" />
               <Tag label="Solo lectura" tone="warning" />
             </>
           }
@@ -183,6 +183,7 @@ export const pageHeaderEntry = defineEntry({
   props: [
     { name: "title", type: "React.ReactNode", description: "Título de la página (h1). Acepta nodos para añadir badges o iconos. Por debajo de 1024px, dentro del marco, un título de texto sube a la cabecera." },
     { name: "description", type: "string", description: "Subtítulo en color muted bajo el título. En escritorio va en una línea y lo que no cabe sale en un tooltip; por debajo de 1024px salta de línea y se lee entera." },
+    { name: "phoneDescription", type: "string | false", description: "La descripción por debajo de 1024px: otra más corta o ninguna (`false`). Sin ella, la misma." },
     { name: "breadcrumbs", type: "React.ReactNode", description: "Fila superior de navegación contextual." },
     { name: "actions", type: "React.ReactNode", description: "Acciones alineadas a la derecha; en móvil pasan debajo del título." },
     { name: "meta", type: "React.ReactNode", description: "Fila inferior de metadatos con gap de 16px y texto en 14px muted." },

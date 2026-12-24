@@ -6,10 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { defineEntry, definePlayground } from "../types";
-import { COURSE_ITEMS, ICON_ITEMS } from "./fixtures";
+import { CUT_ITEMS, ICON_ITEMS } from "./fixtures";
 import { mediaPreviewVisual } from "./visuals";
 
-const ITEM_BY_ID = Object.fromEntries([...COURSE_ITEMS, ...ICON_ITEMS].map((item) => [item.id, item])) as Record<string, MediaItem>;
+const ITEM_BY_ID = Object.fromEntries([...CUT_ITEMS, ...ICON_ITEMS].map((item) => [item.id, item])) as Record<string, MediaItem>;
 const ITEM_IDS = Object.keys(ITEM_BY_ID);
 
 function PreviewActions() {
@@ -28,11 +28,11 @@ function PreviewActions() {
 /** Lista maestro-detalle: la tarjeta elegida se previsualiza a la derecha. */
 function MasterDetail() {
   const [selectedId, setSelectedId] = React.useState<string | null>(null);
-  const selected = COURSE_ITEMS.find((item) => item.id === selectedId);
+  const selected = CUT_ITEMS.find((item) => item.id === selectedId);
   return (
     <div className="grid w-full gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
       <div className="space-y-3">
-        {COURSE_ITEMS.slice(0, 3).map((item) => (
+        {CUT_ITEMS.slice(0, 3).map((item) => (
           <PreviewCard key={item.id} item={item} selected={item.id === selectedId} onSelect={setSelectedId} />
         ))}
       </div>
@@ -43,7 +43,7 @@ function MasterDetail() {
 
 /** Previsualización dentro de un Dialog. */
 function PreviewDialog() {
-  const item = COURSE_ITEMS[3];
+  const item = CUT_ITEMS[3];
   return (
     <Dialog>
       <DialogTrigger asChild>
@@ -51,8 +51,8 @@ function PreviewDialog() {
       </DialogTrigger>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Detalle del recurso</DialogTitle>
-          <DialogDescription>Revisa el material antes de asignarlo.</DialogDescription>
+          <DialogTitle>Detalle del corte</DialogTitle>
+          <DialogDescription>Revisa la foto antes de publicarla.</DialogDescription>
         </DialogHeader>
         <MediaPreview item={item} actions={<PreviewActions />} />
       </DialogContent>
@@ -72,7 +72,7 @@ export const mediaPreviewEntry = defineEntry({
   tags: ["detalle", "estado-vacio"],
   playground: definePlayground({
     controls: {
-      item: { type: "select", label: "Ítem", options: ITEM_IDS, default: COURSE_ITEMS[0].id },
+      item: { type: "select", label: "Ítem", options: ITEM_IDS, default: CUT_ITEMS[0].id },
       withActions: { type: "boolean", label: "Con acciones", default: true },
       customMetadata: { type: "boolean", label: "Metadata custom", default: false },
       empty: { type: "boolean", label: "Sin ítem", default: false },
@@ -85,8 +85,8 @@ export const mediaPreviewEntry = defineEntry({
         metadata={
           customMetadata ? (
             <span className="flex items-center gap-2">
-              <Badge variant="secondary">v3</Badge>
-              Actualizado hace 2 días · 4,8 ★
+              <Badge variant="secondary">Nuevo</Badge>
+              Subida hace 2 días · 4,8 ★
             </span>
           ) : undefined
         }
@@ -97,7 +97,7 @@ export const mediaPreviewEntry = defineEntry({
       const attrs = [
         `item={${empty ? "undefined" : "item"}}`,
         withActions ? 'actions={<Button size="sm"><Download /> Descargar</Button>}' : "",
-        customMetadata ? "metadata={<><Badge variant=\"secondary\">v3</Badge> Actualizado hace 2 días</>}" : "",
+        customMetadata ? "metadata={<><Badge variant=\"secondary\">Nuevo</Badge> Subida hace 2 días</>}" : "",
       ]
         .filter(Boolean)
         .map((attr) => `\n  ${attr}`)
@@ -121,7 +121,7 @@ export const mediaPreviewEntry = defineEntry({
     </>
   }
 />`,
-      render: () => <MediaPreview item={COURSE_ITEMS[0]} actions={<PreviewActions />} className="w-full" />,
+      render: () => <MediaPreview item={CUT_ITEMS[0]} actions={<PreviewActions />} className="w-full" />,
     },
     {
       id: "document",
@@ -129,15 +129,15 @@ export const mediaPreviewEntry = defineEntry({
       description: "Sin `src` se muestra el icono grande según `kind` y el texto de sin vista previa.",
       layout: "stretch",
       code: `<MediaPreview
-  item={{ id: "doc", title: "Documento", kind: "document", metadata: "PDF · 2.1 MB" }}
-  title="Política de teletrabajo 2026"
-  description="Versión aprobada por el comité. Aplica a todas las sucursales."
+  item={{ id: "doc", title: "Contrato del local", kind: "document", metadata: "PDF · 2,1 MB" }}
+  title="Contrato del local 2026"
+  description="Firmado con el arrendador. Vence en diciembre de 2027."
 />`,
       render: () => (
         <MediaPreview
-          item={{ ...ICON_ITEMS[2], metadata: "PDF · 2.1 MB" }}
-          title="Política de teletrabajo 2026"
-          description="Versión aprobada por el comité. Aplica a todas las sucursales."
+          item={{ ...ICON_ITEMS[2], metadata: "PDF · 2,1 MB" }}
+          title="Contrato del local 2026"
+          description="Firmado con el arrendador. Vence en diciembre de 2027."
           actions={<PreviewActions />}
           className="w-full"
         />
@@ -172,7 +172,7 @@ const selected = items.find((item) => item.id === selectedId);
   </DialogTrigger>
   <DialogContent className="sm:max-w-2xl">
     <DialogHeader>
-      <DialogTitle>Detalle del recurso</DialogTitle>
+      <DialogTitle>Detalle del corte</DialogTitle>
     </DialogHeader>
     <MediaPreview item={item} actions={<Button size="sm"><Download /> Descargar</Button>} />
   </DialogContent>

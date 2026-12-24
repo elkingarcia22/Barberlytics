@@ -13,10 +13,10 @@ const IMG_A = "https://github.com/shadcn.png";
 const IMG_B = "https://github.com/vercel.png";
 
 const TEAM = [
-  { name: "Ana Torres", initials: "AT", src: IMG_A },
-  { name: "Luis Pérez", initials: "LP", src: IMG_B },
-  { name: "María Gómez", initials: "MG" },
-  { name: "Carlos Ruiz", initials: "CR" },
+  { name: "Mateo Ruiz", initials: "MR", src: IMG_A },
+  { name: "Daniela Osorio", initials: "DO", src: IMG_B },
+  { name: "Julián Mora", initials: "JM" },
+  { name: "Hernán Moreno", initials: "HM" },
 ] as const;
 
 function StatusToggle() {
@@ -24,8 +24,8 @@ function StatusToggle() {
   return (
     <div className="flex items-center gap-4">
       <Avatar size="lg">
-        <AvatarImage src={IMG_A} alt="Ana Torres" />
-        <AvatarFallback>AT</AvatarFallback>
+        <AvatarImage src={IMG_A} alt="Mateo Ruiz" />
+        <AvatarFallback>MR</AvatarFallback>
         <AvatarBadge className={online ? "bg-success" : "bg-muted-foreground"} aria-label={online ? "En línea" : "Ausente"} />
       </Avatar>
       <Button variant="outline" size="sm" onClick={() => setOnline((value) => !value)}>
@@ -50,11 +50,11 @@ export const avatarEntry = defineEntry({
       size: { type: "select", options: SIZES, default: "default" },
       withImage: { type: "boolean", label: "Con imagen", default: true },
       withBadge: { type: "boolean", label: "Con badge de estado", default: false },
-      fallback: { type: "text", label: "Iniciales", default: "AT" },
+      fallback: { type: "text", label: "Iniciales", default: "MR" },
     },
     render: ({ size, withImage, withBadge, fallback }) => (
       <Avatar size={size as Size}>
-        {withImage && <AvatarImage src={IMG_A} alt="Ana Torres" />}
+        {withImage && <AvatarImage src={IMG_A} alt="Mateo Ruiz" />}
         <AvatarFallback>{fallback}</AvatarFallback>
         {withBadge && <AvatarBadge className="bg-success" />}
       </Avatar>
@@ -63,7 +63,7 @@ export const avatarEntry = defineEntry({
       const open = size === "default" ? "<Avatar>" : `<Avatar size="${size}">`;
       return [
         open,
-        withImage ? `  <AvatarImage src="/ana-torres.png" alt="Ana Torres" />` : "",
+        withImage ? `  <AvatarImage src="/mateo-ruiz.png" alt="Mateo Ruiz" />` : "",
         `  <AvatarFallback>${fallback}</AvatarFallback>`,
         withBadge ? `  <AvatarBadge className="bg-success" />` : "",
         "</Avatar>",
@@ -77,15 +77,15 @@ export const avatarEntry = defineEntry({
       id: "sizes",
       title: "Tamaños",
       description: "24, 32 y 40px. El fallback ajusta su tipografía automáticamente.",
-      code: `<Avatar size="sm"><AvatarImage src="…" alt="Ana" /><AvatarFallback>AT</AvatarFallback></Avatar>
-<Avatar><AvatarImage src="…" alt="Ana" /><AvatarFallback>AT</AvatarFallback></Avatar>
-<Avatar size="lg"><AvatarImage src="…" alt="Ana" /><AvatarFallback>AT</AvatarFallback></Avatar>`,
+      code: `<Avatar size="sm"><AvatarImage src="…" alt="Mateo" /><AvatarFallback>MR</AvatarFallback></Avatar>
+<Avatar><AvatarImage src="…" alt="Mateo" /><AvatarFallback>MR</AvatarFallback></Avatar>
+<Avatar size="lg"><AvatarImage src="…" alt="Mateo" /><AvatarFallback>MR</AvatarFallback></Avatar>`,
       render: () => (
         <div className="flex items-center gap-4">
           {SIZES.map((size) => (
             <Avatar key={size} size={size}>
-              <AvatarImage src={IMG_A} alt="Ana Torres" />
-              <AvatarFallback>AT</AvatarFallback>
+              <AvatarImage src={IMG_A} alt="Mateo Ruiz" />
+              <AvatarFallback>MR</AvatarFallback>
             </Avatar>
           ))}
         </div>
@@ -96,20 +96,20 @@ export const avatarEntry = defineEntry({
       title: "Iniciales de respaldo",
       description: "Sin `src` (o si la imagen falla) se muestran las iniciales; `delayMs` evita el parpadeo cuando la imagen carga rápido.",
       code: `<Avatar>
-  <AvatarFallback>MG</AvatarFallback>
+  <AvatarFallback>JM</AvatarFallback>
 </Avatar>
 <Avatar>
-  <AvatarImage src="/ruta-rota.png" alt="Carlos Ruiz" />
-  <AvatarFallback delayMs={300}>CR</AvatarFallback>
+  <AvatarImage src="/ruta-rota.png" alt="Hernán Moreno" />
+  <AvatarFallback delayMs={300}>HM</AvatarFallback>
 </Avatar>`,
       render: () => (
         <div className="flex items-center gap-4">
           <Avatar>
-            <AvatarFallback>MG</AvatarFallback>
+            <AvatarFallback>JM</AvatarFallback>
           </Avatar>
           <Avatar>
-            <AvatarImage src="/ruta-rota.png" alt="Carlos Ruiz" />
-            <AvatarFallback delayMs={300}>CR</AvatarFallback>
+            <AvatarImage src="/ruta-rota.png" alt="Hernán Moreno" />
+            <AvatarFallback delayMs={300}>HM</AvatarFallback>
           </Avatar>
         </div>
       ),
@@ -121,8 +121,8 @@ export const avatarEntry = defineEntry({
       code: `const [online, setOnline] = React.useState(true);
 
 <Avatar size="lg">
-  <AvatarImage src="…" alt="Ana Torres" />
-  <AvatarFallback>AT</AvatarFallback>
+  <AvatarImage src="…" alt="Mateo Ruiz" />
+  <AvatarFallback>MR</AvatarFallback>
   <AvatarBadge className={online ? "bg-success" : "bg-muted-foreground"} />
 </Avatar>`,
       render: () => <StatusToggle />,
@@ -132,15 +132,15 @@ export const avatarEntry = defineEntry({
       title: "Grupo con contador",
       description: "`AvatarGroup` solapa los avatares y `AvatarGroupCount` cierra la pila con los que faltan o una acción.",
       code: `<AvatarGroup>
-  <Avatar><AvatarImage src="…" /><AvatarFallback>AT</AvatarFallback></Avatar>
-  <Avatar><AvatarImage src="…" /><AvatarFallback>LP</AvatarFallback></Avatar>
-  <Avatar><AvatarFallback>MG</AvatarFallback></Avatar>
+  <Avatar><AvatarImage src="…" /><AvatarFallback>MR</AvatarFallback></Avatar>
+  <Avatar><AvatarImage src="…" /><AvatarFallback>DO</AvatarFallback></Avatar>
+  <Avatar><AvatarFallback>JM</AvatarFallback></Avatar>
   <AvatarGroupCount>+8</AvatarGroupCount>
 </AvatarGroup>
 
 <AvatarGroup>
-  <Avatar size="sm"><AvatarFallback>AT</AvatarFallback></Avatar>
-  <Avatar size="sm"><AvatarFallback>LP</AvatarFallback></Avatar>
+  <Avatar size="sm"><AvatarFallback>MR</AvatarFallback></Avatar>
+  <Avatar size="sm"><AvatarFallback>DO</AvatarFallback></Avatar>
   <AvatarGroupCount><Plus /></AvatarGroupCount>
 </AvatarGroup>`,
       render: () => (

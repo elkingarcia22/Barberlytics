@@ -2,29 +2,30 @@ import { SparklineChart } from "@/components/charts";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { defineEntry, definePlayground } from "../types";
-import { EQUIPOS, dataSnippet, toSeries } from "./_shared";
+import { dataSnippet, toSeries } from "./_shared";
 import { ThemedChart } from "./themed";
 import { sparklineChartVisual } from "./visuals/metricVisuals";
 
 const TRENDS = ["neutral", "positive", "negative"] as const;
 
 const DIAS_30 = Array.from({ length: 30 }, (_, index) => `Día ${index + 1}`);
-const SESIONES_30 = [
-  62, 58, 71, 69, 75, 80, 78, 84, 90, 88, 95, 92, 99, 104, 101, 108, 112, 110, 118, 121, 119, 126, 130, 128, 135, 139, 137, 144, 148, 152,
+const CITAS_30 = [
+  18, 19, 22, 24, 27, 31, 17, 20, 21, 25, 28, 33, 19, 22, 23, 27, 30, 35, 21, 23, 26, 29, 33, 38, 24, 26, 29, 32, 37, 41,
 ];
-const SESIONES = toSeries(DIAS_30, SESIONES_30);
+const CITAS_DIARIAS = toSeries(DIAS_30, CITAS_30);
+const CITAS_POR_DIA = toSeries(["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"], [18, 22, 24, 27, 34, 41]);
 
-const PROGRESO_EQUIPOS = [
-  { equipo: EQUIPOS[0], avance: 78, trend: "positive" as const, serie: [40, 46, 52, 55, 61, 68, 72, 78] },
-  { equipo: EQUIPOS[1], avance: 64, trend: "positive" as const, serie: [30, 38, 41, 47, 50, 58, 60, 64] },
-  { equipo: EQUIPOS[2], avance: 41, trend: "negative" as const, serie: [58, 55, 52, 50, 47, 45, 43, 41] },
-  { equipo: EQUIPOS[3], avance: 55, trend: "neutral" as const, serie: [54, 56, 53, 55, 57, 54, 56, 55] },
-  { equipo: EQUIPOS[4], avance: 69, trend: "positive" as const, serie: [42, 48, 51, 57, 60, 63, 66, 69] },
+const OCUPACION = [
+  { barbero: "Andrés", ocupacion: 86, trend: "positive" as const, serie: [62, 66, 70, 71, 78, 80, 84, 86] },
+  { barbero: "Camilo", ocupacion: 69, trend: "positive" as const, serie: [42, 48, 51, 57, 60, 63, 66, 69] },
+  { barbero: "Daniela", ocupacion: 51, trend: "negative" as const, serie: [70, 68, 66, 61, 60, 56, 53, 51] },
+  { barbero: "Mateo", ocupacion: 74, trend: "neutral" as const, serie: [73, 75, 72, 74, 76, 73, 75, 74] },
+  { barbero: "Emilio", ocupacion: 64, trend: "positive" as const, serie: [30, 38, 41, 47, 50, 58, 60, 64] },
 ];
 
 const SEMANAS = ["Sem 1", "Sem 2", "Sem 3", "Sem 4", "Sem 5", "Sem 6", "Sem 7", "Sem 8"];
 
-const SESIONES_SNIPPET = `const sesiones = ultimos30Dias.map((dia, i) => ({ label: dia, value: sesionesPorDia[i] }));`;
+const CITAS_SNIPPET = `const citasDiarias = ultimos30Dias.map((dia, i) => ({ label: dia, value: citasPorDia[i] }));`;
 
 const TREND_CLASS: Record<(typeof TRENDS)[number], string> = {
   positive: "text-status-positive",
@@ -53,19 +54,19 @@ export const sparklineChartEntry = defineEntry({
     render: ({ height, trend, showTooltip, loading }) => (
       <ThemedChart>
         <div className="mx-auto w-full max-w-sm rounded-xl border border-border/60 bg-surface p-4">
-          <p className="text-xs text-muted-foreground">Sesiones · últimos 30 días</p>
-          <p className="mb-2 text-2xl font-bold tabular-nums text-text-primary">152</p>
-          <SparklineChart data={SESIONES} height={height} trend={trend as (typeof TRENDS)[number]} showTooltip={showTooltip} loading={loading} ariaLabel="Sesiones diarias, últimos 30 días" />
+          <p className="text-xs text-muted-foreground">Citas por día · últimos 30 días</p>
+          <p className="mb-2 text-2xl font-bold tabular-nums text-text-primary">41</p>
+          <SparklineChart data={CITAS_DIARIAS} height={height} trend={trend as (typeof TRENDS)[number]} showTooltip={showTooltip} loading={loading} ariaLabel="Citas por día, últimos 30 días" />
         </div>
       </ThemedChart>
     ),
-    code: ({ height, trend, showTooltip, loading }) => `${SESIONES_SNIPPET}
+    code: ({ height, trend, showTooltip, loading }) => `${CITAS_SNIPPET}
 
 <SparklineChart
-  data={sesiones}
+  data={citasDiarias}
   height={${height}}
   trend="${trend}"${showTooltip ? "\n  showTooltip" : ""}${loading ? "\n  loading" : ""}
-  ariaLabel="Sesiones diarias, últimos 30 días"
+  ariaLabel="Citas por día, últimos 30 días"
 />`,
   }),
   examples: [
@@ -77,24 +78,24 @@ export const sparklineChartEntry = defineEntry({
       frameClassName: "min-h-[140px]",
       code: `<div className="flex items-center gap-6">
   <div>
-    <p className="text-xs text-muted-foreground">Sesiones · últimos 30 días</p>
-    <p className="text-2xl font-bold tabular-nums">152 <span className="text-sm font-medium text-status-positive">+18 %</span></p>
+    <p className="text-xs text-muted-foreground">Citas de la semana</p>
+    <p className="text-2xl font-bold tabular-nums">166 <span className="text-sm font-medium text-status-positive">+12</span></p>
   </div>
   <div className="w-40">
-    <SparklineChart data={sesiones} height={32} trend="positive" ariaLabel="Sesiones diarias" />
+    <SparklineChart data={citasPorDia} height={32} trend="positive" ariaLabel="Citas por día" />
   </div>
 </div>`,
       render: () => (
         <ThemedChart>
           <div className="flex flex-wrap items-center gap-6">
             <div>
-              <p className="text-xs text-muted-foreground">Sesiones · últimos 30 días</p>
+              <p className="text-xs text-muted-foreground">Citas de la semana</p>
               <p className="text-2xl font-bold tabular-nums text-text-primary">
-                152 <span className="text-sm font-medium text-status-positive">+18 %</span>
+                166 <span className="text-sm font-medium text-status-positive">+12</span>
               </p>
             </div>
             <div className="w-40">
-              <SparklineChart data={SESIONES} height={32} trend="positive" ariaLabel="Sesiones diarias" />
+              <SparklineChart data={CITAS_POR_DIA} height={32} trend="positive" ariaLabel="Citas por día" />
             </div>
           </div>
         </ThemedChart>
@@ -103,24 +104,24 @@ export const sparklineChartEntry = defineEntry({
     {
       id: "table",
       title: "En filas de tabla",
-      description: "Una columna de tendencia por equipo. Fija el ancho de la celda: el sparkline ocupa el 100 % del contenedor.",
+      description: "Una columna de tendencia por barbero. Fija el ancho de la celda: el sparkline ocupa el 100 % del contenedor.",
       layout: "stretch",
       frameClassName: "min-h-[240px]",
       code: `<Table>
   <TableHeader>
     <TableRow>
-      <TableHead>Equipo</TableHead>
-      <TableHead className="text-right">Avance</TableHead>
+      <TableHead>Barbero</TableHead>
+      <TableHead className="text-right">Ocupación</TableHead>
       <TableHead className="w-36">Últimas 8 semanas</TableHead>
     </TableRow>
   </TableHeader>
   <TableBody>
-    {progresoEquipos.map((row) => (
-      <TableRow key={row.equipo}>
-        <TableCell>{row.equipo}</TableCell>
-        <TableCell className="text-right tabular-nums">{row.avance} %</TableCell>
+    {ocupacion.map((row) => (
+      <TableRow key={row.barbero}>
+        <TableCell>{row.barbero}</TableCell>
+        <TableCell className="text-right tabular-nums">{row.ocupacion} %</TableCell>
         <TableCell>
-          <SparklineChart data={row.serie} height={24} trend={row.trend} ariaLabel={\`Tendencia de \${row.equipo}\`} />
+          <SparklineChart data={row.serie} height={24} trend={row.trend} ariaLabel={\`Tendencia de \${row.barbero}\`} />
         </TableCell>
       </TableRow>
     ))}
@@ -131,18 +132,18 @@ export const sparklineChartEntry = defineEntry({
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Equipo</TableHead>
-                <TableHead className="text-right">Avance</TableHead>
+                <TableHead>Barbero</TableHead>
+                <TableHead className="text-right">Ocupación</TableHead>
                 <TableHead className="w-36">Últimas 8 semanas</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {PROGRESO_EQUIPOS.map((row) => (
-                <TableRow key={row.equipo}>
-                  <TableCell>{row.equipo}</TableCell>
-                  <TableCell className={cn("text-right font-medium tabular-nums", TREND_CLASS[row.trend])}>{row.avance} %</TableCell>
+              {OCUPACION.map((row) => (
+                <TableRow key={row.barbero}>
+                  <TableCell>{row.barbero}</TableCell>
+                  <TableCell className={cn("text-right font-medium tabular-nums", TREND_CLASS[row.trend])}>{row.ocupacion} %</TableCell>
                   <TableCell>
-                    <SparklineChart data={toSeries(SEMANAS, row.serie)} height={24} trend={row.trend} ariaLabel={`Tendencia de ${row.equipo}`} />
+                    <SparklineChart data={toSeries(SEMANAS, row.serie)} height={24} trend={row.trend} ariaLabel={`Tendencia de ${row.barbero}`} />
                   </TableCell>
                 </TableRow>
               ))}
@@ -157,12 +158,12 @@ export const sparklineChartEntry = defineEntry({
       description: "`showTooltip` activa el tooltip de eje: útil cuando el sparkline es más alto y hay espacio para leer valores.",
       layout: "stretch",
       frameClassName: "min-h-[140px]",
-      code: `${dataSnippet("serie", toSeries(SEMANAS, PROGRESO_EQUIPOS[0].serie))}
+      code: `${dataSnippet("serie", toSeries(SEMANAS, OCUPACION[0].serie))}
 
-<SparklineChart data={serie} height={64} trend="positive" showTooltip ariaLabel="Avance semanal de Producto" />`,
+<SparklineChart data={serie} height={64} trend="positive" showTooltip ariaLabel="Ocupación semanal de Andrés" />`,
       render: () => (
         <ThemedChart>
-          <SparklineChart data={toSeries(SEMANAS, PROGRESO_EQUIPOS[0].serie)} height={64} trend="positive" showTooltip ariaLabel="Avance semanal de Producto" />
+          <SparklineChart data={toSeries(SEMANAS, OCUPACION[0].serie)} height={64} trend="positive" showTooltip ariaLabel="Ocupación semanal de Andrés" />
         </ThemedChart>
       ),
     },

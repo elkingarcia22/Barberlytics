@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Platform, View, type LayoutChangeEvent } from "react-native";
 import ReanimatedSwipeable, { SwipeDirection, type SwipeableMethods } from "react-native-gesture-handler/ReanimatedSwipeable";
-import { runOnJS, useAnimatedReaction, type SharedValue } from "react-native-reanimated";
+import Animated, { runOnJS, useAnimatedReaction, useAnimatedStyle, type SharedValue } from "react-native-reanimated";
 
 import type { IconName } from "@/icons/iconTypes";
 
@@ -78,6 +78,12 @@ function Actions({ actions, close }: { actions: readonly SwipeAction[]; close: (
   );
 }
 
+/** Con la fila quieta no se pintan: su color asomaba como una línea entre dos filas. */
+function RevealOnSwipe({ translation, children }: { translation: SharedValue<number>; children: React.ReactNode }) {
+  const style = useAnimatedStyle(() => ({ opacity: Math.abs(translation.value) > 0.5 ? 1 : 0 }));
+  return <Animated.View style={[{ flexDirection: "row" }, style]}>{children}</Animated.View>;
+}
+
 /** Vibra una vez al cruzar el umbral del deslizar completo, en los dos sentidos. */
 function FullSwipeWatcher({ translation, limit, onCross }: { translation: SharedValue<number>; limit: number; onCross: (beyond: boolean) => void }) {
   useAnimatedReaction(
@@ -140,7 +146,9 @@ export function SwipeRow({ leading = [], trailing = [], fullSwipe = false, disab
       : (_progress: SharedValue<number>, translation: SharedValue<number>) => (
           <>
             {fullSwipe && width > 0 ? <FullSwipeWatcher translation={translation} limit={limit} onCross={onCross} /> : null}
-            <Actions actions={actions} close={close} />
+            <RevealOnSwipe translation={translation}>
+              <Actions actions={actions} close={close} />
+            </RevealOnSwipe>
           </>
         );
 

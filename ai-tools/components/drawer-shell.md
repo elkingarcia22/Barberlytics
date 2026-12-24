@@ -69,7 +69,7 @@ Trampas:
 
 - Bajo 1024 px es una hoja. Di con `compactAs` qué es: `full` si se llena, `page` si solo se mira.
 - Bajo 1024 px, otro cajón abierto desde este lo reemplaza y trae «Volver». La alerta y el menú sí salen encima: duran un toque.
-- El «atrás» del teléfono cierra la ventana de encima, con la pregunta de `confirmDiscard` si hay algo escrito. Ya viene puesto: no agregues entradas al historial.
+- El «atrás» del teléfono cierra la ventana de encima, con la pregunta de `confirmDiscard` si hay algo escrito. Con `compactBack` vuelve un paso; con `closeDisabled` no cierra. Ya viene puesto: no agregues entradas al historial.
 - Al abrir, el foco va a lo primero enfocable: si es un buscador, en el celular sube el teclado. Se cambia con `onOpenAutoFocus`.
 - Dentro de un marco (la reserva, un widget) se abre en la ventana si no lo envuelves en `PortalContainerProvider`.
 
@@ -100,12 +100,12 @@ const [open, setOpen] = React.useState(false);
 <DrawerShell
   open={open}
   onOpenChange={setOpen}
-  trigger={<Button>Nuevo objetivo</Button>}
-  title="Nuevo objetivo"
-  description="Define qué se quiere lograr y quién responde por ello."
+  trigger={<Button>Nuevo cliente</Button>}
+  title="Nuevo cliente"
+  description="Con el celular ya puede reservar."
   actions={<>
     <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
-    <Button onClick={() => { create(); setOpen(false); }}>Crear objetivo</Button>
+    <Button onClick={() => { create(); setOpen(false); }}>Crear cliente</Button>
   </>}
 >
   <Field label="Nombre" />
@@ -120,7 +120,7 @@ Un drawer de detalle: fondo sutil y tarjetas apiladas, cada una con su tono.
 ```tsx
 <DrawerShell open={open} onOpenChange={setOpen} trigger={<Button variant="outline">Ver detalle</Button>} size="lg" title="…" className="bg-surface-subtle">
   <div className="space-y-3">
-    <DrawerSection icon={Target} tone="brand" title="Resultado clave" hint="…">…</DrawerSection>
+    <DrawerSection icon={Wallet} tone="brand" title="Lo que gana" hint="…">…</DrawerSection>
     <DrawerSection icon={Users} tone="neutral" title="Equipo" hint="…" badge="3">…</DrawerSection>
   </div>
 </DrawerShell>

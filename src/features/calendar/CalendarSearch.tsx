@@ -11,6 +11,8 @@ import { Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { DrawerShell } from "@/components/overlays";
+import { useCompactViewport } from "@/lib/viewport";
 import { cn } from "@/lib/utils";
 import { appointmentStart, findBarber, findClient, servicesOf, type ModelContext } from "./calendarModel";
 import { AppointmentStatusBadge, ClientAvatar } from "./calendarShared";
@@ -48,6 +50,7 @@ export function CalendarSearch({ open, onOpenChange, branchId, ctx, ownBarberId,
   const t = useAppT();
   const { locale } = useLocale();
   const dateLocale = calendarLocale(locale);
+  const compact = useCompactViewport();
   const [query, setQuery] = React.useState("");
   const [active, setActive] = React.useState(0);
   const inputRef = React.useRef<HTMLInputElement>(null);
@@ -74,43 +77,19 @@ export function CalendarSearch({ open, onOpenChange, branchId, ctx, ownBarberId,
     close();
   };
 
-  if (!open) {
-    return (
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <Button variant="outline" size="icon" aria-label={t("calendar.search.label")} onClick={() => onOpenChange(true)} data-testid="calendar-search-open">
-            <Search />
-          </Button>
-        </TooltipTrigger>
-        <TooltipContent>{t("calendar.search.label")}</TooltipContent>
-      </Tooltip>
-    );
-  }
-
   const hasQuery = deferred.trim().length > 0;
-
-  return (
-    <Popover open onOpenChange={(next) => !next && close()}>
-      <PopoverAnchor asChild>
-        <motion.div
-          ref={anchorRef}
-          initial={{ width: 36, opacity: 0.6 }}
-          animate={{ width: OPEN_WIDTH, opacity: 1 }}
-          transition={{ type: "spring", bounce: 0.2, duration: 0.45 }}
-          className="relative flex items-center motion-reduce:transition-none"
-          data-testid="calendar-search"
-        >
+  const field = (size: "sm" | "md") => (
           <SearchField
             ref={inputRef}
-            size="sm"
+            size={size}
             autoFocus
             value={query}
             onChange={(next) => {
               setQuery(next);
               setActive(0);
             }}
-            onClear={close}
-            clearLabel={t("common.close")}
+            onClear={size === "sm" ? close : undefined}
+            clearLabel={size === "sm" ? t("common.close") : t("common.clear")}
             onKeyDown={(event) => {
               if (event.key === "Escape") {
                 event.preventDefault();
@@ -130,18 +109,9 @@ export function CalendarSearch({ open, onOpenChange, branchId, ctx, ownBarberId,
             aria-label={t("calendar.search.label")}
             aria-controls="calendar-search-results"
           />
-        </motion.div>
-      </PopoverAnchor>
-      <PopoverContent
-        side="bottom"
-        align="end"
-        sideOffset={8}
-        className="w-[26rem] max-w-[calc(100vw-2rem)] gap-0 p-0"
-        onOpenAutoFocus={(event) => event.preventDefault()}
-        onCloseAutoFocus={(event) => event.preventDefault()}
-        // Tocar el propio campo no es «fuera»: seguir escribiendo no debe cerrar la lista.
-        onInteractOutside={(event) => anchorRef.current?.contains(event.target as Node) && event.preventDefault()}
-      >
+  );
+  const results = (
+    <>
         <div className="flex items-center justify-between gap-3 border-b border-border px-3 py-2">
           <Text size="xs" tone="muted">
             {!hasQuery
@@ -165,7 +135,7 @@ export function CalendarSearch({ open, onOpenChange, branchId, ctx, ownBarberId,
           <EmptyState variant="filtered" title={t("calendar.search.empty", { query: deferred.trim() })} description={t("calendar.search.emptyHint")} className="px-4" />
         )}
         {result.items.length > 0 && (
-          <ul id="calendar-search-results" role="listbox" aria-label={t("calendar.search.label")} className="max-h-[min(60vh,28rem)] overflow-y-auto p-1.5">
+          <ul id="calendar-search-results" role="listbox" aria-label={t("calendar.search.label")} className={cn("p-1.5", !compact && "max-h-[min(60vh,28rem)] overflow-y-auto")}>
             {result.items.map((appointment, position) => (
               <li key={appointment.id} role="option" aria-selected={position === active}>
                 <SearchRow appointment={appointment} ctx={ctx} active={position === active} onPick={() => pick(appointment)} onHover={() => setActive(position)} dateLocale={dateLocale} />
@@ -173,6 +143,71 @@ export function CalendarSearch({ open, onOpenChange, branchId, ctx, ownBarberId,
             ))}
           </ul>
         )}
+    </>
+  );
+
+  // En el teléfono, el buscador ocupa la pantalla: el campo arriba y las citas debajo, sin un globo que se corta.
+  if (compact) {
+    return (
+      <DrawerShell
+        open={open}
+        onOpenChange={(next) => !next && close()}
+        side="bottom"
+        title={t("calendar.search.label")}
+        compactAs="full"
+        compactCancelLabel={t("common.cancel")}
+        disablePadding
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          inputRef.current?.focus();
+        }}
+      >
+        <div className="flex h-full flex-col" data-testid="calendar-search">
+          <div className="shrink-0 px-4 pb-2 pt-3">{field("md")}</div>
+          <div className="min-h-0 flex-1 overflow-y-auto">{results}</div>
+        </div>
+      </DrawerShell>
+    );
+  }
+
+  if (!open) {
+    return (
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button variant="outline" size="icon" aria-label={t("calendar.search.label")} onClick={() => onOpenChange(true)} data-testid="calendar-search-open">
+            <Search />
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>{t("calendar.search.label")}</TooltipContent>
+      </Tooltip>
+    );
+  }
+
+  return (
+    <Popover open onOpenChange={(next) => !next && close()}>
+      <PopoverAnchor asChild>
+        <motion.div
+          ref={anchorRef}
+          initial={{ width: 36, opacity: 0.6 }}
+          animate={{ width: OPEN_WIDTH, opacity: 1 }}
+          transition={{ type: "spring", bounce: 0.2, duration: 0.45 }}
+          className="relative flex items-center motion-reduce:transition-none"
+          data-testid="calendar-search"
+        >
+          {field("sm")}
+        </motion.div>
+      </PopoverAnchor>
+      <PopoverContent
+        side="bottom"
+        align="end"
+        sideOffset={8}
+        className="w-[26rem] max-w-[calc(100vw-2rem)] gap-0 p-0"
+        onOpenAutoFocus={(event) => event.preventDefault()}
+        onCloseAutoFocus={(event) => event.preventDefault()}
+        // Tocar el propio campo no es «fuera»: seguir escribiendo no debe cerrar la lista.
+        onInteractOutside={(event) => anchorRef.current?.contains(event.target as Node) && event.preventDefault()}
+      >
+        {results}
       </PopoverContent>
     </Popover>
   );

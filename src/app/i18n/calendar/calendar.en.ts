@@ -723,4 +723,18 @@ export const calendarEn = {
   "calendar.client.openProfile": "Open profile",
   "calendar.client.lastVisit": "Last visit",
   "calendar.messages.kind.reminder": "Reminder",
+  // The agenda on small screens: what goes in the header's «⋯» and the week by days.
+  "calendar.compact.list": "Day list",
+  "calendar.compact.filtersOn": "{count} on",
+  "calendar.compact.filtersOn_plural": "{count} on",
+  "calendar.compact.filtersChip": "{count} filter",
+  "calendar.compact.filtersChip_plural": "{count} filters",
+  "calendar.compact.pending": "{count} to approve",
+  "calendar.compact.bookGap": "Book · {time}, {name}",
+  "calendar.compact.addTimeOff": "Add",
+  "calendar.compact.done": "Done",
+  "calendar.compact.closed": "Nobody works",
+  "calendar.compact.full": "{percent}% booked",
+  "calendar.compact.monthLine": "{count} appointments · {percent}% booked",
+  "calendar.compact.busiest": "Busiest: {day}",
 };

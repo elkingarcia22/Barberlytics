@@ -95,7 +95,7 @@ export function ModalShell({
   const compact = useCompactViewport()
   const compactSheet = compact && !isFull
   const [nested, setNested] = React.useState(false)
-  const { guard, dialog } = useDiscardGuard(compact && confirmDiscard, onOpenChange)
+  const { guard, dialog } = useDiscardGuard(compact && confirmDiscard, onOpenChange, compact && closeDisabled)
   const gripCloseRef = React.useRef<HTMLButtonElement>(null)
   // Un modal a pantalla completa es una pantalla: su barra flotante (`ShellRailSlot`) se ancla abajo del modal,
   // no en la del marco, que queda detrás del velo.

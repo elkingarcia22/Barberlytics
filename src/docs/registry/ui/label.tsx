@@ -11,7 +11,7 @@ function LabelledSwitch() {
   return (
     <div className="flex items-center gap-3">
       <Switch id="label-notifications" checked={enabled} onCheckedChange={setEnabled} />
-      <Label htmlFor="label-notifications">Notificaciones por correo {enabled ? "activadas" : "desactivadas"}</Label>
+      <Label htmlFor="label-notifications">Avisarme de cada reserva</Label>
     </div>
   );
 }
@@ -28,7 +28,7 @@ export const labelEntry = defineEntry({
   tags: ["cva", "native"],
   playground: definePlayground({
     controls: {
-      text: { type: "text", label: "Texto", default: "Nombre del equipo" },
+      text: { type: "text", label: "Texto", default: "Nombre del cliente" },
       required: { type: "boolean", label: "Obligatorio", default: false },
       disabled: { type: "boolean", label: "Campo deshabilitado", default: false },
     },
@@ -42,13 +42,13 @@ export const labelEntry = defineEntry({
             </span>
           )}
         </Label>
-        <Input id="pg-label" placeholder="Ventas LATAM" disabled={disabled} required={required} />
+        <Input id="pg-label" placeholder="Andrés Gómez" disabled={disabled} required={required} />
       </div>
     ),
-    code: ({ text, required, disabled }) => `<Label htmlFor="team"${disabled ? ' className="text-text-muted"' : ""}>
+    code: ({ text, required, disabled }) => `<Label htmlFor="name"${disabled ? ' className="text-text-muted"' : ""}>
   ${text}${required ? '<span className="ml-0.5 text-destructive" aria-hidden>*</span>' : ""}
 </Label>
-<Input id="team" placeholder="Ventas LATAM"${disabled ? " disabled" : ""}${required ? " required" : ""} />`,
+<Input id="name" placeholder="Andrés Gómez"${disabled ? " disabled" : ""}${required ? " required" : ""} />`,
   }),
   examples: [
     {
@@ -57,12 +57,12 @@ export const labelEntry = defineEntry({
       description: "El patrón base: etiqueta encima, campo debajo, 6px de separación.",
       code: `<div className="space-y-1.5">
   <Label htmlFor="email">Correo</Label>
-  <Input id="email" type="email" placeholder="nombre@empresa.com" />
+  <Input id="email" type="email" placeholder="nombre@correo.com" />
 </div>`,
       render: () => (
         <div className="w-full max-w-sm space-y-1.5">
           <Label htmlFor="label-email">Correo</Label>
-          <Input id="label-email" type="email" placeholder="nombre@empresa.com" />
+          <Input id="label-email" type="email" placeholder="nombre@correo.com" />
         </div>
       ),
     },
@@ -72,12 +72,12 @@ export const labelEntry = defineEntry({
       description: "Hacer clic en el texto también marca la casilla.",
       code: `<div className="flex items-center gap-2">
   <Checkbox id="remember" />
-  <Label htmlFor="remember">Recordar este dispositivo</Label>
+  <Label htmlFor="remember">Recordar este teléfono</Label>
 </div>`,
       render: () => (
         <div className="flex items-center gap-2">
           <Checkbox id="label-remember" />
-          <Label htmlFor="label-remember">Recordar este dispositivo</Label>
+          <Label htmlFor="label-remember">Recordar este teléfono</Label>
         </div>
       ),
     },
@@ -88,7 +88,7 @@ export const labelEntry = defineEntry({
 
 <div className="flex items-center gap-3">
   <Switch id="notifications" checked={enabled} onCheckedChange={setEnabled} />
-  <Label htmlFor="notifications">Notificaciones por correo</Label>
+  <Label htmlFor="notifications">Avisarme de cada reserva</Label>
 </div>`,
       render: () => <LabelledSwitch />,
     },
@@ -98,12 +98,12 @@ export const labelEntry = defineEntry({
       description: "Con la clase `peer` en el control, la etiqueta que le sigue se atenúa sola (`peer-disabled`).",
       code: `<div className="flex items-center gap-2">
   <Checkbox id="locked" disabled className="peer" />
-  <Label htmlFor="locked">Opción bloqueada por el administrador</Label>
+  <Label htmlFor="locked">Opción bloqueada por el dueño</Label>
 </div>`,
       render: () => (
         <div className="flex items-center gap-2">
           <Checkbox id="label-locked" disabled className="peer" />
-          <Label htmlFor="label-locked">Opción bloqueada por el administrador</Label>
+          <Label htmlFor="label-locked">Opción bloqueada por el dueño</Label>
         </div>
       ),
     },

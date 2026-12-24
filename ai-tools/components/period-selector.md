@@ -1,6 +1,6 @@
 # PeriodSelector
 
-Select de periodos predefinidos (hoy, últimos 7 días, este mes…) con etiqueta, ayuda y error. Acepta opciones propias con descripción secundaria para ciclos o cohortes de negocio.
+Select de periodos predefinidos (hoy, últimos 7 días, este mes…) con etiqueta, ayuda y error. Acepta opciones propias con descripción secundaria para temporadas o quincenas de pago.
 
 Familia: Fechas y rangos · Doc: `/docs#/components/period-selector` · Fuente: `src/components/date/PeriodSelector.tsx`
 
@@ -53,13 +53,13 @@ const [value, setValue] = React.useState<string>("last_30_days")
 ### Opciones con descripción
 
 ```tsx
-const CICLOS: PeriodSelectorOption[] = [
-  { label: "Ciclo 2026-H1", value: "2026-h1", description: "Enero – junio" },
-  { label: "Ciclo 2026-H2", value: "2026-h2", description: "Julio – diciembre" },
-  { label: "Ciclo 2025-H2", value: "2025-h2", description: "Cerrado" },
+const TEMPORADAS: PeriodSelectorOption[] = [
+  { label: "Temporada alta", value: "high", description: "Noviembre – enero" },
+  { label: "Temporada media", value: "mid", description: "Febrero – junio" },
+  { label: "Temporada baja", value: "low", description: "Julio – octubre" },
 ]
 
-<PeriodSelector value={value} onChange={setValue} options={CICLOS} label="Ciclo de evaluación" />
+<PeriodSelector value={value} onChange={setValue} options={TEMPORADAS} label="Temporada" />
 ```
 
 ### Error y deshabilitado

@@ -337,7 +337,7 @@ export const pageHeaderVisual: DocVisual = {
     { id: "actions", title: "Acciones de la pantalla, no de la fila", detail: "Lo que opera registros va en la barra flotante o en la lista.", code: "actions={<Button>Agregar cliente</Button>}" },
     { id: "extras", title: "extras viene del layout", detail: "No lo dupliques; null solo para quitarlo a propósito.", code: "extras={null}" },
   ],
-  history: [{ date: "23 dic 2026", title: "Descripción entera en el teléfono", body: "Bajo 1024 px la descripción salta de línea en vez de cortarse." }, BASE_HISTORY, { date: "20 sep 2026", title: "Nace PageHeader", body: "Título, migas, acciones y meta en la cabecera de cada pantalla." }],
+  history: [{ date: "23 dic 2026", title: "Llega `phoneDescription`", body: "En el teléfono, la descripción puede ser otra o no salir." }, { date: "23 dic 2026", title: "Descripción entera en el teléfono", body: "Bajo 1024 px la descripción salta de línea en vez de cortarse." }, BASE_HISTORY, { date: "20 sep 2026", title: "Nace PageHeader", body: "Título, migas, acciones y meta en la cabecera de cada pantalla." }],
 };
 
 /* ── SectionHeader ─────────────────────────────────────────────────────────────────────── */
@@ -350,7 +350,7 @@ export const sectionHeaderVisual: DocVisual = {
       { id: "plain", label: "Título", note: "Lo mínimo: nombra la sección.", code: '<SectionHeader title="Horario de la semana" />', render: () => <SectionHeader className="w-full" title="Horario de la semana" /> },
       { id: "description", label: "Con descripción", note: "Una línea que dice qué hay debajo.", code: '<SectionHeader title="Servicios" description="…" />', render: () => <SectionHeader className="w-full" title="Servicios que hace" description="Lo que Camilo puede atender en la reserva." /> },
       { id: "eyebrow", label: "Con antetítulo", note: "eyebrow para agrupar varias secciones de un mismo tema.", code: '<SectionHeader eyebrow="Reserva en línea" title="Apariencia" />', render: () => <SectionHeader className="w-full" eyebrow="Reserva en línea" title="Apariencia" description="Colores, logo e idioma de la página de reserva." /> },
-      { id: "actions", label: "Con acciones", note: "Lo que opera solo esa sección.", code: '<SectionHeader title="Equipo" actions={<Button size="sm">Invitar</Button>} />', render: () => <SectionHeader className="w-full" title="Equipo" description="6 barberos en esta sede" actions={<Button size="sm" variant="outline"><ThemaIcon name="userAdd" />Invitar</Button>} /> },
+      { id: "actions", label: "Con acciones", note: "Lo que opera solo esa sección.", code: '<SectionHeader title="Equipo" actions={<Button size="sm">Invitar</Button>} />', render: () => <SectionHeader className="w-full" title="Equipo" description="6 barberos en esta sucursal" actions={<Button size="sm" variant="outline"><ThemaIcon name="userAdd" />Invitar</Button>} /> },
     ],
   },
   anatomy: {
@@ -377,8 +377,8 @@ export const sectionHeaderVisual: DocVisual = {
   rules: [
     {
       title: "Botones pequeños y de la sección",
-      bad: { note: "Un primario grande en la sección compite con la cabecera de la pantalla.", render: () => <div className="w-[300px]"><SectionHeader title="Equipo" description="6 barberos en esta sede" actions={<Button><ThemaIcon name="userAdd" />Invitar barbero</Button>} /></div> },
-      good: { note: "size=\"sm\" y outline: se ve, pero no manda.", render: () => <div className="w-[300px]"><SectionHeader title="Equipo" description="6 barberos en esta sede" actions={<Button size="sm" variant="outline"><ThemaIcon name="userAdd" />Invitar</Button>} /></div> },
+      bad: { note: "Un primario grande en la sección compite con la cabecera de la pantalla.", render: () => <div className="w-[300px]"><SectionHeader title="Equipo" description="6 barberos en esta sucursal" actions={<Button><ThemaIcon name="userAdd" />Invitar barbero</Button>} /></div> },
+      good: { note: "size=\"sm\" y outline: se ve, pero no manda.", render: () => <div className="w-[300px]"><SectionHeader title="Equipo" description="6 barberos en esta sucursal" actions={<Button size="sm" variant="outline"><ThemaIcon name="userAdd" />Invitar</Button>} /></div> },
     },
     {
       title: "El antetítulo no es el título",

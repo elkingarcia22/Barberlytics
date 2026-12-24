@@ -2,13 +2,13 @@ import * as React from "react";
 import { SidebarIconRail } from "@/components/app-shell/SidebarIconRail";
 import { BrandMark } from "@/components/app-shell";
 import { NAV_TREE, type NavRoot } from "@/components/app-shell/appShellData";
-import { ShellConfigContext, resolveShellConfig, type ShellMode } from "@/components/app-shell";
+import type { ShellMode } from "@/components/app-shell";
 import { defineEntry, definePlayground } from "../types";
 import { DemoButton, DemoCanvas, ShellFrame } from "./layoutDemo";
 import { sidebarIconRailVisual } from "./visuals/shellVisuals";
 
 const MODES = ["workspace", "agent"] as const;
-const NODE_IDS = ["inicio", "vacantes", "contenidos", "encuestas", "tareas"] as const;
+const NODE_IDS = ["calendario", "servicios", "gastos-fijos", "nomina-semana", "frontdesk"] as const;
 
 /**
  * La misma regla que aplica AppSidebar: la raíz se enciende si el nodo activo
@@ -21,7 +21,7 @@ function holdsCurrent(item: NavRoot, currentNodeId: string): boolean {
 
 /** El rail con la columna de contenido al lado y los callbacks que en la app pone AppSidebar. */
 function RailDemo({
-  initialNodeId = "inicio",
+  initialNodeId = "calendario",
   initialMode = "workspace",
   hideModeSwitch = false,
   height = 480,
@@ -34,47 +34,42 @@ function RailDemo({
   const [currentNodeId, setCurrentNodeId] = React.useState(initialNodeId);
   const [mode, setMode] = React.useState<ShellMode>(initialMode);
   const [lastEvent, setLastEvent] = React.useState("Pasa el puntero por una sección con hijos");
-  const config = React.useMemo(
-    () => resolveShellConfig({ chrome: { modeSwitch: !hideModeSwitch } }),
-    [hideModeSwitch]
-  );
+  const config = React.useMemo(() => ({ chrome: { modeSwitch: !hideModeSwitch } }), [hideModeSwitch]);
 
   return (
-    <ShellConfigContext.Provider value={config}>
-      <ShellFrame height={height}>
-        <div className="flex h-full gap-2 bg-background p-2">
-          <SidebarIconRail
-            className="rounded-2xl border"
-            navigation={NAV_TREE}
-            currentNodeId={currentNodeId}
-            holdsCurrent={holdsCurrent}
-            onSelectRoot={(item) => {
-              setCurrentNodeId(item.id);
-              setLastEvent(`onSelectRoot(${item.id})`);
-            }}
-            onSelectNode={(id) => {
-              setCurrentNodeId(id);
-              setLastEvent(`onSelectNode(${id})`);
-            }}
-            mode={mode}
-            onModeChange={setMode}
-            onExpand={() => setLastEvent("onExpand()")}
-            onOpenFeedback={() => setLastEvent("onOpenFeedback()")}
-            brandMark={<BrandMark />}
-            brandLabel="Barberlytics"
-          />
-          <div className="flex min-w-0 flex-1 flex-col gap-2">
-            <div className="flex flex-wrap gap-2">
-              <DemoButton active={mode === "agent"} onClick={() => setMode(mode === "agent" ? "workspace" : "agent")}>
-                mode: {mode}
-              </DemoButton>
-              <DemoButton onClick={() => setCurrentNodeId("encuestas")}>Ir a «Encuestas»</DemoButton>
-            </div>
-            <DemoCanvas label={`currentNodeId: ${currentNodeId} · ${lastEvent}`} />
+    <ShellFrame height={height} config={config}>
+      <div className="flex h-full gap-2 bg-background p-2">
+        <SidebarIconRail
+          className="rounded-2xl border"
+          navigation={NAV_TREE}
+          currentNodeId={currentNodeId}
+          holdsCurrent={holdsCurrent}
+          onSelectRoot={(item) => {
+            setCurrentNodeId(item.id);
+            setLastEvent(`onSelectRoot(${item.id})`);
+          }}
+          onSelectNode={(id) => {
+            setCurrentNodeId(id);
+            setLastEvent(`onSelectNode(${id})`);
+          }}
+          mode={mode}
+          onModeChange={setMode}
+          onExpand={() => setLastEvent("onExpand()")}
+          onOpenFeedback={() => setLastEvent("onOpenFeedback()")}
+          brandMark={<BrandMark />}
+          brandLabel="Barberlytics"
+        />
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <div className="flex flex-wrap gap-2">
+            <DemoButton active={mode === "agent"} onClick={() => setMode(mode === "agent" ? "workspace" : "agent")}>
+              mode: {mode}
+            </DemoButton>
+            <DemoButton onClick={() => setCurrentNodeId("nomina-semana")}>Ir a «Nómina»</DemoButton>
           </div>
+          <DemoCanvas label={`currentNodeId: ${currentNodeId} · ${lastEvent}`} />
         </div>
-      </ShellFrame>
-    </ShellConfigContext.Provider>
+      </div>
+    </ShellFrame>
   );
 }
 
@@ -91,7 +86,7 @@ export const sidebarIconRailEntry = defineEntry({
   playground: definePlayground({
     layout: "stretch",
     controls: {
-      currentNodeId: { type: "select", label: "currentNodeId", options: NODE_IDS, default: "inicio" },
+      currentNodeId: { type: "select", label: "currentNodeId", options: NODE_IDS, default: "calendario" },
       mode: { type: "select", label: "mode", options: MODES, default: "workspace" },
       hideModeSwitch: { type: "boolean", label: "Sin conmutador de modo", default: false },
     },
@@ -126,7 +121,7 @@ export const sidebarIconRailEntry = defineEntry({
       id: "navigation",
       title: "Raíces, secciones y grupos",
       description:
-        "«Inicio», «Diagnóstico», «Tareas» y «Avisos» navegan al pulsar. «Selección», «Aprendizaje» y «Desempeño» tienen hijos: su icono abre el árbol al pasar el puntero (también con clic y teclado). «Aprendizaje» muestra submenús para LMS Creator, Planes y Certificados. Los dos grupos de NAV_TREE son los separadores.",
+        "«Inicio», «Calendario», «Equipo» y «Métricas» navegan al pulsar. «Clientes», «Catálogo» y «Dinero» tienen hijos: su icono abre el árbol al pasar el puntero (también con clic y teclado). «Dinero» muestra submenús para Transacciones, Gastos y Nómina. Los dos grupos de NAV_TREE son los separadores.",
       layout: "stretch",
       code: `function holdsCurrent(item: NavRoot, currentNodeId: string) {
   if (item.id === currentNodeId) return true;
@@ -153,10 +148,10 @@ export const sidebarIconRailEntry = defineEntry({
     {
       id: "active-inside",
       title: "Activo dentro de una sección",
-      description: "Con `currentNodeId=\"encuestas\"` se enciende el icono de «Desempeño», porque `holdsCurrent` mira hijos y nietos. Así la persona sabe dónde está aunque el panel esté plegado.",
+      description: "Con `currentNodeId=\"nomina-semana\"` se enciende el icono de «Dinero», porque `holdsCurrent` mira hijos y nietos. Así la persona sabe dónde está aunque el panel esté plegado.",
       layout: "stretch",
-      code: `<SidebarIconRail currentNodeId="encuestas" holdsCurrent={holdsCurrent} … />`,
-      render: () => <RailDemo initialNodeId="encuestas" height={440} />,
+      code: `<SidebarIconRail currentNodeId="nomina-semana" holdsCurrent={holdsCurrent} … />`,
+      render: () => <RailDemo initialNodeId="nomina-semana" height={440} />,
     },
     {
       id: "chrome-off",

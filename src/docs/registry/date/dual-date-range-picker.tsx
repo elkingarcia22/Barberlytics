@@ -80,7 +80,7 @@ export const dualDateRangePickerEntry = defineEntry({
   name: "DualDateRangePicker",
   group: "date",
   description:
-    "Dos campos (inicio y cierre) que comparten un calendario de dos meses con pasos guiados, previsualización al pasar el ratón y confirmación explícita con Aplicar. Pensado para crear campañas o programas donde ambos extremos son obligatorios.",
+    "Dos campos (inicio y cierre) que comparten un calendario de dos meses con pasos guiados, previsualización al pasar el ratón y confirmación explícita con Aplicar. Pensado para crear campañas o promociones donde ambos extremos son obligatorios.",
   importPath: 'import { DualDateRangePicker } from "@/components/date"',
   sourcePath: "src/components/date/DualDateRangePicker.tsx",
   status: "stable",

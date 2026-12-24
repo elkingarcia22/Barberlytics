@@ -32,7 +32,7 @@ const failingSubmit = () => new Promise<void>((_, reject) => window.setTimeout((
 /* ── FeedbackLauncher ──────────────────────────────────────────────────────────────────── */
 
 /** En la doc se saca del flujo fijo: `static` lo deja dentro de la tarjeta. */
-const STATIC = "static";
+const STATIC = "relative inset-auto md:inset-auto";
 
 function LauncherScene() {
   const [used, setUsed] = React.useState(false);
@@ -90,7 +90,7 @@ export const feedbackLauncherVisual: DocVisual = {
       { id: "expanded", label: "Panel abierto", note: "expanded pone aria-expanded: se ve igual, se anuncia distinto.", render: () => <FeedbackLauncher className={STATIC} collapsed expanded /> },
     ],
   },
-  inAction: { lead: "En la esquina de la pantalla: el primer toque abre el diálogo y el botón se contrae.", hint: "Pulsa «Feedback»", render: () => <LauncherScene /> },
+  inAction: { lead: "En la esquina de la pantalla: el primer toque abre el diálogo y el botón se contrae.", hint: "Pulsa «Comentarios»", render: () => <LauncherScene /> },
   keyboard: [
     { key: "Tab", does: "llega al botón (vive en el marco, al final del orden)" },
     { key: "Enter / Espacio", does: "abre el diálogo de comentarios" },
@@ -293,7 +293,7 @@ function CampaignMount({ campaign, autoStartTour = true, withRelaunch = false }:
         <Button size="sm" variant="ghost" onClick={reset}>Como nuevo</Button>
       </div>
       {mounted && <span className="text-xs text-text-muted">El botón está en la esquina de la ventana.</span>}
-      {mounted && <FeedbackCampaign campaign={campaign} context="Documentación" autoStartTour={autoStartTour} startTourRef={startTour} onSubmit={() => new Promise<void>((resolve) => window.setTimeout(resolve, 600))} />}
+      {mounted && <FeedbackCampaign campaign={campaign} context="Calendario" autoStartTour={autoStartTour} startTourRef={startTour} onSubmit={() => new Promise<void>((resolve) => window.setTimeout(resolve, 600))} />}
     </div>
   );
 }

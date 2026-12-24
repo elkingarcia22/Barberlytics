@@ -16,9 +16,11 @@ import { Send } from "@/icons/glyphs/Send";
 import { Trophy } from "@/icons/glyphs/Trophy";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
+import { useCompactViewport } from "@/lib/viewport";
+import { rowOpen } from "./rowOpen";
 import { useLocale } from "@/i18n";
 import { QueryBoundary } from "@/lib/query";
-import { DataListBlock, MetricRow } from "@/components/blocks";
+import { DataListBlock, MetricSummary } from "@/components/blocks";
 import { MetricDial, MetricRing } from "@/components/charts";
 import { ListItem } from "@/components/data-display/ListItem";
 import { FilterSortHeader, SortOnlyHeader } from "@/components/data-display/TableHeaderControls";
@@ -92,7 +94,7 @@ function ShopNumbers({ shop }: { shop: BookShopNumbers | null }) {
   const second = shop ? shareOf(shop.returned, shop.matureNew) : 0;
   const steady = shop ? shareOf(shop.steady, shop.withRhythm) : 0;
   return (
-    <MetricRow
+    <MetricSummary
       label={t("book.shop.aria")}
       className="mb-section"
       loading={!shop}
@@ -396,6 +398,7 @@ function BookHome({ data }: { data: BookResponse }) {
     single ? { blocked: single.restrictions.includes("blocked") } : undefined,
     perms
   );
+  const compact = useCompactViewport();
   const actions = rulesAction ? [...listActions, rulesAction] : listActions;
 
   return (
@@ -404,7 +407,7 @@ function BookHome({ data }: { data: BookResponse }) {
 
       {/* En el celular, quién necesita algo hoy va primero: es lo que se hace, no lo que se lee. */}
       <AttentionCenter
-        className="mb-section shrink-0 max-sm:order-first"
+        className="mb-section shrink-0 max-lg:order-first"
         label={t("book.today.aria")}
         calmTitle={t("book.today.calmTitle")}
         calmDetail={t("book.today.calmDetail")}
@@ -465,11 +468,7 @@ function BookHome({ data }: { data: BookResponse }) {
                 <CustomerAvatar name={row.name} avatarUrl={row.avatarUrl} />
               </span>
             }
-            title={
-              <button type="button" onClick={() => openPeek(row.id)} className="text-left font-semibold hover:underline">
-                {row.name}
-              </button>
-            }
+            {...rowOpen({ compact, selecting: Boolean(state.checkbox), name: row.name, open: () => openPeek(row.id), className: "font-semibold" })}
             description={[row.state.lastVisitAt ? formatAgo(row.state.lastVisitAt, formatRelativeTime) : t("book.neverVisited"), branchName(row.branchId)].join(" · ")}
             badge={
               <>

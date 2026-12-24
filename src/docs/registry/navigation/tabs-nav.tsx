@@ -14,15 +14,15 @@ const PERIOD_TABS: Tab[] = [
 const SECTION_TABS: Tab[] = [
   { id: "overview", label: "Resumen" },
   { id: "team", label: "Equipo" },
-  { id: "goals", label: "Objetivos" },
+  { id: "goals", label: "Metas" },
   { id: "history", label: "Historial" },
 ];
 
 const COPY: Record<string, string> = {
-  overview: "Indicadores del ciclo actual y avance global.",
-  team: "Las 14 personas del equipo y su estado de evaluación.",
-  goals: "Objetivos vigentes con su porcentaje de cumplimiento.",
-  history: "Ciclos anteriores y comparativas.",
+  overview: "Citas, ventas y ocupación de la semana.",
+  team: "Los 6 barberos y sus citas de hoy.",
+  goals: "La meta del mes de cada barbero y cuánto lleva.",
+  history: "Meses anteriores y cómo van frente a este.",
 };
 
 function PlaygroundDemo({ count, compact }: { count: number; compact: boolean }) {
@@ -62,7 +62,7 @@ function UrlDemo() {
   return (
     <div className="w-full space-y-3">
       <TabsNav tabs={SECTION_TABS} activeTabId={active} onTabChange={(id) => setSearch(`?tab=${id}`)} />
-      <p className="px-8 font-mono text-xs text-text-secondary">/procesos/plan-2026{search}</p>
+      <p className="px-8 font-mono text-xs text-text-secondary">/barberia/centro{search}</p>
     </div>
   );
 }

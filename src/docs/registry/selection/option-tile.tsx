@@ -11,10 +11,10 @@ import { defineEntry, definePlayground } from "../types";
 import { optionTileVisual } from "./visuals/cardVisuals";
 
 const VISIBILITY: SelectionOption[] = [
-  { value: "public", label: "Pública", description: "Cualquier colaborador puede unirse.", icon: Globe },
-  { value: "team", label: "Solo mi equipo", description: "Visible para las personas de tu área.", icon: Users, badge: "Sugerido" },
-  { value: "private", label: "Privada", description: "Solo por invitación directa.", icon: Lock },
-  { value: "admin", label: "Administradores", description: "Requiere permisos elevados.", icon: Shield, disabled: true },
+  { value: "all", label: "Todas las sucursales", description: "También quienes trabajan en otra.", icon: Globe },
+  { value: "team", label: "El equipo", description: "Todos los barberos de la sucursal.", icon: Users, badge: "Sugerido" },
+  { value: "me", label: "Solo yo", description: "Nadie más la ve.", icon: Lock },
+  { value: "admin", label: "Solo administradores", description: "Necesita permiso de administrador.", icon: Shield, disabled: true },
 ];
 
 function PlaygroundDemo({ compact, disabled, withIcon }: { compact: boolean; disabled: boolean; withIcon: boolean }) {
@@ -30,7 +30,7 @@ function PlaygroundDemo({ compact, disabled, withIcon }: { compact: boolean; dis
 function ListDemo() {
   const [value, setValue] = React.useState<string | undefined>("team");
   return (
-    <div className="w-full max-w-md space-y-2" role="radiogroup" aria-label="Visibilidad">
+    <div className="w-full max-w-md space-y-2" role="radiogroup" aria-label="Quién la ve">
       {VISIBILITY.map((option) => (
         <OptionTile key={option.value} option={option} selected={value === option.value} onSelect={setValue} />
       ))}
@@ -56,7 +56,7 @@ function StackedDemo() {
 }
 
 function CompactDemo() {
-  const [values, setValues] = React.useState<string[]>(["public"]);
+  const [values, setValues] = React.useState<string[]>(["team"]);
   const toggle = (next: string) => setValues((prev) => (prev.includes(next) ? prev.filter((item) => item !== next) : [...prev, next]));
   return (
     <div className="w-full max-w-md space-y-3">
@@ -92,7 +92,7 @@ export const optionTileEntry = defineEntry({
       return `const [selected, setSelected] = React.useState(true);
 
 <OptionTile
-  option={{ value: "team", label: "Solo mi equipo", description: "Visible para las personas de tu área."${withIcon ? ", icon: Users" : ""}, badge: "Sugerido" }}
+  option={{ value: "team", label: "El equipo", description: "Todos los barberos de la sucursal."${withIcon ? ", icon: Users" : ""}, badge: "Sugerido" }}
   selected={selected}
   onSelect={() => setSelected((v) => !v)}${attrs ? `\n  ${attrs}` : ""}
 />`;
@@ -106,7 +106,7 @@ export const optionTileEntry = defineEntry({
       layout: "start",
       code: `const [value, setValue] = React.useState<string>("team");
 
-<div className="space-y-2" role="radiogroup" aria-label="Visibilidad">
+<div className="space-y-2" role="radiogroup" aria-label="Quién la ve">
   {options.map((option) => (
     <OptionTile key={option.value} option={option} selected={value === option.value} onSelect={setValue} />
   ))}

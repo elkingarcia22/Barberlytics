@@ -42,35 +42,35 @@ El patrón base: número grande, etiqueta y la línea como contexto. El área ba
 ```tsx
 <div className="flex items-center gap-6">
   <div>
-    <p className="text-xs text-muted-foreground">Sesiones · últimos 30 días</p>
-    <p className="text-2xl font-bold tabular-nums">152 <span className="text-sm font-medium text-status-positive">+18 %</span></p>
+    <p className="text-xs text-muted-foreground">Citas de la semana</p>
+    <p className="text-2xl font-bold tabular-nums">166 <span className="text-sm font-medium text-status-positive">+12</span></p>
   </div>
   <div className="w-40">
-    <SparklineChart data={sesiones} height={32} trend="positive" ariaLabel="Sesiones diarias" />
+    <SparklineChart data={citasPorDia} height={32} trend="positive" ariaLabel="Citas por día" />
   </div>
 </div>
 ```
 
 ### En filas de tabla
 
-Una columna de tendencia por equipo. Fija el ancho de la celda: el sparkline ocupa el 100 % del contenedor.
+Una columna de tendencia por barbero. Fija el ancho de la celda: el sparkline ocupa el 100 % del contenedor.
 
 ```tsx
 <Table>
   <TableHeader>
     <TableRow>
-      <TableHead>Equipo</TableHead>
-      <TableHead className="text-right">Avance</TableHead>
+      <TableHead>Barbero</TableHead>
+      <TableHead className="text-right">Ocupación</TableHead>
       <TableHead className="w-36">Últimas 8 semanas</TableHead>
     </TableRow>
   </TableHeader>
   <TableBody>
-    {progresoEquipos.map((row) => (
-      <TableRow key={row.equipo}>
-        <TableCell>{row.equipo}</TableCell>
-        <TableCell className="text-right tabular-nums">{row.avance} %</TableCell>
+    {ocupacion.map((row) => (
+      <TableRow key={row.barbero}>
+        <TableCell>{row.barbero}</TableCell>
+        <TableCell className="text-right tabular-nums">{row.ocupacion} %</TableCell>
         <TableCell>
-          <SparklineChart data={row.serie} height={24} trend={row.trend} ariaLabel={`Tendencia de ${row.equipo}`} />
+          <SparklineChart data={row.serie} height={24} trend={row.trend} ariaLabel={`Tendencia de ${row.barbero}`} />
         </TableCell>
       </TableRow>
     ))}
@@ -84,15 +84,15 @@ Una columna de tendencia por equipo. Fija el ancho de la celda: el sparkline ocu
 
 ```tsx
 const serie = [
-  { label: "Sem 1", value: 40 },
-  { label: "Sem 2", value: 46 },
-  { label: "Sem 3", value: 52 },
-  { label: "Sem 4", value: 55 },
-  { label: "Sem 5", value: 61 },
-  { label: "Sem 6", value: 68 },
-  { label: "Sem 7", value: 72 },
-  { label: "Sem 8", value: 78 },
+  { label: "Sem 1", value: 62 },
+  { label: "Sem 2", value: 66 },
+  { label: "Sem 3", value: 70 },
+  { label: "Sem 4", value: 71 },
+  { label: "Sem 5", value: 78 },
+  { label: "Sem 6", value: 80 },
+  { label: "Sem 7", value: 84 },
+  { label: "Sem 8", value: 86 },
 ];
 
-<SparklineChart data={serie} height={64} trend="positive" showTooltip ariaLabel="Avance semanal de Producto" />
+<SparklineChart data={serie} height={64} trend="positive" showTooltip ariaLabel="Ocupación semanal de Andrés" />
 ```

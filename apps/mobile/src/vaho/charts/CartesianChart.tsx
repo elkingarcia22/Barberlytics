@@ -8,7 +8,7 @@ import type { ChartSeries, ChartSpec } from "@/lib/charts/spec";
 import { Text } from "~/vaho/typography";
 import { cn } from "~/vaho/utils";
 
-import { ChartEntrance } from "./ChartEntrance";
+import { ChartEntrance, ChartWipe } from "./ChartEntrance";
 import { ChartReadout } from "./ChartReadout";
 import { ChartReader, stepIndex } from "./ChartReader";
 import { CHART_HEIGHT } from "./ChartShell";
@@ -150,6 +150,10 @@ export function CartesianChart({ spec, height, showAxis = true }: CartesianChart
   const point = active === null ? null : [categories[active], ...series.map((item) => (several ? `${item.label} ${write(item.values[active])}` : write(item.values[active])))];
   const zeroY = yOf(0, scale, plotHeight);
   const labels = visibleLabels(count, count > MAX_LABELS ? FEW_LABELS : MAX_LABELS);
+  const hasBars = series.some((item) => item.kind === "bar");
+  const hasLines = series.some((item) => item.kind !== "bar");
+  // Otros datos, otra entrada; marcar un punto no la repite.
+  const playKey = JSON.stringify(series.map((item) => item.values));
   const marks = { spec: shown, scale, width: plotWidth, height: plotHeight, active, colorOf };
 
   return (
@@ -173,17 +177,25 @@ export function CartesianChart({ spec, height, showAxis = true }: CartesianChart
                   {scale.ticks.map((tick) => (
                     <Line key={tick} x1={0} x2={plotWidth} y1={yOf(tick, scale, plotHeight)} y2={yOf(tick, scale, plotHeight)} stroke={colors.grid} strokeWidth={1} />
                   ))}
+                  {active !== null && hasLines ? (
+                    <Line x1={bandCenter(active, plotWidth, count)} x2={bandCenter(active, plotWidth, count)} y1={0} y2={plotHeight} stroke={colors.muted} strokeWidth={1} />
+                  ) : null}
                 </Svg>
-                <ChartEntrance kind="grow" origin={zeroY / plotHeight} style={{ position: "absolute", top: TOP, width: plotWidth, height: plotHeight }}>
-                  <Svg width={plotWidth} height={plotHeight} style={{ overflow: "visible" }}>
-                    {active !== null && series.some((item) => item.kind !== "bar") ? (
-                      <Line x1={bandCenter(active, plotWidth, count)} x2={bandCenter(active, plotWidth, count)} y1={0} y2={plotHeight} stroke={colors.muted} strokeWidth={1} />
-                    ) : null}
-                    <Bars {...marks} />
-                    <Lines {...marks} surface={colors.surface} />
-                    {scale.min < 0 ? <Line x1={0} x2={plotWidth} y1={zeroY} y2={zeroY} stroke={colors.muted} strokeWidth={1} /> : null}
-                  </Svg>
-                </ChartEntrance>
+                {hasBars ? (
+                  <ChartEntrance kind="grow" playKey={playKey} origin={zeroY / plotHeight} style={{ position: "absolute", top: TOP, width: plotWidth, height: plotHeight }}>
+                    <Svg width={plotWidth} height={plotHeight} style={{ overflow: "visible" }}>
+                      <Bars {...marks} />
+                    </Svg>
+                  </ChartEntrance>
+                ) : null}
+                {hasLines ? (
+                  <ChartWipe width={plotWidth} height={plotHeight} playKey={playKey} style={{ position: "absolute", top: TOP }}>
+                    <Svg width={plotWidth} height={plotHeight} style={{ overflow: "visible" }}>
+                      <Lines {...marks} surface={colors.surface} />
+                    </Svg>
+                  </ChartWipe>
+                ) : null}
+                {scale.min < 0 ? <View className="absolute inset-x-0 h-px" style={{ top: TOP + zeroY - 0.5, backgroundColor: colors.muted }} /> : null}
                 {labels.map((index) => {
                   const slot = plotWidth / Math.max(1, labels.length);
                   // El primero y el último no se salen del lienzo: se arriman a su orilla.

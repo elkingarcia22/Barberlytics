@@ -7,8 +7,8 @@ import type { Tone } from "@/lib/tone";
  *
  * Una plantilla, aquí, es un punto de partida con nombre: un icono, un tono,
  * para qué sirve y **las líneas que trae escritas**. Qué sea cada línea lo
- * decide quien use el componente —un objetivo, una pregunta de encuesta, un
- * módulo de un curso—; el sistema solo sabe que tiene un nombre y un peso, y
+ * decide quien use el componente —un paso de campaña, una pregunta de encuesta, un
+ * servicio de un paquete—; el sistema solo sabe que tiene un nombre y un peso, y
  * que ese peso es lo que dibuja la miniatura. Así la misma ficha sirve para
  * cualquier catálogo sin que el sistema aprenda el dominio de nadie.
  */

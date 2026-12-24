@@ -11,8 +11,8 @@ export { formatFileSize, getFileExtension, getFileKind }
  * Lista legible de lo que un `accept` realmente permite.
  *
  * Derivada en vez de escrita a mano porque el mensaje que alimenta lo muestran
- * todas las zonas de carga de la app y no aceptan lo mismo: la de evidencias
- * toma PDF e imágenes, la de objetivos solo hojas de cálculo. Una frase fija
+ * todas las zonas de carga de la app y no aceptan lo mismo: la de recibos
+ * toma PDF e imágenes, la de clientes solo hojas de cálculo. Una frase fija
  * estaría mal para una de las dos por construcción.
  */
 const IMAGE_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.webp', '.gif', '.heic']

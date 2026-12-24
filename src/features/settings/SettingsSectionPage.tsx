@@ -29,6 +29,7 @@ import { TaxesSettings } from "./sections/TaxesSettings";
 import { TipsSettings } from "./sections/TipsSettings";
 import { CouponsSettings } from "./sections/CouponsSettings";
 import { MarketingSettings } from "./sections/MarketingSettings";
+import { SettingsReadOnlyContext } from "./settingsReadOnly";
 import { ModuleShell } from "@/components/blocks";
 
 /**
@@ -115,10 +116,12 @@ export function SettingsSectionPage() {
         )
       }
       description={item.description}
+      back
     >
+      {/* «Permisos por rol» ya es de consulta y su único control elige qué rol se mira: apagarlo dejaba ver uno solo. */}
       {!Body ? (
         <EmptyState icon="rocket" title={t("soon.title")} description={t("soon.hint")} />
-      ) : level === "view" ? (
+      ) : level === "view" && item.id !== "permisos" ? (
         <div className="space-y-4">
           <Alert data-testid="settings-read-only">
             <Eye />
@@ -127,7 +130,9 @@ export function SettingsSectionPage() {
           </Alert>
           {/* Un `fieldset` deshabilitado apaga de una vez cada campo y cada botón del formulario. */}
           <fieldset disabled className="min-w-0">
-            <Body />
+            <SettingsReadOnlyContext.Provider value>
+              <Body />
+            </SettingsReadOnlyContext.Provider>
           </fieldset>
         </div>
       ) : (

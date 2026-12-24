@@ -34,7 +34,7 @@ test("la agenda: tocar abre, mantener da acciones y mantener y mover cambia la h
   await expect(page.getByText("Cancelar la cita")).toBeVisible();
   await page.waitForTimeout(400);
   await page.screenshot({ path: info.outputPath("menu.png") });
-  await page.getByText("Mover…").click();
+  await page.getByText("Mover", { exact: true }).click();
   await expect(page.getByText("Con Daniela Osorio")).toBeVisible();
   await page.getByText("Con Daniela Osorio").click();
   await expect(late).toHaveCount(0);

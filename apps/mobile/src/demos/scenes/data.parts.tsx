@@ -5,7 +5,9 @@ import { Platform, View } from "react-native";
 import { toIsoDate } from "@/components/date/periodRange";
 import type { ScheduleEvent, ScheduleResource } from "@/components/scheduling/scheduleTypes";
 import { atMinutes } from "@/components/scheduling/scheduleUtils";
+import { matchesSearchText } from "@/lib/search/personSearch";
 import { Avatar, Badge, IconTile, JourneyLoop, ProgressRing, StatusBadge, TicketCard, Timeline, TimelineItem } from "~/vaho/data-display";
+import { toast } from "~/vaho/feedback";
 import { FilterSheet } from "~/vaho/filters";
 import { Field } from "~/vaho/forms";
 import { ListItem, ListSection } from "~/vaho/lists";
@@ -18,9 +20,9 @@ import { Sortable } from "~/vaho/sortable";
 import { Text } from "~/vaho/typography";
 
 import { Live } from "../Live";
+import { say } from "../samples";
 import { defineScenes } from "./types";
 
-const noop = () => undefined;
 
 /** Un viernes fijo: las muestras no cambian cada día. */
 const TODAY = new Date(2026, 8, 25, 11, 20);
@@ -35,9 +37,13 @@ const APPOINTMENT_ACTIONS: readonly MenuItem[] = [
   { id: "cancel", label: "Cancelar cita", destructive: true },
 ];
 
+const sayAction = (id: string) => void toast(`Elegiste «${APPOINTMENT_ACTIONS.find((action) => action.id === id)?.label ?? id}»`);
+const openEvent = (event: ScheduleEvent) => void toast(event.kind === "block" ? `Abre el bloqueo: ${event.title}` : `Abre la cita de ${event.title}`);
+const CLIENTS = ["Santiago Pérez", "Mateo Rojas"];
+
 /** La hoja de acciones ya abierta, para señalar sus partes. Solo en la doc (web): en el teléfono la abre quien toca. */
 function useOpenMenu(title: string) {
-  const open = useMenuSheet(noop);
+  const open = useMenuSheet(sayAction);
   const [first] = React.useState(() => () => open(APPOINTMENT_ACTIONS, title));
   React.useEffect(() => {
     if (Platform.OS === "web") first();
@@ -49,7 +55,7 @@ function OpenRowMenu() {
   return (
     <View className="flex-1 bg-background p-page">
       <ListSection>
-        <ListItem title="Santiago Pérez" description="10:00 · Corte y barba" onPress={noop} actions={<Menu items={APPOINTMENT_ACTIONS} onSelect={noop} accessibilityLabel="Acciones de Santiago Pérez" />} />
+        <ListItem title="Santiago Pérez" description="10:00 · Corte y barba" onPress={say("Abre la cita de Santiago")} actions={<Menu items={APPOINTMENT_ACTIONS} onSelect={sayAction} accessibilityLabel="Acciones de Santiago Pérez" />} />
       </ListSection>
     </View>
   );
@@ -61,7 +67,7 @@ function OpenContextMenu() {
     <View className="flex-1 bg-background p-page">
       <View testID="registro">
         <ListSection>
-          <ListItem leading={<Avatar name="Santiago Pérez" />} title="Santiago Pérez" description="10:00 · Corte y barba" onPress={noop} />
+          <ListItem leading={<Avatar name="Santiago Pérez" />} title="Santiago Pérez" description="10:00 · Corte y barba" onPress={say("Abre la cita de Santiago")} />
         </ListSection>
       </View>
     </View>
@@ -140,16 +146,16 @@ export const DATA_PARTS = defineScenes({
               title="Corte clásico"
               description="30 min"
               meta="$35.000"
-              onPress={noop}
-              actions={<Menu items={[{ id: "edit", label: "Editar" }]} onSelect={noop} accessibilityLabel="Acciones de Corte clásico" />}
+              onPress={say("Abre Corte clásico")}
+              actions={<Menu items={[{ id: "edit", label: "Editar" }]} onSelect={say("Abre el servicio para editarlo")} accessibilityLabel="Acciones de Corte clásico" />}
             />
           </ListSection>
         ),
       },
     },
     tamanos: {
-      sm: { note: "44 px de alto · paneles y listas largas", render: () => <ListSection><ListItem size="sm" title="Corte clásico" meta="$35.000" accessory="chevron" onPress={noop} /></ListSection> },
-      default: { note: "56 px de alto · listas de pantalla", render: () => <ListSection><ListItem title="Corte clásico" description="30 min" meta="$35.000" accessory="chevron" onPress={noop} /></ListSection> },
+      sm: { note: "44 px de alto · paneles y listas largas", render: () => <ListSection><ListItem size="sm" title="Corte clásico" meta="$35.000" accessory="chevron" onPress={say("Abre Corte clásico")} /></ListSection> },
+      default: { note: "56 px de alto · listas de pantalla", render: () => <ListSection><ListItem title="Corte clásico" description="30 min" meta="$35.000" accessory="chevron" onPress={say("Abre Corte clásico")} /></ListSection> },
     },
   },
   "status-badge": {
@@ -181,15 +187,19 @@ export const DATA_PARTS = defineScenes({
           { mark: "footer: el resumen, debajo del marco.", at: "2 citas · $80.000" },
         ],
         render: () => (
-          <View className="gap-section">
-            <View testID="buscador">
-              <SearchField value="" onChangeText={noop} placeholder="Buscar una cita" />
-            </View>
-            <ListSection title="Citas de hoy" footer="2 citas · $80.000">
-              <ListItem leading={<View testID="fila-1"><Avatar name="Santiago Pérez" /></View>} title="Santiago Pérez" description="10:00 · Corte y barba" meta="$45.000" />
-              <ListItem leading={<View testID="fila-2"><Avatar name="Mateo Rojas" /></View>} title="Mateo Rojas" description="10:45 · Fade" meta="$35.000" />
-            </ListSection>
-          </View>
+          <Live start="">
+            {(value, setValue) => (
+              <View className="gap-section">
+                <View testID="buscador">
+                  <SearchField value={value} onChangeText={setValue} placeholder="Buscar una cita" />
+                </View>
+                <ListSection title="Citas de hoy" footer="2 citas · $80.000">
+                  {matchesSearchText("Santiago Pérez", value) ? <ListItem leading={<View testID="fila-1"><Avatar name="Santiago Pérez" /></View>} title="Santiago Pérez" description="10:00 · Corte y barba" meta="$45.000" onPress={say("Abre la cita de Santiago")} /> : null}
+                  {matchesSearchText("Mateo Rojas", value) ? <ListItem leading={<View testID="fila-2"><Avatar name="Mateo Rojas" /></View>} title="Mateo Rojas" description="10:45 · Fade" meta="$35.000" onPress={say("Abre la cita de Mateo")} /> : null}
+                </ListSection>
+              </View>
+            )}
+          </Live>
         ),
       },
     },
@@ -206,22 +216,37 @@ export const DATA_PARTS = defineScenes({
         ],
         render: () => (
           <View className="gap-section">
-            <View className="gap-2">
-              <View className="flex-row items-center justify-between">
-                <Button variant="ghost" size="sm">Todos</Button>
-                <Text weight="semibold">1 seleccionado</Text>
-                <Button variant="ghost" size="sm">Listo</Button>
-              </View>
-              <ListSection>
-                <ListItem leading={<View testID="casilla"><SelectMark kind="checkbox" checked /></View>} title="Santiago Pérez" selected onPress={noop} />
-                <ListItem leading={<SelectMark kind="checkbox" />} title="Mateo Rojas" onPress={noop} />
-              </ListSection>
-            </View>
-            <FilterSheet count={1} noun="cita" onClear={noop}>
-              <Field label="Barbero">
-                <RadioGroup aria-label="Barbero" options={BARBER_OPTIONS} defaultValue="mateo" />
-              </Field>
-            </FilterSheet>
+            <Live<readonly string[]> start={["Santiago Pérez"]}>
+              {(value, setValue) => (
+                <View className="gap-2">
+                  <View className="flex-row items-center justify-between">
+                    <Button variant="ghost" size="sm" onPress={() => setValue(CLIENTS)}>Todos</Button>
+                    <Text weight="semibold">{value.length === 1 ? "1 seleccionado" : `${value.length} seleccionados`}</Text>
+                    <Button variant="ghost" size="sm" onPress={() => setValue([])}>Listo</Button>
+                  </View>
+                  <ListSection>
+                    {CLIENTS.map((name, index) => (
+                      <ListItem
+                        key={name}
+                        leading={<View testID={index === 0 ? "casilla" : undefined}><SelectMark kind="checkbox" checked={value.includes(name)} /></View>}
+                        title={name}
+                        selected={value.includes(name)}
+                        onPress={() => setValue(value.includes(name) ? value.filter((item) => item !== name) : [...value, name])}
+                      />
+                    ))}
+                  </ListSection>
+                </View>
+              )}
+            </Live>
+            <Live start="mateo">
+              {(value, setValue) => (
+                <FilterSheet count={value === "all" ? 0 : 1} noun="cita" onClear={() => setValue("all")}>
+                  <Field label="Barbero">
+                    <RadioGroup aria-label="Barbero" options={BARBER_OPTIONS} value={value} onValueChange={setValue} />
+                  </Field>
+                </FilterSheet>
+              )}
+            </Live>
             <Field label="Ordenar por">
               <RadioGroup aria-label="Ordenar por" options={ORDER_OPTIONS} defaultValue="early" />
             </Field>
@@ -351,7 +376,7 @@ export const DATA_PARTS = defineScenes({
             >
               <Text weight="semibold">Corte clásico con Mateo</Text>
               <Text variant="caption">Jueves 19 · 4:30 p. m. · 30 min</Text>
-              <Button variant="outline" size="sm">Juntar todo</Button>
+              <Button variant="outline" size="sm" onPress={say("Junta las partes en una visita")}>Juntar todo</Button>
             </TicketCard>
             {/* La línea es un trazo sin caja: esta zona vacía dice dónde cae, con sus muescas. */}
             <View testID="perforacion" pointerEvents="none" className="absolute inset-y-0" style={{ left: 72, width: 16 }} />
@@ -398,7 +423,7 @@ export const DATA_PARTS = defineScenes({
         full: true,
         lead: "Un barbero por página: arriba el equipo; debajo, sus horas y sus citas.",
         parts: [
-          { mark: "Las caras del equipo: toca una, o desliza la agenda de lado, para cambiar de persona.", at: "css:[role=tablist][aria-label='Agenda de']" },
+          { mark: "Las caras del equipo: toca una para cambiar de persona. En la agenda, deslizar de lado pasa de día.", at: "css:[role=tablist][aria-label='Agenda de']" },
           { mark: "De quién es la agenda: nombre y horario. Si hay un aviso, ocupa el sitio del horario.", at: "09:00–19:00 · 4 citas ^1" },
           { mark: "La regla de horas; cada franja mide `slotMinutes`.", at: ["10 a. m.", "1 p. m."] },
           { mark: "La cita: cliente, hora, servicio y estado. Mantenla pulsada para moverla.", at: "css:[aria-label^='Andrés Gómez']" },
@@ -407,7 +432,7 @@ export const DATA_PARTS = defineScenes({
         ],
         render: () => (
           <View testID="agenda" className="flex-1">
-            <ResourceDayGrid date={TODAY} now={TODAY} resources={BARBERS} events={DAY_EVENTS} startHour={8} endHour={20} />
+            <ResourceDayGrid date={TODAY} now={TODAY} resources={BARBERS} events={DAY_EVENTS} startHour={8} endHour={20} onEventPress={openEvent} />
           </View>
         ),
       },
@@ -419,7 +444,7 @@ export const DATA_PARTS = defineScenes({
         label: "Único",
         note: "56 px por franja; crece con la letra del teléfono",
         lead: "En la app la franja tiene un solo alto, pensado para el dedo.",
-        render: () => <ResourceDayGrid date={TODAY} now={TODAY} resources={BARBERS} events={DAY_EVENTS} startHour={8} endHour={20} />,
+        render: () => <ResourceDayGrid date={TODAY} now={TODAY} resources={BARBERS} events={DAY_EVENTS} startHour={8} endHour={20} onEventPress={openEvent} />,
       },
       wide: { skip: "En la app la franja no se agranda a mano: crece sola con la letra del teléfono." },
     },
@@ -436,7 +461,7 @@ export const DATA_PARTS = defineScenes({
           { mark: "Un día sin jornada (`occupancy: null`) va sin porcentaje y apagado.", at: "css:[aria-label*='20 de septiembre']" },
           { mark: "La franja del día elegido: su barra, sus citas y el texto de la marca.", at: "100 % ocupado, lleno · 14 citas ^2" },
         ],
-        render: () => <MonthOccupancyGrid month={SEPTEMBER} days={MONTH} today={TODAY} selected={new Date(2026, 8, 19)} onSelectDay={noop} />,
+        render: () => <Live<Date | null> start={new Date(2026, 8, 19)}>{(value, setValue) => <MonthOccupancyGrid month={SEPTEMBER} days={MONTH} today={TODAY} selected={value} onSelectDay={setValue} />}</Live>,
       },
     },
   },
@@ -496,21 +521,25 @@ export const DATA_PARTS = defineScenes({
           { mark: "trailing: algo pequeño a la derecha, como la cara de quien atiende.", at: "css:[data-testid=quien]" },
         ],
         render: () => (
-          <TimeSlotGroups
-            onPick={noop}
-            groups={[
-              {
-                id: "morning",
-                label: "Mañana",
-                options: [
-                  { time: "09:00", label: "9:00 a. m." },
-                  { time: "09:30", label: "9:30 a. m.", selected: true },
-                  { time: "10:30", label: "10:30 a. m.", disabled: true, reason: "Ya está ocupada" },
-                ],
-              },
-              { id: "afternoon", label: "Tarde", options: [{ time: "14:00", label: "2:00 p. m.", trailing: <View testID="quien"><Avatar size="sm" name="Daniela" /></View> }] },
-            ]}
-          />
+          <Live start="09:30">
+            {(value, setValue) => (
+              <TimeSlotGroups
+                onPick={setValue}
+                groups={[
+                  {
+                    id: "morning",
+                    label: "Mañana",
+                    options: [
+                      { time: "09:00", label: "9:00 a. m.", selected: value === "09:00" },
+                      { time: "09:30", label: "9:30 a. m.", selected: value === "09:30" },
+                      { time: "10:30", label: "10:30 a. m.", disabled: true, reason: "Ya está ocupada" },
+                    ],
+                  },
+                  { id: "afternoon", label: "Tarde", options: [{ time: "14:00", label: "2:00 p. m.", selected: value === "14:00", trailing: <View testID="quien"><Avatar size="sm" name="Daniela" /></View> }] },
+                ]}
+              />
+            )}
+          </Live>
         ),
       },
     },
@@ -519,7 +548,7 @@ export const DATA_PARTS = defineScenes({
         label: "Único",
         note: "44 px de alto; en Android, 48",
         lead: "En la app hay un solo tamaño, y ya es el del dedo.",
-        render: () => <TimeSlotGroups onPick={noop} groups={[{ id: "morning", label: "Mañana", options: [{ time: "09:00", label: "9:00 a. m." }, { time: "09:30", label: "9:30 a. m.", selected: true }] }]} />,
+        render: () => <Live start="09:30">{(value, setValue) => <TimeSlotGroups onPick={setValue} groups={[{ id: "morning", label: "Mañana", options: [{ time: "09:00", label: "9:00 a. m.", selected: value === "09:00" }, { time: "09:30", label: "9:30 a. m.", selected: value === "09:30" }] }]} />}</Live>,
       },
       lg: { skip: "En la app hay un solo tamaño, y ya es el del dedo." },
     },
@@ -535,7 +564,7 @@ export const DATA_PARTS = defineScenes({
           { mark: "«Cambiado solo este día»: ese turno no es el de siempre.", at: "10:00 a. m. a 6:00 p. m. Cambiado solo este día" },
           { mark: "«No trabaja» también se toca, para darle turno.", at: "No trabaja" },
         ],
-        render: () => <ShiftWeekCompact days={WEEK} rows={SHIFTS} today={TODAY} onSelect={noop} />,
+        render: () => <ShiftWeekCompact days={WEEK} rows={SHIFTS} today={TODAY} onSelect={(row) => toast(`Abre el turno de ${row.name}`)} />,
       },
     },
   },

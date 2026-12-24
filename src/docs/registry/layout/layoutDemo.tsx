@@ -26,7 +26,7 @@ export function ShellFrame({
   children: React.ReactNode;
   className?: string;
   height?: number;
-  /** Lo que la demo quiera cambiar; el resto son los datos de ejemplo. */
+  /** Lo que la demo quiera cambiar; el resto son los datos de demostración de `appShellData.ts`. */
   config?: ShellConfigOverrides;
 }) {
   const value = React.useMemo(() => resolveShellConfig(config), [config]);

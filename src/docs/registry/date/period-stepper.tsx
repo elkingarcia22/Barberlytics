@@ -7,14 +7,15 @@ import { periodStepperVisual } from "./visuals/periodStepperVisuals";
 
 const START = new Date(2026, 10, 25);
 
-function Demo({ variant = "chip", withPicker = false }: { variant?: PeriodStepperVariant; withPicker?: boolean }) {
+function Demo({ variant = "chip", size, withPicker = false }: { variant?: PeriodStepperVariant; size?: "default" | "touch"; withPicker?: boolean }) {
   const [date, setDate] = React.useState(START);
   return (
     <div className="w-full max-w-md">
       <PeriodStepper
         variant={variant}
+        size={size}
         label={format(date, "EEE d MMM", { locale: es })}
-        caption={variant === "spread" ? "Fecha" : undefined}
+        caption={variant === "spread" && size !== "touch" ? "Fecha" : undefined}
         onStep={(direction) => setDate((current) => addDays(current, direction))}
         previousLabel="Día anterior"
         nextLabel="Día siguiente"
@@ -67,8 +68,17 @@ export const periodStepperEntry = defineEntry({
       code: `<PeriodStepper variant="spread" caption="Fecha" label={label} onStep={step} … />`,
       render: () => <Demo variant="spread" />,
     },
+    {
+      id: "touch",
+      title: "En un teléfono",
+      description: "La única fila de control de la pantalla: se maneja con el pulgar y tocar la fecha abre el calendario.",
+      layout: "start",
+      code: `<PeriodStepper variant="spread" size="touch" label="Hoy, 25 nov" onStep={step} picker={{ selected: date, onSelect: setDate, ariaLabel: "Ir a una fecha" }} … />`,
+      render: () => <Demo variant="spread" size="touch" withPicker />,
+    },
   ],
   props: [
+    { name: "size", type: '"default" | "touch"', default: '"default"', description: "`touch` es la fila de control de una pantalla en el teléfono: flechas de 44 px a los extremos y el periodo al centro, que abre el calendario. Va con `variant=\"spread\"` y `picker`." },
     { name: "label", type: "string", description: "El periodo, ya escrito: «mié 25 nov»." },
     { name: "onStep", type: "(direction: 1 | -1) => void", description: "Retrocede o avanza un periodo." },
     { name: "previousLabel, nextLabel", type: "string", description: "El nombre de cada flecha: «Semana anterior»." },

@@ -1,6 +1,7 @@
 import type * as React from "react";
 import { useNavigate } from "react-router";
 import { useAppT } from "@/app/i18n";
+import { useCompactViewport } from "@/lib/viewport";
 import { ShellRailSlot } from "@/components/app-shell";
 import { DataListActionRail, ScreenHeaderActions, useActionsPlacement } from "@/components/action-rail";
 import { ModuleShell } from "@/components/blocks";
@@ -26,12 +27,13 @@ export function LoyaltyShell({ tab, description, ownsActions = false, children }
   const t = useAppT();
   const navigate = useNavigate();
   const allowed = useLoyaltyAccess();
+  const compact = useCompactViewport();
   const tabs = LOYALTY_TABS.map((id) => ({ id, label: t(TAB_KEYS[id]) }));
   return (
     <ModuleShell
       breadcrumbs={tab === LOYALTY_TABS[0] ? [t("loyalty.title")] : [{ label: t("loyalty.title"), onClick: () => navigate(LOYALTY_ROOT) }, t(TAB_KEYS[tab])]}
       title={t("loyalty.title")}
-      description={description}
+      description={compact ? undefined : description}
       actions={ownsActions ? undefined : <SettingsActions tab={tab} />}
       tabs={tabs}
       tab={tab}

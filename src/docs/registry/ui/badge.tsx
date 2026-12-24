@@ -12,7 +12,7 @@ import { badgeVisual } from "./visuals/displayVisuals";
 const VARIANTS = ["default", "secondary", "outline", "neutral", "destructive", "ghost", "link", "positive", "caution", "warning", "negative", "info"] as const;
 type Variant = (typeof VARIANTS)[number];
 
-const FILTERS = ["Diseño", "Liderazgo", "Datos", "Ventas"] as const;
+const FILTERS = ["Fade", "Barba", "Cejas", "Niño"] as const;
 
 function RemovableFilters() {
   const [active, setActive] = React.useState<string[]>([...FILTERS]);
@@ -134,7 +134,7 @@ export const badgeEntry = defineEntry({
       id: "removable",
       title: "Filtros removibles",
       description: "Un botón interno con `aria-label` convierte el badge en un chip de filtro.",
-      code: `const [active, setActive] = React.useState(["Diseño", "Liderazgo", "Datos"]);
+      code: `const [active, setActive] = React.useState(["Fade", "Barba", "Cejas"]);
 
 {active.map((filter) => (
   <Badge key={filter} variant="secondary" className="pr-1">

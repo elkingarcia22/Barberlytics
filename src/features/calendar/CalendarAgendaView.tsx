@@ -6,8 +6,9 @@ import { EmptyState } from "@/components/feedback";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { RowContextMenu, type RowAction } from "@/components/data-display";
 import { Text } from "@/components/typography";
-import { minutesOfDay, scheduleColorClass, ScheduleColorDot, ScheduleMarkers } from "@/components/scheduling";
+import { formatClock, minutesOfDay, scheduleColorClass, ScheduleColorDot, ScheduleMarkers } from "@/components/scheduling";
 import { cn } from "@/lib/utils";
+import { useCompactViewport } from "@/lib/viewport";
 import { AppointmentStatusBadge, ClientAvatar, ClientTypeBadge } from "./calendarShared";
 import { appointmentRange, appointmentStart, hasFilters, matchesFilters, findBarber, findClient, toEvent, visibleBarbers, type AgendaFilters, type ModelContext } from "./calendarModel";
 
@@ -122,7 +123,8 @@ function AgendaRow({ appointment, ctx, onOpen, onNextStep, actions }: AgendaRowP
   const tint = event.muted ? null : event.fill === "category" && event.color !== undefined ? scheduleColorClass(event.color) : event.fill === "tone" ? `schedule-tone-${event.tone ?? "neutral"}` : null;
   // Sin teñir, el servicio se reconoce por su punto de color, como en la tarjeta.
   const dot = !tint && event.fill !== "category" && event.color !== undefined ? <ScheduleColorDot color={event.color} className="size-2.5" /> : null;
-  const description = [event.hideTime ? null : appointmentRange(appointment, ctx.intl), event.subtitle, barber?.name].filter(Boolean).join(" · ");
+  const compact = useCompactViewport();
+  const description = [event.hideTime ? null : compact ? formatClock(appointmentStart(appointment), ctx.intl) : appointmentRange(appointment, ctx.intl), event.subtitle, barber?.name].filter(Boolean).join(" · ");
 
   return (
     <RowContextMenu rowLabel={clientName} actions={actions}>
@@ -137,11 +139,12 @@ function AgendaRow({ appointment, ctx, onOpen, onNextStep, actions }: AgendaRowP
                 {clientName}
               </span>
               {event.markers && event.markers.length > 0 && <ScheduleMarkers markers={event.markers} />}
-              {event.badge && client && client.type !== "walkin" && <ClientTypeBadge type={client.type} />}
+              {/* En el teléfono el tipo de cliente se ve en la cita: aquí el nombre y la hora se leen enteros. */}
+              {!compact && event.badge && client && client.type !== "walkin" && <ClientTypeBadge type={client.type} />}
             </span>
           }
           description={description || undefined}
-          meta={event.status ? <AppointmentStatusBadge status={appointment.status} /> : undefined}
+          badge={event.status ? <AppointmentStatusBadge status={appointment.status} /> : undefined}
           actions={
             event.action ? (
               <Button size="sm" variant="outline" onClick={() => onNextStep(appointment)} aria-label={`${event.action.label}: ${clientName}`}>

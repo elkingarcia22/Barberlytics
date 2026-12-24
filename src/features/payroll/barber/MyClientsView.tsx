@@ -66,7 +66,7 @@ function DueList({ data, barberName }: { data: DueClients; barberName: string })
           <ListItem
             key={client.id}
             title={client.name}
-            description={[t(SEGMENT_KEYS[client.segment]), client.daysSince !== null ? t("payroll.clients.since", { days: client.daysSince }) : null, client.visitEveryDays ? t("payroll.clients.rhythm", { days: client.visitEveryDays }) : null].filter(Boolean).join(" · ")}
+            description={<span className="max-lg:whitespace-normal">{[t(SEGMENT_KEYS[client.segment]), client.daysSince !== null ? t("payroll.clients.since", { days: client.daysSince }) : null, client.visitEveryDays ? t("payroll.clients.rhythm", { days: client.visitEveryDays }) : null].filter(Boolean).join(" · ")}</span>}
             onClick={() => navigate(`/clientes/${client.id}`)}
             actions={
               <Button size="sm" variant="outline" onClick={() => setWriting([client])} aria-label={t("payroll.clients.writeOne", { name: client.name })}>

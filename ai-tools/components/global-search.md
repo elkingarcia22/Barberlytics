@@ -47,7 +47,7 @@ Trampas:
 - Sí: Deja que el shell la monte: así el atajo ⌘K y su sitio en la cabecera son los mismos en todo el producto.
 - Sí: Pon en `meta` lo que distingue a dos registros con el mismo nombre: tipo, estado, cifras.
 - Sí: Usa `keywords` para alias y jerga que la gente escribe pero que no quieres pintar en la fila.
-- Sí: Pasa `scope` cuando la búsqueda no abarque todo: la empresa, el espacio o el proyecto activo.
+- Sí: Pasa `scope` cuando la búsqueda no abarque todo: la sucursal o el espacio activo.
 - No: No pases `onAsk` si no hay un agente que responda; la fila de preguntas prometería algo que no ocurre.
 
 Relacionados: thema-product-header, admin-shell, command
@@ -60,12 +60,12 @@ Dos listas y sus acciones. Los objetos se buscan por título, por su contexto y 
 
 ```tsx
 const objects = [
-  { id: "vac", title: "Analista de datos", meta: ["vacante", "Entrevistas", "12 candidatos"], onSelect: abrirVacante },
-  { id: "cand", title: "Andrés Malo", meta: ["candidato", "Analista de datos"], onSelect: abrirPersona },
+  { id: "c1", title: "Santiago Pérez", meta: ["cliente", "14 visitas", "Sede Centro"], onSelect: abrirCliente },
+  { id: "c2", title: "Mateo Rojas", meta: ["cliente", "12 visitas"], onSelect: abrirCliente },
 ];
 
 const navigate = [
-  { id: "vacantes", path: ["Selección", "Vacantes"], onSelect: () => navigate("/seleccion/vacantes") },
+  { id: "clientes", path: ["Clientes"], onSelect: () => navigate("/clientes") },
 ];
 ```
 
@@ -91,7 +91,7 @@ Sin `onAsk` desaparecen la pestaña y el grupo de preguntas. La marca del campo 
   config={{
     search: {
       objects: misRegistros,
-      scope: empresaActiva.name,
+      scope: sucursalActiva.name,
     },
   }}
 >

@@ -107,6 +107,10 @@ function WalkInSalePanel({ open, onOpenChange, ctx, date, now, day: agenda, onCr
 
   return (
     <TaskPanel
+      compactAs="full"
+      compactCancelLabel={t("common.cancel")}
+      closeDisabled={create.isPending}
+      confirmDiscard={(serviceIds.length > 0 || picked !== null || clientId !== (walkInClient?.id ?? "")) && !create.isPending}
       open={open}
       onOpenChange={onOpenChange}
       title={t("calendar.walkInSale.title")}

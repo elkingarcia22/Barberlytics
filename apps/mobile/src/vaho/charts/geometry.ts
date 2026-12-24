@@ -35,6 +35,19 @@ export function indexAt(x: number, width: number, count: number): number {
   return Math.max(0, Math.min(count - 1, Math.floor((x / width) * count)));
 }
 
+/** En qué tramo de una barra partida cae el dedo, según lo que mide cada uno. */
+export function shareAt(x: number, width: number, values: readonly number[]): number {
+  const total = values.reduce((sum, value) => sum + value, 0);
+  if (width <= 0 || total <= 0) return -1;
+  const target = (Math.max(0, Math.min(width, x)) / width) * total;
+  let reached = 0;
+  for (const [index, value] of values.entries()) {
+    reached += value;
+    if (target <= reached) return index;
+  }
+  return values.length - 1;
+}
+
 /** Los rótulos que se escriben: todos si caben; si no, unos pocos a la misma distancia. */
 export function visibleLabels(count: number, max: number): number[] {
   if (count <= max) return Array.from({ length: count }, (_, index) => index);

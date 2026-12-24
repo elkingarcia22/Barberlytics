@@ -128,6 +128,8 @@ export function useCalendarState(today: Date = new Date()) {
         ...(next.serviceIds ? { servicio: next.serviceIds.join(",") || undefined } : {}),
         ...(next.clientTypes ? { tipo: next.clientTypes.join(",") || undefined } : {}),
       }),
+    /** Quitar todo lo que apaga citas, en una sola escritura de la URL. */
+    clearFilters: () => set({ foco: undefined, servicio: undefined, tipo: undefined, confirmar: undefined, huecos: undefined, enlazadas: undefined, ver: undefined }),
     /** Abre un día en la vista Día, opcionalmente con un solo barbero. */
     openDay: (next: Date, barberId: string | null) => set({ fecha: toDateKey(next) === toDateKey(today) ? undefined : toDateKey(next), vista: undefined, equipo: barberId ?? undefined }),
     isToday: toDateKey(date) === toDateKey(today),

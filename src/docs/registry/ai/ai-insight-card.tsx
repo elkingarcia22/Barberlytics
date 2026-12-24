@@ -19,7 +19,7 @@ export const aiInsightCardEntry = defineEntry({
     controls: {
       type: { type: "select", options: TYPES, default: "insight" },
       confidence: { type: "select", label: "Confianza", options: CONFIDENCES, default: "high" },
-      title: { type: "text", default: "La rotación en Ventas subió 4 puntos" },
+      title: { type: "text", default: "18 clientes frecuentes se pasaron de su fecha" },
       withDetails: { type: "boolean", label: "Evidencia e impacto", default: true },
       actionLabel: { type: "text", label: "Acción", default: "Ver detalle" },
     },
@@ -30,9 +30,9 @@ export const aiInsightCardEntry = defineEntry({
           type={type as AIInsightType}
           confidence={confidence as AIConfidence}
           title={title}
-          description="Comparado con el trimestre anterior, concentrado en el equipo de la región Andina."
-          evidence={withDetails ? "23 salidas en 90 días" : undefined}
-          impact={withDetails ? "Alto en cumplimiento de cuota" : undefined}
+          description="Suelen volver cada 3 a 4 semanas y ya llevan más de 35 días sin cita."
+          evidence={withDetails ? "Ritmo de las últimas 6 visitas" : undefined}
+          impact={withDetails ? "Unos $1.260.000 al mes" : undefined}
           actionLabel={actionLabel || undefined}
         />
       </div>
@@ -42,9 +42,9 @@ export const aiInsightCardEntry = defineEntry({
         type !== "insight" ? `type="${type}"` : "",
         confidence ? `confidence="${confidence}"` : "",
         `title="${title}"`,
-        'description="Comparado con el trimestre anterior, concentrado en el equipo de la región Andina."',
-        withDetails ? 'evidence="23 salidas en 90 días"' : "",
-        withDetails ? 'impact="Alto en cumplimiento de cuota"' : "",
+        'description="Suelen volver cada 3 a 4 semanas y ya llevan más de 35 días sin cita."',
+        withDetails ? 'evidence="Ritmo de las últimas 6 visitas"' : "",
+        withDetails ? 'impact="Unos $1.260.000 al mes"' : "",
         actionLabel ? `actionLabel="${actionLabel}"\n  onAction={() => {}}` : "",
       ].filter(Boolean);
       return `<AIInsightCard\n  ${attrs.join("\n  ")}\n/>`;
@@ -56,16 +56,16 @@ export const aiInsightCardEntry = defineEntry({
       title: "Tipos",
       description: "El icono, la etiqueta y el color del encabezado cambian por tipo.",
       layout: "stretch",
-      code: `<AIInsightCard type="insight" title="El eNPS mejora en equipos con líder nuevo" confidence="high" />
-<AIInsightCard type="risk" title="Riesgo de burnout en Soporte" confidence="medium" />
-<AIInsightCard type="recommendation" title="Reforzar el onboarding de Producto" confidence="medium" />
-<AIInsightCard type="opportunity" title="Talento interno listo para promoción" confidence="low" />`,
+      code: `<AIInsightCard type="insight" title="Los sábados se llenan antes de las 11" confidence="high" />
+<AIInsightCard type="risk" title="18 clientes frecuentes se pasaron de su fecha" confidence="medium" />
+<AIInsightCard type="recommendation" title="Abre una silla más el viernes por la tarde" confidence="medium" />
+<AIInsightCard type="opportunity" title="12 clientes compran cera cada visita" confidence="low" />`,
       render: () => (
         <div className="grid gap-4 md:grid-cols-2">
-          <AIInsightCard type="insight" title="El eNPS mejora en equipos con líder nuevo" confidence="high" />
-          <AIInsightCard type="risk" title="Riesgo de burnout en Soporte" confidence="medium" />
-          <AIInsightCard type="recommendation" title="Reforzar el onboarding de Producto" confidence="medium" />
-          <AIInsightCard type="opportunity" title="Talento interno listo para promoción" confidence="low" />
+          <AIInsightCard type="insight" title="Los sábados se llenan antes de las 11" confidence="high" />
+          <AIInsightCard type="risk" title="18 clientes frecuentes se pasaron de su fecha" confidence="medium" />
+          <AIInsightCard type="recommendation" title="Abre una silla más el viernes por la tarde" confidence="medium" />
+          <AIInsightCard type="opportunity" title="12 clientes compran cera cada visita" confidence="low" />
         </div>
       ),
     },
@@ -77,11 +77,11 @@ export const aiInsightCardEntry = defineEntry({
       code: `<AIInsightCard
   type="risk"
   confidence="high"
-  title="Tres gerencias sin plan de sucesión"
-  description="Ninguna de las gerencias regionales tiene un sucesor identificado."
-  evidence="0 de 3 con sucesor"
-  impact="Continuidad operativa"
-  actionLabel="Crear plan de sucesión"
+  title="18 clientes frecuentes se pasaron de su fecha"
+  description="Suelen volver cada 3 a 4 semanas y ya llevan más de 35 días sin cita."
+  evidence="Ritmo de las últimas 6 visitas"
+  impact="Unos $1.260.000 al mes"
+  actionLabel="Preparar mensajes"
   onAction={() => {}}
 />`,
       render: () => (
@@ -89,11 +89,11 @@ export const aiInsightCardEntry = defineEntry({
           <AIInsightCard
             type="risk"
             confidence="high"
-            title="Tres gerencias sin plan de sucesión"
-            description="Ninguna de las gerencias regionales tiene un sucesor identificado."
-            evidence="0 de 3 con sucesor"
-            impact="Continuidad operativa"
-            actionLabel="Crear plan de sucesión"
+            title="18 clientes frecuentes se pasaron de su fecha"
+            description="Suelen volver cada 3 a 4 semanas y ya llevan más de 35 días sin cita."
+            evidence="Ritmo de las últimas 6 visitas"
+            impact="Unos $1.260.000 al mes"
+            actionLabel="Preparar mensajes"
             onAction={() => undefined}
           />
         </div>

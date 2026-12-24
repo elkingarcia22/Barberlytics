@@ -14,13 +14,13 @@ import { dataListActionRailVisual } from "./visuals/shellVisuals";
 
 const ACTIONS: readonly RailActionSpec[] = [
   { id: "compare", label: "Comparar", icon: <GitCompare className={RAIL_ICON} strokeWidth={2} />, scope: ["screen"] },
-  { id: "import", label: "Cargar", icon: <Download className={RAIL_ICON} strokeWidth={2} />, scope: ["screen"] },
-  { id: "rules", label: "Reglas del ciclo", icon: <Settings2 className={RAIL_ICON} strokeWidth={2} />, scope: ["screen"], overflow: true },
-  { id: "create", label: "Crear proceso", icon: <Plus className="size-4" strokeWidth={2.5} />, scope: ["screen"], primary: true },
+  { id: "import", label: "Cargar citas", icon: <Download className={RAIL_ICON} strokeWidth={2} />, scope: ["screen"] },
+  { id: "rules", label: "Recordatorios", icon: <Settings2 className={RAIL_ICON} strokeWidth={2} />, scope: ["screen"], overflow: true },
+  { id: "create", label: "Nueva cita", icon: <Plus className="size-4" strokeWidth={2.5} />, scope: ["screen"], primary: true },
   { id: "edit", label: "Editar", icon: <Pencil className={RAIL_ICON} strokeWidth={2} />, scope: ["single"] },
   { id: "duplicate", label: "Duplicar", icon: <Copy className={RAIL_ICON} strokeWidth={2} />, scope: ["single", "bulk"], countInLabel: true },
   { id: "export", label: "Exportar", icon: <Upload className={RAIL_ICON} strokeWidth={2} />, scope: ["single", "bulk"], countInLabel: true },
-  { id: "close", label: "Cerrar", icon: <CheckCircle2 className={RAIL_ICON} strokeWidth={2} />, scope: ["single", "bulk"], countInLabel: true },
+  { id: "close", label: "Confirmar", icon: <CheckCircle2 className={RAIL_ICON} strokeWidth={2} />, scope: ["single", "bulk"], countInLabel: true },
   { id: "delete", label: "Eliminar", icon: <Trash2 className={RAIL_ICON} strokeWidth={2} />, scope: ["single", "bulk"], tone: "danger", countInLabel: true },
 ];
 
@@ -45,6 +45,7 @@ function RailDemo({ actions = ACTIONS, inlineLimit }: { actions?: readonly RailA
         actions={actions}
         selectedCount={selected.length}
         onClearSelection={clear}
+        gender="f"
         inlineLimit={inlineLimit}
       />
     </div>
@@ -70,9 +71,10 @@ export const dataListActionRailEntry = defineEntry({
     code: ({ inlineLimit }) => `<DataListActionRail
   selectedCount={selected.size}
   onClearSelection={() => setSelected(new Set())}
+  gender="f"
   inlineLimit={${inlineLimit}}
   actions={[
-    { id: "create", label: "Crear proceso", icon: <Plus />, scope: ["screen"], primary: true },
+    { id: "create", label: "Nueva cita", icon: <Plus />, scope: ["screen"], primary: true },
     { id: "edit", label: "Editar", icon: <Pencil />, scope: ["single"] },
     { id: "duplicate", label: "Duplicar", icon: <Copy />, scope: ["single", "bulk"], countInLabel: true },
     { id: "delete", label: "Eliminar", icon: <Trash2 />, scope: ["single", "bulk"], tone: "danger", countInLabel: true },
@@ -91,6 +93,7 @@ export const dataListActionRailEntry = defineEntry({
   actions={ACCIONES}
   selectedCount={selected.size}
   onClearSelection={clear}
+  gender="f"
 />`,
       render: () => <RailDemo />,
     },
@@ -98,14 +101,14 @@ export const dataListActionRailEntry = defineEntry({
       id: "tiers",
       title: "Los tres pesos de una pantalla",
       description:
-        "Sin nada marcado las acciones no valen lo mismo, y la fila va de menor a mayor peso. Abre el «⋮» con lo que se configura una vez (aquí «Reglas del ciclo», con `overflow`). Siguen las de a diario y la principal la cierra. Con la lista plana, crear y configurar compiten por la misma mirada.",
+        "Sin nada marcado las acciones no valen lo mismo, y la fila va de menor a mayor peso. Abre el «⋮» con lo que se configura una vez (aquí «Recordatorios», con `overflow`). Siguen las de a diario y la principal la cierra. Con la lista plana, crear y configurar compiten por la misma mirada.",
       layout: "stretch",
       frameClassName: "min-h-[320px]",
       code: `<DataListActionRail
   actions={[
     { id: "compare", label: "Comparar", icon: <GitCompare />, scope: ["screen"] },
-    { id: "rules", label: "Reglas del ciclo", icon: <Settings2 />, scope: ["screen"], overflow: true },
-    { id: "create", label: "Crear proceso", icon: <Plus />, scope: ["screen"], primary: true },
+    { id: "rules", label: "Recordatorios", icon: <Settings2 />, scope: ["screen"], overflow: true },
+    { id: "create", label: "Nueva cita", icon: <Plus />, scope: ["screen"], primary: true },
   ]}
   …
 />`,

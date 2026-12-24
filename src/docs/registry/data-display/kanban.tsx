@@ -8,13 +8,13 @@ import { kanbanVisual } from "./visuals/listVisuals";
 
 const TONES = ["default", "primary", "positive", "warning", "negative"] as const;
 
-const PIPELINE_ITEMS: KanbanItem[] = [
-  { id: "c1", columnId: "nuevos", title: "Camila Ríos", description: "Diseñadora de producto", meta: "Hace 2 días" },
-  { id: "c2", columnId: "nuevos", title: "Julián Ortiz", description: "Ingeniero backend", meta: "Hace 1 día" },
-  { id: "c3", columnId: "revision", title: "Marcela Gil", description: "People analyst", meta: "Hace 4 días" },
-  { id: "c4", columnId: "revision", title: "Andrés Peña", description: "Ingeniero frontend", meta: "Hace 3 días" },
-  { id: "c5", columnId: "entrevista", title: "Renata Méndez", description: "Líder de diseño", meta: "Entrevista mañana" },
-  { id: "c6", columnId: "oferta", title: "Diego Salas", description: "Ingeniero de datos", meta: "Oferta enviada" },
+const DAY_ITEMS: KanbanItem[] = [
+  { id: "c1", columnId: "porconfirmar", title: "Andrés Gómez", description: "Corte clásico · con Mateo", meta: "4:00 p. m." },
+  { id: "c2", columnId: "porconfirmar", title: "Julián Ríos", description: "Fade · con Camilo", meta: "4:30 p. m." },
+  { id: "c3", columnId: "confirmada", title: "Felipe Cano", description: "Corte + barba · con Emilio", meta: "3:00 p. m." },
+  { id: "c4", columnId: "silla", title: "Carlos Pérez", description: "Arreglo de barba · con Daniela", meta: "Desde las 2:15 p. m." },
+  { id: "c5", columnId: "silla", title: "Samuel Ruiz", description: "Fade · con Camilo", meta: "Desde las 2:30 p. m." },
+  { id: "c6", columnId: "cobrada", title: "Santiago Pérez", description: "Corte + barba · con Mateo", meta: "$ 60.000" },
 ];
 
 /** Devuelve una copia nueva con el item movido a la columna y posición indicadas. */
@@ -33,18 +33,18 @@ function moveKanbanItem(items: readonly KanbanItem[], itemId: string, toColumnId
   return [...rest.slice(0, insertAt), updated, ...rest.slice(insertAt)];
 }
 
-function buildPipelineColumns(tone: KanbanTone, limit: number, withDescription: boolean): KanbanColumn[] {
+function buildDayColumns(tone: KanbanTone, limit: number, withDescription: boolean): KanbanColumn[] {
   return [
-    { id: "nuevos", title: "Nuevos", description: withDescription ? "Postulaciones sin revisar" : undefined },
-    { id: "revision", title: "En revisión", tone, limit, description: withDescription ? "Evaluación inicial de RR. HH." : undefined },
-    { id: "entrevista", title: "Entrevista", description: withDescription ? "Con la líder del área" : undefined },
-    { id: "oferta", title: "Oferta", tone: "positive", description: withDescription ? "Carta enviada" : undefined },
+    { id: "porconfirmar", title: "Por confirmar", description: withDescription ? "Sin respuesta del cliente" : undefined },
+    { id: "confirmada", title: "Confirmada", description: withDescription ? "Ya dijo que viene" : undefined },
+    { id: "silla", title: "En la silla", tone, limit, description: withDescription ? "Servicio en curso" : undefined },
+    { id: "cobrada", title: "Cobrada", tone: "positive", description: withDescription ? "Pago registrado" : undefined },
   ];
 }
 
 function PlaygroundDemo({ tone, limit, columnWidth, withDescription }: { tone: KanbanTone; limit: number; columnWidth: number; withDescription: boolean }) {
-  const [items, setItems] = React.useState(PIPELINE_ITEMS);
-  const columns = React.useMemo(() => buildPipelineColumns(tone, limit, withDescription), [tone, limit, withDescription]);
+  const [items, setItems] = React.useState(DAY_ITEMS);
+  const columns = React.useMemo(() => buildDayColumns(tone, limit, withDescription), [tone, limit, withDescription]);
 
   return (
     <Kanban
@@ -56,13 +56,13 @@ function PlaygroundDemo({ tone, limit, columnWidth, withDescription }: { tone: K
   );
 }
 
-function VacancyPipeline() {
-  const [items, setItems] = React.useState(PIPELINE_ITEMS);
+function DayBoard() {
+  const [items, setItems] = React.useState(DAY_ITEMS);
   const columns: KanbanColumn[] = [
-    { id: "nuevos", title: "Nuevos" },
-    { id: "revision", title: "En revisión", tone: "primary", limit: 3 },
-    { id: "entrevista", title: "Entrevista", tone: "warning" },
-    { id: "oferta", title: "Oferta", tone: "positive" },
+    { id: "porconfirmar", title: "Por confirmar" },
+    { id: "confirmada", title: "Confirmada", tone: "primary" },
+    { id: "silla", title: "En la silla", tone: "warning", limit: 3 },
+    { id: "cobrada", title: "Cobrada", tone: "positive" },
   ];
 
   return (
@@ -83,12 +83,12 @@ function initials(name: string): string {
     .toUpperCase();
 }
 
-function VacancyPipelineWithCustomCard() {
-  const [items, setItems] = React.useState(PIPELINE_ITEMS.filter((item) => item.columnId !== "oferta"));
+function DayBoardWithCustomCard() {
+  const [items, setItems] = React.useState(DAY_ITEMS.filter((item) => item.columnId !== "cobrada"));
   const columns: KanbanColumn[] = [
-    { id: "nuevos", title: "Nuevos" },
-    { id: "revision", title: "En revisión", tone: "primary", limit: 3 },
-    { id: "entrevista", title: "Entrevista", tone: "warning" },
+    { id: "porconfirmar", title: "Por confirmar" },
+    { id: "confirmada", title: "Confirmada", tone: "primary" },
+    { id: "silla", title: "En la silla", tone: "warning", limit: 3 },
   ];
 
   return (
@@ -119,15 +119,15 @@ export const kanbanEntry = defineEntry({
   name: "Kanban",
   group: "data-display",
   description:
-    "Tablero de columnas con tarjetas que cambian de etapa arrastrando. Sirve para el pipeline de una vacante (Nuevos → En revisión → Entrevista → Oferta) o cualquier flujo por estados. Es controlado —`onItemMove` decide el nuevo orden— y comparte el motor de arrastre con `Sortable`, incluido el movimiento por teclado entre columnas.",
+    "Tablero de columnas con tarjetas que cambian de etapa arrastrando. Sirve para las citas del día por etapa (Por confirmar → Confirmada → En la silla → Cobrada) o cualquier flujo por estados. Es controlado —`onItemMove` decide el nuevo orden— y comparte el motor de arrastre con `Sortable`, incluido el movimiento por teclado entre columnas.",
   importPath: 'import { Kanban } from "@/components/data-display/Kanban"',
   sourcePath: "src/components/data-display/Kanban.tsx",
   status: "stable",
   tags: ["dnd", "keyboard", "pipeline"],
   playground: definePlayground({
     controls: {
-      tone: { type: "select", options: TONES, label: "Tono de «En revisión»", default: "primary" },
-      limit: { type: "number", label: "Límite de «En revisión»", default: 3, min: 1, max: 6, step: 1 },
+      tone: { type: "select", options: TONES, label: "Tono de «En la silla»", default: "primary" },
+      limit: { type: "number", label: "Límite de «En la silla»", default: 3, min: 1, max: 6, step: 1 },
       columnWidth: { type: "number", label: "Ancho de columna", default: 288, min: 240, max: 360, step: 24 },
       withDescription: { type: "boolean", label: "Con descripción", default: true },
     },
@@ -136,10 +136,10 @@ export const kanbanEntry = defineEntry({
       <PlaygroundDemo tone={tone as KanbanTone} limit={limit} columnWidth={columnWidth} withDescription={withDescription} />
     ),
     code: ({ tone, limit, columnWidth, withDescription }) => `const columns = [
-  { id: "nuevos", title: "Nuevos" },
-  { id: "revision", title: "En revisión", tone: "${tone}", limit: ${limit}${withDescription ? ', description: "Evaluación inicial de RR. HH."' : ""} },
-  { id: "entrevista", title: "Entrevista" },
-  { id: "oferta", title: "Oferta", tone: "positive" },
+  { id: "porconfirmar", title: "Por confirmar" },
+  { id: "confirmada", title: "Confirmada" },
+  { id: "silla", title: "En la silla", tone: "${tone}", limit: ${limit}${withDescription ? ', description: "Servicio en curso"' : ""} },
+  { id: "cobrada", title: "Cobrada", tone: "positive" },
 ];
 
 <Kanban columns={columns} items={items} columnWidth={${columnWidth}} onItemMove={(itemId, toColumnId, toIndex) => setItems(moveItem(items, itemId, toColumnId, toIndex))} />`,
@@ -147,19 +147,19 @@ export const kanbanEntry = defineEntry({
   examples: [
     {
       id: "vacancy-pipeline",
-      title: "Pipeline de una vacante",
-      description: "Espacio levanta la tarjeta, ↑/↓ la mueve dentro de la columna y ←/→ la pasa a la columna vecina. El contador de «En revisión» se pone en rojo al superar el límite de 3.",
+      title: "Citas del día por etapa",
+      description: "Espacio levanta la tarjeta, ↑/↓ la mueve dentro de la columna y ←/→ la pasa a la columna vecina. El contador de «En la silla» se pone en rojo al superar el límite de 3.",
       layout: "stretch",
       frameClassName: "min-h-[360px] items-start",
       code: `const columns = [
-  { id: "nuevos", title: "Nuevos" },
-  { id: "revision", title: "En revisión", tone: "primary", limit: 3 },
-  { id: "entrevista", title: "Entrevista", tone: "warning" },
-  { id: "oferta", title: "Oferta", tone: "positive" },
+  { id: "porconfirmar", title: "Por confirmar" },
+  { id: "confirmada", title: "Confirmada", tone: "primary" },
+  { id: "silla", title: "En la silla", tone: "warning", limit: 3 },
+  { id: "cobrada", title: "Cobrada", tone: "positive" },
 ];
 
 <Kanban columns={columns} items={items} onItemMove={(itemId, toColumnId, toIndex) => setItems(moveItem(items, itemId, toColumnId, toIndex))} />`,
-      render: () => <VacancyPipeline />,
+      render: () => <DayBoard />,
     },
     {
       id: "custom-card",
@@ -180,7 +180,7 @@ export const kanbanEntry = defineEntry({
     </div>
   )}
 />`,
-      render: () => <VacancyPipelineWithCustomCard />,
+      render: () => <DayBoardWithCustomCard />,
     },
     {
       id: "wip-limit",
@@ -190,18 +190,18 @@ export const kanbanEntry = defineEntry({
       frameClassName: "min-h-[280px] items-start",
       code: `<Kanban
   columns={[
-    { id: "revision", title: "En revisión", tone: "warning", limit: 2 },
-    { id: "entrevista", title: "Entrevista" },
+    { id: "silla", title: "En la silla", tone: "warning", limit: 2 },
+    { id: "cobrada", title: "Cobrada" },
   ]}
   items={items}
 />`,
       render: () => (
         <Kanban
           columns={[
-            { id: "revision", title: "En revisión", tone: "warning", limit: 2 },
-            { id: "entrevista", title: "Entrevista" },
+            { id: "silla", title: "En la silla", tone: "warning", limit: 2 },
+            { id: "cobrada", title: "Cobrada" },
           ]}
-          items={PIPELINE_ITEMS.filter((item) => item.columnId === "revision" || item.columnId === "entrevista")}
+          items={DAY_ITEMS.filter((item) => item.columnId === "silla" || item.columnId === "cobrada")}
         />
       ),
     },
@@ -212,11 +212,11 @@ export const kanbanEntry = defineEntry({
       layout: "stretch",
       frameClassName: "min-h-[260px] items-start",
       code: `<Kanban
-  columns={[{ id: "oferta", title: "Oferta" }]}
+  columns={[{ id: "cobrada", title: "Cobrada" }]}
   items={[]}
-  emptyColumnLabel="Ninguna oferta activa"
+  emptyColumnLabel="Aún no cobras ninguna cita"
 />`,
-      render: () => <Kanban columns={[{ id: "oferta", title: "Oferta" }]} items={[]} emptyColumnLabel="Ninguna oferta activa" />,
+      render: () => <Kanban columns={[{ id: "cobrada", title: "Cobrada" }]} items={[]} emptyColumnLabel="Aún no cobras ninguna cita" />,
     },
   ],
   recipes: [kanbanRecipe],
@@ -251,11 +251,11 @@ export const kanbanEntry = defineEntry({
   guidelines: {
     do: [
       "Confirma el movimiento en tu backend antes de repintar; el tablero es controlado y el estado que devuelves es el que se ve.",
-      "Pon `limit` solo en las columnas donde el exceso importa de verdad (revisión), no en todas.",
+      "Pon `limit` solo en las columnas donde el exceso importa de verdad (las sillas), no en todas.",
       "Prueba el flujo completo con teclado: Espacio levanta, ↑/↓ mueve dentro de la columna, ←/→ cambia de columna.",
     ],
     dont: [
-      "No quites el contador de tarjetas por columna: es lo primero que se lee en una revisión de pipeline.",
+      "No quites el contador de tarjetas por columna: es lo primero que se lee al mirar el día.",
       "No conviertas `renderItem` en un formulario; dispara una acción que abra el detalle en otro lado.",
     ],
   },

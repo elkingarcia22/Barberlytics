@@ -56,22 +56,22 @@ function SplitExport() {
   );
 }
 
-function SeatsStepper() {
-  const [seats, setSeats] = React.useState(12);
+function PeopleStepper() {
+  const [people, setPeople] = React.useState(2);
   return (
     <div className="flex items-center gap-3">
-      <ButtonGroup aria-label="Cupos del curso">
-        <Button variant="outline" size="icon" aria-label="Quitar un cupo" disabled={seats <= 1} onClick={() => setSeats((n) => n - 1)}>
+      <ButtonGroup aria-label="Personas en la cita">
+        <Button variant="outline" size="icon" aria-label="Quitar una persona" disabled={people <= 1} onClick={() => setPeople((n) => n - 1)}>
           <Minus />
         </Button>
         <span className="flex min-w-12 items-center justify-center border border-border bg-surface text-sm tabular-nums text-text-primary">
-          {seats}
+          {people}
         </span>
-        <Button variant="outline" size="icon" aria-label="Añadir un cupo" onClick={() => setSeats((n) => n + 1)}>
+        <Button variant="outline" size="icon" aria-label="Añadir una persona" onClick={() => setPeople((n) => n + 1)}>
           <Plus />
         </Button>
       </ButtonGroup>
-      <span className="text-xs text-text-muted">cupos</span>
+      <span className="text-xs text-text-muted">personas</span>
     </div>
   );
 }
@@ -163,12 +163,12 @@ export const buttonGroupEntry = defineEntry({
       id: "stepper",
       title: "Contador con valor en medio",
       description: "Cualquier hijo entra en el grupo: aquí un `<span>` con borde propio entre dos botones de icono.",
-      code: `<ButtonGroup aria-label="Cupos del curso">
-  <Button variant="outline" size="icon" aria-label="Quitar un cupo" onClick={() => setSeats((n) => n - 1)}><Minus /></Button>
-  <span className="flex min-w-12 items-center justify-center border border-border bg-surface text-sm tabular-nums">{seats}</span>
-  <Button variant="outline" size="icon" aria-label="Añadir un cupo" onClick={() => setSeats((n) => n + 1)}><Plus /></Button>
+      code: `<ButtonGroup aria-label="Personas en la cita">
+  <Button variant="outline" size="icon" aria-label="Quitar una persona" onClick={() => setPeople((n) => n - 1)}><Minus /></Button>
+  <span className="flex min-w-12 items-center justify-center border border-border bg-surface text-sm tabular-nums">{people}</span>
+  <Button variant="outline" size="icon" aria-label="Añadir una persona" onClick={() => setPeople((n) => n + 1)}><Plus /></Button>
 </ButtonGroup>`,
-      render: () => <SeatsStepper />,
+      render: () => <PeopleStepper />,
     },
     {
       id: "pager-and-vertical",

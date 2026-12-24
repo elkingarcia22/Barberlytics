@@ -4,41 +4,39 @@ import { SingleSelect, type SingleSelectOption } from "@/components/forms/Single
 import { defineEntry, definePlayground } from "../types";
 import { singleSelectVisual } from "./visuals/selectVisuals";
 
-const LEVELS: SingleSelectOption[] = [
-  { value: "basic", label: "Básico" },
-  { value: "intermediate", label: "Intermedio" },
-  { value: "advanced", label: "Avanzado" },
-  { value: "expert", label: "Experto" },
+const BRANCHES: SingleSelectOption[] = [
+  { value: "centro", label: "Centro" },
+  { value: "norte", label: "Norte" },
+  { value: "chapinero", label: "Chapinero" },
 ];
 
-const PLANS: SingleSelectOption[] = [
-  { value: "starter", label: "Starter", description: "Hasta 50 colaboradores" },
-  { value: "growth", label: "Growth", description: "Hasta 500 colaboradores" },
-  { value: "enterprise", label: "Enterprise", description: "Sin límite, con SSO" },
-  { value: "legacy", label: "Plan legado", description: "Ya no disponible", disabled: true },
+const BARBERS: SingleSelectOption[] = [
+  { value: "daniela", label: "Daniela Osorio", description: "Libre a las 3:30 p. m." },
+  { value: "julian", label: "Julián Mejía", description: "Libre a las 4:00 p. m." },
+  { value: "santiago", label: "Santiago Ríos", description: "Sin huecos hoy", disabled: true },
 ];
 
 function PlaygroundDemo({ placeholder, disabled }: { placeholder: string; disabled: boolean }) {
   const [value, setValue] = React.useState<string | undefined>(undefined);
-  return <SingleSelect options={LEVELS} value={value} onValueChange={setValue} placeholder={placeholder} disabled={disabled} />;
+  return <SingleSelect options={BRANCHES} value={value} onValueChange={setValue} placeholder={placeholder} disabled={disabled} />;
 }
 
 function BasicDemo() {
-  const [value, setValue] = React.useState<string | undefined>("intermediate");
+  const [value, setValue] = React.useState<string | undefined>("centro");
   return (
     <div className="w-full space-y-3">
-      <SingleSelect options={LEVELS} value={value} onValueChange={setValue} placeholder="Nivel del curso" />
+      <SingleSelect options={BRANCHES} value={value} onValueChange={setValue} aria-label="Sucursal" />
       <p className="text-xs text-text-muted">Valor: {value ?? "—"}</p>
     </div>
   );
 }
 
-function PlanDemo() {
-  const [value, setValue] = React.useState<string | undefined>(undefined);
-  const plan = PLANS.find((option) => option.value === value);
+function BarberDemo() {
+  const [value, setValue] = React.useState<string | undefined>("daniela");
+  const barber = BARBERS.find((option) => option.value === value);
   return (
-    <Field label="Plan de la organización" description={plan ? plan.description : "Define cuántos colaboradores puedes invitar."}>
-      <SingleSelect options={PLANS} value={value} onValueChange={setValue} placeholder="Elige un plan" />
+    <Field label="Barbero" description={barber?.description}>
+      <SingleSelect options={BARBERS} value={value} onValueChange={setValue} placeholder="Elige un barbero" />
     </Field>
   );
 }
@@ -68,7 +66,7 @@ export const singleSelectEntry = defineEntry({
       const attrs = [placeholder !== "Seleccionar..." ? `placeholder="${placeholder}"` : "", disabled ? "disabled" : ""].filter(Boolean).join(" ");
       return `const [value, setValue] = React.useState<string>();
 
-<SingleSelect options={levels} value={value} onValueChange={setValue}${attrs ? ` ${attrs}` : ""} />`;
+<SingleSelect options={branches} value={value} onValueChange={setValue}${attrs ? ` ${attrs}` : ""} />`;
     },
   }),
   examples: [
@@ -77,17 +75,17 @@ export const singleSelectEntry = defineEntry({
       title: "Controlado",
       layout: "start",
       frameClassName: "min-h-[320px]",
-      code: `const [value, setValue] = React.useState<string>("intermediate");
+      code: `const [value, setValue] = React.useState<string>("centro");
 
 <SingleSelect
   options={[
-    { value: "basic", label: "Básico" },
-    { value: "intermediate", label: "Intermedio" },
-    { value: "advanced", label: "Avanzado" },
+    { value: "centro", label: "Centro" },
+    { value: "norte", label: "Norte" },
+    { value: "chapinero", label: "Chapinero" },
   ]}
   value={value}
   onValueChange={setValue}
-  placeholder="Nivel del curso"
+  aria-label="Sucursal"
 />`,
       render: () => (
         <div className="w-full max-w-sm">
@@ -101,21 +99,21 @@ export const singleSelectEntry = defineEntry({
       description: "La descripción del Field cambia según la opción elegida.",
       layout: "start",
       frameClassName: "min-h-[360px]",
-      code: `<Field label="Plan de la organización" description={plan?.description ?? "Define cuántos colaboradores puedes invitar."}>
+      code: `<Field label="Barbero" description={barber?.description}>
   <SingleSelect
     options={[
-      { value: "starter", label: "Starter", description: "Hasta 50 colaboradores" },
-      { value: "growth", label: "Growth", description: "Hasta 500 colaboradores" },
-      { value: "legacy", label: "Plan legado", description: "Ya no disponible", disabled: true },
+      { value: "daniela", label: "Daniela Osorio", description: "Libre a las 3:30 p. m." },
+      { value: "julian", label: "Julián Mejía", description: "Libre a las 4:00 p. m." },
+      { value: "santiago", label: "Santiago Ríos", description: "Sin huecos hoy", disabled: true },
     ]}
     value={value}
     onValueChange={setValue}
-    placeholder="Elige un plan"
+    placeholder="Elige un barbero"
   />
 </Field>`,
       render: () => (
         <div className="w-full max-w-sm">
-          <PlanDemo />
+          <BarberDemo />
         </div>
       ),
     },
@@ -123,10 +121,10 @@ export const singleSelectEntry = defineEntry({
       id: "disabled",
       title: "Deshabilitado",
       layout: "start",
-      code: `<SingleSelect options={levels} value="advanced" disabled />`,
+      code: `<SingleSelect options={branches} value="norte" disabled />`,
       render: () => (
         <div className="w-full max-w-sm">
-          <SingleSelect options={LEVELS} value="advanced" disabled />
+          <SingleSelect options={BRANCHES} value="norte" disabled />
         </div>
       ),
     },

@@ -68,7 +68,7 @@ export function ShiftWeekCompact({ days, rows, day: dayProp, onDayChange, today,
         </Alert>
       ) : null}
       {loading ? (
-        <LoadingRegion className="rounded-2xl border border-border/60 bg-card px-4">
+        <LoadingRegion className="rounded-2xl border border-border/60 bg-card px-card">
           {Array.from({ length: SKELETON_ROWS }, (_, index) => (
             <SkeletonRow key={index} />
           ))}

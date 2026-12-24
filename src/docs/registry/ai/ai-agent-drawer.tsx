@@ -4,6 +4,7 @@ import { AGENT_PANEL_DURATION_MS, AGENT_PANEL_EASING, AGENT_PANEL_GUTTER, AGENT_
 import { ShellAgentPanelSlotProvider } from "@/components/app-shell/shellAgentPanelSlot";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
+import { PANEL_IN_FRAME } from "./chatDocsHost";
 import { aiAgentDrawerVisual } from "./visuals/aiSurfaceVisuals";
 
 const CONTEXTS = ["dashboard", "builder", "results", "demographics", "custom"] as const;
@@ -17,15 +18,14 @@ function DrawerHost({ context, customPanel }: { context: AiAgentContext; customP
   const [open, setOpen] = React.useState(false);
   const [host, setHost] = React.useState<HTMLDivElement | null>(null);
   return (
-    <div className="flex h-[480px] w-full gap-2 overflow-hidden rounded-2xl border border-border/60 bg-background p-2">
+    <div style={PANEL_IN_FRAME} className="flex h-[480px] w-full gap-2 overflow-hidden rounded-2xl border border-border/60 bg-background p-2 [container-type:inline-size]">
       <ShellAgentPanelSlotProvider value={host}>
-        <div className="flex min-w-0 flex-1 flex-col gap-3 rounded-2xl border border-border/60 bg-surface p-4 shadow-card">
+        <div className="flex min-w-0 flex-1 flex-col gap-3 overflow-hidden rounded-2xl border border-border/60 bg-surface p-4 shadow-card">
           <Button className="self-start" variant={open ? "outline" : "default"} onClick={() => setOpen((value) => !value)}>
             {open ? "Cerrar Agente IA" : "Abrir Agente IA"}
           </Button>
           <p className="text-sm text-text-secondary">
-            Esta columna es el contenido de la pantalla. Al abrir el panel se estrecha exactamente {AGENT_PANEL_WIDTH}, en{" "}
-            {AGENT_PANEL_DURATION_MS}ms, porque el drawer es un hermano flex y no un overlay.
+            Esta columna es el contenido de la pantalla. Al abrir el panel se estrecha para hacerle sitio: no queda tapada.
           </p>
           <div className="grid flex-1 grid-cols-2 gap-2">
             {[0, 1, 2, 3].map((index) => (
@@ -43,7 +43,7 @@ function DrawerHost({ context, customPanel }: { context: AiAgentContext; customP
 function CustomPanel() {
   return (
     <div className="flex h-full flex-col gap-3 rounded-2xl border border-border/60 bg-surface p-5 shadow-card">
-      <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-text-muted">Compositor de objetivos</p>
+      <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-text-muted">Mensaje de seguimiento</p>
       <h2 className="text-lg font-bold text-text-primary">Tu panel a medida</h2>
       <p className="text-sm text-text-secondary">
         Con <code>context="custom"</code> el drawer solo abre y cierra el hueco; el producto entrega aquí su propia UI.
@@ -116,7 +116,7 @@ const [host, setHost] = React.useState<HTMLDivElement | null>(null);
   open={open}
   onOpenChange={setOpen}
   context="custom"
-  customPanel={<ObjectiveComposer />}
+  customPanel={<MessageComposer />}
 />`,
       render: () => <DrawerHost context="custom" customPanel={<CustomPanel />} />,
     },

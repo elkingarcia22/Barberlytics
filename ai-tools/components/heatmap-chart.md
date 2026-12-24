@@ -1,6 +1,6 @@
 # HeatmapChart
 
-Preset de mapa de calor sobre ChartCard para cruzar dos dimensiones. Por ejemplo, día por franja horaria o equipo por competencia. La escala de cinco niveles va de --color-positive a --color-negative. Se resuelve de los tokens al construir la option, así que en esta doc se remonta al cambiar de tema.
+Preset de mapa de calor sobre ChartCard para cruzar dos dimensiones. Por ejemplo, día por franja horaria o barbero por día. La escala de cinco niveles va de --color-positive a --color-negative. Se resuelve de los tokens al construir la option, así que en esta doc se remonta al cambiar de tema.
 
 Familia: Gráficos · Doc: `/docs#/components/heatmap-chart` · Fuente: `src/components/charts/HeatmapChart.tsx`
 
@@ -61,43 +61,44 @@ Relacionados: bar-chart, chart-card, echart, card
 
 ## Ejemplos
 
-### Actividad por día y franja
+### Citas por día y franja
 
 Siete columnas por cinco filas. Sin `min` ni `max` la escala se ajusta al rango de los datos.
 
 ```tsx
 const dias = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
-const franjas = ["06–09", "09–12", "12–15", "15–18", "18–21"];
-const actividad = franjas.flatMap((franja, fila) =>
-  dias.map((dia, columna) => ({ x: dia, y: franja, value: sesiones[fila][columna] }))
+const franjas = ["8–10", "10–12", "12–2", "2–4", "4–6"];
+// El domingo no se abre: sus casillas quedan vacías.
+const citas = franjas.flatMap((franja, fila) =>
+  dias.slice(0, 6).map((dia, columna) => ({ x: dia, y: franja, value: citasPorFranja[fila][columna] }))
 );
 
 <HeatmapChart
-  title="Actividad por día y franja horaria"
-  description="Sesiones iniciadas, promedio de las últimas 4 semanas"
+  title="Citas por día y franja"
+  description="Promedio de las últimas 4 semanas"
   xLabels={dias}
   yLabels={franjas}
-  data={actividad}
-  seriesName="Sesiones"
+  data={citas}
+  seriesName="Citas"
   height={320}
 />
 ```
 
-### Escala fija por competencia
+### Escala fija por barbero
 
 Con `min={0}` y `max={100}` dos mapas de distintos periodos se comparan con la misma leyenda de color.
 
 ```tsx
-const equipos = ["Producto", "Diseño", "Backend", "Datos", "Soporte"];
-const competencias = ["Liderazgo", "Comunicación", "Datos", "Ventas", "Idiomas"];
+const dias = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+const barberos = ["Andrés", "Mateo", "Julián", "Daniela"];
 
 <HeatmapChart
-  title="Nivel promedio por competencia"
-  description="Resultado de la última evaluación, escala 0–100"
-  xLabels={equipos}
-  yLabels={competencias}
-  data={nivelPorCompetencia}
-  seriesName="Nivel"
+  title="Ocupación por barbero"
+  description="Semana del 14 de diciembre, de 0 a 100 %"
+  xLabels={dias}
+  yLabels={barberos}
+  data={ocupacionPorBarbero}
+  seriesName="Ocupación"
   min={0}
   max={100}
   height={320}
@@ -110,13 +111,13 @@ Un mapa de calor es difícil de verbalizar: el summary debe nombrar los extremos
 
 ```tsx
 <HeatmapChart
-  title="Actividad por día y franja horaria"
+  title="Citas por día y franja"
   xLabels={dias}
   yLabels={franjas}
-  data={actividad}
-  seriesName="Sesiones"
+  data={citas}
+  seriesName="Citas"
   height={300}
-  summary="El pico es jueves de 15 a 18 con 82 sesiones; el mínimo, domingo de 06 a 09 con 2."
-  footer="Más intenso, más actividad. Promedio de las últimas 4 semanas."
+  summary="El viernes de 4 a 6 es lo más lleno; el martes de 8 a 10, lo más vacío."
+  footer="Más intenso, más citas. Promedio de las últimas 4 semanas."
 />
 ```

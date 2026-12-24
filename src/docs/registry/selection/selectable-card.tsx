@@ -1,24 +1,24 @@
 import * as React from "react";
-import { BarChart3 } from "@/icons/glyphs/BarChart3";
-import { FileText } from "@/icons/glyphs/FileText";
-import { Layers } from "@/icons/glyphs/Layers";
-import { Video } from "@/icons/glyphs/Video";
+import { Droplets } from "@/icons/glyphs/Droplets";
+import { Palette } from "@/icons/glyphs/Palette";
+import { Scissors } from "@/icons/glyphs/Scissors";
+import { Sparkles } from "@/icons/glyphs/Sparkles";
 import { SelectableCard, type SelectionOption } from "@/components/selection";
 import { defineEntry, definePlayground } from "../types";
 import { selectableCardVisual } from "./visuals/cardVisuals";
 
 const MODES = ["single", "multiple"] as const;
 
-const BLOCKS: SelectionOption[] = [
-  { value: "video", label: "Video", description: "Sube o enlaza una grabación.", icon: Video },
-  { value: "doc", label: "Documento", description: "PDF o presentación descargable.", icon: FileText, badge: "Beta" },
-  { value: "quiz", label: "Evaluación", description: "Preguntas con puntaje automático.", icon: BarChart3 },
-  { value: "module", label: "Módulo", description: "Agrupa varios bloques.", icon: Layers, disabled: true },
+const SERVICES: SelectionOption[] = [
+  { value: "cut", label: "Corte clásico", description: "30 min · $ 35.000", icon: Scissors },
+  { value: "beard", label: "Arreglo de barba", description: "30 min · $ 30.000", icon: Sparkles, badge: "Popular" },
+  { value: "facial", label: "Limpieza facial", description: "40 min · $ 50.000", icon: Droplets },
+  { value: "dye", label: "Tinte de barba", description: "No disponible en esta sucursal.", icon: Palette, disabled: true },
 ];
 
 function PlaygroundDemo({ mode, disabled, badge }: { mode: "single" | "multiple"; disabled: boolean; badge: string }) {
   const [selected, setSelected] = React.useState(true);
-  const option: SelectionOption = { ...BLOCKS[0], badge: badge || undefined };
+  const option: SelectionOption = { ...SERVICES[0], badge: badge || undefined };
   return (
     <div className="w-full max-w-xs">
       <SelectableCard option={option} selected={selected} disabled={disabled} mode={mode} onSelect={() => setSelected((value) => !value)} />
@@ -27,10 +27,10 @@ function PlaygroundDemo({ mode, disabled, badge }: { mode: "single" | "multiple"
 }
 
 function SingleDemo() {
-  const [value, setValue] = React.useState<string | undefined>("video");
+  const [value, setValue] = React.useState<string | undefined>("cut");
   return (
     <div className="grid w-full gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {BLOCKS.map((option) => (
+      {SERVICES.map((option) => (
         <SelectableCard key={option.value} option={option} selected={value === option.value} onSelect={setValue} />
       ))}
     </div>
@@ -38,16 +38,16 @@ function SingleDemo() {
 }
 
 function MultipleDemo() {
-  const [values, setValues] = React.useState<string[]>(["video", "quiz"]);
+  const [values, setValues] = React.useState<string[]>(["cut", "facial"]);
   const toggle = (next: string) => setValues((prev) => (prev.includes(next) ? prev.filter((item) => item !== next) : [...prev, next]));
   return (
     <div className="w-full space-y-3">
       <div className="grid gap-4 sm:grid-cols-3">
-        {BLOCKS.slice(0, 3).map((option) => (
+        {SERVICES.slice(0, 3).map((option) => (
           <SelectableCard key={option.value} option={option} mode="multiple" selected={values.includes(option.value)} onSelect={toggle} />
         ))}
       </div>
-      <p className="text-xs text-text-muted">{values.length} bloque(s) elegidos</p>
+      <p className="text-xs text-text-muted">{values.length} servicio(s) elegidos</p>
     </div>
   );
 }
@@ -74,7 +74,7 @@ export const selectableCardEntry = defineEntry({
       return `const [selected, setSelected] = React.useState(true);
 
 <SelectableCard
-  option={{ value: "video", label: "Video", description: "Sube o enlaza una grabación.", icon: Video${badge ? `, badge: "${badge}"` : ""} }}
+  option={{ value: "cut", label: "Corte clásico", description: "30 min · $ 35.000", icon: Scissors${badge ? `, badge: "${badge}"` : ""} }}
   selected={selected}
   onSelect={() => setSelected((v) => !v)}${attrs ? `\n  ${attrs}` : ""}
 />`;
@@ -86,10 +86,10 @@ export const selectableCardEntry = defineEntry({
       title: "Grilla propia en modo único",
       description: "El consumidor decide la grilla; la tarjeta solo sabe si está elegida.",
       layout: "stretch",
-      code: `const [value, setValue] = React.useState<string>("video");
+      code: `const [value, setValue] = React.useState<string>("cut");
 
 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-  {blocks.map((option) => (
+  {services.map((option) => (
     <SelectableCard key={option.value} option={option} selected={value === option.value} onSelect={setValue} />
   ))}
 </div>`,
@@ -103,7 +103,7 @@ export const selectableCardEntry = defineEntry({
       code: `const toggle = (next: string) =>
   setValues((prev) => (prev.includes(next) ? prev.filter((v) => v !== next) : [...prev, next]));
 
-{blocks.map((option) => (
+{services.map((option) => (
   <SelectableCard key={option.value} option={option} mode="multiple" selected={values.includes(option.value)} onSelect={toggle} />
 ))}`,
       render: () => <MultipleDemo />,
@@ -111,10 +111,10 @@ export const selectableCardEntry = defineEntry({
     {
       id: "disabled",
       title: "Deshabilitada",
-      code: `<SelectableCard option={{ value: "module", label: "Módulo", description: "Agrupa varios bloques.", icon: Layers, disabled: true }} />`,
+      code: `<SelectableCard option={{ value: "dye", label: "Tinte de barba", description: "No disponible en esta sucursal.", icon: Palette, disabled: true }} />`,
       render: () => (
         <div className="w-full max-w-xs">
-          <SelectableCard option={BLOCKS[3]} />
+          <SelectableCard option={SERVICES[3]} />
         </div>
       ),
     },

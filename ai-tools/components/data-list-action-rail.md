@@ -65,19 +65,20 @@ Marca una fila y luego otra. Al cambiar de contexto la barra vuelve a animar sus
   actions={ACCIONES}
   selectedCount={selected.size}
   onClearSelection={clear}
+  gender="f"
 />
 ```
 
 ### Los tres pesos de una pantalla
 
-Sin nada marcado las acciones no valen lo mismo, y la fila va de menor a mayor peso. Abre el «⋮» con lo que se configura una vez (aquí «Reglas del ciclo», con `overflow`). Siguen las de a diario y la principal la cierra. Con la lista plana, crear y configurar compiten por la misma mirada.
+Sin nada marcado las acciones no valen lo mismo, y la fila va de menor a mayor peso. Abre el «⋮» con lo que se configura una vez (aquí «Recordatorios», con `overflow`). Siguen las de a diario y la principal la cierra. Con la lista plana, crear y configurar compiten por la misma mirada.
 
 ```tsx
 <DataListActionRail
   actions={[
     { id: "compare", label: "Comparar", icon: <GitCompare />, scope: ["screen"] },
-    { id: "rules", label: "Reglas del ciclo", icon: <Settings2 />, scope: ["screen"], overflow: true },
-    { id: "create", label: "Crear proceso", icon: <Plus />, scope: ["screen"], primary: true },
+    { id: "rules", label: "Recordatorios", icon: <Settings2 />, scope: ["screen"], overflow: true },
+    { id: "create", label: "Nueva cita", icon: <Plus />, scope: ["screen"], primary: true },
   ]}
   …
 />

@@ -59,7 +59,7 @@ export function TaskCard({ head, tone, summary, action, testId, children }: Task
             </div>
           )}
           {action && (
-            <Button type="button" size="lg" variant={action.variant} className="w-full" onClick={action.onClick} disabled={action.disabled || action.pending} data-testid={action.testId}>
+            <Button type="button" size="lg" variant={action.variant} className="w-full max-lg:h-auto max-lg:min-h-12 max-lg:whitespace-normal max-lg:py-2" onClick={action.onClick} disabled={action.disabled || action.pending} data-testid={action.testId}>
               {action.pending ? <Spinner /> : action.icon}
               {action.label}
             </Button>
@@ -70,7 +70,7 @@ export function TaskCard({ head, tone, summary, action, testId, children }: Task
   )
 }
 
-export interface TaskPanelProps extends Omit<TaskCardProps, "testId">, Pick<SidePanelShellProps, "open" | "onOpenChange" | "loading" | "size"> {
+export interface TaskPanelProps extends Omit<TaskCardProps, "testId">, Pick<SidePanelShellProps, "open" | "onOpenChange" | "loading" | "size" | "compactAs" | "compactCancelLabel" | "closeDisabled" | "confirmDiscard"> {
   /** El nombre del panel, en su cabecera. */
   title: string
   /** Lo que se abrió desde dentro: ocupa el panel en lugar de la tarea. Con `PanelSubpage`. */
@@ -87,9 +87,9 @@ export interface TaskPanelProps extends Omit<TaskCardProps, "testId">, Pick<Side
  * botón al pie. Es la forma de «Crear cita», de las ventas, de los huecos y de la fila. En celular sube
  * desde abajo.
  */
-export function TaskPanel({ open, onOpenChange, loading, size = "lg", title, subpage, testId, cardTestId, ...card }: TaskPanelProps) {
+export function TaskPanel({ open, onOpenChange, loading, size = "lg", title, subpage, testId, cardTestId, compactAs, compactCancelLabel, closeDisabled, confirmDiscard, ...card }: TaskPanelProps) {
   return (
-    <SidePanelShell open={open} onOpenChange={onOpenChange} size={size} title={title} loading={loading}>
+    <SidePanelShell open={open} onOpenChange={onOpenChange} size={size} title={title} loading={loading} compactAs={compactAs} compactCancelLabel={compactCancelLabel} closeDisabled={closeDisabled} confirmDiscard={confirmDiscard}>
       {subpage ?? (
         <div data-testid={testId}>
           <TaskCard {...card} testId={cardTestId} />

@@ -25,29 +25,29 @@ describe("MetricCard", () => {
   })
 
   test("formatea un valor numérico en es-ES y deja pasar cualquier nodo", () => {
-    const { rerender } = render(<MetricCard label="Colaboradores" value={1740.5} />)
+    const { rerender } = render(<MetricCard label="Clientes" value={1740.5} />)
     expect(screen.getByText("1740,5")).toBeTruthy()
 
-    rerender(<MetricCard label="Colaboradores" value={<em>sin dato</em>} />)
+    rerender(<MetricCard label="Clientes" value={<em>sin dato</em>} />)
     expect(screen.getByText("sin dato").tagName).toBe("EM")
   })
 
   test("la variación llega como píldora con su texto y su tono", () => {
-    render(<MetricCard label="Avance" value="72 %" delta={3.2} deltaLabel="+3,2 pp" />)
+    render(<MetricCard label="Ocupación" value="72 %" delta={3.2} deltaLabel="+3,2 pp" />)
 
     const pill = screen.getByText("+3,2 pp").parentElement
     expect(pill?.className).toContain("text-primary")
   })
 
   test("deltaTone gana al signo para las métricas invertidas", () => {
-    render(<MetricCard label="Rotación" value="4,8 %" delta={1.7} deltaTone="negative" />)
+    render(<MetricCard label="Inasistencias" value="4,8 %" delta={1.7} deltaTone="negative" />)
 
     const pill = screen.getByText("+1,7").parentElement
     expect(pill?.className).toContain("text-status-negative")
   })
 
   test("sin delta no se dibuja ninguna píldora", () => {
-    render(<MetricCard label="Objetivos activos" value={214} />)
+    render(<MetricCard label="Citas del mes" value={214} />)
     expect(screen.queryByText(/^[+-]/)).toBeNull()
   })
 

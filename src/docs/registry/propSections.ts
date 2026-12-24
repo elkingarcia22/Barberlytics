@@ -65,6 +65,13 @@ export const PROP_SECTIONS: Readonly<Record<string, PropSections>> = {
     "Contenido y pruebas": ["children", "testId"],
     "SettingsDrawerSection y fila": ["hint", "badge", "items", "onOpen"],
   },
+  "task-panel": {
+    Abrir: ["open", "onOpenChange", "size", "loading"],
+    "La tarjeta": ["title", "head", "tone", "children", "subpage"],
+    "Total y botón": ["summary", "action"],
+    "En pantalla chica": ["compactAs", "compactCancelLabel", "closeDisabled", "confirmDiscard"],
+    Pruebas: ["testId", "cardTestId"],
+  },
   "picker-field": {
     "El campo": ["field", "open", "onOpenChange", "children"],
     "La lista": ["list", "options", "multiple", "value", "onPick", "search", "summary"],
@@ -115,7 +122,7 @@ export const PROP_SECTIONS: Readonly<Record<string, PropSections>> = {
     "El día": ["date", "resources", "events", "startHour / endHour", "slotMinutes", "now"],
     Tocar: ["onSlotClick", "onEventClick", "eventActions", "resourceActions"],
     Arrastrar: ["onEventMove", "onEventResize", "validateDrop", "onDropRejected"],
-    Medidas: ["slotHeight", "columnWidths", "onColumnResize", "height", "fill"],
+    Medidas: ["slotHeight", "columnWidths", "onColumnResize", "height", "fill", "edgeToEdge"],
   },
   "upload-zone": {
     Archivos: ["value", "onChange", "multiple"],

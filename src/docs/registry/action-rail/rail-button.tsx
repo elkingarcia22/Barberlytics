@@ -30,7 +30,7 @@ function CreateMenuDemo({ orientation = "horizontal" }: { orientation?: RailOrie
         <RailButton icon={<Download className={RAIL_ICON} strokeWidth={2} />} label="Exportar" onClick={() => undefined} />
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>
-            <RailPrimaryAction icon={<Plus className="size-4" strokeWidth={2.5} />} label="Crear encuesta" />
+            <RailPrimaryAction icon={<Plus className="size-4" strokeWidth={2.5} />} label="Nueva cita" />
           </PopoverTrigger>
           <PopoverContent
             side={orientation === "vertical" ? "left" : "top"}
@@ -39,12 +39,12 @@ function CreateMenuDemo({ orientation = "horizontal" }: { orientation?: RailOrie
             collisionPadding={16}
             className="w-72 flex-col gap-0 rounded-2xl border-white/10 bg-surface-nav p-2 shadow-rail"
           >
-            <RailCreateOption icon={<FileText className={RAIL_ICON} strokeWidth={2} />} title="Desde cero" description="Una encuesta en blanco, pregunta a pregunta." onClick={() => choose("Desde cero")} />
-            <RailCreateOption icon={<Sparkles className={RAIL_ICON} strokeWidth={2} />} title="Con IA" description="Describe el objetivo y la IA propone las preguntas." onClick={() => choose("Con IA")} />
+            <RailCreateOption icon={<FileText className={RAIL_ICON} strokeWidth={2} />} title="Desde cero" description="Una cita en blanco, paso a paso." onClick={() => choose("Desde cero")} />
+            <RailCreateOption icon={<Sparkles className={RAIL_ICON} strokeWidth={2} />} title="Con IA" description="Di para quién es y la IA propone la hora." onClick={() => choose("Con IA")} />
           </PopoverContent>
         </Popover>
       </RailBar>
-      <p className="text-xs text-text-muted">{created ? `Elegiste: ${created}` : "Pulsa «Crear encuesta»"}</p>
+      <p className="text-xs text-text-muted">{created ? `Elegiste: ${created}` : "Pulsa «Nueva cita»"}</p>
     </div>
   );
 }
@@ -142,16 +142,16 @@ export const railButtonEntry = defineEntry({
       id: "primary",
       title: "RailPrimaryAction en cada eje",
       description: "Tumbada, la acción primaria lleva su rótulo; de pie no hay sitio y el rótulo pasa al tooltip, pero sigue siendo el único botón relleno.",
-      code: `<RailPrimaryAction icon={<Plus />} label="Crear encuesta" />`,
+      code: `<RailPrimaryAction icon={<Plus />} label="Nueva cita" />`,
       render: () => (
         <div className="flex flex-wrap items-center justify-center gap-8">
           <RailBar>
             <RailButton icon={<Download className={RAIL_ICON} strokeWidth={2} />} label="Exportar" onClick={() => undefined} />
-            <RailPrimaryAction icon={<Plus className="size-4" strokeWidth={2.5} />} label="Crear encuesta" />
+            <RailPrimaryAction icon={<Plus className="size-4" strokeWidth={2.5} />} label="Nueva cita" />
           </RailBar>
           <RailBar orientation="vertical">
             <RailButton icon={<Download className={RAIL_ICON} strokeWidth={2} />} label="Exportar" onClick={() => undefined} />
-            <RailPrimaryAction icon={<Plus className="size-4" strokeWidth={2.5} />} label="Crear encuesta" />
+            <RailPrimaryAction icon={<Plus className="size-4" strokeWidth={2.5} />} label="Nueva cita" />
           </RailBar>
         </div>
       ),
@@ -162,11 +162,11 @@ export const railButtonEntry = defineEntry({
       description: "RailPrimaryAction reenvía su ref, así que puede ser el `PopoverTrigger asChild`. Cada RailCreateOption es una fila con icono, título y una línea de por qué.",
       code: `<Popover open={open} onOpenChange={setOpen}>
   <PopoverTrigger asChild>
-    <RailPrimaryAction icon={<Plus />} label="Crear encuesta" />
+    <RailPrimaryAction icon={<Plus />} label="Nueva cita" />
   </PopoverTrigger>
   <PopoverContent side={popoutSide} align="end" className="w-72 bg-surface-nav p-2">
-    <RailCreateOption icon={<FileText />} title="Desde cero" description="Una encuesta en blanco." onClick={createBlank} />
-    <RailCreateOption icon={<Sparkles />} title="Con IA" description="La IA propone las preguntas." onClick={createWithAi} />
+    <RailCreateOption icon={<FileText />} title="Desde cero" description="Una cita en blanco." onClick={createBlank} />
+    <RailCreateOption icon={<Sparkles />} title="Con IA" description="La IA propone la hora." onClick={createWithAi} />
   </PopoverContent>
 </Popover>`,
       render: () => <CreateMenuDemo />,

@@ -1,6 +1,5 @@
 import * as React from "react";
 import { AgentView } from "@/components/app-shell/AgentView";
-import { ShellConfigContext, resolveShellConfig } from "@/components/app-shell";
 import { defineEntry, definePlayground } from "../types";
 import { ShellFrame } from "./layoutDemo";
 import { agentViewVisual } from "./visuals/shellVisuals";
@@ -10,38 +9,35 @@ function AgentViewDemo({ userName, suggestions, height = 560 }: { userName?: str
   const [lastPrompt, setLastPrompt] = React.useState<string | null>(null);
 
   const config = React.useMemo(
-    () =>
-      resolveShellConfig({
-        ...(userName ? { user: { name: userName, email: "demo@ejemplo.com" } } : {}),
-        ...(suggestions ? { agentSuggestions: suggestions } : {}),
-        onAgentPrompt: setLastPrompt,
-      }),
+    () => ({
+      ...(userName ? { user: { name: userName, email: "demo@ejemplo.com" } } : {}),
+      ...(suggestions ? { agentSuggestions: suggestions } : {}),
+      onAgentPrompt: setLastPrompt,
+    }),
     [userName, suggestions]
   );
 
   return (
-    <ShellConfigContext.Provider value={config}>
-      <ShellFrame height={height}>
-        <div className="relative h-full bg-background">
-          <AgentView />
-          <p className="pointer-events-none absolute inset-x-0 bottom-2 text-center text-[12px] text-text-muted">
-            {lastPrompt ? `onAgentPrompt("${lastPrompt}")` : "Escribe algo y envía, o pulsa una sugerencia"}
-          </p>
-        </div>
-      </ShellFrame>
-    </ShellConfigContext.Provider>
+    <ShellFrame height={height} config={config}>
+      <div className="relative h-full bg-background">
+        <AgentView />
+        <p className="pointer-events-none absolute inset-x-0 bottom-2 text-center text-[12px] text-text-muted">
+          {lastPrompt ? `onAgentPrompt("${lastPrompt}")` : "Escribe algo y envía, o pulsa una sugerencia"}
+        </p>
+      </div>
+    </ShellFrame>
   );
 }
 
-/** Sugerencias de la barbería para el playground: peticiones completas, como se enviarían. */
-const SHOP_SUGGESTIONS = [
-  "¿Qué clientes no vuelven desde hace más de 45 días?",
-  "Resume las ventas de la semana por barbero.",
-  "¿Qué huecos quedan mañana en Chapinero?",
-  "Prepara un mensaje para los que faltaron este mes.",
+/** Sugerencias propias, en lugar de las `AGENT_SUGGESTIONS` por defecto: peticiones completas, como se enviarían. */
+const OWN_SUGGESTIONS = [
+  "¿Qué barbero tiene más huecos esta semana?",
+  "Resume las reseñas del mes.",
+  "¿Quiénes cumplen años esta semana?",
+  "Prepara la promoción del martes.",
 ] as const;
 
-const SUGGESTION_SETS = ["de demostración", "de la barbería"] as const;
+const SUGGESTION_SETS = ["de demostración", "propias"] as const;
 const HEIGHTS = { alta: 560, baja: 360 } as const;
 
 export const agentViewEntry = defineEntry({
@@ -57,22 +53,22 @@ export const agentViewEntry = defineEntry({
   playground: definePlayground({
     layout: "stretch",
     controls: {
-      userName: { type: "text", label: "Persona", default: "Andrés Malo" },
-      suggestions: { type: "select", label: "Sugerencias", options: SUGGESTION_SETS, default: "de la barbería" },
+      userName: { type: "text", label: "Persona", default: "Julián Torres" },
+      suggestions: { type: "select", label: "Sugerencias", options: SUGGESTION_SETS, default: "propias" },
       height: { type: "select", label: "Alto", options: ["alta", "baja"], default: "alta" },
     },
     render: ({ userName, suggestions, height }) => (
       <AgentViewDemo
         key={`${userName}-${suggestions}`}
         userName={userName || undefined}
-        suggestions={suggestions === "de la barbería" ? SHOP_SUGGESTIONS : undefined}
+        suggestions={suggestions === "propias" ? OWN_SUGGESTIONS : undefined}
         height={HEIGHTS[height as keyof typeof HEIGHTS]}
       />
     ),
     code: ({ userName, suggestions }) => {
       const fields = [
         userName ? `  user: { name: "${userName}", email: "…" },` : "",
-        suggestions === "de la barbería" ? `  agentSuggestions: [\n${SHOP_SUGGESTIONS.map((item) => `    "${item}",`).join("\n")}\n  ],` : "",
+        suggestions === "propias" ? `  agentSuggestions: [\n${OWN_SUGGESTIONS.map((item) => `    "${item}",`).join("\n")}\n  ],` : "",
         "  onAgentPrompt: (prompt) => askAgent(prompt),",
       ].filter(Boolean);
       return `const config = resolveShellConfig({
@@ -88,7 +84,7 @@ ${fields.join("\n")}
     {
       id: "default",
       title: "Portada del agente",
-      description: "Con el ShellConfig por defecto saluda a Carolina y ofrece las `AGENT_SUGGESTIONS` de demostración. Enviar limpia el campo y dispara `onAgentPrompt` con el texto recortado.",
+      description: "Con el ShellConfig por defecto saluda a Camilo y ofrece las `AGENT_SUGGESTIONS` de demostración. Enviar limpia el campo y dispara `onAgentPrompt` con el texto recortado.",
       layout: "stretch",
       code: `// AdminShell la monta cuando mode === "agent":
 <AdminShell config={{ onAgentPrompt: (prompt) => askAgent(prompt) }}>…</AdminShell>
@@ -105,12 +101,12 @@ ${fields.join("\n")}
       description: "Todo lo que muestra sale de ShellConfig: el primer nombre del `user`, las `agentSuggestions` y el callback. Aquí un provider local sustituye los datos de demostración.",
       layout: "stretch",
       code: `const config = resolveShellConfig({
-  user: { name: "Andrés Malo", email: "andres@ejemplo.com" },
+  user: { name: "Julián Torres", email: "julian@ejemplo.com" },
   agentSuggestions: [
-    "¿Qué vacantes llevan más de 30 días abiertas?",
-    "Resume el desempeño del equipo de Ventas.",
-    "¿Quién no ha terminado el onboarding?",
-    "Prepara el informe de clima para liderazgo.",
+    "¿Qué barbero tiene más huecos esta semana?",
+    "Resume las reseñas del mes.",
+    "¿Quiénes cumplen años esta semana?",
+    "Prepara la promoción del martes.",
   ],
   onAgentPrompt: (prompt) => askAgent(prompt),
 });
@@ -120,13 +116,8 @@ ${fields.join("\n")}
 </ShellConfigContext.Provider>`,
       render: () => (
         <AgentViewDemo
-          userName="Andrés Malo"
-          suggestions={[
-            "¿Qué vacantes llevan más de 30 días abiertas?",
-            "Resume el desempeño del equipo de Ventas.",
-            "¿Quién no ha terminado el onboarding?",
-            "Prepara el informe de clima para liderazgo.",
-          ]}
+          userName="Julián Torres"
+          suggestions={OWN_SUGGESTIONS}
         />
       ),
     },

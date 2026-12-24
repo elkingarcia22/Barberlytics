@@ -2,7 +2,7 @@
 
 Generado con `npm run catalog` desde `src/docs/registry`. No se edita a mano. Las reglas están en `AGENTS.md`.
 
-**256 componentes** en 22 familias · 116 iconos en el registro · 116 tokens.
+**258 componentes** en 22 familias · 116 iconos en el registro · 116 tokens.
 
 Este archivo es el índice: sirve para elegir la pieza. Antes de usarla, abre su ficha en `ai-tools/components/<id>.md` (props, guías y ejemplos); el `<id>` va entre corchetes en cada línea. No leas `catalog.json` entero: es el mismo contenido para consultarlo con un script.
 
@@ -91,7 +91,7 @@ Base shadcn/Radix afinada con los tokens Vaho.
 - **Textarea** [textarea] — Campo de texto multilínea con el mismo borde, radio y anillo de foco que Input, y 120px de alto mínimo. `@/components/ui/textarea`
 - **ThemaLogo** [thema-logo] (legacy) — El isotipo anterior del sistema, de cuando se llamaba Thema. `@/components/ui/ThemaLogo`
 - **Toaster / toast()** [sonner] — El Toaster de Sonner afinado con los tokens Vaho: iconos por tipo y bordes tintados. `sonner`
-- **Toggle** [toggle] — Botón de dos estados que se ve activo o inactivo en el acto: negrita, fijar, mostrar u ocultar. `@/components/ui/toggle`
+- **Toggle** [toggle] — Botón de dos estados que se ve activo o inactivo en el acto: fijar una cita, avisar, mostrar u ocultar. `@/components/ui/toggle`
 - **ToggleGroup** [toggle-group] — Conjunto de Toggle pegados que comparten variante y tamaño por contexto. `@/components/ui/toggle-group`
 - **Tooltip** [tooltip] — Etiqueta flotante de Radix en fondo oscuro con flecha, que aparece tras 200ms al pasar el cursor o enfocar. `@/components/ui/tooltip`
 
@@ -116,7 +116,7 @@ Campos, secciones y selects compuestos.
 - **MultiSelect** [multi-select] — Un combobox controlado para elegir varias opciones, que muestra lo elegido como chips removibles dentro del trigger. `@/components/forms`
 - **NumberField** [number-field] — Campo numérico con botones de − y +. `@/components/forms`
 - **PhoneInput** [phone-input] — Teléfono con selector de país y prefijo. `@/components/forms`
-- **Rating** [rating] — Puntuación con estrellas para encuestas de satisfacción y evaluaciones. `@/components/forms`
+- **Rating** [rating] — Puntuación con estrellas para calificar una visita y mostrar promedios. `@/components/forms`
 - **SearchableSelect** [searchable-select] — Un select de una sola opción con búsqueda integrada en el popover, filtrada por cmdk. `@/components/forms`
 - **Settings** [settings] (beta) — Las filas de una configuración: el nombre y su explicación a la izquierda, el control a la derecha. `@/components/forms`
 - **SingleSelect** [single-select] — El select de una opción con el mismo trigger y lista que MultiSelect: fondo muted, filas redondeadas y check a la derecha. `@/components/forms/SingleSelect`
@@ -204,7 +204,7 @@ Tablas configurables y badges de estado.
 - **ProgressRing** [progress-ring] (beta) — Avance en un anillo: lo conseguido en color pleno y, opcional, lo que suma la acción en curso en un tono más suave. `@/components/data-display/ProgressRing`
 - **RowActionsMenu** [row-actions-menu] — El botón de acciones de una fila: lo que se puede hacer con ese registro sin pasar por marcarlo. `@/components/data-display`
 - **RowContextMenu** [row-context-menu] — El clic derecho sobre un registro, sea una fila de tabla o una tarjeta de la agenda. `@/components/data-display`
-- **Sortable** [sortable] — Lista que se reordena arrastrando: las lecciones de un plan de formación, las preguntas de una encuesta, los pasos de un proceso. `@/components/data-display/Sortable`
+- **Sortable** [sortable] — Lista que se reordena arrastrando: el orden de los servicios en la reserva, el equipo, los pasos de un servicio. `@/components/data-display/Sortable`
 - **StatusBadge** [status-badge] — Un `Badge` con vocabulario de estado: cada valor trae su variante de color y su etiqueta en español por defecto. `@/components/data-display/StatusBadge`
 - **StatusBadge (animado)** [status-badge-animated] — La píldora de estado con transición: al cambiar `state`, el icono entra con un resorte y el texto se desliza, así el ojo ve que algo pasó y… `@/components/status-badge`
 - **Tabla configurable** [table-config] — El kit para que una tabla recuerde cómo quiere verla cada persona. `@/components/data-display/table-config`
@@ -212,7 +212,7 @@ Tablas configurables y badges de estado.
 - **TableShell** [table-shell] — La tarjeta que envuelve una tabla: título, descripción y acciones en la cabecera, y el estado vacío resuelto por defecto. `@/components/data-display/TableShell`
 - **TicketCard** [ticket-card] — Una entrada: a la izquierda el talón —un número, una etiqueta— y, tras una línea de puntos con sus dos muescas, el cuerpo con lo que import… `@/components/data-display`
 - **Timeline** [timeline] — Línea de tiempo de eventos: un punto o icono de 24px sobre una línea vertical continua, con título, hora y una descripción o cuerpo opciona… `@/components/data-display/Timeline`
-- **Tree** [tree] — Árbol jerárquico con expansión y selección: empresa → áreas → equipos, o cualquier estructura anidada que haya que recorrer o elegir. `@/components/data-display/Tree`
+- **Tree** [tree] — Árbol jerárquico con expansión y selección: barbería → sedes → personas, o cualquier estructura anidada que haya que recorrer o elegir. `@/components/data-display/Tree`
 
 ## Fechas y rangos · 13
 
@@ -222,7 +222,7 @@ Pickers de fecha, rango, mes, trimestre, periodo y slider de rango.
 - **DatePicker** [date-picker] — Selector de una sola fecha que combina Popover y Calendar en un campo con etiqueta, ayuda y error. `@/components/date`
 - **DateRangePicker** [date-range-picker] — Selector de rango en un solo campo: abre un calendario de dos meses y cierra al completar inicio y fin. `@/components/date`
 - **DualDateRangePicker** [dual-date-range-picker] — Dos campos (inicio y cierre) que comparten un calendario de dos meses con pasos guiados, previsualización al pasar el ratón y confirmación… `@/components/date`
-- **EventCalendar** [event-calendar] (beta) — La agenda del producto en una rejilla: sesiones de formación, entrevistas de una vacante y fechas de cierre de encuestas, en vista de mes,… `@/components/date`
+- **EventCalendar** [event-calendar] (beta) — La agenda del producto en una rejilla: citas, turnos y cierres del local, en vista de mes, semana o día. `@/components/date`
 - **MonthPicker** [month-picker] — Selector de mes y año con una cuadrícula de doce meses y navegación por año. `@/components/date`
 - **PeriodNavigator** [period-navigator] — La barra de tiempo de un tablero: el grano (día, semana, mes), el periodo que se está mirando y las flechas para moverlo. `@/components/date`
 - **PeriodSelector** [period-selector] — Select de periodos predefinidos (hoy, últimos 7 días, este mes…) con etiqueta, ayuda y error. `@/components/date`
@@ -259,21 +259,21 @@ Zonas de carga, previsualización y progreso.
 
 ECharts con el tema Vaho resuelto en tiempo real.
 
-- **AreaChart** [area-chart] — Preset de área sobre ChartCard para tendencias donde importa el volumen acumulado: cursos completados en el año, minutos de aprendizaje por… `@/components/charts`
-- **BarChart** [bar-chart] — Preset de barras sobre ChartCard para comparar magnitudes entre categorías: áreas, equipos, cursos. `@/components/charts`
+- **AreaChart** [area-chart] — Preset de área sobre ChartCard para tendencias donde importa el volumen acumulado: citas atendidas en el año, ingresos de la semana. `@/components/charts`
+- **BarChart** [bar-chart] — Preset de barras sobre ChartCard para comparar magnitudes entre categorías: días, barberos, servicios. `@/components/charts`
 - **BarList** [bar-list] — Un ranking: qué se vendió más, de dónde salió el ingreso, qué servicio se pidió. `@/components/charts`
 - **ChartCard** [chart-card] — La Card pensada para alojar un gráfico: encabezado con eyebrow, título, descripción, acciones y un slot de filtros, y debajo un ChartShell… `@/components/charts`
 - **ChartLegend** [chart-legend] (beta) — La leyenda que también es el control de la gráfica: color, nombre y cifra de cada parte. `@/components/charts`
 - **ChartShell** [chart-shell] — El contenedor estructural de todo gráfico: gestiona los cuatro estados (datos, cargando, vacío y error), anuncia el lienzo como region role… `@/components/charts`
 - **CompositionDonut** [composition-donut] — El reparto de un total en pocas partes como panel de tablero: un anillo mudo con el total escrito en el centro y una leyenda al lado con ca… `@/components/charts`
 - **DistributionBar** [distribution-bar] — Un total repartido en pocos tramos contiguos —mañana, tarde y noche; con cita, sin cita— como una sola barra donde cada tramo ocupa lo que… `@/components/charts`
-- **DonutChart** [donut-chart] — Preset de dona o pastel sobre ChartCard para composiciones parte-todo: estado de los objetivos, modalidad de los cursos, distribución por s… `@/components/charts`
+- **DonutChart** [donut-chart] — Preset de dona o pastel sobre ChartCard para composiciones parte-todo: formas de pago, canal de la reserva, ventas por sucursal. `@/components/charts`
 - **EChart** [echart] — El wrapper base de Apache ECharts: inicializa la instancia una sola vez, la redimensiona con ResizeObserver y la destruye al desmontar. `@/components/charts`
 - **HeatmapChart** [heatmap-chart] — Preset de mapa de calor sobre ChartCard para cruzar dos dimensiones. `@/components/charts`
 - **HeatmapExplorer** [heatmap-explorer] (beta) — El marco de un mapa de calor que se explora: título y conteo; los controles de la pantalla (ver por, filtros) en la cabecera; «Personalizar… `@/components/charts`
 - **HeatmapMatrix** [heatmap-matrix] — Matriz de calor en tabla: filas jerárquicas y desplegables contra columnas, con la primera columna fija al hacer scroll horizontal. `@/components/charts`
 - **KpiCard** [kpi-card] — Tarjeta de indicador para dashboards: título, valor grande siempre en texto, delta coloreado por tendencia y un sparkline opcional como con… `@/components/charts`
-- **LineChart** [line-chart] — Preset de línea sobre ChartCard para series temporales y tendencias: usuarios activos por mes, NPS por semana, avance de un indicador. `@/components/charts`
+- **LineChart** [line-chart] — Preset de línea sobre ChartCard para series temporales y tendencias: clientes activos por mes, citas por semana, ocupación de la sucursal. `@/components/charts`
 - **MetricCard** [metric-card] — La tarjeta con la que se arma una fila de indicadores. `@/components/charts`
 - **SegmentDonut** [segment-donut] (beta) — Un anillo en SVG partido en porciones, con el color que diga quien lo usa. `@/components/charts`
 - **SparklineChart** [sparkline-chart] — Línea ultracompacta sin ejes, leyenda ni cuadrícula, pensada para acompañar un número. `@/components/charts`
@@ -394,17 +394,19 @@ Fondos con material, la personalidad del oficio y la aparición al hacer scroll:
 - **Vapor** [vapor] (beta) — Vapor: humo con los colores de marca del tema, como el de la toalla caliente, pintado por un shader detrás del contenido de un contenedor r… `@/components/atmosphere`
 - **Vignette** [vignette] — Viñeta: los bordes se hunden y el centro respira. `@/components/atmosphere`
 
-## Bloques · 11
+## Bloques · 13
 
 Composiciones completas listas para una pantalla: piezas del sistema ya cableadas entre sí.
 
 - **ActionFooter** [action-footer] (beta) — El pie de un caso con varias salidas. `@/components/blocks`
+- **DashboardParts** [dashboard-parts] (beta) — Un tablero largo, por temas. `@/components/blocks`
 - **DashboardSection** [dashboard-section] (beta) — Un grupo de gráficas que responden la misma pregunta. `@/components/blocks`
 - **DataListBlock** [data-list-block] — Una lista de datos con todo lo que se le pide a una. `@/components/blocks`
 - **DetailDrawer** [detail-drawer] (beta) — El cajón que se abre al tocar una cifra o una gráfica. `@/components/blocks`
 - **FilterTiles** [filter-tiles] (beta) — Las fichas que reparten una lista y la filtran de un toque: por categoría, por estado o por rol, cada una con cuántos hay. `@/components/blocks`
 - **FormDrawer** [form-drawer] (beta) — Una tarea corta en un cajón o en un modal: unos campos, Cancelar y un botón que dice lo que hace. `@/components/blocks`
 - **MetricRow** [metric-row] (beta) — La fila de cifras de una pantalla. `@/components/blocks`
+- **MetricSummary** [metric-summary] (beta) — Las cifras que acompañan a una lista. `@/components/blocks`
 - **ModuleShell** [module-shell] (beta) — El marco de las pantallas de un módulo. `@/components/blocks`
 - **PickerField** [picker-field] (beta) — Elegir dentro de un panel sin abrir otra ventana: un campo con foto que dice qué hay elegido y, al tocarlo, su lista justo debajo. `@/components/blocks`
 - **SettingsDrawer** [settings-drawer] (beta) — Configurar una pantalla sin salir de ella. `@/components/blocks`

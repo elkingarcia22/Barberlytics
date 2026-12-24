@@ -49,7 +49,7 @@ Relacionados: select-mark, option-tile, list-item, selectable-card
 Con role="radio" la marca es un círculo; el contenedor pone role="radiogroup". «Ver detalle» es otro botón al lado de la fila, no dentro.
 
 ```tsx
-<div role="radiogroup" aria-label="Sede" className="flex flex-col gap-0.5">
+<div role="radiogroup" aria-label="Sucursal" className="flex flex-col gap-0.5">
   {branches.map((branch) => (
     <SelectableRow key={branch.id} role="radio" checked={value === branch.id} label={`${branch.name}, ${branch.address}`} leading={<IconTile … />} onClick={() => setValue(branch.id)} action={{ label: "Ver detalle", ariaLabel: …, onClick: … }}>
       …

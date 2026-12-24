@@ -94,6 +94,10 @@ function QuickSalePanel({ open, onOpenChange, branchId, ctx }: QuickSaleDrawerPr
 
   return (
     <TaskPanel
+      compactAs="full"
+      compactCancelLabel={t("common.cancel")}
+      closeDisabled={sale.isPending}
+      confirmDiscard={items.length > 0 && !sale.isPending}
       open={open}
       onOpenChange={onOpenChange}
       title={t("calendar.quickSale.title")}

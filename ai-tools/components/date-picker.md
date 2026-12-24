@@ -49,7 +49,7 @@ const [date, setDate] = React.useState<Date | undefined>()
 <DatePicker
   value={date}
   onChange={setDate}
-  label="Fecha de entrega"
+  label="Fecha de la cita"
   placeholder="Elige una fecha"
   locale="es-ES"
 />

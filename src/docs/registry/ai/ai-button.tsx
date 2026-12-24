@@ -14,7 +14,7 @@ function GenerateFlow() {
     if (!loading) return;
     const timeout = setTimeout(() => {
       setLoading(false);
-      setResult("Resumen generado: 3 fortalezas y 2 áreas de mejora detectadas.");
+      setResult("Viene cada 3 semanas por fade y barba con Mateo.");
     }, GENERATE_DELAY_MS);
     return () => clearTimeout(timeout);
   }, [loading]);
@@ -23,7 +23,7 @@ function GenerateFlow() {
       <AIButton
         label={result ? "Regenerar resumen" : "Generar resumen"}
         loading={loading}
-        helperText="Usa las respuestas abiertas de la encuesta."
+        helperText="Con las notas de sus últimas 5 visitas"
         onClick={() => {
           setResult(null);
           setLoading(true);
@@ -122,7 +122,7 @@ export const aiButtonEntry = defineEntry({
 <AIButton
   label="Generar resumen"
   loading={loading}
-  helperText="Usa las respuestas abiertas de la encuesta."
+  helperText="Con las notas de sus últimas 5 visitas"
   onClick={() => setLoading(true)}
 />`,
       render: () => <GenerateFlow />,

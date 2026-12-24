@@ -38,8 +38,8 @@ Relacionados: file-preview, upload-zone, file-upload, empty-state
 ```tsx
 // Archivos de ejemplo (en producción vienen del <input type="file">)
 const files = [
-  new File([new Uint8Array(1240 * 1024)], "informe-trimestral.pdf", { type: "application/pdf" }),
-  new File([new Uint8Array(340 * 1024)], "portada-curso.png", { type: "image/png" }),
+  new File([new Uint8Array(1240 * 1024)], "factura-insumos.pdf", { type: "application/pdf" }),
+  new File([new Uint8Array(340 * 1024)], "portada-fade.png", { type: "image/png" }),
   new File([new Uint8Array(96 * 1024)], "nomina-marzo.xlsx", { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }),
 ];
 
@@ -81,7 +81,7 @@ Sin archivos muestra un EmptyState por defecto; puedes sustituirlo con `emptySta
     <EmptyState
       icon="file"
       title="Aún no hay soportes"
-      description="Adjunta al menos un documento para poder enviarlo."
+      description="Adjunta la factura para guardar el gasto."
       action={<Button size="sm">Adjuntar</Button>}
     />
   }

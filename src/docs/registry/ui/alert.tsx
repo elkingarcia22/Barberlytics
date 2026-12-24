@@ -41,8 +41,8 @@ function DismissibleAlert() {
   return (
     <Alert variant="info">
       <Info />
-      <AlertTitle>Nueva versión disponible</AlertTitle>
-      <AlertDescription>Actualiza para obtener los últimos reportes de aprendizaje.</AlertDescription>
+      <AlertTitle>Hay una versión nueva</AlertTitle>
+      <AlertDescription>Actualiza la app para ver los últimos informes.</AlertDescription>
       <AlertAction>
         <Button variant="ghost" size="icon-xs" aria-label="Cerrar" onClick={() => setVisible(false)}>
           <X />
@@ -106,45 +106,45 @@ export const alertEntry = defineEntry({
       layout: "stretch",
       code: `<Alert variant="info">
   <Info />
-  <AlertTitle>Sincronización en curso</AlertTitle>
-  <AlertDescription>Los datos pueden tardar unos minutos en reflejarse.</AlertDescription>
+  <AlertTitle>Nuevo horario de festivos</AlertTitle>
+  <AlertDescription>El 25 de diciembre la sucursal abre de 9 a 13.</AlertDescription>
 </Alert>
 <Alert variant="success">
   <CheckCircle2 />
-  <AlertTitle>Curso publicado</AlertTitle>
-  <AlertDescription>Ya es visible para los equipos asignados.</AlertDescription>
+  <AlertTitle>Nómina enviada</AlertTitle>
+  <AlertDescription>Los 8 barberos ya tienen su comprobante.</AlertDescription>
 </Alert>
 <Alert variant="warning">
   <AlertTriangle />
-  <AlertTitle>Licencias por vencer</AlertTitle>
-  <AlertDescription>12 licencias expiran en los próximos 7 días.</AlertDescription>
+  <AlertTitle>Quedan 3 citas sin confirmar</AlertTitle>
+  <AlertDescription>Son de mañana antes de las 11.</AlertDescription>
 </Alert>
 <Alert variant="destructive">
   <ShieldAlert />
-  <AlertTitle>No se pudo importar el archivo</AlertTitle>
-  <AlertDescription>Revisa que las columnas coincidan con la plantilla.</AlertDescription>
+  <AlertTitle>No se pudo enviar el SMS</AlertTitle>
+  <AlertDescription>El número de Andrés no es válido.</AlertDescription>
 </Alert>`,
       render: () => (
         <div className="flex w-full flex-col gap-3">
           <Alert variant="info">
             <Info />
-            <AlertTitle>Sincronización en curso</AlertTitle>
-            <AlertDescription>Los datos pueden tardar unos minutos en reflejarse.</AlertDescription>
+            <AlertTitle>Nuevo horario de festivos</AlertTitle>
+            <AlertDescription>El 25 de diciembre la sucursal abre de 9 a 13.</AlertDescription>
           </Alert>
           <Alert variant="success">
             <CheckCircle2 />
-            <AlertTitle>Curso publicado</AlertTitle>
-            <AlertDescription>Ya es visible para los equipos asignados.</AlertDescription>
+            <AlertTitle>Nómina enviada</AlertTitle>
+            <AlertDescription>Los 8 barberos ya tienen su comprobante.</AlertDescription>
           </Alert>
           <Alert variant="warning">
             <AlertTriangle />
-            <AlertTitle>Licencias por vencer</AlertTitle>
-            <AlertDescription>12 licencias expiran en los próximos 7 días.</AlertDescription>
+            <AlertTitle>Quedan 3 citas sin confirmar</AlertTitle>
+            <AlertDescription>Son de mañana antes de las 11.</AlertDescription>
           </Alert>
           <Alert variant="destructive">
             <ShieldAlert />
-            <AlertTitle>No se pudo importar el archivo</AlertTitle>
-            <AlertDescription>Revisa que las columnas coincidan con la plantilla.</AlertDescription>
+            <AlertTitle>No se pudo enviar el SMS</AlertTitle>
+            <AlertDescription>El número de Andrés no es válido.</AlertDescription>
           </Alert>
         </div>
       ),
@@ -156,12 +156,12 @@ export const alertEntry = defineEntry({
       layout: "stretch",
       code: `<Alert>
   <AlertTitle>Modo de solo lectura</AlertTitle>
-  <AlertDescription>Estás viendo una versión archivada de este reporte.</AlertDescription>
+  <AlertDescription>Estás viendo una versión archivada de este informe.</AlertDescription>
 </Alert>`,
       render: () => (
         <Alert>
           <AlertTitle>Modo de solo lectura</AlertTitle>
-          <AlertDescription>Estás viendo una versión archivada de este reporte.</AlertDescription>
+          <AlertDescription>Estás viendo una versión archivada de este informe.</AlertDescription>
         </Alert>
       ),
     },
@@ -175,8 +175,8 @@ export const alertEntry = defineEntry({
 {visible && (
   <Alert variant="info">
     <Info />
-    <AlertTitle>Nueva versión disponible</AlertTitle>
-    <AlertDescription>Actualiza para obtener los últimos reportes de aprendizaje.</AlertDescription>
+    <AlertTitle>Hay una versión nueva</AlertTitle>
+    <AlertDescription>Actualiza la app para ver los últimos informes.</AlertDescription>
     <AlertAction>
       <Button variant="ghost" size="icon-xs" aria-label="Cerrar" onClick={() => setVisible(false)}>
         <X />

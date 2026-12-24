@@ -12,11 +12,11 @@ import { actionFabVisual } from "./visuals/shellVisuals";
 const ICON = "size-5";
 
 const ACTIONS: readonly RailActionSpec[] = [
-  { id: "import", label: "Cargar", icon: <Upload className={ICON} strokeWidth={2} />, scope: ["screen"] },
-  { id: "create", label: "Crear proceso", icon: <Plus className="size-4" strokeWidth={2.5} />, scope: ["screen"], primary: true },
+  { id: "import", label: "Cargar citas", icon: <Upload className={ICON} strokeWidth={2} />, scope: ["screen"] },
+  { id: "create", label: "Nueva cita", icon: <Plus className="size-4" strokeWidth={2.5} />, scope: ["screen"], primary: true },
   { id: "edit", label: "Editar", icon: <Pencil className={ICON} strokeWidth={2} />, scope: ["single"] },
   { id: "duplicate", label: "Duplicar", icon: <Copy className={ICON} strokeWidth={2} />, scope: ["single", "bulk"], countInLabel: true },
-  { id: "close", label: "Cerrar", icon: <CheckCircle2 className={ICON} strokeWidth={2} />, scope: ["single", "bulk"], countInLabel: true },
+  { id: "close", label: "Confirmar", icon: <CheckCircle2 className={ICON} strokeWidth={2} />, scope: ["single", "bulk"], countInLabel: true },
   { id: "delete", label: "Eliminar", icon: <Trash2 className={ICON} strokeWidth={2} />, scope: ["single", "bulk"], tone: "danger", countInLabel: true },
 ];
 
@@ -32,7 +32,7 @@ function FabDemo({ actions = ACTIONS }: { actions?: readonly RailActionSpec[] })
           : "El botón se fue: manda la barra de selección."}
       </p>
       <div className="absolute inset-x-0 bottom-0">
-        <ActionFab actions={actions} selectedCount={selected.length} onClearSelection={clear} />
+        <ActionFab actions={actions} selectedCount={selected.length} onClearSelection={clear} gender="f" />
       </div>
     </div>
   );
@@ -59,7 +59,7 @@ export const actionFabEntry = defineEntry({
           bloqueada
             ? ACTIONS.map((action) =>
                 action.id === "delete"
-                  ? { ...action, blockedReason: "Un proceso en curso no se puede borrar." }
+                  ? { ...action, blockedReason: "Una cita en curso no se puede borrar." }
                   : action
               )
             : ACTIONS
@@ -70,6 +70,7 @@ export const actionFabEntry = defineEntry({
   actions={acciones}
   selectedCount={selected.size}
   onClearSelection={() => setSelected(new Set())}
+  gender="f"
 />`,
   }),
   examples: [
@@ -80,7 +81,7 @@ export const actionFabEntry = defineEntry({
         "Marca una fila y luego otra: el botón deja su sitio a la barra de selección, con el recuento, la salida y hasta tres acciones. El resto va en su «⋮». El reparto es el mismo de la barra de escritorio.",
       layout: "stretch",
       frameClassName: "min-h-[460px]",
-      code: `<ActionFab actions={acciones} selectedCount={selected.size} onClearSelection={clear} />`,
+      code: `<ActionFab actions={acciones} selectedCount={selected.size} onClearSelection={clear} gender="f" />`,
       render: () => <FabDemo />,
     },
   ],

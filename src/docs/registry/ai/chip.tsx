@@ -7,27 +7,27 @@ const TONES = ["default", "muted", "primary", "positive", "negative", "warning",
 const SIZES = ["sm", "md"] as const;
 
 function FilterChips() {
-  const [selected, setSelected] = React.useState<string[]>(["Ventas"]);
-  const toggle = (area: string) =>
-    setSelected((prev) => (prev.includes(area) ? prev.filter((item) => item !== area) : [...prev, area]));
+  const [selected, setSelected] = React.useState<string[]>(["Fade"]);
+  const toggle = (service: string) =>
+    setSelected((prev) => (prev.includes(service) ? prev.filter((item) => item !== service) : [...prev, service]));
   return (
     <div className="flex flex-wrap gap-2">
-      {["Ventas", "Producto", "Operaciones", "Talento"].map((area) => (
-        <Chip key={area} label={area} icon="users" selected={selected.includes(area)} onClick={() => toggle(area)} />
+      {["Fade", "Barba", "Cejas", "Niño"].map((service) => (
+        <Chip key={service} label={service} icon="scissors" selected={selected.includes(service)} onClick={() => toggle(service)} />
       ))}
     </div>
   );
 }
 
 function RemovableChips() {
-  const [tags, setTags] = React.useState(["Q3 2026", "Bogotá", "Remoto"]);
+  const [tags, setTags] = React.useState(["Diciembre", "Sucursal Centro", "Mateo"]);
   return (
     <div className="flex flex-wrap items-center gap-2">
       {tags.map((tag) => (
         <Chip key={tag} label={tag} tone="muted" removable onRemove={() => setTags((prev) => prev.filter((item) => item !== tag))} />
       ))}
       {tags.length === 0 && (
-        <button type="button" className="text-xs font-medium text-primary hover:underline" onClick={() => setTags(["Q3 2026", "Bogotá", "Remoto"])}>
+        <button type="button" className="text-xs font-medium text-primary hover:underline" onClick={() => setTags(["Diciembre", "Sucursal Centro", "Mateo"])}>
           Restaurar filtros
         </button>
       )}
@@ -49,7 +49,7 @@ export const chipEntry = defineEntry({
     controls: {
       tone: { type: "select", options: TONES, default: "default" },
       size: { type: "select", options: SIZES, default: "md" },
-      label: { type: "text", default: "Marketing" },
+      label: { type: "text", default: "Frecuentes" },
       selected: { type: "boolean", label: "Seleccionado", default: false },
       removable: { type: "boolean", label: "Removible", default: false },
       withIcon: { type: "boolean", label: "Con icono", default: true },
@@ -114,12 +114,12 @@ export const chipEntry = defineEntry({
       id: "selectable",
       title: "Filtros seleccionables",
       description: "Con `onClick` el chip se convierte en un botón con `aria-pressed`; `selected` invierte el color.",
-      code: `const [selected, setSelected] = React.useState<string[]>(["Ventas"]);
-const toggle = (area: string) =>
-  setSelected((prev) => (prev.includes(area) ? prev.filter((a) => a !== area) : [...prev, area]));
+      code: `const [selected, setSelected] = React.useState<string[]>(["Fade"]);
+const toggle = (service: string) =>
+  setSelected((prev) => (prev.includes(service) ? prev.filter((item) => item !== service) : [...prev, service]));
 
-{["Ventas", "Producto", "Operaciones", "Talento"].map((area) => (
-  <Chip key={area} label={area} icon="users" selected={selected.includes(area)} onClick={() => toggle(area)} />
+{["Fade", "Barba", "Cejas", "Niño"].map((service) => (
+  <Chip key={service} label={service} icon="scissors" selected={selected.includes(service)} onClick={() => toggle(service)} />
 ))}`,
       render: () => <FilterChips />,
     },
@@ -127,7 +127,7 @@ const toggle = (area: string) =>
       id: "removable",
       title: "Removibles",
       description: "El botón de cierre dispara `onRemove` sin propagar el click al chip.",
-      code: `const [tags, setTags] = React.useState(["Q3 2026", "Bogotá", "Remoto"]);
+      code: `const [tags, setTags] = React.useState(["Diciembre", "Sucursal Centro", "Mateo"]);
 
 {tags.map((tag) => (
   <Chip key={tag} label={tag} tone="muted" removable onRemove={() => setTags((prev) => prev.filter((t) => t !== tag))} />

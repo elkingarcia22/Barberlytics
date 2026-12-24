@@ -21,7 +21,7 @@ interface AiAgentDrawerProps {
   context?: AiAgentContext;
   /**
    * Panel a medida que reemplaza la conversación genérica. Solo se usa cuando
-   * context="custom" — el producto (p. ej. un compositor de objetivos) entrega
+   * context="custom" — el producto (p. ej. un compositor de campañas) entrega
    * aquí su propia UI y el drawer solo se ocupa de abrir y cerrar el hueco.
    */
   customPanel?: React.ReactNode;
@@ -29,41 +29,24 @@ interface AiAgentDrawerProps {
 
 const CONTEXT_CONFIG = {
   dashboard: {
-    title: "Asistente de Plataforma",
-    placeholder: "¿Qué deseas hacer con tus encuestas?",
-    suggestions: [
-      "Crear una encuesta con Clipper",
-      "Comparar encuestas recientes",
-      "Cargar encuestas históricas",
-      "Preguntas frecuentes sobre encuestas",
-    ],
+    title: "Tu barbería de hoy",
+    placeholder: "¿Qué quieres saber de tu barbería?",
+    suggestions: ["Resume las ventas de hoy", "¿Qué huecos quedan esta tarde?", "¿Quién no vino esta semana?", "Compara esta semana con la pasada"],
   },
   builder: {
-    title: "Asistente de Creación",
-    placeholder: "¿Cómo te ayudo a crear esta encuesta?",
-    suggestions: [
-      "Generar preguntas para esta sección",
-      "Ayuda para crear la estructura de la encuesta",
-      "Sugerir tipos de respuesta",
-    ],
+    title: "Crear una campaña",
+    placeholder: "¿A quién quieres escribirle?",
+    suggestions: ["Escribe un mensaje para quienes no vuelven", "Propón una promoción para los martes", "Elige a qué clientes enviarla"],
   },
   results: {
-    title: "Asistente de Análisis",
-    placeholder: "¿Qué datos te gustaría analizar?",
-    suggestions: [
-      "Analizar los resultados generales",
-      "Resumir las respuestas abiertas",
-      "Identificar áreas de mejora",
-    ],
+    title: "Tus métricas",
+    placeholder: "¿Qué cifra quieres entender?",
+    suggestions: ["¿Por qué bajaron las citas?", "Resume las reseñas del mes", "¿Qué servicio deja más?"],
   },
   demographics: {
-    title: "Asistente de Demográficos",
-    placeholder: "¿Cómo te ayudo con tus variables demográficas?",
-    suggestions: [
-      "Sugerir demográficos recomendados",
-      "Crear un nuevo demográfico con opciones",
-      "Explicar cómo segmentar con demográficos",
-    ],
+    title: "Tus clientes",
+    placeholder: "¿Qué clientes buscas?",
+    suggestions: ["Agrupa a mis clientes por frecuencia", "¿Quiénes cumplen años este mes?", "¿Quiénes piden siempre al mismo barbero?"],
   },
 };
 
@@ -188,7 +171,7 @@ export function AiAgentDrawer({ open, onOpenChange, context = "dashboard", custo
                 </div>
 
                 <p className="mt-3 text-center text-[11px] text-text-muted">
-                  El Agente IA puede cometer errores, verifica las respuestas.
+                  Clipper puede cometer errores, verifica las respuestas.
                 </p>
 
                 <div className="mt-6 flex flex-col gap-3">

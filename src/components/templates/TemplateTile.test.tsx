@@ -7,18 +7,18 @@ import { TemplateTile } from "./TemplateTile";
 import { templateThumbWeights, type TemplateDefinition } from "./templateTypes";
 
 const PLANTILLA: TemplateDefinition = {
-  id: "onboarding",
-  label: "Onboarding",
-  name: "Plan de onboarding",
-  description: "Los primeros treinta días de quien entra.",
+  id: "bienvenida",
+  label: "Bienvenida",
+  name: "Bienvenida del cliente nuevo",
+  description: "Los primeros treinta días de quien llega.",
   meta: "4 elementos · Mes",
   icon: GraduationCap,
   tone: "brand",
   items: [
-    { label: "Completar la ruta de inducción", weight: 40 },
-    { label: "Cerrar la primera conversación", weight: 30 },
-    { label: "Entregar el equipo y los accesos", weight: 20 },
-    { label: "Firmar la documentación", weight: 10 },
+    { label: "Agendar la segunda visita", weight: 40 },
+    { label: "Guardar sus preferencias", weight: 30 },
+    { label: "Pedir su reseña", weight: 20 },
+    { label: "Ofrecerle la membresía", weight: 10 },
   ],
 };
 
@@ -70,7 +70,7 @@ describe("TemplateTile", () => {
     const onClick = vi.fn();
     render(<TemplateTile template={PLANTILLA} onClick={onClick} />);
 
-    expect(screen.getByText("Onboarding")).toBeTruthy();
+    expect(screen.getByText("Bienvenida")).toBeTruthy();
     expect(screen.getByText("4 elementos · Mes")).toBeTruthy();
 
     await userEvent.click(screen.getByRole("button"));
@@ -80,14 +80,14 @@ describe("TemplateTile", () => {
   test("en tarjeta, muestra el nombre completo y para qué sirve", () => {
     render(<TemplateTile template={PLANTILLA} variant="card" onClick={() => {}} />);
 
-    expect(screen.getByText("Plan de onboarding")).toBeTruthy();
-    expect(screen.getByText("Los primeros treinta días de quien entra.")).toBeTruthy();
+    expect(screen.getByText("Bienvenida del cliente nuevo")).toBeTruthy();
+    expect(screen.getByText("Los primeros treinta días de quien llega.")).toBeTruthy();
   });
 
   test("en fila, muestra el nombre completo junto a para qué sirve", () => {
     render(<TemplateTile template={PLANTILLA} variant="row" onClick={() => {}} />);
 
-    expect(screen.getByText("Plan de onboarding")).toBeTruthy();
+    expect(screen.getByText("Bienvenida del cliente nuevo")).toBeTruthy();
     expect(screen.getByText("4 elementos · Mes")).toBeTruthy();
   });
 
@@ -95,7 +95,7 @@ describe("TemplateTile", () => {
     render(<TemplateTile template={PLANTILLA} onClick={() => {}} />);
 
     expect(screen.getByRole("button").getAttribute("title")).toBe(
-      "Plan de onboarding · 4 elementos · Mes"
+      "Bienvenida del cliente nuevo · 4 elementos · Mes"
     );
   });
 

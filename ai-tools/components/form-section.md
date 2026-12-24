@@ -46,15 +46,15 @@ El slot de acciones queda alineado con el título. Edita un campo para habilitar
 
 ```tsx
 <FormSection
-  title="Información general"
-  description="Estos datos se muestran a los colaboradores invitados."
+  title="Datos de la sucursal"
+  description="Los clientes los ven al reservar."
   actions={<Button size="sm" disabled={saved} onClick={save}>{saved ? "Guardado" : "Guardar"}</Button>}
 >
-  <Field label="Nombre del programa" required>
+  <Field label="Nombre" required>
     <Input value={name} onChange={(e) => { setName(e.target.value); setSaved(false); }} />
   </Field>
-  <Field label="Descripción" description="Máximo 280 caracteres.">
-    <Textarea placeholder="¿De qué trata este programa?" />
+  <Field label="Cómo llegar">
+    <Textarea placeholder="Al lado del parque, segundo piso." />
   </Field>
 </FormSection>
 ```
@@ -64,14 +64,14 @@ El slot de acciones queda alineado con el título. Edita un campo para habilitar
 El contenido no tiene por qué ser inputs: cualquier fila con space-y-6 encaja.
 
 ```tsx
-<FormSection title="Preferencias">
+<FormSection title="Avisos">
   <label className="flex items-center justify-between text-sm">
-    Recordatorios automáticos
+    Recordatorio de la cita
     <Switch checked={remind} onCheckedChange={setRemind} />
   </label>
   <label className="flex items-center justify-between text-sm">
-    Certificado al finalizar
-    <Switch checked={certificate} onCheckedChange={setCertificate} />
+    Recibo por correo
+    <Switch checked={receipt} onCheckedChange={setReceipt} />
   </label>
 </FormSection>
 ```
@@ -82,8 +82,8 @@ Sin título ni acciones, la tarjeta añade el padding superior por sí sola.
 
 ```tsx
 <FormSection>
-  <Field label="Código de acceso">
-    <Input placeholder="UB-2024-…" />
+  <Field label="Código de invitación">
+    <Input placeholder="BRB-2026" />
   </Field>
 </FormSection>
 ```

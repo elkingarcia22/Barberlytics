@@ -35,29 +35,29 @@ const placeholder = (label: string) =>
     <text x="320" y="180" fill="#fff" font-size="40" text-anchor="middle">\${label}</text>
   </svg>\`);`;
 
-export const COURSE_ITEMS: MediaItem[] = [
-  { id: "liderazgo", title: "Liderazgo situacional", description: "Adapta tu estilo a la madurez de cada colaborador.", src: placeholder("Liderazgo", "azul"), kind: "video", badge: "Nuevo", metadata: "12 lecciones" },
-  { id: "datos", title: "Análisis de datos con Excel", description: "Tablas dinámicas, funciones y visualización.", src: placeholder("Excel", "verde"), kind: "video", metadata: "8 lecciones" },
-  { id: "feedback", title: "Conversaciones claras", description: "Conversaciones difíciles con método.", src: placeholder("Conversaciones", "naranja"), kind: "document", metadata: "PDF · 2.1 MB" },
-  { id: "ventas", title: "Ventas consultivas", description: "Descubre necesidades antes de proponer.", src: placeholder("Ventas", "rosa"), kind: "video", badge: "Popular", metadata: "15 lecciones" },
-  { id: "seguridad", title: "Seguridad de la información", description: "Buenas prácticas para todo el equipo.", src: placeholder("Seguridad", "gris"), kind: "document", metadata: "PDF · 860 KB" },
-  { id: "bienestar", title: "Bienestar y manejo del estrés", description: "Rutinas cortas para el día a día.", src: placeholder("Bienestar", "violeta"), kind: "image", metadata: "Infografía" },
+export const CUT_ITEMS: MediaItem[] = [
+  { id: "fade", title: "Corte degradado bajo", description: "Degradado desde la piel y raya a navaja.", src: placeholder("Fade", "azul"), kind: "image", badge: "Nuevo", metadata: "12 dic · Mateo Vargas" },
+  { id: "beard", title: "Barba perfilada", description: "Toalla caliente, perfilado y aceite.", src: placeholder("Barba", "verde"), kind: "image", metadata: "10 dic · Mateo Vargas" },
+  { id: "texture", title: "Corte con textura", description: "Flequillo corto con textura y fade medio.", src: placeholder("Textura", "naranja"), kind: "image", metadata: "9 dic · Mateo Vargas" },
+  { id: "combo", title: "Corte y barba", description: "El combo de siempre de Julián Ríos.", src: placeholder("Corte y barba", "rosa"), kind: "image", badge: "Popular", metadata: "7 dic · Mateo Vargas" },
+  { id: "classic", title: "Corte clásico", description: "Tijera y máquina, peinado de lado.", src: placeholder("Clásico", "gris"), kind: "image", metadata: "5 dic · Mateo Vargas" },
+  { id: "scissors", title: "Corte corto a tijera", description: "Laterales parejos, sin máquina.", src: placeholder("Tijera", "violeta"), kind: "image", metadata: "3 dic · Mateo Vargas" },
 ];
 
 /** Ítems para bento: dos destacados con span y el resto simples. */
 export const BENTO_ITEMS: MediaItem[] = [
-  { ...COURSE_ITEMS[0], src: placeholder("Liderazgo", "azul", 960, 720), colSpan: 2, rowSpan: 2 },
-  COURSE_ITEMS[1],
-  COURSE_ITEMS[2],
-  { ...COURSE_ITEMS[3], src: placeholder("Ventas", "rosa", 960, 360), colSpan: 2 },
-  COURSE_ITEMS[4],
-  COURSE_ITEMS[5],
+  { ...CUT_ITEMS[0], src: placeholder("Fade", "azul", 960, 720), colSpan: 2, rowSpan: 2 },
+  CUT_ITEMS[1],
+  CUT_ITEMS[2],
+  { ...CUT_ITEMS[3], src: placeholder("Corte y barba", "rosa", 960, 360), colSpan: 2 },
+  CUT_ITEMS[4],
+  CUT_ITEMS[5],
 ];
 
 /** Ítems sin `src`: muestran el icono según `kind`. */
 export const ICON_ITEMS: MediaItem[] = [
-  { id: "img", title: "Imagen sin miniatura", kind: "image", metadata: "PNG" },
-  { id: "vid", title: "Video sin miniatura", kind: "video", metadata: "MP4" },
-  { id: "doc", title: "Documento", kind: "document", metadata: "PDF" },
-  { id: "oth", title: "Otro recurso", kind: "other", metadata: "ZIP" },
+  { id: "img", title: "Fachada de la sucursal", kind: "image", metadata: "PNG" },
+  { id: "vid", title: "Recorrido del local", kind: "video", metadata: "MP4" },
+  { id: "doc", title: "Contrato del local", kind: "document", metadata: "PDF" },
+  { id: "oth", title: "Fotos de cortes", kind: "other", metadata: "ZIP" },
 ];

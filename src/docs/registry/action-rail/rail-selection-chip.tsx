@@ -75,7 +75,7 @@ export const railSelectionChipEntry = defineEntry({
     {
       id: "gender",
       title: "Concordancia",
-      description: "«3 seleccionadas» para encuestas, «3 seleccionados» para colaboradores. El singular también concuerda: «1 seleccionado».",
+      description: "«3 seleccionadas» para citas, «3 seleccionados» para clientes. El singular también concuerda: «1 seleccionado».",
       code: `<RailSelectionChip count={3} onClear={clear} />
 <RailSelectionChip count={3} gender="m" onClear={clear} />
 <RailSelectionChip count={1} gender="m" onClear={clear} />`,
@@ -111,7 +111,7 @@ export const railSelectionChipEntry = defineEntry({
   guidelines: {
     do: [
       "Ponlo siempre el primero del grupo contextual: el número explica a qué afectan los botones que le siguen.",
-      "Pasa el género correcto; «3 seleccionadas colaboradores» se nota.",
+      "Pasa el género correcto; «3 seleccionadas clientes» se nota.",
       "Envuélvelo en AnimatedActionItem con `skipColorFlash`: es un lector, no una acción.",
     ],
     dont: [

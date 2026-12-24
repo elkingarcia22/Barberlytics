@@ -38,7 +38,7 @@ Relacionados: ai-analyzing-state, ai-button, skeleton
 ```tsx
 <AILoader variant="inline" />
 <AILoader />
-<AILoader variant="card" status="generating" description="Redactando el resumen ejecutivo" />
+<AILoader variant="card" status="generating" description="Redactando el resumen del día" />
 ```
 
 ### Tarjeta con progreso
@@ -52,7 +52,7 @@ const [progress, setProgress] = React.useState(0);
 <AILoader
   variant="card"
   status={progress >= 100 ? "complete" : "generating"}
-  description="Redactando las preguntas de la sección 2"
+  description="Redactando el mensaje para Andrés"
   progress={progress}
 />
 ```

@@ -93,9 +93,9 @@ export function RailBar({
 
 /** Filas de una tabla ficticia, para que las acciones contextuales tengan algo que seleccionar. */
 export const DEMO_ROWS = [
-  { id: "r1", name: "Clima laboral Q3", status: "Activa" },
-  { id: "r2", name: "Onboarding 2026", status: "Borrador" },
-  { id: "r3", name: "Satisfacción de líderes", status: "Cerrada" },
+  { id: "r1", name: "Andrés Gómez · Fade", status: "Confirmada" },
+  { id: "r2", name: "Carlos Pérez · Corte clásico", status: "Por confirmar" },
+  { id: "r3", name: "Julián Ríos · Corte + barba", status: "Cancelada" },
 ] as const;
 
 /** Estado de selección compartido por las demos: alternar una fila y limpiar. */
@@ -120,7 +120,7 @@ export function DemoTable({
 }) {
   return (
     <div className={cn("space-y-1", className)}>
-      <p className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-text-muted">Encuestas</p>
+      <p className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-text-muted">Citas</p>
       {DEMO_ROWS.map((row) => {
         const isChecked = selected.includes(row.id);
         return (

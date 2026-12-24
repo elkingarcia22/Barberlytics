@@ -1,6 +1,7 @@
 import * as React from "react";
 import { useClientTouchesQuery } from "../queries";
 import { useAppT } from "@/app/i18n";
+import { useCompactViewport } from "@/lib/viewport";
 import { FilterBar, type ActiveFilter } from "@/components/filters";
 import { DateRangePicker } from "@/components/date";
 import { ThemaTabs } from "@/components/navigation";
@@ -94,9 +95,10 @@ export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney
   };
   // Periodo, barbero y servicios mandan sobre todo el historial.
   // El periodo es un rango libre: sin final, llega hasta hoy (y se lee así); sin fechas, toda su historia.
+  const compact = useCompactViewport();
   const periodRange = (
     <DateRangePicker
-      className="w-full sm:w-60"
+      className="w-full lg:w-60"
       placeholder={t("book.v2.visits.range.all")}
       value={shownRange}
       onChange={pickRange}
@@ -121,17 +123,17 @@ export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney
                   <FilterBar
                     variant="inset"
                     filters={
-                      <>
+                      <div className={compact ? "flex w-full min-w-0 items-center gap-2" : "contents"}>
                         {/* La búsqueda va dentro de la fila para que todo se acomode en una línea y pase a otra si no cabe. */}
                         {/* Una sola búsqueda para todas las sub-pestañas: en cada una busca lo suyo. */}
                         <SearchField
-                          className="w-auto min-w-48 flex-1"
+                          className="w-auto min-w-48 flex-1 max-lg:min-w-0"
                           placeholder={t(SEARCH_KEYS[subTab])}
                           value={isCitas ? historyFilters.query : subQueries[subTab]}
                           onChange={(query) => (isCitas ? updateHistory({ query }) : setSubQueries((current) => ({ ...current, [subTab]: query })))}
                           data-testid="visits-search"
                         />
-                        {periodRange}
+                        {!compact && periodRange}
                         {/* Barbero, servicios, estado e hitos en un solo botón, como en la agenda. */}
                         <VisitFiltersPopover
                           barbers={barberIds.map((id) => ({ value: id, label: nameOf(id) ?? id }))}
@@ -144,12 +146,14 @@ export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney
                           selectedServices={filters.services}
                           onServicesChange={(next) => update({ services: next })}
                           history={isCitas ? { filters: historyFilters, onChange: updateHistory } : undefined}
+                          period={compact ? { field: periodRange, active: Boolean(filters.range.from) } : undefined}
                           onClear={() => {
+                            if (compact) pickRange(undefined);
                             clearPeriodFilters();
                             updateHistory(EMPTY_HISTORY_FILTERS);
                           }}
                         />
-                      </>
+                      </div>
                     }
                     activeFilters={mergedChips}
                     onClearFilters={() => {

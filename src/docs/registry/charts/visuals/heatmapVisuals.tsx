@@ -16,7 +16,7 @@ const SEDES: readonly HeatmapColumn[] = [
   { id: "chapinero", label: "Chapinero" },
 ];
 
-/** Satisfacción (0–100) por servicio y sede, con los barberos de cada servicio dentro. */
+/** Satisfacción (0–100) por servicio y sucursal, con los barberos de cada servicio dentro. */
 const SATISFACCION: readonly HeatmapRow[] = [
   {
     id: "corte",
@@ -147,7 +147,7 @@ export const heatmapMatrixVisual: DocVisual = {
     { key: "Shift + Tab", does: "vuelve al control anterior" },
   ],
   checks: [
-    { id: "caption", title: "La tabla tiene nombre", detail: "caption sr-only con lo que mide la matriz.", code: 'caption="Satisfacción por servicio y sede"' },
+    { id: "caption", title: "La tabla tiene nombre", detail: "caption sr-only con lo que mide la matriz.", code: 'caption="Satisfacción por servicio y sucursal"' },
     { id: "number", title: "El número siempre escrito", detail: "El color es la banda; el valor va en la celda para quien no distingue colores.", code: "formatValue={(v) => `${v}%`}" },
     { id: "null", title: "Sin dato no es cero", detail: "null o undefined pintan «—»: no rellenes con 0.", code: "values: { norte: null }" },
     { id: "click", title: "Celdas que hacen algo", detail: "Con onCellClick cada celda es un botón con su aria-label completo.", code: "onCellClick={(fila, columna) => abrir(fila.id, columna.id)}" },
@@ -222,7 +222,7 @@ export const heatmapExplorerVisual: DocVisual = {
     lead: "Se recorren solos.",
     items: [
       { id: "data", label: "Con datos", render: () => <Frame className="w-[380px]">{explorer({ rows: COHORTES.slice(0, 3), expandable: false })}</Frame> },
-      { id: "highlighted", label: "Con ajustes", note: "Tras resaltar una fila o apagar bandas aparece «Restablecer» bajo la cabecera.", render: () => <Frame className="w-[380px]">{explorer({ rows: COHORTES.slice(0, 3), expandable: false, applied: <Badge variant="secondary">Sede Centro</Badge> })}</Frame> },
+      { id: "highlighted", label: "Con ajustes", note: "Tras resaltar una fila o apagar bandas aparece «Restablecer» bajo la cabecera.", render: () => <Frame className="w-[380px]">{explorer({ rows: COHORTES.slice(0, 3), expandable: false, applied: <Badge variant="secondary">Sucursal Centro</Badge> })}</Frame> },
       { id: "empty", label: "Vacío", note: "empty: sin clientes nuevos en el periodo, el mensaje en lugar de la tabla.", render: () => <Frame className="w-[380px]">{explorer({ rows: [], expandable: false, empty: <p className="text-sm text-text-muted">Sin clientes nuevos en este periodo.</p> })}</Frame> },
     ],
   },

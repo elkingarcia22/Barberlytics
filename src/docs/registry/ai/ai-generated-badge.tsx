@@ -70,22 +70,22 @@ export const aiGeneratedBadgeEntry = defineEntry({
     {
       id: "in-label",
       title: "En la línea del rótulo",
-      description: "Va junto al rótulo en versalitas («OBJETIVO 1»), no junto al título, para leerse como metadato y no como parte del contenido. Pasa el cursor para ver el tooltip.",
+      description: "Va junto al rótulo en versalitas («MENSAJE 1»), no junto al título, para leerse como metadato y no como parte del contenido. Pasa el cursor para ver el tooltip.",
       layout: "stretch",
       code: `<div className="flex items-center gap-1.5">
-  <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-text-muted">Objetivo 1</span>
+  <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-text-muted">Mensaje 1</span>
   <AiGeneratedBadge />
 </div>
-<p className="text-sm">Aumentar la retención del equipo comercial un 10% este semestre.</p>`,
+<p className="text-sm">Hola Andrés, te guardamos el sábado a las 9.</p>`,
       render: () => (
         <Card className="mx-auto w-full max-w-md">
           <CardContent className="space-y-4 pt-6">
-            <LabeledRow label="Objetivo 1" withBadge>
-              Aumentar la retención del equipo comercial un 10% este semestre.
+            <LabeledRow label="Mensaje 1" withBadge>
+              Hola Andrés, te guardamos el sábado a las 9.
             </LabeledRow>
-            <LabeledRow label="Objetivo 2">Cerrar el plan de sucesión de las tres gerencias regionales.</LabeledRow>
-            <LabeledRow label="Objetivo 3" withBadge>
-              Reducir el tiempo de onboarding de 6 a 4 semanas.
+            <LabeledRow label="Nota de Daniela">Prefiere la máquina en el 1 a los lados.</LabeledRow>
+            <LabeledRow label="Mensaje 2" withBadge>
+              Te extrañamos, Julián. ¿Vuelves esta semana?
             </LabeledRow>
           </CardContent>
         </Card>

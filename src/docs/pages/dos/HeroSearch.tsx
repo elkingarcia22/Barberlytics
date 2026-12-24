@@ -170,7 +170,7 @@ export const HeroSearch = React.forwardRef<HTMLDivElement, HeroSearchProps>(func
               )}
             >
               <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-xl", i === active ? "bg-primary text-primary-foreground" : "bg-surface-subtle text-text-secondary")}>
-                <ThemaIcon name={icon} className="size-4" />
+                <ThemaIcon name={icon} className="text-current size-4" />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-2">

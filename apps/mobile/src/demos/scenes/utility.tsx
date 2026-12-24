@@ -16,6 +16,7 @@ import { Heading, Text } from "~/vaho/typography";
 import { ActionTile } from "~/vaho/utility";
 
 import { FADE_PHOTO } from "../photos";
+import { say } from "../samples";
 import { defineScenes } from "./types";
 
 const GLASS: readonly { name: IconName; tone: GlassTone }[] = [
@@ -30,9 +31,9 @@ const GLASS: readonly { name: IconName; tone: GlassTone }[] = [
 ];
 
 const CLIENT_ACTIONS: readonly RailAction[] = [
-  { id: "new", label: "Agregar cliente", icon: "userAdd", scope: ["screen"], primary: true },
-  { id: "import", label: "Importar", icon: "upload", scope: ["screen"], overflow: true },
-  { id: "export", label: "Exportar", icon: "download", scope: ["screen"], overflow: true },
+  { id: "new", label: "Agregar cliente", icon: "userAdd", scope: ["screen"], primary: true, onSelect: say("Abre el cliente nuevo") },
+  { id: "import", label: "Importar", icon: "upload", scope: ["screen"], overflow: true, onSelect: say("Abre la importación") },
+  { id: "export", label: "Exportar", icon: "download", scope: ["screen"], overflow: true, onSelect: say("Exportando la lista…") },
 ];
 
 const APPOINTMENTS = [
@@ -50,10 +51,16 @@ function TodayList() {
   return (
     <View>
       {APPOINTMENTS.map(({ time, client, service }, index) => (
-        <ListItem key={time} title={client} description={service} meta={time} separator={index < APPOINTMENTS.length - 1} />
+        <ListItem key={time} title={client} description={service} meta={time} separator={index < APPOINTMENTS.length - 1} onPress={say(`Abre la cita de ${client}`)} />
       ))}
     </View>
   );
+}
+
+function OneRemovableTag() {
+  const [isOn, setIsOn] = React.useState(true);
+  if (!isOn) return <Button size="sm" variant="ghost" onPress={() => setIsOn(true)}>Poner la etiqueta</Button>;
+  return <Tag label="Barba" tone="info" onRemove={() => setIsOn(false)} />;
 }
 
 function RemovableTags() {
@@ -75,7 +82,7 @@ function TeamSection() {
     <View>
       <SectionHeader title="Equipo" description={`${team.length} personas en esta sucursal.`} action={<Button size="sm" onPress={invite}>Agregar</Button>} />
       {team.map((name, index) => (
-        <ListItem key={name} title={name} separator={index < team.length - 1} />
+        <ListItem key={name} title={name} separator={index < team.length - 1} onPress={say(`Abre la ficha de ${name}`)} />
       ))}
     </View>
   );
@@ -97,8 +104,8 @@ function PublishScreen() {
         }
         actions={[
           { id: "publish", label: published ? "Ocultar" : "Publicar", icon: published ? "eyeOff" : "upload", scope: ["screen"], primary: true, onSelect: () => setPublished((now) => !now) },
-          { id: "preview", label: "Vista previa", icon: "eyeOn", scope: ["screen"], group: "view" },
-          { id: "duplicate", label: "Duplicar", icon: "copy", scope: ["screen"] },
+          { id: "preview", label: "Vista previa", icon: "eyeOn", scope: ["screen"], group: "view", onSelect: say("Abre la vista previa") },
+          { id: "duplicate", label: "Duplicar", icon: "copy", scope: ["screen"], onSelect: say("Servicio duplicado") },
         ]}
       />
     </>
@@ -151,7 +158,7 @@ export const UTILITY_SCENES = defineScenes({
     casos: {
       photo: { hug: true, render: () => <IconTile size="lg" src={FADE_PHOTO} icon="scissors" /> },
       circle: { hug: true, render: () => <IconTile shape="circle" tone="info" icon="notification" /> },
-      row: { render: () => <ListItem leading={<IconTile tone="positive" icon="cashRegister" />} title="Pago recibido" description="Andrés Gómez · Corte y barba" meta="$ 45.000" separator={false} /> },
+      row: { render: () => <ListItem leading={<IconTile tone="positive" icon="cashRegister" />} title="Pago recibido" description="Andrés Gómez · Corte y barba" meta="$ 45.000" separator={false} onPress={say("Abre el pago")} /> },
     },
   },
   tag: {
@@ -187,7 +194,7 @@ export const UTILITY_SCENES = defineScenes({
     },
     estados: {
       static: { hug: true, render: () => <Tag label="Prefiere a Mateo" /> },
-      removable: { hug: true, note: "Con onRemove sale la equis.", render: () => <Tag label="Barba" tone="info" onRemove={() => undefined} /> },
+      removable: { hug: true, note: "Con onRemove sale la equis.", render: () => <OneRemovableTag /> },
       group: {
         note: "Varias en fila; las que no caben bajan a la siguiente línea.",
         render: () => (
@@ -205,7 +212,7 @@ export const UTILITY_SCENES = defineScenes({
       plain: { render: () => <SectionHeader title="Horario de la semana" /> },
       description: { render: () => <SectionHeader title="Servicios que hace" description="Lo que Camilo puede atender en la reserva." /> },
       eyebrow: { note: "Agrupa varias secciones de un mismo tema.", render: () => <SectionHeader eyebrow="Reserva en línea" title="Apariencia" description="Colores, logo e idioma de la página de reserva." /> },
-      actions: { label: "Con acción", note: "Una sola, a la derecha: lo que opera esa sección.", render: () => <SectionHeader title="Equipo" description="6 barberos en esta sede" action={<Button size="sm" variant="outline">Invitar</Button>} /> },
+      actions: { label: "Con acción", note: "Una sola, a la derecha: lo que opera esa sección.", render: () => <SectionHeader title="Equipo" description="6 barberos en esta sede" action={<Button size="sm" variant="outline" onPress={say("Abre la invitación")}>Invitar</Button>} /> },
     },
     casos: {
       basic: { render: () => <SectionHeader title="Actividad reciente" description="Últimos 30 días." /> },
@@ -213,7 +220,7 @@ export const UTILITY_SCENES = defineScenes({
       eyebrow: {
         label: "Antetítulo y enlace",
         note: "En el teléfono va una acción corta, no una fila de botones.",
-        render: () => <SectionHeader eyebrow="Hoy" title="Próximas citas" action={<Button variant="link" size="sm">Ver todo</Button>} />,
+        render: () => <SectionHeader eyebrow="Hoy" title="Próximas citas" action={<Button variant="link" size="sm" onPress={say("Abre las citas de hoy")}>Ver todo</Button>} />,
       },
     },
   },
@@ -260,7 +267,7 @@ export const UTILITY_SCENES = defineScenes({
         render: () => (
           <>
             <SystemHeader />
-            <ModuleScreen title="Citas" actions={[{ id: "new", label: "Nueva cita", icon: "plus", scope: ["screen"], primary: true }]}>
+            <ModuleScreen title="Citas" actions={[{ id: "new", label: "Nueva cita", icon: "plus", scope: ["screen"], primary: true, onSelect: say("Abre la cita nueva") }]}>
               <TodayList />
             </ModuleScreen>
           </>
@@ -289,14 +296,14 @@ export const UTILITY_SCENES = defineScenes({
   },
   "action-tile": {
     tipos: {
-      default: { render: () => <ActionTile leading={<IconTile icon="mail" />} title="Enviar recibo" description="Al correo del cliente" /> },
-      dashed: { render: () => <ActionTile tone="dashed" leading={<IconTile icon="clock" tone="neutral" />} title="Avísame si se libera una hora" description="Te escribimos al instante" /> },
-      accent: { render: () => <ActionTile tone="accent" leading={<IconTile icon="plus" />} title="Agregar otra cita" description="Para otra persona o en otro horario" /> },
+      default: { render: () => <ActionTile leading={<IconTile icon="mail" />} title="Enviar recibo" description="Al correo del cliente" onPress={say("Recibo enviado")} /> },
+      dashed: { render: () => <ActionTile tone="dashed" leading={<IconTile icon="clock" tone="neutral" />} title="Avísame si se libera una hora" description="Te escribimos al instante" onPress={say("Te avisamos si se libera una hora")} /> },
+      accent: { render: () => <ActionTile tone="accent" leading={<IconTile icon="plus" />} title="Agregar otra cita" description="Para otra persona o en otro horario" onPress={say("Abre otra cita")} /> },
       stacked: {
         render: () => (
           <View className="flex-row gap-2">
-            <ActionTile layout="stacked" leading={<IconTile icon="scissors" />} title="Corte" description="30 min" />
-            <ActionTile layout="stacked" leading={<IconTile icon="mustache" />} title="Barba" description="20 min" />
+            <ActionTile layout="stacked" leading={<IconTile icon="scissors" />} title="Corte" description="30 min" onPress={say("Elegiste Corte")} />
+            <ActionTile layout="stacked" leading={<IconTile icon="mustache" />} title="Barba" description="20 min" onPress={say("Elegiste Barba")} />
           </View>
         ),
       },
@@ -305,16 +312,16 @@ export const UTILITY_SCENES = defineScenes({
       grid: {
         render: () => (
           <View className="flex-row flex-wrap gap-2">
-            <ActionTile layout="stacked" leading={<IconTile shape="circle" icon="mail" />} title="Enviar recibo" description="Por correo o mensaje" />
-            <ActionTile layout="stacked" leading={<IconTile shape="circle" icon="calendarAdd" />} title="Al calendario" description="Google, Apple u Outlook" />
-            <ActionTile layout="stacked" leading={<IconTile shape="circle" icon="refresh" />} title="Dejarla fija" description="Cada tres semanas" />
-            <ActionTile layout="stacked" leading={<IconTile shape="circle" icon="info" />} title="Ver detalle" description="Todo lo de tu cita" />
+            <ActionTile layout="stacked" leading={<IconTile shape="circle" icon="mail" />} title="Enviar recibo" description="Por correo o mensaje" onPress={say("Recibo enviado")} />
+            <ActionTile layout="stacked" leading={<IconTile shape="circle" icon="calendarAdd" />} title="Al calendario" description="Google, Apple u Outlook" onPress={say("Se agrega a tu calendario")} />
+            <ActionTile layout="stacked" leading={<IconTile shape="circle" icon="refresh" />} title="Dejarla fija" description="Cada tres semanas" onPress={say("La cita queda fija cada tres semanas")} />
+            <ActionTile layout="stacked" leading={<IconTile shape="circle" icon="info" />} title="Ver detalle" description="Todo lo de tu cita" onPress={say("Abre el detalle de tu cita")} />
           </View>
         ),
       },
     },
     estados: {
-      rest: { render: () => <ActionTile leading={<IconTile icon="mail" />} title="Enviar recibo" description="Al correo del cliente" /> },
+      rest: { render: () => <ActionTile leading={<IconTile icon="mail" />} title="Enviar recibo" description="Al correo del cliente" onPress={say("Recibo enviado")} /> },
       hover: { skip: "Con el dedo no hay «encima»: la tarjeta responde al pulsarla." },
       focus: { skip: "En el teléfono no se recorre con el teclado." },
       disabled: { render: () => <ActionTile disabled leading={<IconTile icon="mail" />} title="Enviar recibo" description="El cliente no tiene correo" /> },
@@ -333,8 +340,8 @@ export const UTILITY_SCENES = defineScenes({
         ),
       },
       meaning: { hug: true, note: "Con label el lector lo nombra: el icono va solo y dice algo.", render: () => <ThemaIcon name="warning" tone="warning" label="Sin confirmar" /> },
-      button: { hug: true, render: () => <Button size="icon" variant="outline" aria-label="Fijar la cita"><ThemaIcon name="flag" /></Button> },
-      ai: { hug: true, note: "En la app, sparkles dibuja un destello. El orbe de Clipper es otra pieza, ClipperOrb.", render: () => <ThemaIcon name="sparkles" /> },
+      button: { hug: true, render: () => <Button size="icon" variant="outline" aria-label="Fijar la cita" onPress={say("Cita fijada")}><ThemaIcon name="flag" /></Button> },
+      ai: { hug: true, note: "sparkles es la IA: lo dibuja el orbe de Clipper, como en la web.", render: () => <ThemaIcon name="sparkles" /> },
     },
     casos: {
       status: {
@@ -361,7 +368,7 @@ export const UTILITY_SCENES = defineScenes({
       shortcut: {
         note: "La ilustración a la izquierda y el texto al lado. El lector lee solo el texto.",
         render: () => (
-          <Card onPress={() => undefined} accessibilityLabel="Encuestas" className="flex-row items-center gap-4">
+          <Card onPress={say("Abre las encuestas")} accessibilityLabel="Encuestas" className="flex-row items-center gap-4">
             <GlassIcon name="survey" tone="violet" />
             <View className="flex-1">
               <Text weight="semibold">Encuestas</Text>
@@ -502,7 +509,7 @@ export const UTILITY_SCENES = defineScenes({
           <View className="gap-3">
             <Enter><Text variant="eyebrow">Beta privada</Text></Enter>
             <Enter delay={40}><Heading level={2}>Tu barbería, con IA.</Heading></Enter>
-            <Enter delay={80}><Button>Entrar</Button></Enter>
+            <Enter delay={80}><Button onPress={say("Entras a tu barbería")}>Entrar</Button></Enter>
           </View>
         ),
       },
@@ -512,7 +519,7 @@ export const UTILITY_SCENES = defineScenes({
           <View className="gap-3">
             <Enter><Text variant="eyebrow">Beta privada</Text></Enter>
             <Enter delay={120}><Heading level={2}>Tu barbería, con IA.</Heading></Enter>
-            <Enter delay={240}><Button>Entrar</Button></Enter>
+            <Enter delay={240}><Button onPress={say("Entras a tu barbería")}>Entrar</Button></Enter>
           </View>
         ),
       },
@@ -617,7 +624,7 @@ export const UTILITY_SCENES = defineScenes({
             <Vignette />
             <Heading level={1}>Hola de nuevo</Heading>
             <Text tone="secondary" className="text-center">Entra con tu celular y mira cómo va tu día.</Text>
-            <Button fullWidth>Entrar</Button>
+            <Button fullWidth onPress={say("Entras a tu barbería")}>Entrar</Button>
           </View>
         ),
       },
@@ -710,7 +717,7 @@ export const UTILITY_SCENES = defineScenes({
               <Heading level={1}>Hola de nuevo</Heading>
               <Text tone="secondary" className="text-center">Entra con tu celular y mira cómo va tu día.</Text>
             </View>
-            <Button fullWidth>Entrar</Button>
+            <Button fullWidth onPress={say("Entras a tu barbería")}>Entrar</Button>
           </View>
         ),
       },

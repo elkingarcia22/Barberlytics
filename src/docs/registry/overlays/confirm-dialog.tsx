@@ -20,15 +20,15 @@ function PlaygroundDemo({ variant, typed, secondary }: { variant: Variant; typed
       <ConfirmDialog
         open={open}
         onOpenChange={setOpen}
-        trigger={<Button variant={isDestructive ? "destructive" : "default"}>{isDestructive ? "Eliminar registro" : "Publicar cambios"}</Button>}
+        trigger={<Button variant={isDestructive ? "destructive" : "default"}>{isDestructive ? "Borrar servicio" : "Enviar recordatorio"}</Button>}
         variant={variant}
-        title={isDestructive ? "¿Borrar el registro?" : "¿Publicar los cambios?"}
-        description={isDestructive ? "Se borrará de forma permanente y no podrá recuperarse." : "Los colaboradores verán la nueva versión de inmediato."}
-        confirmLabel={isDestructive ? "Eliminar" : "Publicar"}
-        confirmationText={typed ? "ELIMINAR" : undefined}
+        title={isDestructive ? "¿Borrar el servicio?" : "¿Enviar el recordatorio?"}
+        description={isDestructive ? "Sale del catálogo y de la reserva. No se puede deshacer." : "Le llega a Andrés por SMS."}
+        confirmLabel={isDestructive ? "Borrar" : "Enviar"}
+        confirmationText={typed ? "BORRAR" : undefined}
         secondaryLabel={secondary ? "Guardar borrador" : undefined}
         onSecondary={secondary ? () => { setResult("Guardado como borrador"); setOpen(false); } : undefined}
-        onConfirm={() => { setResult(isDestructive ? "Registro eliminado" : "Cambios publicados"); setOpen(false); }}
+        onConfirm={() => { setResult(isDestructive ? "Servicio borrado" : "Recordatorio enviado"); setOpen(false); }}
         onCancel={() => setResult("Cancelado")}
       />
       {result && <p className="text-[12px] text-text-muted">Último resultado: {result}</p>}
@@ -49,9 +49,9 @@ function AsyncDemo() {
       <ConfirmDialog
         open={open}
         onOpenChange={(next) => { if (!loading) setOpen(next); }}
-        trigger={<Button variant="outline" disabled={archived}><Archive /> {archived ? "Archivado" : "Archivar ciclo"}</Button>}
-        title="¿Archivar el ciclo 2026-Q1?"
-        description="Dejará de aparecer en el listado activo. Podrás restaurarlo desde el historial."
+        trigger={<Button variant="outline" disabled={archived}><Archive /> {archived ? "Archivada" : "Archivar campaña"}</Button>}
+        title="¿Archivar la campaña?"
+        description="Deja de salir en la lista activa. Puedes restaurarla desde el historial."
         confirmLabel="Archivar"
         loading={loading}
         onConfirm={confirm}
@@ -69,12 +69,12 @@ function TypedDemo() {
       <ConfirmDialog
         open={open}
         onOpenChange={setOpen}
-        trigger={<Button variant="destructive" disabled={deleted}><Trash2 /> {deleted ? "Encuesta eliminada" : "Eliminar encuesta"}</Button>}
+        trigger={<Button variant="destructive" disabled={deleted}><Trash2 /> {deleted ? "Sucursal borrada" : "Borrar sucursal"}</Button>}
         variant="destructive"
-        title="Eliminar «Clima laboral 2026»"
-        description="Se borrarán las 312 respuestas recibidas. Esta acción no se puede deshacer."
-        confirmationText="Clima laboral 2026"
-        confirmLabel="Eliminar definitivamente"
+        title="¿Borrar la Sucursal Norte?"
+        description="Se borran su horario y sus 3 sillas. No se puede deshacer."
+        confirmationText="Sucursal Norte"
+        confirmLabel="Borrar sucursal"
         onConfirm={() => { setDeleted(true); setOpen(false); }}
       />
       {deleted && <Button variant="link" size="xs" onClick={() => setDeleted(false)}>Reiniciar demo</Button>}
@@ -128,12 +128,12 @@ export const confirmDialogEntry = defineEntry({
       const attrs = [
         "open={open}",
         "onOpenChange={setOpen}",
-        `trigger={<Button${isDestructive ? ' variant="destructive"' : ""}>${isDestructive ? "Eliminar registro" : "Publicar cambios"}</Button>}`,
+        `trigger={<Button${isDestructive ? ' variant="destructive"' : ""}>${isDestructive ? "Borrar servicio" : "Enviar recordatorio"}</Button>}`,
         variant !== "default" ? `variant="${variant}"` : "",
-        `title="${isDestructive ? "¿Borrar el registro?" : "¿Publicar los cambios?"}"`,
-        `description="${isDestructive ? "Se borrará de forma permanente." : "Los colaboradores verán la nueva versión."}"`,
-        `confirmLabel="${isDestructive ? "Eliminar" : "Publicar"}"`,
-        typed ? 'confirmationText="ELIMINAR"' : "",
+        `title="${isDestructive ? "¿Borrar el servicio?" : "¿Enviar el recordatorio?"}"`,
+        `description="${isDestructive ? "Sale del catálogo y de la reserva." : "Le llega a Andrés por SMS."}"`,
+        `confirmLabel="${isDestructive ? "Borrar" : "Enviar"}"`,
+        typed ? 'confirmationText="BORRAR"' : "",
         secondary ? 'secondaryLabel="Guardar borrador"' : "",
         secondary ? "onSecondary={() => { saveDraft(); setOpen(false); }}" : "",
         "onConfirm={() => { run(); setOpen(false); }}",
@@ -152,9 +152,9 @@ const [loading, setLoading] = React.useState(false);
 <ConfirmDialog
   open={open}
   onOpenChange={(next) => { if (!loading) setOpen(next); }}
-  trigger={<Button variant="outline"><Archive /> Archivar ciclo</Button>}
-  title="¿Archivar el ciclo 2026-Q1?"
-  description="Dejará de aparecer en el listado activo."
+  trigger={<Button variant="outline"><Archive /> Archivar campaña</Button>}
+  title="¿Archivar la campaña?"
+  description="Deja de salir en la lista activa."
   confirmLabel="Archivar"
   loading={loading}
   onConfirm={async () => {
@@ -173,12 +173,12 @@ const [loading, setLoading] = React.useState(false);
       code: `<ConfirmDialog
   open={open}
   onOpenChange={setOpen}
-  trigger={<Button variant="destructive"><Trash2 /> Eliminar encuesta</Button>}
+  trigger={<Button variant="destructive"><Trash2 /> Borrar sucursal</Button>}
   variant="destructive"
-  title="Eliminar «Clima laboral 2026»"
-  description="Se borrarán las 312 respuestas recibidas."
-  confirmationText="Clima laboral 2026"
-  confirmLabel="Eliminar definitivamente"
+  title="¿Borrar la Sucursal Norte?"
+  description="Se borran su horario y sus 3 sillas."
+  confirmationText="Sucursal Norte"
+  confirmLabel="Borrar sucursal"
   onConfirm={() => { remove(); setOpen(false); }}
 />`,
       render: () => <TypedDemo />,

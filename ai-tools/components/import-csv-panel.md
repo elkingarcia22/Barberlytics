@@ -30,7 +30,7 @@ import { ImportCsvPanel } from "@/components/upload"
 - Sí: Limita `previewRows` a las primeras 5–10 filas: la tabla no pagina.
 - Sí: Deshabilita el botón de importar mientras `status` sea `uploading` o `validating`.
 - No: No pases el archivo completo como filas: para miles de registros usa DataTable con paginación.
-- No: No ocultes el `error` del servidor; el usuario debe poder corregir y reintentar.
+- No: No ocultes el `error` del servidor; hay que poder corregir y reintentar.
 
 Relacionados: upload-zone, upload-progress, file-preview, table
 
@@ -41,10 +41,10 @@ Relacionados: upload-zone, upload-progress, file-preview, table
 Arrastra un CSV real o usa el de ejemplo: se lee con `file.text()`, se parsea en cliente y «Importar» simula la carga con un intervalo.
 
 ```tsx
-const csv = `nombre,correo,area
-Ana Rojas,ana.rojas@empresa.com,Talento
-Luis Pérez,luis.perez@empresa.com,Ventas`;
-const sampleFile = new File([csv], "colaboradores.csv", { type: "text/csv" });
+const csv = `nombre,correo,sucursal
+Andrés Gómez,andres.gomez@correo.com,Centro
+Carlos Pérez,carlos.perez@correo.com,Norte`;
+const sampleFile = new File([csv], "clientes.csv", { type: "text/csv" });
 
 const [file, setFile] = React.useState<File>();
 const [preview, setPreview] = React.useState<{ columns: CsvPreviewColumn[]; rows: CsvPreviewRow[] }>();
@@ -81,7 +81,7 @@ Con `file`, `previewColumns` y `previewRows` el panel muestra la fila del archiv
   actions={
     <>
       <Button variant="ghost">Cancelar</Button>
-      <Button>Importar 6 registros</Button>
+      <Button>Importar 6 clientes</Button>
     </>
   }
 />

@@ -7,11 +7,11 @@ import { checkboxVisual } from "./visuals/formVisuals";
 const STATES = ["unchecked", "checked", "indeterminate"] as const;
 type CheckedState = boolean | "indeterminate";
 
-const MODULES = ["Introducción", "Comunicación efectiva", "Gestión del tiempo", "Evaluación final"] as const;
+const SERVICES = ["Corte clásico", "Arreglo de barba", "Lavado", "Diseño de cejas"] as const;
 
 function SelectAllList() {
-  const [selected, setSelected] = React.useState<string[]>(["Introducción"]);
-  const all = selected.length === MODULES.length;
+  const [selected, setSelected] = React.useState<string[]>(["Corte clásico", "Arreglo de barba"]);
+  const all = selected.length === SERVICES.length;
   const some = selected.length > 0 && !all;
   const headerState: CheckedState = all ? true : some ? "indeterminate" : false;
 
@@ -21,13 +21,13 @@ function SelectAllList() {
   return (
     <div className="w-full max-w-sm rounded-xl border border-border/60 bg-surface">
       <label className="flex items-center gap-3 border-b border-border/60 px-4 py-3 text-sm font-medium text-text-primary">
-        <Checkbox checked={headerState} onCheckedChange={(checked) => setSelected(checked === true ? [...MODULES] : [])} aria-label="Seleccionar todos" />
-        Todos los módulos
+        <Checkbox checked={headerState} onCheckedChange={(checked) => setSelected(checked === true ? [...SERVICES] : [])} aria-label="Seleccionar todos" />
+        Todos los servicios
         <span className="ml-auto text-xs font-normal text-text-muted">
-          {selected.length}/{MODULES.length}
+          {selected.length}/{SERVICES.length}
         </span>
       </label>
-      {MODULES.map((name) => (
+      {SERVICES.map((name) => (
         <label key={name} className="flex items-center gap-3 px-4 py-2.5 text-sm text-text-secondary hover:bg-muted/40">
           <Checkbox checked={selected.includes(name)} onCheckedChange={(checked) => toggle(name, checked)} />
           {name}
@@ -37,14 +37,14 @@ function SelectAllList() {
   );
 }
 
-function TermsForm() {
+function PromoForm() {
   const [accepted, setAccepted] = React.useState(false);
   return (
     <div className="flex items-start gap-3">
-      <Checkbox id="terms" checked={accepted} onCheckedChange={(checked) => setAccepted(checked === true)} className="mt-0.5" />
+      <Checkbox id="promos" checked={accepted} onCheckedChange={(checked) => setAccepted(checked === true)} className="mt-0.5" />
       <div className="grid">
-        <Label htmlFor="terms" className="leading-5">Acepto los términos y la política de privacidad</Label>
-        <p className="text-[13px] text-text-muted">{accepted ? "Listo, puedes continuar con el registro." : "Es necesario para crear la cuenta."}</p>
+        <Label htmlFor="promos" className="leading-5">Acepta recibir promociones</Label>
+        <p className="text-[13px] text-text-muted">{accepted ? "Listo: le llegan las promociones." : "Por SMS y correo. Puede darse de baja."}</p>
       </div>
     </div>
   );
@@ -98,27 +98,27 @@ export const checkboxEntry = defineEntry({
       code: `const [accepted, setAccepted] = React.useState(false);
 
 <div className="flex items-start gap-3">
-  <Checkbox id="terms" checked={accepted} onCheckedChange={(checked) => setAccepted(checked === true)} className="mt-0.5" />
+  <Checkbox id="promos" checked={accepted} onCheckedChange={(checked) => setAccepted(checked === true)} className="mt-0.5" />
   <div className="grid">
-    <Label htmlFor="terms" className="leading-5">Acepto los términos y la política de privacidad</Label>
-    <p className="text-[13px] text-text-muted">Es necesario para crear la cuenta.</p>
+    <Label htmlFor="promos" className="leading-5">Acepta recibir promociones</Label>
+    <p className="text-[13px] text-text-muted">Por SMS y correo. Puede darse de baja.</p>
   </div>
 </div>`,
-      render: () => <TermsForm />,
+      render: () => <PromoForm />,
     },
     {
       id: "select-all",
       title: "Seleccionar todo con estado indeterminado",
       description: "La casilla del encabezado refleja el conjunto: vacía, parcial (`indeterminate`) o completa.",
-      code: `const all = selected.length === MODULES.length;
+      code: `const all = selected.length === SERVICES.length;
 const some = selected.length > 0 && !all;
 
 <Checkbox
   checked={all ? true : some ? "indeterminate" : false}
-  onCheckedChange={(checked) => setSelected(checked === true ? [...MODULES] : [])}
+  onCheckedChange={(checked) => setSelected(checked === true ? [...SERVICES] : [])}
   aria-label="Seleccionar todos"
 />
-{MODULES.map((name) => (
+{SERVICES.map((name) => (
   <label key={name} className="flex items-center gap-3">
     <Checkbox checked={selected.includes(name)} onCheckedChange={(checked) => toggle(name, checked)} />
     {name}

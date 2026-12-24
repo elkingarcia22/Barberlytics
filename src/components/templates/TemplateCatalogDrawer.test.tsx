@@ -9,38 +9,38 @@ import { Wallet } from "@/icons/glyphs/Wallet";
 import { TemplateCatalogDrawer } from "./TemplateCatalogDrawer";
 import type { TemplateDefinition, TemplateGroup } from "./templateTypes";
 
-const ONBOARDING: TemplateDefinition = {
-  id: "onboarding",
-  label: "Onboarding",
-  name: "Plan de onboarding",
-  description: "Los primeros treinta días de quien entra.",
+const BIENVENIDA: TemplateDefinition = {
+  id: "bienvenida",
+  label: "Bienvenida",
+  name: "Bienvenida del cliente nuevo",
+  description: "Los primeros treinta días de quien llega.",
   meta: "4 elementos · Mes",
   icon: GraduationCap,
   tone: "brand",
   featured: true,
   pitch: "La más corta, y la que enseña cómo funciona una plantilla.",
   items: [
-    { label: "Completar la ruta de inducción", weight: 40, hint: "Cursos obligatorios del cargo." },
-    { label: "Entregar el equipo y los accesos", weight: 20 },
+    { label: "Agendar la segunda visita", weight: 40, hint: "Antes de que salga de la barbería." },
+    { label: "Pedir su reseña", weight: 20 },
   ],
 };
 
-const CLIMA: TemplateDefinition = {
-  id: "clima",
-  label: "Clima",
-  name: "Encuesta de clima",
-  description: "Favorabilidad, liderazgo y plan de acción por área.",
+const ENCUESTA: TemplateDefinition = {
+  id: "encuesta",
+  label: "Encuesta",
+  name: "Encuesta después de la cita",
+  description: "Puntualidad, corte y atención por barbero.",
   meta: "3 elementos · Semestre",
   icon: UsersRound,
   tone: "positive",
-  items: [{ label: "Subir la favorabilidad general", weight: 50 }],
+  items: [{ label: "Subir la puntualidad", weight: 50 }],
 };
 
 const FINANZAS: TemplateDefinition = {
   id: "finanzas",
   label: "Finanzas",
-  name: "Objetivos financieros",
-  description: "Margen, cartera y control del gasto.",
+  name: "Cuentas del mes",
+  description: "Margen, caja y control del gasto.",
   meta: "3 elementos · Semestre",
   icon: Wallet,
   tone: "warning",
@@ -48,7 +48,7 @@ const FINANZAS: TemplateDefinition = {
 };
 
 const GROUPS: readonly TemplateGroup[] = [
-  { id: "personas", label: "Personas", description: "La gente.", icon: UsersRound, templates: [ONBOARDING, CLIMA] },
+  { id: "personas", label: "Personas", description: "La gente.", icon: UsersRound, templates: [BIENVENIDA, ENCUESTA] },
   { id: "negocio", label: "Negocio", description: "Lo que se vende.", icon: Briefcase, templates: [FINANZAS] },
 ];
 
@@ -80,7 +80,7 @@ describe("TemplateCatalogDrawer", () => {
 
     expect(screen.getByRole("heading", { name: "Personas" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Negocio" })).toBeTruthy();
-    expect(screen.getByLabelText("Recomendada: Plan de onboarding")).toBeTruthy();
+    expect(screen.getByLabelText("Recomendada: Bienvenida del cliente nuevo")).toBeTruthy();
     expect(screen.getByText("La más corta, y la que enseña cómo funciona una plantilla.")).toBeTruthy();
   });
 
@@ -95,11 +95,11 @@ describe("TemplateCatalogDrawer", () => {
   test("la búsqueda filtra por nombre sin exigir la tilde y aparta la destacada", async () => {
     render(<Host />);
 
-    await userEvent.type(screen.getByLabelText("Buscar plantilla"), "favorabilidad");
+    await userEvent.type(screen.getByLabelText("Buscar plantilla"), "puntualidad");
 
     expect(screen.getByRole("heading", { name: "Personas" })).toBeTruthy();
     expect(screen.queryByRole("heading", { name: "Negocio" })).toBeNull();
-    expect(screen.queryByLabelText("Recomendada: Plan de onboarding")).toBeNull();
+    expect(screen.queryByLabelText("Recomendada: Bienvenida del cliente nuevo")).toBeNull();
   });
 
   test("la búsqueda también encuentra por el contenido de la plantilla", async () => {
@@ -124,21 +124,21 @@ describe("TemplateCatalogDrawer", () => {
   test("abrir una plantilla lleva a su ficha con sus líneas y su peso", async () => {
     render(<Host />);
 
-    await userEvent.click(screen.getByRole("button", { name: /Encuesta de clima/ }));
+    await userEvent.click(screen.getByRole("button", { name: /Encuesta después de la cita/ }));
 
-    expect(screen.getByRole("heading", { name: "Encuesta de clima" })).toBeTruthy();
-    expect(screen.getByText("Subir la favorabilidad general")).toBeTruthy();
-    expect(screen.getByText("Favorabilidad, liderazgo y plan de acción por área.")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Encuesta después de la cita" })).toBeTruthy();
+    expect(screen.getByText("Subir la puntualidad")).toBeTruthy();
+    expect(screen.getByText("Puntualidad, corte y atención por barbero.")).toBeTruthy();
   });
 
   test("la ficha muestra el detalle de cada línea cuando lo trae", async () => {
-    render(<Host initialTemplateId="onboarding" />);
+    render(<Host initialTemplateId="bienvenida" />);
 
-    expect(screen.getByText("Cursos obligatorios del cargo.")).toBeTruthy();
+    expect(screen.getByText("Antes de que salga de la barbería.")).toBeTruthy();
   });
 
   test("desde la ficha se vuelve a la galería", async () => {
-    render(<Host initialTemplateId="clima" />);
+    render(<Host initialTemplateId="encuesta" />);
 
     expect(screen.queryByRole("heading", { name: "Personas" })).toBeNull();
 
@@ -149,17 +149,17 @@ describe("TemplateCatalogDrawer", () => {
   test("abre directamente en la ficha que señala initialTemplateId", () => {
     render(<Host initialTemplateId="finanzas" />);
 
-    expect(screen.getByRole("heading", { name: "Objetivos financieros" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Cuentas del mes" })).toBeTruthy();
   });
 
   test("«Usar plantilla» entrega la plantilla abierta a quien monta el panel", async () => {
     const onUseTemplate = vi.fn();
-    render(<Host initialTemplateId="clima" onUseTemplate={onUseTemplate} />);
+    render(<Host initialTemplateId="encuesta" onUseTemplate={onUseTemplate} />);
 
     await userEvent.click(screen.getByRole("button", { name: "Usar plantilla" }));
 
     expect(onUseTemplate).toHaveBeenCalledTimes(1);
-    expect(onUseTemplate.mock.calls[0][0].id).toBe("clima");
+    expect(onUseTemplate.mock.calls[0][0].id).toBe("encuesta");
   });
 
   test("la destacada se puede usar sin pasar por su ficha", async () => {
@@ -168,16 +168,16 @@ describe("TemplateCatalogDrawer", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Usar plantilla" }));
 
-    expect(onUseTemplate.mock.calls[0][0].id).toBe("onboarding");
+    expect(onUseTemplate.mock.calls[0][0].id).toBe("bienvenida");
   });
 
   test("la ficha ofrece otras plantillas y saltar a una cambia de ficha", async () => {
-    render(<Host initialTemplateId="onboarding" />);
+    render(<Host initialTemplateId="bienvenida" />);
 
     expect(screen.getByRole("heading", { name: "Otras que te pueden servir" })).toBeTruthy();
 
-    await userEvent.click(screen.getByRole("button", { name: /Encuesta de clima/ }));
-    expect(screen.getByRole("heading", { name: "Encuesta de clima" })).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: /Encuesta después de la cita/ }));
+    expect(screen.getByRole("heading", { name: "Encuesta después de la cita" })).toBeTruthy();
   });
 
   test("la vista de lista cambia las fichas sin perder las plantillas", async () => {
@@ -186,13 +186,13 @@ describe("TemplateCatalogDrawer", () => {
     await userEvent.click(screen.getByRole("radio", { name: "Lista" }));
 
     expect(screen.getByRole("radio", { name: "Lista" }).getAttribute("aria-checked")).toBe("true");
-    expect(screen.getByRole("button", { name: /Encuesta de clima/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Encuesta después de la cita/ })).toBeTruthy();
   });
 
   test("con un solo estante, la galería no dibuja su cabecera", () => {
-    render(<Host groups={[{ id: "todas", label: "Todas las plantillas", templates: [ONBOARDING, CLIMA] }]} />);
+    render(<Host groups={[{ id: "todas", label: "Todas las plantillas", templates: [BIENVENIDA, ENCUESTA] }]} />);
 
     expect(screen.queryByRole("heading", { name: "Todas las plantillas" })).toBeNull();
-    expect(screen.getByRole("button", { name: /Encuesta de clima/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Encuesta después de la cita/ })).toBeTruthy();
   });
 });

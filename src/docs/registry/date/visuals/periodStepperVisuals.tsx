@@ -126,6 +126,7 @@ export const periodStepperVisual: DocVisual = {
     { id: "url", title: "La fecha vive en la dirección", detail: "Al recargar o compartir se ve el mismo día.", code: "?fecha=2026-09-25" },
   ],
   history: [
+    { date: "23 dic 2026", title: "Tamaño para el dedo", body: "size=\"touch\": 44 px y el periodo al centro, para la fila de control de una pantalla en el teléfono." },
     { date: "18 dic 2026", title: "Ficha completa", body: "Tipos, anatomía, casos, estados, escena, haz y evita, teclado y lista propia." },
     { date: "18 dic 2026", title: "Una sola pieza", body: "Reemplaza las flechas que el calendario y tres cajones tenían por su cuenta." },
   ],

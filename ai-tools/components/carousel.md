@@ -47,9 +47,9 @@ Las flechas se colocan fuera del viewport (-48px); deja margen lateral al conten
 <div className="w-full max-w-sm px-12">
   <Carousel>
     <CarouselContent>
-      {courses.map((course) => (
-        <CarouselItem key={course}>
-          <Card><CardContent className="flex aspect-video items-center justify-center">{course}</CardContent></Card>
+      {works.map((work) => (
+        <CarouselItem key={work}>
+          <Card><CardContent className="flex aspect-video items-center justify-center">{work}</CardContent></Card>
         </CarouselItem>
       ))}
     </CarouselContent>
@@ -66,9 +66,9 @@ El ancho de cada slide lo define `basis-*` en `CarouselItem`; `align: "start"` a
 ```tsx
 <Carousel opts={{ align: "start" }} className="px-12">
   <CarouselContent>
-    {courses.map((course) => (
-      <CarouselItem key={course} className="md:basis-1/2 lg:basis-1/3">
-        <Card><CardContent className="flex aspect-square items-center justify-center">{course}</CardContent></Card>
+    {works.map((work) => (
+      <CarouselItem key={work} className="md:basis-1/2 lg:basis-1/3">
+        <Card><CardContent className="flex aspect-square items-center justify-center">{work}</CardContent></Card>
       </CarouselItem>
     ))}
   </CarouselContent>
@@ -108,9 +108,9 @@ Fija una altura en `CarouselContent`; las flechas rotan y se colocan arriba y ab
 ```tsx
 <Carousel orientation="vertical" className="w-full max-w-xs">
   <CarouselContent className="h-[220px]">
-    {courses.map((course) => (
-      <CarouselItem key={course} className="basis-1/2">
-        <Card><CardContent className="flex h-[100px] items-center justify-center">{course}</CardContent></Card>
+    {works.map((work) => (
+      <CarouselItem key={work} className="basis-1/2">
+        <Card><CardContent className="flex h-[100px] items-center justify-center">{work}</CardContent></Card>
       </CarouselItem>
     ))}
   </CarouselContent>

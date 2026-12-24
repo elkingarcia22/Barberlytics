@@ -41,42 +41,42 @@ Relacionados: heatmap-explorer, heatmap-chart, metric-card, table-shell, status-
 
 ## Ejemplos
 
-### Objetivos por área
+### Metas por barbero
 
 Las filas con `children` traen un botón de desplegar. Al montar se abren todas; con `defaultExpanded` se elige cuáles.
 
 ```tsx
-const areas = [
-  { id: "ventas", label: "Ventas" },
-  { id: "marketing", label: "Marketing" },
+const barberos = [
+  { id: "mateo", label: "Mateo" },
+  { id: "daniela", label: "Daniela" },
   // …
 ];
 
-const objetivos = [
+const metas = [
   {
-    id: "crecer",
-    label: "Crecer en cuentas grandes",
-    caption: "Objetivo de empresa",
-    values: { ventas: 82, marketing: 71, producto: 64 },
+    id: "agenda",
+    label: "Llenar la agenda",
+    caption: "Meta del mes",
+    values: { mateo: 82, daniela: 71, camilo: 64 },
     children: [
-      { id: "crecer-pipeline", label: "Duplicar el pipeline enterprise",
-        values: { ventas: 96, marketing: 88, producto: null } },
+      { id: "agenda-tardes", label: "Llenar las tardes entre semana",
+        values: { mateo: 96, daniela: 88, camilo: null } },
     ],
   },
 ];
 
-<HeatmapMatrix columns={areas} rows={objetivos} rowHeaderLabel="Objetivo" />
+<HeatmapMatrix columns={barberos} rows={metas} rowHeaderLabel="Meta" />
 ```
 
 ### Solo el primer nivel
 
-Con `defaultExpanded={[]}` la matriz arranca cerrada: se lee el resumen por objetivo de empresa y se abre lo que interese.
+Con `defaultExpanded={[]}` la matriz arranca cerrada: se lee el resumen por meta del mes y se abre lo que interese.
 
 ```tsx
 <HeatmapMatrix
-  columns={areas}
-  rows={objetivos}
-  rowHeaderLabel="Objetivo"
+  columns={barberos}
+  rows={metas}
+  rowHeaderLabel="Meta"
   defaultExpanded={[]}
 />
 ```
@@ -86,9 +86,9 @@ Con `defaultExpanded={[]}` la matriz arranca cerrada: se lee el resumen por obje
 Un `null` en `values` no es un cero: la celda sale gris y fuera de escala, con un guion. Distinguirlas evita leer «no aplica» como «va mal».
 
 ```tsx
-const objetivos = [{
-  id: "crecer-pipeline",
-  label: "Duplicar el pipeline enterprise",
-  values: { ventas: 96, marketing: 88, producto: null, operaciones: null },
+const metas = [{
+  id: "agenda-tardes",
+  label: "Llenar las tardes entre semana",
+  values: { mateo: 96, daniela: 88, camilo: null, emilio: null },
 }];
 ```

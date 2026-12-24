@@ -6,8 +6,8 @@ import { aiAnalyzingStateVisual } from "./visuals/aiInteractionVisuals";
 
 const VARIANTS = ["panel", "inline"] as const;
 const STEPS = [
-  { title: "Leyendo el archivo", detail: "participantes.xlsx" },
-  { title: "Detectando columnas", detail: "Nombre, correo, área" },
+  { title: "Leyendo el archivo", detail: "clientes.xlsx" },
+  { title: "Detectando columnas", detail: "Nombre, celular, correo" },
   { title: "Validando correos", detail: "482 filas" },
   { title: "Preparando la importación", detail: "Casi listo" },
 ] as const;
@@ -44,7 +44,7 @@ function SequencePanel() {
         title={progress >= 100 ? "Importación lista" : step.title}
         detail={step.detail}
         progress={progress}
-        caption="La IA revisa el archivo antes de crear los participantes."
+        caption="Clipper revisa el archivo antes de crear los clientes."
       />
       <Button variant="outline" size="sm" className="self-end" onClick={restart}>
         Reiniciar
@@ -78,8 +78,8 @@ export const aiAnalyzingStateEntry = defineEntry({
   playground: definePlayground({
     controls: {
       variant: { type: "select", options: VARIANTS, default: "panel" },
-      title: { type: "text", default: "Analizando participantes" },
-      detail: { type: "text", label: "Detalle (panel)", default: "482 filas" },
+      title: { type: "text", default: "Buscando quién se pasó" },
+      detail: { type: "text", label: "Detalle (panel)", default: "248 clientes" },
       caption: { type: "text", label: "Pie (panel)", default: "Puedes seguir editando mientras tanto." },
       withProgress: { type: "boolean", label: "Con progreso", default: true },
       progress: { type: "number", default: 62, min: 0, max: 100, step: 2 },
@@ -116,9 +116,9 @@ const step = STEPS[Math.min(STEPS.length - 1, Math.floor((progress / 100) * STEP
 
 <AiAnalyzingState
   title={progress >= 100 ? "Importación lista" : step}
-  detail="participantes.xlsx"
+  detail="clientes.xlsx"
   progress={progress}
-  caption="La IA revisa el archivo antes de crear los participantes."
+  caption="Clipper revisa el archivo antes de crear los clientes."
 />`,
       render: () => <SequencePanel />,
     },
@@ -134,7 +134,7 @@ const step = STEPS[Math.min(STEPS.length - 1, Math.floor((progress / 100) * STEP
       id: "inline",
       title: "Inline",
       description: "Para huecos donde el panel no cabe, como una tarjeta que se está rehaciendo.",
-      code: `<AiAnalyzingState variant="inline" title="Reescribiendo la pregunta" />`,
+      code: `<AiAnalyzingState variant="inline" title="Reescribiendo el mensaje" />`,
       render: () => <SequenceInline />,
     },
   ],

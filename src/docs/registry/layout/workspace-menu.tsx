@@ -1,9 +1,9 @@
 import * as React from "react";
 import { Palette } from "@/icons/glyphs/Palette";
 import { WorkspaceMenu } from "@/components/app-shell/WorkspaceMenu";
-import { SETTINGS_GROUPS } from "@/components/app-shell/appShellData";
 import { BrandMark } from "@/components/app-shell/BrandMark";
 import { defineEntry, definePlayground } from "../types";
+import { SETTINGS_GROUPS } from "@/components/app-shell/appShellData";
 import { workspaceMenuVisual } from "./visuals/menuVisuals";
 
 /** El disparador tal y como lo monta AppSidebar: la fila de marca. */

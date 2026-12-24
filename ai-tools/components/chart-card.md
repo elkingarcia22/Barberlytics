@@ -44,7 +44,7 @@ import { ChartCard } from "@/components/charts"
 
 ## Guías
 
-- Sí: Escribe títulos que digan qué se mide y en qué unidad: «Horas de aprendizaje por área».
+- Sí: Escribe títulos que digan qué se mide y en qué unidad: «Ingresos por barbero en pesos».
 - Sí: Reserva actions para exportar o abrir el detalle; los filtros van en el slot filters.
 - Sí: Mantén el mismo height entre tarjetas de una misma fila del dashboard.
 - No: No pongas otra Card dentro como hijo: los bordes se duplican.
@@ -60,9 +60,9 @@ Eyebrow, título, descripción, acciones, filtros y footer. El title también es
 
 ```tsx
 <ChartCard
-  meta="Adopción"
-  title="Colaboradores activos por área"
-  description="Clientes con al menos una visita en el periodo"
+  meta="Sucursal Centro"
+  title="Citas por día"
+  description="Semana del 14 al 19 de dic"
   option={option}
   height={240}
   actions={
@@ -81,7 +81,7 @@ Eyebrow, título, descripción, acciones, filtros y footer. El title también es
       </SelectContent>
     </Select>
   }
-  footer="Fuente: analítica de plataforma · actualizado hace 2 horas"
+  footer="Solo citas atendidas."
 />
 ```
 
@@ -92,7 +92,7 @@ Cargando, vacío y error se delegan a ChartShell; el encabezado se mantiene para
 ```tsx
 <ChartCard title="Cargando" option={option} height={160} loading />
 <ChartCard title="Sin datos" option={option} height={160} empty />
-<ChartCard title="Con error" option={option} height={160} error="El reporte tardó demasiado en responder." />
+<ChartCard title="Con error" option={option} height={160} error="El informe tardó demasiado en responder." />
 ```
 
 ### Contenido propio
@@ -100,12 +100,12 @@ Cargando, vacío y error se delegan a ChartShell; el encabezado se mantiene para
 Los hijos reemplazan al EChart, así puedes reutilizar el encabezado para una tabla o una lista de ranking.
 
 ```tsx
-<ChartCard title="Ranking por área" description="Colaboradores activos" height="auto">
+<ChartCard title="Los que más atienden" description="Citas de hoy" height="auto">
   <ol className="flex flex-col gap-2 text-sm">
-    {ranking.map((item, i) => (
-      <li key={item.area} className="flex items-center justify-between rounded-lg bg-muted/50 px-3 py-2">
-        <span><span className="mr-2 text-muted-foreground">{i + 1}.</span>{item.area}</span>
-        <span className="font-medium tabular-nums">{item.activos}</span>
+    {barberosDeHoy.map((item, i) => (
+      <li key={item.barbero} className="flex items-center justify-between rounded-lg bg-muted/50 px-3 py-2">
+        <span><span className="mr-2 text-muted-foreground">{i + 1}.</span>{item.barbero}</span>
+        <span className="font-medium tabular-nums">{item.citas}</span>
       </li>
     ))}
   </ol>

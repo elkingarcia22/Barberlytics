@@ -39,9 +39,9 @@ Cada tipo trae su icono y tinte de borde; el fondo se mantiene sobrio.
 
 ```tsx
 toast("Nota guardada");
-toast.success("Encuesta publicada");
-toast.info("Hay una versión nueva disponible");
-toast.warning("Quedan 2 asientos");
+toast.success("Cita cobrada");
+toast.info("Mañana es festivo: abres a las 10:00");
+toast.warning("Quedan 2 pomadas");
 toast.error("No se pudo conectar");
 ```
 
@@ -50,8 +50,8 @@ toast.error("No se pudo conectar");
 El patrón para acciones reversibles: se ejecuta de inmediato y el toast ofrece revertirla.
 
 ```tsx
-toast("Encuesta eliminada", {
-  description: "Clima Q3 se movió a la papelera.",
+toast("Servicio borrado", {
+  description: "Arreglo de barba ya no sale en la reserva.",
   action: { label: "Deshacer", onClick: restore },
 });
 ```
@@ -61,10 +61,10 @@ toast("Encuesta eliminada", {
 Un solo toast que pasa de cargando a éxito o error según resuelva la promesa.
 
 ```tsx
-toast.promise(uploadFile(file), {
-  loading: "Subiendo archivo…",
-  success: (name) => `${name} se importó correctamente`,
-  error: "No se pudo subir el archivo",
+toast.promise(importClients(file), {
+  loading: "Importando…",
+  success: (count) => `Entraron ${count} clientes y ninguno repetido`,
+  error: "No se pudo importar el archivo",
 });
 ```
 
@@ -73,8 +73,8 @@ toast.promise(uploadFile(file), {
 `duration: Infinity` lo deja fijo; `toast.dismiss(id)` lo cierra desde código.
 
 ```tsx
-const id = toast.warning("Tu sesión expira en 5 minutos", {
-  description: "Guarda los cambios pendientes.",
+const id = toast.warning("La caja sigue abierta", {
+  description: "Ciérrala antes de irte.",
   duration: Infinity,
 });
 

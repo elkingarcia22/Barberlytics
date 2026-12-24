@@ -8,6 +8,7 @@ import type { RailAction } from "~/vaho/actions";
 import { ActionFooter, DashboardSection, MetricRow, SettingsIndex, useDetailDrawer, useSettingsDrawer, useTaskPanel, type SettingsIndexItem } from "~/vaho/blocks";
 import { BarList, ChartCard, DeltaPill } from "~/vaho/charts";
 import { Avatar, StatusBadge } from "~/vaho/data-display";
+import { toast } from "~/vaho/feedback";
 import { FilterTiles } from "~/vaho/filters";
 import { Field, FormSheet, Input, PhoneInput } from "~/vaho/forms";
 import { InfoCard, Stat } from "~/vaho/layout";
@@ -21,9 +22,9 @@ import { useTemplateCatalog } from "~/vaho/templates";
 import { Text } from "~/vaho/typography";
 
 import { Live } from "../Live";
+import { say } from "../samples";
 import { defineScenes } from "./types";
 
-const noop = () => undefined;
 /** Dentro de la ficha la cabecera del sistema va apagada; aquí es parte de la pieza. */
 const HEADER = { headerShown: true };
 
@@ -43,14 +44,14 @@ const clientItem = (client: Client): ListItemSpec => ({
   description: `${client.phone} · ${client.lastVisit}`,
   badge: client.risk ? <StatusBadge status="warning" label="En riesgo" /> : undefined,
 });
-const CLIENT_ACTIONS: readonly DataListAction<Client>[] = [{ id: "message", label: "Mensaje", icon: "chat", swipe: "trailing", bulk: true, onPress: noop }];
+const CLIENT_ACTIONS: readonly DataListAction<Client>[] = [{ id: "message", label: "Mensaje", icon: "chat", swipe: "trailing", bulk: true, onPress: say("Mensaje enviado") }];
 const VIEWS = [
   { value: "all", label: "Todos", count: 4 },
   { value: "risk", label: "En riesgo", count: 1 },
 ];
 const MODULE_ACTIONS: readonly RailAction[] = [
-  { id: "new", label: "Crear cliente", icon: "plus", scope: ["screen"], primary: true, onSelect: noop },
-  { id: "export", label: "Exportar", icon: "download", scope: ["screen"], overflow: true, onSelect: noop },
+  { id: "new", label: "Crear cliente", icon: "plus", scope: ["screen"], primary: true, onSelect: say("Abre el cliente nuevo") },
+  { id: "export", label: "Exportar", icon: "download", scope: ["screen"], overflow: true, onSelect: say("Prepara el archivo de clientes") },
 ];
 const MODULE_TABS = [
   { id: "list", label: "Lista" },
@@ -91,7 +92,7 @@ function ClientRows({ clients = CLIENTS }: { clients?: readonly Client[] }) {
   return (
     <ListSection>
       {clients.map((client) => (
-        <ListItem key={client.id} leading={<Avatar name={client.name} size="md" />} title={client.name} description={`Vino ${client.lastVisit}`} onPress={noop} />
+        <ListItem key={client.id} leading={<Avatar name={client.name} size="md" />} title={client.name} description={`Vino ${client.lastVisit}`} onPress={say(`Abre la ficha de ${client.name}`)} />
       ))}
     </ListSection>
   );
@@ -115,7 +116,7 @@ function Reopen({ onPress }: { onPress: () => void }) {
 }
 
 function OpenCatalog() {
-  const { open } = useTemplateCatalog({ groups: TEMPLATE_GROUPS, onUseTemplate: noop });
+  const { open } = useTemplateCatalog({ groups: TEMPLATE_GROUPS, onUseTemplate: (template) => void toast(`Usas «${template.name}»`) });
   useOpenAtStart(open);
   return <Reopen onPress={open} />;
 }
@@ -124,7 +125,7 @@ function AwayRows({ names }: { names: readonly string[] }) {
   return (
     <ListSection>
       {names.map((name) => (
-        <ListItem key={name} leading={<Avatar name={name} size="md" />} title={name} description="Con Mateo · hace 2 meses" onPress={noop} />
+        <ListItem key={name} leading={<Avatar name={name} size="md" />} title={name} description="Con Mateo · hace 2 meses" onPress={say(`Abre la ficha de ${name}`)} />
       ))}
     </ListSection>
   );
@@ -147,7 +148,7 @@ function OpenDetail() {
       { id: "late", label: "Van tarde", count: 3, body: <View testID="personas"><AwayRows names={["Julián Torres", "Felipe Moreno", "Andrés Gómez"]} /></View> },
       { id: "lost", label: "Se perdieron", count: 2, body: <AwayRows names={["Camilo Díaz", "Mateo Rojas"]} /> },
     ],
-    destination: { id: "followup", label: "Ver en Seguimiento", onSelect: noop },
+    destination: { id: "followup", label: "Ver en Seguimiento", onSelect: say("Abre Seguimiento") },
   });
   useOpenAtStart(open);
   return <Reopen onPress={open} />;
@@ -155,16 +156,20 @@ function OpenDetail() {
 
 function OpenSettings() {
   const [tab, setTab] = React.useState("when");
+  const [isDirty, setIsDirty] = React.useState(true);
   const open = useSettingsDrawer({
     title: "Configurar seguimiento",
     description: "A quién avisar y cuándo",
     tabs: SETTINGS_TABS,
     tab,
     onTabChange: setTab,
-    dirty: true,
-    onSave: noop,
-    onDiscard: noop,
-    children: <SettingsIndex title="Momentos" hint="2 de 3 activos" items={RULES} onOpen={noop} />,
+    dirty: isDirty,
+    onSave: () => {
+      setIsDirty(false);
+      toast.success("Reglas guardadas");
+    },
+    onDiscard: () => setIsDirty(false),
+    children: <SettingsIndex title="Momentos" hint="2 de 3 activos" items={RULES} onOpen={(id) => toast(`Abre «${RULES.find((rule) => rule.id === id)?.title ?? id}»`)} />,
   });
   useOpenAtStart(open);
   return <Reopen onPress={open} />;
@@ -176,7 +181,7 @@ function OpenTask() {
     title: "Cobrar",
     head: { eyebrow: "Por cobrar", title: "Carlos Pérez", lead: "Corte y barba con Andrés" },
     summary: { label: "Total", value: "$ 45.000" },
-    action: { label: "Cobrar $ 45.000", onPress: noop },
+    action: { label: "Cobrar $ 45.000", onPress: say("Pago registrado") },
     children: (
       <View testID="preguntas">
         <PanelQuestion title="¿Cómo paga?">
@@ -204,13 +209,17 @@ export const BLOCKS_PARTS = defineScenes({
           { mark: "La acción, en rojo. Repite el verbo del título.", at: "Borrar Sucursal Norte" },
         ],
         render: () => (
-          <FormSheet title="Borrar la sucursal" tone="danger" description="Se borran su agenda y sus horarios. No se puede deshacer." submitLabel="Borrar Sucursal Norte" onSubmit={noop}>
-            <View testID="nombre">
-              <Field label="Escribe «Sucursal Norte» para confirmar">
-                <Input value="Sucursal Norte" />
-              </Field>
-            </View>
-          </FormSheet>
+          <Live start="Sucursal Norte">
+            {(value, setValue) => (
+              <FormSheet title="Borrar la sucursal" tone="danger" description="Se borran su agenda y sus horarios. No se puede deshacer." submitLabel="Borrar Sucursal Norte" disabled={value !== "Sucursal Norte"} onSubmit={say("Sucursal borrada")}>
+                <View testID="nombre">
+                  <Field label="Escribe «Sucursal Norte» para confirmar">
+                    <Input value={value} onChangeText={setValue} />
+                  </Field>
+                </View>
+              </FormSheet>
+            )}
+          </Live>
         ),
       },
     },
@@ -226,7 +235,7 @@ export const BLOCKS_PARTS = defineScenes({
           { mark: "El contenido, debajo de una línea.", at: "Mateo Ruiz ^1" },
         ],
         render: () => (
-          <DrawerSection icon="users" title="Barberos" hint="Quién lo hace" badge="2" action={<Button testID="anadir" size="sm" variant="outline">Añadir</Button>}>
+          <DrawerSection icon="users" title="Barberos" hint="Quién lo hace" badge="2" action={<Button testID="anadir" size="sm" variant="outline" onPress={say("Abre el equipo")}>Añadir</Button>}>
             <Text>Mateo Ruiz</Text>
             <Text>Andrés Gómez</Text>
           </DrawerSection>
@@ -249,12 +258,12 @@ export const BLOCKS_PARTS = defineScenes({
         render: () => (
           <>
             <Stack.Screen options={HEADER} />
-            <RecordScreen ids={CLIENT_IDS} openId="2" onOpenChange={noop} title="Mateo Vargas" titleLeading={<View testID="foto"><Avatar name="Mateo Vargas" size="lg" /></View>} description="Vino hace 12 días" prevLabel="Cliente anterior" nextLabel="Cliente siguiente">
+            <Live start={CLIENTS[1]}>{(client, setClient) => <RecordScreen ids={CLIENT_IDS} openId={client.id} onOpenChange={(id) => setClient(CLIENTS.find((other) => other.id === id) ?? client)} title={client.name} titleLeading={<View testID="foto"><Avatar name={client.name} size="lg" /></View>} description={`Vino ${client.lastVisit}`} prevLabel="Cliente anterior" nextLabel="Cliente siguiente">
               <View testID="cuerpo" className="gap-section">
                 <InfoCard title="Su ritmo"><Stat label="Visitas" value="9" hint="Suele venir cada 21 días" /></InfoCard>
                 <InfoCard title="Lo que gasta"><Stat label="Por visita" value="$ 48.000" /></InfoCard>
               </View>
-            </RecordScreen>
+            </RecordScreen>}</Live>
           </>
         ),
       },
@@ -335,10 +344,10 @@ export const BLOCKS_PARTS = defineScenes({
           { mark: "Las tarjetas, una por fila y con el mismo espacio. En una tableta van dos.", at: "css:[data-testid=grafica]" },
         ],
         render: () => (
-          <DashboardSection title="Qué piden" description="Del lunes al sábado" action={<Button testID="control" size="sm" variant="outline">Esta semana</Button>}>
+          <Live start="Esta semana">{(period, setPeriod) => <DashboardSection title="Qué piden" description="Del lunes al sábado" action={<Button testID="control" size="sm" variant="outline" onPress={() => setPeriod(period === "Esta semana" ? "Este mes" : "Esta semana")}>{period}</Button>}>
             <View testID="grafica"><ChartCard title="Citas de la semana" spec={WEEK} /></View>
             <BarList title="Lo más pedido" items={SERVICES} unit="citas" />
-          </DashboardSection>
+          </DashboardSection>}</Live>
         ),
       },
     },
@@ -373,7 +382,7 @@ export const BLOCKS_PARTS = defineScenes({
         render: () => (
           <>
             <Stack.Screen options={HEADER} />
-            <DataList title="Clientes" noun="cliente" rows={CLIENTS} getRowId={clientId} item={clientItem} searchBy={clientText} selectable actions={CLIENT_ACTIONS} summary="4 clientes" header={<Live start="all">{(value, setValue) => <FilterTiles label="Vistas" items={VIEWS} value={value} onChange={setValue} />}</Live>} onRowPress={noop} />
+            <Live start="all">{(value, setValue) => <DataList title="Clientes" noun="cliente" rows={CLIENTS.filter((client) => value === "all" || client.risk)} getRowId={clientId} item={clientItem} searchBy={clientText} selectable actions={CLIENT_ACTIONS} summary="4 clientes" header={<FilterTiles label="Vistas" items={VIEWS} value={value} onChange={setValue} />} onRowPress={(client) => toast(`Abre la ficha de ${client.name}`)} />}</Live>
           </>
         ),
       },
@@ -409,10 +418,10 @@ export const BLOCKS_PARTS = defineScenes({
           { mark: "El botón que envía, a lo ancho. Dice lo que va a pasar.", at: "Guardar cliente" },
         ],
         render: () => (
-          <FormSheet title="Editar cliente" description="Carlos Pérez, cliente desde marzo." submitLabel="Guardar cliente" onSubmit={noop}>
+          <FormSheet title="Editar cliente" description="Carlos Pérez, cliente desde marzo." submitLabel="Guardar cliente" onSubmit={say("Cliente guardado")}>
             <View testID="campos" className="gap-section">
               <Field label="Nombre" required><Input defaultValue="Carlos Pérez" /></Field>
-              <Field label="Celular" description="Para enviarle sus recordatorios."><PhoneInput value="+573001234567" /></Field>
+              <Field label="Celular" description="Para enviarle sus recordatorios."><Live start="+573001234567">{(value, setValue) => <PhoneInput value={value} onValueChange={setValue} />}</Live></Field>
             </View>
           </FormSheet>
         ),
@@ -465,14 +474,18 @@ export const BLOCKS_PARTS = defineScenes({
           { mark: "La marca de la que está puesta.", at: "css:[data-testid=lista] [aria-label^='Mateo Ruiz'] svg" },
         ],
         render: () => (
-          <View className="gap-section">
-            <View testID="campo">
-              <PickerField field={{ eyebrow: "Barbero", value: "Mateo Ruiz", round: true }} list={{ title: "¿Con quién?", options: BARBERS, value: "Mateo Ruiz", onChange: noop }} />
-            </View>
-            <View testID="lista" className="h-64 overflow-hidden rounded-2xl border border-border/60">
-              <SelectionScreen request={{ title: "Barbero", mode: "single", description: "¿Con quién?", options: BARBERS, value: "Mateo Ruiz", onChange: noop }} />
-            </View>
-          </View>
+          <Live start="Mateo Ruiz">
+            {(value, setValue) => (
+              <View className="gap-section">
+                <View testID="campo">
+                  <PickerField field={{ eyebrow: "Barbero", value, round: true }} list={{ title: "¿Con quién?", options: BARBERS, value, onChange: (next) => setValue(String(next)) }} />
+                </View>
+                <View testID="lista" className="h-64 overflow-hidden rounded-2xl border border-border/60">
+                  <SelectionScreen key={value} request={{ title: "Barbero", mode: "single", description: "¿Con quién?", options: BARBERS, value, onChange: (next) => setValue(String(next)) }} />
+                </View>
+              </View>
+            )}
+          </Live>
         ),
       },
     },
@@ -489,10 +502,10 @@ export const BLOCKS_PARTS = defineScenes({
         render: () => (
           <ActionFooter
             actions={[
-              { id: "book", label: "Agendar", testID: "agendar", onSelect: noop },
-              { id: "write", label: "Escribirle", testID: "escribir", options: [{ id: "sms", label: "Por mensaje", onSelect: noop }, { id: "mail", label: "Por correo", onSelect: noop }] },
-              { id: "snooze", label: "Recordar en una semana", onSelect: noop },
-              { id: "drop", label: "No insistir más", tone: "danger", onSelect: noop },
+              { id: "book", label: "Agendar", testID: "agendar", onSelect: say("Abre la cita nueva") },
+              { id: "write", label: "Escribirle", testID: "escribir", options: [{ id: "sms", label: "Por mensaje", onSelect: say("Abre el mensaje") }, { id: "mail", label: "Por correo", onSelect: say("Abre el correo") }] },
+              { id: "snooze", label: "Recordar en una semana", onSelect: say("Vuelve en una semana") },
+              { id: "drop", label: "No insistir más", tone: "danger", onSelect: say("Caso cerrado") },
             ]}
           />
         ),

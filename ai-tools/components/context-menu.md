@@ -72,7 +72,7 @@ Relacionados: dropdown-menu, kbd, table, fluid-highlight
 
 ## Ejemplos
 
-### Clic derecho sobre una fila de colaboradores
+### Clic derecho sobre una cita
 
 Cada fila lleva su propio ContextMenu con `asChild`; `data-[state=open]` resalta la fila mientras el menú está abierto. Incluye submenú «Enviar» y una acción destructiva al final.
 
@@ -80,23 +80,23 @@ Cada fila lleva su propio ContextMenu con `asChild`; `data-[state=open]` resalta
 <ContextMenu>
   <ContextMenuTrigger asChild>
     <div className="flex items-center gap-3 px-4 py-2.5 data-[state=open]:bg-muted">
-      <Avatar size="sm"><AvatarFallback>AT</AvatarFallback></Avatar>
-      <span>Ana Lucía Torres</span>
+      <Avatar size="sm"><AvatarFallback>AG</AvatarFallback></Avatar>
+      <span>Andrés Gómez</span>
     </div>
   </ContextMenuTrigger>
   <ContextMenuContent className="w-56">
-    <ContextMenuLabel>Ana Lucía Torres</ContextMenuLabel>
-    <ContextMenuItem onSelect={edit}><Pencil /> Editar perfil <ContextMenuShortcut>⌘E</ContextMenuShortcut></ContextMenuItem>
+    <ContextMenuLabel>Andrés Gómez</ContextMenuLabel>
+    <ContextMenuItem onSelect={edit}><Pencil /> Ver ficha <ContextMenuShortcut>⌘E</ContextMenuShortcut></ContextMenuItem>
     <ContextMenuItem onSelect={copyEmail}><Copy /> Copiar correo</ContextMenuItem>
     <ContextMenuSub>
       <ContextMenuSubTrigger><Send /> Enviar</ContextMenuSubTrigger>
       <ContextMenuSubContent>
-        <ContextMenuItem>Encuesta de clima</ContextMenuItem>
-        <ContextMenuItem>Recordatorio de curso</ContextMenuItem>
+        <ContextMenuItem>Recordatorio de la cita</ContextMenuItem>
+        <ContextMenuItem>Enlace para reseñar</ContextMenuItem>
       </ContextMenuSubContent>
     </ContextMenuSub>
     <ContextMenuSeparator />
-    <ContextMenuItem variant="destructive" onSelect={offboard}><Trash2 /> Dar de baja</ContextMenuItem>
+    <ContextMenuItem variant="destructive" onSelect={offboard}><Trash2 /> Cancelar cita</ContextMenuItem>
   </ContextMenuContent>
 </ContextMenu>
 ```
@@ -108,8 +108,8 @@ CheckboxItem para columnas visibles (varias a la vez) y RadioGroup para la densi
 ```tsx
 <ContextMenuContent className="w-56">
   <ContextMenuLabel>Columnas</ContextMenuLabel>
-  <ContextMenuCheckboxItem checked={columns.area} onCheckedChange={(on) => setColumns({ ...columns, area: on })}>Área</ContextMenuCheckboxItem>
-  <ContextMenuCheckboxItem checked={columns.manager} onCheckedChange={(on) => setColumns({ ...columns, manager: on })}>Líder</ContextMenuCheckboxItem>
+  <ContextMenuCheckboxItem checked={columns.phone} onCheckedChange={(on) => setColumns({ ...columns, phone: on })}>Celular</ContextMenuCheckboxItem>
+  <ContextMenuCheckboxItem checked={columns.barber} onCheckedChange={(on) => setColumns({ ...columns, barber: on })}>Barbero</ContextMenuCheckboxItem>
   <ContextMenuSeparator />
   <ContextMenuLabel>Densidad</ContextMenuLabel>
   <ContextMenuRadioGroup value={density} onValueChange={setDensity}>

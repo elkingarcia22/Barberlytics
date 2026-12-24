@@ -44,6 +44,25 @@ describe("DrawerShell below 1024 px", () => {
     expect(document.activeElement).not.toBe(screen.getByLabelText("Nombre"))
   })
 
+  // El «atrás» del teléfono llega como Escape (`back-button.tsx`).
+  it("goes back one step when an inner page is open, instead of closing", () => {
+    mockViewport(true)
+    const onOpenChange = vi.fn()
+    const compactBack = vi.fn()
+    render(<DrawerShell open onOpenChange={onOpenChange} compactAs="page" compactBack={compactBack} title="Historial">x</DrawerShell>)
+    fireEvent.keyDown(document, { key: "Escape" })
+    expect(compactBack).toHaveBeenCalledTimes(1)
+    expect(onOpenChange).not.toHaveBeenCalled()
+  })
+
+  it.each([DrawerShell, ModalShell])("stays open while it saves", (Shell) => {
+    mockViewport(true)
+    const onOpenChange = vi.fn()
+    render(<Shell open onOpenChange={onOpenChange} compactCancelLabel="Cancelar" closeDisabled title="Crear cliente">x</Shell>)
+    fireEvent.keyDown(document, { key: "Escape" })
+    expect(onOpenChange).not.toHaveBeenCalled()
+  })
+
   it("stays on its side on a wide screen", () => {
     mockViewport(false)
     render(<DrawerShell open onOpenChange={() => {}} title="Editar cliente" side="right">x</DrawerShell>)

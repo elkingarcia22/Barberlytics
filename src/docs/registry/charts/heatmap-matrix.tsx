@@ -2,68 +2,68 @@ import { HeatmapMatrix, type HeatmapColumn, type HeatmapRow } from "@/components
 import { defineEntry, definePlayground } from "../types";
 import { heatmapMatrixVisual } from "./visuals/heatmapVisuals";
 
-const AREAS: readonly HeatmapColumn[] = [
-  { id: "ventas", label: "Ventas" },
-  { id: "marketing", label: "Marketing" },
-  { id: "producto", label: "Producto" },
-  { id: "operaciones", label: "Operaciones" },
-  { id: "soporte", label: "Soporte" },
+const BARBEROS: readonly HeatmapColumn[] = [
+  { id: "mateo", label: "Mateo" },
+  { id: "daniela", label: "Daniela" },
+  { id: "camilo", label: "Camilo" },
+  { id: "emilio", label: "Emilio" },
+  { id: "andres", label: "Andrés" },
 ];
 
-const OBJETIVOS: readonly HeatmapRow[] = [
+const METAS: readonly HeatmapRow[] = [
   {
-    id: "crecer",
-    label: "Crecer en cuentas grandes",
-    caption: "Objetivo de empresa",
-    values: { ventas: 82, marketing: 71, producto: 64, operaciones: 45, soporte: 93 },
+    id: "agenda",
+    label: "Llenar la agenda",
+    caption: "Meta del mes",
+    values: { mateo: 82, daniela: 71, camilo: 64, emilio: 45, andres: 93 },
     children: [
       {
-        id: "crecer-pipeline",
-        label: "Duplicar el pipeline enterprise",
-        values: { ventas: 96, marketing: 88, producto: null, operaciones: null, soporte: null },
+        id: "agenda-tardes",
+        label: "Llenar las tardes entre semana",
+        values: { mateo: 96, daniela: 88, camilo: null, emilio: null, andres: null },
       },
       {
-        id: "crecer-onboarding",
-        label: "Onboarding en menos de 14 días",
-        values: { ventas: 61, marketing: null, producto: 58, operaciones: 45, soporte: 90 },
+        id: "agenda-confirmar",
+        label: "Confirmar las citas el día antes",
+        values: { mateo: 61, daniela: null, camilo: 58, emilio: 45, andres: 90 },
       },
     ],
   },
   {
-    id: "retener",
-    label: "Retener la base actual",
-    caption: "Objetivo de empresa",
-    values: { ventas: 48, marketing: 22, producto: 77, operaciones: 81, soporte: 95 },
+    id: "volver",
+    label: "Que los clientes vuelvan",
+    caption: "Meta del mes",
+    values: { mateo: 48, daniela: 22, camilo: 77, emilio: 81, andres: 95 },
     children: [
       {
-        id: "retener-churn",
-        label: "Que menos de 1 de cada 10 clientes se pierda",
-        values: { ventas: 48, marketing: 22, producto: 70, operaciones: 81, soporte: 97 },
+        id: "volver-proxima",
+        label: "Agendar la próxima cita al cobrar",
+        values: { mateo: 48, daniela: 22, camilo: 70, emilio: 81, andres: 97 },
       },
       {
-        id: "retener-nps",
-        label: "Subir el NPS a 45",
-        values: { ventas: null, marketing: null, producto: 84, operaciones: null, soporte: 92 },
+        id: "volver-calificacion",
+        label: "Calificación de 4,5 o más",
+        values: { mateo: null, daniela: null, camilo: 84, emilio: null, andres: 92 },
       },
     ],
   },
 ];
 
-const DATA_SNIPPET = `const areas = [
-  { id: "ventas", label: "Ventas" },
-  { id: "marketing", label: "Marketing" },
+const DATA_SNIPPET = `const barberos = [
+  { id: "mateo", label: "Mateo" },
+  { id: "daniela", label: "Daniela" },
   // …
 ];
 
-const objetivos = [
+const metas = [
   {
-    id: "crecer",
-    label: "Crecer en cuentas grandes",
-    caption: "Objetivo de empresa",
-    values: { ventas: 82, marketing: 71, producto: 64 },
+    id: "agenda",
+    label: "Llenar la agenda",
+    caption: "Meta del mes",
+    values: { mateo: 82, daniela: 71, camilo: 64 },
     children: [
-      { id: "crecer-pipeline", label: "Duplicar el pipeline enterprise",
-        values: { ventas: 96, marketing: 88, producto: null } },
+      { id: "agenda-tardes", label: "Llenar las tardes entre semana",
+        values: { mateo: 96, daniela: 88, camilo: null } },
     ],
   },
 ];`;
@@ -82,54 +82,54 @@ export const heatmapMatrixEntry = defineEntry({
     controls: {
       legend: { type: "boolean", label: "Leyenda", default: true },
       interactive: { type: "boolean", label: "Celdas accionables", default: false },
-      rowHeaderLabel: { type: "text", label: "Cabecera de fila", default: "Objetivo" },
+      rowHeaderLabel: { type: "text", label: "Cabecera de fila", default: "Meta" },
     },
     layout: "stretch",
     render: ({ legend, interactive, rowHeaderLabel }) => (
       <HeatmapMatrix
-        columns={AREAS}
-        rows={OBJETIVOS}
+        columns={BARBEROS}
+        rows={METAS}
         rowHeaderLabel={rowHeaderLabel}
         legend={legend}
-        caption="Avance de cada objetivo por área"
+        caption="Avance de cada meta por barbero"
         onCellClick={interactive ? () => undefined : undefined}
       />
     ),
     code: ({ legend, interactive, rowHeaderLabel }) => `${DATA_SNIPPET}
 
 <HeatmapMatrix
-  columns={areas}
-  rows={objetivos}
+  columns={barberos}
+  rows={metas}
   rowHeaderLabel="${rowHeaderLabel}"${legend ? "" : "\n  legend={false}"}${interactive ? "\n  onCellClick={(fila, columna) => abrirDetalle(fila.id, columna.id)}" : ""}
-  caption="Avance de cada objetivo por área"
+  caption="Avance de cada meta por barbero"
 />`,
   }),
   examples: [
     {
       id: "hierarchy",
-      title: "Objetivos por área",
+      title: "Metas por barbero",
       description:
         "Las filas con `children` traen un botón de desplegar. Al montar se abren todas; con `defaultExpanded` se elige cuáles.",
       layout: "stretch",
       code: `${DATA_SNIPPET}
 
-<HeatmapMatrix columns={areas} rows={objetivos} rowHeaderLabel="Objetivo" />`,
-      render: () => <HeatmapMatrix columns={AREAS} rows={OBJETIVOS} rowHeaderLabel="Objetivo" />,
+<HeatmapMatrix columns={barberos} rows={metas} rowHeaderLabel="Meta" />`,
+      render: () => <HeatmapMatrix columns={BARBEROS} rows={METAS} rowHeaderLabel="Meta" />,
     },
     {
       id: "collapsed",
       title: "Solo el primer nivel",
       description:
-        "Con `defaultExpanded={[]}` la matriz arranca cerrada: se lee el resumen por objetivo de empresa y se abre lo que interese.",
+        "Con `defaultExpanded={[]}` la matriz arranca cerrada: se lee el resumen por meta del mes y se abre lo que interese.",
       layout: "stretch",
       code: `<HeatmapMatrix
-  columns={areas}
-  rows={objetivos}
-  rowHeaderLabel="Objetivo"
+  columns={barberos}
+  rows={metas}
+  rowHeaderLabel="Meta"
   defaultExpanded={[]}
 />`,
       render: () => (
-        <HeatmapMatrix columns={AREAS} rows={OBJETIVOS} rowHeaderLabel="Objetivo" defaultExpanded={[]} />
+        <HeatmapMatrix columns={BARBEROS} rows={METAS} rowHeaderLabel="Meta" defaultExpanded={[]} />
       ),
     },
     {
@@ -138,16 +138,16 @@ export const heatmapMatrixEntry = defineEntry({
       description:
         "Un `null` en `values` no es un cero: la celda sale gris y fuera de escala, con un guion. Distinguirlas evita leer «no aplica» como «va mal».",
       layout: "stretch",
-      code: `const objetivos = [{
-  id: "crecer-pipeline",
-  label: "Duplicar el pipeline enterprise",
-  values: { ventas: 96, marketing: 88, producto: null, operaciones: null },
+      code: `const metas = [{
+  id: "agenda-tardes",
+  label: "Llenar las tardes entre semana",
+  values: { mateo: 96, daniela: 88, camilo: null, emilio: null },
 }];`,
       render: () => (
         <HeatmapMatrix
-          columns={AREAS}
-          rows={[OBJETIVOS[0]!.children![0]!, OBJETIVOS[1]!.children![1]!]}
-          rowHeaderLabel="Resultado clave"
+          columns={BARBEROS}
+          rows={[METAS[0]!.children![0]!, METAS[1]!.children![1]!]}
+          rowHeaderLabel="Meta"
           legend={false}
         />
       ),

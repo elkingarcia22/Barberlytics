@@ -55,7 +55,7 @@ React.useEffect(() => {
   return () => window.clearInterval(timer);
 }, [status]);
 
-<UploadProgress value={value} status={status} label={STATUS_LABEL[status]} description="informe-trimestral.pdf · 1.2 MB" />
+<UploadProgress value={value} status={status} label={STATUS_LABEL[status]} description="factura-insumos.pdf · 1,2 MB" />
 <Button onClick={() => { setValue(0); setStatus("uploading"); }}>Iniciar carga</Button>
 ```
 
@@ -67,7 +67,7 @@ El icono y el color cambian con `status`; en `idle` se oculta el porcentaje.
 <UploadProgress status="idle" value={0} label="En espera" description="Selecciona un archivo" />
 <UploadProgress status="uploading" value={58} label="Cargando archivo…" />
 <UploadProgress status="validating" value={100} label="Validando datos…" />
-<UploadProgress status="success" value={100} label="Carga completada" description="1.240 filas importadas" />
+<UploadProgress status="success" value={100} label="Carga completada" description="310 nuevos · 2 repetidos" />
 <UploadProgress status="error" value={73} label="Falló la carga" error="Se perdió la conexión a mitad de la carga." />
 ```
 

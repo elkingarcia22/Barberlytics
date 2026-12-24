@@ -15,8 +15,8 @@ export interface ListBlockRowProps {
   children: React.ReactNode;
 }
 
-/** Los lados, siempre; las esquinas, solo la primera y la última. */
-export const listBlockRowClass = (first: boolean, last: boolean) => cn("mx-page overflow-hidden border-x", LIST_BLOCK, first && "rounded-t-2xl border-t", last && "rounded-b-2xl border-b");
+/** Los lados, siempre; las esquinas, solo la primera y la última. Cada fila monta 1 px bajo la siguiente: si no, el alto con decimales deja ver el fondo entre dos y la línea sale cortada. */
+export const listBlockRowClass = (first: boolean, last: boolean) => cn("mx-page overflow-hidden border-x", LIST_BLOCK, first && "rounded-t-2xl border-t", last ? "rounded-b-2xl border-b" : "-mb-px pb-px");
 
 /**
  * ListBlockRow: una fila de una lista que se recicla (FlashList, SectionList). El bloque no puede ser

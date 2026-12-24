@@ -127,6 +127,6 @@ Sin acciones ni descripción: título, texto y la X para cerrar.
 
 ```tsx
 <ModalShell open={open} onOpenChange={setOpen} trigger={<Button variant="ghost">¿Cómo se calcula?</Button>} size="sm" title="Índice de avance">
-  <p>Es el promedio ponderado del cumplimiento de cada resultado clave…</p>
+  <p>Es el promedio de lo que va cumpliendo cada meta…</p>
 </ModalShell>
 ```

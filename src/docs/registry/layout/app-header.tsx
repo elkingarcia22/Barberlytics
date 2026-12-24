@@ -16,7 +16,7 @@ function HeaderDemo({ withSlot = true }: { withSlot?: boolean }) {
           <AppHeader onSlotRef={setHost} />
           {withSlot && (
             <ShellHeaderSlot>
-              <span className="truncate text-sm font-semibold text-text-primary">Encuesta de clima Q3</span>
+              <span className="truncate text-sm font-semibold text-text-primary">Sábado</span>
               <Badge variant="secondary">Borrador</Badge>
               <span className="text-xs text-text-muted">Guardado hace 2 min</span>
             </ShellHeaderSlot>
@@ -53,7 +53,7 @@ export const appHeaderEntry = defineEntry({
 
 <ShellHeaderSlotProvider value={headerSlot}>
   <ShellHeaderSlot>
-    <span className="text-sm font-semibold">Encuesta de clima Q3</span>
+    <span className="text-sm font-semibold">Sábado</span>
     <Badge variant="secondary">Borrador</Badge>
   </ShellHeaderSlot>
 </ShellHeaderSlotProvider>`

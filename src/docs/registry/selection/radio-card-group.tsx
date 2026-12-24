@@ -1,6 +1,6 @@
 import * as React from "react";
-import { CalendarClock } from "@/icons/glyphs/CalendarClock";
 import { Mail } from "@/icons/glyphs/Mail";
+import { MessageCircle } from "@/icons/glyphs/MessageCircle";
 import { MessageSquare } from "@/icons/glyphs/MessageSquare";
 import { Zap } from "@/icons/glyphs/Zap";
 import { RadioCardGroup, type SelectionOption } from "@/components/selection";
@@ -11,10 +11,10 @@ import { radioCardGroupVisual } from "./visuals/cardVisuals";
 const COLUMNS = ["1", "2", "3", "4"] as const;
 
 const CHANNELS: SelectionOption[] = [
-  { value: "email", label: "Correo", description: "Un resumen por correo cada semana.", icon: Mail },
-  { value: "chat", label: "Chat interno", description: "Mensaje directo en tu herramienta de chat.", icon: MessageSquare, badge: "Nuevo" },
-  { value: "push", label: "Notificación push", description: "Aviso inmediato en la app móvil.", icon: Zap },
-  { value: "digest", label: "Agenda", description: "Se integra con tu calendario.", icon: CalendarClock, disabled: true },
+  { value: "sms", label: "SMS", description: "Llega aunque no tenga internet.", icon: MessageSquare },
+  { value: "email", label: "Correo", description: "Con el recibo y cómo llegar.", icon: Mail },
+  { value: "push", label: "Aviso en la app", description: "Solo si la tiene instalada.", icon: Zap, badge: "Nuevo" },
+  { value: "whatsapp", label: "WhatsApp", description: "Todavía no está disponible.", icon: MessageCircle, disabled: true },
 ];
 
 function PlaygroundDemo({ columns, disabled, label }: { columns: 1 | 2 | 3 | 4; disabled: boolean; label: string }) {
@@ -23,7 +23,7 @@ function PlaygroundDemo({ columns, disabled, label }: { columns: 1 | 2 | 3 | 4; 
 }
 
 function KeyboardDemo() {
-  const [value, setValue] = React.useState<string | undefined>("chat");
+  const [value, setValue] = React.useState<string | undefined>("sms");
   return (
     <div className="w-full space-y-3">
       <RadioCardGroup name="channel" options={CHANNELS} value={value} onChange={setValue} label="Canal de recordatorios" description="Usa las flechas del teclado para moverte entre tarjetas." />
@@ -43,7 +43,7 @@ function FormDemo() {
         setSubmitted(true);
       }}
     >
-      <RadioCardGroup name="channel" columns={3} options={CHANNELS.slice(0, 3)} value={value} onChange={setValue} label="Canal" error={submitted && !value ? "Selecciona un canal." : undefined} />
+      <RadioCardGroup name="channel" columns={3} options={CHANNELS.slice(0, 3)} value={value} onChange={setValue} label="Canal" error={submitted && !value ? "Elige un canal." : undefined} />
       <Button type="submit" size="sm">
         Guardar preferencia
       </Button>
@@ -93,16 +93,16 @@ export const radioCardGroupEntry = defineEntry({
       title: "Navegación con teclado",
       description: "Enfoca una tarjeta y usa las flechas: Radix mueve la selección y salta las deshabilitadas.",
       layout: "stretch",
-      code: `const [value, setValue] = React.useState<string>("chat");
+      code: `const [value, setValue] = React.useState<string>("sms");
 
 <RadioCardGroup
   name="channel"
   label="Canal de recordatorios"
   options={[
-    { value: "email", label: "Correo", description: "Un resumen por correo cada semana.", icon: Mail },
-    { value: "chat", label: "Chat interno", description: "Mensaje directo.", icon: MessageSquare, badge: "Nuevo" },
-    { value: "push", label: "Notificación push", description: "Aviso inmediato.", icon: Zap },
-    { value: "digest", label: "Agenda", description: "Se integra con tu calendario.", icon: CalendarClock, disabled: true },
+    { value: "sms", label: "SMS", description: "Llega aunque no tenga internet.", icon: MessageSquare },
+    { value: "email", label: "Correo", description: "Con el recibo y cómo llegar.", icon: Mail },
+    { value: "push", label: "Aviso en la app", description: "Solo si la tiene instalada.", icon: Zap, badge: "Nuevo" },
+    { value: "whatsapp", label: "WhatsApp", description: "Todavía no está disponible.", icon: MessageCircle, disabled: true },
   ]}
   value={value}
   onChange={setValue}
@@ -122,7 +122,7 @@ export const radioCardGroupEntry = defineEntry({
     options={channels}
     value={value}
     onChange={setValue}
-    error={submitted && !value ? "Selecciona un canal." : undefined}
+    error={submitted && !value ? "Elige un canal." : undefined}
   />
   <Button type="submit" size="sm">Guardar preferencia</Button>
 </form>`,

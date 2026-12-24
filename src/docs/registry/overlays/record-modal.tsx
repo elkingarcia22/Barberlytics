@@ -11,16 +11,16 @@ import { recordModalVisual } from "./visuals";
 interface Person {
   id: string;
   name: string;
-  role: string;
-  area: string;
-  progress: number;
+  phone: string;
+  branch: string;
+  visits: number;
 }
 
 const PEOPLE: readonly Person[] = [
-  { id: "p1", name: "Andrés Gil", role: "Analista de nómina", area: "Finanzas", progress: 82 },
-  { id: "p2", name: "Bruno Díaz", role: "Líder de formación", area: "Talento", progress: 64 },
-  { id: "p3", name: "Camilo Ruiz", role: "Desarrollador", area: "Tecnología", progress: 91 },
-  { id: "p4", name: "Diego Mora", role: "Coordinador de sede", area: "Operaciones", progress: 47 },
+  { id: "p1", name: "Santiago Pérez", phone: "300 123 4567", branch: "Sede Centro", visits: 7 },
+  { id: "p2", name: "Mateo Rojas", phone: "311 222 3344", branch: "Sede Norte", visits: 12 },
+  { id: "p3", name: "Andrés Gómez", phone: "320 555 1020", branch: "Sede Centro", visits: 3 },
+  { id: "p4", name: "Julián Torres", phone: "301 555 0199", branch: "Sede Norte", visits: 25 },
 ];
 
 const initials = (name: string) =>
@@ -38,7 +38,7 @@ function PeopleDemo({ withActions = true }: { withActions?: boolean }) {
       {PEOPLE.map((item) => (
         <button key={item.id} type="button" onClick={() => setOpenId(item.id)} className="flex w-full items-center justify-between px-3 py-2 text-left text-sm hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
           <span className="font-medium text-text-primary">{item.name}</span>
-          <span className="text-xs text-text-muted">{item.area}</span>
+          <span className="text-xs text-text-muted">{item.branch}</span>
         </button>
       ))}
       <RecordModal
@@ -53,9 +53,9 @@ function PeopleDemo({ withActions = true }: { withActions?: boolean }) {
             </Avatar>
           )
         }
-        description={person ? `${person.role} · ${person.area}` : undefined}
-        prevLabel="Persona anterior"
-        nextLabel="Persona siguiente"
+        description={person ? `${person.phone} · ${person.branch}` : undefined}
+        prevLabel="Cliente anterior"
+        nextLabel="Cliente siguiente"
         actions={
           withActions ? (
             <>
@@ -63,7 +63,7 @@ function PeopleDemo({ withActions = true }: { withActions?: boolean }) {
                 <MessageCircle /> Escribir
               </Button>
               <Button size="sm">
-                <CalendarPlus /> Agendar 1:1
+                <CalendarPlus /> Agendar cita
               </Button>
             </>
           ) : undefined
@@ -71,8 +71,8 @@ function PeopleDemo({ withActions = true }: { withActions?: boolean }) {
       >
         {person && (
           <div className="space-y-3">
-            <Badge variant="secondary">Avance de formación: {person.progress} %</Badge>
-            <p className="text-sm text-text-secondary">Aquí va la ficha completa: pestañas, historial, notas. El cuerpo hace scroll y la cabecera se queda.</p>
+            <Badge variant="secondary">Visitas: {person.visits}</Badge>
+            <p className="text-sm text-text-secondary">Aquí va la ficha completa: pestañas, visitas, notas. El cuerpo hace scroll y la cabecera se queda.</p>
           </div>
         )}
       </RecordModal>
@@ -104,15 +104,15 @@ const person = people.find((p) => p.id === openId);
   onOpenChange={setOpenId}
   title={person?.name ?? "Cargando…"}
   titleLeading={person && <Avatar …/>}
-  description={person && \`\${person.role} · \${person.area}\`}
-  prevLabel="Persona anterior"
-  nextLabel="Persona siguiente"${withActions ? `
+  description={person && \`\${person.phone} · \${person.branch}\`}
+  prevLabel="Cliente anterior"
+  nextLabel="Cliente siguiente"${withActions ? `
   actions={<>
     <Button variant="outline" size="sm"><MessageCircle /> Escribir</Button>
-    <Button size="sm"><CalendarPlus /> Agendar 1:1</Button>
+    <Button size="sm"><CalendarPlus /> Agendar cita</Button>
   </>}` : ""}
 >
-  <PersonProfile id={openId} />
+  <ClientProfile id={openId} />
 </RecordModal>`,
   }),
   examples: [

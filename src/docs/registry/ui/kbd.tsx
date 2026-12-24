@@ -12,7 +12,7 @@ type KbdSize = (typeof SIZES)[number];
 
 const SHORTCUTS = [
   { keys: ["⌘", "K"], action: "Buscar en toda la plataforma" },
-  { keys: ["⌘", "N"], action: "Nuevo colaborador" },
+  { keys: ["⌘", "N"], action: "Agendar cita" },
   { keys: ["⌘", "⇧", "E"], action: "Exportar la vista actual" },
   { keys: ["Esc"], action: "Cerrar el panel lateral" },
 ] as const;
@@ -63,7 +63,7 @@ export const kbdEntry = defineEntry({
       description: "El atajo global ⌘K vive dentro del campo, alineado a la derecha, y no captura clics (`pointer-events-none`).",
       code: `<button type="button" className="flex h-9 w-72 items-center gap-2 rounded-lg border border-border bg-surface px-3 text-sm text-text-muted">
   <Search className="size-4" />
-  <span className="flex-1 text-left">Buscar colaboradores, cursos…</span>
+  <span className="flex-1 text-left">Buscar clientes, citas…</span>
   <KbdGroup>
     <Kbd>⌘</Kbd>
     <Kbd>K</Kbd>
@@ -75,7 +75,7 @@ export const kbdEntry = defineEntry({
           className="flex h-9 w-72 items-center gap-2 rounded-lg border border-border bg-surface px-3 text-sm text-text-muted transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
         >
           <Search className="size-4" />
-          <span className="flex-1 text-left">Buscar colaboradores, cursos…</span>
+          <span className="flex-1 text-left">Buscar clientes, citas…</span>
           <KbdGroup>
             <Kbd>⌘</Kbd>
             <Kbd>K</Kbd>

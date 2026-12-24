@@ -57,12 +57,12 @@ Cada opción es un botón con role=radio; el check aparece en la esquina de la e
 const [value, setValue] = React.useState<string>();
 
 <CardSelection
-  label="Formato del contenido"
-  description="Podrás cambiarlo antes de publicar."
+  label="Por dónde avisar"
+  description="Podrás cambiarlo después."
   options={[
-    { value: "course", label: "Curso", description: "Lecciones en video con evaluación final.", icon: BookOpen },
-    { value: "path", label: "Ruta", description: "Varios cursos encadenados con un objetivo.", icon: Compass, badge: "Popular" },
-    { value: "cohort", label: "Cohorte", description: "Sesiones en vivo con un facilitador.", icon: Users },
+    { value: "sms", label: "SMS", description: "Llega aunque no tenga internet.", icon: MessageSquare },
+    { value: "email", label: "Correo", description: "Con el recibo y cómo llegar.", icon: Mail, badge: "Popular" },
+    { value: "push", label: "Aviso en la app", description: "Solo si la tiene instalada.", icon: Bell },
   ]}
   value={value}
   onChange={setValue}
@@ -75,13 +75,13 @@ El error viene del Field interno y desaparece al elegir.
 
 ```tsx
 <CardSelection
-  label="Plan"
+  label="Cómo se cobra la reserva"
   columns={3}
-  error={value ? undefined : "Elige un plan para continuar."}
+  error={value ? undefined : "Elige cómo se cobra para continuar."}
   options={[
-    { value: "starter", eyebrow: "Equipos pequeños", label: "Starter", description: "Hasta 50 colaboradores.", badge: "Gratis" },
-    { value: "growth", eyebrow: "Empresas", label: "Growth", description: "Hasta 500 colaboradores.", badge: "Recomendado", icon: Sparkles },
-    { value: "enterprise", eyebrow: "Corporativo", label: "Enterprise", description: "Ilimitado, SSO.", disabled: true },
+    { value: "arrive", eyebrow: "Lo de siempre", label: "Al llegar", description: "El cliente paga en la sucursal." },
+    { value: "deposit", eyebrow: "Contra inasistencias", label: "Anticipo", description: "Un 30 % al reservar.", badge: "Recomendado", icon: Sparkles },
+    { value: "online", eyebrow: "Pago completo", label: "Todo en línea", description: "Conecta primero la pasarela.", disabled: true },
   ]}
   value={value}
   onChange={setValue}
@@ -93,5 +93,5 @@ El error viene del Field interno y desaparece al elegir.
 En una columna las tarjetas se apilan; útil en drawers estrechos.
 
 ```tsx
-<CardSelection columns={1} options={formats.slice(0, 2)} value="course" />
+<CardSelection columns={1} options={payments.slice(0, 2)} value="arrive" />
 ```

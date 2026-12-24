@@ -5,10 +5,15 @@ import type { ScheduleResource, ScheduleTone } from "@/components/scheduling/sch
 import { Avatar } from "~/vaho/data-display";
 import { haptic } from "~/vaho/haptics/haptics";
 import { VahoPressable } from "~/vaho/primitives";
+import { SCREEN_MARGIN } from "~/vaho/theme/spacing";
 import { MAX_SCALE, Text } from "~/vaho/typography";
 import { cn } from "~/vaho/utils";
 
 const FACE_WIDTH = 76;
+/** Lo que mide la cara con su aro. */
+const FACE_SIZE = 46;
+/** La cara se centra en su ancho: con esto la primera queda en el margen de la pantalla. */
+const STRIP_INSET = Math.max(0, SCREEN_MARGIN - (FACE_WIDTH - FACE_SIZE) / 2);
 const ALERT_DOT: Record<ScheduleTone, string> = { primary: "bg-primary", positive: "bg-success", warning: "bg-warning", negative: "bg-destructive", info: "bg-info", neutral: "bg-text-muted", accent: "bg-primary" };
 
 /** La tira de caras: de quién es la agenda que se mira. El punto avisa de que esa columna pide algo. */
@@ -30,7 +35,7 @@ export function ResourceStrip({ resources, shown, onPick }: { resources: readonl
       showsHorizontalScrollIndicator={false}
       getItemLayout={(_, index) => ({ length: FACE_WIDTH, offset: FACE_WIDTH * index, index })}
       style={{ flexGrow: 0 }}
-      contentContainerStyle={{ paddingHorizontal: 8 }}
+      contentContainerStyle={{ paddingHorizontal: STRIP_INSET }}
       role="tablist"
       accessibilityLabel="Agenda de"
       renderItem={({ item, index }) => {

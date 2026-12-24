@@ -112,15 +112,17 @@ export function VariantsGallery({ items, label, layout = "compact", stage }: { i
 function SizeColumn({ item, active, onHover }: { item: DocVisualItem; active: boolean; onHover: (id: string | null) => void }) {
   const box = React.useRef<HTMLDivElement>(null);
   const [height, setHeight] = React.useState(0);
-  // La pieza de la app dice ella cuánto mide: aquí puede salir encogida.
+  // La pieza de la app dice ella cuánto mide, y la que va en `Zoomed`, cuánto se encogió.
   const [real, setReal] = React.useState<number>();
   React.useLayoutEffect(() => {
     const node = box.current;
     if (!node) return;
     const observer = new ResizeObserver(() => {
-      setHeight(Math.round(node.getBoundingClientRect().height));
+      const painted = node.getBoundingClientRect().height;
+      setHeight(Math.round(painted));
       const told = node.querySelector<HTMLElement>("[data-piece-height]")?.dataset.pieceHeight;
-      setReal(told ? Number(told) : undefined);
+      const zoom = node.querySelector<HTMLElement>("[data-piece-zoom]")?.dataset.pieceZoom;
+      setReal(told ? Number(told) : zoom ? Math.round(painted / Number(zoom)) : undefined);
     });
     observer.observe(node);
     return () => observer.disconnect();

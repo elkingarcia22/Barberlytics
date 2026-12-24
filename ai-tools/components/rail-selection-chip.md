@@ -20,7 +20,7 @@ import { RailSelectionChip } from "@/components/action-rail"
 ## Guías
 
 - Sí: Ponlo siempre el primero del grupo contextual: el número explica a qué afectan los botones que le siguen.
-- Sí: Pasa el género correcto; «3 seleccionadas colaboradores» se nota.
+- Sí: Pasa el género correcto; «3 seleccionadas clientes» se nota.
 - Sí: Envuélvelo en AnimatedActionItem con `skipColorFlash`: es un lector, no una acción.
 - No: No lo dejes montado con `count={0}`; retira el grupo contextual entero.
 - No: No lo uses como botón de acción: la ✕ solo limpia la selección, nunca borra.
@@ -46,7 +46,7 @@ const contextual = selected.length > 0 ? (
 
 ### Concordancia
 
-«3 seleccionadas» para encuestas, «3 seleccionados» para colaboradores. El singular también concuerda: «1 seleccionado».
+«3 seleccionadas» para citas, «3 seleccionados» para clientes. El singular también concuerda: «1 seleccionado».
 
 ```tsx
 <RailSelectionChip count={3} onClear={clear} />

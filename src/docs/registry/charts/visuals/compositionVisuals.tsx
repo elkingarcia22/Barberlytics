@@ -31,7 +31,7 @@ const RESENAS = [
 const CITAS_ESTADO: CompositionSlice[] = [
   { id: "done", label: "Atendidas", value: 412 },
   { id: "cancelled", label: "Canceladas", value: 38 },
-  { id: "noShow", label: "No-show", value: 17, tone: "negative" },
+  { id: "noShow", label: "No vino", value: 17, tone: "negative" },
 ];
 
 const SERVICIOS_ITEMS: BarListItem[] = [
@@ -393,7 +393,7 @@ export const compositionDonutVisual: DocVisual = {
     {
       title: "El rojo solo para lo malo",
       bad: { note: "Las atendidas en rojo: el mes parece un desastre y fue bueno.", render: () => <ThemedChart><Frame className="w-[280px]"><CompositionDonut variant="inset" title="Citas de diciembre" slices={CITAS_ESTADO.map((slice) => ({ ...slice, tone: slice.id === "done" ? "negative" : undefined }))} size={88} layout="side" /></Frame></ThemedChart> },
-      good: { note: "tone=\"negative\" solo en el no-show; el resto, en la escala dorada.", render: () => <ThemedChart><Frame className="w-[280px]"><CompositionDonut variant="inset" title="Citas de diciembre" slices={CITAS_ESTADO} size={88} layout="side" /></Frame></ThemedChart> },
+      good: { note: "tone=\"negative\" solo en «No vino»; el resto, en la escala dorada.", render: () => <ThemedChart><Frame className="w-[280px]"><CompositionDonut variant="inset" title="Citas de diciembre" slices={CITAS_ESTADO} size={88} layout="side" /></Frame></ThemedChart> },
     },
     {
       title: "El centro dice qué cuenta",
@@ -411,7 +411,7 @@ export const compositionDonutVisual: DocVisual = {
     { key: "Enter / Espacio", does: "abre el detalle de la parte que tiene el foco" },
   ],
   checks: [
-    { id: "tone", title: "El rojo solo para lo malo", detail: "Las partes sin tone van en la escala dorada; tone=\"negative\" para no-show.", code: '{ id: "noShow", tone: "negative" }' },
+    { id: "tone", title: "El rojo solo para lo malo", detail: "Las partes sin tone van en la escala dorada; tone=\"negative\" para «No vino».", code: '{ id: "noShow", tone: "negative" }' },
     { id: "center", title: "El centro dice qué cuenta", detail: "center con su label: «467 citas», no un número solo.", code: 'center={{ value: "467", label: "citas" }}' },
     { id: "inset", title: "inset dentro de otro panel", detail: "Si ya hay tarjeta alrededor, variant=\"inset\".", code: 'variant="inset"' },
     { id: "empty", title: "Un vacío que diga el periodo", detail: "emptyLabel concreto.", code: 'emptyLabel="Sin citas en diciembre"' },
@@ -512,7 +512,7 @@ export const distributionBarVisual: DocVisual = {
       { id: "column", label: "Leyenda en columna", note: "legend=\"column\" por defecto: cabe en un tercio de fila.", code: '<DistributionBar title="Cómo llegan las citas" segments={origen} unit="%" />', render: () => <Stage className="w-[560px]"><DistributionBar segments={ORIGEN} unit="%" /></Stage> },
       { id: "row", label: "Leyenda en fila", note: "legend=\"row\" cuando hay ancho.", code: '<DistributionBar legend="row" … />', render: () => <Stage className="w-[560px]"><DistributionBar segments={ORIGEN} unit="%" legend="row" /></Stage> },
       { id: "hint", label: "Con pista", note: "hint junto al nombre: la franja horaria.", code: '{ label: "Tarde", value: 46, hint: "12–5" }', render: () => <Stage className="w-[560px]"><DistributionBar segments={FRANJAS} unit="%" legend="row" /></Stage> },
-      { id: "tone", label: "Con tono", note: "tone=\"negative\" en la parte que está mal; el resto, dorado.", code: '{ label: "No-show", value: 4, tone: "negative" }', render: () => <Stage className="w-[560px]"><DistributionBar segments={[{ id: "done", label: "Atendidas", value: 88 }, { id: "cancel", label: "Canceladas", value: 8 }, { id: "ns", label: "No-show", value: 4, tone: "negative" }]} unit="%" legend="row" /></Stage> },
+      { id: "tone", label: "Con tono", note: "tone=\"negative\" en la parte que está mal; el resto, dorado.", code: '{ label: "No vino", value: 4, tone: "negative" }', render: () => <Stage className="w-[560px]"><DistributionBar segments={[{ id: "done", label: "Atendidas", value: 88 }, { id: "cancel", label: "Canceladas", value: 8 }, { id: "ns", label: "No vino", value: 4, tone: "negative" }]} unit="%" legend="row" /></Stage> },
     ],
   },
   anatomy: {
@@ -522,7 +522,7 @@ export const distributionBarVisual: DocVisual = {
         <Pin n={1} className="-left-2 top-5" />
         <Pin n={2} className="-left-2 top-[4.75rem]" />
         <Pin n={3} className="-left-2 top-28" />
-        <DistributionBar title="Cómo llegan las citas" description="Diciembre, sede Centro" segments={ORIGEN} unit="%" />
+        <DistributionBar title="Cómo llegan las citas" description="Diciembre, sucursal Centro" segments={ORIGEN} unit="%" />
       </div>
     ),
     marks: [
@@ -543,8 +543,8 @@ export const distributionBarVisual: DocVisual = {
     lead: "La agenda del mes: de dónde llegan las citas y a qué hora, una debajo de la otra.",
     render: () => (
       <div className="grid w-full max-w-2xl gap-3 sm:grid-cols-2">
-        <DistributionBar title="Cómo llegan las citas" description="Diciembre, sede Centro" segments={ORIGEN} unit="%" actions={<Button variant="ghost" size="icon-sm" aria-label="Descargar el reporte"><ThemaIcon name="download" /></Button>} />
-        <DistributionBar title="A qué hora" description="Diciembre, sede Centro" segments={FRANJAS} unit="%" />
+        <DistributionBar title="Cómo llegan las citas" description="Diciembre, sucursal Centro" segments={ORIGEN} unit="%" actions={<Button variant="ghost" size="icon-sm" aria-label="Descargar el reporte"><ThemaIcon name="download" /></Button>} />
+        <DistributionBar title="A qué hora" description="Diciembre, sucursal Centro" segments={FRANJAS} unit="%" />
       </div>
     ),
   },
@@ -572,5 +572,5 @@ export const distributionBarVisual: DocVisual = {
     { id: "order", title: "En un orden que signifique", detail: "Las franjas del día en orden; los orígenes de mayor a menor.", code: "segments={franjasEnOrden}" },
     { id: "contrast", title: "Tramos distinguibles", detail: "3:1 entre tramos vecinos: mídelo abajo.", code: "AA · elementos gráficos" },
   ],
-  history: [MOLD_HISTORY, { date: "25 nov 2026", title: "Barra más fina", body: "Leyenda en dos líneas, para tarjetas estrechas." }, { date: "30 sep 2026", title: "Nace DistributionBar", body: "La barra partida de la pantalla de Métricas." }],
+  history: [MOLD_HISTORY, { date: "23 dic 2026", title: "La barra se toca en la app", body: "Tocar un tramo destaca su fila en la leyenda. La barra crece al entrar." }, { date: "25 nov 2026", title: "Barra más fina", body: "Leyenda en dos líneas, para tarjetas estrechas." }, { date: "30 sep 2026", title: "Nace DistributionBar", body: "La barra partida de la pantalla de Métricas." }],
 };

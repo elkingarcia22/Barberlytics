@@ -73,8 +73,8 @@ export function TaxesSettings() {
               </Button>
             </div>
             {draft.taxes.map((tax, index) => (
-              <div key={index} className="flex items-center gap-2">
-                <Input className="flex-1" placeholder={t("cfg.taxes.rateName")} aria-label={t("cfg.taxes.rateName")} value={tax.name} onChange={(event) => set("taxes", draft.taxes.map((item, i) => (i === index ? { ...item, name: event.target.value } : item)))} autoComplete="off" data-testid={`taxGroups-rate-name-${index}`} />
+              <div key={index} className="flex items-center gap-2 max-lg:flex-wrap">
+                <Input className="flex-1 max-lg:basis-full" placeholder={t("cfg.taxes.rateName")} aria-label={t("cfg.taxes.rateName")} value={tax.name} onChange={(event) => set("taxes", draft.taxes.map((item, i) => (i === index ? { ...item, name: event.target.value } : item)))} autoComplete="off" data-testid={`taxGroups-rate-name-${index}`} />
                 <div className="w-32">
                   <NumberField value={Number.isFinite(tax.percent) ? tax.percent : null} onValueChange={(value) => set("taxes", draft.taxes.map((item, i) => (i === index ? { ...item, percent: value ?? Number.NaN } : item)))} min={0} max={100} precision={3} suffix="%" aria-label={t("cfg.taxes.ratePercent")} data-testid={`taxGroups-rate-percent-${index}`} />
                 </div>

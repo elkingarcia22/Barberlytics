@@ -56,21 +56,21 @@ Relacionados: icon-tile, avatar, status-badge, table-shell
 
 ## Ejemplos
 
-### Lista de planes de formación
+### Elegir de una lista
 
 Filas clicables con `onClick` y `selected`: la fila activa recibe un tinte primario y una barra a la izquierda.
 
 ```tsx
 <ListItemGroup>
-  {plans.map((plan) => (
+  {services.map((service) => (
     <ListItem
-      key={plan.id}
-      leading={<IconTile icon={<BookOpen />} tone={plan.tone} />}
-      title={plan.title}
-      description={plan.description}
-      meta={`${plan.people} personas`}
-      selected={selected === plan.id}
-      onClick={() => setSelected(plan.id)}
+      key={service.id}
+      leading={<IconTile icon={<Scissors />} tone={service.tone} />}
+      title={service.title}
+      description={service.description}
+      meta={service.price}
+      selected={selected === service.id}
+      onClick={() => setSelected(service.id)}
     />
   ))}
 </ListItemGroup>
@@ -82,11 +82,11 @@ Los botones de `actions` se renderizan fuera del enlace estirado: la fila navega
 
 ```tsx
 <ListItem
-  href="#/candidatos/ana-morales"
-  leading={<Avatar><AvatarFallback>AM</AvatarFallback></Avatar>}
-  title="Ana Morales"
-  description="Diseñadora de producto"
-  badge={<StatusBadge status="active" label="En proceso" />}
+  href="#/clientes/andres-gomez"
+  leading={<Avatar><AvatarFallback>AG</AvatarFallback></Avatar>}
+  title="Andrés Gómez"
+  description="10:30 a. m."
+  badge={<StatusBadge status="active" label="Confirmada" />}
   actions={
     <>
       <Button variant="ghost" size="icon-xs" aria-label="Editar"><Pencil /></Button>
@@ -103,9 +103,9 @@ Sin `href` ni `onClick` la fila no tiene hover ni foco. Fuera de `ListItemGroup`
 ```tsx
 <ListItem
   leading={<IconTile icon={<Users />} tone="neutral" />}
-  title="Equipo de Producto"
-  description="14 personas · Bogotá"
-  meta="Actualizado hoy"
+  title="Equipo del Centro"
+  description="8 barberos"
+  meta="Hoy"
 />
 ```
 
@@ -114,7 +114,7 @@ Sin `href` ni `onClick` la fila no tiene hover ni foco. Fuera de `ListItemGroup`
 Filas de 40px para menús y paneles laterales; un ChevronRight en `actions` indica navegación.
 
 ```tsx
-<ListItem size="sm" href="…" title="Vacantes abiertas" meta="12" actions={<ChevronRight className="size-4 text-text-muted" />} />
+<ListItem size="sm" href="…" title="Sus citas" meta="12" actions={<ChevronRight className="size-4 text-text-muted" />} />
 ```
 
 ### Como cuerpo de un marco
@@ -122,10 +122,10 @@ Filas de 40px para menús y paneles laterales; un ChevronRight en `actions` indi
 En la vista de lista de una tabla las filas ocupan todo el ancho. El marco se descarga: sin fondo ni borde bajo la cabecera. Cada fila conserva su borde, que la separa de la siguiente. El grupo no pone padding lateral, así las tarjetas llegan de lado a lado.
 
 ```tsx
-<TableShell title="Lista de procesos" surface="header">
+<TableShell title="Metas" surface="header">
   <ListItemGroup className="py-2">
-    <ListItem title="Plan trimestral 2026" description="Trimestre · 3 elementos" meta="7%" onClick={…} />
-    <ListItem title="Seguimiento mensual 2026" description="Año · 10 elementos" meta="30%" onClick={…} />
+    <ListItem title="Meta de diciembre" description="Ventas · 3 barberos" meta="68 %" onClick={…} />
+    <ListItem title="Clientes nuevos" description="Mes · 10 por semana" meta="30 %" onClick={…} />
   </ListItemGroup>
 </TableShell>
 ```

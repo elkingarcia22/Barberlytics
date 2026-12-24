@@ -41,7 +41,7 @@ export interface CalendarEvent {
   tone?: EventTone;
   /** Dónde ocurre: una sala, un enlace, una sede. */
   location?: string;
-  /** Una línea extra de contexto (el equipo, la vacante, la campaña). */
+  /** Una línea extra de contexto (la sucursal, el barbero, la campaña). */
   meta?: string;
 }
 

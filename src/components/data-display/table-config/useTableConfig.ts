@@ -20,7 +20,7 @@ import {
  * las filas se cargan de corrido o por páginas.
  *
  * Vive en `localStorage` por tabla y no en la URL: es una preferencia de quien
- * mira, no parte de lo que se comparte. Un enlace a "los colaboradores en
+ * mira, no parte de lo que se comparte. Un enlace a "los clientes en
  * riesgo" tiene que llegarle igual al otro aunque él tenga ocultas otras
  * columnas.
  *

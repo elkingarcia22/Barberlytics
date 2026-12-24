@@ -1,8 +1,8 @@
 import * as React from "react";
-import { BookOpen } from "@/icons/glyphs/BookOpen";
 import { Calendar } from "@/icons/glyphs/Calendar";
 import { Check } from "@/icons/glyphs/Check";
 import { CreditCard } from "@/icons/glyphs/CreditCard";
+import { Scissors } from "@/icons/glyphs/Scissors";
 import { Settings } from "@/icons/glyphs/Settings";
 import { User } from "@/icons/glyphs/User";
 import { Users } from "@/icons/glyphs/Users";
@@ -31,10 +31,10 @@ function PaletteItems({ withShortcuts = true }: { withShortcuts?: boolean }) {
           <Calendar /> Calendario
         </CommandItem>
         <CommandItem>
-          <BookOpen /> Catálogo de cursos
+          <Scissors /> Catálogo de servicios
         </CommandItem>
         <CommandItem>
-          <Users /> Equipos
+          <Users /> Clientes
         </CommandItem>
       </CommandGroup>
       <CommandSeparator />
@@ -84,21 +84,21 @@ function CommandPalette() {
   );
 }
 
-const SKILLS = ["Liderazgo", "Comunicación", "Análisis de datos", "Negociación", "Gestión del cambio"];
+const SERVICES = ["Fade", "Corte clásico", "Arreglo de barba", "Afeitado clásico", "Diseño de cejas"];
 
 function MultiSelectCommand() {
-  const [selected, setSelected] = React.useState<string[]>(["Liderazgo"]);
-  const toggle = (skill: string) => setSelected((items) => (items.includes(skill) ? items.filter((item) => item !== skill) : [...items, skill]));
+  const [selected, setSelected] = React.useState<string[]>(["Fade"]);
+  const toggle = (service: string) => setSelected((items) => (items.includes(service) ? items.filter((item) => item !== service) : [...items, service]));
   return (
     <div className="flex w-full max-w-md flex-col gap-3">
       <Command className={FRAME}>
-        <CommandInput placeholder="Filtrar habilidades…" />
+        <CommandInput placeholder="Filtrar servicios…" />
         <CommandList>
-          <CommandEmpty>Ninguna habilidad coincide.</CommandEmpty>
-          <CommandGroup heading="Habilidades">
-            {SKILLS.map((skill) => (
-              <CommandItem key={skill} value={skill} data-checked={selected.includes(skill)} onSelect={() => toggle(skill)}>
-                {skill}
+          <CommandEmpty>Ningún servicio coincide.</CommandEmpty>
+          <CommandGroup heading="Servicios">
+            {SERVICES.map((service) => (
+              <CommandItem key={service} value={service} data-checked={selected.includes(service)} onSelect={() => toggle(service)}>
+                {service}
               </CommandItem>
             ))}
           </CommandGroup>
@@ -143,7 +143,7 @@ export const commandEntry = defineEntry({
     <CommandEmpty>Sin resultados.</CommandEmpty>
     <CommandGroup heading="Sugerencias">
       <CommandItem><Calendar /> Calendario</CommandItem>
-      <CommandItem><BookOpen /> Catálogo de cursos</CommandItem>
+      <CommandItem><Scissors /> Catálogo de servicios</CommandItem>
     </CommandGroup>
     <CommandSeparator />
     <CommandGroup heading="Cuenta">
@@ -165,8 +165,8 @@ export const commandEntry = defineEntry({
     <CommandEmpty>Sin resultados.</CommandEmpty>
     <CommandGroup heading="Sugerencias">
       <CommandItem><Calendar /> Calendario</CommandItem>
-      <CommandItem><BookOpen /> Catálogo de cursos</CommandItem>
-      <CommandItem><Users /> Equipos</CommandItem>
+      <CommandItem><Scissors /> Catálogo de servicios</CommandItem>
+      <CommandItem><Users /> Clientes</CommandItem>
     </CommandGroup>
     <CommandSeparator />
     <CommandGroup heading="Cuenta">
@@ -217,16 +217,16 @@ React.useEffect(() => {
       title: "Selección múltiple",
       description: "`data-checked` en el ítem muestra la marca de verificación; `onSelect` alterna el valor.",
       frameClassName: "min-h-[360px]",
-      code: `const [selected, setSelected] = React.useState<string[]>(["Liderazgo"]);
+      code: `const [selected, setSelected] = React.useState<string[]>(["Fade"]);
 
 <Command>
-  <CommandInput placeholder="Filtrar habilidades…" />
+  <CommandInput placeholder="Filtrar servicios…" />
   <CommandList>
-    <CommandEmpty>Ninguna habilidad coincide.</CommandEmpty>
-    <CommandGroup heading="Habilidades">
-      {SKILLS.map((skill) => (
-        <CommandItem key={skill} value={skill} data-checked={selected.includes(skill)} onSelect={() => toggle(skill)}>
-          {skill}
+    <CommandEmpty>Ningún servicio coincide.</CommandEmpty>
+    <CommandGroup heading="Servicios">
+      {SERVICES.map((service) => (
+        <CommandItem key={service} value={service} data-checked={selected.includes(service)} onSelect={() => toggle(service)}>
+          {service}
         </CommandItem>
       ))}
     </CommandGroup>

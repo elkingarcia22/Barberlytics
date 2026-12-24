@@ -124,6 +124,8 @@ export const satisfactionEn: Record<keyof typeof satisfactionEs, string> = {
   "book.sat.clients.dotsAria": "Latest ratings: {ratings}",
   "book.sat.clients.open": "{count} pending",
   "book.sat.clients.open_plural": "{count} pending",
+  "book.sat.clients.rowShort": "{count} rating · {value} ★",
+  "book.sat.clients.rowShort_plural": "{count} ratings · {value} ★",
   "book.sat.clients.rowSummary": "{count} rating · {value} ★ weighted",
   "book.sat.clients.rowSummary_plural": "{count} ratings · {value} ★ weighted",
   "book.sat.clients.trend.up": "Improving",

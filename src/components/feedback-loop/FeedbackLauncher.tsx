@@ -43,7 +43,7 @@ export function FeedbackLauncher({
       title={collapsed ? label : undefined}
       data-slot="feedback-launcher"
       className={cn(
-        "group fixed bottom-24 right-4 z-rail flex h-12 items-center justify-center gap-2 rounded-full bg-primary font-semibold text-primary-foreground shadow-rail outline-none md:bottom-6 md:right-6",
+        "group isolate fixed bottom-24 right-4 z-rail flex h-12 items-center justify-center gap-2 rounded-full bg-primary font-semibold text-primary-foreground shadow-rail outline-none md:bottom-6 md:right-6",
         "transition-transform duration-fast ease-out-expo active:scale-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none",
         collapsed ? "w-12" : "px-5",
         className
@@ -51,7 +51,8 @@ export function FeedbackLauncher({
       {...props}
     >
       {highlight && (
-        <span aria-hidden className="absolute inset-0 -z-10 animate-ping rounded-full bg-primary/40 motion-reduce:hidden" />
+        // Un halo que respira, igual de grueso por los cuatro lados: crecer con escala estiraba la pastilla a lo ancho.
+        <span aria-hidden className="absolute -inset-1.5 -z-10 animate-pulse rounded-full bg-primary/30 motion-reduce:hidden" />
       )}
       <ThemaIcon name="feedback" size="sm" tone="inverse" className="transition-transform duration-fast group-hover:scale-110 motion-reduce:transition-none" />
       {!collapsed && <span className="text-sm uppercase tracking-wide">{label}</span>}

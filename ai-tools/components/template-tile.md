@@ -31,7 +31,7 @@ Es otra pieza si:
 ## Guías
 
 - Sí: Da a cada plantilla el tono que le corresponda: la estantería se lee por color antes que por nombre.
-- Sí: Escribe meta con la medida real de la plantilla («3 elementos · Trimestre»): el sistema no sabe contar lo que no es suyo.
+- Sí: Escribe meta con la medida real de la plantilla («3 pasos · 45 días»): el sistema no sabe contar lo que no es suyo.
 - Sí: Dale un nombre corto: en el teléfono, `compact` y `row` tienen una sola línea.
 - Sí: Usa compact en una página, card en una galería que se abre y row para recorrer muchas de un vistazo.
 - Sí: Reserva dashed para la ficha que abre el catálogo completo.

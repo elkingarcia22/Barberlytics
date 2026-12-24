@@ -122,7 +122,7 @@ export const sparklineChartVisual: DocVisual = {
     { id: "rolling", title: "Suaviza las series diarias", detail: "Con días cerrados en cero, rolling={3} para que se lea la tendencia.", code: "rolling={3}" },
     { id: "height", title: "Alto fijo", detail: "Sin alto el canvas no mide: 32 en una fila, 48–72 en tarjeta.", code: "height={32}" },
   ],
-  history: [MOLD_HISTORY, { date: "22 sep 2026", title: "Media móvil", body: "rolling suaviza las series diarias con días cerrados." }, { date: "20 sep 2026", title: "Nace SparklineChart", body: "Línea mínima sin ejes para tarjetas e indicadores." }],
+  history: [MOLD_HISTORY, { date: "23 dic 2026", title: "Se lee al tocarla en la app", body: "Dentro de una MetricCard que no se abre, tocar la línea escribe el dato de ese punto. Suelta, con onPointChange." }, { date: "22 sep 2026", title: "Media móvil", body: "rolling suaviza las series diarias con días cerrados." }, { date: "20 sep 2026", title: "Nace SparklineChart", body: "Línea mínima sin ejes para tarjetas e indicadores." }],
 };
 
 /* ── KpiCard ───────────────────────────────────────────────────────────────────────────── */

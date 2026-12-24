@@ -17,7 +17,7 @@ import { useSearchEngine } from "./useSearchEngine";
 import { readSearchActions, type SearchActionItem } from "./searchActions";
 import { pushRecent, readRecents, type SearchRecent } from "./searchRecents";
 
-/** Un registro del producto: una vacante, una persona, un curso, un componente. */
+/** Un registro del producto: una cita, un cliente, un servicio, un componente. */
 export interface SearchObjectItem {
   id: string;
   title: string;
@@ -34,7 +34,7 @@ export interface SearchObjectItem {
 /** Un destino de la navegación, con su ruta completa para saber dónde cae. */
 export interface SearchNavigateItem {
   id: string;
-  /** `["Selección", "Vacantes"]` se lee «Selección › Vacantes». */
+  /** `["Clientes", "Seguimiento"]` se lee «Clientes › Seguimiento». */
   path: readonly string[];
   icon?: React.ReactNode;
   actionLabel?: string;
@@ -84,7 +84,7 @@ export interface GlobalSearchProps {
   className?: string;
 }
 
-/** Sin tildes y en minúsculas: "seleccion" encuentra "Selección". */
+/** Sin tildes y en minúsculas: "catalogo" encuentra "Catálogo". */
 function fold(value: string): string {
   return value
     .normalize("NFD")

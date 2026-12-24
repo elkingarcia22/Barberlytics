@@ -19,12 +19,12 @@ function ToggleBeam() {
   return (
     <Card className="relative w-full max-w-sm">
       <CardHeader>
-        <CardTitle>Plan Enterprise</CardTitle>
-        <CardDescription>Analítica avanzada, SSO y soporte dedicado.</CardDescription>
+        <CardTitle>Plan Barbería</CardTitle>
+        <CardDescription>Agenda, caja y reservas en línea.</CardDescription>
       </CardHeader>
       <CardContent>
         <Button variant={active ? "outline" : "default"} size="sm" onClick={() => setActive((value) => !value)}>
-          <Sparkles /> {active ? "Quitar destacado" : "Destacar plan"}
+          <Sparkles /> {active ? "Quitar el haz" : "Destacar el plan"}
         </Button>
       </CardContent>
       {active && <BorderBeam duration={8} />}
@@ -52,8 +52,8 @@ export const borderBeamEntry = defineEntry({
     },
     render: ({ duration, borderWidth, anchor, colorFrom, colorTo }) => (
       <BeamFrame>
-        <p className="text-sm font-semibold text-text-primary">Ruta recomendada</p>
-        <p className="mt-1 text-[13px] text-text-secondary">Liderazgo para nuevos managers · 6 módulos</p>
+        <p className="text-sm font-semibold text-text-primary">Plan Barbería</p>
+        <p className="mt-1 text-[13px] text-text-secondary">El que más eligen las barberías con 2 sucursales.</p>
         <BorderBeam duration={duration} borderWidth={borderWidth} anchor={anchor} colorFrom={colorFrom} colorTo={colorTo} />
       </BeamFrame>
     ),
@@ -68,8 +68,8 @@ export const borderBeamEntry = defineEntry({
         .filter(Boolean)
         .join(" ");
       return `<div className="relative rounded-2xl border bg-surface p-6">
-  <p className="text-sm font-semibold">Ruta recomendada</p>
-  <p className="text-[13px] text-text-secondary">Liderazgo para nuevos managers · 6 módulos</p>
+  <p className="text-sm font-semibold">Plan Barbería</p>
+  <p className="text-[13px] text-text-secondary">El que más eligen las barberías con 2 sucursales.</p>
   <BorderBeam${attrs ? ` ${attrs}` : ""} />
 </div>`;
     },
@@ -81,16 +81,16 @@ export const borderBeamEntry = defineEntry({
       description: "Pasa cualquier color CSS; aquí se usan las variables del tema para que siga al modo claro/oscuro.",
       code: `<Card className="relative">
   <CardHeader>
-    <CardTitle>Asistente Barberlytics</CardTitle>
-    <CardDescription>Pregunta sobre tu progreso o pide una recomendación.</CardDescription>
+    <CardTitle>Clipper</CardTitle>
+    <CardDescription>Pregunta por tus citas o pide una idea para llenar el martes.</CardDescription>
   </CardHeader>
   <BorderBeam duration={10} colorFrom="var(--primary)" colorTo="var(--info)" />
 </Card>`,
       render: () => (
         <Card className="relative w-full max-w-sm">
           <CardHeader>
-            <CardTitle>Asistente Barberlytics</CardTitle>
-            <CardDescription>Pregunta sobre tu progreso o pide una recomendación.</CardDescription>
+            <CardTitle>Clipper</CardTitle>
+            <CardDescription>Pregunta por tus citas o pide una idea para llenar el martes.</CardDescription>
           </CardHeader>
           <BorderBeam duration={10} colorFrom="var(--primary)" colorTo="var(--info)" />
         </Card>
@@ -107,8 +107,8 @@ export const borderBeamEntry = defineEntry({
 </div>`,
       render: () => (
         <BeamFrame>
-          <p className="text-sm font-semibold text-text-primary">Doble recorrido</p>
-          <p className="mt-1 text-[13px] text-text-secondary">Dos haces, mismo ciclo, desfasados medio periodo.</p>
+          <p className="text-sm font-semibold text-text-primary">Plan Barbería</p>
+          <p className="mt-1 text-[13px] text-text-secondary">Un mes gratis si empiezas en diciembre.</p>
           <BorderBeam duration={12} />
           <BorderBeam duration={12} delay={6} colorFrom="#22d3ee" colorTo="#6366f1" />
         </BeamFrame>
@@ -122,7 +122,7 @@ export const borderBeamEntry = defineEntry({
 
 <Card className="relative">
   …
-  <Button onClick={() => setActive((value) => !value)}>Destacar plan</Button>
+  <Button onClick={() => setActive((value) => !value)}>Destacar el plan</Button>
   {active && <BorderBeam duration={8} />}
 </Card>`,
       render: () => <ToggleBeam />,

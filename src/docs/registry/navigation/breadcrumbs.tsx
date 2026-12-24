@@ -7,13 +7,13 @@ import { defineEntry, definePlayground } from "../types";
 import { breadcrumbsVisual } from "./visuals";
 
 const TREE: Record<string, string[]> = {
-  Aprendizaje: ["Catálogo", "Mis cursos", "Certificados"],
-  Catálogo: ["Liderazgo", "Datos", "Ventas"],
-  Liderazgo: ["Conversaciones claras", "Delegación"],
+  Clientes: ["Lista", "Seguimiento", "Retención"],
+  Lista: ["Frecuentes", "Nuevos", "Por volver"],
+  Frecuentes: ["Andrés Gómez", "Carlos Pérez"],
 };
 
 function DrillDownDemo() {
-  const [path, setPath] = React.useState<string[]>(["Aprendizaje"]);
+  const [path, setPath] = React.useState<string[]>(["Clientes"]);
   const current = path[path.length - 1];
   const children = TREE[current] ?? [];
   return (
@@ -25,7 +25,7 @@ function DrillDownDemo() {
         </Button>
       </div>
       <ul className="space-y-1">
-        {children.length === 0 && <li className="text-[13px] text-text-muted">Sin subcarpetas.</li>}
+        {children.length === 0 && <li className="text-[13px] text-text-muted">Sin subniveles.</li>}
         {children.map((child) => (
           <li key={child}>
             <button
@@ -55,14 +55,14 @@ export const breadcrumbsEntry = defineEntry({
   playground: definePlayground({
     controls: {
       depth: { type: "number", label: "Niveles", default: 3, min: 1, max: 5, step: 1 },
-      last: { type: "text", label: "Página actual", default: "Conversaciones claras" },
+      last: { type: "text", label: "Página actual", default: "Andrés Gómez" },
     },
     render: ({ depth, last }) => {
-      const base = ["Inicio", "Aprendizaje", "Catálogo", "Liderazgo"];
+      const base = ["Inicio", "Clientes", "Lista", "Frecuentes"];
       return <Breadcrumbs items={[...base.slice(0, Math.max(0, depth - 1)), last]} />;
     },
     code: ({ depth, last }) => {
-      const base = ["Inicio", "Aprendizaje", "Catálogo", "Liderazgo"];
+      const base = ["Inicio", "Clientes", "Lista", "Frecuentes"];
       const items = [...base.slice(0, Math.max(0, depth - 1)), last].map((item) => `"${item}"`).join(", ");
       return `<Breadcrumbs items={[${items}]} />`;
     },
@@ -72,8 +72,8 @@ export const breadcrumbsEntry = defineEntry({
       id: "basic",
       title: "Básico",
       description: "Tres niveles: el último se pinta como texto primario y sin separador.",
-      code: `<Breadcrumbs items={["Empresa", "Usuarios", "Elena Martínez"]} />`,
-      render: () => <Breadcrumbs items={["Empresa", "Usuarios", "Elena Martínez"]} />,
+      code: `<Breadcrumbs items={["Clientes", "Lista", "Andrés Gómez"]} />`,
+      render: () => <Breadcrumbs items={["Clientes", "Lista", "Andrés Gómez"]} />,
     },
     {
       id: "navigable",
@@ -81,17 +81,17 @@ export const breadcrumbsEntry = defineEntry({
       description: "Un tramo con `onClick` se vuelve clicable; sin él, se queda como contexto sin destino propio.",
       code: `<Breadcrumbs
   items={[
-    { label: "Empresa", onClick: () => navigate("/empresa") },
-    { label: "Usuarios", onClick: () => navigate("/empresa/usuarios") },
-    "Elena Martínez",
+    { label: "Clientes", onClick: () => navigate("/clientes") },
+    { label: "Lista", onClick: () => navigate("/clientes/lista") },
+    "Andrés Gómez",
   ]}
 />`,
       render: () => (
         <Breadcrumbs
           items={[
-            { label: "Empresa", onClick: () => {} },
-            { label: "Usuarios", onClick: () => {} },
-            "Elena Martínez",
+            { label: "Clientes", onClick: () => {} },
+            { label: "Lista", onClick: () => {} },
+            "Andrés Gómez",
           ]}
         />
       ),
@@ -99,14 +99,14 @@ export const breadcrumbsEntry = defineEntry({
     {
       id: "drill-down",
       title: "Navegación controlada",
-      description: "El rastro crece al entrar en una carpeta y se recorta con «Volver». El componente solo recibe la lista.",
-      code: `const [path, setPath] = React.useState(["Aprendizaje"]);
+      description: "El rastro crece al entrar en un nivel y se recorta con «Volver». El componente solo recibe la lista.",
+      code: `const [path, setPath] = React.useState(["Clientes"]);
 
 <Breadcrumbs items={path} />
 <Button variant="ghost" size="xs" onClick={() => setPath((p) => p.slice(0, -1))}>
   <ArrowLeft /> Volver
 </Button>
-<button onClick={() => setPath((p) => [...p, "Catálogo"])}>Catálogo</button>`,
+<button onClick={() => setPath((p) => [...p, "Lista"])}>Lista</button>`,
       render: () => <DrillDownDemo />,
     },
     {
@@ -114,13 +114,13 @@ export const breadcrumbsEntry = defineEntry({
       title: "Sobre un encabezado de página",
       description: "Va justo encima del título, en el mismo bloque, para no competir con él.",
       code: `<header className="space-y-1">
-  <Breadcrumbs items={["Desempeño", "Evaluaciones 360", "Ciclo 2026-Q1"]} />
-  <h1 className="text-xl font-bold text-text-primary">Ciclo 2026-Q1</h1>
+  <Breadcrumbs items={["Dinero", "Nómina", "Semana del 9 al 15"]} />
+  <h1 className="text-xl font-bold text-text-primary">Semana del 9 al 15</h1>
 </header>`,
       render: () => (
         <header className="space-y-1">
-          <Breadcrumbs items={["Desempeño", "Evaluaciones 360", "Ciclo 2026-Q1"]} />
-          <h1 className="text-xl font-bold text-text-primary">Ciclo 2026-Q1</h1>
+          <Breadcrumbs items={["Dinero", "Nómina", "Semana del 9 al 15"]} />
+          <h1 className="text-xl font-bold text-text-primary">Semana del 9 al 15</h1>
         </header>
       ),
     },

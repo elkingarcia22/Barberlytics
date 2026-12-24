@@ -23,6 +23,9 @@ const COLLAPSE_RATIO = 0.5;
 /** Delta lo bastante grande como para que el recorte lo lleve a un extremo (Home/End). */
 const EDGE_DELTA = 100;
 
+/** El ancho del grupo por debajo del cual dos columnas dejan de leerse. */
+const STACK_UNDER = 480;
+
 export type ResizableDirection = "horizontal" | "vertical";
 
 interface PanelConstraint {
@@ -228,9 +231,29 @@ ResizableHandle.displayName = "ResizableHandle";
 /*                                   Grupo                                    */
 /* -------------------------------------------------------------------------- */
 
+/** Si el contenedor mide menos de `limit`. Mira su ancho, no el de la ventana: el grupo puede ir en un panel. */
+function useNarrow(ref: React.RefObject<HTMLElement | null>, limit: number): boolean {
+  const [isNarrow, setIsNarrow] = React.useState(false);
+  React.useLayoutEffect(() => {
+    const node = ref.current;
+    const read = () => setIsNarrow(node !== null && node.offsetWidth > 0 && node.offsetWidth < limit);
+    read();
+    if (!node || limit <= 0 || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(read);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [ref, limit]);
+  return isNarrow;
+}
+
 export interface ResizableGroupProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Eje del reparto. `horizontal` pone los paneles en fila. */
   direction?: ResizableDirection;
+  /**
+   * Por debajo de este ancho en píxeles, un grupo en fila se apila: dos columnas a medias no se leen en pantalla chica.
+   * Con `0` no se apila nunca.
+   */
+  stackUnder?: number;
   /** Se llama con el reparto (porcentajes que suman 100) cada vez que cambia. */
   onLayout?: (sizes: number[]) => void;
   /** Clave de `localStorage` donde se recuerda el reparto entre visitas. */
@@ -238,7 +261,8 @@ export interface ResizableGroupProps extends React.HTMLAttributes<HTMLDivElement
 }
 
 export function ResizableGroup({
-  direction = "horizontal",
+  direction: declaredDirection = "horizontal",
+  stackUnder = STACK_UNDER,
   onLayout,
   storageKey,
   className,
@@ -248,6 +272,8 @@ export function ResizableGroup({
   const containerRef = React.useRef<HTMLDivElement>(null);
   const dragRef = React.useRef<DragState | null>(null);
   const [draggingIndex, setDraggingIndex] = React.useState<number | null>(null);
+  const isNarrow = useNarrow(containerRef, declaredDirection === "horizontal" ? stackUnder : 0);
+  const direction: ResizableDirection = isNarrow ? "vertical" : declaredDirection;
 
   const items = React.Children.toArray(children).filter(React.isValidElement);
   const panels = items.filter(

@@ -41,8 +41,8 @@ function ListItemDemo() {
         ))}
       </ListSection>
       <ListSection title="Ajustes">
-        <NavRow leading={<IconTile icon="calendar" size="sm" />} title="Horario de trabajo" description="Lun a sáb · 9:00 a. m. a 7:00 p. m." onPress={() => undefined} />
-        <NavRow leading={<IconTile icon="users" size="sm" />} title="Equipo" description="6 barberos" onPress={() => undefined} />
+        <NavRow leading={<IconTile icon="calendar" size="sm" />} title="Horario de trabajo" description="Lun a sáb · 9:00 a. m. a 7:00 p. m." onPress={() => toast("Abre el horario de trabajo")} />
+        <NavRow leading={<IconTile icon="users" size="sm" />} title="Equipo" description="6 barberos" onPress={() => toast("Abre tu equipo")} />
       </ListSection>
     </View>
   );
@@ -83,6 +83,7 @@ function SwipeRowDemo() {
                 description={`${a.time} · ${a.service}`}
                 badge={isConfirmed ? <StatusBadge status="active" label="Confirmada" /> : <StatusBadge status="pending" />}
                 separator={index < rows.length - 1}
+                onPress={() => toast(`Abre la cita de ${a.client}`)}
               />
             </SwipeRow>
           );

@@ -58,12 +58,12 @@ Los tonos de estado se reservan para significado; `ai` marca contenido o sugeren
 Con `onClick` el chip se convierte en un botón con `aria-pressed`; `selected` invierte el color.
 
 ```tsx
-const [selected, setSelected] = React.useState<string[]>(["Ventas"]);
-const toggle = (area: string) =>
-  setSelected((prev) => (prev.includes(area) ? prev.filter((a) => a !== area) : [...prev, area]));
+const [selected, setSelected] = React.useState<string[]>(["Fade"]);
+const toggle = (service: string) =>
+  setSelected((prev) => (prev.includes(service) ? prev.filter((item) => item !== service) : [...prev, service]));
 
-{["Ventas", "Producto", "Operaciones", "Talento"].map((area) => (
-  <Chip key={area} label={area} icon="users" selected={selected.includes(area)} onClick={() => toggle(area)} />
+{["Fade", "Barba", "Cejas", "Niño"].map((service) => (
+  <Chip key={service} label={service} icon="scissors" selected={selected.includes(service)} onClick={() => toggle(service)} />
 ))}
 ```
 
@@ -72,7 +72,7 @@ const toggle = (area: string) =>
 El botón de cierre dispara `onRemove` sin propagar el click al chip.
 
 ```tsx
-const [tags, setTags] = React.useState(["Q3 2026", "Bogotá", "Remoto"]);
+const [tags, setTags] = React.useState(["Diciembre", "Sucursal Centro", "Mateo"]);
 
 {tags.map((tag) => (
   <Chip key={tag} label={tag} tone="muted" removable onRemove={() => setTags((prev) => prev.filter((t) => t !== tag))} />

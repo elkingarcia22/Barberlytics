@@ -154,7 +154,7 @@ for (const { name, path, open } of [
 
 /** `ModalShell size="full"` y lo que se arma con ella: tapa la pantalla de borde a borde, con su contenido a la vista. */
 for (const { name, path, open, content } of [
-  { name: "la ficha de un registro", path: "/docs#/components/record-modal", open: (page: Page) => page.locator("main button", { hasText: "Andrés Gil" }).first(), content: "p" },
+  { name: "la ficha de un registro", path: "/docs#/components/record-modal", open: (page: Page) => page.locator("main button", { hasText: /Sede / }).first(), content: "p" },
   { name: "el mapa ampliado", path: "/docs#/components/heatmap-explorer", open: (page: Page) => page.getByTestId("heatmap-expand").first(), content: '[data-testid="heatmap-fullscreen"]' },
 ]) {
   test(`a pantalla completa, ${name} ocupa la pantalla y se ve`, async ({ page }) => {
@@ -263,4 +263,26 @@ test("en los ajustes, el interruptor va a la derecha de su nombre", async ({ pag
     return control.left >= name.right && Math.abs(control.top - name.top) < 24 ? [] : [label.innerText];
   }));
   expect(misplaced).toEqual([]);
+});
+
+test("«atrás» en una cita vuelve de a un paso: de la página de dentro a la cita, y de la cita a la agenda", async ({ page }) => {
+  const back = await withBackButton(page);
+  await page.goto("/calendario");
+  const appointment = page.getByRole("button", { name: /^Abrir (?!Almuerzo).+, \d/ }).first();
+  const nextDay = page.getByRole("button", { name: "Día siguiente" });
+  // La barbería de la demo cierra los domingos: se avanza hasta un día con citas.
+  await expect(async () => {
+    if (!(await appointment.isVisible())) await nextDay.click();
+    await expect(appointment).toBeVisible({ timeout: 1500 });
+  }).toPass();
+  await appointment.click();
+  const window = page.locator('[data-compact-sheet="page"]');
+  const activity = window.getByRole("button", { name: "Actividad de la cita" });
+  await activity.click();
+  await expect(window.getByRole("heading", { name: "Actividad de la cita" })).toBeVisible();
+  await back();
+  await expect(activity).toBeVisible();
+  await back();
+  await expect(window).toBeHidden();
+  await expect(page).toHaveURL(/\/calendario/);
 });

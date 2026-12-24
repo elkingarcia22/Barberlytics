@@ -15,7 +15,7 @@ import { Badge, Collapsible, Timeline, TimelineItem, type BadgeVariant } from "~
 import { DATE_FNS, DATE_LOCALE, DATE_PATTERNS } from "~/vaho/date/dateText";
 import { Alert } from "~/vaho/feedback";
 import { InfoCard, Stat } from "~/vaho/layout";
-import { ListItem } from "~/vaho/lists";
+import { ListItem, ListSection } from "~/vaho/lists";
 import { ImageGrid } from "~/vaho/media";
 import { PanelCard, PanelCardHead, PanelField } from "~/vaho/panel";
 import { Button } from "~/vaho/primitives";
@@ -111,7 +111,7 @@ export function AppointmentDetail({ appointment, ctx, dayAppointments }: Appoint
       </InfoCard>
 
       {linked.length > 0 ? (
-        <InfoCard title="Vienen juntos">
+        <ListSection title="Vienen juntos">
           {linked.map((item) => (
             <ListItem
               key={item.id}
@@ -120,7 +120,7 @@ export function AppointmentDetail({ appointment, ctx, dayAppointments }: Appoint
               onPress={() => openAppointment(item.id, date)}
             />
           ))}
-        </InfoCard>
+        </ListSection>
       ) : null}
 
       {known ? (

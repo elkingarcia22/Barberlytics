@@ -523,7 +523,7 @@
 /* 1. Superficies del flujo: tarjetas, paneles, la rejilla, y el cromo (cabecera, menú). */
 [data-backdrop] :is(.bg-card, .bg-surface):not(.ai-mesh-agent, .side-panel-glow),
 [data-backdrop] .page-atmosphere > header,
-[data-backdrop] aside.bg-surface,
+[data-backdrop] aside.bg-surface:not(.ai-mesh-agent, .side-panel-glow),
 [data-backdrop] nav.bg-surface {
   background-image: none;
   background-color: var(--glass-fill);

@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { login } from "./helpers";
 
 /**
  * El panel del agente (Clipper) se apoya en dos cosas que ya se rompieron una vez:
@@ -13,9 +14,9 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
  * En los dos casos el síntoma era el mismo: en oscuro desaparecía la gradación
  * que sí se veía en claro. Esta prueba mira el resultado, no las clases.
  *
- * En la ficha el panel vive dentro de la tarjeta de la muestra, y una superficie
- * dentro de otra no pone color propio (regla 1 del vidrio, `atmosphere.css`):
- * por eso aquí solo se mira la malla.
+ * La superficie se mide en la aplicación. En la ficha el panel vive dentro de la
+ * tarjeta de la muestra, y una superficie dentro de otra no pone color propio
+ * (regla 1 del vidrio, `atmosphere.css`): allí solo se mira la malla.
  */
 const MESH_TINTS = 3;
 
@@ -30,13 +31,28 @@ async function readBackground(panel: Locator) {
   await expect(panel).toBeVisible();
   return panel.evaluate((el) => {
     const cs = getComputedStyle(el);
-    return { tints: (cs.backgroundImage.match(/radial-gradient/g) ?? []).length };
+    return { color: cs.backgroundColor, tints: (cs.backgroundImage.match(/radial-gradient/g) ?? []).length };
   });
 }
 
 for (const mode of ["dark", "light"] as const) {
-  test(`AiAgentDrawer conserva la gradación en su ficha en ${mode}`, async ({ page }) => {
+  test(`el panel del agente conserva superficie y gradación en ${mode}`, async ({ page }) => {
     // La primera carga compila a demanda: sola ya puede gastar los 30 s de siempre.
+    test.slow();
+    await openWithTheme(page, mode);
+    await login(page);
+    await page.getByRole("banner").getByRole("button", { name: "Ayuda" }).click();
+    await page.getByRole("menuitem", { name: /Pregúntame/ }).click();
+
+    const background = await readBackground(page.getByTestId("chat-panel"));
+
+    // Una superficie de verdad debajo (nunca transparente) y los tintes de la malla encima.
+    expect(background.color).not.toBe("rgba(0, 0, 0, 0)");
+    expect(background.color).not.toBe("transparent");
+    expect(background.tints).toBe(MESH_TINTS);
+  });
+
+  test(`AiAgentDrawer conserva la gradación en su ficha en ${mode}`, async ({ page }) => {
     test.slow();
     await openWithTheme(page, mode);
     await page.goto("/docs#/components/ai-agent-drawer");

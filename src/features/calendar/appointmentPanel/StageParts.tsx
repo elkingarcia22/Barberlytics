@@ -97,11 +97,12 @@ export function PanelHeaderActions({ model, ctx, onOpenHistory, historyOpen }: {
   );
 }
 
+/** Van pegados: con dedo crecen de verdad, porque una zona invisible taparía la del vecino. */
 function IconAction({ label, onClick, pressed, testId, children }: { label: string; onClick: () => void; pressed?: boolean; testId: string; children: React.ReactNode }) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Button variant="ghost" size="icon-sm" aria-label={label} aria-pressed={pressed} onClick={onClick} data-testid={testId}>
+        <Button variant="ghost" size="icon-sm" className="pointer-coarse:size-11" aria-label={label} aria-pressed={pressed} onClick={onClick} data-testid={testId}>
           {children}
         </Button>
       </TooltipTrigger>

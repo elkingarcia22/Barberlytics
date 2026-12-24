@@ -93,11 +93,12 @@ export function BookProfilePeek({ ids, openId, onOpenChange }: BookProfilePeekPr
   );
 }
 
+/** Van pegadas: con dedo crecen de verdad, porque una zona invisible taparía la de al lado. */
 function StepButton({ label, disabled, onClick, children }: { label: string; disabled: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Button size="icon-sm" variant="ghost" aria-label={label} disabled={disabled} onClick={onClick}>
+        <Button size="icon-sm" variant="ghost" className="pointer-coarse:size-11" aria-label={label} disabled={disabled} onClick={onClick}>
           {children}
         </Button>
       </TooltipTrigger>

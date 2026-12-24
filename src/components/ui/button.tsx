@@ -58,7 +58,9 @@ function Button({
       data-slot="button"
       data-variant={variant}
       data-size={size}
-      className={cn(buttonVariants({ variant, size, className }))}
+      // Dentro de un disparador (`PopoverTrigger asChild`…) pierde su `data-slot`, y con él los 44 px de toque de
+      // `globals.css`. La clase no se pierde.
+      className={cn("tap-target", buttonVariants({ variant, size, className }))}
       {...props}
     />
   )

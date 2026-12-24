@@ -92,7 +92,7 @@ export function AppointmentMessages({ appointment }: AppointmentMessagesProps) {
             {items.some((message) => message.simulated) && (
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <button type="button" className="rounded-full text-text-muted outline-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-ring/50" aria-label={t("calendar.messages.simulatedHint")} data-testid="appointment-messages-simulated">
+                  <button type="button" className="tap-target rounded-full text-text-muted outline-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-ring/50" aria-label={t("calendar.messages.simulatedHint")} data-testid="appointment-messages-simulated">
                     <Info className="size-3.5" aria-hidden />
                   </button>
                 </TooltipTrigger>

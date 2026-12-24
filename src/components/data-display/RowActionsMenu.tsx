@@ -100,8 +100,7 @@ export function RowActionsMenu({ actions, rowLabel, onOpenChange, className }: R
             variant="ghost"
             size="icon-sm"
             aria-label={triggerLabel}
-            // Dentro de un disparador el botón pierde su `data-slot`, y con él los 44 px de toque: se los da `tap-target`.
-            className={cn("tap-target text-text-muted hover:text-text-primary", className)}
+            className={cn("text-text-muted hover:text-text-primary", className)}
             onClick={(event) => event.stopPropagation()}
           >
             <EllipsisVertical />
@@ -150,7 +149,7 @@ export function RowActionsMenu({ actions, rowLabel, onOpenChange, className }: R
           variant="ghost"
           size="icon-sm"
           aria-label={rowLabel ? `Acciones de ${rowLabel}` : "Acciones de la fila"}
-          className={cn("tap-target text-text-muted hover:text-text-primary", className)}
+          className={cn("text-text-muted hover:text-text-primary", className)}
           // La fila entera puede ser clicable; el menú es suyo, no de la fila.
           onClick={(event) => event.stopPropagation()}
         >

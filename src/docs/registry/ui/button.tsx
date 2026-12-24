@@ -160,6 +160,7 @@ export const buttonEntry = defineEntry({
   related: ["badge", "ai-button"],
   visual: {
     history: [
+      { date: "23 dic 2026", title: "44 px de toque también en un disparador", body: "Un Button dentro de PopoverTrigger, DropdownMenuTrigger o TooltipTrigger perdía la zona de toque. Ya no: no hace falta ponerle tap-target." },
       { date: "21 dic 2026", title: "Web y móvil en la misma ficha", body: "Con la vista Móvil, cada sección conserva su diseño y el botón toma las medidas de la app; los botones de copiar dan la versión de la web o la de la app." },
     ],
   },

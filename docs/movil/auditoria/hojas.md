@@ -254,20 +254,15 @@ Las 37 fichas se abrieron a 375 px, en «Web» y en «Móvil»: ninguna se sale 
 
 ## Los botones que piden 44 px de toque
 
-La regla de `globals.css` busca `data-slot="button"`. Un `Button` dentro de un disparador con `asChild` (`SheetTrigger`, `PopoverTrigger`,
-`DropdownMenuTrigger`, `TooltipTrigger`) pierde ese nombre y se queda sin la zona. El «⋮» de las filas ya lleva `tap-target`. Faltan:
+**Resuelto el 23 dic 2026.** La regla de `globals.css` busca `data-slot="button"`, y un `Button` dentro de un disparador con `asChild`
+(`PopoverTrigger`, `DropdownMenuTrigger`, `TooltipTrigger`…) pierde ese nombre. Ahora `Button` lleva siempre la clase `tap-target`, que no se
+pierde: no hay que ponerla a mano en cada sitio, y `globals.css` no cambió.
 
-- La «i» de `MetricCard` no falta: ya tenía sus 44 px. Lo que fallaba era otra cosa: en una tarjeta que se abre (`onOpen`), tocarla no hacía nada. Corregido en `useTapTooltip`.
-- De 28 px: `ActionFooter` (`ActionMenu`), `CommentsPanel` (dos), `HeatmapExplorer`, `TableConfigButton`, `DataListHeader` (dos), `DemoHints`,
-  `StageParts`, `AppointmentMessages`, `BookProfilePeek` y `RetentionPage`.
-- De 32 a 36 px: `ScreenHeaderActions`, `DataListViews`, `CalendarSearch`, `CalendarViewOptions`, `CalendarToolbar`, `TeamPicker`, `AddMenu`,
-  `LanguageSelector`, `ThemeSelector` y los campos que abren una lista o un calendario, si no crecen con su propia clase.
-
-**Medido en el cierre** (23 dic 2026, trece pantallas a 375 px, con el dedo): la «i» de `MetricCard` ya se toca en unos 44 px.
-Lo que se quedaba corto a la vista eran las pestañas de `DashboardParts` (36), ya corregidas. Los de arriba que no salen en esas
-trece pantallas siguen sin medir.
+- La «i» de `MetricCard` no faltaba: ya tenía sus 44 px. En una tarjeta que se abre (`onOpen`) no respondía; corregido en `useTapTooltip`.
+- Los que van pegados crecen de verdad con el dedo (`pointer-coarse:size-11`), porque la zona invisible de uno tapaba la del vecino: «Actividad» y
+  «Clipper» en la cita, las flechas de la ficha rápida del cliente y las acciones en lote de `DataListHeader`.
+- Medido con el dedo imitado a 375 y a 1180 px, en 17 pantallas, la cita y los comentarios: ninguno se queda sin zona.
+- Siguen a menos de 44 px de ancho útil las flechas de `PeriodStepper` en tableta: se reparten el espacio con la fecha, que va pegada.
 
 **Propuesto a ingeniería:** en `vite.config.ts`, `server.watch.ignored` con `path.resolve(__dirname, ".claude/worktrees/**")`, para
 que lo que guarda otra sesión no recargue el 5195. El archivo está protegido y no se tocó.
-
-Antes de cambiar la regla hay que medir las barras con botones pegados: la zona de uno puede tapar la del vecino.

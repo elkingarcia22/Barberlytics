@@ -1,5 +1,5 @@
 {
-  "sourceHash": "e67bf433ae5ea354",
+  "sourceHash": "fb7ab97b8f6f02a3",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -30144,6 +30144,17 @@
             {
               "id": "metric-summary",
               "name": "MetricSummary"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "44 px de toque también en un disparador",
+          "body": "Un Button dentro de PopoverTrigger, DropdownMenuTrigger o TooltipTrigger perdía la zona de toque. Ya no: no hace falta ponerle tap-target.",
+          "pieces": [
+            {
+              "id": "button",
+              "name": "Button"
             }
           ]
         },

@@ -104,6 +104,7 @@ export function DataListRecordActions({ tiers, animKey, selectedCount }: { tiers
               <TooltipTrigger asChild>
                 <Button
                   size="icon-sm"
+                  className="pointer-coarse:size-11"
                   variant={
                     action.tone === "danger" ? "destructive" : "outline"
                   }
@@ -133,6 +134,7 @@ export function DataListRecordActions({ tiers, animKey, selectedCount }: { tiers
                   <DropdownMenuTrigger asChild>
                     <Button
                       size="icon-sm"
+                      className="pointer-coarse:size-11"
                       variant="outline"
                       aria-label="Más acciones"
                     >

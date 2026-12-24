@@ -45,7 +45,9 @@ function SheetOverlay({
       className={cn(
         // El velo solo se funde: cualquier movimiento aquí competiría con el
         // del panel, que es lo que la persona sigue con la vista.
-        "fixed inset-0 z-50 bg-black/10 supports-[backdrop-filter]:backdrop-blur-[2px] data-[state=open]:animate-overlay-in data-[state=closed]:animate-overlay-out",
+        // Mientras se va ya no recibe toques: tarda más que el panel y se comía el siguiente.
+        // Con `!` porque Radix le pone `pointer-events: auto` en línea.
+        "fixed inset-0 z-50 bg-black/10 supports-[backdrop-filter]:backdrop-blur-[2px] data-[state=open]:animate-overlay-in data-[state=closed]:animate-overlay-out data-[state=closed]:!pointer-events-none",
         className
       )}
       {...props}

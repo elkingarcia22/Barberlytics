@@ -4,6 +4,7 @@
 
 - **Rompe** · El humo se dispersa, sin recuadro — `fade="edges"` es el valor por defecto: el humo se deshace en jirones antes del borde y se mezcla con lo que haya detrás. Qué hacer: Si lo usas de fondo a pantalla completa, añade `fade="none"`. En lo demás, quita el borde, el fondo y el `overflow-hidden` del contenedor. [Vapor]
 - Piezas nuevas (2): DashboardParts, MetricSummary
+- El velo ya no se come el siguiente toque — Al cerrar, el velo tarda un poco más que el panel en irse. Mientras se va, lo que tocas llega a la pantalla. [Dialog, Sheet]
 - Texto con más contraste — positive, negative y warning usan el color de texto de su estado, legible en claro y en oscuro. [Text]
 - El interruptor, a la derecha en el teléfono — Al apilarse la fila, el interruptor se queda junto a su nombre. Los demás controles bajan. [Settings]
 - Se ve que se elige — La marca vacía se ve siempre con el dedo o bajo 1024 px. Antes solo salía al pasar el puntero. [SelectableCard]

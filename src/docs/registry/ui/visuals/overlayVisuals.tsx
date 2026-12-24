@@ -193,7 +193,7 @@ export const dialogVisual: DocVisual = {
       good: { note: "Uno o dos campos en el diálogo; lo largo va a un drawer o a su pantalla.", render: () => <MiniPanel><MiniTitle>Nuevo cliente</MiniTitle><span className="h-7 rounded-md border border-border bg-background px-2 text-xs leading-7 text-text-muted">Nombre</span><span className="h-7 rounded-md border border-border bg-background px-2 text-xs leading-7 text-text-muted">Celular</span><MiniFooter><Button size="sm">Crear</Button></MiniFooter></MiniPanel> },
     },
   ],
-  history: [{ date: "22 dic 2026", title: "Llega `compactAs`", body: "Bajo 1024 px un diálogo hecho a mano puede ser hoja o pantalla entera." }],
+  history: [{ date: "23 dic 2026", title: "El velo ya no se come el siguiente toque", body: "Al cerrar, el velo tarda un poco más que el panel en irse. Mientras se va, lo que tocas llega a la pantalla." }, { date: "22 dic 2026", title: "Llega `compactAs`", body: "Bajo 1024 px un diálogo hecho a mano puede ser hoja o pantalla entera." }],
 };
 
 /* ── AlertDialog ───────────────────────────────────────────────────────────────────────── */
@@ -332,7 +332,7 @@ export const sheetVisual: DocVisual = {
       good: { note: "La acción siguiente, sola y abajo; lo demás, en el menú «Más».", render: () => <MiniSheetFrame><MiniTitle>Andrés Gómez</MiniTitle><MiniText>10:30 · Corte y barba</MiniText><span className="mt-auto flex gap-1"><Button size="xs" className="flex-1">Cobrar</Button><Button size="icon-xs" variant="outline" aria-label="Más"><ThemaIcon name="more" /></Button></span></MiniSheetFrame> },
     },
   ],
-  history: [{ date: "22 dic 2026", title: "Nunca una hoja sobre otra", body: "Bajo 1024 px el segundo paso reemplaza al primero y trae «Volver». La cabecera entera se arrastra para cerrar." }],
+  history: [{ date: "23 dic 2026", title: "El velo ya no se come el siguiente toque", body: "Al cerrar, el velo tarda un poco más que el panel en irse. Mientras se va, lo que tocas llega a la pantalla." }, { date: "22 dic 2026", title: "Nunca una hoja sobre otra", body: "Bajo 1024 px el segundo paso reemplaza al primero y trae «Volver». La cabecera entera se arrastra para cerrar." }],
 };
 
 /* ── Popover ───────────────────────────────────────────────────────────────────────────── */

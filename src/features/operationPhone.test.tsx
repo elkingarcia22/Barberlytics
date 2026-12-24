@@ -64,7 +64,13 @@ describe("operación en el teléfono", () => {
 
   test("Una cuenta es una pantalla con «Volver», no una hoja", async () => {
     show("/transacciones?desde=2026-09-22&hasta=2026-09-22");
-    await userEvent.setup().click((await screen.findAllByRole("button", { name: /Por cobrar|US\$/ }, { timeout: 5000 })).find((row) => row.closest("[data-slot=list-item]"))!);
+    // La primera cuenta, esté como esté: de noche la demo ya no tiene ninguna «Por cobrar».
+    const row = await waitFor(() => {
+      const found = document.querySelector<HTMLElement>("[data-slot=list-item-trigger]");
+      if (!found) throw new Error("La lista de cuentas aún no llega");
+      return found;
+    }, { timeout: 5000 });
+    await userEvent.setup().click(row);
     expect(await screen.findByRole("dialog")).toHaveAttribute("data-compact-sheet", "page");
   });
 

@@ -8,6 +8,7 @@ vi.mock("@/components/charts/EChart", () => ({
 }));
 import { renderWithProviders, screen, userEvent, waitFor } from "@/test/render";
 import { db } from "@/mocks/db";
+import { branchNow } from "@/mocks/settings/branchRules";
 import { AccessProvider, buildAccess } from "@/features/access";
 import type { TeamRole } from "@/features/team/types";
 import { ExpenseFormDrawer } from "./ExpenseFormDrawer";
@@ -19,6 +20,12 @@ import { emptyExpenseInput, expenseInputSchema, type Expense } from "./types";
 
 const TOKEN = "mock-acc_admin-test";
 const NOW = new Date(2026, 9, 1, 12);
+
+/** La zona de la sucursal llega después de montar: se espera a que la fecha propuesta sea su «hoy». */
+const waitForBranchDay = async () => {
+  const field = await screen.findByTestId("expense-form-date");
+  await waitFor(() => expect(field).toHaveValue(branchNow("ma").slice(0, 10)));
+};
 
 function expense(draft: Partial<Expense> = {}): Expense {
   return { id: "e1", branchId: "ma", ownerMemberId: null, kind: "fixed", name: "Renta", amount: 1200, frequency: "monthly", description: "", createdAt: new Date(2026, 3, 1).toISOString(), ...draft };
@@ -135,11 +142,30 @@ describe("pantalla de gastos", () => {
   test("registrar un gasto variable lo guarda en la sucursal y cierra el panel", async () => {
     const onOpenChange = renderForm("variable");
     const user = userEvent.setup();
+    await waitForBranchDay();
     await user.type(await screen.findByTestId("expense-form-name"), "Cambio de bombillos");
     await user.type(screen.getByTestId("expense-form-amount"), "45");
     await user.click(screen.getByTestId("expense-form-submit"));
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
     expect(db.expenses.find((item) => item.name === "Cambio de bombillos")).toMatchObject({ kind: "variable", amount: 45, frequency: null, branchId: "ma" });
+  });
+
+  test("la fecha propuesta es la de la sucursal aunque en el dispositivo ya sea mañana", async () => {
+    // Las 23:30 del 9 en Pago Pago: en casi cualquier otro lado ya es 10.
+    vi.setSystemTime(new Date("2026-03-10T10:30:00Z"));
+    try {
+      const branch = db.settings.lists.branches.find((item) => item.id === "ma")!;
+      branch.timezone = "Pacific/Pago_Pago";
+      renderForm("variable");
+      const user = userEvent.setup();
+      await waitForBranchDay();
+      await user.type(await screen.findByTestId("expense-form-name"), "Hielo");
+      await user.type(screen.getByTestId("expense-form-amount"), "5");
+      await user.click(screen.getByTestId("expense-form-submit"));
+      await waitFor(() => expect(db.expenses.find((item) => item.name === "Hielo")).toMatchObject({ date: "2026-03-09" }));
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   test("el formulario no deja registrar sin nombre ni valor", async () => {
@@ -214,6 +240,7 @@ describe("gastos por rol", () => {
   test("lo que registra el barbero de renta queda a su nombre", async () => {
     renderWithProviders(<ExpenseFormDrawer open onOpenChange={vi.fn()} kind="variable" branchId="ma" ownerMemberId="team-30" />, { token: TOKEN });
     const user = userEvent.setup();
+    await waitForBranchDay();
     await user.type(await screen.findByTestId("expense-form-name"), "Capa de corte");
     await user.type(screen.getByTestId("expense-form-amount"), "25");
     await user.click(screen.getByTestId("expense-form-submit"));

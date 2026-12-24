@@ -24,7 +24,7 @@ export function EngineResults({ outcome, isReady, query, scope, onOpen, onMore }
   const { answer, corrected, groups } = outcome;
   const isAll = scope === "all";
   const shown = groups.filter((group) => isAll || group.id === scope);
-  if (groups.length === 0) {
+  if (groups.length === 0 && !answer) {
     return (
       <div role="status" className="px-4 py-10 text-center">
         <p className="text-[13.5px] font-medium text-text-primary">Nada con «{query}».</p>

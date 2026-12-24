@@ -50,7 +50,8 @@
      "«Una lista de los clientes que no vuelven hace dos meses, con filtro por barbero»",
      "Lee AGENTS.md y ai-tools/CATALOG.md, elige:",
      "Otra vez"
-    ]
+    ],
+    "verbatim": "01 — Las reglas · Una por una · Abre una franja: la regla, cumplida en vivo. · Botones, tablas, avisos: todo es de @/components. Si algo no existe, se pregunta; y si hace falta, se crea como componente documentado. · className acomoda (ancho, márgenes, orden); no cambia colores, bordes ni esquinas. · Antes de decir que está listo: npm run check y npm run verify. El check también avisa de las clases que no pintan nada. Si falla, se arregla; no se apaga. · Badge variant=\"positive\" · Button variant=\"outline\" · className=\"w-full\""
    },
    {
     "id": "romper",
@@ -109,7 +110,8 @@
      "▲ L27 [className-pinta] className cambia color y esquinas del Button.",
      "✕ Se entregó sin correr npm run check ni npm run verify.",
      "▲ L33 [fuera-del-catalogo] La IA dibujó un div en vez de una pieza."
-    ]
+    ],
+    "verbatim": "02 — Rómpela tú · ¿Qué pasa si no? · Rompe una regla y mira cómo se daña la pantalla y qué dice la validación. · Botones, tablas, avisos: todo es de @/components. Si algo no existe, se pregunta; y si hace falta, se crea como componente documentado. · className acomoda (ancho, márgenes, orden); no cambia colores, bordes ni esquinas. · Antes de decir que está listo: npm run check y npm run verify. El check también avisa de las clases que no pintan nada. Si falla, se arregla; no se apaga. · Badge variant=\"positive\" · Button variant=\"outline\" · className=\"w-full\" · <div class=…> · ▲ L14 [pieza-a-mano] Un <span> hace de Badge: usa el de @/components. · ▲ L9 [svg-pegado] Un <svg> suelto: pide el icono con ThemaIcon."
    },
    {
     "id": "donde",
@@ -129,7 +131,8 @@
      "Los presets de tema, «Personalizado» y el ThemeProvider.",
      "El marco: AdminShell, cabecera, menú y el ancho del contenido.",
      "La validación, el catálogo y el mapa del código."
-    ]
+    ],
+    "verbatim": "03 — Dónde se trabaja · Tres carriles · De lo que se toca sin pedir permiso a lo que aprueba ingeniería. · src/features/<módulo>/*Page.tsx · src/app/lazyPages.ts"
    },
    {
     "id": "antes",
@@ -179,7 +182,8 @@
      "«Una lista de los clientes que no vuelven hace dos meses, con filtro por barbero»",
      "Lee AGENTS.md y ai-tools/CATALOG.md, elige:",
      "Otra vez"
-    ]
+    ],
+    "verbatim": "04 — Antes de entregar · Seis preguntas · Las reglas vueltas pregunta: si las seis dicen que sí, a main. · Botones, tablas, avisos: todo es de @/components. Si algo no existe, se pregunta; y si hace falta, se crea como componente documentado. · className acomoda (ancho, márgenes, orden); no cambia colores, bordes ni esquinas. · Antes de decir que está listo: npm run check y npm run verify. El check también avisa de las clases que no pintan nada. Si falla, se arregla; no se apaga. · Badge variant=\"positive\" · Button variant=\"outline\" · className=\"w-full\""
    }
   ]
  },
@@ -209,7 +213,8 @@
      "login › entra con la sesión de desarrollo ✓",
      "calendario › crea una cita para Andrés Gómez ✓",
      "caja › cobra un corte clásico de $30.000 ✓"
-    ]
+    ],
+    "verbatim": "01 — Validar · Tres luces · Si una se pone en rojo, se arregla; no se apaga. Toca una para correrla."
    },
    {
     "id": "entregar",
@@ -224,7 +229,8 @@
      "main y push",
      "Fusiona en main (fast-forward) y git push origin main.",
      "Trae main cada 30 s: lo que subes, se ve. Se revisa ahí, con enlace."
-    ]
+    ],
+    "verbatim": "02 — Entregar · El camino a main · main es la única fuente de verdad: lo que no llega ahí no lo ve nadie. · check y verify. Si tocaste el registro, catalog; si cambiaste rutas, codemap."
    },
    {
     "id": "revisar",
@@ -244,7 +250,8 @@
      "Modo oscuro",
      "Celular, 375 px",
      "Sin desbordes ni textos cortados"
-    ]
+    ],
+    "verbatim": "03 — Mírala · Claro, oscuro y angosto · Cambia el ancho y marca lo que ya revisaste."
    },
    {
     "id": "haz",
@@ -265,7 +272,8 @@
      "Cada pantalla con su propio max-w: unas más anchas que otras. El check lo marca.",
      "contentWidth del marco: normal · 1140",
      "El ancho lo pone AdminShell: narrow 720, normal 1140, wide 1600 o full. La pantalla solo llena."
-    ]
+    ],
+    "verbatim": "04 — Lo que se cuela · Haz y evita · Arrastra la línea o toca «Ver cómo se hace». · <div className=\"max-w-5xl mx-auto\">"
    }
   ]
  },
@@ -296,7 +304,8 @@
      "La tarea en español. Delante de todo lo anterior: por eso no hace falta repetir las reglas.",
      "translateY(-18px) rotateX(-10deg) rotateY(-24deg)",
      "translate(-10px, -12px) scale(0.92) rotateX(-22deg) rotateY(36deg)"
-    ]
+    ],
+    "verbatim": "01 — Lo que lee · Seis capas antes de tocar nada · Al fondo, lo que vale siempre; delante, tu pedido. Nada se adivina: todo está en el repo. · AGENTS.md · ai-tools/CATALOG.md · Props, guías y ejemplos de las piezas que va a usar; nada más."
    },
    {
     "id": "pedir",
@@ -318,7 +327,8 @@
      "Sin qué ni para quién: cambia lo que le parece y lo que no se pidió.",
      "En Clientes, que Carlos Rojas se vea arriba si lleva más de 45 días sin venir, y deja el resto igual",
      "Qué cambia, para quién y qué no se toca. Así el cambio es pequeño y se revisa en un momento."
-    ]
+    ],
+    "verbatim": "02 — Pedir bien · Haz y evita · Arrastra la línea o toca «Ver cómo se hace»."
    },
    {
     "id": "sola",
@@ -346,7 +356,8 @@
      "Su entrada en el registro: playground, ejemplos, props y guías",
      "Su prueba",
      "npm run catalog"
-    ]
+    ],
+    "verbatim": "03 — Lo que hace sola · Se activan según lo que pidas: no hay que nombrarlos. · Pides: · El componente en src/components/<familia>"
    },
    {
     "id": "avisos",
@@ -361,7 +372,8 @@
      "Antes de escribir un archivo",
      "Bloquea la escritura si aparece otra librería de interfaz o de iconos. También si ve la paleta cruda de Tailwind, un hex o un tamaño de letra fijado en una pantalla.",
      "Al terminar"
-    ]
+    ],
+    "verbatim": "04 — Los avisos · No depende de que se acuerde · Hooks de Claude Code en .claude/settings.json. · npm run check repasa lo cambiado y avisa lo que quedó fuera de las reglas; y no deja cerrar con cambios sin commit sin decirlo."
    },
    {
     "id": "fuera",
@@ -381,7 +393,8 @@
      "Los cambios del sistema, por día.",
      "La voz de los textos, con el prompt para una IA.",
      "La misma voz en inglés, con su propio prompt."
-    ]
+    ],
+    "verbatim": "05 — Desde otro proyecto · Usar Vaho desde fuera · Dos puertas al mismo catálogo: una con archivos y otra con preguntas."
    }
   ]
  },
@@ -406,7 +419,8 @@
      "Qué hacer",
      "Ver ficha",
      "Piezas del cambio"
-    ]
+    ],
+    "verbatim": "01 — Uno a uno · El cambio y su pieza · Elige uno: al lado está la pieza como quedó."
    }
   ]
  },
@@ -433,7 +447,8 @@
      "No existe en la web: nace para el teléfono.",
      "App · beta",
      "Trabaja por dentro: no tiene nada que enseñar."
-    ]
+    ],
+    "verbatim": "01 — Pieza a pieza · La misma, en los dos · Elige una: está viva en la web y en la app."
    }
   ]
  },
@@ -459,7 +474,8 @@
      "No va",
      "El asa que cambia el ancho de dos paneles.",
      "No existe, y nada la reemplaza: en el teléfono hay un solo panel. Su ficha dice por qué."
-    ]
+    ],
+    "verbatim": "tipos.active · tipos.field · tipos.summary"
    },
    {
     "id": "no-van",
@@ -479,7 +495,8 @@
      "Una hoja completa",
      "Dos paneles lado a lado",
      "Una pantalla y luego la otra"
-    ]
+    ],
+    "verbatim": "Filas: quién es, un dato y la cifra"
    },
    {
     "id": "cabecera",
@@ -503,7 +520,8 @@
      "Una tira que se desliza. Si son muchas, una línea que abre la hoja.",
      "Las migas.",
      "«Atrás», arriba a la izquierda, o deslizar desde el borde."
-    ]
+    ],
+    "verbatim": "tipos.primary · tipos.actions · casos.actions · tipos.button · estados.typed · ejemplos.selectable"
    },
    {
     "id": "agenda",
@@ -527,7 +545,8 @@
      "Deslizar para cambiar de día",
      "Jalar para actualizar",
      "Mantener para mover una cita"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "espacio",
@@ -547,7 +566,8 @@
      "Lo que llega al borde",
      "Casi nada: la página tiene su marco.",
      "Solo lo que se desliza de lado, la rejilla de la agenda y las portadas. Empieza en 16 y sale por el borde."
-    ]
+    ],
+    "verbatim": "espacio.margen · tipos.group · espacio.filas · tipos.default"
    },
    {
     "id": "reglas-pantalla",
@@ -562,7 +582,8 @@
      "No cortes el título para que quepan los botones.",
      "No cortes la descripción con «…». Si solo repite el título, quítala.",
      "No metas una caja dentro de otra: si el bloque ya tiene borde, lo de adentro no."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "clipper",
@@ -572,7 +593,8 @@
      "Aquí van la cuenta y la ayuda: lo demás ya tiene pestaña.",
      "Es donde aterriza al abrir la app.",
      "Un toque y está aquí."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "accion",
@@ -589,7 +611,8 @@
      "Con filas elegidas",
      "La barra flotante cambia sus acciones.",
      "Una barra abajo con la cifra y hasta tres acciones. El botón redondo se esconde."
-    ]
+    ],
+    "verbatim": "tipos.primary · tipos.actions · tipos.selection"
    },
    {
     "id": "reglas-menu",
@@ -602,7 +625,8 @@
      "No pongas a Clipper en la cabecera ni en un botón flotante.",
      "No pases de cinco pestañas: lo demás va en «Más».",
      "No uses el botón redondo para abrir un menú. Hace una sola cosa."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "que-se-abre",
@@ -628,7 +652,8 @@
      "Ver un detalle",
      "Un cajón sobre la lista.",
      "Una pantalla con «Atrás», no una hoja."
-    ]
+    ],
+    "verbatim": "casos.destructive · tipos.people · tipos.drawer · tipos.record"
    },
    {
     "id": "reglas-hojas",
@@ -648,7 +673,8 @@
      "No pidas arrastrar con precisión: una cantidad se pone con − y +, o con tramos ya hechos.",
      "No escondas opciones de un formulario en una tira que se desliza.",
      "No dejes que «atrás» cierre una ventana mientras guarda."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "leer-datos",
@@ -668,7 +694,8 @@
      "Un reparto de muchas partes",
      "La leyenda al lado del anillo, en dos columnas.",
      "La leyenda baja y va en una sola columna: una parte por fila, con su cifra a la derecha."
-    ]
+    ],
+    "verbatim": "anatomia.pieza · tipos.card"
    },
    {
     "id": "reglas-datos",
@@ -681,7 +708,8 @@
      "No enseñes atajos de teclado ni digas «arrastra aquí».",
      "No dejes una tabla que se desliza de lado.",
      "No repitas un color en dos partes del mismo reparto."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "listo",
@@ -700,7 +728,8 @@
      "Pasa una regla por el margen: título, tarjetas y listas la tocan.",
      "Se vio en claro y en oscuro",
      "Los dos, con datos de verdad y con la lista vacía."
-    ]
+    ],
+    "verbatim": "El redondo en una pantalla; el del pie en una hoja. Nunca los dos."
    }
   ]
  },
@@ -732,7 +761,8 @@
      "Solo para borrar o suspender, y siempre después de pedir confirmación con ConfirmDialog.",
      "Que la IA sugiera un horario",
      "Sugerir horario"
-    ]
+    ],
+    "verbatim": "<Button>Guardar cita</Button> · <Button variant=\"outline\">Cancelar</Button> · <Button variant=\"secondary\">Mateo Ruiz</Button> · <Button variant=\"ghost\" size=\"icon-sm\" aria-label=\"Editar cita\"><ThemaIcon name=\"edit\" /></Button> · <Button variant=\"link\">Ver todo</Button> · <Button variant=\"destructive\">Eliminar</Button> · <AIButton label=\"Sugerir horario\" /> · Significa «esto lo hace la IA». Lleva la identidad de IA del tema; nunca se pinta a mano con un gradiente."
    },
    {
     "id": "peso",
@@ -751,7 +781,8 @@
      "Activa «Entrecerrar los ojos»",
      "Con jerarquía",
      "Todo primario"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "pie-formulario",
@@ -771,7 +802,8 @@
      "Más acciones",
      "Eliminar servicio",
      "Guardar cambios"
-    ]
+    ],
+    "verbatim": "<div className=\"flex justify-end gap-2\"> <Button variant=\"outline\">Cancelar</Button> <Button>Guardar cambios</Button> </div> · <div className=\"flex justify-end gap-2\"> <Button variant=\"ghost\" size=\"icon\" aria-label=\"Más acciones\"><ThemaIcon name=\"more\" /></Button> <Button variant=\"outline\">Cancelar</Button> <Button>Guardar cambios</Button> </div> · <div className=\"flex justify-end gap-2\"> <Button variant=\"outline\">Cancelar</Button> <Button variant=\"destructive\">Eliminar servicio</Button> </div>"
    },
    {
     "id": "fila-tabla",
@@ -792,7 +824,8 @@
      "Santiago Pérez",
      "Julián Mora",
      "Daniela Osorio"
-    ]
+    ],
+    "verbatim": "<Button variant=\"ghost\" size=\"icon-sm\" aria-label=\"Editar cita\"><ThemaIcon name=\"edit\" /></Button> <Button variant=\"ghost\" size=\"icon-sm\" aria-label=\"Más acciones\"><ThemaIcon name=\"more\" /></Button>"
    },
    {
     "id": "tamano",
@@ -816,7 +849,8 @@
      "Aún no hay servicios",
      "Crea el primero para que aparezca en la agenda y en la reserva.",
      "Crear servicio"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "icono",
@@ -832,7 +866,8 @@
      "Nueva cita",
      "Ver agenda",
      "Descargar recibo"
-    ]
+    ],
+    "verbatim": "<Button><ThemaIcon name=\"plus\" />Nueva cita</Button> · <Button variant=\"outline\">Ver agenda<ThemaIcon name=\"arrowRight\" /></Button> · <Button variant=\"ghost\" size=\"icon\" aria-label=\"Descargar recibo\"><ThemaIcon name=\"download\" /></Button> · El icono toma el color del texto de la variante; nunca trae color propio. · <Button variant=\"destructive\"><ThemaIcon name=\"close\" />Eliminar</Button>"
    },
    {
     "id": "boton-ia",
@@ -852,7 +887,8 @@
      "cuando la IA ayuda pero no es lo principal.",
      "Terciario con la chispa",
      "dentro de una fila o una cabecera, donde no cabe más peso."
-    ]
+    ],
+    "verbatim": "import { AIButton } from \"@/components/ai-interaction\"; <AIButton label=\"Resumir visitas\" /> // la acción de IA de la pantalla <AIButton label=\"Mejorar texto\" variant=\"secondary\" size=\"sm\" /> <Button variant=\"ghost\"><ThemaIcon name=\"sparkles\" />Resumir</Button> // dentro de una fila o tarjeta"
    },
    {
     "id": "haz-y-evita",
@@ -901,7 +937,8 @@
      "Mateo Ruiz",
      "Daniela Osorio",
      "Santiago Pérez"
-    ]
+    ],
+    "verbatim": "El secundario antes; el primario cierra el grupo. · Un primario en la cabecera; en las tarjetas, terciarios. · Contactados: cualquier fecha · variant=\"destructive\", rojo suave del tema, y después un ConfirmDialog. npm run check lo exige (eliminar-sin-rojo). · Lo que cambia datos es un botón; el enlace es para «Ver todo»."
    },
    {
     "id": "lo-que-revisa",
@@ -909,7 +946,8 @@
     "lead": "Dos reglas no dependen de la memoria: las vigila el script del sistema.",
     "text": [
      "Un texto de más de 24 caracteres en un botón o en el disparador de un filtro."
-    ]
+    ],
+    "verbatim": "Un botón con la papelera que no va en variant=\"destructive\". Es error."
    }
   ]
  },
@@ -945,7 +983,8 @@
      "¿Quitar 3 citas?",
      "Recordatorio enviado por SMS",
      "Agente IA"
-    ]
+    ],
+    "verbatim": "Trabajar al lado de la página: la empuja y la deja usable. No es modal; solo uno abierto a la vez."
    },
    {
     "id": "en-vivo",
@@ -972,7 +1011,8 @@
      "Recordatorio enviado",
      "Carlos Rojas · SMS · mañana 10:30",
      "Enviar recordatorio"
-    ]
+    ],
+    "verbatim": "Chico (384 px) para una pregunta; mediano (448 px) para dos o tres campos. · Después de una acción con éxito, un toast; no otra ventana. · <DrawerShell trigger={<Button variant=\"outline\">Abrir ficha</Button>} title=\"Andrés Gómez\" description=\"Cliente desde marzo · 14 visitas\" size=\"lg\" actions={<><Button variant=\"outline\">Reagendar</Button><Button>Nueva cita</Button></>} > <Tabs defaultValue=\"resumen\">…</Tabs> </DrawerShell> · <ModalShell trigger={<Button>Nueva etiqueta</Button>} title=\"Nueva etiqueta\" description=\"Se aplica a los 3 clientes seleccionados.\" size=\"sm\" actions={<><Button variant=\"outline\">Cancelar</Button><Button>Crear</Button></>} > <Field label=\"Nombre\"><Input placeholder=\"Frecuente\" /></Field> </ModalShell> · <ConfirmDialog trigger={<Button variant=\"destructive\">Eliminar servicio</Button>} title=\"¿Eliminar «Corte clásico»?\" description=\"Deja de aparecer en la agenda y en la reserva en línea. No se puede deshacer.\" variant=\"destructive\" confirmLabel=\"Eliminar\" confirmationText=\"Corte clásico\" onConfirm={() => toast.success(\"Servicio eliminado\")} /> · toast.success(\"Recordatorio enviado\", { description: \"Carlos Rojas · SMS · mañana 10:30\", });"
    },
    {
     "id": "al-lado-o-encima",
@@ -982,7 +1022,8 @@
      "Cuando hay que seguir viendo lo de atrás: la cita con la agenda al lado. Empuja la pantalla, sin velo, y la agenda se sigue usando.",
      "Cuando el detalle se lee solo: la ficha de un cliente, un caso de Seguimiento. Entra por encima, con velo.",
      "Los dos suben desde abajo y ocupan casi toda la pantalla."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "panel",
@@ -1001,7 +1042,8 @@
      "Toca para cambiarlo",
      "Daniela Osorio",
      "Camilo Peña"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "vistazo",
@@ -1031,7 +1073,8 @@
      "Al día",
      "Van tarde",
      "Se perdieron"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "anchos",
@@ -1046,7 +1089,8 @@
      "Lo normal (por defecto)",
      "Ficha con pestañas",
      "Formulario largo"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "cierre",
@@ -1059,7 +1103,8 @@
      "Ventana de alerta",
      "Panel lateral",
      "No atrapa el foco ni pone velo: la página sigue usable, así que tocarla no lo cierra."
-    ]
+    ],
+    "verbatim": "Esc equivale a Cancelar; si no, hay que elegir un botón. Para borrar algo con nombre, se pide escribirlo."
    },
    {
     "id": "haz-y-evita",
@@ -1102,7 +1147,8 @@
      "Conoce la nueva agenda",
      "Una ventana que nadie pidió, encima de lo que se venía a hacer.",
      "Se abre cuando la persona lo pide. La única excepción: la sesión por expirar."
-    ]
+    ],
+    "verbatim": "Si hay que decidir, en forma de pregunta; el botón repite el verbo. · Cancelar como secundario a la izquierda; el principal a la derecha. · ¡Listo! · Un aviso que se va solo; la persona sigue en lo suyo."
    }
   ]
  },
@@ -1150,7 +1196,8 @@
      "Agenda de hoy",
      "Sede Centro",
      "Se perdió la conexión"
-    ]
+    ],
+    "verbatim": "Cuando… · Reintentando…"
    },
    {
     "id": "vacios",
@@ -1176,7 +1223,8 @@
      "Decir a quién pedirlo",
      "No tienes acceso a este reporte",
      "Pide a quien administra la barbería que te habilite el módulo de Métricas."
-    ]
+    ],
+    "verbatim": "Salida:"
    },
    {
     "id": "carga",
@@ -1203,7 +1251,8 @@
      "Julián Mora",
      "Corte + barba",
      "Santiago Pérez"
-    ]
+    ],
+    "verbatim": "Título humano y reintento; nunca culpa a la persona."
    },
    {
     "id": "toast",
@@ -1220,7 +1269,8 @@
      "Simular un fallo",
      "Recordar por SMS",
      "Toca un botón: el aviso sale abajo"
-    ]
+    ],
+    "verbatim": "import { toast } from \"sonner\"; · toast.success(\"Recordatorio enviado a Carlos Rojas\", { description: \"SMS · mañana 10:30 con Daniela Osorio\" }); · toast.error(\"No pudimos enviar el SMS\", { description: \"Vuelve a intentarlo en unos segundos.\" });"
    },
    {
     "id": "alert",
@@ -1237,7 +1287,8 @@
      "El turno de Daniela Osorio cierra en 2 horas.",
      "3 recordatorios por SMS no salieron",
      "Revisa el saldo de mensajes en Configuración › Notificaciones."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "atender",
@@ -1262,7 +1313,8 @@
      "Clientes que no vuelven",
      "Pasaron más de 60 días desde su última visita.",
      "Llevaría a Clientes › Seguimiento"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "confirmar",
@@ -1278,7 +1330,8 @@
      "Cita cancelada",
      "Le avisamos a Julián Mora por SMS.",
      "Toca «Cancelar cita»"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "vocabulario",
@@ -1305,13 +1358,15 @@
      "Atendida y pagada",
      "No vino",
      "Pasó la hora y nadie llegó"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "codigo-vocabulario",
     "title": "Cómo se declara",
     "lead": "",
-    "text": []
+    "text": [],
+    "verbatim": "// Un archivo por módulo: el nombre, el color y el icono de cada estado se deciden una vez export const CITA: StatusVocabulary<EstadoCita> = { booked: { variant: \"info\", label: \"Agendada\", icon: CalendarCheck, hint: \"Tiene hora y todavía no llega\" }, toCharge: { variant: \"warning\", label: \"Por cobrar\", icon: Wallet, hint: \"Ya se atendió y falta el pago\" }, noShow: { variant: \"negative\", label: \"No vino\", icon: UserX, hint: \"Pasó la hora y nadie llegó\" }, }; // En la tabla, en el panel y en el calendario, siempre igual <StatusBadge status={cita.status} vocabulary={CITA} />"
    },
    {
     "id": "haz-y-evita",
@@ -1356,31 +1411,36 @@
      "El Alert se reserva para lo que se queda y hay que leer.",
      "Corte clásico no tiene barbero asignado",
      "Nadie podrá reservarlo en línea hasta que asignes uno."
-    ]
+    ],
+    "verbatim": "Cargando… · El skeleton con la forma de la lista; cada bloque carga por su cuenta. · Solicitud inválida del usuario. · ErrorState: título humano, qué pasó y reintentar. · ¡Éxito! · La cita se guardó correctamente. · Un toast que se va solo; la persona sigue con lo suyo."
    },
    {
     "id": "codigo-vacios",
     "title": "Vacíos",
     "lead": "",
-    "text": []
+    "text": [],
+    "verbatim": "// Primera vez: invita a crear el primero <EmptyState icon=\"calendar\" title=\"Todavía no hay citas\" description=\"Cuando agendes la primera aparecerá aquí con su barbero, su hora y su precio.\" action={<Button>Nueva cita</Button>} /> // Sin resultados: la salida es aflojar el filtro <EmptyState icon=\"search\" title=\"Sin resultados para «Rojs»\" description=\"Revisa la ortografía o quita alguno de los 2 filtros activos.\" action={<Button variant=\"outline\">Limpiar filtros</Button>} />"
    },
    {
     "id": "codigo-carga",
     "title": "Carga y error",
     "lead": "QueryBoundary decide; las piezas traen su propio loading.",
-    "text": []
+    "text": [],
+    "verbatim": "// La pantalla no decide: QueryBoundary pinta carga → error → vacío → datos <QueryBoundary query={query} skeleton=\"table\" empty={<EmptyState … />}> {(rows) => <TableShell rows={rows} />} </QueryBoundary> // Cada pieza trae su propia carga: MetricCard, gráficas, TableShell, // DataListBlock y DrawerShell aceptan `loading`. <MetricCard label=\"Ventas de hoy\" value={total} loading={query.isPending} />"
    },
    {
     "id": "codigo-toast",
     "title": "Toasts",
     "lead": "",
-    "text": []
+    "text": [],
+    "verbatim": "import { toast } from \"sonner\"; toast.success(\"Cobro registrado\", { description: \"Corte clásico · $30.000 · Efectivo\" }); toast.error(\"No pudimos enviar el SMS\", { description: \"Vuelve a intentarlo en unos segundos.\", action: { label: \"Reintentar\", onClick: reenviar }, });"
    },
    {
     "id": "codigo-confirmar",
     "title": "Confirmar",
     "lead": "",
-    "text": []
+    "text": [],
+    "verbatim": "<ConfirmDialog trigger={<Button variant=\"destructive\">Cancelar cita</Button>} variant=\"destructive\" title=\"¿Cancelar la cita de Julián Mora?\" description=\"Se libera el turno de las 11:15 y le avisamos por SMS. No se puede deshacer.\" confirmLabel=\"Cancelar cita\" cancelLabel=\"Volver\" onConfirm={cancelar} />"
    }
   ]
  },
@@ -1406,7 +1466,8 @@
      "Diez dígitos, sin espacios. Ahí le llega el recordatorio por SMS.",
      "Con ayuda",
      "Con error"
-    ]
+    ],
+    "verbatim": "El celular lleva 10 dígitos; a este le faltan 3."
    },
    {
     "id": "orientacion",
@@ -1425,7 +1486,8 @@
      "Con el resumen del servicio y el precio.",
      "Reserva en línea",
      "Los clientes pueden agendar con este barbero."
-    ]
+    ],
+    "verbatim": "Horizontal: solo interruptores y casillas · Vertical: todo lo demás, también deshabilitado y solo lectura"
    },
    {
     "id": "agrupar",
@@ -1440,7 +1502,8 @@
      "Con el resumen del servicio y el precio.",
      "No recordar",
      "El cliente prefiere no recibir avisos."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "validar",
@@ -1462,7 +1525,8 @@
      "Con al menos 3 letras se entiende mejor.",
      "El celular lleva 10 dígitos, sin espacios.",
      "Revisa el correo: parece que le falta algo."
-    ]
+    ],
+    "verbatim": "Opcional. · andres@correo.com · useForm(&#123; resolver: zodResolver(esquema), mode: &quot;onTouched&quot; &#125;)"
    },
    {
     "id": "estructura",
@@ -1491,7 +1555,8 @@
      "SearchableSelect o MultiSelect",
      "Carlos Rojas",
      "Carlos Andrés Mora"
-    ]
+    ],
+    "verbatim": "Cuando… · Muéstralo debajo del que lo activa; no lo deshabilites"
    },
    {
     "id": "por-pasos",
@@ -1513,7 +1578,8 @@
      "Libre desde las 11:15",
      "Primera hora",
      "Media mañana"
-    ]
+    ],
+    "verbatim": "Arreglo de barba · Corte + barba · Daniela Osorio · Santiago Pérez · Mañana 11:15 · Mañana 16:30"
    },
    {
     "id": "dependientes",
@@ -1529,7 +1595,8 @@
      "Cada mes",
      "Apareció debajo del interruptor que lo activa",
      "Activa «Repetir la cita»"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "filas",
@@ -1545,13 +1612,15 @@
      "2 horas antes",
      "Un día antes",
      "Dos días antes"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "codigo-ajustes",
     "title": "Cómo se arma",
     "lead": "",
-    "text": []
+    "text": [],
+    "verbatim": "<SettingsBlock title=\"Recordatorios\" hint=\"Lo que recibe el cliente antes de su cita.\"> <SettingsSwitch label=\"Enviar recordatorio\" hint=\"Por SMS y correo.\" checked={activo} onCheckedChange={setActivo} /> {activo && ( <SettingsRow label=\"Cuándo\"> <SingleSelect options={HORAS} value={horas} onValueChange={setHoras} aria-label=\"Cuándo se envía\" /> </SettingsRow> )} </SettingsBlock>"
    },
    {
     "id": "haz-y-evita",
@@ -1584,31 +1653,36 @@
      "El primario va al final",
      "El primario primero y Cancelar con el mismo peso: no se sabe cuál cierra.",
      "Pie a la derecha: Cancelar en contorno y el primario al final."
-    ]
+    ],
+    "verbatim": "El celular lleva 10 dígitos; a este le faltan 4. · «Inválido» no dice qué cambiar. · Opcional. · andres@ · Etiqueta arriba; horizontal solo para interruptores y casillas. · Corte clásico"
    },
    {
     "id": "codigo-campo",
     "title": "Un campo",
     "lead": "",
-    "text": []
+    "text": [],
+    "verbatim": "<Field label=\"Celular del cliente\" description=\"Diez dígitos, sin espacios.\" required> <Input inputMode=\"tel\" placeholder=\"3001234567\" /> </Field> <Field label=\"Correo\" error=\"Revisa el correo: parece que le falta algo.\"> <Input defaultValue=\"andres@\" /> {/* Field le pone aria-invalid y aria-describedby */} </Field>"
    },
    {
     "id": "codigo-formulario",
     "title": "Un formulario con validación",
     "lead": "",
-    "text": []
+    "text": [],
+    "verbatim": "// react-hook-form + zod: el esquema es el contrato; Field pinta el error const clienteSchema = z.object({ nombre: z.string().trim().min(3, \"Con al menos 3 letras se entiende mejor.\"), celular: z.string().regex(/^\\d{10}$/, \"El celular lleva 10 dígitos, sin espacios.\"), }); const form = useForm({ resolver: zodResolver(clienteSchema), mode: \"onTouched\" }); <form onSubmit={form.handleSubmit(onSubmit)} className=\"space-y-6\"> <FormSection title=\"Datos del cliente\" description=\"Lo que ve el barbero en la cita.\"> <Field label=\"Nombre\" required error={form.formState.errors.nombre?.message}> <Input {...form.register(\"nombre\")} /> </Field> </FormSection> <div className=\"flex justify-end gap-2\"> <Button variant=\"outline\" type=\"button\">Cancelar</Button> <Button type=\"submit\">Guardar cliente</Button> </div> </form>"
    },
    {
     "id": "codigo-ventana",
     "title": "En un cajón o un modal",
     "lead": "El bloque pone el pie, el envío con Enter y el bloqueo mientras guarda.",
-    "text": []
+    "text": [],
+    "verbatim": "<FormDrawer as=\"modal\" // sin esto, un cajón open={open} onClose={cerrar} title=\"Agregar etiqueta\" submitLabel=\"Guardar etiqueta\" disabled={!texto.trim()} pending={guardar.isPending} onSubmit={() => guardar.mutate(texto, { onSuccess: cerrar, onError: toastError })} > <Field label=\"Etiqueta\" required><Input value={texto} onChange={…} /></Field> </FormDrawer>"
    },
    {
     "id": "codigo-pasos",
     "title": "Por pasos",
     "lead": "",
-    "text": []
+    "text": [],
+    "verbatim": "<Stepper steps={[{ id: \"servicio\", label: \"Servicio\" }, { id: \"barbero\", label: \"Barbero\" }, { id: \"hora\", label: \"Hora\" }, { id: \"revisar\", label: \"Revisar\" }]} current={paso} onStepClick={(i) => i < paso && setPaso(i)} // solo se vuelve a pasos ya hechos />"
    }
   ]
  },
@@ -1637,7 +1711,8 @@
      "Julián Mora",
      "Por hacer",
      "Qué se mide"
-    ]
+    ],
+    "verbatim": "Cuando… · 47 días sin venir; su ritmo es de 25"
    },
    {
     "id": "en-vivo",
@@ -1665,7 +1740,8 @@
      "Daniela Osorio",
      "Camilo Peña",
      "al año"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "anatomia",
@@ -1680,7 +1756,8 @@
      "Pestañas de página",
      "De dos a cinco. La primera es lo que se hace cada día.",
      "La pestaña"
-    ]
+    ],
+    "verbatim": "Una sola tarea. Dentro, a lo sumo un segmentado; nunca otra tira de pestañas."
    },
    {
     "id": "nombres",
@@ -1695,7 +1772,8 @@
      "ver · caso",
      "El registro abierto en un cajón. Al cerrarlo se quita.",
      "No se escribe. Una dirección corta es la pantalla tal como abre."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "haz-y-evita",
@@ -1716,13 +1794,15 @@
      "Una pestaña por cliente abierto: la tira crece y tapa el módulo.",
      "Va tarde",
      "Julián Mora"
-    ]
+    ],
+    "verbatim": "Se abre en un cajón sobre la lista; la pestaña no cambia."
    },
    {
     "id": "codigo-modulo",
     "title": "Pestañas y dirección",
     "lead": "",
-    "text": []
+    "text": [],
+    "verbatim": "// Una ruta por pestaña; lo demás va en la dirección con useUrlState const url = useUrlState({ vista: \"hacer\" }); // el valor por defecto no se escribe const barbero = url.get(\"barbero\"); <ModuleShell breadcrumbs={[\"Clientes\"]} title=\"Clientes\" description=\"Quién viene y a quién llamar\" tabs={TABS} tab={tab} onTabChange={(id) => navigate({ pathname: RUTAS[id], search: filtrosComunes })} forbidden={puede ? undefined : \"Esto lo ve quien administra la barbería\"} > <Pantalla /> </ModuleShell> // Cambia un filtro y cierra el registro abierto, en un solo paso url.setMany({ barbero: \"mateo\", ver: null });"
    }
   ]
  },
@@ -1759,7 +1839,8 @@
      "Últimos 90 días",
      "Todos los barberos",
      "Buscar cliente"
-    ]
+    ],
+    "verbatim": "Cuando…"
    },
    {
     "id": "lista",
@@ -1788,7 +1869,8 @@
      "Daniela Osorio",
      "Camilo Peña",
      "al año"
-    ]
+    ],
+    "verbatim": "Van tarde"
    },
    {
     "id": "tablero",
@@ -1818,7 +1900,8 @@
      "Últimos 30 días",
      "Últimos 90 días",
      "Todos los barberos"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "buscar",
@@ -1829,7 +1912,8 @@
      "El buscador de DataListBlock: se enciende con searchBy y va en la cabecera.",
      "SearchField pequeño, encima de la lista. Solo si hay más de ocho filas.",
      "Por nombre, celular o correo en el mismo campo. No se pide elegir por cuál."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "haz-y-evita",
@@ -1849,13 +1933,15 @@
      "La búsqueda escondida en el panel: dos toques para lo más usado.",
      "El buscador siempre a la vista, junto al botón de filtros.",
      "Buscar cliente"
-    ]
+    ],
+    "verbatim": "Van tarde"
    },
    {
     "id": "codigo-filtrar",
     "title": "Lista y tablero",
     "lead": "",
-    "text": []
+    "text": [],
+    "verbatim": "const url = useUrlState(); const barbero = url.get(\"barbero\"); const limpiar = () => url.setMany({ barbero: null, ritmo: null }); <DataListBlock title=\"Clientes\" searchBy={(row) => `${row.name} ${row.phone}`} filters={ <FilterPanel count={puestos} onClear={limpiar}> <FilterPanelSelect id=\"barbero\" label=\"Barbero\" value={barbero} anyLabel=\"Cualquiera\" options={BARBEROS} onChange={(value) => url.set(\"barbero\", value)} /> </FilterPanel> } emptyState={<EmptyState variant=\"filtered\" title=\"Ningún cliente coincide\" action={…} />} /> // Encima de un tablero: el alcance de todas sus cifras <FilterBar title=\"Alcance\" filters={…} summary=\"28 respuestas de 140 visitas\" onClearFilters={limpiar} />"
    }
   ]
  },
@@ -1877,7 +1963,8 @@
      "Cuatro columnas y otra forma: un reparto, un ranking.",
      "El detalle por grupo",
      "Filas que suman doce: 7 + 5, 6 + 6 o 4 + 4 + 4."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "reticula",
@@ -1895,7 +1982,8 @@
      "En línea",
      "Por teléfono",
      "Sin cita"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "cifras",
@@ -1909,7 +1997,8 @@
      "12 % más",
      "Visitas del mes",
      "lo normal para diciembre"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "filtra",
@@ -1938,7 +2027,8 @@
      "Van tarde",
      "Se perdieron",
      "al año"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "formas",
@@ -1950,7 +2040,8 @@
      "Anillo, con cinco partes como mucho. Con más, barras.",
      "Mapa de calor: día por hora, estrellas por mes.",
      "MetricCard. Una gráfica de un dato no dice más que el dato."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "haz-y-evita",
@@ -1978,13 +2069,15 @@
      "En línea",
      "Por teléfono",
      "Sin cita"
-    ]
+    ],
+    "verbatim": "El ranking queda en barras; el reparto, en un anillo. · Neutras casi todas; con color, solo la que pide mirar."
    },
    {
     "id": "codigo-tablero",
     "title": "Un tablero",
     "lead": "",
-    "text": []
+    "text": [],
+    "verbatim": "// Cifras primero; luego filas que suman 12 en pantallas grandes <MetricRow label=\"Cómo va la clientela\" loading={query.isPending} items={[ { label: \"Van tarde\", value: \"27\", tone: \"negative\", onOpen: () => setDetalle(\"tarde\"), openLabel: \"Ver quiénes van tarde\" }, { label: \"Volvieron\", value: \"38\", tone: \"positive\" }, ]} /> <DashboardSection title=\"Qué piden\" description=\"Los servicios y por dónde llegan\"> <DashboardGrid> <div className=\"min-w-0 lg:col-span-8\"><ChartCard title=\"Visitas por semana\" option={…} /></div> <div className=\"min-w-0 lg:col-span-4\"><CompositionDonut title=\"Cómo reservaron\" slices={…} /></div> </DashboardGrid> </DashboardSection> // La gráfica que filtra: tocar pone el filtro, tocar otra vez lo quita <CompositionDonut slices={…} onSliceClick={(id) => url.set(\"ritmo\", id === ritmo ? null : id)} />"
    }
   ]
  },
@@ -2031,7 +2124,8 @@
      "Sin venir",
      "Qué deja al año",
      ", si vuelve a su ritmo de siempre."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "anatomia",
@@ -2049,7 +2143,8 @@
      "Personas o casos. Tocar uno abre su página en el mismo cajón.",
      "Un solo botón",
      "A la pantalla donde eso se trabaja, con los mismos filtros."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "principios",
@@ -2061,7 +2156,8 @@
      "Va a la pantalla donde se trabaja. Si lo mismo vive en otra pantalla más, esa va en el menú «⋮» (moreDestinations). Dentro de una página del cajón no sale.",
      "Si la tarjeta dice 6, en el cajón hay 6. Salen del mismo cálculo.",
      "Si se abrió desde Mateo en diciembre, Seguimiento abre con Mateo y diciembre."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "haz-y-evita",
@@ -2084,13 +2180,15 @@
      "Ver lista",
      "Uno, con el nombre de la pantalla a la que lleva.",
      "Ver en Seguimiento"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "codigo-detalle",
     "title": "Una cifra y su cajón",
     "lead": "",
-    "text": []
+    "text": [],
+    "verbatim": "const [detalle, setDetalle] = useState<Detalle | null>(null); const [cliente, setCliente] = useState<Cliente | null>(null); <MetricCard label=\"Se están alejando\" value={27} onOpen={() => setDetalle({ barbero: null })} openLabel=\"Ver quiénes\" /> <DetailDrawer open={detalle !== null} onClose={cerrar} title=\"Se están alejando\" description=\"Toda la barbería · diciembre\" hero={{ eyebrow: \"Pasaron su ritmo\", value: \"27 clientes\", trend: <DeltaPill value={12} tone=\"negative\" />, stats }} tabs={[ { id: \"tarde\", label: \"Van tarde\", count: tarde.length, body: <Personas items={tarde} onOpen={setCliente} /> }, { id: \"perdidos\", label: \"Se perdieron\", count: perdidos.length, body: <Personas items={perdidos} onOpen={setCliente} /> }, ]} empty=\"Nadie se está alejando\" subpage={cliente && { title: cliente.name, onBack: () => setCliente(null), content: <Cliente id={cliente.id} /> }} destination={{ label: \"Ver en Seguimiento\", onSelect: () => navigate(`/clientes/seguimiento?${filtros}`) }} /> // Si el caso se resuelve ahí mismo, el pie lleva sus salidas en orden <DetailDrawer … actions={<ActionFooter actions={[agendar, escribir, dejarParaLuego, noInsistir]} />} />"
    }
   ]
  },
@@ -2146,7 +2244,8 @@
      "Toca llamar",
      "Toca volver a llamar",
      "Toca agendar"
-    ]
+    ],
+    "verbatim": "?vista=resultados"
    },
    {
     "id": "anatomia",
@@ -2164,7 +2263,8 @@
      "Un caso por persona, del que más importa al que menos, con lo que sigue.",
      "El caso",
      "Un cajón con lo necesario para actuar y el botón que lo resuelve."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "entrar",
@@ -2176,7 +2276,8 @@
      "Qué pasó y a cuántos. El detalle aparece al abrir el tema.",
      "Abre sus propios casos. La tabla de abajo se queda como estaba.",
      "Lo dice en una línea tranquila. No desaparece ni deja un hueco."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "haz-y-evita",
@@ -2224,13 +2325,15 @@
      "Volver a llamar",
      "No contestó la última vez",
      "Dijo que sí: falta la hora"
-    ]
+    ],
+    "verbatim": "Un tema con su conteo; los casos están dentro."
    },
    {
     "id": "codigo-seguimiento",
     "title": "La pantalla",
     "lead": "",
-    "text": []
+    "text": [],
+    "verbatim": "<div className=\"grid gap-4 md:grid-cols-3\">{/* tres MetricCard */}</div> <AttentionCenter label=\"Por atender en Seguimiento\" topics={temas} // cada uno con sus cases y su acción calmTitle=\"Nada urgente\" calmDetail=\"Sigue con la lista de abajo.\" /> <DataListBlock title=\"Seguimiento\" views={[{ id: \"hacer\", label: \"Por hacer\", count: 12 }, { id: \"resultados\", label: \"Resultados\", count: 28 }]} view={url.get(\"vista\") ?? \"hacer\"} onViewChange={(vista) => url.setMany({ vista, caso: null })} … /> <DrawerShell open={caso !== null} title={caso?.name} actions={<Button>Agendar</Button>}> <PanelCard tone=\"warning\"><PanelCardHead eyebrow=\"Sin venir\" title=\"47 días\" /></PanelCard> </DrawerShell>"
    }
   ]
  },
@@ -2257,7 +2360,8 @@
      "Carlos Rojas",
      "Corte clásico",
      "Felipe Moreno"
-    ]
+    ],
+    "verbatim": "Buscando…"
    },
    {
     "id": "borrador",
@@ -2272,7 +2376,8 @@
      "Mensaje enviado",
      "Aprobar y enviar",
      "Hola, Julián. Hace seis semanas que no te vemos. Mateo tiene el viernes a las 10:00. ¿Te lo aparto?"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "cual",
@@ -2283,7 +2388,8 @@
      "Borrador que se edita y se aprueba: un mensaje, una respuesta a una reseña.",
      "Un aviso con su acción, en Por atender. Si sale de una regla, no se marca como IA.",
      "El chat de Clipper, en su panel al lado. No se mete en medio de la pantalla."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "principios",
@@ -2295,7 +2401,8 @@
      "Cuántas citas, a qué hora y si alguien fue avisado. No «optimicé tu agenda».",
      "Los dos botones juntos y sin pedir motivos.",
      "El orbe de Clipper junto a lo que escribió la IA, aunque después se edite."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "haz-y-evita",
@@ -2318,13 +2425,15 @@
      "Nadie ha sido avisado todavía.",
      "10:00 · Andrés Gómez",
      "11:00 · Julián Mora"
-    ]
+    ],
+    "verbatim": "Discontinua y con su nombre; se aplica o se descarta."
    },
    {
     "id": "codigo-ia",
     "title": "Propuesta y borrador",
     "lead": "",
-    "text": []
+    "text": [],
+    "verbatim": "// La propuesta se pinta en la misma agenda: ghost lo que entraría, faded lo que se movería const eventos = propuesta ? [...citas.map((c) => ({ ...c, faded: propuesta.mueve.has(c.id) })), ...propuesta.citas.map((c) => ({ ...c, ghost: true }))] : citas; {propuesta && ( <AttentionStrip icon={Sparkles} tone=\"brand\" label=\"Propuesta de Clipper\" title=\"Mover 2 citas cierra dos huecos\" detail=\"Nadie ha sido avisado.\"> <Button size=\"sm\" variant=\"ghost\" onClick={descartar}>Descartar</Button> <Button size=\"sm\" onClick={aplicar}>Aplicar</Button> </AttentionStrip> )} <ResourceDayGrid events={eventos} … /> // Borrador: se pide, se edita y lo envía una persona <AIButton variant=\"secondary\" size=\"sm\" label=\"Escribir borrador\" onClick={pedir} /> {pidiendo ? <AILoader label=\"Escribiendo el borrador\" /> : <Textarea value={texto} onChange={…} />} {esBorrador && <AiGeneratedBadge />}"
    }
   ]
  },
@@ -2340,7 +2449,8 @@
      "El sistema de diseño de Barberlytics: los tokens, los componentes, los patrones y esta doc. Lo que se construye con él sube a la pantalla como el vaho al espejo.",
      "Ver la entrada otra vez",
      "radial-gradient(closest-side, black 50%, transparent)"
-    ]
+    ],
+    "verbatim": "attribute vec2 position; void main() { gl_Position = vec4(position, 0.0, 1.0); }"
    },
    {
     "id": "nombre",
@@ -2350,7 +2460,8 @@
      "Vapor tenue que despide un cuerpo tibio y empaña el vidrio.",
      "En la barbería aparece con la toalla caliente: el espejo se empaña justo cuando te están cuidando. Es el momento de la casa, el que no se ve en otro sitio.",
      "Un sistema de diseño hace lo mismo: no se nota, pero está en cada pantalla. Son cuatro letras, es una palabra nuestra y se dice de un golpe."
-    ]
+    ],
+    "verbatim": "/ˈba.o/ · sustantivo"
    },
    {
     "id": "personalidad",
@@ -2368,7 +2479,8 @@
      "Nada de humo por todas partes ni brillos de adorno.",
      "No es «otro shadcn»: tiene su vaho.",
      "No se anima en bucle ni pide atención."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "dos-marcas",
@@ -2381,7 +2493,8 @@
      "El sistema de diseño",
      "Lo que ven quienes diseñan y programan. Va en esta doc, el repositorio, el catálogo para IA y las herramientas internas. Nunca en una pantalla del producto.",
      "Nunca se juntan en una pieza."
-    ]
+    ],
+    "verbatim": "Una pantalla del producto lleva Barberlytics; una página de la doc lleva Vaho. Si hace falta nombrar las dos, se dice «Vaho, el sistema de diseño de Barberlytics»."
    },
    {
     "id": "isotipo",
@@ -2397,7 +2510,8 @@
      "Las volutas",
      "Lo que ve la gente",
      "Se rizan y se apagan. Es el vaho: el sistema ya no se nota, solo queda la pantalla."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "construccion",
@@ -2414,7 +2528,8 @@
      "Muy grueso: las volutas se pegan y deja de leerse el rizo.",
      "6,5: una décima del lienzo. Se lee a 16 px y no se empasta a 160.",
      "Aguanta, pero el de la marca es 6,5."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "versiones",
@@ -2427,7 +2542,8 @@
      "Cuando el degradado no se puede: impresión, sellos.",
      "Sobre el primario",
      "En el color de texto del botón primario."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "tamano-y-aire",
@@ -2441,7 +2557,8 @@
      "Usa el isotipo solo.",
      "No se usa más pequeño.",
      "Alrededor, libre, media altura del isotipo por cada lado. Ni texto, ni bordes, ni otro logo dentro."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "usos-incorrectos",
@@ -2463,7 +2580,8 @@
      "Sistema de diseño de Barberlytics",
      "La palabra, en minúsculas",
      "Minúsculas, seminegrita y apretada: tranquila."
-    ]
+    ],
+    "verbatim": "Siempre en su proporción; si sobra sitio, sobra aire. · Vaho solo; la relación se dice con palabras. · En mayúsculas y espaciada grita; no es el tono."
    },
    {
     "id": "la-palabra",
@@ -2477,7 +2595,8 @@
      "Tipografía de títulos",
      "La del tema (font-heading).",
      "600, nunca negrita."
-    ]
+    ],
+    "verbatim": "Siempre: lo que escribas se baja solo. · tracking-tight; mide 0,78 del isotipo."
    },
    {
     "id": "pareja",
@@ -2490,7 +2609,8 @@
      "Texto ·",
      "Las fichas, las reglas y el código se leen en la tipografía de texto, sin adornos.",
      "Las dos las pone el tema: si cambia el tema, cambian aquí."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "degradado",
@@ -2502,7 +2622,8 @@
      "Lo que se construye.",
      "Lo que se ve, y se apaga.",
      "Recorrer el gradiente de marca"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "en-los-temas",
@@ -2510,7 +2631,8 @@
     "lead": "Elige un tema: la marca se pinta con él, en claro y en oscuro.",
     "text": [
      "Vaho no tiene un color fijo, a propósito: se pinta con el degradado de marca del tema, igual que la app de cada barbería."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "sobre-fondos",
@@ -2518,7 +2640,8 @@
     "lead": "Los cuatro suelos donde se pone la marca.",
     "text": [
      "El color de Vaho es el degradado de marca del tema: cambia el tema en la cabecera y la marca cambia con él. No tiene un color fijo propio, a propósito: el sistema se pinta con lo que elija cada barbería."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "entrada",
@@ -2536,7 +2659,8 @@
      "Llega lo demás",
      "desde 2,9 s",
      "Entra el vapor de fondo y, con él, el contenido. A partir de aquí la marca se queda quieta."
-    ]
+    ],
+    "verbatim": "attribute vec2 position; void main() { gl_Position = vec4(position, 0.0, 1.0); }"
    },
    {
     "id": "trazo",
@@ -2552,7 +2676,8 @@
      "Los dos brazos se dibujan a la vez hasta las volutas, con un punto de luz en cada punta.",
      "Se apaga arriba",
      "Las puntas pierden fuerza y queda el logo, quieto."
-    ]
+    ],
+    "verbatim": ". Para el arranque de la app o un estado vacío."
    },
    {
     "id": "reticula",
@@ -2568,7 +2693,8 @@
      "Se marcan los cinco nodos y los tiradores de las curvas, una guía fina los une y el trazo coge su grosor.",
      "La retícula se va en humo",
      "La cuadrícula y los nodos se deshacen hacia arriba como vaho. Queda solo la marca."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "bocanada",
@@ -2584,7 +2710,8 @@
      "De cada voluta sube una columna de humo que se ensancha y se riza con el aire.",
      "Se disuelve",
      "El humo se pierde hacia arriba. La V no se ha movido de su sitio."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "condensa",
@@ -2600,7 +2727,8 @@
      "Las gotas giran hacia el centro y se funden unas con otras, como el agua, hasta ser el trazo.",
      "Condensa el nombre",
      "La V hace sitio y «vaho» sale letra a letra de una neblina, de borrosa a nítida."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "fondos-de-vapor",
@@ -2615,7 +2743,8 @@
      "Sube desde abajo, como del lavabo.",
      "Un rastro en una esquina: para tarjetas grandes.",
      "Casi nada: el fondo de una página larga."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "superficies",
@@ -2625,7 +2754,8 @@
      "Tarjeta translúcida sobre el vaho: se ve el humo detrás, desenfocado.",
      "Una textura de ruido: el fondo deja de ser plano.",
      "Un resplandor del primario detrás de la marca, sin borde."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "en-3d",
@@ -2637,7 +2767,8 @@
      "El volumen es para portadas, presentaciones y piezas grandes. El logo de todos los días es plano: a 32 px el volumen se convierte en ruido.",
      "La V de Vaho en volumen",
      "relative flex h-16 w-56 items-center justify-center rounded-2xl border border-primary/50 text-sm font-semibold text-text-primary [transform:rotateX(58deg)_rotateZ(-38deg)]"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "armados",
@@ -2652,7 +2783,8 @@
      "Con la empresa",
      "Cuando hay que decir de quién es: la relación va en texto, debajo.",
      "El sistema de diseño de Barberlytics"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "aplicaciones",
@@ -2666,7 +2798,8 @@
      "Icono de app",
      "Portada de presentación",
      "Novedades del sistema · diciembre 2026"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "en-codigo",
@@ -2683,7 +2816,8 @@
      "La entrada de una vez.",
      "La línea bajo la palabra.",
      "Nombre accesible. Sin él, decorativo."
-    ]
+    ],
+    "verbatim": "src/docs/components/vahoLogoSvg.ts · import { VahoLogo } from \"@/docs/components/VahoLogo\"; // Isotipo: solo la V <VahoLogo height={32} title=\"Vaho\" /> // Logotipo con la línea, entrando una vez <VahoLogo variant=\"wordmark\" height={34} animated tagline=\"Sistema de diseño · v0.1\" /> // Sobre el primario, o en una sola tinta <VahoLogo variant=\"wordmark\" tone=\"inverse\" /> <VahoLogo tone=\"mono\" /> · Alto del isotipo en px; la palabra se ajusta."
    },
    {
     "id": "descargas",
@@ -2696,7 +2830,8 @@
      "Para fondos claros e impresión.",
      "Una tinta, clara",
      "Para fondos oscuros."
-    ]
+    ],
+    "verbatim": "#0c5bef · #3d7bff · #7a5cff · #b14cff · #ffffff · #d9dbe0"
    },
    {
     "id": "exploracion",
@@ -2740,8 +2875,11 @@
      "Un árbol de componentes: una raíz y dos ramas, y de cada rama sale vapor. Todo nace de la misma base.",
      "El espejo de la barbería con el vaho que sube. Lo más literal: se entiende al primer vistazo.",
      "Solo el vapor, en tres trazos que suben a distinto ritmo. Abstracto y muy limpio en tamaños pequeños.",
-     "La inicial del nombre, con los brazos que se deshacen en vapor. Funciona como monograma."
-    ]
+     "La inicial del nombre, con los brazos que se deshacen en vapor. Funciona como monograma.",
+     "Un círculo empañado con el trazo del dedo que lo limpia. La marca de alguien que estuvo ahí.",
+     "32px 49px"
+    ],
+    "verbatim": "Firme en el vértice; los brazos siguen en puntos cada vez más pequeños y claros, como el vaho que se va. · La pila con lo justo: abajo la capa firme, con su canto; en medio la misma con opacidad; arriba solo el contorno punteado, la capa que ya se fue. · Cuatro placas en 3D. La de abajo es firme; cada una de encima es más tenue y está más empañada, y de la última solo queda la huella y el humo. · La capa de abajo es una línea recta; cada una de encima ondula más, hasta que la última ya es una voluta de vapor. La más limpia. · Tres piezas de cristal con brillo y filo de luz; de la cuarta solo queda la huella punteada y el vapor que se lleva. Premium, con profundidad. · Cuatro piezas en retícula, y la cuarta ya es vapor. El sistema se arma con bloques; lo que construyes con él sube. · La rejilla de puntos del diseño, firme abajo; al subir, los puntos se achican y se mecen como vaho."
    }
   ]
  },
@@ -2764,7 +2902,8 @@
      "La lectura: los datos que dicen cómo va el negocio.",
      "La flecha",
      "Un pulso: baja antes de subir y termina por encima de donde empezó. No se gira ni se invierte."
-    ]
+    ],
+    "verbatim": "½ alto · color del tema"
    },
    {
     "id": "versiones",
@@ -2776,7 +2915,8 @@
      "Solo en superficies de IA: lleva la gradación de la IA, no la de la marca.",
      "Una tinta",
      "Cuando no hay gradiente: grabado, una tinta, un icono de sistema."
-    ]
+    ],
+    "verbatim": "gradient=\""
    },
    {
     "id": "medidas",
@@ -2796,7 +2936,8 @@
      "por debajo de la línea base, más que el descendente de la «y». Arranca bajo la «i»: por eso el logo necesita aire abajo.",
      "Espacio de respeto",
      "por cada lado, libre de texto, iconos y bordes. En el componente equivale a 0,5 × height."
-    ]
+    ],
+    "verbatim": "a las minúsculas"
    },
    {
     "id": "tamanos",
@@ -2807,7 +2948,8 @@
      "Por debajo de 16 px ni la flecha se lee.",
      "Menos de 20 px: va la flecha sola.",
      "Desde 20 px va el logotipo completo."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "temas",
@@ -2815,7 +2957,8 @@
     "lead": "Toca un color: el logo se pinta con ese tema, en claro y en oscuro.",
     "text": [
      "Una tinta"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "tipografia",
@@ -2830,7 +2973,8 @@
      "Peso 1000",
      "Licencia libre (SIL OFL)",
      "Google Fonts"
-    ]
+    ],
+    "verbatim": "Aa Bb Cc Dd Ee Ff Gg 0123456789 ¿? ¡! &amp; % · https://fonts.googleapis.com/css2?family=Nunito:wght@1000&display=swap"
    },
    {
     "id": "logo-y-texto",
@@ -2841,7 +2985,8 @@
      "No cambia con la letra del tema. Va solo, nunca dentro de una frase.",
      "El nombre es texto",
      "En un título, un correo o una miga se escribe con la letra del tema, como cualquier palabra."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "favicon",
@@ -2859,7 +3004,8 @@
      "La flecha ocupa el 72 % del cuadro y las esquinas redondean al 22 %, como los iconos de iOS y Android.",
      "Safari e iOS piden un PNG de 180 × 180 para la pantalla de inicio: es el mismo icono.",
      "El cuadro trae su propio fondo: se lee igual en pestañas claras y oscuras."
-    ]
+    ],
+    "verbatim": "favicon.svg · . Cambia el tema en la cabecera para bajar el de otro. · index.html"
    },
    {
     "id": "marca-de-cada-barberia",
@@ -2877,7 +3023,8 @@
      "No cabe en 32 px: se muestra la inicial sobre el primario y el ajuste avisa.",
      "El símbolo solo, cuadrado, con fondo transparente y sin aire sobrante alrededor.",
      "El nombre viaja como texto: el isologo no tiene que llevarlo."
-    ]
+    ],
+    "verbatim": "src/app/layouts/AppLayout.tsx · <rect x=\"8\" y=\"8\" width=\"112\" height=\"112\" rx=\"28\" fill=\"#f4e3c1\"/><text x=\"64\" y=\"84\" font-family=\"Georgia\" font-size=\"56\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#7a1f2b\">LE</text> · Mejor en SVG; si es PNG, de al menos 64 px de alto para que se vea nítido a 32 px en pantallas retina. · Opcional: una versión en blanco o en colores claros para el modo oscuro. · const { data: branding } = useBrandingQuery(); <AdminShell config={{ brand: { productName: branding?.name ?? \"Barberlytics\", tagline: \"Barbería\", logo: branding?.logo ? { src: branding.logo, darkSrc: branding.logoDark } : null, display: \"isologo\", }, }} />"
    },
    {
     "id": "crece",
@@ -2893,7 +3040,8 @@
      "La tendencia pasa sobre las barras contando el crecimiento.",
      "Se vuelve el logo",
      "La gráfica se recoge en la flecha, que remonta con chispas, y entra el nombre."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "sencillas",
@@ -2904,13 +3052,15 @@
      "Mientras la pantalla espera datos.",
      "El logo aparece en una cabecera.",
      "Un logro o un momento premium."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "piezas",
     "title": "Las piezas del oficio",
     "lead": "Quince piezas de la barbería, cada una con su gesto.",
-    "text": []
+    "text": [],
+    "verbatim": ""
    },
    {
     "id": "en-accion",
@@ -2923,7 +3073,8 @@
      "Cargar o mostrar avance.",
      "Guardar o confirmar.",
      "Ordenar o filtrar una lista."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "haz-y-evita",
@@ -2944,7 +3095,8 @@
      "Otro color no sigue al tema ni a la marca.",
      "Sin sombras ni efectos",
      "Los efectos lo ensucian y no se leen en oscuro."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "mas-reglas",
@@ -2954,19 +3106,22 @@
      "Deja alrededor, como mínimo, el alto de la «B» (0,5 × la altura del logo).",
      "Usa el logotipo completo a partir de 20 px de alto y la flecha sola a partir de 16 px.",
      "En el cromo oscuro (rail, cabecera) usa el contenedor con `text-nav-foreground`."
-    ]
+    ],
+    "verbatim": "Colócalo sobre el fondo de la app o de una superficie; el color lo pone el tema. · Usa `gradient=\"mono\"` cuando el gradiente no exista: grabado, una tinta, un icono de sistema. · No lo estires ni lo gires: cambia solo `height`. · No le pongas un color a mano ni lo saques del tema. · No uses `gradient=\"ai\"` fuera de una superficie de IA: es la gradación de la IA, no la de la marca. · No separes «lytics» de «Barber» ni uses la flecha con el texto en otra tipografía. · No lo pongas sobre fotos o gradientes de fondo: pierde el pulso."
    },
    {
     "id": "pruebalo",
     "title": "Pruébalo",
     "lead": "Mueve los controles: el código se escribe solo.",
-    "text": []
+    "text": [],
+    "verbatim": ""
    },
    {
     "id": "importar",
     "title": "Importar",
     "lead": "",
-    "text": []
+    "text": [],
+    "verbatim": ""
    },
    {
     "id": "usos",
@@ -2977,13 +3132,15 @@
      "Cromo oscuro",
      "Solo la flecha",
      "Superficie de IA"
-    ]
+    ],
+    "verbatim": "// Hereda el color del texto y el gradiente del tema. <div className=\"text-text-primary\"> <BarberlyticsLogo height={24} /> </div> · // Sobre el cromo oscuro del rail. <div className=\"bg-surface-nav text-nav-foreground\"> <BarberlyticsLogo height={20} /> </div> · // Favicon, avatar, icono de app. <BarberlyticsLogo variant=\"mark\" height={16} /> · // Solo en superficies de IA. <BarberlyticsLogo gradient=\"ai\" />"
    },
    {
     "id": "props",
     "title": "Props",
     "lead": "",
-    "text": []
+    "text": [],
+    "verbatim": ""
    },
    {
     "id": "archivos",
@@ -3008,7 +3165,8 @@
      "Una tinta",
      "Error desconocido.",
      "16px 16px"
-    ]
+    ],
+    "verbatim": "Generando…"
    }
   ]
  },
@@ -3033,7 +3191,8 @@
      "· 212 cortes",
      "Próximo cupo",
      "Hoy, 10:30"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "todos",
@@ -3041,7 +3200,8 @@
     "lead": "La misma tarjeta en los diez temas y en «Personalizado». Pasa por una para verla en el otro modo.",
     "text": [
      "4,9 · Hoy, 10:30"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "derivacion",
@@ -3057,7 +3217,8 @@
      "Sale solo: tarjetas y paneles.",
      "Sale solo: el gradiente de IA arranca cerca del primario.",
      "Sale solo: 120° más allá, o el que diga el tema."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "forma",
@@ -3068,7 +3229,8 @@
      "Carlos Rojas",
      "Corte + barba · con Mateo",
      "Cobrar $45.000"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "personalizado",
@@ -3081,7 +3243,8 @@
      "Carlos Rojas",
      "Corte + barba · con Mateo",
      "Cobrar $45.000"
-    ]
+    ],
+    "verbatim": "#FACC15 · #FFFFFF"
    },
    {
     "id": "haz-y-evita",
@@ -3102,7 +3265,8 @@
      "Forzar sin pisar la preferencia",
      "Guarda el tema de la barbería en el navegador de quien mira: al volver a la app sigue en Rojo.",
      "Se aplica mientras la pantalla está montada y se suelta al salir."
-    ]
+    ],
+    "verbatim": "setPreset(\"crimson\") · useForcedAppearance(&#123; preset: \"crimson\" &#125;)"
    },
    {
     "id": "mas-reglas",
@@ -3116,7 +3280,8 @@
      "No uses el primario para decir «pagada» o «error»: en Rojo se lee al revés.",
      "No llames a `setPreset` para vestir una pantalla: cambia la preferencia de la persona.",
      "No fijes radios ni espacios a mano (`rounded-[14px]`, `p-[18px]`): dejan de seguir el radio y la densidad."
-    ]
+    ],
+    "verbatim": "Cambia el tema de quien mira con `setPreset`; para una sola pantalla, `useForcedAppearance`."
    },
    {
     "id": "pruebalo",
@@ -3127,19 +3292,22 @@
      "Carlos Rojas",
      "Corte + barba · con Mateo",
      "Cobrar $45.000"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "importar",
     "title": "Importar",
     "lead": "",
-    "text": []
+    "text": [],
+    "verbatim": "import { ThemeProvider, ThemeSelector, useTheme } from \"@/themes\";"
    },
    {
     "id": "uso",
     "title": "Montarlo",
     "lead": "Un provider arriba, el selector en la cabecera y useTheme donde haga falta.",
-    "text": []
+    "text": [],
+    "verbatim": "src/themes/ThemeProvider.tsx · function App() { return ( <ThemeProvider> <Header> <ThemeSelector /> {/* color + radio + modo */} </Header> <Screen /> </ThemeProvider> ); } function Screen() { const { preset, setPreset, resolvedMode, radius } = useTheme(); return <button onClick={() => setPreset(\"emerald\")}>Tema: {preset.name}</button>; }"
    },
    {
     "id": "props",
@@ -3153,7 +3321,8 @@
      "Recto, suave, normal o amplio: multiplica los siete radios.",
      "Escala la unidad de espacio de 4 px.",
      "Las variables que el provider aplica ahora mismo al documento."
-    ]
+    ],
+    "verbatim": "\"system\" · El modo que se está viendo; «system» ya resuelto. · \"normal\""
    },
    {
     "id": "tema-nuevo",
@@ -3167,13 +3336,15 @@
      "El gradiente de IA, si no debe salir del primario.",
      "Enciende los acabados de premium.css (filo de luz, barniz).",
      "Oscuro al carbón y bordes finos."
-    ]
+    ],
+    "verbatim": "// src/themes/presets.ts { id: \"coral\", name: \"Coral\", description: \"Cálido, para campañas internas.\", primary: { light: \"#F43F5E\", dark: \"#FB7185\" }, neutral: \"gray\", // \"tinted\" tiñe los neutros con el matiz del primario fonts: { body: \"satoshi\", heading: \"fraunces\" }, // opcional ai: { start: \"#F43F5E\", end: \"#F59E0B\" }, // opcional tier: \"premium\", // opcional: activa los acabados de themes/premium.css depth: \"deep\", // opcional: modo oscuro al carbón, bordes hairline } · «tinted» tiñe fondos y superficies con el matiz del primario; «gray» los deja neutros."
    },
    {
     "id": "forzar",
     "title": "Forzar una pantalla",
     "lead": "Para que una pantalla se vea con un tema fijo sin tocar lo que eligió quien mira.",
-    "text": []
+    "text": [],
+    "verbatim": "src/themes/useForcedPreset.ts · import { useForcedAppearance } from \"@/themes\"; // La reserva se ve como la configuró la barbería; al desmontar, se suelta. useForcedAppearance({ preset: \"crimson\", mode: \"light\" });"
    },
    {
     "id": "detalles",
@@ -3191,7 +3362,8 @@
      "Gradiente de IA",
      "enciende premium.css (filo de luz, barniz) y",
      "hunde el oscuro al carbón."
-    ]
+    ],
+    "verbatim": "localStorage[\"thema-theme\"] · Variables en <html> · El provider escribe los tokens como estilos inline en <html>: ganan a tokens.css y globals.css. · ; las de Google se cargan solo al elegirlas. · Se deriva del primario; un preset puede fijar el suyo con"
    },
    {
     "id": "exportar",
@@ -3200,7 +3372,8 @@
     "text": [
      "Tema activo:",
      "claro y"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "tokens",
@@ -3209,7 +3382,8 @@
     "text": [
      "Filtrar tokens",
      "tokens · modo"
-    ]
+    ],
+    "verbatim": "Filtrar: brand, surface, radius…"
    }
   ]
  },
@@ -3230,7 +3404,8 @@
      "El contorno de lo que tiene el foco del teclado.",
      "Recorrer el gradiente de marca",
      "Prueba otro tema:"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "superficies",
@@ -3241,7 +3416,8 @@
      "Tarjetas y paneles.",
      "Bloques de apoyo.",
      "Zonas hundidas, código."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "texto",
@@ -3260,7 +3436,8 @@
      "Tarjetas y paneles.",
      "Bloques de apoyo.",
      "Zonas hundidas, código."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "estado",
@@ -3280,7 +3457,8 @@
      "Corte clásico · con Mateo",
      "Andrés Molina",
      "Barba · con Mateo"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "ia",
@@ -3291,7 +3469,8 @@
      "Un gradiente propio, apartado de la marca.",
      "Cinco paradas, separadas de la marca",
      "Así nadie confunde una sugerencia con una acción suya. Abre una para ver su valor."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "anatomia",
@@ -3310,7 +3489,8 @@
      "Hoy · 10:30 · Silla 2",
      "Nota del barbero",
      "Degradado bajo, dejar volumen arriba."
-    ]
+    ],
+    "verbatim": "Lo que se lee; el detalle en muted."
    },
    {
     "id": "haz-y-evita",
@@ -3332,7 +3512,8 @@
      "Una sola tinta de marca por bloque",
      "El primario manda en un solo sitio.",
      "Todo es primario: nada destaca."
-    ]
+    ],
+    "verbatim": "bg-[#0C5BEF]"
    },
    {
     "id": "contraste",
@@ -3345,7 +3526,8 @@
      "Santiago Pérez",
      "Corte + barba · Mateo",
      "Vista de la tarjeta"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "vision",
@@ -3361,7 +3543,8 @@
      "−4 pp",
      "De las sillas, esta semana",
      "82 % de ocupación"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "foco",
@@ -3373,7 +3556,8 @@
      "Día anterior",
      "Día siguiente",
      "Nueva cita"
-    ]
+    ],
+    "verbatim": ""
    }
   ]
  },
@@ -3396,7 +3580,8 @@
      "Para cambiarla en toda la app, usa Personalización o el selector de tema de la cabecera: cuerpo y títulos se leen de --font-body y --font-heading.",
      "block truncate text-text-primary",
      "En uso"
-    ]
+    ],
+    "verbatim": "Andrés Gómez tiene cita a las 10:30 para barba ($15.000). El recordatorio salió ayer por SMS y por correo; si no confirma, la silla de Daniela Osorio queda libre. · ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz ÁÉÍÓÚ ñ ¿? ¡! @ # % &amp; $ 0123456789"
    },
    {
     "id": "parejas",
@@ -3408,7 +3593,8 @@
      "Probar en toda la app",
      "Corte + barba",
      "Afeitado clásico"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "tamanos",
@@ -3428,7 +3614,8 @@
      "Títulos de tarjeta",
      "Título de pantalla",
      "Portada de documentación"
-    ]
+    ],
+    "verbatim": "Solo el marco"
    },
    {
     "id": "jerarquia",
@@ -3446,7 +3633,8 @@
      "Sección principal",
      "Encabezado de bloque",
      "Etiqueta / eyebrow"
-    ]
+    ],
+    "verbatim": "En las pantallas un título es <Heading level={n}>: el nivel fija tamaño, interlínea y la etiqueta HTML, así la jerarquía visual y la semántica no se separan. · Los encabezados vienen estilizados desde globals.css: un <h2> ya es text-xl bold sin clases. Es la red de seguridad, no la forma de trabajar. · <Heading level>"
    },
    {
     "id": "pesos",
@@ -3457,7 +3645,8 @@
      "Botones, etiquetas",
      "Títulos pequeños, pestaña activa",
      "Títulos (con tracking -0.01em)"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "anatomia",
@@ -3477,7 +3666,8 @@
      "Andrés Gómez",
      "Corte clásico y barba con Mateo Ruiz",
      "Recordatorio enviado por SMS ayer"
-    ]
+    ],
+    "verbatim": "Solo en el marco y la doc; 11 px en mayúsculas con aire. · <Heading level={5}> · <Text> · <Text size=\"xs\" tone=\"muted\"> · <Text size=\"xl\" tabular>"
    },
    {
     "id": "tabulares",
@@ -3493,7 +3683,8 @@
      "Corte y barba",
      "Total del día",
      "3 cobros"
-    ]
+    ],
+    "verbatim": "<Text tabular> · tabular-nums · sin tabular"
    },
    {
     "id": "largo",
@@ -3504,7 +3695,8 @@
      "caracteres por línea",
      "Entre 45 y 80 caracteres. Para eso existe el ancho «Angosto» del marco (720 px) en formularios y textos largos.",
      "Si un cliente no confirma su cita dos horas antes, el sistema le manda un segundo recordatorio por SMS. Si tampoco responde, la cita queda marcada como en riesgo y el barbero lo ve en su agenda. Así puede ofrecer el hueco a quien está en la lista de espera."
-    ]
+    ],
+    "verbatim": "Corto: se lee a saltos · Largo: el ojo se pierde al volver"
    },
    {
     "id": "haz-y-evita",
@@ -3532,7 +3724,8 @@
      "$30.000 · 45 min",
      "Una para títulos y otra para el cuerpo, las del tema.",
      "Serif, mono y la del tema en una tarjeta: tres voces peleando."
-    ]
+    ],
+    "verbatim": "<Heading> y <Text>: si la escala cambia, cambia en todas partes."
    },
    {
     "id": "mas-reglas",
@@ -3545,49 +3738,57 @@
      "No uses 10 u 11 px fuera del marco: son de la barra lateral, el pie y los menús.",
      "No pases de 24 px en un título de producto: lo grande es de portada.",
      "No mezcles una tercera familia en la misma tarjeta."
-    ]
+    ],
+    "verbatim": "Usa `<Heading>` y `<Text>`: la escala cambia en un solo sitio. · 12 px (`size=\"xs\"`) es el mínimo para algo que se lee en una pantalla."
    },
    {
     "id": "pruebalo",
     "title": "Pruébalo",
     "lead": "Mueve los controles: el código se escribe solo.",
-    "text": []
+    "text": [],
+    "verbatim": ""
    },
    {
     "id": "importar",
     "title": "Importar",
     "lead": "",
-    "text": []
+    "text": [],
+    "verbatim": "import { Heading, Text } from \"@/components/typography\";"
    },
    {
     "id": "uso",
     "title": "En una pantalla",
     "lead": "La escala como componentes. En las pantallas no se escriben tamaños a mano.",
-    "text": []
+    "text": [],
+    "verbatim": "import { Heading, Text } from \"@/components/typography\"; <Heading level={2}>Agenda de hoy</Heading> // título de página (lo pone PageHeader) <Text variant=\"lead\">Citas de Mateo, Daniela y Santiago.</Text> <Text>Texto de interfaz: 14 px.</Text> // size=\"sm\" por defecto <Text size=\"xs\" tone=\"muted\">Recordatorio enviado por SMS</Text> <Text size=\"xl\" weight=\"semibold\" tabular>$45.000</Text> // cifras de cobro · import { Heading, Text } from \"@/components/typography\";"
    },
    {
     "id": "props-text",
     "title": "Props de Text",
     "lead": "",
-    "text": []
+    "text": [],
+    "verbatim": ""
    },
    {
     "id": "props-heading",
     "title": "Props de Heading",
     "lead": "",
-    "text": []
+    "text": [],
+    "verbatim": ""
    },
    {
     "id": "marco",
     "title": "El marco tiene su propia escala",
     "lead": "La barra lateral, el pie y los menús flotantes usan 10, 11 y 13 px. Es cromo, no contenido.",
-    "text": []
+    "text": [],
+    "verbatim": "// En una pantalla (src/features, src/app): siempre la escala <Text size=\"xs\">Actualizado hace 2 h</Text> // 12 px, el mínimo legible // En el cromo del marco (src/components/app-shell, src/themes): escala propia <span className=\"text-[11px] uppercase tracking-[0.12em] text-text-muted\">Color</span> // npm run check lo hace cumplir: marca text-[Npx] en src/features y src/app, // y lo permite en el marco, que es donde vive esa escala."
    },
    {
     "id": "base",
     "title": "Reglas de base",
     "lead": "Lo que globals.css fija para todo el documento: familias, tracking e interlínea.",
-    "text": []
+    "text": [],
+    "verbatim": "body { font-family: var(--font-body); /* la elige el selector de tema */ font-feature-settings: \"cv05\", \"cv08\", \"cv11\", \"ss01\"; letter-spacing: -0.011em; -webkit-font-smoothing: antialiased; } h1, h2, h3, h4, h5, h6 { font-family: var(--font-heading); } h1 { @apply text-2xl font-bold tracking-tight text-text-primary; } p, span, div { @apply leading-relaxed; }"
    }
   ]
  },
@@ -3610,7 +3811,8 @@
      "Tarjetas dentro de un panel",
      "Paneles y contenedores: el radio del aside",
      "Cajones, diálogos, barra de acciones flotante"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "capas",
@@ -3626,7 +3828,8 @@
      "Cobro de la cita",
      "Julián Mora",
      "Corte y barba"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "temas",
@@ -3639,7 +3842,8 @@
      "Carlos Rojas",
      "Corte + barba · con Mateo",
      "Cobrar $45.000"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "elevaciones",
@@ -3656,7 +3860,8 @@
      "Superficies destacadas, muy difusa.",
      "Botones y tarjetas de IA: sombra teñida por el gradiente.",
      "Lo elegido o destacado con el color del tema: el plan activo, el sello."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "bordes",
@@ -3666,7 +3871,8 @@
      "Tarjetas y paneles. Al 60 % para no pesar.",
      "Campos y controles: el borde completo.",
      "Al pasar sobre superficies interactivas neutras."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "haz-y-evita",
@@ -3694,7 +3900,8 @@
      "Corte clásico",
      "45 min",
      "$30.000 · Mateo Ruiz"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "mas-reglas",
@@ -3709,31 +3916,36 @@
      "No pongas una píldora (`rounded-full`) dentro de una tarjeta recta.",
      "No separes con `shadow-2xl` ni sombras negras: en oscuro desaparecen.",
      "No sumes sombra y borde fuerte a la vez en una tarjeta en reposo."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "uso",
     "title": "En una pantalla",
     "lead": "Panel, tarjeta y botón: la escala y una sombra con nombre.",
-    "text": []
+    "text": [],
+    "verbatim": "<section className=\"rounded-3xl border border-border/60 bg-surface p-card shadow-drawer\"> <article className=\"rounded-xl border border-border/60 bg-card p-4\"> <Button>Cobrar</Button> {/* rounded-md de serie */} </article> </section>"
    },
    {
     "id": "tokens-radio",
     "title": "Los radios",
     "lead": "La base que multiplica el tema.",
-    "text": []
+    "text": [],
+    "verbatim": "/* Escala monótona: una tarjeta dentro de un panel siempre es un poco menos redondeada que el panel que la contiene. */ --radius-xs: 6px; --radius-sm: 8px; --radius-md: 10px; --radius-lg: 12px; --radius-xl: 14px; --radius-2xl: 16px; --radius-3xl: 24px; --radius-full: 9999px; /* El selector de tema multiplica los siete pasos: recto ×0 · suave ×0.6 · normal ×1 · amplio ×1.45 */"
    },
    {
     "id": "factor",
     "title": "El factor del tema",
     "lead": "Cómo se calcula cada escala y cómo se cambia desde código.",
-    "text": []
+    "text": [],
+    "verbatim": "src/themes/buildTokens.ts · export const RADIUS_FACTORS = { none: 0, sm: 0.6, md: 1, lg: 1.45 }; // Cada paso de la base se multiplica y se redondea a px enteros. buildRadiusTokens(\"lg\"); // { \"--radius-md\": \"15px\", \"--radius-3xl\": \"35px\", … } // En la app lo cambia el selector de tema: const { radius, setRadius } = useTheme(); setRadius(\"sm\");"
    },
    {
     "id": "tokens-sombra",
     "title": "Las sombras",
     "lead": "Cómo se usan y qué sabe tailwind-merge de ellas.",
-    "text": []
+    "text": [],
+    "verbatim": "// Seis sombras con nombre (tokens.css → tailwind.config.js boxShadow). <Card /> // shadow-card de serie <div className=\"rounded-3xl shadow-drawer\">…</div> <div className=\"shadow-rail\">…</div> // solo la barra de acciones flotante <div className=\"shadow-glow-brand\">…</div> // brillo con el color del tema (globals.css) // tailwind-merge conoce card, drawer, premium y ai-premium (lib/utils.ts): cn(\"shadow-md\", \"shadow-card\") // → shadow-card // shadow-rail NO está registrada: no gana a la shadow-card que trae <Card>."
    },
    {
     "id": "tokens",
@@ -3753,7 +3965,8 @@
      "Tarjetas dentro de un panel",
      "Paneles y contenedores: el radio del aside",
      "Cajones, diálogos, barra de acciones flotante"
-    ]
+    ],
+    "verbatim": ""
    }
   ]
  },
@@ -3771,7 +3984,8 @@
      "Paneles densos y portátiles pequeños.",
      "La de siempre.",
      "Pantallas de lectura o kioscos."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "alias",
@@ -3793,7 +4007,8 @@
      "Corte clásico · Mateo Ruiz",
      "Carlos Rojas",
      "Barba · Daniela Osorio"
-    ]
+    ],
+    "verbatim": "Padding interior de una tarjeta. Es el que usa <Card>."
    },
    {
     "id": "ritmo",
@@ -3812,7 +4027,8 @@
      "Barra lateral, tarjeta de barbería, menú de perfil, filas con foto.",
      "Daniela Osorio",
      "Barbera · 6 citas"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "comparar",
@@ -3833,7 +4049,8 @@
      "Julián Mora",
      "Corte y barba · $45.000",
      "Santiago Pérez"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "contenedores",
@@ -3851,7 +4068,8 @@
      "La mayoría de las pantallas. Es el ancho por defecto.",
      "Tableros densos con muchas columnas.",
      "Lienzo entero: el calendario y los editores."
-    ]
+    ],
+    "verbatim": "AdminShell contentWidth · npm run check · contentWidth: \"full\""
    },
    {
     "id": "haz-y-evita",
@@ -3878,7 +4096,8 @@
      "Acciones vecinas, a 8 px",
      "SMS enviado",
      "40 px entre botones: parecen de sitios distintos."
-    ]
+    ],
+    "verbatim": "gap-inline: se leen como una sola barra."
    },
    {
     "id": "mas-reglas",
@@ -3893,31 +4112,36 @@
      "No uses el mismo aire en todo: sin diferencia no se ve qué va con qué.",
      "No pongas un `max-w-` propio en una pantalla: falla el check.",
      "No compenses con margen negativo un padding que sobra: quita el padding."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "uso",
     "title": "En una pantalla",
     "lead": "Los alias para el aire que respira; la escala numérica para medidas fijas.",
-    "text": []
+    "text": [],
+    "verbatim": "/* Alias semánticos: siguen a la densidad del selector de tema. */ <Card> /* p-card */ <div className=\"flex items-center gap-inline\">…</div> <form className=\"space-y-stack\">…</form> <main className=\"px-page\">…</main> <section className=\"mb-section\">…</section> /* o space-y-section en el contenedor */ /* La escala numérica de Tailwind no cambia: p-4 siempre es 16px. Úsala para medidas fijas (anchos de barra lateral, alturas de control). */"
    },
    {
     "id": "densidad-codigo",
     "title": "La densidad",
     "lead": "Cómo se calcula cada escala y cómo se cambia desde código.",
-    "text": []
+    "text": [],
+    "verbatim": "src/themes/buildTokens.ts · // src/themes/buildTokens.ts — unidad × paso, redondeado a medio px export const DENSITY_FACTORS = { compact: 0.875, normal: 1, comfortable: 1.125 }; buildSpacingTokens(\"compact\"); // { \"--space-unit\": \"3.5px\", \"--space-4\": \"14px\", \"--space-card\": \"21px\", … } // En la app la cambia el selector de tema: const { density, setDensity } = useTheme(); setDensity(\"comfortable\");"
    },
    {
     "id": "calculo",
     "title": "Unidad y factor",
     "lead": "Lo que escribe el tema en <html>.",
-    "text": []
+    "text": [],
+    "verbatim": "// Unidad base 4px × factor de densidad compacta ×0.875 → 3.5px normal ×1 → 4px amplia ×1.125 → 4.5px // buildSpacingTokens(density) emite --space-unit, --space-1 … --space-16 // y los cinco alias; ThemeProvider los escribe en <html> como el resto."
    },
    {
     "id": "marco",
     "title": "El ancho lo pone el marco",
     "lead": "Una sola vez, en la configuración del AdminShell.",
-    "text": []
+    "text": [],
+    "verbatim": "src/components/app-shell/AdminShell.tsx · // En la aplicación lo pone el marco, una sola vez: <AdminShell config={{ contentWidth: \"normal\" }}>…</AdminShell> // 1140px, por defecto <AdminShell config={{ contentWidth: \"narrow\" }}>…</AdminShell> // 720px, formularios y asistentes <AdminShell config={{ contentWidth: \"wide\" }}>…</AdminShell> // 1600px, tableros densos <AdminShell config={{ contentWidth: \"full\" }}>…</AdminShell> // lienzo entero: editores // Fuera del marco (una pantalla suelta, una vista previa): <PageShell maxWidth=\"normal\">…</PageShell>"
    },
    {
     "id": "tokens",
@@ -3932,7 +4156,8 @@
      "Entre elementos apilados: campos de un formulario, filas de una lista.",
      "Margen lateral del contenido de página. Es el que usa el marco.",
      "Aire entre secciones de una pantalla. Sin él la pantalla se lee apelmazada."
-    ]
+    ],
+    "verbatim": "contentWidth: \"full\" · Padding interior de una tarjeta. Es el que usa <Card>."
    }
   ]
  },
@@ -3990,7 +4215,8 @@
      "Tiles y cabeceras (por defecto)",
      "Estados vacíos",
      "Portadas y vacíos grandes"
-    ]
+    ],
+    "verbatim": "Buscar: cita, cobro, bigote…"
    },
    {
     "id": "tamanos",
@@ -4009,7 +4235,8 @@
      "Citas de hoy · 18",
      "Mateo Ruiz no tiene citas mañana",
      "Comparte su enlace de reserva por SMS."
-    ]
+    ],
+    "verbatim": "size=\" · . Si hay que fijarlo,"
    },
    {
     "id": "tonos",
@@ -4022,13 +4249,15 @@
      "Por confirmar",
      "Recordatorio enviado",
      "Sobre el primario"
-    ]
+    ],
+    "verbatim": "tone=\""
    },
    {
     "id": "libreria-hugeicons",
     "title": "Toda la librería",
     "lead": "El set completo de Hugeicons, para cuando el registro no tiene el icono que buscas. El punto verde marca los que ya tienen nombre en Vaho; los demás traen las líneas para sumarlos al registro.",
-    "text": []
+    "text": [],
+    "verbatim": "./icons/IconLibrary"
    },
    {
     "id": "ilustraciones",
@@ -4047,13 +4276,15 @@
      "Cera mate y aceite",
      "Andrés Gómez sube de nivel",
      "12 por SMS hoy"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "glass-codigo",
     "title": "Cómo se usa",
     "lead": "",
-    "text": []
+    "text": [],
+    "verbatim": "import { GlassIcon } from \"@/icons\"; // Atajo del inicio: ilustración + título + descripción <a href=\"/calendario\" className=\"flex items-center gap-4\"> <GlassIcon name=\"appointment\" tone=\"violet\" /> <span> <strong>Agenda</strong> <p>18 citas hoy.</p> </span> </a> // Estado vacío: tamaño grande, tono de marca <GlassIcon name=\"users\" tone=\"brand\" size={96} /> // Indicador con significado propio (sin texto al lado): dale label <GlassIcon name=\"success\" tone=\"green\" size={48} label=\"Pagada\" />"
    },
    {
     "id": "menu",
@@ -4063,7 +4294,8 @@
      "Menú de ejemplo",
      "El menú pide el concepto, no el dibujo. Si mañana cambia el glifo de",
      ", cambia en el registro y en toda la app a la vez."
-    ]
+    ],
+    "verbatim": "icon: iconComponent(\""
    },
    {
     "id": "haz-y-evita",
@@ -4086,19 +4318,22 @@
      "$540.000 cobrados hoy",
      "Junto a un título, en un atajo o un estado vacío. En los botones va ThemaIcon.",
      "Del registro, no de otra librería"
-    ]
+    ],
+    "verbatim": "El registro decide el glifo de appointment; la pantalla solo lo pide. · import { Scissors } from \"@/icons/glyphs/Scissors\"; · Otro trazo y otro grosor; además no cambia si cambia el registro. · <ThemaIcon name=\"scissors\" /> · Los glifos de @/icons/glyphs (los nombres que venían de lucide) son para código heredado; lo nuevo pide el concepto."
    },
    {
     "id": "uso",
     "title": "Uso",
     "lead": "ThemaIcon para la interfaz; iconComponent para las piezas que reciben el icono como componente.",
-    "text": []
+    "text": [],
+    "verbatim": "import { ThemaIcon } from \"@/icons\"; <ThemaIcon name=\"appointment\" /> // 24px, color heredado <ThemaIcon name=\"warning\" size=\"sm\" tone=\"warning\" /> <ThemaIcon name=\"success\" label=\"Pagada\" decorative={false} /> // Fuera del registro, Hugeicons directo (stroke rounded, 1.5): import { HugeiconsIcon } from \"@hugeicons/react\"; import { RocketIcon } from \"@hugeicons/core-free-icons\"; <Button><HugeiconsIcon icon={RocketIcon} strokeWidth={1.5} /> Lanzar</Button> // …y si el icono se repite, añádelo al registro y a IconName. // Piezas que reciben el icono como componente (el menú lateral, el rail): import { iconComponent } from \"@/icons\"; { id: \"equipo\", labelKey: \"nav.team\", icon: iconComponent(\"mustache\"), path: \"/usuarios\" }"
    },
    {
     "id": "registro-archivo",
     "title": "El registro",
     "lead": "Un solo archivo conoce al proveedor. Cambiar de set no toca ninguna pantalla.",
-    "text": []
+    "text": [],
+    "verbatim": "// src/icons/iconRegistry.ts — el único archivo que importa el proveedor. import { DashboardSquare01Icon, TaskDaily01Icon } from \"@hugeicons/core-free-icons\"; export const iconRegistry: Record<IconName, IconData> = { dashboard: DashboardSquare01Icon, survey: TaskDaily01Icon, // Cambiar de set solo toca los imports de aquí; IconName no cambia. }; // Lo que Hugeicons no trae (el bigote) se dibuja en src/icons/customIcons.ts con su misma // gramática —24×24, trazo 1.5 redondo, currentColor— y entra al registro como uno más. // Es la única excepción a «nada de SVG pegados», y cada icono lo aprueba el usuario."
    },
    {
     "id": "lector",
@@ -4118,7 +4353,8 @@
      "«Pagada, imagen»",
      "Solo el icono, sin nombre",
      "Así no: el lector no sabe qué hace. Nunca un botón de solo icono sin nombre."
-    ]
+    ],
+    "verbatim": "Sin texto al lado, el icono dice algo: decorative={false} y label. · «Botón»"
    }
   ]
  },
@@ -4137,7 +4373,8 @@
      "Drawers que recorren la pantalla",
      "Salir y cambiar de estado",
      "×4 más lento"
-    ]
+    ],
+    "verbatim": "Entrar: llega rápido y frena · Desaparecer: arranca lento y se va"
    },
    {
     "id": "curvas",
@@ -4145,7 +4382,8 @@
     "lead": "Una para entrar, una para cambiar y una para irse. Mismo recorrido y mismo tiempo: cambia cómo llegan.",
     "text": [
      "Salir y cambiar de estado"
-    ]
+    ],
+    "verbatim": "Entrar: llega rápido y frena · Desaparecer: arranca lento y se va"
    },
    {
     "id": "capas",
@@ -4164,7 +4402,8 @@
      "Diálogos centrados, como confirmar un cobro.",
      "Menús, tooltips y la búsqueda ⌘K.",
      "translateY(190px) scale(0.72) rotateX(54deg) rotateZ(-10deg)"
-    ]
+    ],
+    "verbatim": "Un componente elige una capa; nunca escribe un z-index. · Avisos: «Cita de Andrés Gómez confirmada». Siempre encima."
    },
    {
     "id": "cascada",
@@ -4175,7 +4414,8 @@
      "En la silla",
      "Clientes nuevos",
      "Sugerencias de la IA"
-    ]
+    ],
+    "verbatim": "<div key={activeTab} className=\"cascade-enter\"> {/* cada hijo directo entra 90ms después del anterior */} </div> · 12 por SMS"
    },
    {
     "id": "filas",
@@ -4192,7 +4432,8 @@
      "Corte y barba",
      "Santiago Pérez",
      "Por confirmar"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "framer",
@@ -4205,7 +4446,8 @@
      "Propina · $5.000",
      "Total · $50.000",
      "Recibo por correo a Julián Mora"
-    ]
+    ],
+    "verbatim": "import { motion } from \"framer-motion\"; import { cascadeContainer, cascadeItem } from \"@/lib/cascadeAnimation\"; <motion.ul initial=\"hidden\" animate=\"show\" variants={cascadeContainer} custom={0}> {items.map((item) => ( <motion.li key={item.id} variants={cascadeItem}>{item.label}</motion.li> ))} </motion.ul>"
    },
    {
     "id": "hover",
@@ -4215,7 +4457,8 @@
      "Barrido y elevación",
      "Solo barrido",
      "Solo elevación"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "animaciones",
@@ -4246,7 +4489,8 @@
      "Acabados de panel: borde con gradiente de marca, filo de luz y la diagonal del poste. Los botones no llevan brillo: son planos.",
      "circle(0% at 85% 15%)",
      "circle(150% at 85% 15%)"
-    ]
+    ],
+    "verbatim": "tailwind.config.js · Sheet: recorrido completo desde su borde, 500ms expo-out al entrar, 300ms al salir. · globals.css · Los hijos directos entran escalonados 90ms al montar. Úsalo con key={id} para repetirlo al cambiar de pestaña. · Hover en el acento que se pase por --tone (ver lib/tone.ts). · atmosphere.css · Ticker en bucle con los extremos fundidos; se pausa en hover y envuelve con movimiento reducido. · Perspectiva hacia el puntero; useTilt escribe el transform y .tilt-reset lo devuelve. · tbody > tr · .reveal / .enter · .marquee"
    },
    {
     "id": "haz-y-evita",
@@ -4273,7 +4517,8 @@
      "Julián Mora",
      "Todo aparece a la vez: se lee como un destello y el ojo no sabe por dónde empezar.",
      "Cada pieza entra un poco después de la anterior: el orden de lectura queda claro."
-    ]
+    ],
+    "verbatim": "transition: width 300ms"
    },
    {
     "id": "mas-reglas",
@@ -4287,7 +4532,8 @@
      "No animes `width`, `height`, `top` ni `margin`: da tirones.",
      "No escribas `z-[999]`: el check lo marca y rompe el orden de las capas.",
      "No olvides el movimiento reducido: `motion-reduce:` o `useReducedMotion()`."
-    ]
+    ],
+    "verbatim": "Entra con `ease-out-expo`; cambia de estado con `ease-standard`."
    },
    {
     "id": "reducido",
@@ -4311,37 +4557,43 @@
      "Hover de tarjeta",
      "Sube 1 px con un lavado del primario.",
      "Solo cambia el color, sin elevación."
-    ]
+    ],
+    "verbatim": "por defecto"
    },
    {
     "id": "tokens-css",
     "title": "Los tokens",
     "lead": "Tiempo, curvas y capas, en un solo sitio.",
-    "text": []
+    "text": [],
+    "verbatim": ":root { --duration-instant: 100ms; /* hover y foco */ --duration-fast: 150ms; /* toggles, chips, tooltips */ --duration-normal: 300ms; /* diálogos, velos, cascadas */ --duration-slow: 500ms; /* drawers */ --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1); --ease-standard: cubic-bezier(0.4, 0, 0.2, 1); --ease-in: cubic-bezier(0.4, 0, 1, 1); --z-raised: 10; --z-sticky: 20; --z-rail: 30; --z-sidebar: 40; --z-header: 50; --z-drawer: 60; --z-overlay: 70; --z-dialog: 80; --z-popover: 90; --z-toast: 100; }"
    },
    {
     "id": "clases",
     "title": "En clases",
     "lead": "Duración, curva y capa con nombre; la cascada con una clase.",
-    "text": []
+    "text": [],
+    "verbatim": "<button className=\"transition-colors duration-instant hover:bg-muted\">…</button> <div className=\"transition-transform duration-normal ease-out-expo data-[open]:translate-y-0\">…</div> <aside className=\"fixed inset-y-0 right-0 z-drawer\">…</aside> {/* La cascada: los hijos directos entran escalonados 90 ms */} <ul key={tab} className=\"cascade-enter\">…</ul>"
    },
    {
     "id": "framer-codigo",
     "title": "Con Framer Motion",
     "lead": "Para listas que el CSS no alcanza.",
-    "text": []
+    "text": [],
+    "verbatim": "src/lib/cascadeAnimation.ts · import { motion } from \"framer-motion\"; import { cascadeContainer, cascadeItem } from \"@/lib/cascadeAnimation\"; <motion.ul initial=\"hidden\" animate=\"show\" variants={cascadeContainer} custom={0}> {items.map((item) => ( <motion.li key={item.id} variants={cascadeItem}>{item.label}</motion.li> ))} </motion.ul>"
    },
    {
     "id": "reducido-codigo",
     "title": "Movimiento reducido",
     "lead": "El hook para JavaScript y la variante para clases.",
-    "text": []
+    "text": [],
+    "verbatim": "src/hooks/useReducedMotion.ts · import { useReducedMotion } from \"@/hooks/useReducedMotion\"; const reduced = useReducedMotion(); <motion.div animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0 }} /> // En clases: motion-reduce:transition-none · motion-reduce:animate-none"
    },
    {
     "id": "reducido-css",
     "title": "Lo que hace el CSS",
     "lead": "Los overlays en 1 ms; cascadas y hover, anulados.",
-    "text": []
+    "text": [],
+    "verbatim": "@media (prefers-reduced-motion: reduce) { [data-slot=\"sheet-content\"], [data-slot=\"dialog-content\"], /* … */ { animation-duration: 1ms !important; } .cascade-enter > *, tbody > tr { animation: none; } .magic-card-lift:hover { transform: none; } }"
    },
    {
     "id": "tokens",
@@ -4362,7 +4614,8 @@
      "El velo de drawers y diálogos.",
      "Diálogos centrados, como confirmar un cobro.",
      "Menús, tooltips y la búsqueda ⌘K."
-    ]
+    ],
+    "verbatim": "Entrar: llega rápido y frena · Desaparecer: arranca lento y se va · Avisos: «Cita de Andrés Gómez confirmada». Siempre encima."
    }
   ]
  },
@@ -4420,7 +4673,8 @@
      "Un clic reduce.",
      "Nada se estira desde un solo lado: los bordes llevan la flecha doble.",
      "Ninguna pieza se estira por la esquina."
-    ]
+    ],
+    "verbatim": "Campos y opciones apagados; soltar una cita donde se pisa con otra · Las filas y las citas tienen ese menú, pero el clic normal manda: conservan la mano. · La ayuda se abre con un botón o un icono, y va con la mano. · Lo cuenta el centro de procesos de la cabecera. · Usa el skeleton o el estado de carga del botón. · En una pantalla de trabajo la persona se pierde. Solo sale en una demostración de esta doc. · Las tablas se marcan por filas, con casilla. · No hay texto vertical. · Usa la mano abierta: dice lo mismo y ya la conocen. · Nada se duplica arrastrando: se hace desde el menú de acciones. · La plataforma no tiene atajos de archivos. · Usa Prohibido: en varios equipos se ven igual. · La agenda se recorre con las barras, la rueda o el trackpad. · Para columnas va Ancho de columna. Solo sale en las comparaciones de esta doc. · La foto en grande se cierra con su botón."
    },
    {
     "id": "barberia",
@@ -4430,7 +4684,8 @@
      "Un clic abre una cita nueva en ese espacio.",
      "Huecos libres y sugeridos del calendario. Si no se pueden pintar, sale la mano.",
      "Copiar clase"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "sin-uso",
@@ -4488,7 +4743,8 @@
      "Un clic reduce.",
      "Nada se estira desde un solo lado: los bordes llevan la flecha doble.",
      "Ninguna pieza se estira por la esquina."
-    ]
+    ],
+    "verbatim": "Campos y opciones apagados; soltar una cita donde se pisa con otra · Las filas y las citas tienen ese menú, pero el clic normal manda: conservan la mano. · La ayuda se abre con un botón o un icono, y va con la mano. · Lo cuenta el centro de procesos de la cabecera. · Usa el skeleton o el estado de carga del botón. · En una pantalla de trabajo la persona se pierde. Solo sale en una demostración de esta doc. · Las tablas se marcan por filas, con casilla. · No hay texto vertical. · Usa la mano abierta: dice lo mismo y ya la conocen. · Nada se duplica arrastrando: se hace desde el menú de acciones. · La plataforma no tiene atajos de archivos. · Usa Prohibido: en varios equipos se ven igual. · La agenda se recorre con las barras, la rueda o el trackpad. · Para columnas va Ancho de columna. Solo sale en las comparaciones de esta doc. · La foto en grande se cierra con su botón."
    },
    {
     "id": "agenda",
@@ -4503,7 +4759,8 @@
      "Samuel Ortiz",
      "Felipe Castro",
      "Se corre 30 min"
-    ]
+    ],
+    "verbatim": "Tijeras: se abre una cita nueva en ese espacio. · Cobrada: solo se abre"
    },
    {
     "id": "tabla",
@@ -4521,7 +4778,8 @@
      "Tableros y tablas",
      "Menús y listas",
      "Todos los botones"
-    ]
+    ],
+    "verbatim": "Agendar en un espacio libre · Abrir una cita cobrada · Cambiar una cita de hora o de barbero · Alargar o acortar una cita · Soltar donde no cabe · Aceptar un reacomodo · Elegir barbero · Ver una foto en grande · Ajustar el ancho de una columna · Dejar un comentario en un punto · Escribir en un campo o un buscador · Ordenar tarjetas, columnas o una lista · Elegir en un menú desplegable · Guardar, cobrar, eliminar"
    },
    {
     "id": "haz-y-evita",
@@ -4544,7 +4802,8 @@
      "Solo se puede abrir, y eso es lo que dice la mano con dedo.",
      "El puntero acompaña, no explica solo",
      "Sin nada a la vista, quien usa el dedo o el teclado no se entera."
-    ]
+    ],
+    "verbatim": "La zona cambia de color y tiene nombre; el puntero lo refuerza."
    },
    {
     "id": "mas-reglas",
@@ -4557,7 +4816,8 @@
      "No cambies la mano de los botones: guardar, cobrar y borrar van con la de siempre.",
      "No escondas el puntero con `cursor-none` en una pantalla de trabajo.",
      "No uses el puntero para decir «cargando»: para eso están el skeleton y el estado del botón."
-    ]
+    ],
+    "verbatim": "Parte del puntero del sistema; usa las tijeras solo donde un clic agenda una cita. · No pegues un `url(...)` en una pantalla: un puntero nuevo entra en `src/themes/cursors.ts`."
    },
    {
     "id": "para-todos",
@@ -4567,31 +4827,36 @@
      "Cada zona con puntero propio también tiene nombre para el lector de pantalla y foco visible.",
      "El dibujo lleva tinta oscura y contorno claro: se lee en claro y en oscuro.",
      "El punto que hace clic cae en la punta o en el centro del dibujo, donde la persona mira."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "contraste",
     "title": "Más contraste",
     "lead": "Quien lo pide en su equipo se queda con los punteros de su sistema.",
-    "text": []
+    "text": [],
+    "verbatim": "@media (prefers-contrast: more), (forced-colors: active) { :root { --cursor-book: pointer !important; /* … */ } }"
    },
    {
     "id": "clases",
     "title": "En clases",
     "lead": "Una clase por acción.",
-    "text": []
+    "text": [],
+    "verbatim": "{/* Los del sistema operativo: las clases de Tailwind */} <li className=\"cursor-grab active:cursor-grabbing\">…</li> {/* El de la barbería: se nombra por lo que pasa, no por el dibujo */} <button className=\"cursor-book\">…</button> {/* tijeras: agendar */}"
    },
    {
     "id": "agenda-codigo",
     "title": "En la agenda",
     "lead": "La rejilla y la tarjeta eligen el puntero; solo el hueco sugerido dice el suyo.",
-    "text": []
+    "text": [],
+    "verbatim": "src/components/scheduling/scheduleTypes.ts · {/* La agenda ya los pone sola. Un hueco que abre cita lo dice con intent: */} const hueco: ScheduleEvent = { ...espacio, ghost: true, intent: \"book\" };"
    },
    {
     "id": "nuevo",
     "title": "Uno nuevo",
     "lead": "Solo si la acción es del oficio y ninguno de los de siempre la dice.",
-    "text": []
+    "text": [],
+    "verbatim": "// src/themes/cursors.ts book: { hotspot: [5, 4], // el punto que hace clic, en un dibujo de 32 × 32 fallback: \"pointer\", // el del sistema, por si no se puede pintar strokes: [ /* ink: tinta · paper: claro; sin el color del tema */ ], }"
    }
   ]
  },
@@ -4617,7 +4882,8 @@
      "Cobrar a Andrés Gómez",
      "Corte clásico",
      "Método de pago"
-    ]
+    ],
+    "verbatim": "Entera: un interruptor y no dos. · table.selected · common.cancel · common.confirm"
    },
    {
     "id": "probar",
@@ -4625,7 +4891,8 @@
     "lead": "El mismo selector de la cabecera: cambia el idioma de toda la doc.",
     "text": [
      "Idioma activo"
-    ]
+    ],
+    "verbatim": "common.cancel · common.save"
    },
    {
     "id": "faltantes",
@@ -4637,7 +4904,8 @@
      "Nunca la clave cruda ni un hueco: por eso un idioma nuevo puede abrir con veinte cadenas y crecer desde ahí.",
      "El respaldo",
      "La lengua fuente: siempre está"
-    ]
+    ],
+    "verbatim": "Ejemplo: aún no está activo"
    },
    {
     "id": "intl",
@@ -4651,7 +4919,8 @@
      "formatDate · hora",
      "Hora de la cita",
      "Última visita"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "etiquetas",
@@ -4668,7 +4937,8 @@
      "Fecha de contacto",
      "Guardar los cambios de la cita",
      "Guardar cambios"
-    ]
+    ],
+    "verbatim": "Contactados: cualquier fecha"
    },
    {
     "id": "mensajes",
@@ -4690,7 +4960,8 @@
      "En palabras de quien atiende, no del servidor.",
      "La cita, el cliente o el cobro con su nombre.",
      "Una salida: intentar de nuevo, revisar, esperar."
-    ]
+    ],
+    "verbatim": "Error 500: request failed (POST /appointments) · No data found · Operation completed successfully"
    },
    {
     "id": "voz",
@@ -4699,7 +4970,8 @@
     "text": [
      "Voz y tono",
      "Personalidad, tono por momento, gramática, vocabulario y un probador de textos."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "haz-y-evita",
@@ -4727,7 +4999,8 @@
      "Habla la máquina: quien atiende la caja no sabe qué pasó ni qué hacer.",
      "No pudimos guardar la cita de Carlos Rojas. Inténtalo de nuevo.",
      "Qué pasó, con qué, y qué hacer ahora. En español de todos los días."
-    ]
+    ],
+    "verbatim": "{count} + \" seleccionados\" · t(\"table.selected\", { count }) · Enviar recordatorio por SMS al cliente · 38 caracteres: no cabe en la barra ni en el celular. · 24 caracteres como máximo; el canal (SMS o correo) lo dice la pantalla."
    },
    {
     "id": "mas-reglas",
@@ -4742,37 +5015,43 @@
      "No armes plurales sumando textos: el catálogo trae singular y plural.",
      "No pongas puntos y comas de miles a mano: cada país tiene su convención.",
      "No enseñes errores de máquina (códigos, rutas, inglés técnico) a quien atiende la caja."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "proveedor",
     "title": "El proveedor",
     "lead": "Una vez, arriba del árbol, igual que el tema.",
-    "text": []
+    "text": [],
+    "verbatim": "import { LocaleProvider } from \"@/i18n\"; <LocaleProvider> <ThemeProvider>{children}</ThemeProvider> </LocaleProvider>"
    },
    {
     "id": "uso",
     "title": "En una pantalla",
     "lead": "Un hook donde haga falta.",
-    "text": []
+    "text": [],
+    "verbatim": "import { useT, useLocale } from \"@/i18n\"; const t = useT(); <Button>{t(\"common.cancel\")}</Button> <p>{t(\"table.selected\", { count: 3 })}</p> // \"3 seleccionados\" // El idioma activo, para tu propia librería de traducciones const { locale, formatNumber, formatDate } = useLocale();"
    },
    {
     "id": "carga",
     "title": "Cada idioma se descarga cuando hace falta",
     "lead": "Solo el español viaja con la app; el resto llega antes del primer render.",
-    "text": []
+    "text": [],
+    "verbatim": "import { APP_MESSAGES, APP_MESSAGE_LOADER } from \"@/app/i18n\"; // Solo el español viaja con la app (es la fuente y el último recambio). // El inglés (~500 KB) se trae cuando alguien lo usa. <LocaleProvider messages={APP_MESSAGES} loadMessages={APP_MESSAGE_LOADER}> {children} </LocaleProvider>"
    },
    {
     "id": "localized",
     "title": "Textos junto a lo que describen",
     "lead": "Localized acepta la cadena o un objeto por idioma.",
-    "text": []
+    "text": [],
+    "verbatim": "import type { Localized } from \"@/i18n\"; // Un texto largo que vive junto a lo que describe acepta las dos formas: description: \"La acción del sistema.\" // solo español description: { es: \"La acción del sistema.\", en: \"The system's action.\" } // Y se resuelve con el idioma activo: const tr = useLocalizer(); <p>{tr(entry.description)}</p>"
    },
    {
     "id": "catalogo",
     "title": "El catálogo",
     "lead": "Algunas claves del sistema con su texto en cada idioma.",
-    "text": []
+    "text": [],
+    "verbatim": "common.cancel · common.confirm · common.save · common.delete · common.search · common.retry · common.seeAll · common.loading · common.required"
    }
   ]
  },
@@ -4789,7 +5068,8 @@
      "Prueba rápida.",
      "Sin el rasgo",
      "No es:"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "momentos",
@@ -4804,7 +5084,8 @@
      "Estado vacío",
      "Reserva en el celular",
      "Hoy · 10:30 · Andrés Gómez"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "referencias",
@@ -4812,7 +5093,8 @@
     "lead": "Textos reales del catálogo que ya suenan a la voz. Antes de escribir uno nuevo, mira cómo se resolvió el mismo momento.",
     "text": [
      "Momento de la referencia"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "probador",
@@ -4834,7 +5116,8 @@
      "Ninguna regla rota.",
      "Pasa sobre cada una para ver dónde está.",
      "Ver la regla"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "reglas",
@@ -4842,7 +5125,8 @@
     "lead": "Valen igual para dueños, barberos y clientes. Abre una y mírala en un texto.",
     "text": [
      "Reglas de gramática"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "vocabulario-todo",
@@ -4868,7 +5152,8 @@
      "más citas.",
      "try again",
      "average per visit"
-    ]
+    ],
+    "verbatim": "Busca una palabra: cita, propina, reembolso… · Buscar en el glosario · Borrar búsqueda · no asistió · . Escríbele al · ticket promedio"
    },
    {
     "id": "como-se-revisa",
@@ -4890,7 +5175,8 @@
      "Un botón que dice «Aceptar», «Sí» u «OK»",
      "Un botón de más de 24 caracteres",
      "Un emoji en la interfaz"
-    ]
+    ],
+    "verbatim": "npm run check · calendar.action.book · calendar.notes.saveError · customers.list.emptyHint · calendar.notes.deleteTitle · calendar.notes.saved · clipper.greeting · customers.title"
    }
   ]
  },
@@ -4908,7 +5194,8 @@
      "Las horas",
      "Las citas",
      "El día y las pestañas"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "partes",
@@ -4931,7 +5218,8 @@
      "Cobrar $45.000",
      "Una lista",
      "Una hoja"
-    ]
+    ],
+    "verbatim": "Una columna que baja. Arriba, lo que toca ahora; cada fila se toca entera."
    },
    {
     "id": "que-se-abre",
@@ -4956,7 +5244,8 @@
      "Saber qué pasó",
      "Ya se hizo y la persona puede seguir. A veces trae «Deshacer».",
      "Solo, a los pocos segundos, o empujándolo hacia arriba."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "de-la-web",
@@ -4964,7 +5253,8 @@
     "lead": "Qué piezas van, a dónde se mueve cada control y dónde vive Clipper.",
     "text": [
      "Ver De la web al teléfono"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "dedo",
@@ -4979,7 +5269,8 @@
      "Acertaste en el botón.",
      "Fuera del dibujo y aun así responde: es el blanco invisible.",
      "Aquí ya no responde. Si pasa seguido, separa más las piezas."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "pulgar",
@@ -4991,7 +5282,8 @@
      "Lo de todos los días: las pestañas, el botón principal, el pie de una hoja.",
      "Lo que se lee y se toca de vez en cuando: las filas de la lista, un filtro.",
      "Lo que casi no se toca o conviene pensar: «Atrás», el título, «Cancelar»."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "roles",
@@ -5001,7 +5293,8 @@
      "Aquí van la cuenta y la ayuda: lo demás ya tiene pestaña.",
      "Es donde aterriza al abrir la app.",
      "Un toque y está aquí."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "gestos",
@@ -5009,7 +5302,8 @@
     "lead": "Deslizar, arrastrar, vibrar: es lo que más cambia al pasar al teléfono.",
     "text": [
      "Ver Gestos"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "teclado",
@@ -5026,7 +5320,8 @@
      "La arroba queda a la vista. Sin mayúscula al empezar y sin corrector.",
      "Solo números y teclas grandes. El signo lo pone el campo.",
      "El código llega por mensaje y se pone con un toque. Nadie lo memoriza ni cambia de app."
-    ]
+    ],
+    "verbatim": "<Input autoCapitalize=\"words\" /> · <PhoneInput autoComplete=\"tel\" /> · carlos@correo.com · <Input inputMode=\"email\" /> · <Input inputMode=\"numeric\" prefix=\"$\" /> · <InputOtp />"
    },
    {
     "id": "espera",
@@ -5047,7 +5342,8 @@
      "Más de 10 s",
      "Cuánto falta, y puedes irte",
      "Nadie se queda mirando. Sigue por detrás y avisa al terminar. (Aquí va más rápido.)"
-    ]
+    ],
+    "verbatim": "Cobrando…"
    },
    {
     "id": "sin-conexion",
@@ -5069,7 +5365,8 @@
      "Agregar una nota",
      "Marcar que llegó",
      "Mover la cita"
-    ]
+    ],
+    "verbatim": "Listo: ya lo ven los demás."
    },
    {
     "id": "errores",
@@ -5093,7 +5390,8 @@
      "Si no escribió nada, se cierra.",
      "Si escribió, pregunta si lo descarta.",
      "Lo que falla se marca en su campo y el resto se conserva."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "lector",
@@ -5111,7 +5409,8 @@
      "Corte y barba",
      "Corte clásico",
      "Bien armada"
-    ]
+    ],
+    "verbatim": "Botón. · Imagen."
    },
    {
     "id": "letra-grande",
@@ -5125,7 +5424,8 @@
      "Lo que iba en una línea pasa a dos.",
      "Lo largo se corta con «…».",
      "Muy grande"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "luz",
@@ -5144,7 +5444,8 @@
      "Corte y barba con Andrés",
      "Texto tenue",
      "Última visita: hace 3 semanas"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "ajustes",
@@ -5162,7 +5463,8 @@
      "La hoja aparece en su sitio, sin recorrido.",
      "Se apaga la luz del fondo y el texto queda sobre un color liso.",
      "El estado se entiende igual: lo dice su texto, no su color."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "antes-de-entregar",
@@ -5190,7 +5492,8 @@
      "Respeta «Reducir movimiento»",
      "Nada queda bajo la cámara",
      "Ni bajo la barra de inicio, ni detrás del teclado."
-    ]
+    ],
+    "verbatim": "Nada se corta ni se sale; las filas crecen y lo que iba al lado baja. · WCAG 1.4.3 · Se va el recorrido; el resultado se ve igual."
    },
    {
     "id": "piezas",
@@ -5204,7 +5507,8 @@
      "En la web chica.",
      "La misma pieza, a lo ancho.",
      "Ver ficha"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "paginas",
@@ -5259,7 +5563,8 @@
      "Tocar una cifra o una gráfica abre lo que hay detrás.",
      "El molde de una pantalla donde hay que actuar.",
      "IA en la operación"
-    ]
+    ],
+    "verbatim": "La IA propone en su sitio; una persona decide."
    },
    {
     "id": "haz-y-evita",
@@ -5284,7 +5589,8 @@
      "Hay que desplazarse de lado para leer una sola persona.",
      "Hace 3 semanas",
      "Quién es, un dato para reconocerlo y la cifra. El resto está en su ficha."
-    ]
+    ],
+    "verbatim": "Total: $45.000"
    },
    {
     "id": "mas-reglas",
@@ -5299,25 +5605,29 @@
      "No abras un modal centrado: sube una hoja.",
      "No dejes nada importante solo en un gesto, un color o una vibración.",
      "No pongas la atmósfera de marca detrás de los datos del día."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "tokens",
     "title": "Los tokens",
     "lead": "La app lee el CSS de la web convertido a JSON y lo resuelve por tema y modo.",
-    "text": []
+    "text": [],
+    "verbatim": "// apps/mobile lee los tokens de la web; no hay copia. import { useVahoTheme } from \"~/vaho/theme\"; const theme = useVahoTheme(); theme.colors.primary; // el mismo primario del preset activo theme.radius.md; // el mismo radio, en puntos theme.duration.fast; // el mismo tiempo de movimiento // Y con clases: NativeWind usa los mismos nombres que Tailwind en la web. <View className=\"rounded-lg bg-surface p-card\" />"
    },
    {
     "id": "margen",
     "title": "El margen",
     "lead": "Lo pone la pantalla con una clase, nunca la pieza y nunca con un número.",
-    "text": []
+    "text": [],
+    "verbatim": "// La pantalla pone el margen; el bloque, su relleno. Los dos valen 16. <ScrollView contentContainerClassName=\"gap-section p-page\"> <ListSection title=\"Sucursal\">…</ListSection> </ScrollView> // Un estilo que solo se puede escribir en JavaScript: import { SCREEN_MARGIN } from \"~/vaho/theme/spacing\"; <FlashList contentContainerStyle={{ paddingBottom: SCREEN_MARGIN }} … /> // npm run check avisa con «margen-suelto» si escribes px-4, mx-3 // o cualquier margen lateral con número en apps/mobile."
    },
    {
     "id": "compartido",
     "title": "Lo que se comparte",
     "lead": "Solo archivos sin interfaz. Lo visual se escribe para cada plataforma.",
-    "text": []
+    "text": [],
+    "verbatim": "// src/mobile-shared.json dice qué archivos de la web lee la app. // Solo lógica pura: tokens, temas, registro de iconos, textos, permisos. // mobileShared.test.ts falla si uno de ellos toca window, document o el DOM. import { ICON_REGISTRY } from \"@/icons/iconRegistry\"; import { hasPermission } from \"@/features/access/access\";"
    },
    {
     "id": "ancho",
@@ -5344,7 +5654,8 @@
      "13 px",
      "Arriba al centro",
      "Arriba a la derecha"
-    ]
+    ],
+    "verbatim": "// En la web, por debajo de 1024 px, la pieza se adapta sola: las pestañas del // teléfono abajo, las listas en vez de tablas, los avisos arriba al centro, // los campos a 16 px (Safari no hace zoom). Es el mismo corte que usa el marco. import { useCompactViewport, COMPACT_MAX_WIDTH } from \"@/lib/viewport\"; // Con dedo (pointer: coarse), todo lo que se toca responde en 44 × 44 px // aunque se vea más chico: un ::after invisible en globals.css. No hay que // hacer nada en la pieza."
    }
   ]
  },
@@ -5458,8 +5769,22 @@
      "Al soltar, se queda en el último punto.",
      "Pon el dedo en la cita.",
      "Ya la llevas: muévela.",
-     "Primero mantén el dedo quieto en la cita."
-    ]
+     "Primero mantén el dedo quieto en la cita.",
+     "Sin moverla, abre sus acciones.",
+     "Carlos, corte",
+     "Un toque suma o resta uno.",
+     "Y ahora avanza solo.",
+     "Al soltar, se detiene.",
+     "Suelta y se actualiza.",
+     "Sigue bajando…",
+     "Llega lo nuevo y lo de antes sigue a la vista.",
+     "Al día.",
+     "Citas de hoy",
+     "Ver ficha de",
+     "Sin el gesto",
+     "En la web"
+    ],
+    "verbatim": "Abre, elige o confirma. En iPhone cambia el fondo; en Android sale la onda de Material. · primitives/VahoPressable.tsx · Abre el menú con lo que se puede hacer. En iPhone trae vista previa; en Android sube una hoja. · scheduling/ResourceDayColumn.tsx · LONG_PRESS_MS = 350 · lists/SwipeRow.tsx · ACTION_WIDTH = 80 · rightThreshold={ACTION_WIDTH / 2} · 55 % del ancho · FULL_SWIPE_FRACTION = 0.55 · MAX_PER_SIDE = 2 · 25 % del ancho · date/PeriodSwipe.tsx · SWIPE_RATIO = 0.25 · FLING_VELOCITY = 800 · EDGE = 24 · FOLLOW = 0.3 · sortable/Sortable.tsx · LIFT_SCALE = 1.02 · DEFAULT_ITEM_HEIGHT = 64 · DISMISS_DISTANCE_PX = 96 · DISMISS_VELOCITY = 0.6 · MIN_FLICK_DISTANCE_PX = 32 · media/ZoomableImage.tsx · DOUBLE_TAP_SCALE = 2 · MAX_SCALE = 3 · CLOSE_DISTANCE = 120 · SETTLE_MS = 200 · Se abre en grande con un clic; no se amplía más. · 8 pt de lado · charts/useScrub.ts · TAKE_X = 8 · 12 pt en vertical · GIVE_UP_Y = 12 · al tomarla; «éxito» o «error» al soltarla · forms/NumberField.tsx · REPEAT_DELAY_MS = 400 · REPEAT_EVERY_MS = 90 · El sistema · lists/DataList.tsx · <RefreshControl · iPhone: el botón cambia de fondo. · Android: sale la onda desde el dedo. · Hecho: se abrió el mensaje. · Nada: el cambio ya se ve."
    },
    {
     "id": "cuanto",
@@ -5479,7 +5804,8 @@
      "Quedarse corto",
      "Llegar lejos",
      "Dar un tirón"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "quien-gana",
@@ -5495,7 +5821,8 @@
      "La gráfica: el dedo recorre los puntos.",
      "El periodo: el día se mueve de lado.",
      "La página"
-    ]
+    ],
+    "verbatim": "Zona para mover el dedo. Con teclado, usa las flechas; Escape empieza de nuevo."
    },
    {
     "id": "tres-momentos",
@@ -5516,7 +5843,8 @@
      "La pieza va pegada al dedo. Una duración aquí se siente como arrastrar con una cuerda.",
      "Con resorte",
      "Termina el camino o vuelve a su sitio, con la velocidad que traía. Nunca se queda a medias."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "resortes",
@@ -5530,7 +5858,8 @@
      "Lo que arrastraste vuelve a su sitio: el periodo.",
      "Abrir paso",
      "Las filas se apartan para la que llevas en el dedo."
-    ]
+    ],
+    "verbatim": "date/PeriodSwipe.tsx · sortable/Sortable.tsx"
    },
    {
     "id": "entradas",
@@ -5554,7 +5883,8 @@
      "Se vuelve bajándola con el dedo.",
      "Vas a otra parte de la app, al mismo nivel.",
      "No hay vuelta: tocas la otra pestaña."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "momentos",
@@ -5580,7 +5910,8 @@
      "Cita en el aire",
      "Al reconocer que mantienes el dedo: ya puedes arrastrar.",
      "Sin que nada se levante en la pantalla."
-    ]
+    ],
+    "verbatim": "Nunca:"
    },
    {
     "id": "haz-y-evita",
@@ -5606,7 +5937,8 @@
      "Tres avisos para un cobro: la mano deja de hacerles caso.",
      "Vibra una vez, cuando sale «Cobro hecho».",
      "La vibración y lo que se ve dicen lo mismo, a la vez."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "mas-reglas",
@@ -5621,7 +5953,8 @@
      "No pidas dos dedos sin ofrecer una forma con uno.",
      "No vibres al desplazarse, al cargar ni al escribir.",
      "No cambies lo que hace el borde de la pantalla."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "sin-el-gesto",
@@ -5706,7 +6039,8 @@
      "Quién lo pinta",
      "Volver a entrar a la pantalla también actualiza.",
      "Un botón «Actualizar» donde haga falta."
-    ]
+    ],
+    "verbatim": "Abre, elige o confirma. En iPhone cambia el fondo; en Android sale la onda de Material. · primitives/VahoPressable.tsx · Abre el menú con lo que se puede hacer. En iPhone trae vista previa; en Android sube una hoja. · scheduling/ResourceDayColumn.tsx · LONG_PRESS_MS = 350 · lists/SwipeRow.tsx · ACTION_WIDTH = 80 · rightThreshold={ACTION_WIDTH / 2} · 55 % del ancho · FULL_SWIPE_FRACTION = 0.55 · MAX_PER_SIDE = 2 · 25 % del ancho · date/PeriodSwipe.tsx · SWIPE_RATIO = 0.25 · FLING_VELOCITY = 800 · EDGE = 24 · FOLLOW = 0.3 · sortable/Sortable.tsx · LIFT_SCALE = 1.02 · DEFAULT_ITEM_HEIGHT = 64 · DISMISS_DISTANCE_PX = 96 · DISMISS_VELOCITY = 0.6 · MIN_FLICK_DISTANCE_PX = 32 · media/ZoomableImage.tsx · DOUBLE_TAP_SCALE = 2 · MAX_SCALE = 3 · CLOSE_DISTANCE = 120 · SETTLE_MS = 200 · Se abre en grande con un clic; no se amplía más. · 8 pt de lado · charts/useScrub.ts · TAKE_X = 8 · 12 pt en vertical · GIVE_UP_Y = 12 · al tomarla; «éxito» o «error» al soltarla · forms/NumberField.tsx · REPEAT_DELAY_MS = 400 · REPEAT_EVERY_MS = 90 · El sistema · lists/DataList.tsx · <RefreshControl"
    },
    {
     "id": "antes-de-entregar",
@@ -5725,31 +6059,36 @@
      "Respeta «Reducir movimiento»",
      "La vibración no va sola",
      "Quien la tenga apagada se entera por lo que ve o por lo que oye."
-    ]
+    ],
+    "verbatim": "WCAG 2.5.7 · WCAG 2.5.1 · WCAG 2.5.2 · El gesto funciona igual; la pieza cambia sin recorrido. · useReducedMotion() · haptic()"
    },
    {
     "id": "deslizar-codigo",
     "title": "Una fila que se desliza",
     "lead": "Las acciones van una vez y salen al deslizar y en el lector de pantalla.",
-    "text": []
+    "text": [],
+    "verbatim": "apps/mobile/src/vaho/lists/SwipeRow.tsx · import { ListItem, SwipeRow } from \"~/vaho/lists\"; <SwipeRow rowLabel=\"Carlos Pérez, 10:30, Corte\" fullSwipe // solo si se puede deshacer leading={[{ id: \"confirm\", label: \"Confirmar\", icon: \"check\", tone: \"positive\", onPress: confirm }]} trailing={[ { id: \"charge\", label: \"Cobrar\", icon: \"wallet\", onPress: charge }, { id: \"cancel\", label: \"Cancelar\", icon: \"close\", tone: \"danger\", onPress: cancel }, ]} > <ListItem title=\"Carlos Pérez\" description=\"10:30 · Corte\" /> </SwipeRow>"
    },
    {
     "id": "vibrar-codigo",
     "title": "Vibrar",
     "lead": "Por momento, no por fuerza: cada sistema pone la suya.",
-    "text": []
+    "text": [],
+    "verbatim": "import { haptic } from \"~/vaho/haptics/haptics\"; haptic(\"success\"); // al terminar, junto al aviso que se ve haptic(\"selection\"); // al cambiar de día o de opción"
    },
    {
     "id": "resorte-codigo",
     "title": "Seguir y soltar",
     "lead": "Mientras hay dedo, sin animación; al soltar, resorte.",
-    "text": []
+    "text": [],
+    "verbatim": "apps/mobile/src/vaho/date/PeriodSwipe.tsx · import { useReducedMotion, withSpring } from \"react-native-reanimated\"; const reduceMotion = useReducedMotion(); onUpdate: (event) => { offset.value = event.translationX; }, // 1 a 1 con el dedo onDeactivate: () => { offset.value = reduceMotion ? 0 : withSpring(0, { damping: 24, stiffness: 240 }); },"
    },
    {
     "id": "limites-codigo",
     "title": "Convivir con el scroll",
     "lead": "Los dos límites que deciden quién se queda con el dedo.",
-    "text": []
+    "text": [],
+    "verbatim": "apps/mobile/src/vaho/date/PeriodSwipe.tsx · const pan = usePanGesture({ activeOffsetX: [-15, 15], // de lado: el gesto se queda con el dedo failOffsetY: [-12, 12], // en vertical: se lo deja a la página hitSlop: { left: -24 }, // el borde es de «Atrás» });"
    }
   ]
  },
@@ -5761,7 +6100,8 @@
     "id": "playground",
     "title": "Pruébalo",
     "lead": "Mueve los controles: el código se escribe solo.",
-    "text": []
+    "text": [],
+    "verbatim": ""
    },
    {
     "id": "tipos",
@@ -5784,7 +6124,8 @@
      "En la barra de arriba: salir u omitir sin hacer nada.",
      "Lejos del principal, para no tocarlo por error. Pide confirmar en una hoja de abajo.",
      "Dentro del texto, para ir a otra pantalla."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "en-una-fila",
@@ -5798,7 +6139,8 @@
      "Editar servicio",
      "Corte clásico · 45 min",
      "Más acciones"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "tamanos",
@@ -5811,7 +6153,8 @@
      "Tarjetas y tablas",
      "Lo normal del producto",
      "Pies de drawer y portadas"
-    ]
+    ],
+    "verbatim": "Chips y filas densas; se toca en 44 · Dentro de una tarjeta; se toca en 44"
    },
    {
     "id": "con-icono",
@@ -5828,7 +6171,8 @@
      "Con aria-label, siempre: en el teléfono no hay tooltip.",
      "Con aria-label y tooltip, siempre.",
      "Descargar recibo"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "de-ia",
@@ -5837,7 +6181,8 @@
     "text": [
      "Sugerir horario",
      "Resumir visitas"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "estados",
@@ -5847,7 +6192,8 @@
      "Guardar cita",
      "Recorriendo los estados…",
      "Elige un estado"
-    ]
+    ],
+    "verbatim": "Guardando…"
    },
    {
     "id": "en-accion",
@@ -5861,7 +6207,8 @@
      "Arreglo de barba",
      "Cobrar $45.000",
      "Toca «Cobrar»"
-    ]
+    ],
+    "verbatim": "Cobrando…"
    },
    {
     "id": "haz-y-evita",
@@ -5887,25 +6234,29 @@
      "Ver historial",
      "Sigue al tema y al modo oscuro.",
      "Un color a mano no cambia con el tema."
-    ]
+    ],
+    "verbatim": "Agendar una nueva cita para este cliente · Se parte en dos líneas y nadie lo lee."
    },
    {
     "id": "mas-reglas",
     "title": "Más reglas",
     "lead": "Lo que conviene y lo que no, en una línea cada una.",
-    "text": []
+    "text": [],
+    "verbatim": ""
    },
    {
     "id": "importar",
     "title": "Importar",
     "lead": "",
-    "text": []
+    "text": [],
+    "verbatim": ""
    },
    {
     "id": "props",
     "title": "Props",
     "lead": "",
-    "text": []
+    "text": [],
+    "verbatim": ""
    },
    {
     "id": "contraste",
@@ -5920,7 +6271,8 @@
      "Borrar o quitar. Siempre pide confirmación.",
      "Ver todo",
      "Navegar a otra pantalla, en medio de un texto."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "vision",
@@ -5945,7 +6297,8 @@
      "Borrar o quitar. Siempre pide confirmación.",
      "Ver todo",
      "Navegar a otra pantalla, en medio de un texto."
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "foco",
@@ -5954,7 +6307,8 @@
     "text": [
      "mueve el foco",
      "también activa"
-    ]
+    ],
+    "verbatim": ""
    },
    {
     "id": "lista",
@@ -5973,7 +6327,8 @@
      "Di por qué al lado o en un tooltip.",
      "Contraste de 4,5:1 o más",
      "Mídelo arriba con el tema del producto."
-    ]
+    ],
+    "verbatim": "Un <button>; si navega, <a> con asChild. · <Button asChild><a href=…> · aria-label=\"Eliminar cita\" · «Guardando…» · <Tooltip>…</Tooltip> · AA · texto normal"
    },
    {
     "id": "cambios",
@@ -5997,7 +6352,8 @@
      "20 sep 2026",
      "Nace el botón",
      "Base shadcn con cva y Slot de Radix, sobre los tokens de Vaho."
-    ]
+    ],
+    "verbatim": "Fuera los degradados; cada variante tiene sus estados de color. Se retira el tema Grafito."
    }
   ]
  }

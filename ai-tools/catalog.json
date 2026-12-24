@@ -1,5 +1,5 @@
 {
-  "sourceHash": "50429d669d21554c",
+  "sourceHash": "a29c0e9649e8699e",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -30230,6 +30230,17 @@
             {
               "id": "checkbox-card-group",
               "name": "CheckboxCardGroup"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Una respuesta sola también se enseña",
+          "body": "Con `engine`, si lo único que hay es la respuesta directa, sale en su tarjeta y cuenta como resultado. Antes decía «Nada».",
+          "pieces": [
+            {
+              "id": "global-search",
+              "name": "GlobalSearch"
             }
           ]
         },

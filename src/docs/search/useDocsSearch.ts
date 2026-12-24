@@ -25,9 +25,16 @@ export function createDocsEngine(locale: LocaleId, showcase: boolean): SearchEng
     search: (query) => index?.search(query) ?? NOTHING,
     find: (id) => index?.find(id),
     load: () => {
-      loading ??= import("./docsSearch").then((module) => {
-        index = module.createDocsSearch(locale, showcase);
-      });
+      loading ??= import("./docsSearch").then(
+        (module) => {
+          index = module.createDocsSearch(locale, showcase);
+        },
+        (error: unknown) => {
+          // Un intento fallido no se queda guardado: el siguiente vuelve a pedirlo.
+          loading = undefined;
+          throw error;
+        }
+      );
       return loading;
     },
     // La vitrina solo abre unas cuantas páginas: las preguntas de muestra llevarían a otras.

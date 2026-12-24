@@ -13,6 +13,8 @@ export interface TextDoc {
   /** Palabras por las que se encuentra y que no se ven. */
   keywords?: string;
   body?: string;
+  /** Lo que solo se encuentra copiado tal cual (código, un ejemplo de lo que no va): no cuenta por palabras sueltas. */
+  verbatim?: string;
   /** Cuánto pesa frente a los demás; 1 si no se dice. */
   weight?: number;
 }
@@ -20,6 +22,8 @@ export interface TextDoc {
 export interface TextHit<T extends TextDoc> {
   doc: T;
   score: number;
+  /** Qué parte de lo que se escribió tiene, de 0 a 1. */
+  coverage: number;
 }
 
 export interface TextQuery<T extends TextDoc> {
@@ -27,11 +31,17 @@ export interface TextQuery<T extends TextDoc> {
   /** Palabras que ayudan pero no hacen falta («iPhone», «mide»). Van en su raíz. */
   optional?: ReadonlySet<string>;
   boost?: (doc: T) => number;
+  /** Va delante de todo sin tapar lo demás: no cuenta para decidir qué es ruido. */
+  pin?: (doc: T) => boolean;
+  /** Qué parte de la nota del primero hace falta para salir; `MIN_RELATIVE` si no se dice. */
+  minRelative?: (doc: T) => number;
   limit?: number;
 }
 
 export interface TextResult<T extends TextDoc> {
   hits: TextHit<T>[];
+  /** La frase del documento donde está, tal cual, lo que se pegó. */
+  quote: (texts: readonly string[]) => string | undefined;
   /** La consulta con lo mal escrito corregido, si hubo que corregir. */
   corrected?: string;
   /** Raíces de lo buscado, con sus sinónimos: sirven para elegir la mejor frase. */
@@ -50,7 +60,20 @@ const MAX_PREFIX_TERMS = 60;
 /** Menos de esto de la consulta encontrado no es un resultado. */
 const MIN_COVERAGE = 0.5;
 /** Un resultado mucho peor que el primero es ruido. */
-const MIN_RELATIVE = 0.22;
+export const MIN_RELATIVE = 0.22;
+/** Desde cuántas palabras lo escrito se busca también tal cual: es una frase copiada, no un tema. */
+const QUOTE_WORDS = 3;
+/** Un texto largo se busca por trozos, así aparece aunque se haya copiado con algo de más o de menos. */
+const CHUNK_WORDS = 4;
+const LONG_QUOTE = 9;
+const MAX_CHUNKS = 10;
+/** Una frase larga copiada entera, frente a otra que solo comparte sus trozos. */
+const WHOLE_QUOTE = 1.5;
+/** Cuántos de los trozos tienen que estar. */
+const MIN_CHUNKS = 0.5;
+/** Tener la frase entera pesa más que tener sus palabras; en el código, algo menos. */
+const QUOTE_BONUS = 40;
+const VERBATIM_BONUS = 24;
 
 /** Palabras que no distinguen nada. */
 const STOPWORDS = new Set(
@@ -64,15 +87,17 @@ export interface TextIndex<T extends TextDoc> {
 /** `synonyms`: grupos de palabras que valen lo mismo; pueden tener más de una («ventana emergente»). */
 export function createTextIndex<T extends TextDoc>(docs: readonly T[], synonyms: readonly (readonly string[])[] = []): TextIndex<T> {
   const postings = new Map<string, Map<number, number>>();
-  /** Una palabra real por raíz, para decir qué se corrigió. */
-  const surface = new Map<string, string>();
+  /** Las palabras reales de cada raíz: con ellas se corrige lo mal escrito y se dice qué se corrigió. */
+  const surface = new Map<string, Set<string>>();
   docs.forEach((doc, index) => addDoc(doc, index, postings, surface));
   const vocabulary = [...postings.keys()].sort();
   const groups = buildSynonyms(synonyms);
   const titles = docs.map((doc) => normalizeSearch(doc.title));
+  const readable = docs.map((doc) => plain([doc.title, doc.body].filter(Boolean).join(" ")));
+  const verbatim = docs.map((doc) => (doc.verbatim ? plain(doc.verbatim) : ""));
   const idf = (term: string) => Math.log(1 + docs.length / (1 + (postings.get(term)?.size ?? 0)));
 
-  const search = ({ text, optional, boost, limit = 60 }: TextQuery<T>): TextResult<T> => {
+  const search = ({ text, optional, boost, pin, minRelative, limit = 60 }: TextQuery<T>): TextResult<T> => {
     const folded = applyPhrases(normalizeSearch(text), groups.phrases);
     const all = [...new Set(wordsOf(folded))];
     const meaningful = all.filter((word) => !STOPWORDS.has(word));
@@ -86,8 +111,8 @@ export function createTextIndex<T extends TextDoc>(docs: readonly T[], synonyms:
     words.forEach((word, position) => {
       const root = stem(word);
       const isOptional = optional?.has(root) ?? false;
-      const alternatives = alternativesFor(root, { postings, vocabulary, related: groups.related, completes: typing && position === words.length - 1 });
-      if (alternatives.corrected) corrections.set(word, surface.get(alternatives.corrected) ?? alternatives.corrected);
+      const alternatives = alternativesFor(word, root, { postings, vocabulary, surface, related: groups.related, completes: typing && position === words.length - 1 });
+      if (alternatives.corrected) corrections.set(word, alternatives.corrected);
       const best = new Map<number, number>();
       for (const [term, weight] of alternatives.terms) {
         terms.add(term);
@@ -101,20 +126,61 @@ export function createTextIndex<T extends TextDoc>(docs: readonly T[], synonyms:
       });
     });
 
+    // Una frase copiada, o un nombre del código que no está en el texto: se busca tal cual.
+    const chunks = all.length >= QUOTE_WORDS || corrections.size > 0 || terms.size === 0 ? chunksOf(plain(text)) : [];
+    const quoted = new Map<number, number>();
+    if (chunks.length) {
+      docs.forEach((_, index) => {
+        const bonus = Math.max(QUOTE_BONUS * shareOf(chunks, readable[index]), VERBATIM_BONUS * shareOf(chunks, verbatim[index]));
+        if (bonus > 0) quoted.set(index, bonus);
+      });
+    }
+
     const phrase = normalizeSearch(text);
     const ranked: TextHit<T>[] = [];
-    scores.forEach(({ score, found }, index) => {
+    const pinned: TextHit<T>[] = [];
+    for (const index of new Set([...scores.keys(), ...quoted.keys()])) {
+      const { score, found } = scores.get(index) ?? { score: 0, found: 0 };
+      const quote = quoted.get(index) ?? 0;
       const coverage = needed ? found / needed : 1;
-      if (coverage < MIN_COVERAGE) return;
+      if (coverage < MIN_COVERAGE && !quote) continue;
       const doc = docs[index];
-      ranked.push({ doc, score: score * coverage * coverage * titleBonus(titles[index], phrase) * (doc.weight ?? 1) * (boost?.(doc) ?? 1) });
-    });
+      const total = (score * coverage * coverage + quote) * titleBonus(titles[index], phrase) * (doc.weight ?? 1) * (boost?.(doc) ?? 1);
+      (pin?.(doc) ? pinned : ranked).push({ doc, score: total, coverage: quote ? 1 : coverage });
+    }
     ranked.sort((a, b) => b.score - a.score);
-    const floor = (ranked[0]?.score ?? 0) * MIN_RELATIVE;
-    const corrected = corrections.size ? folded.replace(/[\p{L}\p{N}]+/gu, (word) => corrections.get(word) ?? word) : undefined;
-    return { hits: ranked.filter((hit) => hit.score >= floor).slice(0, limit), corrected, terms };
+    const best = ranked[0]?.score ?? 0;
+    const kept = ranked.filter((hit) => hit.score >= best * (minRelative?.(hit.doc) ?? MIN_RELATIVE));
+    const first = pinned.map((hit) => ({ ...hit, score: Math.max(hit.score, best + 1) }));
+    // Si lo escrito está tal cual en algún sitio, no estaba mal escrito.
+    const corrected = corrections.size && !quoted.size ? folded.replace(/[\p{L}\p{N}]+/gu, (word) => corrections.get(word) ?? word) : undefined;
+    const quote = (texts: readonly string[]) => (chunks.length ? texts.find((item) => shareOf(chunks, plain(item)) > 0) : undefined);
+    return { hits: [...first, ...kept].slice(0, limit), corrected, terms, quote };
   };
   return { search };
+}
+
+/** El texto en palabras separadas por un espacio, sin tildes ni signos: así se comparan frases enteras. */
+const plain = (text: string): string => ` ${normalizeSearch(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean).join(" ")} `;
+
+/** La frase entera o, si es larga, sus trozos repartidos de principio a fin. */
+function chunksOf(phrase: string): string[] {
+  const words = phrase.trim().split(" ").filter(Boolean);
+  if (words.join("").length < 4) return [];
+  if (words.length < LONG_QUOTE) return [phrase];
+  const all: string[] = [];
+  for (let index = 0; index + CHUNK_WORDS <= words.length; index += CHUNK_WORDS) all.push(` ${words.slice(index, index + CHUNK_WORDS).join(" ")} `);
+  const step = Math.max(1, all.length / MAX_CHUNKS);
+  return Array.from({ length: Math.min(all.length, MAX_CHUNKS) }, (_, index) => all[Math.floor(index * step)]);
+}
+
+/** Qué parte de los trozos está en el texto; por debajo de la mitad es coincidencia. */
+function shareOf(chunks: readonly string[], text: string): number {
+  if (!text) return 0;
+  // Entera y en orden es la frase misma; con todos sus trozos, casi.
+  if (chunks.length > 1 && text.includes(chunks[0]) && text.includes(` ${chunks.map((chunk) => chunk.trim()).join(" ")} `)) return WHOLE_QUOTE;
+  const share = chunks.filter((chunk) => text.includes(chunk)).length / chunks.length;
+  return share >= MIN_CHUNKS ? share : 0;
 }
 
 const titleBonus = (title: string, phrase: string): number => {
@@ -123,15 +189,14 @@ const titleBonus = (title: string, phrase: string): number => {
   return phrase.length > 3 && title.includes(phrase) ? 1.25 : 1;
 };
 
-function addDoc(doc: TextDoc, index: number, postings: Map<string, Map<number, number>>, surface: Map<string, string>): void {
+function addDoc(doc: TextDoc, index: number, postings: Map<string, Map<number, number>>, surface: Map<string, Set<string>>): void {
   for (const field of FIELDS) {
     const words = wordsOf(doc[field] ?? "");
     const counts = new Map<string, number>();
     for (const word of words) {
       const root = stem(word);
       counts.set(root, (counts.get(root) ?? 0) + 1);
-      const known = surface.get(root);
-      if (!known || word.length < known.length) surface.set(root, word);
+      surface.set(root, (surface.get(root) ?? new Set()).add(word));
     }
     // En un campo largo, una palabra suelta dice menos.
     const length = 1 + words.length / (field === "body" ? 60 : 6);
@@ -169,31 +234,42 @@ const applyPhrases = (text: string, phrases: Synonyms["phrases"]): string =>
 interface Lookup {
   postings: ReadonlyMap<string, unknown>;
   vocabulary: readonly string[];
+  surface: ReadonlyMap<string, ReadonlySet<string>>;
   related: Synonyms["related"];
   /** Es la palabra que se está escribiendo: puede estar a medias. */
   completes: boolean;
 }
 
-function alternativesFor(root: string, { postings, vocabulary, related, completes }: Lookup): { terms: Map<string, number>; corrected?: string } {
+function alternativesFor(word: string, root: string, lookup: Lookup): { terms: Map<string, number>; corrected?: string } {
+  const { postings, vocabulary, related, completes } = lookup;
   const terms = new Map<string, number>();
   if (postings.has(root)) terms.set(root, 1);
   related.get(root)?.forEach((term) => terms.set(term, Math.max(terms.get(term) ?? 0, SYNONYM)));
-  if (root.length >= 3 || completes) {
-    for (const term of startingWith(vocabulary, root)) if (!terms.has(term)) terms.set(term, PREFIX);
+  // Una raíz muy corta abre demasiado: «pagado» (pag-) no es «página».
+  const prefix = root.length > 3 ? root : word;
+  if (prefix.length >= 3 || completes) {
+    for (const term of startingWith(vocabulary, prefix)) if (!terms.has(term)) terms.set(term, PREFIX);
   }
-  if (terms.size || root.length < 4) return { terms };
-  const max = root.length >= 8 ? 2 : 1;
-  const candidates = new Set([...vocabulary, ...related.keys()]);
-  let closest: { term: string; distance: number } | undefined;
-  for (const term of candidates) {
-    if (term.length < 3) continue;
-    const distance = editDistance(root, term, max);
-    if (distance <= max && (!closest || distance < closest.distance || (distance === closest.distance && term[0] === root[0] && closest.term[0] !== root[0]))) closest = { term, distance };
-  }
+  if (terms.size || word.length < 4) return { terms };
+  const closest = closestTo(word, lookup);
   if (!closest) return { terms };
   terms.set(closest.term, TYPO);
   related.get(closest.term)?.forEach((term) => terms.set(term, TYPO * SYNONYM));
-  return { terms, corrected: closest.term };
+  return { terms, corrected: closest.word };
+}
+
+/** La palabra real más parecida. Se comparan palabras y no raíces: «modla» está a un paso de «modal», no de «modo». */
+function closestTo(word: string, { vocabulary, surface, related }: Lookup): { term: string; word: string } | undefined {
+  const max = word.length >= 8 ? 2 : 1;
+  let closest: { term: string; word: string; distance: number } | undefined;
+  for (const term of new Set([...vocabulary, ...related.keys()])) {
+    if (term.length < 3) continue;
+    for (const real of surface.get(term) ?? [term]) {
+      const distance = editDistance(word, real, max);
+      if (distance <= max && (!closest || distance < closest.distance || (distance === closest.distance && real[0] === word[0] && closest.word[0] !== word[0]))) closest = { term, word: real, distance };
+    }
+  }
+  return closest;
 }
 
 /** Las palabras que empiezan así, por búsqueda binaria. */
@@ -219,7 +295,8 @@ export function bestPassage(passages: readonly string[], terms: ReadonlySet<stri
     terms.forEach((term) => {
       if (roots.has(term)) found += 1;
     });
-    const score = found - text.length / 2000;
+    // «ni en» no explica nada: un trozo suelto solo sale si no hay otro.
+    const score = found - text.length / 2000 - (text.trim().split(/\s+/).length < 3 ? 1.5 : 0);
     if (!best || score > best.score) best = { text, score };
   }
   return best?.text;

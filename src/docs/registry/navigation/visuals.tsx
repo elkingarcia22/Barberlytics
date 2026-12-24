@@ -320,6 +320,7 @@ export const globalSearchVisual: DocVisual = {
     { id: "title", title: "El diálogo tiene título", detail: "Ya trae un DialogTitle oculto: no lo quites al personalizar.", code: '<DialogTitle className="sr-only">' },
   ],
   history: [
+    { date: "23 dic 2026", title: "Una respuesta sola también se enseña", body: "Con `engine`, si lo único que hay es la respuesta directa, sale en su tarjeta y cuenta como resultado. Antes decía «Nada»." },
     { date: "22 dic 2026", title: "Admite un motor propio y llena la pantalla en el teléfono", body: "Con `engine`, la búsqueda responde preguntas, enseña la frase donde aparece lo buscado y corrige lo mal escrito. Por debajo de 1024 px ocupa la pantalla entera y se cierra con «Cancelar»." },
     HISTORY_MOLD,
   ],

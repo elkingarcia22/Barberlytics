@@ -14,7 +14,9 @@ const APP_FILE = "src/docs/DocsApp.tsx";
 /** Hasta dónde se siguen los componentes de una sección. */
 const MAX_DEPTH = 5;
 /** Texto por sección: suficiente para encontrarla sin que el índice pese. */
-const MAX_TEXT = 3200;
+const MAX_TEXT = 6000;
+/** Y de lo que solo se busca copiado tal cual: el código y los ejemplos de lo que no va. */
+const MAX_VERBATIM = 4000;
 /** Piezas compartidas del marco: su texto no es de la sección. */
 const SHARED = /^src\/docs\/(components|registry|mobile|mobileNotes|search)\/|\/dos\/(DosBits|DosDocLayout|contrastKit|contrastMeasure|LivePreview)\.tsx?$/;
 /** Las guías de Empezar arman sus partes con esta pieza en vez del molde de las fichas. */
@@ -78,14 +80,37 @@ function isClassList(text) {
   return words.filter((word) => /[-:[/]/.test(word)).length / words.length >= 0.4;
 }
 
+/** Cadenas que no se ven en la página: clases, rutas, ids. */
+const HIDDEN_PROP = /^(className|class|style|href|to|src|id|key|type|role|variant|size|tone|side|align|icon|name|htmlFor|rel|target|testId|data-[\w-]+)$/;
+
+/** Lo que se ve y no es prosa: bloques de código, nombres sueltos y los ejemplos de lo que no va. */
+function verbatimStrings(node, source, known) {
+  const out = [];
+  const visit = (child) => {
+    if (ts.isImportDeclaration(child)) return;
+    if (ts.isJsxAttribute(child) && HIDDEN_PROP.test(child.name.getText(source))) return;
+    if (ts.isPropertyAssignment(child) && HIDDEN_PROP.test(child.name.getText(source).replace(/["']/g, ""))) return;
+    if (ts.isPropertyAssignment(child) && child.name.getText(source) === OTHER_LOCALE) return;
+    if (ts.isStringLiteralLike(child) || ts.isJsxText(child)) {
+      const value = child.text.replace(/\s+/g, " ").trim();
+      if (value.length > 5 && /\p{L}{3}/u.test(value) && /[^\p{L}\d_-]/u.test(value) && !known.has(value) && !isClassList(value)) out.push(value);
+    }
+    ts.forEachChild(child, visit);
+  };
+  visit(node);
+  return out;
+}
+
 /** El texto que lee la gente dentro de un nodo y de todo lo que usa. */
 function collectText(root, read, startFile, startNode, startText) {
   const seen = new Set();
   const out = [];
+  const extra = [];
   const visit = (file, node, depth) => {
     const { source, locals, imports } = read(file);
     const slice = depth === 0 && startText ? startText : node.getText(source);
     for (const item of proseStrings(ts, "slice.tsx", ts.isStatement(node) ? slice : `(${slice})`)) if (item.prop !== OTHER_LOCALE && !isClassList(item.text)) out.push(item.text);
+    extra.push(...verbatimStrings(node, source, new Set(out)));
     if (depth >= MAX_DEPTH) return;
     const names = new Set();
     const walk = (child) => {
@@ -118,9 +143,12 @@ function collectText(root, read, startFile, startNode, startText) {
     }
   };
   visit(startFile, startNode, 0);
-  const unique = [...new Set(out)];
-  let size = 0;
-  return unique.filter((text) => (size += text.length) <= MAX_TEXT);
+  const upTo = (texts, max) => {
+    let size = 0;
+    return [...new Set(texts)].filter((text) => (size += text.length) <= max);
+  };
+  const seenText = new Set(out);
+  return { text: upTo(out, MAX_TEXT), verbatim: upTo(extra.filter((text) => !seenText.has(text)), MAX_VERBATIM).join(" · ") };
 }
 
 /** Las secciones de una página, en el orden en que se leen. */
@@ -136,14 +164,14 @@ function sectionsOf(root, read, file) {
         const id = textOf(propOf(node, "id"));
         const title = textOf(propOf(node, "title"));
         if (id && title && !sections.some((section) => section.id === id)) {
-          sections.push({ id, title, lead: textOf(propOf(node, "lead")) ?? "", text: collectText(root, read, current, propOf(node, "content")) });
+          sections.push({ id, title, lead: textOf(propOf(node, "lead")) ?? "", ...collectText(root, read, current, propOf(node, "content")) });
           return;
         }
       }
       if (ts.isJsxElement(node) && node.openingElement.tagName.getText(source) === GUIDE_PART) {
         const attr = (name) => node.openingElement.attributes.properties.find((item) => ts.isJsxAttribute(item) && item.name.getText(source) === name)?.initializer?.text ?? "";
         const inside = `<>${node.children.map((child) => child.getText(source)).join("")}</>`;
-        sections.push({ id: attr("id"), title: attr("title"), lead: attr("lead"), text: collectText(root, read, current, node, inside) });
+        sections.push({ id: attr("id"), title: attr("title"), lead: attr("lead"), ...collectText(root, read, current, node, inside) });
         return;
       }
       ts.forEachChild(node, visit);

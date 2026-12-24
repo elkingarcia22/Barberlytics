@@ -76,9 +76,10 @@ describe("cortes, etiquetas, cupones, referidos y mensajes automáticos", () => 
   });
 
   test("un cupón de Configuración vale en la reserva y en la caja con sus fechas y topes", async () => {
-    const yesterday = inDays(-1);
+    // Dos días atrás: ayer en este equipo todavía puede ser hoy en la sucursal.
+    const past = inDays(-2);
     const base = { type: "percent", value: 20, description: "", firstVisitOnly: false, minAppointments: null, validFrom: null, serviceIds: [], maxUses: null, active: true };
-    expect((await call(OWNER, "/settings/lists/coupons", post({ ...base, code: "VENCIDO", validTo: yesterday, perClient: null }))).status).toBe(201);
+    expect((await call(OWNER, "/settings/lists/coupons", post({ ...base, code: "VENCIDO", validTo: past, perClient: null }))).status).toBe(201);
     expect((await call(OWNER, "/settings/lists/coupons", post({ ...base, code: "martes 20", validTo: null, perClient: 1 }))).status).toBe(201);
     expect((await call(OWNER, "/settings/lists/coupons", post({ ...base, code: "MARTES20", validTo: null, perClient: 1 }))).status).toBe(422);
     const expired = await call(null, "/booking/promo", post({ code: "vencido", appointments: 1 }));

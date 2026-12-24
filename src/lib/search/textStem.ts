@@ -10,17 +10,23 @@ import { normalizeSearch } from "./personSearch";
 const SUFFIXES = ["amientos", "imientos", "amiento", "imiento", "aciones", "iciones", "uciones", "adores", "adoras", "ablemente", "acion", "icion", "ucion", "mente", "ando", "iendo", "ador", "adora", "ados", "adas", "idos", "idas", "aron", "ieron", "arse", "erse", "irse", "arlo", "arla", "ado", "ada", "ido", "ida", "aba", "ar", "er", "ir", "an", "en", "es", "as", "os", "a", "e", "o", "s"];
 /** Lo que queda después de quitar la terminación no puede ser tan corto que ya no diga nada. */
 const MIN_STEM = 3;
+/** Palabras que al quitarles la terminación se confunden con otra: «tres puntos» no es `Tree` ni «pagado» es `Page`. */
+const WHOLE_WORDS = new Set(["tres", "tree", "page", "pages"]);
 
 export function stem(word: string): string {
-  if (word.length <= MIN_STEM || /\d/.test(word)) return word;
+  if (word.length <= MIN_STEM || /\d/.test(word) || WHOLE_WORDS.has(word)) return word;
   for (const suffix of SUFFIXES) {
     if (word.endsWith(suffix) && word.length - suffix.length >= MIN_STEM) return word.slice(0, -suffix.length);
   }
   return word;
 }
 
+/** «44px» y «44 px» son lo mismo. */
+const UNIT = /(\d)(px|ms|pt|dp|rem|em|vh|vw|dvh)\b/gi;
+
 /** Las palabras de un texto, sin tildes ni signos; `ThemaTabs` da también «thema» y «tabs». */
-export function wordsOf(text: string): string[] {
+export function wordsOf(raw: string): string[] {
+  const text = raw.replace(UNIT, "$1 $2");
   const split = text.replace(/([\p{Ll}\d])(\p{Lu})/gu, "$1 $2");
   const words = normalizeSearch(split).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
   if (split === text) return words;

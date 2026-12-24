@@ -120,6 +120,12 @@ function ExpenseFormBody({ expense, kind, branchId, ownerMemberId, onSubmittingC
   const createCategory = useCreateExpenseCategory();
   const [newCategory, setNewCategory] = React.useState<string | null>(null);
   const [draft, setDraft] = React.useState<ExpenseInput>(() => (expense ? inputFromExpense(expense) : emptyExpenseInput(kind, today)));
+  // La zona de la sucursal llega después de montar: si la fecha sigue siendo la propuesta, pasa a su «hoy».
+  const [proposedDay, setProposedDay] = React.useState(today);
+  if (proposedDay !== today) {
+    setProposedDay(today);
+    if (!expense) setDraft((current) => (current.date === proposedDay ? { ...current, date: today } : current));
+  }
   const [errors, setErrors] = React.useState<Errors>({});
   const [formError, setFormError] = React.useState<string | null>(null);
 

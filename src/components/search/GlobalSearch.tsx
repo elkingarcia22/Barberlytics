@@ -259,7 +259,9 @@ export function GlobalSearch({
   const showNavigate = !engine && foundNavigate.length > 0 && (currentScope === "all" || currentScope === "navigate");
   const showActions = foundActions.length > 0 && (currentScope === "all" || currentScope === "actions");
   const engineCount = found.outcome.groups.filter((group) => currentScope === "all" || group.id === currentScope).reduce((sum, group) => sum + group.hits.length, 0);
-  const count = engine ? engineCount : (showAsk ? 1 : 0) + (showActions ? foundActions.length : 0) + (showObjects ? foundObjects.length : 0) + (showNavigate ? foundNavigate.length : 0);
+  // La tarjeta de respuesta también es un resultado: a veces es el único.
+  const answerCount = found.outcome.answer && currentScope === "all" ? 1 : 0;
+  const count = engine ? engineCount + answerCount : (showAsk ? 1 : 0) + (showActions ? foundActions.length : 0) + (showObjects ? foundObjects.length : 0) + (showNavigate ? foundNavigate.length : 0);
 
   const openSearch = () => {
     prepare();

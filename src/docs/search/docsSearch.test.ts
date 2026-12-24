@@ -1,11 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 import { buildDocsIndex, DOCS_INDEX_FILE } from "../../../scripts/lib/docsIndex.mjs";
 import { readFileSync } from "node:fs";
-import { createDocsSearch } from "./docsSearch";
+import { createDocsSearch, openDoc } from "./docsSearch";
 import { buildDocsDocuments } from "./documents";
 import { PIECE_NAMES, understand } from "./concepts";
 import { KNOWN_ANSWERS } from "./answers";
 import pageSections from "./pageSections.json";
+import { ALL_ENTRIES } from "../registry";
+import { MOBILE_ONLY_PIECES } from "../mobileOnly";
+import { PAGE_NAMES } from "./concepts";
 
 // Vitest vacía el CSS (`css: false`), también con `?raw`: aquí se lee del disco.
 vi.mock("@/styles/tokens.css?raw", async () => ({ default: (await import("node:fs")).readFileSync("src/styles/tokens.css", "utf8") }));
@@ -90,8 +93,80 @@ describe("preguntas", () => {
   });
 });
 
+describe("lo que se escribe todos los días", () => {
+  it.each([
+    ["eliminar", "component:confirm-dialog"],
+    ["borrar un cliente", "answer:borrar"],
+    ["tres puntos", "component:row-actions-menu"],
+    ["menú lateral", "component:app-sidebar"],
+    ["cabecera", "component:page-header"],
+    ["bottom sheet", "component:bottom-sheet"],
+    ["excel", "component:import-csv-panel"],
+    ["modo oscuro", "foundation:themes"],
+    ["i18n", "foundation:language"],
+    ["responsive", "foundation:mobile/ancho"],
+    ["notch", "foundation:spacing/movil/bordes"],
+    ["ancho de página", "foundation:spacing/contenedores"],
+    ["atajos de teclado", "component:kbd"],
+    ["Geist", "font:geist"],
+    ["familia formularios", "group:forms"],
+    ["150 ms", "token:--duration-fast"],
+    ["#0C5BEF", "token:--color-brand"],
+  ])("«%s» enseña %s", (query, id) => expect(ids(query)).toContain(id));
+
+  it("cada pieza sale por su nombre, su id y como etiqueta", () => {
+    const missing = [...ALL_ENTRIES, ...MOBILE_ONLY_PIECES].flatMap(({ id, name }) => [name, id, id.replaceAll("-", " "), `<${name} />`].filter((query) => !ids(query, 5).some((found) => found.split("/")[0] === `component:${id}`)));
+    expect(missing).toEqual([]);
+  });
+  it("el nombre exacto de una pieza no tapa a sus parientes", () => {
+    expect(ids("botón")).toEqual(expect.arrayContaining(["component:button", "component:button-group", "guide:botones"]));
+  });
+  it("un tema amplio lista todas sus piezas", () => {
+    const pieces = search("ia").groups.find((group) => group.id === "componentes")?.hits.map((hit) => hit.id) ?? [];
+    expect(pieces).toEqual(expect.arrayContaining(["component:chat-composer", "component:ai-panel", "component:agent-view"]));
+  });
+});
+
+describe("lo que se pega", () => {
+  it.each([
+    ["una frase con palabras corrientes", "Aquí no se puede, y al lado se dice por qué.", "foundation:cursors/sin-uso"],
+    ["código", '<ThemaIcon name="appointment" />', "foundation:icons/uso"],
+    ["un nombre del código", "useForcedAppearance", "foundation:themes/forzar"],
+    ["la ruta de un archivo de la app", "apps/mobile/src/vaho/primitives/Button.tsx", "component:button/movil"],
+    ["la dirección de una sección", "http://localhost:5195/docs#/foundations/motion/curvas", "foundation:motion/curvas"],
+    ["la dirección de una ficha", "#/components/button", "component:button"],
+  ])("%s", (_, query, id) => expect(ids(query)).toContain(id));
+
+  it("casi cualquier frase de la doc se encuentra copiándola", () => {
+    const docs = buildDocsDocuments();
+    const byId = new Map(docs.map((doc) => [doc.id, doc]));
+    // Una de cada ciento cincuenta: recorrerlas todas tarda minutos.
+    const sample = docs.filter((doc) => !doc.id.startsWith("group:")).flatMap((doc) => doc.passages).filter((text) => text.split(/\s+/).length > 3).filter((_, index) => index % 150 === 0);
+    const lost = sample.filter((text) => !ids(text, 5).some((id) => byId.get(id)?.passages.includes(text)));
+    expect(lost.length / sample.length, lost.join("\n")).toBeLessThan(0.02);
+  });
+});
+
+describe("adónde lleva cada resultado", () => {
+  it("las reglas y los ejemplos van a la sección que su ficha tiene", () => {
+    const docs = new Map(buildDocsDocuments().map((doc) => [doc.id, doc.route]));
+    for (const entry of ALL_ENTRIES) {
+      if (entry.id === "button") continue;
+      if (entry.guidelines?.do?.length) expect(docs.get(`component:${entry.id}/haz-0`), entry.id).toMatchObject({ section: entry.visual?.rules?.length ? "mas-reglas" : "haz-y-evita" });
+      if (!entry.visual?.cases) for (const example of entry.examples) expect(docs.get(`component:${entry.id}/ejemplo-${example.id}`), entry.id).not.toMatchObject({ section: "ejemplos" });
+    }
+  });
+  it("una sección de la web se abre en la vista web, aunque la última fuera «Móvil»", () => {
+    window.localStorage.setItem("vaho.docs.platform", "movil");
+    openDoc({ area: "componentes", route: { kind: "component", id: "card", section: "props" } });
+    expect(window.localStorage.getItem("vaho.docs.platform")).toBe("web");
+    openDoc({ area: "movil", route: { kind: "component", id: "card", section: "diferencias" } });
+    expect(window.localStorage.getItem("vaho.docs.platform")).toBe("movil");
+  });
+});
+
 describe("escrito de cualquier manera", () => {
-  it.each([["tipografai", "foundation:typography"], ["skeletno", "component:skeleton"], ["calendaroi", "component:calendar"]])("«%s» se corrige", (query, id) => {
+  it.each([["tipografai", "foundation:typography"], ["skeletno", "component:skeleton"], ["calendaroi", "component:calendar"], ["modla", "component:modal-shell"], ["Kanabn", "component:kanban"]])("«%s» se corrige", (query, id) => {
     expect(ids(query)).toContain(id);
     expect(search(query).corrected).toBeTruthy();
   });
@@ -101,6 +176,11 @@ describe("escrito de cualquier manera", () => {
 it("cada nombre corriente lleva a una pieza que existe", () => {
   const all = new Set(buildDocsDocuments().map((doc) => doc.id));
   expect(Object.keys(PIECE_NAMES).filter((id) => !all.has(`component:${id}`))).toEqual([]);
+});
+
+it("cada página con nombre corriente existe", () => {
+  const all = new Set(buildDocsDocuments().map((doc) => doc.id));
+  expect(Object.keys(PAGE_NAMES).filter((id) => !all.has(id))).toEqual([]);
 });
 
 it("responde en lo que se tarda en teclear", () => {

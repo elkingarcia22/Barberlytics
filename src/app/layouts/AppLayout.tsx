@@ -41,6 +41,7 @@ import { useMessageDispatcher } from "@/features/calendar/messages";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { toShellNotifications, useMarkNotificationsRead, useNotifications, useRetryMessage } from "../notifications";
 import { buildSettingsGroups, SETTINGS_ALL } from "@/features/settings/settingsCatalog";
+import { useCompactViewport } from "@/lib/viewport";
 import { buildAppNavigation, findActiveNavId, showsLegalFooter } from "../navigation";
 import { PageLoader } from "../components/PageLoader";
 import { HelpGuidesDrawer } from "@/help/HelpGuidesDrawer";
@@ -360,6 +361,8 @@ export function AppLayout() {
   // de esa pantalla, se vuelve a donde se estaba y no a su portada.
   const unreadChat = chatState.conversations.some((conversation) => conversation.unread);
   const inAgent = shellMode === "agent";
+  // En pantalla chica el chat se queda con todo el alto: sin el pie legal, que sigue al final de cualquier otra pantalla.
+  const isCompact = useCompactViewport();
   const mobileTabs = React.useMemo(() => {
     const isHere = (href: string) => location.pathname === href || location.pathname.startsWith(`${href}/`);
     return mobileTabsFor(access).map((tab) => {
@@ -506,7 +509,7 @@ export function AppLayout() {
     <AccessProvider value={access}>
     <ChatProvider value={chatContext}>
     <PlatformCommentsProvider pageLabel={findNavLabel(navigation, activeNavId)}>
-      <AdminShell config={config} showFooter={showsLegalFooter(location.pathname)}>
+      <AdminShell config={config} showFooter={showsLegalFooter(location.pathname) && !(inAgent && isCompact)}>
         <RailAgentProvider value={agentRailAction}>
           <PageHeaderExtrasProvider value={agentButton}>
             <PlatformCommentLayer>

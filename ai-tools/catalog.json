@@ -1,5 +1,5 @@
 {
-  "sourceHash": "fb7ab97b8f6f02a3",
+  "sourceHash": "ed0a6e88dcbb4eca",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -30155,6 +30155,21 @@
             {
               "id": "button",
               "name": "Button"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "El velo ya no se come el siguiente toque",
+          "body": "Al cerrar, el velo tarda un poco más que el panel en irse. Mientras se va, lo que tocas llega a la pantalla.",
+          "pieces": [
+            {
+              "id": "dialog",
+              "name": "Dialog"
+            },
+            {
+              "id": "sheet",
+              "name": "Sheet"
             }
           ]
         },

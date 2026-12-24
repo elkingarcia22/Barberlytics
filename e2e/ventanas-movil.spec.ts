@@ -3,6 +3,8 @@ import { login } from "./helpers";
 
 /** Las ventanas en un teléfono (docs/movil/REGLAS.md, regla 5): qué prometen todas, abiertas de verdad. */
 test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+/** La primera carga compila a demanda y sola puede gastar los 30 s de siempre. */
+test.describe.configure({ timeout: 60_000 });
 
 const KEYBOARD = 320;
 

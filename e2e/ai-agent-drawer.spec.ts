@@ -1,7 +1,7 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 /**
- * El panel del Agente IA se apoya en dos cosas que ya se rompieron una vez:
+ * El panel del agente (Clipper) se apoya en dos cosas que ya se rompieron una vez:
  *
  * 1. `ai-mesh-agent` solo aporta los tintes, así que el panel tiene que poner
  *    su propia superficie. Cuando esa clase se llamaba `bg-ai-mesh-agent`,
@@ -12,29 +12,41 @@ import { expect, test } from "@playwright/test";
  *
  * En los dos casos el síntoma era el mismo: en oscuro desaparecía la gradación
  * que sí se veía en claro. Esta prueba mira el resultado, no las clases.
+ *
+ * En la ficha el panel vive dentro de la tarjeta de la muestra, y una superficie
+ * dentro de otra no pone color propio (regla 1 del vidrio, `atmosphere.css`):
+ * por eso aquí solo se mira la malla.
  */
+const MESH_TINTS = 3;
+
+async function openWithTheme(page: Page, mode: "dark" | "light") {
+  await page.addInitScript((m) => {
+    localStorage.setItem("thema-theme", JSON.stringify({ preset: "premium", mode: m, radius: "md", density: "normal" }));
+  }, mode);
+  await page.setViewportSize({ width: 1440, height: 1000 });
+}
+
+async function readBackground(panel: Locator) {
+  await expect(panel).toBeVisible();
+  return panel.evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return { tints: (cs.backgroundImage.match(/radial-gradient/g) ?? []).length };
+  });
+}
+
 for (const mode of ["dark", "light"] as const) {
-  test(`el panel del agente conserva superficie y gradación en ${mode}`, async ({ page }) => {
-    await page.addInitScript((m) => {
-      localStorage.setItem("thema-theme", JSON.stringify({ preset: "premium", mode: m, radius: "md", density: "normal" }));
-    }, mode);
-    await page.setViewportSize({ width: 1440, height: 1000 });
+  test(`AiAgentDrawer conserva la gradación en su ficha en ${mode}`, async ({ page }) => {
+    // La primera carga compila a demanda: sola ya puede gastar los 30 s de siempre.
+    test.slow();
+    await openWithTheme(page, mode);
     await page.goto("/docs#/components/ai-agent-drawer");
-    // La doc se compila a demanda en desarrollo y pesa: la primera carga tarda más de 5 s.
     await expect(page.getByRole("heading", { name: "AiAgentDrawer", level: 1 })).toBeVisible({ timeout: 30_000 });
-    await page.getByRole("button", { name: "Abrir Agente IA" }).first().click();
+    // La ficha enseña más paneles abiertos y otras mallas: se mira solo el de «Pruébalo».
+    const tryIt = page.locator("#pruebalo");
+    await tryIt.getByRole("button", { name: "Abrir Agente IA" }).click();
 
-    const panel = page.locator(".ai-mesh-agent").first();
-    await expect(panel).toBeVisible();
-    const style = await panel.evaluate((el) => {
-      const cs = getComputedStyle(el);
-      return { color: cs.backgroundColor, image: cs.backgroundImage };
-    });
+    const background = await readBackground(tryIt.locator("[data-agent-panel-open] .ai-mesh-agent"));
 
-    // Una superficie de verdad debajo (nunca transparente)…
-    expect(style.color).not.toBe("rgba(0, 0, 0, 0)");
-    expect(style.color).not.toBe("transparent");
-    // …y los tres tintes de la malla encima.
-    expect(style.image.match(/radial-gradient/g) ?? []).toHaveLength(3);
+    expect(background.tints).toBe(MESH_TINTS);
   });
 }
